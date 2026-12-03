@@ -230,7 +230,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.63 TEST · 2026-12-03';
+const BUILD = 'step3.64 TEST · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3029,7 +3029,7 @@ const LocPicker = (()=>{
   let W = 0, H = 0, dpr = 1, R0 = 0, GCX = 0, GCY = 0, ZH = 0, ZW = 0, rectKey = '';
   let zoom = 1, lon = 0, lat = 0;                 // lat = vertical pan (radians)
   let interacting = false, tween = null, inertia = null;
-  let sel = null, changed = false, showCities = false, hits = {}, shown = [], coastLines = null;
+  let sel = null, changed = false, showCities = false, hits = {}, shown = [], coastLines = null, stateLines = null;
   const ptrs = new Map(); let drag = null, pinch = null, wasPinch = false, vel = { t:0, lon:0, lat:0, pt:0, plon:0, plat:0 };
   const regionName = (()=>{ try{ const dn = new Intl.DisplayNames(['en'], { type:'region' }); return cc => { try{ return dn.of(cc); }catch(_){ return cc; } }; }catch(_){ return cc => cc; } })();
 
@@ -3088,7 +3088,7 @@ const LocPicker = (()=>{
      the part of the globe in view, then cached. NETWORK: works on GitHub
      Pages (same site); in the Claude preview, or offline, it falls back to
      the 431 built-in world cities.                                       */
-  const TOP_N = 12;
+  const TOP_N = 24;
   const Tiles = (()=>{
     const cache = new Map();                          // key → array | 'loading' | 'failed'
     let anyFailed = false;
@@ -3145,7 +3145,7 @@ const LocPicker = (()=>{
         v.tiles.set(k, 'loading');
         const ox = -180 + j*10, oy = -90 + i*10;
         fetch(`coast/${L}/t${k}.json`).then(r => { if(!r.ok) throw 0; return r.json(); })
-          .then(o => { v.tiles.set(k, { rings: o.l.map(a => dec(a, ox, oy)), lines: o.b.map(a => dec(a, ox, oy)) }); dirty = true; })
+          .then(o => { v.tiles.set(k, { rings: o.l.map(a => dec(a, ox, oy)), lines: o.b.map(a => dec(a, ox, oy)), states: (o.s || []).map(a => dec(a, ox, oy)) }); dirty = true; })
           .catch(() => v.tiles.set(k, 'failed'));
         return null;
       }
@@ -3173,7 +3173,7 @@ const LocPicker = (()=>{
     m.clearRect(0, 0, maskCv.width, maskCv.height); cg.clearRect(0, 0, coverCv.width, coverCv.height);
     m.setTransform(dpr,0,0,dpr,0,0); cg.setTransform(dpr,0,0,dpr,0,0);
     m.fillStyle = '#fff'; cg.fillStyle = '#fff';
-    const lines = [];
+    const lines = [], states = [];
     for(const { i, j, t } of avail){
       // covered area: the tile's outline, sampled so it bends with the globe
       const ox = -180 + j*10, oy = -90 + i*10;
@@ -3192,9 +3192,9 @@ const LocPicker = (()=>{
         m.closePath();
       }
       m.fill('evenodd');
-      lines.push(...t.lines);
+      lines.push(...t.lines); states.push(...t.states);
     }
-    return { land: m.getImageData(0, 0, maskCv.width, maskCv.height).data, cover: cg.getImageData(0, 0, coverCv.width, coverCv.height).data, w: maskCv.width, lines };
+    return { land: m.getImageData(0, 0, maskCv.width, maskCv.height).data, cover: cg.getImageData(0, 0, coverCv.width, coverCv.height).data, w: maskCv.width, lines, states };
   }
   /** sample points (lat, lon) across the visible part of the globe */
   function viewSamples(){
@@ -3205,7 +3205,7 @@ const LocPicker = (()=>{
     const c = unproject(GCX, GCY); if(c) pts.push([c.lat, c.lon]);
     return pts;
   }
-  /** the TOP_N most populous cities visible in the globe area (not the chosen one) */
+  /** the TOP_N (24, 3.64) most populous cities visible in the globe area (not the chosen one) */
   function topCities(){
     let list = Tiles.citiesFor(viewSamples());
     if(!list.length) list = (GeoData.cities || []).map(c => ({ ...c, pop: c.big ? 2e6 : 5e5 }));   // fallback (preview/offline)
@@ -3239,7 +3239,7 @@ const LocPicker = (()=>{
       const bw = x1 - x0, bh = y1 - y0, img = g.createImageData(bw, bh), d = img.data;
       const sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1, R2 = (Rd + 1)*(Rd + 1);
       const MK = coastMasks();                             // detailed outlines in view (3.5× and closer)
-      coastLines = MK ? MK.lines : null;
+      coastLines = MK ? MK.lines : null; stateLines = MK ? MK.states : null;
       for(let py = y0; py < y1; py += ST){
         for(let px = x0; px < x1; px += ST){
           const dx = px + 0.5 - cx, dy = py + 0.5 - cy, d2 = dx*dx + dy*dy;
@@ -3267,6 +3267,12 @@ const LocPicker = (()=>{
     // Country outlines from 2.5× (skipped while moving, as in the original)
     if(zoom >= 3.5 && coastLines && coastLines.length){   // detailed 1:10m borders
       g.save(); g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.clip();
+      if(stateLines && stateLines.length){                // state / province lines (3.64), fainter
+        g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 0.6; g.lineJoin = 'round';
+        g.beginPath();
+        for(const ln of stateLines) for(let i = 0; i < ln.length; i += 2){ const p = project(ln[i+1], ln[i]); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }
+        g.stroke();
+      }
       g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.8; g.lineJoin = 'round';
       g.beginPath();
       for(const ln of coastLines) for(let i = 0; i < ln.length; i += 2){ const p = project(ln[i+1], ln[i]); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }
