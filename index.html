@@ -249,7 +249,7 @@ body.portrait #testBar{position:sticky;top:var(--stageH,0);z-index:2;width:100%;
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.41 · 2026-12-01';
+const BUILD = 'step3.49 · 2026-12-02';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1569,13 +1569,17 @@ const Proj = {
 try{ localStorage.removeItem('skyclock.projMode'); localStorage.removeItem('skyclock.viewHeading'); }catch(_){}
 
 /* Clean at rest: the INFO tab and the labels are hidden until the user
-   touches/clicks anywhere. Each touch keeps them up for AWAKE_MS; then
+   moves the mouse, or touches/clicks anywhere. Each touch keeps them up for AWAKE_MS; then
    the labels fade and the tab pops off. UI.t is the eased 0→1 amount.
    (In the test bed they also stay up while playing or scrubbing.)        */
 const UI = (()=>{
   const AWAKE_MS = 5000, RISE_MS = 280, FALL_MS = 450;
   let until = 0, a = 0, lastStep = 0, awake = false;
   window.addEventListener('pointerdown', ()=> UI.wake(), { capture:true, passive:true });
+  // With a mouse, simply moving it wakes the UI (hover), so a click then acts directly on
+  // what it hits (e.g. the INFO tab) instead of being spent on waking. Touch has no hover:
+  // there the first tap wakes, as before.
+  window.addEventListener('pointermove', e=>{ if(e.pointerType === 'mouse') UI.wake(); }, { passive:true });
   return {
     wake(){ until = performance.now() + AWAKE_MS; if(!awake){ awake = true; document.body.classList.add('ui-awake'); } },
     get awake(){ return awake; },
@@ -1693,7 +1697,7 @@ const FACE_WALNUT = {
   // Hour ticks span tickIn → tickOut; numerals centred at numR; a thin dotted
   // guide circle at ringR (original geometry units, rO = 98).
   tickIn: 88, tickOut: 98, numR: 84, ringR: 0,   // ringR 0 = no dotted guide circle
-  faceFill: 'rgba(255,255,255,0.02)',
+  faceFill: { night: 0.02, day: 0.04 },   // white wash over the dial disc; blends with the dial tone (dawn/dusk)
   hourTicks: false,   // tick marks at 1,2,4,5,7,8,10,11 (off = numerals only)   // faint wash over the dial disc (radius = tickOut)
   brandAlpha: 0.55,
   // b = perceptual sky brightness 0..1 (same thresholds as the original)
@@ -2157,8 +2161,9 @@ const Globe = (()=>{
       const dLon = Math.asin(Math.max(-1, Math.min(1, dx/(R*Math.max(Math.cos(lat), 0.01)))));
       const lon = lonC + dLon, latD = lat/DEG, lonD = ((lon/DEG) % 360 + 540) % 360 - 180;
       const lf = landFrac(latD, lonD), L1 = landRGB(latD), O1 = oceanRGB(latD);
-      const ed = R - Math.sqrt(d2);
+      const dist = Math.sqrt(d2), ed = R - dist;
       px.push({ i:(y*S + x)*4, lf,
+        lim: 0.45*Math.max(0, Math.min(1, (dist - 0.6*R)/(0.4*R))),   // limb darkening (as the old gradient)
         rgb:[O1[0] + (L1[0]-O1[0])*lf, O1[1] + (L1[1]-O1[1])*lf, O1[2] + (L1[2]-O1[2])*lf],
         v:[Math.cos(lat)*Math.cos(lon), Math.cos(lat)*Math.sin(lon), Math.sin(lat)],
         a: ed < 1.5 ? 255*ed/1.5 : 255 });
@@ -2180,16 +2185,20 @@ const Globe = (()=>{
         const il = p.v[0]*sv[0] + p.v[1]*sv[1] + p.v[2]*sv[2];
         let night = il > f ? 0 : il < -f ? 1 : (u => u*u*(3-2*u))((f - il)/(2*f));
         let [r, gg, b] = p.rgb;
-        if(night > 0){ const glow = night*5*p.lf; r = r*(1-night*0.83) + glow; gg = gg*(1-night*0.84) + glow*0.55; b = b*(1-night*0.87); }
+        if(night > 0){ r *= 1 - night*0.83; gg *= 1 - night*0.84; b *= 1 - night*0.87; }
+        r *= 1 - p.lim; gg *= 1 - p.lim; b *= 1 - p.lim;
+        /* The thin-atmosphere blue wash (40 %) used to be painted over the whole
+           disc, which lifted the night side to a blue-grey and hid the continents.
+           It is now applied per pixel: unchanged for oceans and for land by day,
+           withdrawn from land at night so continents read as dark shapes (3.42). */
+        const w = 0.4*(1 - 0.65*night*p.lf);                            // night land keeps 35 % of the wash (tuned 3.42–3.44)
+        r += (100 - r)*w; gg += (165 - gg)*w; b += (255 - b)*w;
         d[p.i] = Math.min(255, r); d[p.i+1] = Math.min(255, gg); d[p.i+2] = Math.min(255, b); d[p.i+3] = p.a;
       }
       g.clearRect(0, 0, S, S); g.putImageData(id, 0, 0);
-      const limb = g.createRadialGradient(C, C, R*0.6, C, C, R);         // limb darkening
-      limb.addColorStop(0, 'rgba(0,0,0,0)'); limb.addColorStop(1, 'rgba(0,0,0,0.45)');
-      g.save(); g.beginPath(); g.arc(C, C, R, 0, Math.PI*2); g.clip(); g.fillStyle = limb; g.fillRect(0, 0, S, S); g.restore();
-      const atm = g.createRadialGradient(C, C, R - S/76, C, C, R + S/19);   // thin blue atmosphere
+      const atm = g.createRadialGradient(C, C, R - S/76, C, C, R + S/19);   // thin blue atmosphere: the ring at the edge only
       atm.addColorStop(0, 'rgba(100,165,255,0.4)'); atm.addColorStop(1, 'rgba(50,90,200,0)');
-      g.fillStyle = atm; g.beginPath(); g.arc(C, C, R + S/19, 0, Math.PI*2); g.fill();
+      g.fillStyle = atm; g.beginPath(); g.arc(C, C, R + S/19, 0, Math.PI*2); g.arc(C, C, R - S/76, 0, Math.PI*2, true); g.fill();
       return cv;
     }
   };
@@ -2239,8 +2248,21 @@ const LocGadget = (()=>{
       maybeWx(loc);
       const s = Math.max(1, Math.min(1.5, L.R/150));
       const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
-      const gR = 16*s, gBot = hy - 5*s, gY = gBot - (11 + 3)*s - gR + 4*s;
-      const x0 = (L.safe ? L.safe.l : 0) + 6*s, gX = x0 + gR;
+      /* Margins: everything (globe + its glow, flag, text incl. descenders) stays
+         at least MARGIN px from the stage's left and bottom edges, plus the
+         device safe-area inset (notch / home indicator) where the stage meets
+         the screen edge — at any window size or aspect ratio.              */
+      const MARGIN = 12;
+      const padL = MARGIN + (L.safe ? L.safe.l : 0);
+      const padB = MARGIN + (L.landscape && !L.reserve && L.safe ? L.safe.b : 0);
+      const gR = 16*s, glowR = (gR + 1)*19/18;
+      const x0 = padL, gX = x0 + glowR;
+      const cityFont0 = `300 ${10*s}px Oswald, sans-serif`;
+      ctx.save(); ctx.font = cityFont0;
+      const mt = ctx.measureText((loc.name || '') + ' 0°');
+      const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
+      ctx.restore();
+      const gBot = hy - padB - desc, gY = gBot - (11 + 3)*s - gR + 4*s;
       const flagH = 10*s, flagW = flagH*1.33, flagTop = gY - gR - 2*s - flagH*1.1;
       const live = Math.abs(nowMs() - Date.now()) < 30*60000;
       let temp = '', unit = '';
@@ -2254,9 +2276,9 @@ const LocGadget = (()=>{
       ctx.font = unitFont; const unitW = ctx.measureText(unit).width;
       ctx.restore();
       const totalW = cityW + tempW + unitW;
-      const lockX = temp ? gX - gR : Math.max(x0, gX - totalW/2);
+      const lockX = temp ? Math.max(x0, gX - gR) : Math.max(x0, gX - totalW/2);
       geo = { s, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, unitFont, cityW, tempW, temp, unit, lockX };
-      box = { x: x0 - 2, y: flagTop - 2, w: Math.max(gX + flagW, lockX + totalW) - x0 + 6, h: gBot + 3*s - flagTop + 2 };
+      box = { x: x0 - 2, y: flagTop - 2, w: Math.max(gX + flagW, lockX + totalW) - x0 + 6, h: gBot + desc - flagTop + 4 };
       LabelLayer.obstacle(box);
     },
     draw(st){
@@ -2285,6 +2307,306 @@ const LocGadget = (()=>{
   };
 })();
 
+/* ════════════════════════════════════════════════════════════════════
+   ISS — orbit, passes, alerts and live tracker (3.48)
+   • Orbit: the ISS's two-line element set (TLE) from CelesTrak, refreshed
+     every 12 h and cached (falls back to tle.ivanstanojevic.me, then to
+     the TLE built into this file). NETWORK: GitHub Pages only — the
+     Claude preview blocks it and uses the built-in TLE.
+   • Position: SGP4 (Vallado's near-Earth model, WGS-72), TEME frame →
+     Earth-fixed via GMST → topocentric altitude/azimuth.
+   • Visible = ISS above the horizon, in sunlight (cylindrical Earth
+     shadow, softened ~60 km at the edge), and the sky dark (sun below
+     −6°; fading in from −4°). Brightness from range and phase angle.
+   • Passes: scanned 36 h ahead in 20 s steps, edges refined to ~1 s.
+   • Alerts before the next visible pass (max altitude ≥ 10°): small
+     labels at the spot where the ISS will appear (on the horizon or
+     the screen edge), shown for 15 s at 60, 30, 10 and 5 min; from
+     2 min a live countdown that fades out between 5 s and 3 s before
+     the ISS appears there.
+   ════════════════════════════════════════════════════════════════════ */
+const ISS_TLE_BUILTIN = [
+  '1 25544U 98067A   26335.90958545  .00005323  00000+0  10229-3 0  9993',
+  '2 25544  51.6311 190.0513 0007429  83.4733 276.7102 15.49679019597757'
+];
+const SGP4 = (()=>{
+  const TWO_PI = 2*Math.PI, X2O3 = 2/3;
+  const mu = 398600.8, RE = 6378.135, XKE = 60/Math.sqrt(RE*RE*RE/mu);
+  const J2 = 0.001082616, J3 = -0.00000253881, J4 = -0.00000165597, J3OJ2 = J3/J2;
+  const num = (s)=> parseFloat(s.trim() || '0');
+  const expo = (s)=>{ s = s.trim(); if(!s) return 0;   // " 10229-3" → 0.10229e-3
+    const m = s.match(/^([+-]?)(\d+)([+-]\d)$/); return m ? +(m[1] + '0.' + m[2] + 'e' + m[3]) : 0; };
+  function parse(l1, l2){
+    const DEG = Math.PI/180;
+    const yy = +l1.slice(18, 20), days = num(l1.slice(20, 32));
+    const year = yy < 57 ? 2000 + yy : 1900 + yy;
+    const epochMs = Date.UTC(year, 0, 1) + (days - 1)*86400000;
+    return { epochMs, bstar: expo(l1.slice(53, 61)),
+      inclo: num(l2.slice(8, 16))*DEG, nodeo: num(l2.slice(17, 25))*DEG, ecco: +('0.' + l2.slice(26, 33).trim()),
+      argpo: num(l2.slice(34, 42))*DEG, mo: num(l2.slice(43, 51))*DEG, no: num(l2.slice(52, 63))*TWO_PI/1440 };
+  }
+  /** initialise (near-Earth only — fine for the ISS) */
+  function init(l1, l2){
+    const s = parse(l1, l2), { ecco, inclo, argpo, mo, bstar } = s;
+    const eccsq = ecco*ecco, omeosq = 1 - eccsq, rteosq = Math.sqrt(omeosq);
+    const cosio = Math.cos(inclo), cosio2 = cosio*cosio;
+    const ak = Math.pow(XKE/s.no, X2O3), d1 = 0.75*J2*(3*cosio2 - 1)/(rteosq*omeosq);
+    let del = d1/(ak*ak);
+    const adel = ak*(1 - del*del - del*(1/3 + 134*del*del/81));
+    del = d1/(adel*adel);
+    const no = s.no/(1 + del), ao = Math.pow(XKE/no, X2O3), sinio = Math.sin(inclo);
+    const po = ao*omeosq, con42 = 1 - 5*cosio2, con41 = -con42 - cosio2 - cosio2;
+    const posq = po*po, rp = ao*(1 - ecco);
+    const isimp = rp < 220/RE + 1;
+    let sfour = 78/RE + 1, qzms24 = Math.pow((120 - 78)/RE, 4);
+    const perige = (rp - 1)*RE;
+    if(perige < 156){ sfour = perige < 98 ? 20 : perige - 78; qzms24 = Math.pow((120 - sfour)/RE, 4); sfour = sfour/RE + 1; }
+    const pinvsq = 1/posq, tsi = 1/(ao - sfour), eta = ao*ecco*tsi, etasq = eta*eta, eeta = ecco*eta;
+    const psisq = Math.abs(1 - etasq), coef = qzms24*Math.pow(tsi, 4), coef1 = coef/Math.pow(psisq, 3.5);
+    const cc2 = coef1*no*(ao*(1 + 1.5*etasq + eeta*(4 + etasq)) + 0.375*J2*tsi/psisq*con41*(8 + 3*etasq*(8 + etasq)));
+    const cc1 = bstar*cc2, cc3 = ecco > 1e-4 ? -2*coef*tsi*J3OJ2*no*sinio/ecco : 0, x1mth2 = 1 - cosio2;
+    const cc4 = 2*no*coef1*ao*omeosq*(eta*(2 + 0.5*etasq) + ecco*(0.5 + 2*etasq)
+      - J2*tsi/(ao*psisq)*(-3*con41*(1 - 2*eeta + etasq*(1.5 - 0.5*eeta)) + 0.75*x1mth2*(2*etasq - eeta*(1 + etasq))*Math.cos(2*argpo)));
+    const cc5 = 2*coef1*ao*omeosq*(1 + 2.75*(etasq + eeta) + eeta*etasq);
+    const cosio4 = cosio2*cosio2, temp1 = 1.5*J2*pinvsq*no, temp2 = 0.5*temp1*J2*pinvsq, temp3 = -0.46875*J4*pinvsq*pinvsq*no;
+    const mdot = no + 0.5*temp1*rteosq*con41 + 0.0625*temp2*rteosq*(13 - 78*cosio2 + 137*cosio4);
+    const argpdot = -0.5*temp1*con42 + 0.0625*temp2*(7 - 114*cosio2 + 395*cosio4) + temp3*(3 - 36*cosio2 + 49*cosio4);
+    const xhdot1 = -temp1*cosio;
+    const nodedot = xhdot1 + (0.5*temp2*(4 - 19*cosio2) + 2*temp3*(3 - 7*cosio2))*cosio;
+    const o = { ...s, no, ao, con41, x1mth2, cc1, cc4, cc5, mdot, argpdot, nodedot, isimp, eta,
+      omgcof: bstar*cc3*Math.cos(argpo), xmcof: ecco > 1e-4 ? -X2O3*coef*bstar/eeta : 0,
+      nodecf: 3.5*omeosq*xhdot1*cc1, t2cof: 1.5*cc1,
+      xlcof: -0.25*J3OJ2*sinio*(3 + 5*cosio)/(Math.abs(cosio + 1) > 1.5e-12 ? 1 + cosio : 1.5e-12),
+      aycof: -0.5*J3OJ2*sinio, delmo: Math.pow(1 + eta*Math.cos(mo), 3), sinmao: Math.sin(mo), x7thm1: 7*cosio2 - 1 };
+    if(!isimp){
+      const cc1sq = cc1*cc1, d2 = 4*ao*tsi*cc1sq, tmp = d2*tsi*cc1/3, d3 = (17*ao + sfour)*tmp;
+      const d4 = 0.5*tmp*ao*tsi*(221*ao + 31*sfour)*cc1;
+      Object.assign(o, { d2, d3, d4, t3cof: d2 + 2*cc1sq, t4cof: 0.25*(3*d3 + cc1*(12*d2 + 10*cc1sq)),
+        t5cof: 0.2*(3*d4 + 12*cc1*d3 + 6*d2*d2 + 15*cc1sq*(2*d2 + cc1sq)) });
+    }
+    return o;
+  }
+  /** position (km, TEME) at time t (ms) */
+  function pos(o, t){
+    const ts = (t - o.epochMs)/60000;
+    const xmdf = o.mo + o.mdot*ts, argpdf = o.argpo + o.argpdot*ts, nodedf = o.nodeo + o.nodedot*ts;
+    let argpm = argpdf, mm = xmdf; const t2 = ts*ts;
+    let nodem = nodedf + o.nodecf*t2, tempa = 1 - o.cc1*ts, tempe = o.bstar*o.cc4*ts, templ = o.t2cof*t2;
+    if(!o.isimp){
+      const delomg = o.omgcof*ts, delm = o.xmcof*(Math.pow(1 + o.eta*Math.cos(xmdf), 3) - o.delmo), tmp = delomg + delm;
+      mm = xmdf + tmp; argpm = argpdf - tmp;
+      const t3 = t2*ts, t4 = t3*ts;
+      tempa = tempa - o.d2*t2 - o.d3*t3 - o.d4*t4;
+      tempe = tempe + o.bstar*o.cc5*(Math.sin(mm) - o.sinmao);
+      templ = templ + o.t3cof*t3 + t4*(o.t4cof + ts*o.t5cof);
+    }
+    const am = Math.pow(XKE/o.no, X2O3)*tempa*tempa, nm = XKE/Math.pow(am, 1.5);
+    let em = o.ecco - tempe; if(em < 1e-6) em = 1e-6;
+    mm = mm + o.no*templ;
+    let xlm = mm + argpm + nodem;
+    nodem %= TWO_PI; argpm %= TWO_PI; xlm %= TWO_PI; mm = (xlm - argpm - nodem) % TWO_PI;
+    const sinip = Math.sin(o.inclo), cosip = Math.cos(o.inclo);
+    const axnl = em*Math.cos(argpm); let tmp = 1/(am*(1 - em*em));
+    const aynl = em*Math.sin(argpm) + tmp*o.aycof, xl = mm + argpm + nodem + tmp*o.xlcof*axnl;
+    const u = (xl - nodem) % TWO_PI;
+    let eo1 = u, tem5 = 9999.9, ktr = 1, sineo1 = 0, coseo1 = 0;
+    while(Math.abs(tem5) >= 1e-12 && ktr <= 10){
+      sineo1 = Math.sin(eo1); coseo1 = Math.cos(eo1);
+      tem5 = 1 - coseo1*axnl - sineo1*aynl;
+      tem5 = (u - aynl*coseo1 + axnl*sineo1 - eo1)/tem5;
+      if(Math.abs(tem5) >= 0.95) tem5 = tem5 > 0 ? 0.95 : -0.95;
+      eo1 += tem5; ktr++;
+    }
+    const ecose = axnl*coseo1 + aynl*sineo1, esine = axnl*sineo1 - aynl*coseo1;
+    const el2 = axnl*axnl + aynl*aynl, pl = am*(1 - el2), rl = am*(1 - ecose);
+    const betal = Math.sqrt(1 - el2); tmp = esine/(1 + betal);
+    const sinu = am/rl*(sineo1 - aynl - axnl*tmp), cosu = am/rl*(coseo1 - axnl + aynl*tmp);
+    let su = Math.atan2(sinu, cosu);
+    const sin2u = (cosu + cosu)*sinu, cos2u = 1 - 2*sinu*sinu;
+    const tp = 1/pl, temp1 = 0.5*J2*tp, temp2 = temp1*tp;
+    const mrt = rl*(1 - 1.5*temp2*betal*o.con41) + 0.5*temp1*o.x1mth2*cos2u;
+    su = su - 0.25*temp2*o.x7thm1*sin2u;
+    const xnode = nodem + 1.5*temp2*cosip*sin2u, xinc = o.inclo + 1.5*temp2*cosip*sinip*cos2u;
+    const sinsu = Math.sin(su), cossu = Math.cos(su), snod = Math.sin(xnode), cnod = Math.cos(xnode);
+    const sini = Math.sin(xinc), cosi = Math.cos(xinc), xmx = -snod*cosi, xmy = cnod*cosi;
+    const r = mrt*RE;
+    return [r*(xmx*sinsu + cnod*cossu), r*(xmy*sinsu + snod*cossu), r*sini*sinsu];
+  }
+  return { init, pos };
+})();
+
+const ISS = (()=>{
+  const DEG = Math.PI/180, RE84 = 6378.137, F84 = 1/298.257223563;
+  const OFFSETS = [60, 30, 10, 5];                 // minutes: 15 s labels; 2 min → live countdown
+  let sat = null, tleAt = 0, passes = [], passKey = '', passFrom = 0, passTo = 0;
+  function useTLE(l1, l2, at){ try{ sat = SGP4.init(l1, l2); tleAt = at || sat.epochMs; passKey = ''; }catch(e){ console.warn('bad ISS TLE', e); } }
+  const okTLE = (l1, l2)=> /^1 25544/.test(l1 || '') && /^2 25544/.test(l2 || '') && l1.length >= 69 && l2.length >= 69;
+  { const c = Store.get('issTLE', null);
+    const builtinEpoch = SGP4.init(...ISS_TLE_BUILTIN).epochMs;
+    if(c && okTLE(c.l1, c.l2) && SGP4.init(c.l1, c.l2).epochMs > builtinEpoch) useTLE(c.l1, c.l2, c.at); else useTLE(...ISS_TLE_BUILTIN, 0); }
+  async function refresh(){
+    const c = Store.get('issTLE', null);
+    if(c && Date.now() - c.at < 12*3600e3) return;
+    const sources = [
+      async ()=>{ const r = await fetch('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE', { cache:'no-store' });
+        const t = (await r.text()).split(/\r?\n/).map(s => s.trimEnd()); const i = t.findIndex(s => s.startsWith('1 25544'));
+        return i >= 0 ? [t[i], t[i+1]] : null; },
+      async ()=>{ const r = await fetch('https://tle.ivanstanojevic.me/api/tle/25544', { cache:'no-store' });
+        const j = await r.json(); return [j.line1, j.line2]; }
+    ];
+    for(const src of sources){
+      try{ const [l1, l2] = await src() || [];
+        if(okTLE(l1, l2)){ Store.set('issTLE', { l1, l2, at: Date.now() }); useTLE(l1, l2, Date.now()); return; } }
+      catch(_){ /* blocked in the Claude preview, or offline → next source / built-in */ }
+    }
+  }
+  refresh(); setInterval(refresh, 3600e3);
+
+  const gmst = t => { const d = (t - Date.UTC(2000,0,1,12))/86400000;
+    return ((280.46061837 + 360.98564736629*d) % 360)*DEG; };
+  /** ISS geometry for an observer at time t */
+  function look(t, lat, lon){
+    const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
+    const x = cg*r[0] + sg*r[1], y = -sg*r[0] + cg*r[1], z = r[2];           // TEME → Earth-fixed
+    const la = lat*DEG, lo = lon*DEG, e2 = F84*(2 - F84), sl = Math.sin(la), cl = Math.cos(la);
+    const N = RE84/Math.sqrt(1 - e2*sl*sl);
+    const ox = N*cl*Math.cos(lo), oy = N*cl*Math.sin(lo), oz = N*(1 - e2)*sl;
+    const dx = x - ox, dy = y - oy, dz = z - oz;
+    const so = Math.sin(lo), co = Math.cos(lo);
+    const east = -so*dx + co*dy, north = -sl*co*dx - sl*so*dy + cl*dz, up = cl*co*dx + cl*so*dy + sl*dz;
+    const range = Math.hypot(dx, dy, dz);
+    const alt = Math.asin(up/range)/DEG, az = (Math.atan2(east, north)/DEG + 360) % 360;
+    // sunlight: distance from the Earth's shadow axis (cylinder), softened ~60 km
+    const sv = GeoData.sunVec(t), s = x*sv[0] + y*sv[1] + z*sv[2];
+    let lit = 1;
+    if(s < 0){ const perp = Math.sqrt(Math.max(0, x*x + y*y + z*z - s*s)); lit = Math.max(0, Math.min(1, (perp - RE84 + 30)/60)); }
+    // brightness: diffuse sphere, −1.8 mag at 1000 km and 90° phase
+    const cosb = -(dx*sv[0] + dy*sv[1] + dz*sv[2])/range, b = Math.acos(Math.max(-1, Math.min(1, cosb)));
+    const F = (Math.sin(b) + (Math.PI - b)*Math.cos(b))/Math.PI;
+    const mag = -1.8 + 5*Math.log10(range/1000) - 2.5*Math.log10(Math.max(1e-3, F)/(1/Math.PI));
+    return { alt, az, range, lit, mag };
+  }
+  /** 0..1: how visible the ISS is (above horizon × sunlit × dark sky) */
+  function vis(t, lat, lon, L_){
+    const l = L_ || look(t, lat, lon); if(l.alt <= 0) return 0;
+    const sun = Astro.sunAltAz(t, lat, lon).alt;
+    return l.lit*Math.max(0, Math.min(1, (-4 - sun)/2))*Math.min(1, l.alt/1.5);
+  }
+  /** find visible passes in [t0, t1] */
+  function scan(t0, t1, lat, lon){
+    const out = [], STEP = 20000;
+    let prev = vis(t0, lat, lon) > 0.5, cur = null;
+    const edge = (a, b, rising)=>{ for(let i = 0; i < 15; i++){ const m = (a + b)/2; ((vis(m, lat, lon) > 0.5) === rising) ? (b = m) : (a = m); } return b; };
+    for(let t = t0 + STEP; t <= t1; t += STEP){
+      const v = vis(t, lat, lon) > 0.5;
+      if(v && !prev){ cur = { start: edge(t - STEP, t, true), maxAlt: -90, maxT: 0, minMag: 99 }; }
+      if(v && cur){ const l = look(t, lat, lon); if(l.alt > cur.maxAlt){ cur.maxAlt = l.alt; cur.maxT = t; } cur.minMag = Math.min(cur.minMag, l.mag); }
+      if(!v && prev && cur){ cur.end = edge(t - STEP, t, false); out.push(cur); cur = null; }
+      prev = v;
+    }
+    if(cur){ cur.end = t1; out.push(cur); }
+    for(const p of out){ const a = look(p.start, lat, lon), b = look(p.end, lat, lon); p.startAz = a.az; p.startAlt = a.alt; p.endAz = b.az; p.endAlt = b.alt; }
+    return out;
+  }
+  function ensurePasses(t, loc){
+    const key = `${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}|${sat && sat.epochMs}`;
+    if(key === passKey && t >= passFrom && t < passTo - 12*3600e3) return;
+    passKey = key; passFrom = t - 2*3600e3; passTo = t + 36*3600e3;
+    passes = sat ? scan(passFrom, passTo, loc.lat, loc.lon) : [];
+  }
+  /** next pass worth an alert (max altitude ≥ 10°) whose start is after t − 1 s */
+  const nextPass = t => passes.find(p => p.start > t - 1000 && p.maxAlt >= 10);
+
+  /* ── drawing ──────────────────────────────────────────────────────── */
+  function draw(st){
+    if(!sat || !st.loc) return;
+    const t = st.now, { lat, lon } = st.loc;
+    ensurePasses(t, st.loc);
+    const l = look(t, lat, lon), v = vis(t, lat, lon, l);
+    if(v > 0.01){
+      const sc = bodyScale();
+      // trail: last 45 s, fading
+      ctx.save(); ctx.lineCap = 'round';
+      let last = null;
+      for(let k = 9; k >= 0; k--){
+        const tt = t - k*5000, lk = look(tt, lat, lon); if(lk.alt <= 0){ last = null; continue; }
+        const p = apparentXY(lk.alt, lk.az, st);
+        if(last){ ctx.strokeStyle = `rgba(255,250,235,${(0.35*v*(1 - k/10)*lk.lit).toFixed(3)})`; ctx.lineWidth = 1.6*sc;
+          ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+        last = p;
+      }
+      // predicted path: next 3 min, faint dashes
+      ctx.setLineDash([2*sc, 5*sc]); ctx.strokeStyle = `rgba(255,255,255,${(0.18*v).toFixed(3)})`; ctx.lineWidth = 1*sc;
+      ctx.beginPath(); let pen = false;
+      for(let k = 1; k <= 18; k++){ const lk = look(t + k*10000, lat, lon); if(lk.alt <= 0 || lk.lit < 0.5) break;
+        const p = apparentXY(lk.alt, lk.az, st); pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true; }
+      ctx.stroke(); ctx.setLineDash([]);
+      // the ISS: a bright point, size/brightness from magnitude
+      const p = apparentXY(l.alt, l.az, st), bright = Math.max(0.35, Math.min(1, (1.5 - l.mag)/4));
+      const rr = (1.6 + 1.6*bright)*sc;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr*3);
+      g.addColorStop(0, `rgba(255,252,240,${(0.5*v*bright).toFixed(3)})`); g.addColorStop(1, 'rgba(255,252,240,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rr*3, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = `rgba(255,253,245,${v.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      if(Labels.on) LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false });
+    }
+  }
+  /** where the ISS will appear, kept on screen: horizon / left / right edge */
+  function entryPoint(p, st){
+    const hy = (L.h - L.reserve)*CONFIG.horizonFrac, P = apparentXY(p.startAlt, p.startAz, st), m = 24;
+    return { x: Math.max(m, Math.min(L.w - m, P.x)), y: Math.max(m, Math.min(hy - m, P.y)), off: P.x < m ? -1 : P.x > L.w - m ? 1 : 0 };
+  }
+  function drawAlert(st, t){
+    const p = nextPass(t); if(!p) return;
+    const dt = (p.start - t)/1000;                     // seconds until it appears
+    let a = 0, text = '';
+    const clock = Time.fmtTime(st.loc.tz, p.start);
+    if(dt <= 120 && dt > 3){                           // live countdown, fading out 5 s → 3 s
+      a = Math.min(1, (120 - dt)/0.6)*Math.max(0, Math.min(1, (dt - 3)/2));
+      const s = Math.ceil(dt); text = `ISS in ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;
+    } else {
+      for(const m of OFFSETS){
+        const since = m*60 - dt;                       // seconds since this alert began
+        if(since >= 0 && since < 15){ a = Math.min(1, since/0.6)*Math.min(1, (15 - since)/2);
+          text = `ISS in ${m === 60 ? '1 h' : m + ' min'} · ${clock}`; break; }
+      }
+    }
+    if(a <= 0.01) return;
+    const e = entryPoint(p, st), s = 2*Math.max(1, Math.min(1.4, L.R/150));   // 3.49: doubled (was too small)
+    ctx.save();
+    ctx.font = `400 ${10*s}px Oswald, sans-serif`; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(text).width, pad = 6*s, bh = 18*s, bw = tw + pad*2 + (e.off ? 8*s : 10*s);
+    // box sits beside the entry point, toward the inside of the screen
+    let bx = e.off < 0 ? e.x : e.off > 0 ? e.x - bw : e.x - bw/2;
+    let by = e.y - bh - 8*s;
+    if(e.off) by = e.y - bh/2;
+    const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    bx = Math.max(6, Math.min(L.w - bw - 6, bx)); by = Math.max(6, Math.min(hy - bh - 6, by));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(12,18,28,0.72)'; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4*s) : ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.textAlign = 'left';
+    const tx = bx + pad + (e.off < 0 ? 8*s : e.off > 0 ? 0 : 0);
+    ctx.fillText(text, tx, by + bh/2 + 0.5);
+    // marker: a small ring on the exact spot (or an arrow at the screen edge)
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2*s;
+    if(e.off){ const ax = e.off < 0 ? bx + 4*s : bx + bw - 4*s, d = e.off*3.5*s;
+      ctx.beginPath(); ctx.moveTo(ax + d, by + bh/2); ctx.lineTo(ax - d, by + bh/2 - 3.5*s); ctx.lineTo(ax - d, by + bh/2 + 3.5*s); ctx.closePath(); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(e.x, e.y, 3.5*s, 0, Math.PI*2); ctx.stroke(); }
+    ctx.restore();
+  }
+  return {
+    draw,
+    drawAlert: st => { if(sat && st.loc){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
+    get passes(){ return passes; },
+    get tleEpoch(){ return sat ? sat.epochMs : 0; },
+    nextPass: t => { if(State.loc) ensurePasses(t, State.loc); return nextPass(t); },
+    look: (t, lat, lon) => look(t, lat, lon),
+    _sgp4: SGP4
+  };
+})();
+
 
 function drawGlare(){
   // Original: faint glass glare over the top 45 % of the window
@@ -2300,7 +2622,11 @@ function drawDial(st){
   drawGlare();
   ctx.save();
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
-  if(F.faceFill){ ctx.fillStyle = F.faceFill; ctx.beginPath(); ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2); ctx.fill(); }
+  if(F.faceFill){
+    // 2 % at night → 4 % by day, following the same hour-long dawn/dusk blend as the ink (DialTone)
+    const fa = F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x;
+    ctx.fillStyle = `rgba(255,255,255,${fa.toFixed(4)})`; ctx.beginPath(); ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2); ctx.fill();
+  }
   // Guide circle: very thin, dim, dotted — keeps the hour positions readable over busy skies
   if(F.ringR){
   ctx.save();
@@ -2565,6 +2891,18 @@ const AstroPanel = (()=>{
       if(pl.name === 'saturn') html += wide('Rings', `tilted ${Math.abs(pl.poleB).toFixed(1)}° (${pl.poleB >= 0 ? 'north' : 'south'} face)`);
       html += wide('Distance', fmtDistance(pl.distAU*AU));
       if(pl.name === 'jupiter') html += `<tr><td colspan="${cols}" style="padding:10px 0 0;text-align:center">${galileanSVG(now)}</td></tr>`;
+    }
+    // ── ISS: next visible passes (full panel only)
+    if(!only && ISS.tleEpoch){
+      const ps = ISS.passes.filter(q => q.end > now && q.maxAlt >= 10).slice(0, 3);
+      html += hr() + hd('', 'ISS · visible passes');
+      if(!ps.length) html += wide('Next', 'none in the next day and a half');
+      for(const q of ps){
+        const day = fd(q.start), mins = Math.round((q.end - q.start)/60000);
+        html += wide(`${day} ${f(q.start)}`, `${compass(q.startAz)} → ${compass(q.endAz)} · max ${Math.round(q.maxAlt)}° · ${mins} min · mag ${q.minMag < 0 ? '−' : ''}${Math.abs(q.minMag).toFixed(1)}`);
+      }
+      const ageD = (now - ISS.tleEpoch)/86400000;
+      html += wide('Orbit data', ageD < 1.5 ? 'current' : `${Math.round(ageD)} days old${ageD > 7 ? ' — times may be off' : ''}`);
     }
     if(!only) html += hr();
     return `<table style="font-size:11px;color:rgba(255,255,255,${only ? 0.8 : 0.55});font-family:${font};border-collapse:collapse;${target ? 'width:auto;table-layout:auto' : 'width:100%;table-layout:fixed'}">${target ? '' : colgroup()}${html}</table>`;
@@ -3108,7 +3446,13 @@ function refreshDay(force, quick){
 
 let lastPanel = 0, fpsAcc = 0, fpsN = 0, lastT = 0;
 /* Time source. Normally the real clock; the test bar can override it. */
-const Sim = { t:null, showAll:false, hideMin:false, hideSec:false };  // hide*: set by the test bar while playing/scrubbing   // showAll: draw stars regardless of daylight (test bar)
+const Sim = { _t:null, follow:null, showAll:false, hideMin:false, hideSec:false };
+/* Sim.t: the test bed's instant (null = real clock). `follow` makes it run at
+   real speed from a jump (ISS button); any other assignment stops that.   */
+Object.defineProperty(Sim, 't', {
+  get(){ return this.follow ? this.follow.t0 + (Date.now() - this.follow.w0) : this._t; },
+  set(v){ this._t = v; this.follow = null; }
+});  // hide*: set by the test bar while playing/scrubbing   // showAll: draw stars regardless of daylight (test bar)
 const nowMs = ()=> Sim.t ?? Date.now();
 
 function frame(ts){
@@ -3134,10 +3478,12 @@ function frame(ts){
   drawPlanets(State);
   drawMoon(State);
   drawSun(State);
+  ISS.draw(State);
   LabelLayer.draw();
   drawDial(State);
   drawHands(State);
   LocGadget.draw(State);
+  ISS.drawAlert(State);
 
   if(State.now - lastPanel > 1000){
     lastPanel = State.now;
@@ -3167,7 +3513,7 @@ const TestBar = !CONFIG.testBar ? null : (()=>{
   const HR = 3600e3, SPEEDS = [['30 min/s',HR/2],['1 h/s',HR],['3 h/s',3*HR],['6 h/s',6*HR],['24 h/s',24*HR]];
   bar.innerHTML = `<div class="tbRow"><button id="tbLive">Live</button><button id="tbToday">Today</button>
       <button id="tbPlay" title="Run time forward">▶</button><button id="tbSpeed" title="Playback speed">24 h/s</button>
-      <button id="tbAll" title="Draw stars even in daylight">Daylight stars</button>
+      <button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbISS" title="Jump to just before an alert for the next visible ISS pass, then run at real speed">ISS −2m</button>
       <button id="tbLabels" title="Planet and star names">Labels</button>
       <select id="tbCity" aria-label="Location"></select><span id="tbTime">—</span><span id="tbBuild" style="opacity:.4;font-size:10px;margin-left:8px">${BUILD}</span></div>
     <input id="tbDate" class="tbRange" type="range" min="0" max="${DAYS}" step="1" value="0" aria-label="Date">
@@ -3312,7 +3658,21 @@ const TestBar = !CONFIG.testBar ? null : (()=>{
   const allBtn = bar.querySelector('#tbAll');
   Sim.showAll = !!Store.get('testShowAll', false); allBtn.classList.toggle('on', Sim.showAll);
   allBtn.addEventListener('click', ()=>{ Sim.showAll = !Sim.showAll; Store.set('testShowAll', Sim.showAll); allBtn.classList.toggle('on', Sim.showAll); });
-  setInterval(()=>{ if(!sim){ sync(Date.now()); show(); } }, 1000);
+  setInterval(()=>{ if(!sim){ sync(Date.now()); show(); } else if(Sim.follow){ sync(nowMs()); show(); } }, 1000);
+  /* ISS: each press jumps to 10 s before the next alert of the next visible
+     pass and runs at real speed — cycling through the 2, 5, 10, 30 and 60-min
+     alerts — so the countdown and the pass can be watched without waiting.  */
+  const issBtn = bar.querySelector('#tbISS'), ISS_STEPS = [2, 5, 10, 30, 60]; let issIx = 0;
+  issBtn.addEventListener('click', ()=>{
+    stop(); const base = sim ? nowMs() : Date.now(), m = ISS_STEPS[issIx];
+    let p = ISS.nextPass(base + 5000);
+    if(p && p.start - m*60000 - 10000 < base - 1000 && issIx === 0) p = ISS.nextPass(p.start + 60000);
+    if(!p){ issBtn.textContent = 'No ISS pass'; setTimeout(()=>{ issBtn.textContent = `ISS −${ISS_STEPS[issIx]}m`; }, 1500); return; }
+    const target = p.start - m*60000 - 10000;
+    sim = true; Sim.t = target; Sim.follow = { t0: target, w0: Date.now() };
+    sync(target); apply();
+    issIx = (issIx + 1) % ISS_STEPS.length; issBtn.textContent = `ISS −${ISS_STEPS[issIx]}m`;
+  });
   return {
     init(){ setOrigin(); syncCity(); sync(Date.now()); apply(); },
     relocate(){ setOrigin(); paintedDay = null; syncCity(); sync(nowMs()); apply(); }
