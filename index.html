@@ -86,11 +86,11 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
 #lpPanel{position:absolute;top:0;right:0;bottom:0;width:33%;box-sizing:border-box;
   background:rgba(8,12,20,0.75);border-left:1px solid rgba(255,255,255,0.08);overflow:hidden}
-#lpBtns{height:40px;display:flex;align-items:center;justify-content:flex-end;padding:0 6px}
+#lpBtns{height:calc(40px + var(--sat));display:flex;align-items:center;justify-content:flex-end;padding:var(--sat) calc(6px + var(--sar)) 0 6px}
 #lpClose{background:none;border:none;color:rgba(255,255,255,0.55);cursor:pointer;
   font-size:22px;line-height:1;width:36px;height:36px;padding:0;border-radius:6px}
 #lpClose:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.06)}
-#lpInfo{padding:4px 12px;display:flex;flex-direction:column;gap:3px}
+#lpInfo{padding:4px calc(12px + var(--sar)) 4px 12px;display:flex;flex-direction:column;gap:3px}
 #lpName{font-size:18px;font-weight:500;color:rgba(255,255,255,0.95);line-height:1.2}
 #lpCountryRow{display:flex;align-items:center;gap:6px;margin-top:2px}
 #lpFlag{width:16px;height:12px;object-fit:cover;border-radius:1px}
@@ -102,7 +102,7 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 .lpKV span:last-child{font-size:12px;color:rgba(255,255,255,0.88)}
 #lpTemp{font-size:12px;color:rgba(255,255,255,0.88);margin-top:4px}
 #lpHint{font-size:9px;color:rgba(255,255,255,0.25);margin-top:10px;letter-spacing:.06em;line-height:1.5}
-#lpCities{position:absolute;bottom:8px;left:12px;display:flex;align-items:center;gap:7px;cursor:pointer;
+#lpCities{position:absolute;bottom:calc(8px + var(--sab));left:12px;display:flex;align-items:center;gap:7px;cursor:pointer;
   padding:4px 0;font-size:11px;font-weight:300;color:rgba(255,255,255,0.75);letter-spacing:.05em;user-select:none}
 #lpCities path{opacity:0}
 #lpCities.on path{opacity:1}
@@ -232,7 +232,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.56 · 2026-12-03';
+const BUILD = 'step3.58 · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1605,7 +1605,7 @@ function altToPx(alt, topPx){
     whose unlit side is filled with exactly the same paints (see drawMoon). */
 function skyPaints(st){
   const { zen, hor } = skyColors(st.sun.alt);
-  const p = skyXY(st.sun.alt, st.sun.az, st.day.facing);
+  const p = skyXY(st.sun.alt, st.sun.az, st.face);
   const g = ctx.createLinearGradient(0,0,0,p.horizonY);
   g.addColorStop(0, Color.css(zen));
   g.addColorStop(1, Color.css(hor));
@@ -1632,7 +1632,7 @@ function drawSky(st){
 function drawSun(st){
   const { az } = st.sun, alt = st.sun.app;                  // apparent altitude
   if(alt < -2*SUN_SEMI_DIAM) return;                        // fully below the horizon
-  const p = skyXY(alt, az, st.day.facing);
+  const p = skyXY(alt, az, st.face);
   const r = sunRadiusPx();
   ctx.save();
   ctx.beginPath(); ctx.rect(0,0,L.w,p.horizonY); ctx.clip();  // horizon hides the lower limb
@@ -1758,7 +1758,7 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
 const skyDarkness = sunAlt => clamp01((-sunAlt - 2)/10);
 const bodyScale = ()=> Math.max(0.8, Math.min(1.6, L.R/170));
 function apparentXY(alt, az, st){
-  return skyXY(alt + Astro.refraction(alt), az, st.day.facing);
+  return skyXY(alt + Astro.refraction(alt), az, st.face);
 }
 /** B−V colour index → RGB (approximate blackbody tint) */
 function bvColor(bv){
@@ -2934,7 +2934,7 @@ const BodyPopup = (()=>{
     const out = [], hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     if(!st.sun || !st.sky || !st.day) return out;           // before the first frame
     const add = (name, p, r)=>{ for(const x of Proj.xs(p.x, r)) if(x > -r && x < L.w + r && p.y < hy + r) out.push({ name, x, y:p.y, r }); };
-    if(st.sun.app > -2*SUN_SEMI_DIAM) add('sun', skyXY(st.sun.app, st.sun.az, st.day.facing), sunRadiusPx());
+    if(st.sun.app > -2*SUN_SEMI_DIAM) add('sun', skyXY(st.sun.app, st.sun.az, st.face), sunRadiusPx());
     const mo = st.sky.moon;
     if(mo && mo.alt > -2) add('moon', apparentXY(mo.alt, mo.az, st), sunRadiusPx()*mo.semiDiam/SUN_SEMI_DIAM);
     for(const pl of st.sky.planets) if(pl.alt > -1)
@@ -2954,8 +2954,9 @@ const BodyPopup = (()=>{
     const b = bodies(State).find(o => o.name === open); if(!b) return;
     const S = stageRect(), pw = el.offsetWidth, ph = el.offsetHeight, m = 8;
     const ox = S.left + b.x, oy = S.top + b.y, edge = b.r + 8;
-    const minL = Math.max(4, S.left + 4), maxL = Math.min(innerWidth, S.right) - pw - 4;
-    const minT = Math.max(4, S.top + 4), maxT = Math.max(minT, (ph + 8 > S.bottom - S.top ? innerHeight : S.bottom) - ph - 4);
+    const sf = L.safe || { t:0, r:0, b:0, l:0 };
+    const minL = Math.max(4 + sf.l, S.left + 4), maxL = Math.min(innerWidth - sf.r, S.right) - pw - 4;
+    const minT = Math.max(4 + sf.t, S.top + 4), maxT = Math.max(minT, (ph + 8 > S.bottom - S.top ? innerHeight : S.bottom) - ph - 4);
     const cl = (v, a, z)=> Math.max(a, Math.min(z, v));
     const cands = [
       { left: ox + edge,       top: cl(oy - ph/2, minT, maxT) },   // right
@@ -3163,8 +3164,10 @@ const LocPicker = (()=>{
     const m = 6, s = 9, gap = 8, w = s*2 + m*2, h = s*2*3 + gap*2 + m*2, ix = m + w/2;
     const ys = [m + m + s, m + m + s + gap + s*2, m + m + s + 2*(gap + s*2)];
     const hy0 = m + h + 8, hh = s*2 + m*2, hyC = hy0 + hh/2;          // home button: its own pill below
-    hits = { in:{ x:ix, y:ys[0], r:s + 6 }, out:{ x:ix, y:ys[1], r:s + 6 }, reset:{ x:ix, y:ys[2], r:s + 6 }, home:{ x:ix, y:hyC, r:s + 6 } };
-    g.save();
+    // keep clear of the iPhone status bar / Dynamic Island (top) and the notch (left in landscape)
+    const ox = L.safe ? L.safe.l : 0, oy = L.safe ? L.safe.t : 0;
+    hits = { in:{ x:ox+ix, y:oy+ys[0], r:s + 6 }, out:{ x:ox+ix, y:oy+ys[1], r:s + 6 }, reset:{ x:ox+ix, y:oy+ys[2], r:s + 6 }, home:{ x:ox+ix, y:oy+hyC, r:s + 6 } };
+    g.save(); g.translate(ox, oy);
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, w, h, 5) : g.rect(m, m, w, h); g.fill();
     g.lineWidth = 1.3; g.lineCap = 'round';
     const col = a => `rgba(220,220,220,${(0.75*a).toFixed(2)})`;
@@ -3409,7 +3412,39 @@ const Panel = (()=>{
    MAIN — state + loop. The loop is the "exitFrame": compute state,
    draw layers, and refresh the panel once a second.
    ════════════════════════════════════════════════════════════════════ */
-const State = { loc:null, now:0, wall:null, sun:null, day:null, dayKey:'', fps:60 };
+const State = { loc:null, now:0, wall:null, sun:null, day:null, dayKey:'', fps:60, face:180 };
+
+/* Which way the sky view faces at this moment (3.57). By day: the side the
+   noon sun crosses (State.day.facing). At night: the side the night sky
+   culminates (State.day.nightFacing). Where these differ (tropics, part of
+   the year) the view turns between them during twilight — sun from −1° to
+   −9° — always swinging through the west, so dusk and dawn retrace the same
+   path. On screen it can move at most 45° per second of wall-clock time,
+   so test-bed jumps and fast play glide instead of snapping.              */
+const Facing = (()=>{
+  let shown = null, last = 0;
+  const MAX_DEG_PER_S = 45;
+  function target(st){
+    const d = st.day; if(!d) return 180;
+    const dayF = d.facing, nightF = d.nightFacing == null ? dayF : d.nightFacing;
+    if(dayF === nightF) return dayF;
+    const u = Math.max(0, Math.min(1, (-1 - st.sun.alt)/8)), e = u*u*(3 - 2*u);
+    const delta = dayF === 180 ? 180 : -180;            // 180→270→360 (via west) or 0→−90→−180 (via west)
+    return dayF + delta*e;
+  }
+  return {
+    step(st){
+      const tg = target(st), now = performance.now();
+      if(shown == null){ shown = tg; last = now; return ((shown % 360) + 360) % 360; }
+      const dt = Math.min(250, now - last); last = now;
+      let d = ((tg - shown + 540) % 360) - 180;           // shortest way
+      // keep the swing on the west side: if both ways are equal (exactly 180°), go via +
+      const maxStep = MAX_DEG_PER_S*dt/1000;
+      shown += Math.max(-maxStep, Math.min(maxStep, d));
+      return ((shown % 360) + 360) % 360;
+    }
+  };
+})();
 
 /* Per-day data. The sun part (needed to draw) is computed at once; the
    moon/planet events and phase dates (panel only, ~80 % of the cost) are
@@ -3424,6 +3459,11 @@ function refreshDay(force, quick){
     State.day = Astro.sunDay(loc.lat, loc.lon, t0); State.dayKey = key;
     const noonAz = Astro.sunAltAz(State.day.noon, loc.lat, loc.lon).az;
     State.day.facing = (noonAz > 90 && noonAz < 270) ? 180 : 0;   // sun culminates south → face south
+    // Night side: where the night sky (around the point opposite the sun,
+    // declination = −sun's) culminates. Differs from the day side in the
+    // tropics for part of the year (La Paz, Singapore, Mumbai…).
+    const decAnti = -Sky.sunEquatorial(State.day.noon).dec;
+    State.day.nightFacing = decAnti < loc.lat ? 180 : 0;
     const slow = ()=>{
       if(State.dayKey !== key) return;
       State.day.moon = Sky.moonDay(loc.lat, loc.lon, t0);
@@ -3461,6 +3501,7 @@ function frame(ts){
   State.wall = Time.wall(State.loc.tz, State.now);
   State.sun  = Astro.sunAltAz(State.now, State.loc.lat, State.loc.lon);
   State.sun.app = State.sun.alt + Astro.refraction(State.sun.alt);
+  if(State.day) State.face = Facing.step(State);
   { const { lat, lon } = State.loc, t = State.now;
     State.sky = { moon: Sky.moon(t, lat, lon),
                   planets: Sky.PLANETS.map(n => Sky.planet(n, t, lat, lon)),
