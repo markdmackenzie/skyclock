@@ -1,0 +1,1 @@
+City tiles for the Sky Clock location picker: GeoNames cities with population >= 15,000 (via the geonamescache package, CC BY 4.0, geonames.org), split into 15-degree tiles t<latBand>_<lonBand>.json; latBand = floor((lat+90)/15), lonBand = floor((lon+180)/15). Rows: [name, countryCode, lat, lon, population, timezone], sorted by population.

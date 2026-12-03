@@ -86,6 +86,9 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
 #lpPanel{position:absolute;top:0;right:0;bottom:0;width:33%;box-sizing:border-box;
   background:rgba(8,12,20,0.75);border-left:1px solid rgba(255,255,255,0.08);overflow:hidden}
+#locPicker.lpPortrait #lpPanel{top:62%;left:0;right:0;bottom:0;width:auto;border-left:none;background:rgba(8,12,20,0.94);
+  border-top:1px solid rgba(255,255,255,0.08);padding-bottom:var(--sab)}
+#locPicker.lpPortrait #lpBtns{height:40px;padding-top:0}
 #lpBtns{height:calc(40px + var(--sat));display:flex;align-items:center;justify-content:flex-end;padding:var(--sat) calc(6px + var(--sar)) 0 6px}
 #lpClose{background:none;border:none;color:rgba(255,255,255,0.55);cursor:pointer;
   font-size:22px;line-height:1;width:36px;height:36px;padding:0;border-radius:6px}
@@ -102,10 +105,6 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 .lpKV span:last-child{font-size:12px;color:rgba(255,255,255,0.88)}
 #lpTemp{font-size:12px;color:rgba(255,255,255,0.88);margin-top:4px}
 #lpHint{font-size:9px;color:rgba(255,255,255,0.25);margin-top:10px;letter-spacing:.06em;line-height:1.5}
-#lpCities{position:absolute;bottom:calc(8px + var(--sab));left:12px;display:flex;align-items:center;gap:7px;cursor:pointer;
-  padding:4px 0;font-size:11px;font-weight:300;color:rgba(255,255,255,0.75);letter-spacing:.05em;user-select:none}
-#lpCities path{opacity:0}
-#lpCities.on path{opacity:1}
 /* Tap a body → info overlay (styling from the original project's popup) */
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
   background:rgba(12,18,28,0.80);border:1px solid rgba(255,255,255,0.12);border-radius:8px;
@@ -200,7 +199,6 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
       <div id="lpTemp"></div>
       <div id="lpHint">TAP GLOBE<br>TO SELECT</div>
     </div>
-    <div id="lpCities" role="checkbox"><svg width="12" height="12" viewBox="0 0 13 13"><rect x="1" y="1" width="11" height="11" rx="2" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/><path d="M3 6.5l2.5 2.5L10 4" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Show Cities</span></div>
   </div>
 </div>
 <div id="astroPopup" role="dialog" aria-label="Sky object info"><div id="astroPopupContent"></div><button id="astroPopupClose" aria-label="Close">×</button></div>
@@ -232,7 +230,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.58 TEST · 2026-12-03';
+const BUILD = 'step3.63 TEST · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3022,12 +3020,16 @@ const BodyPopup = (()=>{
       Pages only; blocked in the Claude preview.                            */
 const LocPicker = (()=>{
   const el = $('locPicker'), cv = $('lpGlobe'), g = cv.getContext('2d');
-  const Z_MIN = 1, Z_MAX = 6;
+  /* Zoom: 1× shows the whole hemisphere; 11× shows an area about the size of
+     Texas (~11° across); 20× and 36× (3.63) go down to ~3.5° across, about
+     San Diego to Los Angeles. The + / − buttons step through ZOOM_STEPS;
+     pinch and the wheel zoom smoothly within the same range.             */
+  const Z_MIN = 1, Z_MAX = 36, ZOOM_STEPS = [1, 2, 3.5, 6, 11, 20, 36];
   let isOpen = false, raf = null, dirty = false;
-  let W = 0, H = 0, dpr = 1, R0 = 0, GCX = 0, rectKey = '';
+  let W = 0, H = 0, dpr = 1, R0 = 0, GCX = 0, GCY = 0, ZH = 0, ZW = 0, rectKey = '';
   let zoom = 1, lon = 0, lat = 0;                 // lat = vertical pan (radians)
   let interacting = false, tween = null, inertia = null;
-  let sel = null, changed = false, showCities = false, hits = {};
+  let sel = null, changed = false, showCities = false, hits = {}, shown = [], coastLines = null;
   const ptrs = new Map(); let drag = null, pinch = null, wasPinch = false, vel = { t:0, lon:0, lat:0, pt:0, plon:0, plat:0 };
   const regionName = (()=>{ try{ const dn = new Intl.DisplayNames(['en'], { type:'region' }); return cc => { try{ return dn.of(cc); }catch(_){ return cc; } }; }catch(_){ return cc => cc; } })();
 
@@ -3042,16 +3044,21 @@ const LocPicker = (()=>{
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = w; H = h; cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    const zone = w - Math.round(w*0.33);
-    R0 = Math.max(20, Math.floor(Math.min(zone, h)/2) - 10); GCX = zone/2;
+    // Landscape: globe on the left two-thirds, details on the right third.
+    // Portrait (3.59): globe on the top 62 %, details below. Fixed shares.
+    const port = h > w; el.classList.toggle('lpPortrait', port);
+    const zw = port ? w : w - Math.round(w*0.33), zh = port ? Math.round(h*0.62) : h;
+    ZH = zh; ZW = zw;
+    R0 = Math.max(20, Math.floor(Math.min(zw, zh - (port ? (L.safe ? L.safe.t : 0) : 0))/2) - 10);
+    GCX = zw/2; GCY = port ? (L.safe ? L.safe.t : 0)/2 + zh/2 : zh/2;
     lat = clampLat(lat); dirty = true;
   }
   const Rz = ()=> R0*zoom;
-  const centre = ()=> ({ x: GCX, y: H/2 + Rz()*Math.sin(lat) });
+  const centre = ()=> ({ x: GCX, y: GCY + Rz()*Math.sin(lat) });
   /** vertical pan only when the zoomed globe is taller than the window, kept 10 px inside */
   function clampLat(la){
-    const R = Rz(); if(R*2 <= H) return 0;
-    const sMin = (10 - H/2 + R)/R, sMax = (H - 10 - H/2 - R)/R;
+    const R = Rz(), Z = ZH || H; if(R*2 <= Z) return 0;
+    const sMin = (10 - GCY + R)/R, sMax = (Z - 10 - GCY - R)/R;
     const lo = Math.min(sMin, sMax), hi = Math.max(sMin, sMax);
     return Math.asin(Math.max(-1, Math.min(1, Math.max(lo, Math.min(hi, Math.sin(la))))));
   }
@@ -3073,11 +3080,149 @@ const LocPicker = (()=>{
     for(const c of (GeoData.cities || [])) if(!seen.has(c.name + '|' + c.cc)) out.push(c);
     return out;
   };
-  /** dots shown with "Show Cities": the clock's list at 1–2×, plus 180 major cities from 2× */
-  const shownCities = ()=> zoom >= 2 ? CITIES.concat((GeoData.cities || []).filter(c => c.big && !CITIES.some(k => k.name === c.name))) : CITIES;
+  /* ── Cities in view (3.61) ────────────────────────────────────────────
+     Zoomed in (any zoom above 1×), the 12 most populous cities in view are
+     shown — dots exactly on their places, names placed to avoid each other.
+     Source: GeoNames cities of 15,000+ people (~34,000), stored in the repo
+     as 15° tiles (cities/t<latBand>_<lonBand>.json) and fetched only for
+     the part of the globe in view, then cached. NETWORK: works on GitHub
+     Pages (same site); in the Claude preview, or offline, it falls back to
+     the 431 built-in world cities.                                       */
+  const TOP_N = 12;
+  const Tiles = (()=>{
+    const cache = new Map();                          // key → array | 'loading' | 'failed'
+    let anyFailed = false;
+    const key = (i, j) => `${i}_${j}`;
+    function want(i, j){
+      const k = key(i, j); if(cache.has(k)) return;
+      cache.set(k, 'loading');
+      fetch(`cities/t${k}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+        .then(rows => { cache.set(k, rows.map(([name, cc, lat, lon, pop, tz]) => ({ name, cc, lat, lon, pop, tz }))); dirty = true; })
+        .catch(() => { cache.set(k, 'failed'); anyFailed = true; dirty = true; });
+    }
+    return {
+      /** cities of the tiles covering the given points; starts fetches for missing tiles */
+      citiesFor(pts){
+        const seen = new Set(), out = [];
+        for(const [la, lo] of pts){
+          const i = Math.min(11, Math.max(0, Math.floor((la + 90)/15))), j = (((Math.floor((lo + 180)/15)) % 24) + 24) % 24, k = key(i, j);
+          if(seen.has(k)) continue; seen.add(k); want(i, j);
+          const v = cache.get(k); if(Array.isArray(v)) for(const c of v) out.push(c);
+        }
+        return out;
+      },
+      get anyFailed(){ return anyFailed; },
+      all(){ const out = []; for(const v of cache.values()) if(Array.isArray(v)) out.push(...v); return out; }
+    };
+  })();
+  /* ── Detailed coastlines + borders from 3.5× (3.62) ────────────────────
+     Natural Earth 1:10m land outlines and country borders (public domain),
+     in 10° tiles under coast/a (simplified, 3.5–6×) and coast/b (full
+     detail, 6× and closer), each with an index.json of the tiles that
+     exist (missing ones are open ocean). Only the tiles in view are
+     fetched, then cached. The outlines are filled into a hidden mask that
+     the globe's pixel pass reads, so shading and colours stay as before.
+     Where a tile isn't loaded yet (or in the Claude preview/offline) the
+     built-in quarter-degree land map is used.                          */
+  const Coast = (()=>{
+    const lv = { a:{ index:null, idxState:'', tiles:new Map() }, b:{ index:null, idxState:'', tiles:new Map() } };
+    const dec = (arr, ox, oy) => { const out = new Float32Array(arr.length); let x = 0, y = 0;
+      for(let i = 0; i < arr.length; i += 2){ x += arr[i]; y += arr[i+1]; out[i] = ox + x/1000; out[i+1] = oy + y/1000; } return out; };
+    function index(L){
+      const v = lv[L]; if(v.idxState) return v.index;
+      v.idxState = 'loading';
+      fetch(`coast/${L}/index.json`).then(r => { if(!r.ok) throw 0; return r.json(); })
+        .then(list => { v.index = new Set(list); v.idxState = 'ok'; dirty = true; })
+        .catch(() => { v.idxState = 'failed'; });
+      return null;
+    }
+    /** state of tile (i,j) at level L: {rings, lines} | 'ocean' | null (not available yet) */
+    function tile(L, i, j){
+      const v = lv[L], idx = index(L); if(!idx) return null;
+      const k = `${i}_${j}`; if(!idx.has(k)) return 'ocean';
+      const t = v.tiles.get(k);
+      if(t === undefined){
+        v.tiles.set(k, 'loading');
+        const ox = -180 + j*10, oy = -90 + i*10;
+        fetch(`coast/${L}/t${k}.json`).then(r => { if(!r.ok) throw 0; return r.json(); })
+          .then(o => { v.tiles.set(k, { rings: o.l.map(a => dec(a, ox, oy)), lines: o.b.map(a => dec(a, ox, oy)) }); dirty = true; })
+          .catch(() => v.tiles.set(k, 'failed'));
+        return null;
+      }
+      return typeof t === 'object' ? t : null;
+    }
+    return { tile };
+  })();
+  let maskCv = null, coverCv = null;
+  /** Fill land outlines (and the covered tile areas) for the current view into
+      hidden canvases; returns their pixels, or null when no detailed tile is in view. */
+  function coastMasks(){
+    if(zoom < 3.5) return null;
+    const L = zoom >= 6 ? 'b' : 'a';
+    const keys = new Set();
+    for(const [la, lo] of viewSamples()) keys.add(`${Math.min(17, Math.max(0, Math.floor((la + 90)/10)))}_${(((Math.floor((lo + 180)/10)) % 36) + 36) % 36}`);
+    const avail = [];
+    for(const k of keys){ const [i, j] = k.split('_').map(Number), t = Coast.tile(L, i, j); if(t) avail.push({ i, j, t }); }
+    if(!avail.length) return null;
+    if(!maskCv || maskCv.width !== cv.width || maskCv.height !== cv.height){
+      maskCv = document.createElement('canvas'); coverCv = document.createElement('canvas');
+      maskCv.width = coverCv.width = cv.width; maskCv.height = coverCv.height = cv.height;
+    }
+    const m = maskCv.getContext('2d', { willReadFrequently:true }), cg = coverCv.getContext('2d', { willReadFrequently:true });
+    m.setTransform(1,0,0,1,0,0); cg.setTransform(1,0,0,1,0,0);
+    m.clearRect(0, 0, maskCv.width, maskCv.height); cg.clearRect(0, 0, coverCv.width, coverCv.height);
+    m.setTransform(dpr,0,0,dpr,0,0); cg.setTransform(dpr,0,0,dpr,0,0);
+    m.fillStyle = '#fff'; cg.fillStyle = '#fff';
+    const lines = [];
+    for(const { i, j, t } of avail){
+      // covered area: the tile's outline, sampled so it bends with the globe
+      const ox = -180 + j*10, oy = -90 + i*10;
+      cg.beginPath();
+      const edge = [];
+      for(let s = 0; s <= 10; s++) edge.push([oy, ox + s]);
+      for(let s = 0; s <= 10; s++) edge.push([oy + s, ox + 10]);
+      for(let s = 10; s >= 0; s--) edge.push([oy + 10, ox + s]);
+      for(let s = 10; s >= 0; s--) edge.push([oy + s, ox]);
+      edge.forEach(([la, lo], n) => { const p = project(la, lo); n ? cg.lineTo(p.x, p.y) : cg.moveTo(p.x, p.y); });
+      cg.closePath(); cg.fill();
+      if(t === 'ocean') continue;
+      m.beginPath();
+      for(const r of t.rings){
+        for(let n = 0; n < r.length; n += 2){ const p = project(r[n+1], r[n]); n ? m.lineTo(p.x, p.y) : m.moveTo(p.x, p.y); }
+        m.closePath();
+      }
+      m.fill('evenodd');
+      lines.push(...t.lines);
+    }
+    return { land: m.getImageData(0, 0, maskCv.width, maskCv.height).data, cover: cg.getImageData(0, 0, coverCv.width, coverCv.height).data, w: maskCv.width, lines };
+  }
+  /** sample points (lat, lon) across the visible part of the globe */
+  function viewSamples(){
+    const pts = [], N = 10;
+    for(let a = 0; a <= N; a++) for(let b = 0; b <= N; b++){
+      const ll = unproject(ZW*a/N, ZH*b/N); if(ll) pts.push([ll.lat, ll.lon]);
+    }
+    const c = unproject(GCX, GCY); if(c) pts.push([c.lat, c.lon]);
+    return pts;
+  }
+  /** the TOP_N most populous cities visible in the globe area (not the chosen one) */
+  function topCities(){
+    let list = Tiles.citiesFor(viewSamples());
+    if(!list.length) list = (GeoData.cities || []).map(c => ({ ...c, pop: c.big ? 2e6 : 5e5 }));   // fallback (preview/offline)
+    const out = [], m = 6;
+    for(const c of list){                                // lists are sorted by population within each tile
+      if(sel && c.name === sel.name && c.cc === sel.cc) continue;
+      const p = project(c.lat, c.lon);
+      if(p.front <= 0.05 || p.x < m || p.x > ZW - m || p.y < m || p.y > ZH - m) continue;
+      if(p.x < (L.safe ? L.safe.l : 0) + 50 && p.y < (L.safe ? L.safe.t : 0) + 150) continue;   // under the zoom/home buttons
+      out.push({ c, p });
+    }
+    out.sort((a, b) => (b.c.pop || 0) - (a.c.pop || 0));
+    return out.slice(0, TOP_N);
+  }
   function nearest(latD, lonD){
     let best = null, bd = 1e9;
-    for(const c of allCities()){
+    for(const c of allCities().concat(Tiles.all())){
       const a = Math.sin((c.lat - latD)*DEG/2)**2 + Math.cos(latD*DEG)*Math.cos(c.lat*DEG)*Math.sin((c.lon - lonD)*DEG/2)**2;
       if(a < bd){ bd = a; best = c; }
     }
@@ -3093,13 +3238,17 @@ const LocPicker = (()=>{
     if(x1 > x0 && y1 > y0){
       const bw = x1 - x0, bh = y1 - y0, img = g.createImageData(bw, bh), d = img.data;
       const sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1, R2 = (Rd + 1)*(Rd + 1);
+      const MK = coastMasks();                             // detailed outlines in view (3.5× and closer)
+      coastLines = MK ? MK.lines : null;
       for(let py = y0; py < y1; py += ST){
         for(let px = x0; px < x1; px += ST){
           const dx = px + 0.5 - cx, dy = py + 0.5 - cy, d2 = dx*dx + dy*dy;
           if(d2 >= R2) continue;
           const la = Math.asin(Math.max(-1, Math.min(1, -dy/Rd))), cl = Math.cos(la);
           const lo = lon + Math.asin(Math.max(-1, Math.min(1, dx/(Rd*Math.max(cl, 0.01)))));
-          const lf = GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
+          let lf;
+          if(MK){ const mi = (py*MK.w + px)*4 + 3; lf = MK.cover[mi] > 127 ? MK.land[mi]/255 : GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180); }
+          else lf = GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
           let r = 100 + (58 - 100)*lf, gg = 155 + (76 - 155)*lf, b = 245 + (48 - 245)*lf;   // ocean → land
           const il = cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + Math.sin(la)*sv[2];
           const night = il <= -0.14 ? 1 : il < 0.14 ? (u => u*u*(3 - 2*u))((0.14 - il)/0.28) : 0;
@@ -3116,7 +3265,13 @@ const LocPicker = (()=>{
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Country outlines from 2.5× (skipped while moving, as in the original)
-    if(zoom >= 2.5 && !interacting && GeoData.borders){
+    if(zoom >= 3.5 && coastLines && coastLines.length){   // detailed 1:10m borders
+      g.save(); g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.clip();
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.8; g.lineJoin = 'round';
+      g.beginPath();
+      for(const ln of coastLines) for(let i = 0; i < ln.length; i += 2){ const p = project(ln[i+1], ln[i]); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }
+      g.stroke(); g.restore();
+    } else if(zoom >= 2.5 && !interacting && GeoData.borders){
       g.save(); g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.clip();
       g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 0.7;
       for(const ring of GeoData.borders){
@@ -3130,31 +3285,59 @@ const LocPicker = (()=>{
       g.restore();
     }
     drawZoomPill();
-    // City dots (+ names when still)
-    if(showCities){
-      g.save(); g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.clip();
-      g.font = '400 10px Oswald, sans-serif'; g.textBaseline = 'middle';
-      for(const k of shownCities()){
-        const p = project(k.lat, k.lon); if(p.front <= 0.05) continue;
-        g.beginPath(); g.arc(p.x, p.y, 2.5, 0, Math.PI*2); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 0.8; g.stroke();
-        g.beginPath(); g.arc(p.x, p.y, 1.5, 0, Math.PI*2); g.fillStyle = 'rgba(210,30,30,0.95)'; g.fill();
-        if(!interacting && !(sel && sel.name === k.name)){
-          g.fillStyle = 'rgba(255,255,255,0.9)'; g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = 2;
-          g.fillText(k.name, p.x + 6, p.y); g.shadowBlur = 0;
-        }
+    // Zoomed in: the 12 most important cities in view, labels kept apart
+    shown = zoom > 1.02 ? topCities() : [];
+    const placed = [];                                   // rectangles already taken (dots + labels)
+    const hitRect = r => placed.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+    const zl = (L.safe ? L.safe.l : 0), zt = (L.safe ? L.safe.t : 0);
+    placed.push({ x: zl, y: zt, w: 50, h: 150 });          // zoom / home buttons
+    let selP = null;
+    if(sel){ const p = project(sel.lat, sel.lon); if(p.front > 0){ selP = p; placed.push({ x:p.x - 8, y:p.y - 8, w:16, h:16 }); } }
+    for(const { p } of shown) placed.push({ x:p.x - 4, y:p.y - 4, w:8, h:8 });
+    g.save(); g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.clip();
+    // chosen city's label first (it has priority)
+    let selLabel = null;
+    if(selP){
+      g.font = '500 14px Oswald, sans-serif';
+      const w = g.measureText(sel.name).width, h = 16;
+      for(const [dx, dy] of [[10, -h/2], [-10 - w, -h/2], [-w/2, -h - 9], [-w/2, 9]]){
+        const r = { x: selP.x + dx, y: selP.y + dy, w, h };
+        if(!hitRect(r) && r.x > 2 && r.x + r.w < ZW - 2){ selLabel = r; placed.push(r); break; }
       }
-      g.restore();
+      if(!selLabel){ selLabel = { x: selP.x + 10, y: selP.y - h/2, w, h }; placed.push(selLabel); }
     }
+    g.font = '400 11px Oswald, sans-serif'; g.textBaseline = 'middle';
+    for(const { c: k, p } of shown){
+      g.beginPath(); g.arc(p.x, p.y, 3, 0, Math.PI*2); g.fillStyle = 'rgba(255,255,255,0.9)'; g.fill();
+      g.beginPath(); g.arc(p.x, p.y, 1.8, 0, Math.PI*2); g.fillStyle = 'rgba(210,30,30,0.95)'; g.fill();
+      const w = g.measureText(k.name).width, h = 13;
+      let spot = null;
+      for(const gap of [5, 12, 20]){
+        for(const [dx, dy] of [[gap, -h/2], [-gap - w, -h/2], [-w/2, -h - gap + 2], [-w/2, gap - 2],
+                               [gap - 1, -h - gap/2], [gap - 1, gap/2 - 2], [-gap - w + 1, -h - gap/2], [-gap - w + 1, gap/2 - 2]]){
+          const r = { x: p.x + dx, y: p.y + dy, w, h };
+          if(r.x < 2 || r.x + r.w > ZW - 2 || r.y < 2 || r.y + r.h > ZH - 2) continue;
+          if(!hitRect(r)){ spot = r; break; }
+        }
+        if(spot) break;
+      }
+      if(spot){                                          // no free spot → dot only (rare)
+        placed.push(spot);
+        g.fillStyle = 'rgba(255,255,255,0.92)'; g.shadowColor = 'rgba(0,0,0,0.85)'; g.shadowBlur = 2.5;
+        g.fillText(k.name, spot.x, spot.y + h/2 + 0.5); g.shadowBlur = 0;
+      }
+    }
+    g.restore();
     // Chosen city: big dot + name
     if(sel){
       const p = project(sel.lat, sel.lon);
       if(p.front > 0){
         g.beginPath(); g.arc(p.x, p.y, 7, 0, Math.PI*2); g.fillStyle = 'rgba(255,255,255,0.95)'; g.fill();
         g.beginPath(); g.arc(p.x, p.y, 5, 0, Math.PI*2); g.fillStyle = 'rgba(220,30,30,0.97)'; g.fill();
-        if(!interacting){
+        if(selLabel){
           g.save(); g.font = '500 14px Oswald, sans-serif'; g.textBaseline = 'middle';
           g.fillStyle = 'rgba(255,255,255,0.95)'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 3;
-          g.fillText(sel.name, p.x + 10, p.y); g.restore();
+          g.fillText(sel.name, selLabel.x, selLabel.y + selLabel.h/2 + 0.5); g.restore();
         }
       }
     }
@@ -3224,18 +3407,16 @@ const LocPicker = (()=>{
   function zoomTo(z){ animate({ zoom: Math.max(Z_MIN, Math.min(Z_MAX, z)), lon: sel ? sel.lon*DEG : undefined, lat: z <= 1 ? 0 : (sel ? sel.lat*DEG : lat) }, 300); }
   function tap(p){
     const hit = h => Math.hypot(p.x - h.x, p.y - h.y) < h.r;
-    if(hits.in && hit(hits.in)){ if(zoom < Z_MAX) zoomTo(Math.round(zoom) + 1); return; }
-    if(hits.out && hit(hits.out)){ if(zoom > Z_MIN) zoomTo(Math.round(zoom) - 1); return; }
+    if(hits.in && hit(hits.in)){ const z = ZOOM_STEPS.find(v => v > zoom + 0.05); if(z) zoomTo(z); return; }
+    if(hits.out && hit(hits.out)){ const z = ZOOM_STEPS.slice().reverse().find(v => v < zoom - 0.05); if(z) zoomTo(z); return; }
     if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0 }, 1100); return; }
     if(hits.home && hit(hits.home)){ goHome(); return; }
     const ll = unproject(p.x, p.y); if(!ll) return;
     let city = null;
-    if(showCities){
-      let bd = 24;
-      for(const k of shownCities()){ const q = project(k.lat, k.lon); if(q.front <= 0.05) continue;
-        const d = Math.hypot(p.x - q.x, p.y - q.y); if(d <= bd){ bd = d; city = k; } }
-    } else city = nearest(ll.lat, ll.lon);
-    if(city) choose(city);
+    let bd = 22;                                        // a shown city dot within reach wins
+    for(const { c: k, p: q } of shown){ const d = Math.hypot(p.x - q.x, p.y - q.y); if(d <= bd){ bd = d; city = k; } }
+    if(!city) city = nearest(ll.lat, ll.lon);
+    if(city){ homeMsg = ''; choose(city); }
   }
   /* Home: the pinned location (CONFIG.fixedLocation) when there is one,
      otherwise the device's current location, named after the nearest city.
@@ -3243,22 +3424,40 @@ const LocPicker = (()=>{
      NETWORK/permission: geolocation needs HTTPS (GitHub Pages) and the
      user's permission; the Claude preview can't provide it.              */
   let homeBusy = false;
+  /* 3.60 fix: the fallback used to be "the clock's current location" — but
+     a globe pick already *is* the current location, so Home did nothing.
+     Now Home asks the device for a fresh fix; if that isn't possible
+     (permission off, no signal, the Claude preview) it uses the last
+     device fix this browser had, then the time-zone city — and says so.  */
+  let homeMsg = '';
   function goHome(){
     const F = CONFIG.fixedLocation;
-    const pick = c => { choose(c); animate({ zoom:1, lon: c.lon*DEG, lat:0 }, 1100); };
-    if(F){ pick({ name:F.name, cc:F.cc, lat:F.lat, lon:F.lon, tz:F.tz }); return; }
-    if(!navigator.geolocation || !window.isSecureContext){ pick(Location.get()); return; }
-    homeBusy = true; dirty = true;
+    const pick = (c, msg) => { homeMsg = msg || ''; choose(c); animate({ zoom:1, lon: c.lon*DEG, lat:0 }, 1100); };
+    const named = (la, lo) => { const n = nearest(la, lo) || Location.get(); return { name: n.name, cc: n.cc, lat: la, lon: lo, tz: n.tz }; };
+    const fallback = why => {
+      const f = Store.get('lastFix', null);
+      if(f && typeof f.lat === 'number') return pick(named(f.lat, f.lon), `${why} — showing your last known location.`);
+      const tz = Location.deviceTz, c = CITIES.find(k => k.tz === tz) || Location.get();
+      pick({ name:c.name, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz }, `${why} — showing your time zone's city.`);
+    };
+    if(F) return pick({ name:F.name, cc:F.cc, lat:F.lat, lon:F.lon, tz:F.tz });
+    const inFrame = (()=>{ try{ return window.self !== window.top; }catch(_){ return true; } })();
+    if(!navigator.geolocation || !window.isSecureContext || inFrame) return fallback('Current location isn’t available here');
+    homeBusy = true; dirty = true; homeMsg = 'Finding your location…'; panel();
     navigator.geolocation.getCurrentPosition(pos => {
-      homeBusy = false;
-      const la = pos.coords.latitude, lo = pos.coords.longitude, near = nearest(la, lo) || Location.get();
-      pick({ name: near.name, cc: near.cc, lat: la, lon: lo, tz: near.tz });
-    }, () => { homeBusy = false; pick(Location.get()); }, { enableHighAccuracy:false, timeout:10000, maximumAge:300000 });
+      homeBusy = false; dirty = true;
+      const la = +pos.coords.latitude.toFixed(4), lo = +pos.coords.longitude.toFixed(4);
+      Store.set('lastFix', { lat: la, lon: lo, at: Date.now() });
+      pick(Object.assign(named(la, lo), { source:'gps' }));
+    }, err => {
+      homeBusy = false; dirty = true;
+      fallback(err && err.code === 1 ? 'Location access is off for this site' : 'Couldn’t get your location');
+    }, { enableHighAccuracy:false, timeout:10000, maximumAge:120000 });
   }
   function choose(city){
     sel = city; changed = true; panel();
     // 3.53: a choice applies at once (no SAVE step) — the clock moves to it behind the picker
-    Location.set({ name:city.name, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source:'manual' });
+    Location.set({ name:city.name, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
     animate({ lon: city.lon*DEG, lat: city.lat*DEG }, 750);
   }
   cv.addEventListener('pointerdown', e=>{
@@ -3315,9 +3514,6 @@ const LocPicker = (()=>{
   }, { passive:false });
   window.addEventListener('keydown', e=>{ if(isOpen && e.key === 'Escape') close(); });
   $('lpClose').addEventListener('click', ()=> close());
-  $('lpCities').addEventListener('click', ()=>{
-    showCities = !showCities; $('lpCities').classList.toggle('on', showCities); dirty = true;
-  });
 
   /* ── city panel ─────────────────────────────────────────────────────── */
   const wx = {};                                  // temperature per city (°F), fetched on demand
@@ -3351,7 +3547,9 @@ const LocPicker = (()=>{
     const C = Store.get('tempUnit', 'F') === 'C';
     $('lpTemp').textContent = w && typeof w.f === 'number' ? Math.round(C ? (w.f - 32)*5/9 : w.f) + (C ? '°C' : '°F') : '';
     fetchTemp(c);
-    $('lpHint').style.display = changed ? 'none' : '';
+    const hint = $('lpHint');
+    if(homeMsg){ hint.textContent = homeMsg; hint.style.display = ''; }
+    else { hint.innerHTML = 'TAP GLOBE<br>TO SELECT'; hint.style.display = changed ? 'none' : ''; }
   }
   setInterval(()=>{ if(isOpen) panel(); }, 10000);
 
@@ -3359,7 +3557,7 @@ const LocPicker = (()=>{
     if(isOpen) return;
     const loc = Location.get();
     sel = { name:loc.name, cc:loc.cc, lat:loc.lat, lon:loc.lon, tz:loc.tz };
-    changed = false; showCities = false; $('lpCities').classList.remove('on');
+    changed = false; showCities = false;   // (3.59: 'Show Cities' control removed; city dots to return another way)
     zoom = 1; lon = loc.lon*DEG; lat = 0; tween = null; inertia = null; interacting = false;
     rectKey = ''; el.classList.add('open'); isOpen = true;
     layout(); panel(); dirty = true;
