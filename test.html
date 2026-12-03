@@ -37,30 +37,34 @@ html,body{margin:0;padding:0;background:#050a18;color:var(--ink);
 
 #stage{display:block;touch-action:manipulation}
 body.panning,body.panning #stage{cursor:grabbing;user-select:none;-webkit-user-select:none}
-#stageWrap{position:relative;z-index:2}
-/* Portrait-only drag grip on the stage's bottom edge (44 px hit area) */
-#resizeGrip{display:none;position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
-  width:120px;height:44px;z-index:3;cursor:ns-resize;touch-action:none;
-  align-items:center;justify-content:center}
-#resizeGrip::before{content:"";width:31px;height:3.5px;border-radius:2px;
-  background:rgba(255,255,255,0.28);box-shadow:0 1px 3px rgba(0,0,0,0.5);transition:background .15s,width .15s}
-#resizeGrip.dragging::before,#resizeGrip:hover::before{background:rgba(255,255,255,0.45);width:39px}
-body.portrait #resizeGrip{display:flex}
-body.resizing{cursor:ns-resize;user-select:none;-webkit-user-select:none}
-
-/* ── Landscape: stage fills the screen; the info panel slides in from the
-      right and sits beside the clock. Positions/widths are set by JS
-      (Side.apply) every frame while animating or dragging.            ── */
-body.landscape{overflow:hidden;position:fixed;inset:0}
-body.landscape #stageWrap{position:fixed;inset:0}
-body.landscape #stage{touch-action:none}
-body.landscape #panel{position:fixed;z-index:10;top:0;bottom:0;left:100%;
-  background:#070c18;border-left:1px solid var(--line);
-  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+/* ── Both orientations behave the same (3.52): the clock fills the screen;
+      a touch shows the INFO tab; the info panel slides in from the right
+      (landscape) or up from the bottom (portrait) and shares the screen
+      with the clock. The share is one fraction for both orientations, so
+      a 40 % panel stays 40 % of the width or height as the phone turns.
+      Positions/sizes are set by JS (Side.apply) every frame while the
+      panel animates or is dragged.                                      ── */
+body{overflow:hidden;position:fixed;inset:0}
+#stageWrap{position:fixed;inset:0;z-index:2}
+#stage{touch-action:none}
+#panel{position:fixed;z-index:10;background:#070c18;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.landscape #panel{top:0;bottom:0;left:100%;border-left:1px solid var(--line);
   padding:calc(8px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) 16px}
-body.landscape.side-closed #panel{visibility:hidden}
-/* Right-edge tab (placeholder styling) */
+body.portrait #panel{left:0;right:0;top:100%;border-top:1px solid var(--line);
+  padding:8px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
+body.side-closed #panel{visibility:hidden}
+/* INFO tab: right edge in landscape, bottom edge in portrait (placeholder styling) */
 #handle{display:none}
+body.portrait.side-closed #handle{display:flex;position:fixed;z-index:5;
+  bottom:var(--sab);left:50%;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:10px 10px 0 0;border:1px solid rgba(255,255,255,0.18);border-bottom:none;
+  background:rgba(0,0,0,0.25);color:var(--ink-dim);font-size:11px;letter-spacing:.14em;
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+  opacity:0;pointer-events:none;transform:translateX(-50%) translateY(60%) scale(0.85);
+  transition:opacity .22s ease, transform .22s ease}
+body.portrait.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
+  transform:translateX(-50%) translateY(0) scale(1);transition:opacity .18s ease, transform .3s cubic-bezier(.3,1.6,.5,1)}
 body.landscape.side-closed #handle{display:flex;position:fixed;z-index:5;
   right:var(--sar);top:50%;transform:translateY(-50%);
   writing-mode:vertical-rl;align-items:center;gap:6px;
@@ -79,10 +83,10 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
 #lpPanel{position:absolute;top:0;right:0;bottom:0;width:33%;box-sizing:border-box;
   background:rgba(8,12,20,0.75);border-left:1px solid rgba(255,255,255,0.08);overflow:hidden}
-#lpBtns{height:40px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;gap:6px}
-#lpBtns button{background:rgba(8,12,20,1);border:1px solid rgba(255,255,255,0.15);border-radius:4px;
-  color:rgba(255,255,255,0.7);padding:5px 0;width:60px;cursor:pointer;
-  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.07em}
+#lpBtns{height:40px;display:flex;align-items:center;justify-content:flex-end;padding:0 6px}
+#lpClose{background:none;border:none;color:rgba(255,255,255,0.55);cursor:pointer;
+  font-size:22px;line-height:1;width:36px;height:36px;padding:0;border-radius:6px}
+#lpClose:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.06)}
 #lpInfo{padding:4px 12px;display:flex;flex-direction:column;gap:3px}
 #lpName{font-size:18px;font-weight:500;color:rgba(255,255,255,0.95);line-height:1.2}
 #lpCountryRow{display:flex;align-items:center;gap:6px;margin-top:2px}
@@ -116,19 +120,16 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #splitGrip::before{content:"";width:3.5px;height:31px;border-radius:2px;
   background:rgba(255,255,255,0.23);box-shadow:0 1px 3px rgba(0,0,0,0.5);transition:background .15s,height .15s}
 #splitGrip.dragging::before,#splitGrip:hover::before{background:rgba(255,255,255,0.45);height:39px}
-body.landscape.side-open #splitGrip{display:flex}
+body.side-open #splitGrip{display:flex}
+body.portrait #splitGrip{top:auto;bottom:auto;left:0;right:0;width:auto;height:44px;margin:-22px 0 0;cursor:ns-resize}
+body.portrait #splitGrip::before{width:31px;height:3.5px}
+body.portrait #splitGrip.dragging::before,body.portrait #splitGrip:hover::before{width:39px;height:3.5px}
 body.splitting{cursor:ew-resize;user-select:none;-webkit-user-select:none}
-#panelHead{display:none}
-body.landscape #panelHead{display:flex;align-items:center;justify-content:space-between;
+body.portrait.splitting{cursor:ns-resize}
+#panelHead{display:flex;align-items:center;justify-content:space-between;
   font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--ink-dim);margin-bottom:4px}
 #btnClose{font-size:18px;line-height:1;padding:2px 9px}
 
-/* ── Portrait: stage pinned at top, info flows (and scrolls) below ── */
-body.portrait #stageWrap{position:sticky;top:0}
-body.portrait #stage{touch-action:pan-y}
-body.portrait #panel{position:relative;z-index:1;
-  padding:12px calc(16px + var(--sar)) calc(24px + var(--sab)) calc(16px + var(--sal));
-  max-width:620px;margin:0 auto}
 
 /* ── Panel content ── */
 .sec{border-top:1px solid var(--line);padding:10px 0}
@@ -173,20 +174,19 @@ select option{color:#000}
 #tbMonths{position:relative;height:13px;margin:0 11px;font-size:10px;color:var(--ink-dim)}
 #tbMonths span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 #tbEvents{color:var(--ink-dim);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:11px}
-/* Portrait: the bar sits directly under the clock and stays with it */
-body.portrait #testBar{position:sticky;top:var(--stageH,0);z-index:2;width:100%;
-  padding-bottom:8px;background:rgba(5,10,24,0.92)}
+/* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
+body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 </style>
 </head>
 <body class="portrait">
 <div id="safeProbe"></div>
 
-<div id="stageWrap"><canvas id="stage"></canvas><div id="resizeGrip" role="slider" aria-label="Drag to resize clock"></div></div>
+<div id="stageWrap"><canvas id="stage"></canvas></div>
 <div id="handle" role="button" aria-label="Open info panel">‹ INFO</div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
   <div id="lpPanel">
-    <div id="lpBtns"><button id="lpCancel">CANCEL</button><button id="lpSave">CLOSE</button></div>
+    <div id="lpBtns"><button id="lpClose" aria-label="Close">×</button></div>
     <div id="lpInfo">
       <div id="lpName"></div>
       <div id="lpCountryRow"><img id="lpFlag" alt=""><span id="lpCountry"></span></div>
@@ -206,34 +206,14 @@ body.portrait #testBar{position:sticky;top:var(--stageH,0);z-index:2;width:100%;
 <div id="panel" aria-label="Info">
   <div id="panelHead"><span>INFO</span><button id="btnClose" aria-label="Close info panel">×</button></div>
 
-  <div class="sec">
-    <h3>Location</h3>
-    <div class="big" id="locName">—</div>
-    <div class="muted" id="locSub">—</div>
-    <div class="btns">
-      <button id="btnGeo">Use my location</button>
-      <select id="selCity" aria-label="Test location"></select>
-    </div>
-    <div class="muted" id="geoStatus" style="margin-top:6px"></div>
-  </div>
-
-  <div class="sec">
-    <h3>Time</h3>
-    <div class="big" id="tLocal">—</div>
-    <div class="row"><span>Date</span><span id="tDate">—</span></div>
-    <div class="row"><span>Time zone</span><span id="tZone">—</span></div>
-  </div>
-
   <div class="sec" id="astroSec"><div id="astro"></div></div>
 
   <div class="sec">
     <h3>Layout (test)</h3>
     <div class="row"><span>Labels</span><span class="btns" style="margin:0">
       <button data-labels="on">On</button><button data-labels="off">Off</button></span></div>
-    <div class="row"><span>Clock height</span><span><span id="dRatio">—</span> <button id="btnRatioReset" style="margin-left:6px;padding:3px 8px;font-size:12px">Reset</button></span></div>
-    <div class="muted">Drag the clock's bottom edge to resize (20–75% of screen height).</div>
-    <div class="row"><span>Side panel (landscape)</span><span><span id="dSide">—</span> <button id="btnSideReset" style="margin-left:6px;padding:3px 8px;font-size:12px">Reset</button></span></div>
-    <div class="muted">Drag the divider between clock and panel to resize.</div>
+    <div class="row"><span>Info panel</span><span><span id="dSide">—</span> <button id="btnSideReset" style="margin-left:6px;padding:3px 8px;font-size:12px">Reset</button></span></div>
+    <div class="muted">Drag the divider between clock and panel to resize (25–75 %, same share in both orientations).</div>
     <div class="row"><span>Mode</span><span id="dMode">—</span></div>
     <div class="row"><span>Stage (CSS px)</span><span id="dStage">—</span></div>
     <div class="row"><span>Pixel ratio</span><span id="dDpr">—</span></div>
@@ -249,14 +229,11 @@ body.portrait #testBar{position:sticky;top:var(--stageH,0);z-index:2;width:100%;
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.50 TEST · 2026-12-02';
+const BUILD = 'step3.54 TEST · 2026-12-02';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
   // Portrait stage height as a fraction of the window height (user-draggable).
-  portraitMinFrac: 0.20,
-  portraitMaxFrac: 0.75,
-  portraitDefaultAspect: 0.75,
   // Landscape side panel width as a fraction of the window width (user-draggable)
   sideDefaultFrac: 1/3,
   sideMinFrac: 0.25,
@@ -264,7 +241,7 @@ const CONFIG = {
   sideAnimMs: 380,  // first-run default: 4:3 of the width (then clamped to the range)
   // TEMPORARY: pin the location (set to null to use device location again)
   testBar: true,                // true → time-scrub test bar (skyclock_test.html)
-  fixedLocation: { name:'Encinitas', cc:'US', lat:33.0370, lon:-117.2920, tz:'America/Los_Angeles' },   // TEMP pin (Marco in Encinitas); null = device location
+  fixedLocation: null,   // set to {name, cc, lat, lon, tz} to pin a location for testing; null = normal behaviour (3.54)
   sunFovDeg: 260,              // PROVISIONAL: wide enough for summer sunrise/sunset azimuths (±120° from south)          // PROVISIONAL horizontal field of view for the sun marker
   horizonFrac: 1.0         // PROVISIONAL horizon line, as a fraction of stage height
 };
@@ -1248,7 +1225,8 @@ const Location = (()=>{
   }
   function nearestCity(lat,lon){
     let best=null, bd=1e9;
-    for(const c of CITIES){ const d=km(lat,lon,c.lat,c.lon); if(d<bd){bd=d;best=c;} }
+    const list = (typeof GeoData !== 'undefined' && GeoData.cities) ? CITIES.concat(GeoData.cities) : CITIES;   // 431 world cities once loaded
+    for(const c of list){ const d=km(lat,lon,c.lat,c.lon); if(d<bd){bd=d;best=c;} }
     return { city:best, km:bd };
   }
   /** Best guess from the device timezone alone — no network, no permission. */
@@ -1267,7 +1245,15 @@ const Location = (()=>{
     return { name, cc: n.km < 60 ? n.city.cc : '', lat, lon, tz:deviceTz, source:'gps',
              near: n.km >= 60 ? `${Math.round(n.km)} km from ${n.city.name}` : '' };
   }
-  function set(loc){ current=loc; listeners.forEach(f=>f(loc)); }
+  /** Every location the clock moves to (device fix, globe pick, test menu) is
+      remembered and reused at the next launch — except a time-zone guess,
+      so a launch without a fix still asks for the device location next time. */
+  function set(loc){
+    current=loc;
+    if(loc && loc.source !== 'timezone')
+      Store.set('lastLoc', { name:loc.name, cc:loc.cc||'', lat:loc.lat, lon:loc.lon, tz:loc.tz, source:loc.source, near:loc.near||'' });
+    listeners.forEach(f=>f(loc));
+  }
   function setStatus(s){ status=s; listeners.forEach(f=>f(current)); }
 
   /** Once a site is blocked, browsers never re-prompt — the user must unblock it. */
@@ -1320,9 +1306,18 @@ const Location = (()=>{
       status = 'Location is pinned in CONFIG.fixedLocation (temporary). Tap “Use my location” to override.';
       return;
     }
-    const last = Store.get('lastFix', null);
-    if(last && typeof last.lat==='number'){ const l=fromFix(last.lat,last.lon); l.source='last'; current=l; }
-    else current = fromTimezone();
+    /* Launch (3.54): reuse the location from the last session if there is
+       one (no prompt, no waiting). The very first time, start from the
+       device time zone's city and ask for the device location — the
+       browser shows its permission prompt then. GitHub Pages only: the
+       Claude preview can't provide geolocation and keeps the time-zone guess. */
+    const last = Store.get('lastLoc', null);
+    if(last && typeof last.lat==='number' && typeof last.lon==='number' && last.tz){
+      current = Object.assign({}, last);
+      status = 'Location from your last session.';
+      return;
+    }
+    current = fromTimezone();
     watchPermission();
     request();
   }
@@ -1338,51 +1333,16 @@ const Location = (()=>{
    ════════════════════════════════════════════════════════════════════ */
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
-const L = { reserve:0, w:0, h:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0, vhBase:null, vwBase:null };
+const L = { reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0 };
 
 /* Portrait stage height: stored as a fraction of the window height, clamped
    to 20–75 %. Held in memory for the session (survives rotation even if
    storage is unavailable) and saved to localStorage when a drag ends.
    null = not set yet → default of 4:3 of the width.                        */
-const PortraitHeight = (()=>{
-  const C = CONFIG, clamp = f => Math.min(C.portraitMaxFrac, Math.max(C.portraitMinFrac, f));
-  let f = Store.get('portraitFrac', null);
-  if(!(typeof f==='number' && isFinite(f))) f = null; else f = clamp(f);
-  return {
-    /** stage height in px for a window of vw × vh */
-    px(vw, vh){ return Math.round(vh * (f==null ? clamp(vw*C.portraitDefaultAspect/vh) : f)); },
-    setPx(h, vh, save){ f = clamp(h/vh); if(save) Store.set('portraitFrac', f); },
-    reset(){ f = null; Store.set('portraitFrac', null); },
-    label(h, vh){ return `${Math.round(100*h/vh)}% of screen height`; }
-  };
-})();
 
 /* Drag the stage's bottom edge (portrait only). Pointer capture keeps the
    drag alive when the finger/mouse leaves the grip — like a Lingo
    "repeat while the mouseDown" loop, but event-driven.                   */
-function initResizeGrip(){
-  const grip = document.getElementById('resizeGrip');
-  let startY=0, startH=0, id=null;
-  grip.addEventListener('pointerdown', e=>{
-    if(L.landscape) return;
-    id = e.pointerId; grip.setPointerCapture(id);
-    startY = e.clientY; startH = L.h;
-    grip.classList.add('dragging'); document.body.classList.add('resizing');
-    e.preventDefault();
-  });
-  grip.addEventListener('pointermove', e=>{
-    if(e.pointerId !== id) return;
-    PortraitHeight.setPx(startH + e.clientY - startY, L.vhBase, false);
-    requestLayout();                 // applied at the start of the next frame
-  });
-  const end = e=>{
-    if(e.pointerId !== id) return;
-    id = null; grip.classList.remove('dragging'); document.body.classList.remove('resizing');
-    PortraitHeight.setPx(L.h, L.vhBase, true);        // persist
-  };
-  grip.addEventListener('pointerup', end);
-  grip.addEventListener('pointercancel', end);
-}
 
 function readSafe(){
   const cs = getComputedStyle(document.getElementById('safeProbe'));
@@ -1401,20 +1361,16 @@ function layout(){
   L.landscape = vw > vh;
   document.body.classList.toggle('landscape', L.landscape);
   document.body.classList.toggle('portrait', !L.landscape);
-  // Stable reference height for portrait: iOS Safari's toolbars change
-  // innerHeight while scrolling; ignore those small height-only changes so
-  // the clock doesn't resize as the page scrolls.
-  if(L.vhBase == null || vw !== L.vwBase || Math.abs(vh - L.vhBase) > 160){ L.vhBase = vh; L.vwBase = vw; }
   L.safe = readSafe();
-  L.fullW = vw;
-  L.h = L.landscape ? vh : PortraitHeight.px(vw, L.vhBase);
+  L.fullW = vw; L.fullH = vh;
   L.dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
-  // The canvas always spans the full window width; in landscape the side
-  // panel covers its right part and the stage is drawn in the left part
-  // (L.w), so opening/dragging the panel never resizes the canvas.
-  const bw = Math.round(L.fullW*L.dpr), bh = Math.round(L.h*L.dpr);
+  // The canvas always spans the whole window. The info panel covers its
+  // right part (landscape) or bottom part (portrait) and the stage is drawn
+  // in the rest (L.w × L.h), so opening/dragging the panel never resizes
+  // the canvas.
+  const bw = Math.round(L.fullW*L.dpr), bh = Math.round(L.fullH*L.dpr);
   if(canvas.width !== bw || canvas.height !== bh){           // only touch the backing store when it changes
-    canvas.style.width = L.fullW+'px'; canvas.style.height = L.h+'px';
+    canvas.style.width = L.fullW+'px'; canvas.style.height = L.fullH+'px';
     canvas.width = bw; canvas.height = bh;
   }
   ctx.setTransform(L.dpr,0,0,L.dpr,0,0);
@@ -1425,19 +1381,21 @@ function layout(){
 /** Stage width + dial geometry. Cheap; runs every frame while the side
     panel animates or is dragged.                                           */
 function stageGeometry(){
-  const s = L.safe, sideW = L.landscape ? Side.cur : 0;
-  L.w = L.fullW - sideW;
+  const s = L.safe, sideW = L.landscape ? Side.cur : 0, sideH = L.landscape ? 0 : Side.cur;
+  L.w = L.fullW - sideW; L.h = L.fullH - sideH;
   const rightInset = sideW > 0 ? 0 : s.r;              // panel takes the notch side when open
-  const sx = s.l, sy = s.t, sw = L.w - s.l - rightInset, sh = L.h - s.t - (L.landscape ? s.b : 0);
-  // Test bar (landscape) overlays the bottom of the stage: lift the horizon
-  // and the dial above it so sunrise/sunset stay visible.
+  const botInset = sideH > 0 ? 0 : s.b;                // …and the home-indicator side in portrait
+  const sx = s.l, sy = s.t, sw = L.w - s.l - rightInset, sh = L.h - s.t - botInset;
+  // Test bar overlays the bottom of the stage: lift the horizon and the dial
+  // above it so sunrise/sunset stay visible.
   const tb = document.getElementById('testBar');
-  L.reserve = (tb && L.landscape) ? tb.offsetHeight : 0;
-  const shR = sh - Math.max(0, L.reserve - (L.landscape ? s.b : 0));
+  L.reserve = tb ? tb.offsetHeight : 0;
+  const shR = sh - Math.max(0, L.reserve - botInset);
   L.cx = sx + sw/2; L.cy = sy + shR/2;
   L.R = Math.min(sw, shR) * CONFIG.dialFill / 2;
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
+  document.documentElement.style.setProperty('--panelH', sideH+'px');
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -1454,7 +1412,8 @@ const Side = (()=>{
   if(!(typeof frac==='number' && isFinite(frac))) frac = C.sideDefaultFrac;
   let isOpen = false, anim = null;
   const S = { cur:0 };
-  const targetPx = ()=> isOpen ? clampFrac(frac)*L.fullW : 0;
+  const axis = ()=> L.landscape ? L.fullW : L.fullH;      // panel share is of the width (landscape) or height (portrait)
+  const targetPx = ()=> isOpen ? clampFrac(frac)*axis() : 0;
   const ease = t => 1 - Math.pow(1-t, 3);               // ease-out cubic
 
   function animateTo(){
@@ -1462,7 +1421,7 @@ const Side = (()=>{
     document.body.classList.toggle('side-open', isOpen);
     document.body.classList.remove('side-closed');      // keep panel visible while it slides out
   }
-  S.open   = ()=>{ if(!L.landscape || isOpen) return; isOpen = true;  animateTo(); };
+  S.open   = ()=>{ if(isOpen) return; isOpen = true;  animateTo(); };
   S.close  = ()=>{ if(!isOpen) return; isOpen = false; animateTo(); };
   S.toggle = ()=> isOpen ? S.close() : S.open();
   S.isOpen = ()=> isOpen;
@@ -1478,17 +1437,15 @@ const Side = (()=>{
   };
   /** Position panel + splitter from S.cur and recompute the stage. */
   S.apply = ()=>{
-    if(!L.landscape){
-      S.cur = 0; anim = null;
-      panel.style.left = panel.style.width = grip.style.left = '';
-      document.body.classList.remove('side-open','side-closed');
-      stageGeometry(); return;
+    if(!anim) S.cur = targetPx();                       // follow window resizes and rotation
+    const size = clampFrac(frac)*axis();
+    if(L.landscape){
+      Object.assign(panel.style, { width: size+'px', left: (L.fullW - S.cur)+'px', height:'', top:'' });
+      Object.assign(grip.style,  { left: (L.fullW - S.cur)+'px', top:'' });
+    } else {
+      Object.assign(panel.style, { height: size+'px', top: (L.fullH - S.cur)+'px', width:'', left:'' });
+      Object.assign(grip.style,  { top: (L.fullH - S.cur)+'px', left:'' });
     }
-    if(!anim) S.cur = targetPx();                       // follow window resizes
-    const w = clampFrac(frac)*L.fullW;
-    panel.style.width = w+'px';
-    panel.style.left  = (L.fullW - S.cur)+'px';
-    grip.style.left   = (L.fullW - S.cur)+'px';
     document.body.classList.toggle('side-open', isOpen);
     document.body.classList.toggle('side-closed', !isOpen && !anim);
     stageGeometry();
@@ -1496,14 +1453,15 @@ const Side = (()=>{
 
   // Splitter drag (pointer capture, like the portrait grip)
   let id=null, startX=0, startW=0;
+  const pos = e => L.landscape ? e.clientX : e.clientY;
   grip.addEventListener('pointerdown', e=>{
     if(!isOpen) return;
-    id=e.pointerId; grip.setPointerCapture(id); startX=e.clientX; startW=S.cur; anim=null;
+    id=e.pointerId; grip.setPointerCapture(id); startX=pos(e); startW=S.cur; anim=null;
     grip.classList.add('dragging'); document.body.classList.add('splitting'); e.preventDefault();
   });
   grip.addEventListener('pointermove', e=>{
     if(e.pointerId!==id) return;
-    frac = clampFrac((startW - (e.clientX - startX)) / L.fullW);
+    frac = clampFrac((startW - (pos(e) - startX)) / axis());
     needSide = true;                                    // applied at the start of the next frame
   });
   const end = e=>{
@@ -1566,7 +1524,7 @@ const Proj = {
   /** x positions to draw at (a single copy — kept so callers stay simple) */
   xs(x){ return [x]; }
 };
-try{ localStorage.removeItem('skyclock.projMode'); localStorage.removeItem('skyclock.viewHeading'); }catch(_){}
+try{ ['projMode','viewHeading','portraitFrac'].forEach(k => localStorage.removeItem('skyclock.' + k)); }catch(_){}
 
 /* Clean at rest: the INFO tab and the labels are hidden until the user
    moves the mouse, or touches/clicks anywhere. Each touch keeps them up for AWAKE_MS; then
@@ -2254,7 +2212,7 @@ const LocGadget = (()=>{
          the screen edge — at any window size or aspect ratio.              */
       const MARGIN = 12;
       const padL = MARGIN + (L.safe ? L.safe.l : 0);
-      const padB = MARGIN + (L.landscape && !L.reserve && L.safe ? L.safe.b : 0);
+      const padB = MARGIN + (!L.reserve && L.h >= L.fullH - 0.5 && L.safe ? L.safe.b : 0);
       const gR = 16*s, glowR = (gR + 1)*19/18;
       const x0 = padL, gX = x0 + glowR;
       const cityFont0 = `300 ${10*s}px Oswald, sans-serif`;
@@ -3046,11 +3004,11 @@ const BodyPopup = (()=>{
       location globe is tapped. It covers the sky: a spinnable globe on the
       left two-thirds, a city panel on the right third.
       • Drag spins the globe (inertia on release); pinch, the mouse wheel or
-        the + / − buttons zoom 1–6×; ◎ glides back to the chosen city at 1×.
+        the + / − buttons zoom 1–6×; ◎ glides back to the chosen city at 1×;
+        ⌂ (below) picks the home location — pinned, or the device's own.
         When zoomed past the window, dragging also pans up and down.
       • Tap the globe → nearest city (or, with "Show Cities" on, the city dot
-        tapped). The panel shows it; SAVE makes it the clock's location,
-        CANCEL/CLOSE leave without changing anything.
+        tapped). It becomes the clock's location at once; × (or Esc) closes.
       • Day/night shading follows the clock's time; country outlines appear
         from 2.5× zoom.
       Projection (as in the original): orthographic with the equator kept
@@ -3201,7 +3159,8 @@ const LocPicker = (()=>{
   function drawZoomPill(){
     const m = 6, s = 9, gap = 8, w = s*2 + m*2, h = s*2*3 + gap*2 + m*2, ix = m + w/2;
     const ys = [m + m + s, m + m + s + gap + s*2, m + m + s + 2*(gap + s*2)];
-    hits = { in:{ x:ix, y:ys[0], r:s + 6 }, out:{ x:ix, y:ys[1], r:s + 6 }, reset:{ x:ix, y:ys[2], r:s + 6 } };
+    const hy0 = m + h + 8, hh = s*2 + m*2, hyC = hy0 + hh/2;          // home button: its own pill below
+    hits = { in:{ x:ix, y:ys[0], r:s + 6 }, out:{ x:ix, y:ys[1], r:s + 6 }, reset:{ x:ix, y:ys[2], r:s + 6 }, home:{ x:ix, y:hyC, r:s + 6 } };
     g.save();
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, w, h, 5) : g.rect(m, m, w, h); g.fill();
     g.lineWidth = 1.3; g.lineCap = 'round';
@@ -3215,6 +3174,13 @@ const LocPicker = (()=>{
     g.beginPath(); g.arc(ix, ys[2], s*0.18, 0, Math.PI*2); g.fill();
     g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.5;
     for(const y of [ys[0] + s + gap/2, ys[1] + s + gap/2]){ g.beginPath(); g.moveTo(m + 3, y); g.lineTo(m + w - 3, y); g.stroke(); }
+    // Home: back to the home location (the pinned one, else the device's current location)
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, hy0, w, hh, 5) : g.rect(m, hy0, w, hh); g.fill();
+    g.strokeStyle = col(homeBusy ? 0.45 : 1); g.lineWidth = 1.3; g.lineJoin = 'round';
+    const k = s*0.62;
+    g.beginPath(); g.moveTo(ix - k, hyC - k*0.05); g.lineTo(ix, hyC - k*0.95); g.lineTo(ix + k, hyC - k*0.05); g.stroke();   // roof
+    g.beginPath(); g.moveTo(ix - k*0.7, hyC - k*0.3); g.lineTo(ix - k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC - k*0.3); g.stroke();
+    g.beginPath(); g.moveTo(ix - k*0.2, hyC + k*0.85); g.lineTo(ix - k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.85); g.stroke();   // door
     g.restore();
   }
 
@@ -3255,6 +3221,7 @@ const LocPicker = (()=>{
     if(hits.in && hit(hits.in)){ if(zoom < Z_MAX) zoomTo(Math.round(zoom) + 1); return; }
     if(hits.out && hit(hits.out)){ if(zoom > Z_MIN) zoomTo(Math.round(zoom) - 1); return; }
     if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0 }, 1100); return; }
+    if(hits.home && hit(hits.home)){ goHome(); return; }
     const ll = unproject(p.x, p.y); if(!ll) return;
     let city = null;
     if(showCities){
@@ -3264,8 +3231,28 @@ const LocPicker = (()=>{
     } else city = nearest(ll.lat, ll.lon);
     if(city) choose(city);
   }
+  /* Home: the pinned location (CONFIG.fixedLocation) when there is one,
+     otherwise the device's current location, named after the nearest city.
+     Selecting it works like tapping a city: it applies at once.
+     NETWORK/permission: geolocation needs HTTPS (GitHub Pages) and the
+     user's permission; the Claude preview can't provide it.              */
+  let homeBusy = false;
+  function goHome(){
+    const F = CONFIG.fixedLocation;
+    const pick = c => { choose(c); animate({ zoom:1, lon: c.lon*DEG, lat:0 }, 1100); };
+    if(F){ pick({ name:F.name, cc:F.cc, lat:F.lat, lon:F.lon, tz:F.tz }); return; }
+    if(!navigator.geolocation || !window.isSecureContext){ pick(Location.get()); return; }
+    homeBusy = true; dirty = true;
+    navigator.geolocation.getCurrentPosition(pos => {
+      homeBusy = false;
+      const la = pos.coords.latitude, lo = pos.coords.longitude, near = nearest(la, lo) || Location.get();
+      pick({ name: near.name, cc: near.cc, lat: la, lon: lo, tz: near.tz });
+    }, () => { homeBusy = false; pick(Location.get()); }, { enableHighAccuracy:false, timeout:10000, maximumAge:300000 });
+  }
   function choose(city){
     sel = city; changed = true; panel();
+    // 3.53: a choice applies at once (no SAVE step) — the clock moves to it behind the picker
+    Location.set({ name:city.name, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source:'manual' });
     animate({ lon: city.lon*DEG, lat: city.lat*DEG }, 750);
   }
   cv.addEventListener('pointerdown', e=>{
@@ -3321,11 +3308,7 @@ const LocPicker = (()=>{
     lat = zoom <= 1 ? 0 : clampLat(lat); dirty = true;
   }, { passive:false });
   window.addEventListener('keydown', e=>{ if(isOpen && e.key === 'Escape') close(); });
-  $('lpCancel').addEventListener('click', ()=> close());
-  $('lpSave').addEventListener('click', ()=>{
-    if(changed && sel) Location.set({ name:sel.name, cc:sel.cc, lat:sel.lat, lon:sel.lon, tz:sel.tz, source:'manual' });
-    close();
-  });
+  $('lpClose').addEventListener('click', ()=> close());
   $('lpCities').addEventListener('click', ()=>{
     showCities = !showCities; $('lpCities').classList.toggle('on', showCities); dirty = true;
   });
@@ -3363,8 +3346,6 @@ const LocPicker = (()=>{
     $('lpTemp').textContent = w && typeof w.f === 'number' ? Math.round(C ? (w.f - 32)*5/9 : w.f) + (C ? '°C' : '°F') : '';
     fetchTemp(c);
     $('lpHint').style.display = changed ? 'none' : '';
-    $('lpCancel').style.display = changed ? '' : 'none';
-    $('lpSave').textContent = changed ? 'SAVE' : 'CLOSE';
   }
   setInterval(()=>{ if(isOpen) panel(); }, 10000);
 
@@ -3400,36 +3381,17 @@ const Panel = (()=>{
     });
   }
   function initControls(){
-    const sel = $('selCity');
-    sel.innerHTML = '<option value="">Test location…</option>' +
-      CITIES.map((c,i)=>`<option value="${i}">${c.name} (${c.cc})</option>`).join('');
-    sel.addEventListener('change', ()=>{
-      if(sel.value==='') return;
-      const c = CITIES[+sel.value];
-      Location.set({ name:c.name, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz, source:'manual' });
-    });
-    $('btnGeo').addEventListener('click', ()=>{ sel.value=''; Location.request(); lastPanel = 0; });
-    $('btnRatioReset').addEventListener('click', ()=>{ PortraitHeight.reset(); requestLayout(); });
+    // (Location and Time sections removed from the panel in 3.51 — location is chosen with the globe)
     $('btnSideReset').addEventListener('click', ()=>{ Side.reset(); });
     document.querySelectorAll('#panel [data-labels]').forEach(b => b.addEventListener('click', ()=>{ Labels.set(b.dataset.labels === 'on'); syncLabels(); }));
     $('build').textContent = 'build ' + BUILD;
   }
-  function showRatio(){ $('dRatio').textContent = PortraitHeight.label(L.h, L.vhBase); }
+  function showRatio(){}
   const SRC = { fixed:'Pinned location', gps:'Device location', last:'Last known device location', timezone:'Guessed from device time zone', manual:'Test location' };
   function update(st){
     const { loc } = st, tz = loc.tz, now = st.now, f = t => t==null ? '—' : Time.fmtTime(tz,t);
-    $('locName').textContent = loc.name + (loc.cc ? ', '+loc.cc : '');
-    const ns = loc.lat>=0?'N':'S', ew = loc.lon>=0?'E':'W';
-    $('locSub').textContent = `${Math.abs(loc.lat).toFixed(2)}° ${ns}, ${Math.abs(loc.lon).toFixed(2)}° ${ew} · ${SRC[loc.source]||''}${loc.near?' · '+loc.near:''}`;
-    $('geoStatus').textContent = Location.status();
-    const gb = $('btnGeo'), busy = Location.pending();
-    gb.classList.toggle('busy', busy);
-    gb.textContent = busy ? 'Locating…' : (Location.perm()==='denied' ? 'Use my location (blocked)' : Location.perm()==='preview' ? 'Use my location (preview)' : 'Use my location');
-    $('tLocal').textContent = Time.fmtTime(tz, now, true);
-    $('tDate').textContent = Time.fmtDate(tz, now);
-    $('tZone').textContent = `${tz} · ${Time.zoneLabel(tz, now)}`;
     AstroPanel.render(st);
-    $('dMode').textContent = L.landscape ? 'Landscape (full screen)' : `Portrait (${PortraitHeight.label(L.h, L.vhBase)})`;
+    $('dMode').textContent = (L.landscape ? 'Landscape' : 'Portrait') + (Side.isOpen() ? ' · panel open' : ' · full screen');
     $('dStage').textContent = `${Math.round(L.w)} × ${L.h}`;
     $('dSide').textContent = Side.label();
     syncLabels();
@@ -3491,7 +3453,7 @@ function frame(ts){
   if(needSide){ needSide = false; Side.apply(); }
   Side.step(performance.now());
   UI.step(performance.now());
-  ctx.clearRect(0, 0, L.fullW, L.h);                    // area under the panel stays clean
+  ctx.clearRect(0, 0, L.fullW, L.fullH);                // area under the panel stays clean
   State.now  = nowMs();
   State.wall = Time.wall(State.loc.tz, State.now);
   State.sun  = Astro.sunAltAz(State.now, State.loc.lat, State.loc.lon);
@@ -3713,7 +3675,6 @@ const TestBar = !CONFIG.testBar ? null : (()=>{
 (function main(){
   Panel.initControls();
   Panel.initGestures();
-  initResizeGrip();
   Location.onChange(loc=>{ State.loc = loc; if(TestBar) TestBar.relocate(); State.now = nowMs(); refreshDay(true); lastPanel = 0; });
   Location.init();
   State.loc = Location.get(); State.now = Date.now(); refreshDay(true);
