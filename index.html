@@ -249,7 +249,7 @@ body.portrait #testBar{position:sticky;top:var(--stageH,0);z-index:2;width:100%;
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.49 · 2026-12-02';
+const BUILD = 'step3.50 · 2026-12-02';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2518,6 +2518,32 @@ const ISS = (()=>{
   const nextPass = t => passes.find(p => p.start > t - 1000 && p.maxAlt >= 10);
 
   /* ── drawing ──────────────────────────────────────────────────────── */
+  /** Stylised ISS silhouette, from Marco's earlier ISS tracker project:
+      central truss, module cluster in the middle, segmented solar-array
+      wings at both ends. Local space: +x = direction of travel, size s. */
+  function icon(c, s, color){
+    const rr = (x, y, w, h, r)=>{ c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
+    c.save();
+    c.fillStyle = color; c.strokeStyle = color; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.lineWidth = Math.max(1, s*0.11);
+    c.beginPath(); c.moveTo(-s*1.05, 0); c.lineTo(s*1.05, 0); c.stroke();
+    const wing = cx => {
+      const w = s*0.26, h = s*0.92, gap = s*0.08, segs = 4;
+      c.fillRect(cx - w/2, -gap - h, w, h); c.fillRect(cx - w/2, gap, w, h);
+      c.save(); c.strokeStyle = 'rgba(20,15,5,0.35)'; c.lineWidth = Math.max(0.5, s*0.02);
+      for(let i = 1; i < segs; i++){
+        const y1 = -gap - h + h*i/segs, y2 = gap + h*i/segs;
+        c.beginPath(); c.moveTo(cx - w/2, y1); c.lineTo(cx + w/2, y1); c.stroke();
+        c.beginPath(); c.moveTo(cx - w/2, y2); c.lineTo(cx + w/2, y2); c.stroke();
+      }
+      c.restore();
+    };
+    wing(-s*0.95); wing(s*0.95);
+    const mw = s*0.62, mh = s*0.22; rr(-mw/2, -mh/2, mw, mh, mh*0.4); c.fill();
+    const pw = s*0.20, ph = s*0.5;  rr(-pw/2, -ph*0.62, pw, ph, pw*0.35); c.fill();
+    c.restore();
+  }
+  const ISS_GOLD = a => `rgba(255,225,140,${a.toFixed(3)})`;
   function draw(st){
     if(!sat || !st.loc) return;
     const t = st.now, { lat, lon } = st.loc;
@@ -2541,13 +2567,17 @@ const ISS = (()=>{
       for(let k = 1; k <= 18; k++){ const lk = look(t + k*10000, lat, lon); if(lk.alt <= 0 || lk.lit < 0.5) break;
         const p = apparentXY(lk.alt, lk.az, st); pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true; }
       ctx.stroke(); ctx.setLineDash([]);
-      // the ISS: a bright point, size/brightness from magnitude
+      // the ISS: the silhouette from the earlier ISS project, pointed along its path on screen,
+      // with a soft glow that brightens as it gets closer (magnitude)
       const p = apparentXY(l.alt, l.az, st), bright = Math.max(0.35, Math.min(1, (1.5 - l.mag)/4));
-      const rr = (1.6 + 1.6*bright)*sc;
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr*3);
-      g.addColorStop(0, `rgba(255,252,240,${(0.5*v*bright).toFixed(3)})`); g.addColorStop(1, 'rgba(255,252,240,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rr*3, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = `rgba(255,253,245,${v.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI*2); ctx.fill();
+      const ln = look(t + 2000, lat, lon), pn = apparentXY(ln.alt, ln.az, st);
+      const heading = Math.atan2(pn.y - p.y, pn.x - p.x), S = 7*sc, rr = S*1.2;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, S*2.6);
+      g.addColorStop(0, `rgba(255,240,200,${(0.35*v*bright).toFixed(3)})`); g.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, S*2.6, 0, Math.PI*2); ctx.fill();
+      ctx.translate(p.x, p.y); ctx.rotate(heading);
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 2*sc;
+      icon(ctx, S, ISS_GOLD(v*(0.75 + 0.25*bright)));
       ctx.restore();
       if(Labels.on) LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false });
     }
@@ -2576,7 +2606,7 @@ const ISS = (()=>{
     const e = entryPoint(p, st), s = 2*Math.max(1, Math.min(1.4, L.R/150));   // 3.49: doubled (was too small)
     ctx.save();
     ctx.font = `400 ${10*s}px Oswald, sans-serif`; ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(text).width, pad = 6*s, bh = 18*s, bw = tw + pad*2 + (e.off ? 8*s : 10*s);
+    const tw = ctx.measureText(text).width, pad = 6*s, bh = 18*s, ic = 14*s, bw = tw + pad*2 + ic + (e.off ? 8*s : 10*s);
     // box sits beside the entry point, toward the inside of the screen
     let bx = e.off < 0 ? e.x : e.off > 0 ? e.x - bw : e.x - bw/2;
     let by = e.y - bh - 8*s;
@@ -2587,8 +2617,9 @@ const ISS = (()=>{
     ctx.fillStyle = 'rgba(12,18,28,0.72)'; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4*s) : ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.textAlign = 'left';
-    const tx = bx + pad + (e.off < 0 ? 8*s : e.off > 0 ? 0 : 0);
-    ctx.fillText(text, tx, by + bh/2 + 0.5);
+    const ix = bx + pad + (e.off < 0 ? 8*s : 0);
+    ctx.save(); ctx.translate(ix + ic/2, by + bh/2); icon(ctx, 5*s, ISS_GOLD(0.95)); ctx.restore();   // ISS icon in the label
+    ctx.fillText(text, ix + ic + 4*s, by + bh/2 + 0.5);
     // marker: a small ring on the exact spot (or an arrow at the screen edge)
     ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2*s;
     if(e.off){ const ax = e.off < 0 ? bx + 4*s : bx + bw - 4*s, d = e.off*3.5*s;
