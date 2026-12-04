@@ -136,7 +136,8 @@ body.portrait.splitting{cursor:ns-resize}
   font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--ink-dim);margin-bottom:4px;
   position:sticky;top:0;z-index:2;background:#070c18;padding:8px 0 6px;border-bottom:1px solid transparent}
 body.landscape #panelHead{padding-top:calc(8px + var(--sat))}
-#btnClose{font-size:18px;line-height:1;padding:2px 9px}
+#btnClose{width:32px;height:26px;padding:0;display:flex;align-items:center;justify-content:center}   /* 3.75: drawn ×, exactly centred */
+#btnClose svg{display:block}
 
 
 /* ── Panel content ── */
@@ -212,7 +213,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 <div id="splitGrip" role="separator" aria-label="Drag to resize panel"></div>
 
 <div id="panel" aria-label="Info">
-  <div id="panelHead"><span>INFO</span><button id="btnClose" aria-label="Close info panel">×</button></div>
+  <div id="panelHead"><span>INFO</span><button id="btnClose" aria-label="Close info panel"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
 
   <div class="sec" id="astroSec"><div id="astro"></div></div>
 
@@ -237,7 +238,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.74 · 2026-12-03';
+const BUILD = 'step3.75 · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4151,6 +4152,40 @@ const Whimsy = (()=>{
     else if(name === 'fireworks') FW.start(State.wall ? State.wall.h : 12);
   }
   return { draw, trigger };
+})();
+
+
+/* ════════════════════════════════════════════════════════════════════
+   UPDATE CHECK (3.75) — GitHub Pages and the phone both cache the page
+   (up to ~10 min, longer for a home-screen app), so a new build could
+   show up half-applied or late. When the app comes to the front, and
+   every 5 minutes, fetch this page again past every cache; if its BUILD
+   differs, reload onto the new one. Network: GitHub Pages only (in the
+   Claude preview the fetch is blocked and nothing happens).            */
+const Updater = (()=>{
+  const ver = b => (b || '').replace(' TEST', '');
+  let busy = false, last = 0;
+  async function check(){
+    if(busy || location.protocol !== 'https:' || Date.now() - last < 30000) return;
+    busy = true; last = Date.now();
+    try{
+      const r = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
+      if(r.ok){
+        const m = (await r.text()).match(/const BUILD = '([^']+)'/);
+        const want = m && ver(m[1]);
+        let tried = null; try{ tried = sessionStorage.getItem('skyclock.updTried'); }catch(e){}
+        if(want && want !== ver(BUILD) && tried !== want){            // one attempt per new build (no reload loops)
+          try{ sessionStorage.setItem('skyclock.updTried', want); }catch(e){}
+          location.replace(location.pathname + '?v=' + encodeURIComponent(want.split(' ')[0]));
+        }
+      }
+    }catch(e){ /* offline or blocked: try again later */ }
+    busy = false;
+  }
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(); });
+  setInterval(check, 5*60000);
+  setTimeout(check, 3000);
+  return { check };
 })();
 
 function frame(ts){
