@@ -238,7 +238,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.82 TEST · 2026-12-04';
+const BUILD = 'step3.84 TEST · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3221,7 +3221,7 @@ const LocPicker = (()=>{
     return out;
   };
   /* ── Cities in view (3.61) ────────────────────────────────────────────
-     Zoomed in (any zoom above 1×), the 12 most populous cities in view are
+     Zoomed in (any zoom above 1×), up to 24 cities spread evenly over the view are
      shown — dots exactly on their places, names placed to avoid each other.
      Source: GeoNames cities of 15,000+ people (~34,000), stored in the repo
      as 15° tiles (cities/t<latBand>_<lonBand>.json) and fetched only for
@@ -3293,7 +3293,7 @@ const LocPicker = (()=>{
     }
     return { tile };
   })();
-  let maskCv = null, coverCv = null;
+  let maskCv = null, coverCv = null, bordCv = null;
   /** Fill land outlines (and the covered tile areas) for the current view into
       hidden canvases; returns their pixels, or null when no detailed tile is in view. */
   function coastMasks(){
@@ -3326,12 +3326,24 @@ const LocPicker = (()=>{
       edge.forEach(([la, lo], n) => { const p = project(la, lo); n ? cg.lineTo(p.x, p.y) : cg.moveTo(p.x, p.y); });
       cg.closePath(); cg.fill();
       if(t === 'ocean') continue;
+      // 3.83: clip each tile's land to its own square (plus 0.01°, so neighbours overlap
+      // and leave no seam). The clipped outlines run back and forth along the data's
+      // 0.02° margin; anti-aliasing turned those into faint lines across the sea
+      // (e.g. down 70°W east of Boston).
+      const e = 0.01, q = [];
+      for(let s = 0; s <= 10; s++) q.push([oy - e, ox - e + s*(1 + e/5)]);
+      for(let s = 0; s <= 10; s++) q.push([oy - e + s*(1 + e/5), ox + 10 + e]);
+      for(let s = 10; s >= 0; s--) q.push([oy + 10 + e, ox - e + s*(1 + e/5)]);
+      for(let s = 10; s >= 0; s--) q.push([oy - e + s*(1 + e/5), ox - e]);
+      m.save(); m.beginPath();
+      q.forEach(([la, lo], n) => { const p = project(la, lo); n ? m.lineTo(p.x, p.y) : m.moveTo(p.x, p.y); });
+      m.closePath(); m.clip();
       m.beginPath();
       for(const r of t.rings){
         for(let n = 0; n < r.length; n += 2){ const p = project(r[n+1], r[n]); n ? m.lineTo(p.x, p.y) : m.moveTo(p.x, p.y); }
         m.closePath();
       }
-      m.fill('evenodd');
+      m.fill('evenodd'); m.restore();
       lines.push(...t.lines); states.push(...t.states);
     }
     return { land: m.getImageData(0, 0, maskCv.width, maskCv.height).data, cover: cg.getImageData(0, 0, coverCv.width, coverCv.height).data, w: maskCv.width, lines, states };
@@ -3357,8 +3369,26 @@ const LocPicker = (()=>{
       if(p.x < (L.safe ? L.safe.l : 0) + 50 && p.y < (L.safe ? L.safe.t : 0) + 150) continue;   // under the zoom/home buttons
       out.push({ c, p });
     }
-    out.sort((a, b) => (b.c.pop || 0) - (a.c.pop || 0));
-    return out.slice(0, TOP_N);
+    /* 3.83: evenly spread, not just the biggest. Cities are ranked by importance
+       (population, ×4 for a national capital, ×2 for a state capital) and each one
+       is taken only if no city already taken is within a minimum distance on
+       screen — 1/6 of the map's short side, the same at every zoom. A second
+       pass at 0.7 of that fills gaps. So New York City shows, but Manhattan,
+       Queens and Newark (all close by) give way to towns elsewhere.        */
+    const score = c => (c.pop || 0)*(c.cap === 2 ? 4 : c.cap === 1 ? 2 : 1);
+    out.sort((a, b) => score(b.c) - score(a.c));
+    const D = Math.min(ZW, ZH)/6, taken = [];
+    if(sel){ const p = project(sel.lat, sel.lon); if(p.front > 0) taken.push({ p, sel:true }); }
+    for(const f of [1, 0.7]){
+      const d2 = (D*f)*(D*f);
+      for(const o of out){
+        if(taken.length >= TOP_N + (sel ? 1 : 0)) break;
+        if(taken.includes(o)) continue;
+        // the chosen place keeps only half the distance clear, so big neighbours stay
+        if(taken.every(t => (t.p.x - o.p.x)**2 + (t.p.y - o.p.y)**2 >= (t.sel ? d2/4 : d2))) taken.push(o);
+      }
+    }
+    return taken.filter(t => !t.sel);
   }
   function nearest(latD, lonD){
     let best = null, bd = 1e9;
@@ -3405,18 +3435,35 @@ const LocPicker = (()=>{
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Country outlines from 2.5× (skipped while moving, as in the original)
-    if(zoom >= 3.5 && coastLines && coastLines.length){   // detailed 1:10m borders
-      g.save(); g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.clip();
-      if(stateLines && stateLines.length){                // state / province lines (3.64), fainter
-        g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 0.6; g.lineJoin = 'round';
-        g.beginPath();
-        for(const ln of stateLines) for(let i = 0; i < ln.length; i += 2){ const p = project(ln[i+1], ln[i]); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }
-        g.stroke();
+    /* 3.84: test for detailed tiles in view, not for country borders in them. A view
+       with no country border (e.g. Brazil's coast) used to fall through to the coarse
+       built-in outlines — straight-ish lines along the finer coast — and lost its
+       state lines.                                                            */
+    if(zoom >= 3.5 && coastLines && maskCv){   // detailed 1:10m borders
+      /* 3.83: drawn on their own layer, then cut to the land mask — so no border
+         runs out over water (sea boundaries, and the straight-ish 1:10m border
+         ends that strayed past the finer coastline).                          */
+      if(!bordCv || bordCv.width !== cv.width || bordCv.height !== cv.height){
+        bordCv = document.createElement('canvas'); bordCv.width = cv.width; bordCv.height = cv.height;
       }
-      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.8; g.lineJoin = 'round';
-      g.beginPath();
-      for(const ln of coastLines) for(let i = 0; i < ln.length; i += 2){ const p = project(ln[i+1], ln[i]); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }
-      g.stroke(); g.restore();
+      const bg = bordCv.getContext('2d');
+      bg.setTransform(1, 0, 0, 1, 0, 0); bg.globalCompositeOperation = 'source-over'; bg.clearRect(0, 0, bordCv.width, bordCv.height);
+      bg.setTransform(dpr, 0, 0, dpr, 0, 0); bg.lineJoin = 'round';
+      if(stateLines && stateLines.length){                // state / province lines (3.64), fainter
+        bg.strokeStyle = 'rgba(255,255,255,0.13)'; bg.lineWidth = 0.6;
+        bg.beginPath();
+        for(const ln of stateLines) for(let i = 0; i < ln.length; i += 2){ const p = project(ln[i+1], ln[i]); i ? bg.lineTo(p.x, p.y) : bg.moveTo(p.x, p.y); }
+        bg.stroke();
+      }
+      bg.strokeStyle = 'rgba(255,255,255,0.22)'; bg.lineWidth = 0.8;
+      bg.beginPath();
+      for(const ln of coastLines) for(let i = 0; i < ln.length; i += 2){ const p = project(ln[i+1], ln[i]); i ? bg.lineTo(p.x, p.y) : bg.moveTo(p.x, p.y); }
+      bg.stroke();
+      bg.setTransform(1, 0, 0, 1, 0, 0); bg.globalCompositeOperation = 'destination-in';
+      bg.drawImage(maskCv, 0, 0); bg.globalCompositeOperation = 'source-over';
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      g.beginPath(); g.arc(cx, cy, Rd, 0, Math.PI*2); g.clip();
+      g.drawImage(bordCv, 0, 0); g.restore();
     } else if(zoom >= 2.5 && !interacting && GeoData.borders){
       g.save(); g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.clip();
       g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 0.7;
