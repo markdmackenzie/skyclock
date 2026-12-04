@@ -267,7 +267,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.86 TEST · 2026-12-04';
+const BUILD = 'step3.87 TEST · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1843,14 +1843,21 @@ function fitLabel(x, y, w, h){
    on screen and overlaps nothing already placed. Planet labels that find no
    free spot are still shown (nudged on screen); star names are dropped.      */
 const LabelLayer = (()=>{
-  let queue = [], placed = [];
+  let queue = [], placed = [], hitBoxes = [];      // hitBoxes: where body labels were drawn last frame (3.87: tappable)
   const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif', PAD = 2;
   const overlaps = b => placed.some(o => b.x < o.x + o.w + PAD && b.x + b.w + PAD > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
   return {
     reset(){ queue = []; placed = []; },
+    /** the body whose label is at stage point (x, y), if labels are showing (3.87) */
+    bodyAt(x, y){
+      if(UI.t < 0.5) return null;
+      const b = hitBoxes.find(o => x >= o.x - 6 && x <= o.x + o.w + 6 && y >= o.y - 6 && y <= o.y + o.h + 6);
+      return b ? b.body : null;
+    },
     obstacle(box){ placed.push(box); },
     add(l){ queue.push(l); },
     draw(){
+      hitBoxes = [];
       const fade = UI.t; if(fade <= 0) return;
       ctx.save(); ctx.globalAlpha = fade; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       for(const l of queue.sort((a, b) => a.prio - b.prio)){
@@ -1878,6 +1885,7 @@ const LabelLayer = (()=>{
           if(!best) continue;
         }
         placed.push({ x:best[0], y:best[1] - h/2, w, h });
+        if(l.body) hitBoxes.push({ body:l.body, x:best[0], y:best[1] - h/2, w, h });
         ctx.fillStyle = l.color; ctx.fillText(l.text, best[0], best[1]);
       }
       ctx.restore();
@@ -2002,7 +2010,7 @@ function drawPlanets(st){
       ctx.save(); ctx.translate(x, p.y); drawPlanetBody(pl, r, a, st); ctx.restore();
       if(Labels.on){
         LabelLayer.add({ text:S.label, x, y:p.y, off:r*(pl.name === 'saturn' ? 2.4 : 1.2) + 5*sc, size:10*sc,
-                         color:`rgba(255,255,255,${0.7*a})`, prio: pl.mag, optional:false });
+                         color:`rgba(255,255,255,${0.7*a})`, prio: pl.mag, optional:false, body: pl.name });
       }
     }
   }
@@ -3114,6 +3122,10 @@ const BodyPopup = (()=>{
     for(const b of bodies(State)){
       const d = Math.hypot(x - b.x, y - b.y), reach = Math.max(b.r + 6, 20);   // finger-sized target
       if(d < reach && d - b.r < bd){ bd = d - b.r; best = b; }
+    }
+    if(!best){                                             // 3.87: a tap on a planet's label counts too
+      const name = LabelLayer.bodyAt(x, y);
+      if(name) best = bodies(State).find(o => o.name === name) || null;
     }
     return best;
   }
