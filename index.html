@@ -234,7 +234,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.68 · 2026-12-03';
+const BUILD = 'step3.69 · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2463,8 +2463,9 @@ const ISS = (()=>{
   }
   /** 0..1: how visible the ISS is (above horizon × sunlit × dark sky) */
   function vis(t, lat, lon, L_){
-    const l = L_ || look(t, lat, lon); if(l.alt <= 0) return 0;
     const sun = Astro.sunAltAz(t, lat, lon).alt;
+    if(sun >= -4 && !L_) return 0;                     // sky too bright: skip the orbit maths (3.69)
+    const l = L_ || look(t, lat, lon); if(l.alt <= 0) return 0;
     return l.lit*Math.max(0, Math.min(1, (-4 - sun)/2))*Math.min(1, l.alt/1.5);
   }
   /** find visible passes in [t0, t1] */
@@ -2485,8 +2486,8 @@ const ISS = (()=>{
   }
   function ensurePasses(t, loc){
     const key = `${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}|${sat && sat.epochMs}`;
-    if(key === passKey && t >= passFrom && t < passTo - 12*3600e3) return;
-    passKey = key; passFrom = t - 2*3600e3; passTo = t + 36*3600e3;
+    if(key === passKey && t >= passFrom && t < passTo - 8*86400e3) return;
+    passKey = key; passFrom = t - 2*3600e3; passTo = t + 10*86400e3;   // 10 days: the info panel lists the next 5 (3.69)
     passes = sat ? scan(passFrom, passTo, loc.lat, loc.lon) : [];
   }
   /** next pass worth an alert (max altitude ≥ 10°) whose start is after t − 1 s */
@@ -2606,6 +2607,8 @@ const ISS = (()=>{
     draw,
     drawAlert: st => { if(sat && st.loc){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
     get passes(){ return passes; },
+    ensure: (t, loc) => { if(sat && loc) ensurePasses(t, loc); },
+    icon,
     get tleEpoch(){ return sat ? sat.epochMs : 0; },
     nextPass: t => { if(State.loc) ensurePasses(t, State.loc); return nextPass(t); },
     look: (t, lat, lon) => look(t, lat, lon),
@@ -2751,6 +2754,7 @@ const AstroPanel = (()=>{
     uranus:  ()=> icon('uranus','', g=>{ const gr=g.createRadialGradient(-1,-1,0,0,0,7); gr.addColorStop(0,'#e0f8ff'); gr.addColorStop(1,'#5bcde8'); disc(g,6.5,gr); }),
     neptune: ()=> icon('neptune','',g=>{ const gr=g.createRadialGradient(-1,-1,0,0,0,6); gr.addColorStop(0,'#a0c0ff'); gr.addColorStop(1,'#2050c8'); disc(g,6,gr); }),
     ceres:   ()=> icon('ceres','',  g=> disc(g, 4.5, '#a09880')),
+    iss:     ()=> icon('iss','', g=> ISS.icon(g, 9, 'rgba(255,225,140,0.95)'), true),
     pluto:   ()=> icon('pluto','',  g=>{ disc(g, 4, '#c8b090'); disc(g, 2, 'rgba(138,96,64,.8)'); }),
     jupiter: ()=> icon('jupiter','',g=>{
       g.save(); g.beginPath(); g.ellipse(0,0,11,10.3,0,0,Math.PI*2); g.fillStyle='#ecdcc0'; g.fill(); g.clip();
@@ -2898,14 +2902,22 @@ const AstroPanel = (()=>{
       html += wide('Distance', fmtDistance(pl.distAU*AU));
       if(pl.name === 'jupiter') html += `<tr><td colspan="${cols}" style="padding:10px 0 0;text-align:center">${galileanSVG(now)}</td></tr>`;
     }
-    // ── ISS: next visible passes (full panel only)
+    // ── International Space Station: next 5 visible passes (full panel only, 3.69)
     if(!only && ISS.tleEpoch){
-      const ps = ISS.passes.filter(q => q.end > now && q.maxAlt >= 10).slice(0, 3);
-      html += hr() + hd('', 'ISS · visible passes');
-      if(!ps.length) html += wide('Next', 'none in the next day and a half');
-      for(const q of ps){
-        const day = fd(q.start), mins = Math.round((q.end - q.start)/60000);
-        html += wide(`${day} ${f(q.start)}`, `${compass(q.startAz)} → ${compass(q.endAz)} · max ${Math.round(q.maxAlt)}° · ${mins} min · mag ${q.minMag < 0 ? '−' : ''}${Math.abs(q.minMag).toFixed(1)}`);
+      ISS.ensure(now, st.loc);
+      const ps = ISS.passes.filter(q => q.end > now && q.maxAlt >= 10).slice(0, 5);
+      html += hr() + hd(ICONS.iss(), 'International Space Station');
+      if(!ps.length) html += wide('Next pass', 'none visible in the next 10 days');
+      else {
+        const TH = 'padding:1px 6px 2px 0;opacity:.7;font-size:10px;font-weight:normal;text-align:left;white-space:nowrap';
+        const TD = 'padding:1px 6px 1px 0;text-align:left;white-space:nowrap';
+        const day = t => new Date(t).toLocaleDateString('en-US', { timeZone:tz, weekday:'short', month:'short', day:'numeric' });
+        const dur = q => { const sec = Math.round((q.end - q.start)/1000); return `${Math.floor(sec/60)}\u00a0min ${String(sec%60).padStart(2,'0')}\u00a0s`; };
+        const mag = m => `${m < 0 ? '−' : ''}${Math.abs(m).toFixed(1)}`;
+        html += `<tr><td colspan="${cols}" style="padding:0"><table style="border-collapse:collapse;width:100%;font-size:11px;color:inherit;font-family:inherit">`
+          + `<tr><th style="${TH}">Date</th><th style="${TH}">Time</th><th style="${TH}">Duration</th><th style="${TH}">Max brightness</th></tr>`
+          + ps.map(q => `<tr><td style="${TD}">${day(q.start).replace(' ', '\u00a0')}</td><td style="${TD}">${nb(f(q.start))}</td><td style="${TD}">${dur(q)}</td><td style="${TD}">mag\u00a0${mag(q.minMag)}</td></tr>`).join('')
+          + `</table></td></tr>`;
       }
       const ageD = (now - ISS.tleEpoch)/86400000;
       html += wide('Orbit data', ageD < 1.5 ? 'current' : `${Math.round(ageD)} days old${ageD > 7 ? ' — times may be off' : ''}`);
