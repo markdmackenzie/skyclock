@@ -234,7 +234,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.72 TEST · 2026-12-03';
+const BUILD = 'step3.73 TEST · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3744,9 +3744,9 @@ const nowMs = ()=> Sim.t ?? Date.now();
      hummingbird  — by day (sun up), every 45 s – 2½ min; darts between
                     2–6 hover stops, always visits the sun if it's in view;
                     1 in 4 brings a buddy a few seconds later.
-     shootingstar — dark sky (sun < −4°), every 3–5 min.
+     shootingstar — dark sky (sun < −4°), every 1½–2½ min (3.73).
      satellite    — dark sky, a faint dot crossing in 30–60 s, every
-                    30 s – 4 min (decorative; the real ISS is separate).
+                    15 s – 2 min (3.73) (decorative; the real ISS is separate).
      sunburst     — on the hour, day or twilight (sun ≥ −6°): rays from
                     the dial centre.
      fireworks    — on the hour at night (sun < −6°): one shell per hour
@@ -3768,7 +3768,7 @@ const Whimsy = (()=>{
   const wallNow = () => performance.now();
 
   /* ── Shooting star ─────────────────────────────────────────────── */
-  let star = null, nextStar = wallNow() + rnd(180, 300)*1000;
+  let star = null, nextStar = wallNow() + rnd(90, 150)*1000;
   function triggerShootingStar(){
     const { x:DX, y:DY, w:DW, h:DH } = sky;
     const angle = Math.PI/6 + Math.random()*(2*Math.PI/3);   // ±60° from straight down
@@ -3778,7 +3778,7 @@ const Whimsy = (()=>{
     const xRange = angle < Math.PI/3 ? 0.25 : angle > Math.PI*2/3 ? 0.25 : 0.70;
     star = { x0: DX + DW*(xBias + Math.random()*xRange), y0: DY + DH*(0.05 + Math.random()*0.25),
              vx, vy, t0: wallNow(), fadePct: 0.10 + Math.random()*0.50, fadeAt: undefined };
-    nextStar = wallNow() + rnd(180, 300)*1000;
+    nextStar = wallNow() + rnd(90, 150)*1000;                // 3.73: twice as often (was 3–5 min)
   }
   function drawShootingStar(){
     if(!star) return;
@@ -3805,14 +3805,14 @@ const Whimsy = (()=>{
   }
 
   /* ── Satellites ────────────────────────────────────────────────── */
-  let sats = [], nextSat = wallNow() + rnd(180, 300)*1000;
+  let sats = [], nextSat = wallNow() + rnd(90, 150)*1000;
   function triggerSatellite(){
     const { x:DX, y:DY, w:DW, h:DH } = sky;
     const dir = Math.random() < 0.5 ? 1 : -1, ang = rnd(-60, 60)*DEG;
     sats.push({ vx: Math.cos(ang)*dir, vy: Math.sin(ang), x0: dir > 0 ? DX : DX + DW,
                 y0: DY + DH*(0.05 + Math.random()*0.55), b: 0.15 + Math.random()*0.85,
                 dur: rnd(30, 60), t0: wallNow() });
-    nextSat = wallNow() + rnd(30, 240)*1000;
+    nextSat = wallNow() + rnd(15, 120)*1000;                  // 3.73: twice as often (was 30 s – 4 min)
   }
   function drawSatellites(){
     sats = sats.filter(s => {
