@@ -238,7 +238,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.84 · 2026-12-04';
+const BUILD = 'step3.85 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3330,11 +3330,16 @@ const LocPicker = (()=>{
       // and leave no seam). The clipped outlines run back and forth along the data's
       // 0.02° margin; anti-aliasing turned those into faint lines across the sea
       // (e.g. down 70°W east of Boston).
-      const e = 0.01, q = [];
-      for(let s = 0; s <= 10; s++) q.push([oy - e, ox - e + s*(1 + e/5)]);
-      for(let s = 0; s <= 10; s++) q.push([oy - e + s*(1 + e/5), ox + 10 + e]);
-      for(let s = 10; s >= 0; s--) q.push([oy + 10 + e, ox - e + s*(1 + e/5)]);
-      for(let s = 10; s >= 0; s--) q.push([oy - e + s*(1 + e/5), ox - e]);
+      // 3.85: the overlap was 0.01°, under a pixel in the far north (meridians
+      // crowd together), so tile seams showed as fine lines across Greenland and
+      // Québec. The data now carries 0.3° of overlap; clip at 0.2° (longitude
+      // widened by 1/cos(latitude), as the data is).
+      const eY = 0.2, eX = Math.min(2, 0.2/Math.cos(Math.min(89, Math.max(Math.abs(oy), Math.abs(oy + 10)))*DEG)), q = [];
+      const W = 10 + 2*eX, Hh = 10 + 2*eY;
+      for(let s = 0; s <= 10; s++) q.push([oy - eY, ox - eX + s*W/10]);
+      for(let s = 0; s <= 10; s++) q.push([oy - eY + s*Hh/10, ox + 10 + eX]);
+      for(let s = 10; s >= 0; s--) q.push([oy + 10 + eY, ox - eX + s*W/10]);
+      for(let s = 10; s >= 0; s--) q.push([oy - eY + s*Hh/10, ox - eX]);
       m.save(); m.beginPath();
       q.forEach(([la, lo], n) => { const p = project(la, lo); n ? m.lineTo(p.x, p.y) : m.moveTo(p.x, p.y); });
       m.closePath(); m.clip();
