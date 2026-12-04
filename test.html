@@ -53,9 +53,9 @@ body{overflow:hidden;position:fixed;inset:0}
 #panel{position:fixed;z-index:10;background:#070c18;
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body.landscape #panel{top:0;bottom:0;left:100%;border-left:1px solid var(--line);
-  padding:calc(8px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) 16px}
+  padding:0 calc(16px + var(--sar)) calc(16px + var(--sab)) 16px}
 body.portrait #panel{left:0;right:0;top:100%;border-top:1px solid var(--line);
-  padding:8px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
+  padding:0 calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
 body.side-closed #panel{visibility:hidden}
 /* INFO tab: right edge in landscape, bottom edge in portrait (placeholder styling) */
 #handle{display:none}
@@ -126,13 +126,16 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   background:rgba(255,255,255,0.23);box-shadow:0 1px 3px rgba(0,0,0,0.5);transition:background .15s,height .15s}
 #splitGrip.dragging::before,#splitGrip:hover::before{background:rgba(255,255,255,0.45);height:39px}
 body.side-open #splitGrip{display:flex}
-body.portrait #splitGrip{top:auto;bottom:auto;left:0;right:0;width:auto;height:44px;margin:-22px 0 0;cursor:ns-resize}
+body.portrait #splitGrip{top:auto;bottom:auto;left:50%;right:auto;width:160px;height:44px;margin:-22px 0 0 -80px;cursor:ns-resize}   /* 3.74: centred, so it no longer covers the × */
 body.portrait #splitGrip::before{width:31px;height:3.5px}
 body.portrait #splitGrip.dragging::before,body.portrait #splitGrip:hover::before{width:39px;height:3.5px}
 body.splitting{cursor:ew-resize;user-select:none;-webkit-user-select:none}
 body.portrait.splitting{cursor:ns-resize}
+/* 3.74: the header (INFO + ×) stays pinned at the top while the panel scrolls */
 #panelHead{display:flex;align-items:center;justify-content:space-between;
-  font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--ink-dim);margin-bottom:4px}
+  font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--ink-dim);margin-bottom:4px;
+  position:sticky;top:0;z-index:2;background:#070c18;padding:8px 0 6px;border-bottom:1px solid transparent}
+body.landscape #panelHead{padding-top:calc(8px + var(--sat))}
 #btnClose{font-size:18px;line-height:1;padding:2px 9px}
 
 
@@ -234,7 +237,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.73 TEST · 2026-12-03';
+const BUILD = 'step3.74 TEST · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
