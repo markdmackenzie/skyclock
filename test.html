@@ -84,6 +84,27 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   font-family:Oswald,sans-serif;background:rgba(8,12,20,0.85)}
 #locPicker.open{display:block}
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
+/* 3.86: place search */
+#lpSearchBtn{position:absolute;z-index:3;width:30px;height:30px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
+#lpSearch{position:absolute;z-index:4;display:none;touch-action:auto}
+#lpSearch.open{display:block}
+#lpSearchRow{position:relative}
+#lpSearchIn{width:100%;box-sizing:border-box;height:34px;padding:0 34px 0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.25);
+  background:rgba(8,12,20,0.92);color:#fff;font-family:Oswald,sans-serif;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+#lpSearchIn::-webkit-search-cancel-button{display:none}
+#lpSearchIn::placeholder{color:rgba(255,255,255,0.4)}
+#lpSearchClear{position:absolute;right:4px;top:4px;width:26px;height:26px;padding:0;border:none;border-radius:4px;display:none;
+  align-items:center;justify-content:center;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);cursor:pointer}
+#lpSearchClear.show{display:flex}
+#lpResults{margin-top:4px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:6px;
+  background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12)}
+#lpResults:empty{display:none}
+.lpRes{padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.06);line-height:1.25}
+.lpRes:last-child{border-bottom:none}
+.lpRes:hover,.lpRes.hi{background:rgba(255,255,255,0.08)}
+.lpRes b{font-weight:500;color:#fff;font-size:15px}
+.lpRes span{display:block;font-size:11px;color:rgba(255,255,255,0.55)}
+.lpResNote{padding:7px 10px;font-size:12px;color:rgba(255,255,255,0.5)}
 #lpPanel{position:absolute;top:0;right:0;bottom:0;width:33%;box-sizing:border-box;
   background:rgba(8,12,20,0.75);border-left:1px solid rgba(255,255,255,0.08);overflow:hidden}
 #locPicker.lpPortrait #lpPanel{top:62%;left:0;right:0;bottom:0;width:auto;border-left:none;background:rgba(8,12,20,0.94);
@@ -194,6 +215,14 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 <div id="handle" role="button" aria-label="Open info panel">‹ INFO</div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
+  <button id="lpSearchBtn" aria-label="Search for a place"></button>
+  <div id="lpSearch">
+    <div id="lpSearchRow">
+      <input id="lpSearchIn" type="search" placeholder="Search places" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+      <button id="lpSearchClear" aria-label="Clear"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="lpResults"></div>
+  </div>
   <div id="lpPanel">
     <div id="lpBtns"><button id="lpClose">Close</button></div>
     <div id="lpInfo">
@@ -238,7 +267,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.85 TEST · 2026-12-04';
+const BUILD = 'step3.86 TEST · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3547,10 +3576,12 @@ const LocPicker = (()=>{
   function drawZoomPill(){
     const m = 6, s = 9, gap = 8, w = s*2 + m*2, h = s*2*3 + gap*2 + m*2, ix = m + w/2;
     const ys = [m + m + s, m + m + s + gap + s*2, m + m + s + 2*(gap + s*2)];
-    const hy0 = m + h + 8, hh = s*2 + m*2, hyC = hy0 + hh/2;          // home button: its own pill below
+    const hh = s*2 + m*2, sy0 = m + h + 8, syC = sy0 + hh/2;          // 3.86: search pill below the zoom pill
+    const hy0 = sy0 + hh + 8, hyC = hy0 + hh/2;                         // home button: its own pill below that
     // keep clear of the iPhone status bar / Dynamic Island (top) and the notch (left in landscape)
     const ox = L.safe ? L.safe.l : 0, oy = L.safe ? L.safe.t : 0;
-    hits = { in:{ x:ox+ix, y:oy+ys[0], r:s + 6 }, out:{ x:ox+ix, y:oy+ys[1], r:s + 6 }, reset:{ x:ox+ix, y:oy+ys[2], r:s + 6 }, home:{ x:ox+ix, y:oy+hyC, r:s + 6 } };
+    hits = { in:{ x:ox+ix, y:oy+ys[0], r:s + 6 }, out:{ x:ox+ix, y:oy+ys[1], r:s + 6 }, reset:{ x:ox+ix, y:oy+ys[2], r:s + 6 }, home:{ x:ox+ix, y:oy+hyC, r:s + 6 }, search:{ x:ox+ix, y:oy+syC, r:s + 6 } };
+    Search.place(ox + m, oy + sy0, w, hh, ox + m + w + 8, oy + m);
     g.save(); g.translate(ox, oy);
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, w, h, 5) : g.rect(m, m, w, h); g.fill();
     g.lineWidth = 1.3; g.lineCap = 'round';
@@ -3564,6 +3595,11 @@ const LocPicker = (()=>{
     g.beginPath(); g.arc(ix, ys[2], s*0.18, 0, Math.PI*2); g.fill();
     g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.5;
     for(const y of [ys[0] + s + gap/2, ys[1] + s + gap/2]){ g.beginPath(); g.moveTo(m + 3, y); g.lineTo(m + w - 3, y); g.stroke(); }
+    // Search: magnifying glass
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, sy0, w, hh, 5) : g.rect(m, sy0, w, hh); g.fill();
+    g.strokeStyle = col(1); g.lineWidth = 1.4; g.lineCap = 'round';
+    g.beginPath(); g.arc(ix - s*0.12, syC - s*0.12, s*0.42, 0, Math.PI*2); g.stroke();
+    g.beginPath(); g.moveTo(ix + s*0.2, syC + s*0.2); g.lineTo(ix + s*0.62, syC + s*0.62); g.stroke();
     // Home: back to the home location (the pinned one, else the device's current location)
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, hy0, w, hh, 5) : g.rect(m, hy0, w, hh); g.fill();
     g.strokeStyle = col(homeBusy ? 0.45 : 1); g.lineWidth = 1.3; g.lineJoin = 'round';
@@ -3573,6 +3609,92 @@ const LocPicker = (()=>{
     g.beginPath(); g.moveTo(ix - k*0.2, hyC + k*0.85); g.lineTo(ix - k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.85); g.stroke();   // door
     g.restore();
   }
+
+  /* ── Place search (3.86) ──────────────────────────────────────────────
+     The 🔍 button opens a search box (and the keyboard on a phone). From the
+     3rd letter it lists matching places, refined as you type; choosing one
+     selects it and centres it at the current zoom. Places come from
+     Open-Meteo's geocoding search (any town on Earth, with time zone).
+     NETWORK: GitHub Pages only — in the Claude preview, or offline, it
+     searches the cities the picker already knows instead.               */
+  const Search = (()=>{
+    const btn = $('lpSearchBtn'), box = $('lpSearch'), inp = $('lpSearchIn'), clr = $('lpSearchClear'), list = $('lpResults');
+    let isOn = false, seq = 0, timer = null, items = [], hi = -1, geom = '';
+    const fold = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function place(bx, by, bw, bh, sx, sy){            // called from drawZoomPill with its geometry
+      const k = `${bx}|${by}|${sx}|${sy}|${ZW}|${ZH}`; if(k === geom) return; geom = k;
+      Object.assign(btn.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
+      const right = 10 + (ZW < W ? 0 : (L.safe ? L.safe.r : 0));
+      Object.assign(box.style, { left: sx + 'px', top: sy + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
+      list.style.maxHeight = Math.max(120, ZH - sy - 34 - 20) + 'px';
+    }
+    function show(){
+      isOn = true; box.classList.add('open');
+      inp.focus({ preventScroll:true });               // in the tap's own handler, so iOS raises the keyboard
+      refresh();
+    }
+    function hide(){ isOn = false; box.classList.remove('open'); inp.blur(); }
+    function clear(){ inp.value = ''; refresh(); inp.focus({ preventScroll:true }); }
+    function render(note){
+      list.innerHTML = '';
+      items.forEach((c, i) => {
+        const d = document.createElement('div'); d.className = 'lpRes' + (i === hi ? ' hi' : '');
+        const sub = [c.admin1, regionName(c.cc)].filter(Boolean).filter((v, k, a) => a.indexOf(v) === k && v !== c.name).join(', ');
+        d.innerHTML = `<b></b><span></span>`; d.firstChild.textContent = c.name; d.lastChild.textContent = sub;
+        d.addEventListener('click', () => pick(c));
+        list.appendChild(d);
+      });
+      if(note){ const n = document.createElement('div'); n.className = 'lpResNote'; n.textContent = note; list.appendChild(n); }
+    }
+    function local(q){                                  // offline / preview: cities the picker already has
+      const f = fold(q), seen = new Set(), out = [];
+      for(const c of allCities().concat(Tiles.all())){
+        const n = fold(c.name); if(!n.startsWith(f) && !n.includes(' ' + f)) continue;
+        const k = c.name + c.cc; if(seen.has(k)) continue; seen.add(k);
+        out.push({ name:c.name, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz, pop:c.pop || 0 });
+      }
+      return out.sort((a, b) => b.pop - a.pop).slice(0, 20);
+    }
+    function refresh(){
+      const q = inp.value.trim();
+      clr.classList.toggle('show', inp.value.length > 0);
+      clearTimeout(timer); hi = -1;
+      if(q.length < 3){ items = []; render(); return; }
+      items = local(q); render(items.length ? '' : 'Searching…');
+      const my = ++seq;
+      timer = setTimeout(async () => {
+        try{
+          const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=20&language=en&format=json`);
+          if(!r.ok) throw 0;
+          const j = await r.json(); if(my !== seq) return;
+          const res = (j.results || []).filter(x => x.timezone && typeof x.latitude === 'number')
+            .map(x => ({ name:x.name, cc:(x.country_code || '').toUpperCase(), admin1:x.admin1, lat:+x.latitude.toFixed(4), lon:+x.longitude.toFixed(4), tz:x.timezone, pop:x.population || 0 }));
+          items = res.length ? res : local(q); hi = -1;
+          render(items.length ? '' : 'No matches');
+        }catch(_){
+          if(my !== seq) return;
+          items = local(q); render(items.length ? '' : 'No matches (online search unavailable here)');
+        }
+      }, 220);
+    }
+    function pick(c){
+      hide(); inp.value = ''; items = []; render(); clr.classList.remove('show');
+      homeMsg = '';
+      choose({ name:c.name, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz });   // selects and centres it, zoom unchanged
+    }
+    btn.addEventListener('click', e => { e.stopPropagation(); isOn ? hide() : show(); });
+    clr.addEventListener('click', e => { e.stopPropagation(); clear(); });
+    inp.addEventListener('input', refresh);
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ if(!items.length) return; e.preventDefault();
+        hi = (hi + (e.key === 'ArrowDown' ? 1 : items.length - 1) + (hi < 0 && e.key === 'ArrowUp' ? 1 : 0)) % items.length; render(); }
+      else if(e.key === 'Enter'){ e.preventDefault(); if(items.length) pick(items[Math.max(0, hi)]); }
+      else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); hide(); }
+    });
+    // keep globe gestures from starting under the box
+    ['pointerdown','pointermove','pointerup','wheel'].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
+    return { place, show, hide, get isOn(){ return isOn; } };
+  })();
 
   /* ── animation loop (runs only while open) ──────────────────────────── */
   const ease = u => u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
@@ -3612,6 +3734,8 @@ const LocPicker = (()=>{
     if(hits.out && hit(hits.out)){ const z = ZOOM_STEPS.slice().reverse().find(v => v < zoom - 0.05); if(z) zoomTo(z); return; }
     if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0 }, 1100); return; }
     if(hits.home && hit(hits.home)){ goHome(); return; }
+    if(hits.search && hit(hits.search)) return;           // handled by the HTML button on top
+    if(Search.isOn){ Search.hide(); return; }             // a tap on the globe first just closes the search
     const ll = unproject(p.x, p.y); if(!ll) return;
     let city = null;
     let bd = 22;                                        // a shown city dot within reach wins
@@ -3766,6 +3890,7 @@ const LocPicker = (()=>{
     if(!raf) raf = requestAnimationFrame(loop);
   }
   function close(){
+    Search.hide();
     isOpen = false; el.classList.remove('open'); ptrs.clear(); drag = pinch = null;
   }
   return { open, close, get isOpen(){ return isOpen; } };
@@ -3781,7 +3906,7 @@ const Panel = (()=>{
     $('handle').addEventListener('click', open);
     $('btnClose').addEventListener('click', close);
     window.addEventListener('keydown', e=>{
-      if(e.target.tagName==='SELECT') return;
+      if(e.target.tagName==='SELECT' || e.target.tagName==='INPUT') return;   // (3.86: typing in the place search)
       if(e.key==='i' || e.key==='I') toggle();
       else if(e.key==='Escape') close();
     });
