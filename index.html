@@ -238,7 +238,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.75 · 2026-12-03';
+const BUILD = 'step3.76 · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1434,7 +1434,12 @@ const Side = (()=>{
   let isOpen = false, anim = null;
   const S = { cur:0 };
   const axis = ()=> L.landscape ? L.fullW : L.fullH;      // panel share is of the width (landscape) or height (portrait)
-  const targetPx = ()=> isOpen ? clampFrac(frac)*axis() : 0;
+  /* 3.76: a floor in pixels too — on an iPhone in landscape 25 % of the width,
+     less the notch inset, left ~120 px for the text, which then broke a
+     letter per line. Landscape keeps ≥ 240 px of text width; portrait ≥ 220 px tall. */
+  const minPx = ()=> L.landscape ? 240 + 32 + (L.safe ? L.safe.r : 0) : 220;
+  const sizePx = ()=> Math.min(axis()*C.sideMaxFrac, Math.max(clampFrac(frac)*axis(), minPx()));
+  const targetPx = ()=> isOpen ? sizePx() : 0;
   const ease = t => 1 - Math.pow(1-t, 3);               // ease-out cubic
 
   function animateTo(){
@@ -1459,7 +1464,7 @@ const Side = (()=>{
   /** Position panel + splitter from S.cur and recompute the stage. */
   S.apply = ()=>{
     if(!anim) S.cur = targetPx();                       // follow window resizes and rotation
-    const size = clampFrac(frac)*axis();
+    const size = sizePx();
     if(L.landscape){
       Object.assign(panel.style, { width: size+'px', left: (L.fullW - S.cur)+'px', height:'', top:'' });
       Object.assign(grip.style,  { left: (L.fullW - S.cur)+'px', top:'' });
@@ -2581,6 +2586,13 @@ const ISS = (()=>{
         if(since >= 0 && since < 15){ a = Math.min(1, since/0.6)*Math.min(1, (15 - since)/2);
           text = `ISS in ${m === 60 ? '1 h' : m + ' min'} · ${clock}`; break; }
       }
+    }
+    // 3.76: within the hour before a pass, a touch (which wakes the labels and
+    // INFO tab) also shows the ISS card, fading with them.
+    if(dt <= 3600 && dt > 120 && UI.t > a){
+      a = UI.t;
+      const mins = Math.ceil(dt/60);
+      text = `ISS in ${mins === 60 ? '1 h' : mins + ' min'} · ${clock}`;
     }
     if(a <= 0.01) return;
     const e = entryPoint(p, st), s = 2*Math.max(1, Math.min(1.4, L.R/150));   // 3.49: doubled (was too small)
@@ -4421,7 +4433,15 @@ const TestBar = !CONFIG.testBar ? null : (()=>{
   Location.init();
   State.loc = Location.get(); State.now = Date.now(); refreshDay(true);
   layout();
-  let rt; const relayout = ()=>{ requestLayout(); clearTimeout(rt); rt=setTimeout(requestLayout,350); }; // iOS reports late sizes on rotate
+  // iOS reports late sizes on rotate. 3.76: also rebuild the info panel's table a few
+  // times while the rotation settles (it was keeping the old orientation's layout
+  // until the divider was nudged).
+  let rt = [];
+  const relayout = ()=>{
+    requestLayout(); lastPanel = 0;
+    rt.forEach(clearTimeout);
+    rt = [150, 350, 700, 1200].map(ms => setTimeout(()=>{ requestLayout(); lastPanel = 0; }, ms));
+  };
   window.addEventListener('resize', relayout);
   window.addEventListener('orientationchange', relayout);
   if(window.visualViewport) visualViewport.addEventListener('resize', relayout);
