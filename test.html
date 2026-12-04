@@ -52,9 +52,9 @@ body{overflow:hidden;position:fixed;inset:0}
 #stage{touch-action:none}
 #panel{position:fixed;z-index:10;background:#070c18;
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-body.landscape #panel{top:0;bottom:0;left:100%;border-left:1px solid var(--line);
+body.landscape #panel{top:0;bottom:0;left:100%;
   padding:0 calc(16px + var(--sar)) calc(16px + var(--sab)) 16px}
-body.portrait #panel{left:0;right:0;top:100%;border-top:1px solid var(--line);
+body.portrait #panel{left:0;right:0;top:100%;
   padding:0 calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
 body.side-closed #panel{visibility:hidden}
 /* INFO tab: right edge in landscape, bottom edge in portrait (placeholder styling) */
@@ -134,7 +134,7 @@ body.portrait.splitting{cursor:ns-resize}
 /* 3.74: the header (INFO + ×) stays pinned at the top while the panel scrolls */
 #panelHead{display:flex;align-items:center;justify-content:space-between;
   font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--ink-dim);margin-bottom:4px;
-  position:sticky;top:0;z-index:2;background:#070c18;padding:8px 0 6px;border-bottom:1px solid transparent}
+  position:sticky;top:0;z-index:2;background:#070c18;padding:8px 0 6px;box-shadow:0 -2px 0 #070c18}
 body.landscape #panelHead{padding-top:calc(8px + var(--sat))}
 #btnClose{width:32px;height:26px;padding:0;display:flex;align-items:center;justify-content:center}   /* 3.75: drawn ×, exactly centred */
 #btnClose svg{display:block}
@@ -238,7 +238,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.77 TEST · 2026-12-03';
+const BUILD = 'step3.79 TEST · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1464,7 +1464,8 @@ const Side = (()=>{
   /** Position panel + splitter from S.cur and recompute the stage. */
   S.apply = ()=>{
     if(!anim) S.cur = targetPx();                       // follow window resizes and rotation
-    const size = sizePx();
+    S.cur = Math.round(S.cur);                          // 3.78: whole pixels, so clock and panel meet with no seam
+    const size = Math.round(sizePx());
     if(L.landscape){
       Object.assign(panel.style, { width: size+'px', left: (L.fullW - S.cur)+'px', height:'', top:'' });
       Object.assign(grip.style,  { left: (L.fullW - S.cur)+'px', top:'' });
@@ -2935,7 +2936,8 @@ const AstroPanel = (()=>{
       if(!W || !W.cur) html += wide('Weather', 'Loading… (live site only)');
       else {
         const k = W.cur;
-        const wind = k.wind == null ? '—' : `${Math.round(k.wind)} mph` + (k.gust != null && k.gust > k.wind + 4 ? `, gusts ${Math.round(k.gust)}` : '');
+        // 3.79: "6 to 14 mph" (sustained to gusts) — short enough not to wrap
+        const wind = k.wind == null ? '—' : (k.gust != null && Math.round(k.gust) > Math.round(k.wind) ? `${Math.round(k.wind)} to ${Math.round(k.gust)}\u00a0mph` : `${Math.round(k.wind)}\u00a0mph`);
         html += row('Temp', T(W.f) + (C ? '' : ` / ${Math.round((W.f - 32)*5/9)}°C`), 'Cloud cover', k.cloud == null ? '—' : `${Math.round(k.cloud)}%`)
               + row('Conditions', `${Weather.emoji(k.code, k.day)} ${Weather.label(k.code)}`, 'Precipitation', k.precip > 0 ? `${k.precip.toFixed(2)} in/h` : 'none')
               + row('Wind', wind, 'Direction', k.dir == null ? '—' : compass(k.dir))
