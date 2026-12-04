@@ -234,7 +234,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.69 TEST · 2026-12-03';
+const BUILD = 'step3.72 TEST · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2581,8 +2581,16 @@ const ISS = (()=>{
     if(a <= 0.01) return;
     const e = entryPoint(p, st), s = 2*Math.max(1, Math.min(1.4, L.R/150));   // 3.49: doubled (was too small)
     ctx.save();
-    ctx.font = `400 ${10*s}px Oswald, sans-serif`; ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(text).width, pad = 6*s, bh = 18*s, ic = 14*s, bw = tw + pad*2 + ic + (e.off ? 8*s : 10*s);
+    ctx.font = `400 ${10*s}px Oswald, sans-serif`; ctx.textBaseline = 'alphabetic';
+    // 3.72: digits drawn in fixed-width cells (Oswald's figures are proportional),
+    // so the countdown never shifts; the text is centred on its real ink height.
+    const cell = Math.max(...'0123456789'.split('').map(d => ctx.measureText(d).width));
+    const runs = text.split(/(\d)/).filter(Boolean);
+    const tw = runs.reduce((w, r) => w + (/\d/.test(r) ? cell : ctx.measureText(r).width), 0);
+    const ink = ctx.measureText('ISS0123456789'), capMid = (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent)/2;
+    const pad = 6*s, bh = 18*s, ic = 14*s, gap = 4*s;
+    const arrL = e.off < 0 ? 8*s : 0, arrR = e.off > 0 ? 8*s : 0;       // room for the edge arrow
+    const bw = arrL + pad + ic + gap + tw + pad + arrR;                  // same space left of the icon and right of the text
     // box sits beside the entry point, toward the inside of the screen
     let bx = e.off < 0 ? e.x : e.off > 0 ? e.x - bw : e.x - bw/2;
     let by = e.y - bh - 8*s;
@@ -2593,9 +2601,13 @@ const ISS = (()=>{
     ctx.fillStyle = 'rgba(12,18,28,0.72)'; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4*s) : ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.textAlign = 'left';
-    const ix = bx + pad + (e.off < 0 ? 8*s : 0);
+    const ix = bx + arrL + pad;
     ctx.save(); ctx.translate(ix + ic/2, by + bh/2); icon(ctx, 5*s, ISS_GOLD(0.95)); ctx.restore();   // ISS icon in the label
-    ctx.fillText(text, ix + ic + 4*s, by + bh/2 + 0.5);
+    let tx = ix + ic + gap; const ty = by + bh/2 + capMid;
+    for(const r of runs){
+      if(/\d/.test(r)){ ctx.textAlign = 'center'; ctx.fillText(r, tx + cell/2, ty); tx += cell; }
+      else { ctx.textAlign = 'left'; ctx.fillText(r, tx, ty); tx += ctx.measureText(r).width; }
+    }
     // marker: a small ring on the exact spot (or an arrow at the screen edge)
     ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2*s;
     if(e.off){ const ax = e.off < 0 ? bx + 4*s : bx + bw - 4*s, d = e.off*3.5*s;
@@ -2920,7 +2932,7 @@ const AstroPanel = (()=>{
           + `</table></td></tr>`;
       }
       const ageD = (now - ISS.tleEpoch)/86400000;
-      html += wide('Orbit data', ageD < 1.5 ? 'current' : `${Math.round(ageD)} days old${ageD > 7 ? ' — times may be off' : ''}`);
+      if(ageD >= 1.5) html += wide('Orbit data', `${Math.round(ageD)} days old${ageD > 7 ? ' — times may be off' : ''}`);   // shown only when not current (3.70)
     }
     if(!only) html += hr();
     return `<table style="font-size:11px;color:rgba(255,255,255,${only ? 0.8 : 0.55});font-family:${font};border-collapse:collapse;${target ? 'width:auto;table-layout:auto' : 'width:100%;table-layout:fixed'}">${target ? '' : colgroup()}${html}</table>`;
@@ -3724,6 +3736,420 @@ Object.defineProperty(Sim, 't', {
 });  // hide*: set by the test bar while playing/scrubbing   // showAll: draw stars regardless of daylight (test bar)
 const nowMs = ()=> Sim.t ?? Date.now();
 
+/* ════════════════════════════════════════════════════════════════════
+   WHIMSY — the animations from the original Sky Clock (3.71), ported
+   with their automatic triggers. No manual triggers yet (Marco will
+   decide where they go); Whimsy.trigger(name) is the hook for them.
+
+     hummingbird  — by day (sun up), every 45 s – 2½ min; darts between
+                    2–6 hover stops, always visits the sun if it's in view;
+                    1 in 4 brings a buddy a few seconds later.
+     shootingstar — dark sky (sun < −4°), every 3–5 min.
+     satellite    — dark sky, a faint dot crossing in 30–60 s, every
+                    30 s – 4 min (decorative; the real ISS is separate).
+     sunburst     — on the hour, day or twilight (sun ≥ −6°): rays from
+                    the dial centre.
+     fireworks    — on the hour at night (sun < −6°): one shell per hour
+                    struck (1–12), the last a grand finale.
+     noonburst    — at solar noon: spinning rays from the sun.
+
+   The hour and noon triggers follow the clock's time (nowMs(), so the
+   test bed can step onto them at real speed); they don't fire on jumps
+   or fast play. Motion runs on wall-clock time (fireworks on a fixed
+   60 steps/s, so 120 Hz screens play at the same speed).
+   Sizes: the old canvas was ~300 px tall; everything is scaled by
+   k = sky height / 300 so it reads the same on any screen.            */
+const Whimsy = (()=>{
+  const rnd = (a, b) => a + (b - a)*Math.random();
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const DAY_SUN = 0, DARK_SUN = -4, NIGHT_SUN = -6;
+  let sky = { x:0, y:0, w:1, h:1, k:1 };            // sky window this frame (px)
+  let sunPos = null;                                // sun on screen, if visible
+  const wallNow = () => performance.now();
+
+  /* ── Shooting star ─────────────────────────────────────────────── */
+  let star = null, nextStar = wallNow() + rnd(180, 300)*1000;
+  function triggerShootingStar(){
+    const { x:DX, y:DY, w:DW, h:DH } = sky;
+    const angle = Math.PI/6 + Math.random()*(2*Math.PI/3);   // ±60° from straight down
+    const speed = DH*0.65;
+    const vx = Math.cos(angle)*speed, vy = Math.sin(angle)*speed;
+    const xBias = angle < Math.PI/3 ? 0.05 : angle > Math.PI*2/3 ? 0.60 : 0.15;
+    const xRange = angle < Math.PI/3 ? 0.25 : angle > Math.PI*2/3 ? 0.25 : 0.70;
+    star = { x0: DX + DW*(xBias + Math.random()*xRange), y0: DY + DH*(0.05 + Math.random()*0.25),
+             vx, vy, t0: wallNow(), fadePct: 0.10 + Math.random()*0.50, fadeAt: undefined };
+    nextStar = wallNow() + rnd(180, 300)*1000;
+  }
+  function drawShootingStar(){
+    if(!star) return;
+    const el = (wallNow() - star.t0)/1000;
+    const x = star.x0 + star.vx*el, y = star.y0 + star.vy*el;
+    let a = 1;
+    if(y >= sky.y + sky.h*star.fadePct){
+      if(star.fadeAt === undefined) star.fadeAt = el;
+      a = Math.max(0, 1 - (el - star.fadeAt)/0.5);
+    }
+    if(a <= 0 || el > 4){ star = null; return; }
+    const ang = Math.atan2(star.vy, star.vx), len = 18*sky.k;
+    const tx = x - Math.cos(ang)*len, ty = y - Math.sin(ang)*len;
+    ctx.save();
+    const g = ctx.createLinearGradient(x, y, tx, ty);
+    g.addColorStop(0, `rgba(255,255,240,${(a*0.92).toFixed(3)})`);
+    g.addColorStop(0.4, `rgba(220,230,255,${(a*0.55).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(200,220,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,250,${(a*0.95).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ── Satellites ────────────────────────────────────────────────── */
+  let sats = [], nextSat = wallNow() + rnd(180, 300)*1000;
+  function triggerSatellite(){
+    const { x:DX, y:DY, w:DW, h:DH } = sky;
+    const dir = Math.random() < 0.5 ? 1 : -1, ang = rnd(-60, 60)*DEG;
+    sats.push({ vx: Math.cos(ang)*dir, vy: Math.sin(ang), x0: dir > 0 ? DX : DX + DW,
+                y0: DY + DH*(0.05 + Math.random()*0.55), b: 0.15 + Math.random()*0.85,
+                dur: rnd(30, 60), t0: wallNow() });
+    nextSat = wallNow() + rnd(30, 240)*1000;
+  }
+  function drawSatellites(){
+    sats = sats.filter(s => {
+      const f = (wallNow() - s.t0)/1000/s.dur; if(f >= 1) return false;
+      const d = sky.w*f, x = s.x0 + s.vx*d, y = s.y0 + s.vy*d;
+      const a = s.b*Math.min(f/0.08, 1, (1 - f)/0.08);
+      ctx.fillStyle = `rgba(232,238,255,${a.toFixed(3)})`;          // alpha baked in (iOS)
+      ctx.beginPath(); ctx.arc(x, y, 0.8 + s.b*0.6, 0, Math.PI*2); ctx.fill();
+      return true;
+    });
+  }
+
+  /* ── Hummingbird ───────────────────────────────────────────────── */
+  let bird = null, nextBird = null;                 // null = no timer running
+  function triggerHummingbird(){
+    if(bird) return;
+    const { x:DX, y:DY, w:DW, h:DH } = sky;
+    const hues = [120, 210, 270, 60, 0, 30];
+    const bodyHue = (pick(hues) + Math.floor(Math.random()*25) - 12 + 360) % 360;
+    const gorgetHue = (bodyHue + 150 + Math.floor(Math.random()*60)) % 360;
+    const pal = { body:`hsl(${bodyHue},85%,32%)`, head:`hsl(${bodyHue},80%,24%)`,
+                  g0:`hsla(${gorgetHue},100%,52%,0.95)`, g1:`hsla(${gorgetHue},95%,36%,0.8)` };
+    const dir = Math.random() < 0.5 ? 1 : -1, off = 30*sky.k;
+    const n = 2 + Math.floor(Math.random()*5), stops = [];
+    for(let i = 0; i < n; i++) stops.push({ x: DX + DW*rnd(0.1, 0.9), y: DY + DH*rnd(0.08, 0.78), dur: rnd(1, 7) });
+    if(sunPos && sunPos.x >= DX && sunPos.x <= DX + DW && sunPos.y >= DY && sunPos.y <= DY + DH){
+      const a = Math.random()*Math.PI*2, d = Math.random()*6*sky.k;
+      stops[Math.min(1, stops.length - 1)] = { x: sunPos.x + Math.cos(a)*d, y: sunPos.y + Math.sin(a)*d, dur: rnd(1.5, 4) };
+    }
+    const exitDir = Math.random() < 0.5 ? 1 : -1;
+    bird = { phase:'fly', i:0, stops, exitX: exitDir > 0 ? DX + DW + off : DX - off, exitY: DY + DH*rnd(0.15, 0.7),
+             fx: dir > 0 ? DX - off : DX + DW + off, fy: DY + DH*rnd(0.15, 0.7), x:0, y:0,
+             t0: wallNow(), look: dir, pal, buddy:false };
+    bird.x = bird.fx; bird.y = bird.fy;
+  }
+  function stepHummingbird(st){
+    const now = wallNow();
+    if(st.sun.alt > DAY_SUN && !bird){
+      if(nextBird === null) nextBird = now + rnd(45, 150)*1000;
+      else if(now >= nextBird){ triggerHummingbird(); nextBird = null; }
+    }
+    if(!bird) return;
+    const h = bird, el = (now - h.t0)/1000;
+    const wing = Math.sin(now/8)*0.9;
+    const ease = t => t >= 0.85 ? 1 - Math.pow((1 - t)/0.15, 2) : t/0.85;
+    if(h.phase === 'fly'){
+      const dest = h.i < h.stops.length ? h.stops[h.i] : { x:h.exitX, y:h.exitY };
+      const t = Math.min(1, el/0.3), e = ease(t);
+      h.x = h.fx + (dest.x - h.fx)*e; h.y = h.fy + (dest.y - h.fy)*e;
+      h.look = dest.x >= h.fx ? 1 : -1;
+      if(t >= 1){
+        h.x = dest.x; h.y = dest.y; h.t0 = now;
+        if(h.i < h.stops.length){
+          h.phase = 'hover';
+          if(h.i === 0 && !h.buddy){ h.buddy = true; if(Math.random() < 0.25) nextBird = now + rnd(4, 8)*1000; }
+        } else { bird = null; if(nextBird === null) nextBird = now + rnd(45, 150)*1000; return; }
+      }
+    } else {
+      const s = h.stops[h.i]; h.x = s.x; h.y = s.y;
+      h.look = el < s.dur*0.5 ? 1 : -1;
+      if(el >= s.dur){ h.fx = s.x; h.fy = s.y; h.i++; h.phase = 'fly'; h.t0 = now; }
+    }
+    const m = 30*sky.k, a = Math.max(0, Math.min(1, (h.x - sky.x)/m, (sky.x + sky.w - h.x)/m));
+    drawHummingbird(h.x, h.y, wing, h.look, a, h.pal);
+  }
+  function drawHummingbird(x, y, wing, look, alpha, pal){
+    const s = 0.21*sky.k*1.6;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); if(look < 0) ctx.scale(-1, 1);
+    ctx.save(); ctx.rotate(0.25); ctx.fillStyle = pal.body;                       // tail
+    ctx.beginPath(); ctx.moveTo(-12*s, 0); ctx.bezierCurveTo(-18*s, -2*s, -20*s, 2*s, -14*s, 4*s);
+    ctx.bezierCurveTo(-10*s, 5*s, -8*s, 2*s, -8*s, 0); ctx.fill(); ctx.restore();
+    ctx.fillStyle = pal.body; ctx.beginPath(); ctx.ellipse(-2*s, 1*s, 10*s, 5*s, -0.15, 0, Math.PI*2); ctx.fill();
+    const g = ctx.createRadialGradient(7*s, 2*s, 0, 7*s, 2*s, 5*s);                // iridescent gorget
+    g.addColorStop(0, pal.g0); g.addColorStop(0.5, pal.g1); g.addColorStop(1, 'rgba(100,10,30,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(7*s, 3*s, 5*s, 4*s, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = pal.head; ctx.beginPath(); ctx.arc(8*s, -1*s, 5*s, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(10*s, -2*s, 1.2*s, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(10.4*s, -2.4*s, 0.4*s, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#1a1a0a'; ctx.lineWidth = 1.2*s; ctx.lineCap = 'round';            // bill
+    ctx.beginPath(); ctx.moveTo(12*s, -1*s); ctx.lineTo(24*s, -3*s); ctx.stroke();
+    ctx.save(); ctx.translate(0, -1*s);                                                   // wings
+    ctx.save(); ctx.rotate(-wing); ctx.globalAlpha *= 0.55; ctx.fillStyle = 'rgba(180,220,200,0.7)';
+    ctx.beginPath(); ctx.ellipse(0, -8*s, 3*s, 10*s, 0.3, 0, Math.PI*2); ctx.fill();
+    for(let i = 1; i <= 3; i++){ ctx.globalAlpha *= 0.6; ctx.save(); ctx.rotate(-i*0.18);
+      ctx.beginPath(); ctx.ellipse(0, -8*s, 3*s, 10*s, 0.3, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+    ctx.restore();
+    ctx.save(); ctx.rotate(wing*0.7); ctx.globalAlpha = alpha*0.4; ctx.fillStyle = 'rgba(150,200,170,0.6)';
+    ctx.beginPath(); ctx.ellipse(0, 6*s, 2.5*s, 7*s, -0.3, 0, Math.PI*2); ctx.fill(); ctx.restore();
+    ctx.restore(); ctx.restore();
+  }
+
+  /* ── Hourly sunburst and solar-noon burst ──────────────────────── */
+  let sunburst = null, noonburst = null;
+  function drawSunburst(st){
+    if(!sunburst) return;
+    const el = (wallNow() - sunburst)/1000, DUR = 2.8;
+    if(el > DUR){ sunburst = null; return; }
+    const alpha = Math.max(0, el < 0.15 ? el/0.15 : el < 0.6 ? 1 : 1 - (el - 0.6)/(DUR - 0.6));
+    const cx = L.cx, cy = L.cy, n = 24, inR = 18*sky.k, outR = sky.w*0.52;
+    const rOut = inR + (outR - inR)*Math.min(1, el/0.5);
+    ctx.save(); ctx.globalAlpha = alpha*0.45;
+    for(let i = 0; i < n; i++){
+      const a = i/n*Math.PI*2, a2 = (i + 0.4)/n*Math.PI*2, a3 = (i + 0.6)/n*Math.PI*2;
+      const g = ctx.createLinearGradient(cx + Math.cos(a)*inR, cy + Math.sin(a)*inR, cx + Math.cos(a)*rOut, cy + Math.sin(a)*rOut);
+      g.addColorStop(0, 'rgba(255,255,220,0.95)'); g.addColorStop(0.4, 'rgba(255,230,120,0.6)'); g.addColorStop(1, 'rgba(255,200,60,0)');
+      ctx.fillStyle = g; ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a)*inR, cy + Math.sin(a)*inR);
+      ctx.lineTo(cx + Math.cos(a2)*rOut, cy + Math.sin(a2)*rOut); ctx.lineTo(cx + Math.cos(a3)*rOut, cy + Math.sin(a3)*rOut);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = alpha*0.55;
+    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, inR*3);
+    cg.addColorStop(0, 'rgba(255,255,200,1)'); cg.addColorStop(0.4, 'rgba(255,230,100,0.6)'); cg.addColorStop(1, 'rgba(255,200,60,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, inR*3, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  function drawNoonburst(){
+    if(!noonburst) return;
+    const el = (wallNow() - noonburst)/1000, DUR = 3.5;
+    if(el > DUR){ noonburst = null; return; }
+    const cx = sunPos ? sunPos.x : L.cx, cy = sunPos ? sunPos.y : L.cy;
+    const n = 32, inR = 14*sky.k, outR = sky.w*0.58;
+    const bright = el < 0.1 ? el/0.1 : el < 0.5 ? 1 : Math.max(0, 1 - (el - 0.5)/(DUR - 0.5));
+    const spin = 0.8*el + 3.5*el*el*el/3;                       // starts slow, speeds up as it fades
+    const rOut = inR + (outR - inR)*Math.min(1, el/0.4);
+    ctx.save(); ctx.globalAlpha = bright*0.65;
+    for(let i = 0; i < n; i++){
+      const a = i/n*Math.PI*2 + spin, a2 = (i + 0.35)/n*Math.PI*2 + spin, a3 = (i + 0.65)/n*Math.PI*2 + spin;
+      const g = ctx.createLinearGradient(cx + Math.cos(a)*inR, cy + Math.sin(a)*inR, cx + Math.cos(a)*rOut, cy + Math.sin(a)*rOut);
+      g.addColorStop(0, 'rgba(255,255,180,1)'); g.addColorStop(0.3, 'rgba(255,240,80,0.8)'); g.addColorStop(1, 'rgba(255,200,40,0)');
+      ctx.fillStyle = g; ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a)*inR, cy + Math.sin(a)*inR);
+      ctx.lineTo(cx + Math.cos(a2)*rOut, cy + Math.sin(a2)*rOut); ctx.lineTo(cx + Math.cos(a3)*rOut, cy + Math.sin(a3)*rOut);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = bright*0.8;
+    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, inR*4);
+    cg.addColorStop(0, 'rgba(255,255,220,1)'); cg.addColorStop(0.25, 'rgba(255,250,100,0.9)');
+    cg.addColorStop(0.6, 'rgba(255,220,50,0.5)'); cg.addColorStop(1, 'rgba(255,180,30,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, inR*4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ── Fireworks ─────────────────────────────────────────────────────
+     The original engine, unchanged in feel: it works in a virtual sky
+     300 units tall (width to match the screen) at 60 steps per second,
+     drawing into a trail canvas that fades a little every step.        */
+  const FW = (()=>{
+    const PAL = [
+      ['#ffe066','#ffcc00','#ff9900','#fff0a0'], ['#ffffff','#e0e8ff','#c0d0ff','#a0b8ff'],
+      ['#ff3030','#ff6020','#ff9040','#ffb060'], ['#40a0ff','#60d0ff','#20e0ff','#80f0ff'],
+      ['#40ff80','#20e060','#60ff40','#a0ff80'], ['#d060ff','#ff60c0','#ff40a0','#e080ff'],
+      ['#ff2020','#ff8020','#ffe020','#20e040','#2040ff','#a020ff'], ['#ff7020','#ffb040','#ff9830','#ffc060']];
+    const TYPES = ['peony','chrysanthemum','palm','ring','crossette','star','waterfall'];
+    const MAX_SPD = 1.3, VH = 300;
+    let VW = 400, c = null, cv = null, parts = [], shells = [], sched = [], t0 = 0, acc = 0, lastWall = 0, active = false;
+    class Particle {
+      constructor(x, y, vx, vy, color, life, size, style){
+        Object.assign(this, { x, y, vx, vy, color, life, maxLife:life, size, style, trail:[] });
+        this.gravity = style === 'floater' ? 0.001 : 0.010;
+        this.friction = style === 'comet' ? 0.9990 : style === 'floater' ? 0.9988 : style === 'star' ? 0.998 : 0.997;
+      }
+      update(){
+        if(this.style !== 'dot' && this.style !== 'sparkle'){ this.trail.push({ x:this.x, y:this.y }); if(this.trail.length > 8) this.trail.shift(); }
+        this.vx *= this.friction; this.vy *= this.friction; this.vy += this.gravity;
+        this.x += this.vx; this.y += this.vy; this.life--;
+        if(this.x < -20 || this.x > VW + 20 || this.y > VH + 20) this.life = 0;
+      }
+      draw(){
+        const t = this.life/this.maxLife; let a = t;
+        if(this.style === 'twinkle') a = t*(0.5 + Math.sin(this.life*0.4)*0.5);
+        if(this.style === 'floater'){ const sp = Math.hypot(this.vx, this.vy); a = t*Math.max(0, 1 - sp*0.6)*(0.7 + Math.sin(this.life*0.6)*0.3); }
+        if(this.style === 'sparkle' && Math.random() < 0.25) a *= 2;
+        a = Math.max(0, Math.min(1, a));
+        for(let i = 0; i < this.trail.length; i++){
+          const tt = i/this.trail.length; c.globalAlpha = a*tt*0.35; c.fillStyle = this.color;
+          c.beginPath(); c.arc(this.trail[i].x, this.trail[i].y, this.size*tt*0.6, 0, Math.PI*2); c.fill();
+        }
+        c.globalAlpha = a; c.fillStyle = this.style === 'sparkle' && Math.random() < 0.3 ? '#ffffff' : this.color;
+        if(this.style === 'star'){
+          c.save(); c.translate(this.x, this.y); c.rotate(this.life*0.08); c.beginPath();
+          for(let i = 0; i < 8; i++){ const an = i*Math.PI/4, r = i % 2 === 0 ? this.size*2.5 : this.size*0.8;
+            i === 0 ? c.moveTo(Math.cos(an)*r, Math.sin(an)*r) : c.lineTo(Math.cos(an)*r, Math.sin(an)*r); }
+          c.closePath(); c.fill(); c.restore();
+        } else if(this.style === 'floater'){
+          const pulse = 0.7 + Math.sin(this.life*0.45 + this.x)*0.3, sz = this.size*pulse;
+          c.save(); c.translate(this.x, this.y);
+          const fg = c.createRadialGradient(0, 0, 0, 0, 0, sz*1.8); fg.addColorStop(0, this.color); fg.addColorStop(1, 'rgba(0,0,0,0)');
+          c.globalAlpha = a*0.7; c.fillStyle = fg; c.beginPath(); c.arc(0, 0, sz*1.8, 0, Math.PI*2); c.fill();
+          c.globalAlpha = a; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, sz*0.55, 0, Math.PI*2); c.fill();
+          c.restore();
+        } else { c.beginPath(); c.arc(this.x, this.y, this.size, 0, Math.PI*2); c.fill(); }
+        c.globalAlpha = 1;
+      }
+      get dead(){ return this.life <= 0; }
+    }
+    class Shell {
+      constructor(tx, ty, color, finale){
+        const ang = finale ? 0 : (Math.random() - 0.5)*36*DEG, sp = 1.5;
+        this.vx = Math.sin(ang)*sp; this.vy = -Math.cos(ang)*sp; this.spd = sp;
+        this.x = this.sx = finale ? VW/2 : VW/2 + (Math.random() - 0.5)*60; this.y = this.sy = VH;
+        this.color = color; this.trail = []; this.done = false; this.burst = false; this.step = 0;
+        this.totalDist = Math.abs((ty - this.y)/(this.vy/sp)); this.steps = Math.round(this.totalDist/sp);
+      }
+      update(){
+        this.trail.push({ x:this.x, y:this.y }); if(this.trail.length > 14) this.trail.shift();
+        this.step++; const t = this.step/this.steps;
+        if(t <= 1){ const d = this.totalDist*(1 - Math.pow(1 - t, 2.2)); this.x = this.sx + this.vx/this.spd*d; this.y = this.sy + this.vy/this.spd*d; }
+        else {
+          if(!this.fallStart){ this.fallStart = this.step; this.px = this.x; this.py = this.y; }
+          this.x = this.px; this.y = this.py + 0.075*Math.pow(this.step - this.fallStart, 2);
+          if(this.step - this.fallStart >= 6){ this.burst = true; this.done = true; }
+        }
+      }
+      draw(){
+        const br = this.step <= this.steps ? Math.max(0, 1 - Math.pow(this.step/this.steps, 2.5)) : 0;
+        const n = Math.ceil(this.trail.length*br), s0 = this.trail.length - n;
+        for(let i = s0; i < this.trail.length; i++){ const t = (i - s0)/Math.max(1, n);
+          c.globalAlpha = t*0.5*br; c.fillStyle = this.color; c.beginPath(); c.arc(this.trail[i].x, this.trail[i].y, 0.5*t, 0, Math.PI*2); c.fill(); }
+        c.globalAlpha = br; c.fillStyle = '#fff'; c.beginPath(); c.arc(this.x, this.y, 0.9, 0, Math.PI*2); c.fill(); c.globalAlpha = 1;
+      }
+    }
+    function add(x, y, n, style, pal, sm, lm, zm){
+      for(let i = 0; i < n; i++){
+        const a = i/n*Math.PI*2 + (Math.random() - 0.5)*0.15, s = MAX_SPD*sm*(0.7 + Math.random()*0.6);
+        parts.push(new Particle(x, y, Math.cos(a)*s, Math.sin(a)*s, pick(pal), Math.round(rnd(420, 560)*lm), rnd(1.2, 2.2)*zm, style));
+      }
+    }
+    function burst(x, y, type, pal){
+      if(type === 'peony'){ add(x, y, 160, 'comet', pal, 1, 1, 1); add(x, y, 40, 'sparkle', ['#ffffff'], 0.4, 0.4, 0.8); }
+      else if(type === 'chrysanthemum') add(x, y, 220, 'twinkle', pal, 0.85, 1.2, 0.9);
+      else if(type === 'palm'){ for(let arm = 0; arm < 10; arm++){ const a = arm/10*Math.PI*2;
+          for(let j = 0; j < 10; j++){ const s = MAX_SPD*(0.6 + j*0.08), sp = (Math.random() - 0.5)*0.25;
+            parts.push(new Particle(x, y, Math.cos(a + sp)*s, Math.sin(a + sp)*s, pick(pal), Math.round(rnd(60, 90)), rnd(1.5, 2.5), 'comet')); } } }
+      else if(type === 'ring'){ for(let i = 0; i < 140; i++){ const a = i/140*Math.PI*2, s = MAX_SPD*(0.92 + Math.random()*0.16);
+          parts.push(new Particle(x, y, Math.cos(a)*s, Math.sin(a)*s, pick(pal), Math.round(rnd(50, 75)), rnd(1.5, 2.2), 'dot')); } }
+      else if(type === 'crossette'){ for(let arm = 0; arm < 8; arm++){ const a = arm/8*Math.PI*2;
+          for(let j = 0; j < 12; j++){ const da = j/6*Math.PI*0.5 - Math.PI*0.25, s = MAX_SPD*rnd(0.5, 0.9);
+            parts.push(new Particle(x, y, Math.cos(a + da)*s, Math.sin(a + da)*s, pick(pal), Math.round(rnd(45, 70)), rnd(1.5, 2.5), 'sparkle')); } } }
+      else if(type === 'star') add(x, y, 80, 'star', pal, 0.75, 1.1, 1.1);
+      else if(type === 'waterfall'){ for(let i = 0; i < 120; i++){ const a = rnd(-Math.PI*0.55, -Math.PI*0.45) + (Math.random() - 0.5)*0.5, s = MAX_SPD*rnd(0.6, 1);
+          parts.push(new Particle(x, y, Math.cos(a)*s, Math.sin(a)*s, pick(pal), Math.round(rnd(60, 90)), rnd(1.5, 2.5), 'comet')); } }
+      else if(type === 'finale'){
+        const p2 = pick(PAL), p3 = pick(PAL), p4 = ['#ffffff','#ffffc0','#ffff80'];
+        add(x, y, 360, 'comet', pal, 1.0, 8.0, 1.6); add(x, y, 200, 'comet', p2, 0.65, 7.0, 1.3);
+        add(x, y, 180, 'twinkle', p3, 0.45, 7.0, 1.1); add(x, y, 60, 'star', p3, 0.7, 7.0, 1.8);
+        for(let i = 0; i < 140; i++){ const a = Math.random()*Math.PI*2, sp = Math.random()*0.4;
+          const p = new Particle(x, y, Math.cos(a)*sp, Math.sin(a)*sp, pick(p4), Math.round(rnd(900, 1400)), rnd(3, 6), 'floater');
+          p.gravity = 0.0015; p.friction = 0.997; parts.push(p); }
+        add(x, y, 60, 'sparkle', ['#ffffff','#ffffd0'], 0.5, 0.5, 1.2);
+        add(x, y, 160, 'dot', ['#ffcc00','#ffee80','#ffaa00'], 1.0, 1.8, 1.0);
+      }
+    }
+    function start(hour){
+      parts = []; shells = []; sched = []; t0 = wallNow(); acc = 0; lastWall = t0; active = true;
+      const n = hour % 12 || 12, gap = rnd(1170, 1820);
+      for(let i = 0; i < n; i++){ const last = i === n - 1; sched.push({ at: i*gap + (last ? 2200 : 0), last, fired:false }); }
+    }
+    function step(){
+      c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.18;   // fade old trails
+      c.fillRect(0, 0, VW, VH); c.restore();
+      const el = wallNow() - t0;
+      for(const s of sched) if(!s.fired && el >= s.at){
+        s.fired = true;
+        const bx = s.last ? VW/2 : rnd(VW/4, VW*3/4), by = s.last ? VH*0.15 : rnd(VH*0.08 + 30, VH*0.40);
+        const pal = pick(PAL), sh = new Shell(bx, by, pick(pal), s.last), type = s.last ? 'finale' : pick(TYPES);
+        sh.onBurst = () => burst(sh.x, sh.y, type, pal); shells.push(sh);
+      }
+      for(let i = shells.length - 1; i >= 0; i--){ const sh = shells[i]; sh.update(); sh.draw();
+        if(sh.done){ if(sh.burst) sh.onBurst(); shells.splice(i, 1); } }
+      for(let i = parts.length - 1; i >= 0; i--){ parts[i].update(); parts[i].draw(); if(parts[i].dead) parts.splice(i, 1); }
+      const lastAt = sched.length ? sched[sched.length - 1].at : 0;
+      if(el > lastAt + 55000 && !shells.length && !parts.length) active = false;
+    }
+    function draw(){
+      if(!active) return;
+      const sc = sky.h/VH, dpr = L.dpr;
+      VW = sky.w/sc;
+      const bw = Math.round(sky.w*dpr), bh = Math.round(sky.h*dpr);
+      if(!cv){ cv = document.createElement('canvas'); c = cv.getContext('2d'); }
+      if(cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
+      c.setTransform(sc*dpr, 0, 0, sc*dpr, 0, 0);
+      const now = wallNow(); acc += Math.min(250, now - lastWall); lastWall = now;   // fixed 60 steps/s
+      while(acc >= 1000/60 && active){ step(); acc -= 1000/60; }
+      ctx.drawImage(cv, sky.x, sky.y, sky.w, sky.h);
+    }
+    const stop = () => { active = false; parts = []; shells = []; sched = []; if(c) c.clearRect(0, 0, VW, VH); };
+    return { start, draw, stop, get active(){ return active; } };
+  })();
+
+  /* ── Triggers that follow the clock (hour, solar noon) ─────────── */
+  let prevT = 0, prevHour = -1;
+  function clockTriggers(st){
+    const t = st.now, dt = t - prevT, h = st.wall.h;
+    const smooth = prevT && dt > 0 && dt < 2000;            // a normal frame, not a jump or fast play
+    if(prevT && !smooth && Math.abs(dt) > 60000){ FW.stop(); sunburst = noonburst = null; }   // time jumped: drop clock-tied shows
+    if(smooth && h !== prevHour && st.wall.m === 0){
+      if(st.sun.alt < NIGHT_SUN){ if(!FW.active) FW.start(h); }
+      else if(!sunburst) sunburst = wallNow();
+    }
+    const noon = st.day && st.day.noon;
+    if(smooth && noon && prevT < noon && t >= noon && !noonburst) noonburst = wallNow();
+    prevT = t; prevHour = h;
+  }
+
+  /** Draw all active animations; call after the sun, before labels and the dial. */
+  function draw(st){
+    const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
+    sunPos = null;
+    if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
+    clockTriggers(st);
+    const now = wallNow();
+    if(st.sun.alt < DARK_SUN){
+      if(now >= nextStar) triggerShootingStar();
+      if(now >= nextSat) triggerSatellite();
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
+    drawSatellites(); drawShootingStar();
+    stepHummingbird(st);
+    FW.draw();
+    drawSunburst(st); drawNoonburst();
+    ctx.restore();
+  }
+
+  /** Start one now — the hook for manual triggers later (not wired to any UI). */
+  function trigger(name){
+    if(name === 'hummingbird'){ bird = null; triggerHummingbird(); }
+    else if(name === 'shootingstar') triggerShootingStar();
+    else if(name === 'satellite') triggerSatellite();
+    else if(name === 'sunburst') sunburst = wallNow();
+    else if(name === 'noonburst') noonburst = wallNow();
+    else if(name === 'fireworks') FW.start(State.wall ? State.wall.h : 12);
+  }
+  return { draw, trigger };
+})();
+
 function frame(ts){
   if(needLayout){ needLayout = false; layout(); }
   if(needSide){ needSide = false; Side.apply(); }
@@ -3749,6 +4175,7 @@ function frame(ts){
   drawMoon(State);
   drawSun(State);
   ISS.draw(State);
+  Whimsy.draw(State);
   LabelLayer.draw();
   drawDial(State);
   drawHands(State);
