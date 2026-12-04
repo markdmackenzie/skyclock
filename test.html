@@ -31,7 +31,7 @@
   --line: rgba(255,255,255,0.12);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#050a18;color:var(--ink);
+html,body{margin:0;padding:0;background:#000;color:var(--ink);
   font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 /* Probe element used by JS to read the safe-area insets in px */
@@ -48,7 +48,7 @@ body.panning,body.panning #stage{cursor:grabbing;user-select:none;-webkit-user-s
       Positions/sizes are set by JS (Side.apply) every frame while the
       panel animates or is dragged.                                      ── */
 body{overflow:hidden;position:fixed;inset:0}
-#stageWrap{position:fixed;inset:0;z-index:2}
+#stageWrap{position:fixed;inset:0;top:var(--topCut,0px);z-index:2}
 #stage{touch-action:none}
 #panel{position:fixed;z-index:10;background:#070c18;
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -90,9 +90,11 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   border-top:1px solid rgba(255,255,255,0.08);padding-bottom:var(--sab)}
 #locPicker.lpPortrait #lpBtns{height:40px;padding-top:0}
 #lpBtns{height:calc(40px + var(--sat));display:flex;align-items:center;justify-content:flex-end;padding:var(--sat) calc(6px + var(--sar)) 0 6px}
-#lpClose{background:none;border:none;color:rgba(255,255,255,0.55);cursor:pointer;
-  font-size:22px;line-height:1;width:36px;height:36px;padding:0;border-radius:6px}
-#lpClose:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.06)}
+#lpClose{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:rgba(255,255,255,0.85);cursor:pointer;
+  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;line-height:1;
+  height:30px;padding:0 14px;border-radius:6px}
+#lpClose:hover{color:#fff;background:rgba(255,255,255,0.16)}
+#lpClose:active{background:rgba(255,255,255,0.22)}
 #lpInfo{padding:4px calc(12px + var(--sar)) 4px 12px;display:flex;flex-direction:column;gap:3px}
 #lpName{font-size:18px;font-weight:500;color:rgba(255,255,255,0.95);line-height:1.2}
 #lpCountryRow{display:flex;align-items:center;gap:6px;margin-top:2px}
@@ -100,6 +102,7 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpCountry{font-size:11px;color:rgba(255,255,255,0.9)}
 #lpCoord{font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px}
 #lpTime{font-size:14px;color:rgba(255,255,255,0.88);margin-top:6px}
+#lpDate{font-size:12px;color:rgba(255,255,255,0.6);margin-top:-2px}
 .lpKV{display:flex;align-items:baseline;gap:6px}
 .lpKV span:first-child{font-size:10px;color:rgba(255,255,255,0.45);min-width:52px}
 .lpKV span:last-child{font-size:12px;color:rgba(255,255,255,0.88)}
@@ -188,12 +191,13 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
   <div id="lpPanel">
-    <div id="lpBtns"><button id="lpClose" aria-label="Close">×</button></div>
+    <div id="lpBtns"><button id="lpClose">Close</button></div>
     <div id="lpInfo">
       <div id="lpName"></div>
       <div id="lpCountryRow"><img id="lpFlag" alt=""><span id="lpCountry"></span></div>
       <div id="lpCoord"></div>
       <div id="lpTime"></div>
+      <div id="lpDate"></div>
       <div class="lpKV"><span>Sunrise</span><span id="lpRise"></span></div>
       <div class="lpKV"><span>Sunset</span><span id="lpSet"></span></div>
       <div id="lpTemp"></div>
@@ -230,10 +234,15 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.64 TEST · 2026-12-03';
+const BUILD = 'step3.67 TEST · 2026-12-03';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
+  /* Portrait web page on a phone (3.67): iOS draws a blurred gradient under
+     the status bar that reaches below the safe area. The clock starts this
+     many px below the safe-area top so nothing is drawn under it. A native
+     (Capacitor) build uses the whole screen up to the island instead.      */
+  webTopExtra: 24,
   // Portrait stage height as a fraction of the window height (user-draggable).
   // Landscape side panel width as a fraction of the window width (user-draggable)
   sideDefaultFrac: 1/3,
@@ -1334,7 +1343,7 @@ const Location = (()=>{
    ════════════════════════════════════════════════════════════════════ */
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
-const L = { reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0 };
+const L = { top:0, stageSafe:{t:0,r:0,b:0,l:0}, reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0 };
 
 /* Portrait stage height: stored as a fraction of the window height, clamped
    to 20–75 %. Held in memory for the session (survives rotation even if
@@ -1363,7 +1372,14 @@ function layout(){
   document.body.classList.toggle('landscape', L.landscape);
   document.body.classList.toggle('portrait', !L.landscape);
   L.safe = readSafe();
-  L.fullW = vw; L.fullH = vh;
+  // Portrait web page: keep the clock out of the status bar and its blur
+  // gradient (3.67). The canvas starts L.top px down; the strip above is
+  // left plain black. Native app and landscape: whole window.
+  const cut = (!L.landscape && !window.Capacitor && L.safe.t > 0) ? Math.round(L.safe.t + CONFIG.webTopExtra) : 0;
+  L.top = cut;
+  L.stageSafe = { ...L.safe, t: cut ? 0 : L.safe.t };
+  document.documentElement.style.setProperty('--topCut', cut+'px');
+  L.fullW = vw; L.fullH = vh - cut;
   L.dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
   // The canvas always spans the whole window. The info panel covers its
   // right part (landscape) or bottom part (portrait) and the stage is drawn
@@ -1382,7 +1398,7 @@ function layout(){
 /** Stage width + dial geometry. Cheap; runs every frame while the side
     panel animates or is dragged.                                           */
 function stageGeometry(){
-  const s = L.safe, sideW = L.landscape ? Side.cur : 0, sideH = L.landscape ? 0 : Side.cur;
+  const s = L.stageSafe, sideW = L.landscape ? Side.cur : 0, sideH = L.landscape ? 0 : Side.cur;
   L.w = L.fullW - sideW; L.h = L.fullH - sideH;
   const rightInset = sideW > 0 ? 0 : s.r;              // panel takes the notch side when open
   const botInset = sideH > 0 ? 0 : s.b;                // …and the home-indicator side in portrait
@@ -1444,8 +1460,8 @@ const Side = (()=>{
       Object.assign(panel.style, { width: size+'px', left: (L.fullW - S.cur)+'px', height:'', top:'' });
       Object.assign(grip.style,  { left: (L.fullW - S.cur)+'px', top:'' });
     } else {
-      Object.assign(panel.style, { height: size+'px', top: (L.fullH - S.cur)+'px', width:'', left:'' });
-      Object.assign(grip.style,  { top: (L.fullH - S.cur)+'px', left:'' });
+      Object.assign(panel.style, { height: size+'px', top: (L.top + L.fullH - S.cur)+'px', width:'', left:'' });
+      Object.assign(grip.style,  { top: (L.top + L.fullH - S.cur)+'px', left:'' });
     }
     document.body.classList.toggle('side-open', isOpen);
     document.body.classList.toggle('side-closed', !isOpen && !anim);
@@ -2952,7 +2968,7 @@ const BodyPopup = (()=>{
     const b = bodies(State).find(o => o.name === open); if(!b) return;
     const S = stageRect(), pw = el.offsetWidth, ph = el.offsetHeight, m = 8;
     const ox = S.left + b.x, oy = S.top + b.y, edge = b.r + 8;
-    const sf = L.safe || { t:0, r:0, b:0, l:0 };
+    const sf = L.stageSafe || { t:0, r:0, b:0, l:0 };
     const minL = Math.max(4 + sf.l, S.left + 4), maxL = Math.min(innerWidth - sf.r, S.right) - pw - 4;
     const minT = Math.max(4 + sf.t, S.top + 4), maxT = Math.max(minT, (ph + 8 > S.bottom - S.top ? innerHeight : S.bottom) - ph - 4);
     const cl = (v, a, z)=> Math.max(a, Math.min(z, v));
@@ -3544,6 +3560,7 @@ const LocPicker = (()=>{
     $('lpCoord').textContent = `${Math.abs(c.lat).toFixed(2)}°${c.lat >= 0 ? 'N' : 'S'}  ${Math.abs(c.lon).toFixed(2)}°${c.lon >= 0 ? 'E' : 'W'}`;
     const t = nowMs();
     $('lpTime').textContent = Time.fmtTime(c.tz, t) + '  ' + Time.zoneLabel(c.tz, t);
+    $('lpDate').textContent = new Date(t).toLocaleDateString('en-US', { timeZone: c.tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });   // 3.66
     try{
       const day = Astro.sunDay(c.lat, c.lon, Time.localMidnight(c.tz, t));
       $('lpRise').textContent = day.rise != null ? Time.fmtTime(c.tz, day.rise) : '—';
