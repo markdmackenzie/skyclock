@@ -193,6 +193,7 @@ select option{color:#000}
   border-top:1px solid var(--line);font-size:12px}
 #testBar .tbRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #testBar button,#testBar select{padding:4px 9px;font-size:12px}
+#testBar button.on{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.5)}
 #testBar select{max-width:140px}
 #tbTime{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink)}
 .tbRange{display:block;width:100%;margin:4px 0 0;height:26px;-webkit-appearance:none;appearance:none;background:transparent}
@@ -267,7 +268,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.87 · 2026-12-04';
+const BUILD = 'step3.90 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -284,6 +285,8 @@ const CONFIG = {
   sideAnimMs: 380,  // first-run default: 4:3 of the width (then clamped to the range)
   // TEMPORARY: pin the location (set to null to use device location again)
   testBar: false,               // true → time-scrub test bar (skyclock_test.html)
+  weatherTest: false,           // true → weather chooser in the test bar (weather.html, 3.88)
+  weatherDraw: false,           // true → draw the weather on the sky (3.90: only the weather test page, until approved)
   fixedLocation: null,   // set to {name, cc, lat, lon, tz} to pin a location for testing; null = normal behaviour (3.54)
   sunFovDeg: 260,              // PROVISIONAL: wide enough for summer sunrise/sunset azimuths (±120° from south)          // PROVISIONAL horizontal field of view for the sun marker
   horizonFrac: 1.0         // PROVISIONAL horizon line, as a fraction of stage height
@@ -2256,6 +2259,65 @@ const Weather = {
   }
 };
 
+/* ════════════════════════════════════════════════════════════════════
+   WX — the one place the clock asks "what is the weather here, now?" (3.88)
+   Normally that's the live Open-Meteo data. On the weather test page
+   (CONFIG.weatherTest) a condition chosen by hand overrides it. The sky
+   renderer will read Wx.current() as weather drawing is added; for now
+   nothing on the clock face changes with the weather (by design).
+   Fields: code (WMO), cloud / cloudLow / cloudMid / cloudHigh (%),
+   vis (km), precip (mm/h), wind / gust (mph), dir (° from), rh (%).   */
+const Wx = (()=>{
+  // name, WMO code, cloud low/mid/high %, visibility km, precip mm/h, wind mph, humidity %
+  const P = (name, code, lo, mid, hi, vis, pr, wind, rh) => ({ name, code, cloudLow:lo, cloudMid:mid, cloudHigh:hi, vis, precip:pr, wind, rh });
+  const PRESETS = [
+    P('Clear', 0, 0, 0, 0, 40, 0, 5, 45),
+    P('Mostly clear (thin high cloud)', 1, 0, 5, 25, 40, 0, 6, 50),
+    P('Partly cloudy', 2, 30, 20, 20, 30, 0, 8, 55),
+    P('Overcast', 3, 95, 70, 40, 20, 0, 10, 75),
+    P('Fog', 45, 100, 20, 0, 0.3, 0, 2, 100),
+    P('Freezing (rime) fog', 48, 100, 20, 0, 0.2, 0, 2, 100),
+    P('Drizzle, light', 51, 90, 50, 20, 8, 0.2, 6, 92),
+    P('Drizzle, moderate', 53, 95, 60, 30, 5, 0.5, 7, 95),
+    P('Drizzle, dense', 55, 100, 70, 40, 3, 1, 8, 97),
+    P('Freezing drizzle, light', 56, 95, 60, 30, 5, 0.3, 6, 95),
+    P('Freezing drizzle, dense', 57, 100, 70, 40, 3, 1, 8, 97),
+    P('Rain, light', 61, 90, 70, 40, 10, 1.5, 9, 88),
+    P('Rain, moderate', 63, 100, 85, 50, 6, 5, 12, 93),
+    P('Rain, heavy', 65, 100, 95, 60, 2, 12, 18, 97),
+    P('Freezing rain, light', 66, 95, 80, 40, 6, 1.5, 8, 92),
+    P('Freezing rain, heavy', 67, 100, 95, 60, 2, 6, 14, 96),
+    P('Snow, light', 71, 90, 70, 30, 5, 0.5, 6, 85),
+    P('Snow, moderate', 73, 100, 85, 40, 2, 1.5, 9, 90),
+    P('Snow, heavy', 75, 100, 95, 60, 0.5, 4, 15, 93),
+    P('Snow grains', 77, 95, 60, 20, 4, 0.3, 5, 90),
+    P('Rain showers, light', 80, 50, 40, 30, 15, 1, 12, 75),
+    P('Rain showers, moderate', 81, 65, 50, 30, 8, 4, 16, 82),
+    P('Rain showers, violent', 82, 80, 60, 40, 2, 15, 25, 90),
+    P('Snow showers, light', 85, 60, 40, 20, 4, 0.8, 12, 85),
+    P('Snow showers, heavy', 86, 80, 60, 30, 1, 3, 20, 90),
+    P('Thunderstorm', 95, 85, 80, 70, 4, 10, 22, 88),
+    P('Thunderstorm, slight hail', 96, 90, 85, 75, 3, 15, 28, 90),
+    P('Thunderstorm, heavy hail', 99, 95, 90, 80, 1, 25, 35, 92),
+  ];
+  let override = null;                               // null = live data
+  const total = o => Math.round(Math.max(o.cloudLow, o.cloudMid*0.8, o.cloudHigh*0.5));
+  return {
+    PRESETS,
+    get override(){ return override; },
+    /** set a hand-chosen condition (an object like a preset, plus dir), or null for live */
+    set(o){ override = o ? Object.assign({ dir: 270, gust: null }, o) : null; },
+    /** the weather the clock should show now, in one shape whatever the source */
+    current(){
+      if(override){ const o = override; return Object.assign({}, o, { cloud: total(o), gust: o.gust != null ? o.gust : Math.round(o.wind*1.5), live:false }); }
+      const w = LocGadget.liveWeather; if(!w || !w.cur) return null;
+      const k = w.cur;
+      return { live:true, code:k.code, cloud:k.cloud, cloudLow:k.cloudLow ?? null, cloudMid:k.cloudMid ?? null, cloudHigh:k.cloudHigh ?? null, vis:k.vis ?? null,
+               precip: k.precip != null ? k.precip*25.4 : 0, wind:k.wind, gust:k.gust, dir:k.dir, rh:k.rh };
+    }
+  };
+})();
+
 const LocGadget = (()=>{
   const WX_EVERY = 15*60000, WX_RETRY = 60000;
   let wx = null, wxKey = '', wxLast = 0, wxBusy = false, box = null, geo = null;
@@ -2267,7 +2329,7 @@ const LocGadget = (()=>{
     try{
       // 3.77: current conditions + a 10-day daily forecast (info panel) in one call
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}`
-                + `&current=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,is_day`
+                + `&current=temperature_2m,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,is_day`
                 + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max`
                 + `&hourly=relative_humidity_2m&past_hours=3&forecast_hours=4`
                 + `&forecast_days=10&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`;
@@ -2287,7 +2349,7 @@ const LocGadget = (()=>{
           }
         }
         wx = { f, at: Date.now(),
-               cur: { code: c.weather_code, cloud: c.cloud_cover, precip: c.precipitation, wind: c.wind_speed_10m,
+               cur: { code: c.weather_code, cloud: c.cloud_cover, cloudLow: c.cloud_cover_low, cloudMid: c.cloud_cover_mid, cloudHigh: c.cloud_cover_high, vis: c.visibility != null ? c.visibility/1000 : null, precip: c.precipitation, wind: c.wind_speed_10m,
                       gust: c.wind_gusts_10m, dir: c.wind_direction_10m, rh: c.relative_humidity_2m, rhTrend, day: c.is_day === 1 },
                days: (dl.time || []).map((d, i) => ({ date: d, code: dl.weather_code[i], hi: dl.temperature_2m_max[i],
                                                        lo: dl.temperature_2m_min[i], pop: dl.precipitation_probability_max ? dl.precipitation_probability_max[i] : null })) };
@@ -2314,7 +2376,13 @@ const LocGadget = (()=>{
   return {
     get box(){ return box; },
     /** latest Open-Meteo data for the shown location (null until it arrives) */
-    get weather(){ return wx; },
+    get weather(){                                      // 3.88: the weather test page's choice wins
+      const o = Wx.override; if(!o) return wx;
+      const c = Wx.current();
+      return { f: wx ? wx.f : 55, at: Date.now(), days: wx ? wx.days : [],
+               cur: { code:c.code, cloud:c.cloud, precip:c.precip/25.4, wind:c.wind, gust:c.gust, dir:c.dir, rh:c.rh, rhTrend:0, day:true } };
+    },
+    get liveWeather(){ return wx; },
     useCelsius,
     /** is stage point (x, y) on the globe? (tap target: globe + 8 px) */
     hit(x, y){ return !!geo && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },
@@ -4476,6 +4544,176 @@ const Updater = (()=>{
   return { check };
 })();
 
+/* ════════════════════════════════════════════════════════════════════
+   CLOUDS (3.90) — the first weather drawing. Soft, painterly cloud
+   layers in the spirit of the iPhone Weather app, not cartoon puffs.
+
+   • Three layers, each from the weather data (Wx.current()):
+       high  — thin, streaky cirrus, translucent, lit longest at twilight
+       mid   — patchy, finer-grained altocumulus
+       low   — big soft masses; at high cover a grey overcast deck
+   • Each layer is fractal noise seen in perspective on a flat "cloud
+     ceiling": big overhead, small and flattened toward the horizon.
+   • Coverage % sets how much of the noise counts as cloud; thicker cloud
+     is darker underneath. Light comes from the sun's altitude (white by
+     day, gold near sunset, pink at twilight, dark at night, silvered by
+     a bright moon), brighter on the sun's side of the sky.
+   • Drift: wind speed and direction (low slowest, high fastest).
+   • Rendered small (≈18k pixels) and stretched to the sky, which gives the
+     soft edges; refreshed ~12×/s. The sun's glow shows through thin
+     cloud and as a bright patch in an overcast.
+   Drawn after the sun, moon, planets and stars, so they hide behind it. */
+const Clouds = (()=>{
+  // ── value noise + fBm ─────────────────────────────────────────────
+  const P = new Uint8Array(512);
+  { const p = []; for(let i = 0; i < 256; i++) p.push(i);
+    let s = 1234567; const r = () => (s = (s*16807) % 2147483647)/2147483647;
+    for(let i = 255; i > 0; i--){ const j = Math.floor(r()*(i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    for(let i = 0; i < 512; i++) P[i] = p[i & 255]; }
+  const V = new Float32Array(256); for(let i = 0; i < 256; i++) V[i] = P[i]/255;
+  function noise(x, y){
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const X = xi & 255, Y = yi & 255;
+    const u = xf*xf*(3 - 2*xf), v = yf*yf*(3 - 2*yf);
+    const a = V[P[P[X] + Y]], b = V[P[P[X + 1] + Y]], c = V[P[P[X] + Y + 1]], d = V[P[P[X + 1] + Y + 1]];
+    return a + (b - a)*u + (c - a)*v + (a - b - c + d)*u*v;
+  }
+  function fbm(x, y, oct){
+    let s = 0, amp = 0.5, f = 1, n = 0;
+    for(let o = 0; o < oct; o++){ s += amp*noise(x*f + o*17.3, y*f - o*9.1); n += amp; amp *= 0.5; f *= 2.03; }
+    return s/n;
+  }
+  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t];
+
+  /** cloud light and shade colours for an effective sun altitude (+ moonlight 0..1) */
+  function tones(alt, moon){   // L lit, S shaded, D the underside of a thick overcast
+    const K = [   // sun alt, lit colour, shaded colour
+      [-18, [40, 44, 56],    [20, 22, 30]],
+      [-10, [46, 50, 66],    [24, 26, 36]],
+      [-5,  [150, 105, 125], [56, 52, 76]],
+      [-1,  [235, 150, 130], [86, 74, 96]],
+      [3,   [255, 196, 150], [130, 112, 120]],
+      [10,  [252, 238, 222], [150, 152, 164]],
+      [25,  [250, 251, 255], [158, 166, 180]],
+    ];
+    let i = 0; while(i < K.length - 2 && alt > K[i + 1][0]) i++;
+    const t = Math.max(0, Math.min(1, (alt - K[i][0])/(K[i + 1][0] - K[i][0])));
+    let L = mix(K[i][1], K[i + 1][1], t), S = mix(K[i][2], K[i + 1][2], t);
+    if(moon > 0 && alt < -6){ const m = moon*sstep(-6, -12, alt); L = mix(L, [118, 126, 146], m*0.8); S = mix(S, [44, 48, 62], m*0.6); }
+    const D = mix(S, [S[0]*0.68, S[1]*0.7, S[2]*0.74], 1);
+    return { L, S, D };
+  }
+
+  let cv = null, cx = null, img = null, gw = 0, gh = 0, step = 4, lastBuild = 0, sunCover = 0;
+  const off = { low:[0, 0], mid:[40, 13], high:[90, 57] };
+  let lastWall = performance.now();
+
+  function build(st, W, hy){
+    const w = Wx.current(); if(!w) return false;
+    const cl = (w.cloudLow ?? w.cloud ?? 0)/100, cm = (w.cloudMid ?? (w.cloud ?? 0)*0.6)/100, ch = (w.cloudHigh ?? (w.cloud ?? 0)*0.4)/100;
+    if(cl + cm + ch < 0.01){ sunCover = 0; return false; }
+    // grid ~18k cells
+    step = Math.max(2, Math.ceil(Math.sqrt(W*hy/18000)));
+    const nw = Math.ceil(W/step) + 1, nh = Math.ceil(hy/step) + 1;
+    if(!cv || nw !== gw || nh !== gh){ gw = nw; gh = nh; cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; cx = cv.getContext('2d'); img = cx.createImageData(gw, gh); }
+    // drift (wall-clock, so it stays calm whatever the test bar does)
+    const now = performance.now(), dt = Math.min(0.5, (now - lastWall)/1000); lastWall = now;
+    const moveAz = ((w.dir ?? 270) + 180)*DEG, th = moveAz - (st.face ?? 180)*DEG, sp = (w.wind ?? 6)*0.0009;
+    const vx = Math.sin(th), vy = Math.cos(th);
+    off.low[0] += vx*sp*dt; off.low[1] += vy*sp*dt;
+    off.mid[0] += vx*sp*1.5*dt; off.mid[1] += vy*sp*1.5*dt;
+    off.high[0] += vx*sp*2.4*dt; off.high[1] += vy*sp*2.4*dt;
+    // light
+    const sa = st.sun.alt, mo = st.sky && st.sky.moon;
+    const moonLight = mo && mo.alt > 0 ? Math.min(1, (mo.illum ?? mo.illumination ?? 0.5)*1.1)*sstep(0, 15, mo.alt) : 0;
+    const TL = tones(sa, moonLight), TM = tones(sa + 2.5, moonLight), TH = tones(sa + 6, moonLight);
+    let sp2 = null;
+    if(sa > -12){ const p = skyXY(Math.max(sa, -2), st.sun.az, st.face); sp2 = { x:p.x, y:Math.min(p.y, hy) }; }
+    const warm = sa > -8 ? sstep(-8, -2, sa)*(1 - sstep(15, 35, sa)) : 0;     // sunset/sunrise side glow
+    const d = img.data, R = W*0.38;
+    // coverage → threshold: the noise value exceeded by that fraction of the sky
+    const Q = [0.20, 0.33, 0.385, 0.428, 0.466, 0.501, 0.536, 0.573, 0.615, 0.67, 0.80];
+    const thr = c => { const f = Math.max(0, Math.min(1, 1 - c))*10, i = Math.min(9, Math.floor(f)); return Q[i] + (Q[i + 1] - Q[i])*(f - i); };
+    const tL = thr(cl), tM = thr(cm*0.9), tH = thr(ch);
+    const U = Math.max(W, hy)*0.55;                                 // one noise unit, in px (big soft masses)
+    let coverAtSun = 0;
+    for(let j = 0; j < gh; j++){
+      const y = j*step, py = Math.min(1, y/hy);
+      const persp = 1 + 2.4*py*py;                                  // things shrink toward the horizon…
+      const Y = y/U + 2.6*py*py*py;                                 // …and flatten (rows crowd together)
+      for(let i = 0; i < gw; i++){
+        const x = i*step, X = (x - W/2)/U*persp;
+        let R0 = 0, G0 = 0, B0 = 0, A0 = 0;
+        const sunF = sp2 ? Math.exp(-(((x - sp2.x)**2 + (y - sp2.y)**2)/(R*R))) : 0;
+        // high: streaky cirrus (long across, thin up-down)
+        if(ch > 0.01){
+          const n = fbm(X*0.55 + off.high[0], Y*5 + off.high[1], 4);
+          const a = sstep(tH - 0.05, tH + 0.14, n)*0.62;
+          if(a > 0.003){ const c = mix(TH.S, TH.L, 0.8 + 0.2*sunF); R0 = c[0]*a; G0 = c[1]*a; B0 = c[2]*a; A0 = a; }
+        }
+        // mid: finer patches
+        if(cm > 0.01){
+          const n = fbm(X*2.4 + off.mid[0], Y*3.4 + off.mid[1], 5);
+          const a = sstep(tM - 0.05, tM + 0.1, n)*0.9;
+          if(a > 0.003){
+            const thick = Math.min(1, Math.max(0, (n - tM)/0.14));
+            const c = mix(TM.L, TM.S, 0.2 + 0.55*thick); const lit = mix(c, TM.L, 0.35*sunF);
+            R0 = lit[0]*a + R0*(1 - a); G0 = lit[1]*a + G0*(1 - a); B0 = lit[2]*a + B0*(1 - a); A0 = a + A0*(1 - a);
+          }
+        }
+        // low: big soft masses / overcast deck
+        if(cl > 0.01){
+          const n = fbm(X + off.low[0], Y*1.7 + off.low[1], 5);
+          const deck = sstep(0.82, 1, cl);                           // overcast: a continuous, textured deck
+          const a = Math.max(sstep(tL - 0.07, tL + 0.13, n), deck*0.98);
+          if(a > 0.003){
+            const thick = Math.min(1, Math.max(0, (n - tL)/0.16));
+            const shade = deck > 0 ? (1 - deck)*(0.12 + 0.68*thick) + deck*Math.max(0.3, Math.min(1, 0.68 + (n - 0.5)*2.4))
+                                   : 0.12 + 0.68*thick;
+            const c = mix(TL.L, mix(TL.S, TL.D, deck*0.7), shade);
+            const lit = mix(c, TL.L, 0.45*sunF*(1 - deck*0.5));
+            R0 = lit[0]*a + R0*(1 - a); G0 = lit[1]*a + G0*(1 - a); B0 = lit[2]*a + B0*(1 - a); A0 = a + A0*(1 - a);
+          }
+        }
+        if(A0 > 0){ R0 /= A0; G0 /= A0; B0 /= A0; }                 // un-premultiply (no dark fringes)
+        if(warm > 0 && A0 > 0){ const g = warm*sunF*0.35; R0 += (255 - R0)*g; G0 += (175 - G0)*g*0.8; B0 += (120 - B0)*g*0.5; }
+        const k = (j*gw + i)*4;
+        d[k] = R0; d[k + 1] = G0; d[k + 2] = B0; d[k + 3] = A0*255;
+        if(sp2 && Math.abs(x - sp2.x) < step && Math.abs(y - sp2.y) < step) coverAtSun = A0;
+      }
+    }
+    cx.putImageData(img, 0, 0);
+    sunCover = coverAtSun;
+    return true;
+  }
+
+  let has = false;
+  function draw(st){
+    if(!CONFIG.weatherDraw) return;
+    const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const now = performance.now();
+    if(now - lastBuild > 80){ lastBuild = now; has = build(st, W, hy); }
+    if(!has) return;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cv, 0, 0, gw, gh, 0, 0, (gw - 1)*step + step, (gh - 1)*step + step);
+    // sun glow through cloud: a soft bright patch where the sun is hidden
+    const sa = st.sun.alt;
+    if(sa > -1 && sunCover > 0.25){
+      const p = skyXY(st.sun.app, st.sun.az, st.face), rr = Math.max(L.w, hy)*0.16;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr), a = Math.min(0.4, sunCover*0.42)*sstep(-1, 6, sa);
+      const warm = 1 - sstep(4, 20, sa);
+      g.addColorStop(0, `rgba(255,${Math.round(250 - 40*warm)},${Math.round(235 - 90*warm)},${a.toFixed(3)})`);
+      g.addColorStop(0.25, `rgba(255,${Math.round(240 - 50*warm)},${Math.round(220 - 90*warm)},${(a*0.45).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(255,240,220,0)');
+      ctx.fillStyle = g; ctx.fillRect(p.x - rr, p.y - rr, rr*2, rr*2);
+    }
+    ctx.restore();
+  }
+  return { draw };
+})();
+
 function frame(ts){
   if(needLayout){ needLayout = false; layout(); }
   if(needSide){ needSide = false; Side.apply(); }
@@ -4500,6 +4738,7 @@ function frame(ts){
   drawPlanets(State);
   drawMoon(State);
   drawSun(State);
+  Clouds.draw(State);
   ISS.draw(State);
   Whimsy.draw(State);
   LabelLayer.draw();
@@ -4523,7 +4762,84 @@ function frame(ts){
    Slider = minutes after local midnight (in the location's time zone).
    Track is painted with the sky's horizon colour through the day.
    ════════════════════════════════════════════════════════════════════ */
-const TestBar = !CONFIG.testBar ? null : (()=>{
+/* ════════════════════════════════════════════════════════════════════
+   WEATHER TEST BAR (weather.html, CONFIG.weatherTest; 3.88, slimmed 3.89)
+   Just two things: the light (Day / Twilight / Night — today at the
+   current place, then running at real speed) and the weather (any
+   condition Open-Meteo can report, with "Adjust" for the numbers behind
+   it). The clock face doesn't react to the weather yet; the weather
+   drawing gets built here, one condition at a time.                    */
+const WeatherBar = !CONFIG.weatherTest ? null : (()=>{
+  const bar = document.createElement('div'); bar.id = 'testBar';
+  bar.innerHTML = `<div class="tbRow"><button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button>
+      <button data-light="live">Now</button><span id="tbTime">—</span><span style="opacity:.4;font-size:10px;margin-left:8px">${BUILD}</span></div>
+    <div class="tbRow" style="margin-top:6px"><select id="tbWx" style="max-width:230px" aria-label="Weather"><option value="live">Live (real weather)</option>${
+      Wx.PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}</select>
+      <button id="tbWxPrev" title="Previous condition">‹</button><button id="tbWxNext" title="Next condition">›</button>
+      <button id="tbWxAdj">Adjust</button></div>
+    <div id="tbWxSum" style="opacity:.6;font-size:11px;margin-top:4px"></div>
+    <div id="tbWxPanel" style="display:none;margin-top:4px;grid-template-columns:auto 1fr 40px;gap:2px 8px;align-items:center;font-size:11px"></div>`;
+  document.getElementById('stageWrap').after(bar);
+  if(window.ResizeObserver) new ResizeObserver(()=>requestLayout()).observe(bar);
+  const adj = bar.querySelector('#tbWxPanel'), sel = bar.querySelector('#tbWx'), sum = bar.querySelector('#tbWxSum'), timeEl = bar.querySelector('#tbTime');
+  const F = [['cloudLow','Low cloud %',0,100,1],['cloudMid','Mid cloud %',0,100,1],['cloudHigh','High cloud %',0,100,1],
+             ['vis','Visibility km',0.1,40,0.1],['precip','Precip mm/h',0,30,0.1],['wind','Wind mph',0,60,1],['dir','Wind from °',0,359,1],['rh','Humidity %',0,100,1]];
+  adj.innerHTML = F.map(([k, l, a, b, st]) => `<span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}"><span data-v="${k}" style="font-variant-numeric:tabular-nums"></span>`).join('');
+
+  // ── light: today's moment for the chosen phase, then real speed
+  let light = Store.get('wxLight', 'day');
+  function momentFor(phase){
+    const loc = Location.get(), t0 = Time.localMidnight(loc.tz, Date.now()), alt = t => Astro.sunAltAz(t, loc.lat, loc.lon).alt;
+    let best = null, bv = 1e9;
+    for(let m = 0; m < 1440; m += 5){
+      const t = t0 + m*60000, a = alt(t);
+      let v;
+      if(phase === 'day') v = -a;                                 // highest sun
+      else if(phase === 'night') v = a;                           // lowest sun
+      else { if(alt(t + 300000) > a) continue; v = Math.abs(a + 4.5); }   // evening, sun ~4.5° below the horizon
+      if(v < bv){ bv = v; best = t; }
+    }
+    if(phase === 'twilight' && best == null) best = t0 + 18*3600e3;
+    return best;
+  }
+  function setLight(phase){
+    light = phase; Store.set('wxLight', phase);
+    if(phase === 'live') Sim.t = null;
+    else { const t = momentFor(phase); Sim.follow = { t0: t, w0: Date.now() }; }
+    bar.querySelectorAll('[data-light]').forEach(b => b.classList.toggle('on', b.dataset.light === phase));
+    refreshDay(true); lastPanel = 0;
+  }
+  bar.querySelectorAll('[data-light]').forEach(b => b.addEventListener('click', () => setLight(b.dataset.light)));
+  setInterval(() => { const loc = Location.get(); timeEl.textContent = Time.fmtTime(loc.tz, nowMs()) + '  ·  sun ' + Astro.sunAltAz(nowMs(), loc.lat, loc.lon).alt.toFixed(1) + '°'; }, 1000);
+
+  // ── weather
+  let cur = null;
+  const show = () => {
+    const c = Wx.current();
+    sum.textContent = !c ? 'Live: no weather data here (GitHub Pages only)' : `${Weather.emoji(c.code)} ${Weather.label(c.code)} · code ${c.code} · cloud ${c.cloud ?? '—'}%` + (c.live ? ' (live)' : ` · vis ${c.vis} km · ${c.precip} mm/h · wind ${c.wind} mph`);
+    adj.querySelectorAll('input').forEach(i => { const k = i.dataset.k; if(cur){ i.value = cur[k]; i.disabled = false; } else i.disabled = true;
+      adj.querySelector(`[data-v="${k}"]`).textContent = cur ? cur[k] : '—'; });
+    lastPanel = 0;
+  };
+  const choose = v => {
+    if(v === 'live'){ cur = null; Wx.set(null); } else { cur = Object.assign({ dir: 270 }, Wx.PRESETS[+v]); Wx.set(cur); }
+    Store.set('wxTest', v); show();
+  };
+  sel.addEventListener('change', () => choose(sel.value));
+  const step = d => { const n = Wx.PRESETS.length + 1, i = sel.value === 'live' ? 0 : +sel.value + 1;
+    const j = (i + d + n) % n; sel.value = j === 0 ? 'live' : String(j - 1); choose(sel.value); };
+  bar.querySelector('#tbWxPrev').addEventListener('click', () => step(-1));
+  bar.querySelector('#tbWxNext').addEventListener('click', () => step(1));
+  bar.querySelector('#tbWxAdj').addEventListener('click', () => { adj.style.display = adj.style.display === 'grid' ? 'none' : 'grid'; });
+  adj.addEventListener('input', e => { const k = e.target.dataset.k; if(!k || !cur) return; cur[k] = +e.target.value; Wx.set(cur); show(); });
+  setInterval(show, 15000);                                       // live data arrives later
+  return {
+    init(){ const v = Store.get('wxTest', 'live'); sel.value = v === 'live' || Wx.PRESETS[+v] ? v : 'live'; choose(sel.value); setLight(light); },
+    relocate(){ if(light !== 'live') setLight(light); }
+  };
+})();
+
+const TestBar = WeatherBar || (!CONFIG.testBar ? null : (()=>{
   /* One simulated instant T, three controls:
        • Date slider — whole days, today → +365; keeps the time of day.
          (A continuous date slider can't show daily cycles: one pixel is
@@ -4700,7 +5016,7 @@ const TestBar = !CONFIG.testBar ? null : (()=>{
     init(){ setOrigin(); syncCity(); sync(Date.now()); apply(); },
     relocate(){ setOrigin(); paintedDay = null; syncCity(); sync(nowMs()); apply(); }
   };
-})();
+})());
 
 (function main(){
   Panel.initControls();
