@@ -268,7 +268,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.93 TEST · 2026-12-04';
+const BUILD = 'step3.94 TEST · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4776,6 +4776,72 @@ const Clouds = (()=>{
 })();
 
 /* ════════════════════════════════════════════════════════════════════
+   THUNDERSTORMS (3.94) — lightning for codes 95, 96, 99 (hail itself
+   is drawn by the rain module).
+   • A flash every few seconds (4–14 s, more often in the hail storms).
+     Most are in-cloud: the whole sky flickers brighter, two or three
+     pulses, strongest near the flash. About a third are bolts: a jagged,
+     branching channel from the cloud base toward the horizon, bright
+     white with a blue glow, flickering and fading in under a second.
+   • Brighter-looking at night (a flash against a dark sky), subtler by
+     day. Runs on wall-clock time.                                     */
+const Storm = (()=>{
+  let next = performance.now() + 1500, flash = null;
+  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
+  function bolt(x0, y0, y1, W){
+    const pts = [[x0, y0]], branches = [];
+    let x = x0, y = y0; const segs = 14 + Math.floor(Math.random()*10), dy = (y1 - y0)/segs;
+    for(let i = 1; i <= segs; i++){
+      x += (Math.random() - 0.5)*dy*1.4; y += dy*(0.7 + Math.random()*0.6);
+      pts.push([x, Math.min(y, y1)]);
+      if(Math.random() < 0.16 && i < segs - 3){                         // a fork
+        const b = [[x, y]]; let bx = x, by = y; const dir = Math.random() < 0.5 ? -1 : 1, n = 3 + Math.floor(Math.random()*5);
+        for(let k = 0; k < n; k++){ bx += dir*dy*(0.4 + Math.random()*0.8); by += dy*(0.5 + Math.random()*0.6); b.push([bx, by]); }
+        branches.push(b);
+      }
+    }
+    return { pts, branches };
+  }
+  function draw(st){
+    if(!CONFIG.weatherDraw) return;
+    const w = Wx.current(); if(!w || w.code == null || w.code < 95){ flash = null; return; }
+    const now = performance.now(), W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    if(!flash && now >= next){
+      const isBolt = Math.random() < 0.35, cx = W*(0.1 + Math.random()*0.8);
+      flash = { t0: now, cx, cy: hy*(0.15 + Math.random()*0.35), pulses: 2 + Math.floor(Math.random()*2), strength: 0.6 + Math.random()*0.4,
+                b: isBolt ? bolt(cx, hy*(0.12 + Math.random()*0.18), hy*(0.85 + Math.random()*0.15), W) : null };
+      next = now + (w.code >= 96 ? 3000 : 4000) + Math.random()*10000;
+    }
+    if(!flash) return;
+    const t = (now - flash.t0)/1000; if(t > 0.9){ flash = null; return; }
+    // flicker: a few sharp pulses, decaying
+    let f = 0; for(let p = 0; p < flash.pulses; p++){ const tp = t - p*0.11; if(tp >= 0) f = Math.max(f, Math.exp(-tp*16)*(1 - p*0.25)); }
+    f *= flash.strength*Math.max(0, 1 - t/0.9);
+    if(f < 0.01) return;
+    const night = 1 - sstep(-6, 6, st.sun.alt);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // sky lights up, strongest around the flash
+    const R = Math.max(W, hy)*0.9, g = ctx.createRadialGradient(flash.cx, flash.cy, 0, flash.cx, flash.cy, R);
+    const a = f*(0.22 + 0.4*night);
+    g.addColorStop(0, `rgba(200,210,255,${a.toFixed(3)})`); g.addColorStop(0.5, `rgba(170,180,240,${(a*0.45).toFixed(3)})`); g.addColorStop(1, 'rgba(150,160,230,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy);
+    // the bolt
+    if(flash.b){
+      const path = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(140,160,255,${(0.5*f).toFixed(3)})`; ctx.lineWidth = 7; path(flash.b.pts);
+      ctx.strokeStyle = `rgba(255,255,255,${Math.min(1, 1.2*f).toFixed(3)})`; ctx.lineWidth = 2; path(flash.b.pts);
+      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(230,235,255,${(0.8*f).toFixed(3)})`;
+      for(const b of flash.b.branches) path(b);
+    }
+    ctx.restore();
+  }
+  /** force a flash now (for testing, and later manual triggers) */
+  const now_ = () => { next = performance.now(); flash = null; };
+  return { draw, flashNow: now_ };
+})();
+
+/* ════════════════════════════════════════════════════════════════════
    RAIN (3.92) — drizzle, rain, showers and their freezing kinds.
    • Drops are thin streaks in three depths: far ones short, faint and
      slow; near ones longer, brighter and faster — that parallax gives
@@ -4786,11 +4852,13 @@ const Clouds = (()=>{
    • Showers (80–82, and storms) fall in shafts under the cloud masses,
      not evenly over the whole sky.
    • Freezing drizzle and rain: the same, with icy glints on some drops.
+   • Hail (96 slight, 99 heavy, 3.94): bright white pellets falling fast
+     and nearly straight among the rain.
    • Colour follows the light (pale by day, faint grey-blue at night,
      a touch of pink at twilight). Drawn in front of the sky and clouds,
      behind the dial.                                                   */
 const Rain = (()=>{
-  let drops = [], lastWall = performance.now(), cur = '';
+  let drops = [], hail = [], lastWall = performance.now(), cur = '';
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
   const kind = c => c == null ? null : (c >= 51 && c <= 57) ? 'drizzle' : ((c >= 61 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? 'rain' : null;
   const freezing = c => c === 56 || c === 57 || c === 66 || c === 67;
@@ -4808,7 +4876,7 @@ const Rain = (()=>{
     if(!CONFIG.weatherDraw) return;
     const w = Wx.current(); const k = w && kind(w.code);
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
-    if(!k){ drops.length = 0; return; }
+    if(!k){ drops.length = 0; hail.length = 0; return; }
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const mm = Math.max(0.1, w.precip || (k === 'drizzle' ? 0.5 : 3));
     // how many drops on screen (scaled by sky area)
@@ -4845,6 +4913,20 @@ const Rain = (()=>{
       ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
       ctx.lineWidth = k === 'drizzle' ? 1.1 + band*0.4 : 0.8 + band*0.5;
       ctx.stroke();
+    }
+    // hail: fast white pellets with a short trail
+    const nh = w.code === 99 ? Math.round(area*150) : w.code === 96 ? Math.round(area*60) : 0;
+    while(hail.length < nh) hail.push({ x: Math.random()*W, y: Math.random()*hy, v: 650 + Math.random()*350, r: 1.3 + Math.random()*1.4, z: Math.random() });
+    if(hail.length > nh) hail.length = nh;
+    if(nh){
+      ctx.fillStyle = `rgba(245,248,255,${(0.85*bright).toFixed(3)})`; ctx.strokeStyle = `rgba(235,240,255,${(0.35*bright).toFixed(3)})`; ctx.lineWidth = 1;
+      for(const h of hail){
+        h.y += h.v*dt; h.x += h.v*dt*slant*0.5;
+        if(h.y > hy + 5){ h.y = -5 - Math.random()*40; h.x = Math.random()*W; }
+        const r = h.r*(0.6 + 0.4*h.z);
+        ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.x - 8*slant*0.5, h.y - 8); ctx.stroke();
+        ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI*2); ctx.fill();
+      }
     }
     if(freezing(w.code)){                                       // icy glints
       ctx.fillStyle = `rgba(235,245,255,${(0.55*bright).toFixed(3)})`;
@@ -4955,6 +5037,7 @@ function frame(ts){
   drawMoon(State);
   drawSun(State);
   Clouds.draw(State);
+  Storm.draw(State);
   Rain.draw(State);
   Snow.draw(State);
   ISS.draw(State);
