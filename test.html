@@ -13,7 +13,7 @@
 <title>Sky Clock — Test</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Oswald:wght@300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ════════════════════════════════════════════════════════════════════
    SKY CLOCK — rebuild, step 1 (skeleton)
@@ -238,7 +238,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.81 TEST · 2026-12-04';
+const BUILD = 'step3.82 TEST · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3237,7 +3237,7 @@ const LocPicker = (()=>{
       const k = key(i, j); if(cache.has(k)) return;
       cache.set(k, 'loading');
       fetch(`cities/t${k}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-        .then(rows => { cache.set(k, rows.map(([name, cc, lat, lon, pop, tz]) => ({ name, cc, lat, lon, pop, tz }))); dirty = true; })
+        .then(rows => { cache.set(k, rows.map(([name, cc, lat, lon, pop, tz, cap]) => ({ name, cc, lat, lon, pop, tz, cap: cap || 0 }))); dirty = true; })   // cap: 2 national, 1 state capital (3.82)
         .catch(() => { cache.set(k, 'failed'); anyFailed = true; dirty = true; });
     }
     return {
@@ -3452,11 +3452,14 @@ const LocPicker = (()=>{
       }
       if(!selLabel){ selLabel = { x: selP.x + 10, y: selP.y - h/2, w, h }; placed.push(selLabel); }
     }
-    g.font = '400 11px Oswald, sans-serif'; g.textBaseline = 'middle';
+    // 3.82: national and state/province capitals in a slightly larger bold face
+    const FONT = '400 11px Oswald, sans-serif', CAP_FONT = '600 12.5px Oswald, sans-serif';
+    g.textBaseline = 'middle';
     for(const { c: k, p } of shown){
+      g.font = k.cap ? CAP_FONT : FONT;
       g.beginPath(); g.arc(p.x, p.y, 3, 0, Math.PI*2); g.fillStyle = 'rgba(255,255,255,0.9)'; g.fill();
       g.beginPath(); g.arc(p.x, p.y, 1.8, 0, Math.PI*2); g.fillStyle = 'rgba(210,30,30,0.95)'; g.fill();
-      const w = g.measureText(k.name).width, h = 13;
+      const w = g.measureText(k.name).width, h = k.cap ? 15 : 13;
       let spot = null;
       for(const gap of [5, 12, 20]){
         for(const [dx, dy] of [[gap, -h/2], [-gap - w, -h/2], [-w/2, -h - gap + 2], [-w/2, gap - 2],
