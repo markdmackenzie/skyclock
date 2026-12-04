@@ -4562,7 +4562,15 @@ const Updater = (()=>{
    • Rendered small (≈18k pixels) and stretched to the sky, which gives the
      soft edges; refreshed ~12×/s. The sun's glow shows through thin
      cloud and as a bright patch in an overcast.
-   Drawn after the sun, moon, planets and stars, so they hide behind it. */
+   Drawn after the sun, moon, planets and stars, so they hide behind it.
+
+   FOG & HAZE (3.91) — from visibility (km): 25 km+ clear air, ~5–10 km a
+   faint milky haze low in the sky, ~1 km thick mist, under ~0.3 km dense
+   fog that swallows the whole sky. Thickest at the horizon, thinning
+   upward, with slow drifting wisps when it's thick. Tinted by the light:
+   pale grey by day, warm-pink at twilight, dark with a glow of city light
+   near the horizon at night. The sun shows through as a pale white disc
+   until the fog gets too thick.                                        */
 const Clouds = (()=>{
   // ── value noise + fBm ─────────────────────────────────────────────
   const P = new Uint8Array(512);
@@ -4605,14 +4613,22 @@ const Clouds = (()=>{
     return { L, S, D };
   }
 
-  let cv = null, cx = null, img = null, gw = 0, gh = 0, step = 4, lastBuild = 0, sunCover = 0;
-  const off = { low:[0, 0], mid:[40, 13], high:[90, 57] };
+  let cv = null, cx = null, img = null, gw = 0, gh = 0, step = 4, lastBuild = 0, sunCover = 0, fogF = 0;
+  const off = { low:[0, 0], mid:[40, 13], high:[90, 57], fog:[7, 3] };
+  /** fog/haze strength 0..1 from visibility (km) and humidity (%) */
+  function fogAmount(w){
+    if(w.vis == null) return 0;
+    const v = Math.max(0.05, w.vis), f = 1 - Math.log10(v/0.15)/Math.log10(25/0.15);
+    const humid = w.rh != null ? sstep(80, 100, w.rh)*0.06 : 0;
+    return Math.max(0, Math.min(1, f + (f > 0.05 ? humid : 0)));
+  }
   let lastWall = performance.now();
 
   function build(st, W, hy){
     const w = Wx.current(); if(!w) return false;
     const cl = (w.cloudLow ?? w.cloud ?? 0)/100, cm = (w.cloudMid ?? (w.cloud ?? 0)*0.6)/100, ch = (w.cloudHigh ?? (w.cloud ?? 0)*0.4)/100;
-    if(cl + cm + ch < 0.01){ sunCover = 0; return false; }
+    const fog = fogAmount(w); fogF = fog;
+    if(cl + cm + ch < 0.01 && fog < 0.01){ sunCover = 0; return false; }
     // grid ~18k cells
     step = Math.max(2, Math.ceil(Math.sqrt(W*hy/18000)));
     const nw = Math.ceil(W/step) + 1, nh = Math.ceil(hy/step) + 1;
@@ -4624,6 +4640,7 @@ const Clouds = (()=>{
     off.low[0] += vx*sp*dt; off.low[1] += vy*sp*dt;
     off.mid[0] += vx*sp*1.5*dt; off.mid[1] += vy*sp*1.5*dt;
     off.high[0] += vx*sp*2.4*dt; off.high[1] += vy*sp*2.4*dt;
+    off.fog[0] += vx*sp*0.8*dt + 0.004*dt; off.fog[1] += 0.002*dt;
     // light
     const sa = st.sun.alt, mo = st.sky && st.sky.moon;
     const moonLight = mo && mo.alt > 0 ? Math.min(1, (mo.illum ?? mo.illumination ?? 0.5)*1.1)*sstep(0, 15, mo.alt) : 0;
@@ -4637,6 +4654,22 @@ const Clouds = (()=>{
     const thr = c => { const f = Math.max(0, Math.min(1, 1 - c))*10, i = Math.min(9, Math.floor(f)); return Q[i] + (Q[i + 1] - Q[i])*(f - i); };
     const tL = thr(cl), tM = thr(cm*0.9), tH = thr(ch);
     const U = Math.max(W, hy)*0.55;                                 // one noise unit, in px (big soft masses)
+    // fog veil: opacity top → horizon, colour from the light
+    const fogTop = Math.pow(fog, 2.2)*0.94, fogBot = Math.min(1, fog*1.7);
+    const skyC = skyColors(sa), hor = skyC.hor;
+    const lum = (hor[0]*0.3 + hor[1]*0.55 + hor[2]*0.15);
+    let fTopC, fBotC;
+    if(sa > -4){                                                     // day / sunset: pale, a little of the sky's tint
+      const dayK = sstep(-4, 8, sa);
+      fTopC = mix(mix(hor, [lum, lum, lum + 6], 0.55), [200, 205, 212], dayK*0.6);
+      fBotC = mix(mix(hor, [lum + 12, lum + 12, lum + 14], 0.4), [222, 225, 228], dayK*0.7);
+    } else {                                                         // night: dark, city glow near the horizon
+      const tw = sstep(-14, -4, sa);
+      fTopC = mix([30, 32, 40], mix(hor, [lum, lum, lum], 0.4), tw);
+      fBotC = mix([66, 60, 60], mix(hor, [lum + 20, lum + 16, lum + 18], 0.4), tw);
+      if(moonLight > 0){ fTopC = mix(fTopC, [70, 76, 90], moonLight*0.5); fBotC = mix(fBotC, [90, 94, 104], moonLight*0.4); }
+    }
+    if(w.code === 48){ fTopC = mix(fTopC, [fTopC[0] + 8, fTopC[1] + 12, fTopC[2] + 20], 0.6); fBotC = mix(fBotC, [fBotC[0] + 10, fBotC[1] + 14, fBotC[2] + 22], 0.6); }   // rime fog: colder, bluer
     let coverAtSun = 0;
     for(let j = 0; j < gh; j++){
       const y = j*step, py = Math.min(1, y/hy);
@@ -4676,6 +4709,14 @@ const Clouds = (()=>{
             R0 = lit[0]*a + R0*(1 - a); G0 = lit[1]*a + G0*(1 - a); B0 = lit[2]*a + B0*(1 - a); A0 = a + A0*(1 - a);
           }
         }
+        // fog / haze in front of the clouds
+        if(fog > 0.01){
+          let a = fogTop + (fogBot - fogTop)*Math.pow(py, 1.3);
+          if(fog > 0.35){ const n = fbm(X*0.6 + off.fog[0], Y*1.1 + off.fog[1], 4); a *= 1 + (n - 0.5)*0.9*sstep(0.35, 0.8, fog)*(1 - py*0.5); }
+          a = Math.max(0, Math.min(1, a));
+          if(a > 0.003){ const c = mix(fTopC, fBotC, py);
+            R0 = c[0]*a + R0*(1 - a); G0 = c[1]*a + G0*(1 - a); B0 = c[2]*a + B0*(1 - a); A0 = a + A0*(1 - a); }
+        }
         if(A0 > 0){ R0 /= A0; G0 /= A0; B0 /= A0; }                 // un-premultiply (no dark fringes)
         if(warm > 0 && A0 > 0){ const g = warm*sunF*0.35; R0 += (255 - R0)*g; G0 += (175 - G0)*g*0.8; B0 += (120 - B0)*g*0.5; }
         const k = (j*gw + i)*4;
@@ -4708,6 +4749,17 @@ const Clouds = (()=>{
       g.addColorStop(0.25, `rgba(255,${Math.round(240 - 50*warm)},${Math.round(220 - 90*warm)},${(a*0.45).toFixed(3)})`);
       g.addColorStop(1, 'rgba(255,240,220,0)');
       ctx.fillStyle = g; ctx.fillRect(p.x - rr, p.y - rr, rr*2, rr*2);
+    }
+    // the sun through fog or haze: a pale, soft-edged white disc
+    if(sa > -0.5 && fogF > 0.15){
+      const vis = sstep(0.15, 0.4, fogF)*(1 - sstep(0.7, 0.95, fogF))*sstep(-0.5, 3, sa);
+      if(vis > 0.01){
+        const p = skyXY(st.sun.app, st.sun.az, st.face), r = sunRadiusPx();
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r*1.5);
+        g.addColorStop(0, `rgba(255,252,242,${(0.85*vis).toFixed(3)})`); g.addColorStop(0.62, `rgba(255,250,238,${(0.8*vis).toFixed(3)})`);
+        g.addColorStop(0.72, `rgba(255,248,232,${(0.25*vis).toFixed(3)})`); g.addColorStop(1, 'rgba(255,248,232,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r*1.5, 0, Math.PI*2); ctx.fill();
+      }
     }
     ctx.restore();
   }
