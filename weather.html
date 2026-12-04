@@ -268,7 +268,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.94 WX · 2026-12-04';
+const BUILD = 'step3.95 WX · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4902,7 +4902,10 @@ const Rain = (()=>{
       for(const d of drops){
         const b = d.z < 0.34 ? 0 : d.z < 0.67 ? 1 : 2; if(b !== band) continue;
         d.y += d.v*dt; d.x += d.v*dt*slant;
-        if(d.y - d.len > hy || d.x < -120 || d.x > W + 120){ spawn(d, W, hy, k, false); d.x -= slant*hy*0.3; continue; }
+        // 3.95: wrap at the sides, and re-enter at the top across the whole upwind band
+        // (a strong wind used to empty the downwind side of the screen)
+        if(d.x < -120) d.x += W + 240; else if(d.x > W + 120) d.x -= W + 240;
+        if(d.y - d.len > hy){ spawn(d, W, hy, k, false); d.x -= slant*hy*Math.random(); continue; }
         if(shaft){ const s = shaft(d.x); if(s < 0.35) continue; }
         const dx = d.len*slant, dy = d.len;
         ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - dx, d.y - dy);
@@ -4922,7 +4925,10 @@ const Rain = (()=>{
       ctx.fillStyle = `rgba(245,248,255,${(0.85*bright).toFixed(3)})`; ctx.strokeStyle = `rgba(235,240,255,${(0.35*bright).toFixed(3)})`; ctx.lineWidth = 1;
       for(const h of hail){
         h.y += h.v*dt; h.x += h.v*dt*slant*0.5;
-        if(h.y > hy + 5){ h.y = -5 - Math.random()*40; h.x = Math.random()*W; }
+        // 3.95: start upwind of the screen (by how far the wind carries a pellet on the way
+        // down), and wrap at the sides — the wind was emptying the downwind side
+        if(h.y > hy + 5){ h.y = -5 - Math.random()*40; h.x = Math.random()*W - slant*0.5*hy*Math.random(); }
+        if(h.x < -20) h.x += W + 40; else if(h.x > W + 20) h.x -= W + 40;
         const r = h.r*(0.6 + 0.4*h.z);
         ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.x - 8*slant*0.5, h.y - 8); ctx.stroke();
         ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI*2); ctx.fill();
@@ -4998,7 +5004,8 @@ const Snow = (()=>{
     const t = now/1000;
     for(const f of flakes){
       f.y += f.v*dt; f.x += drift*(0.3 + 0.7*f.z)*dt;
-      if(f.y - f.r > hy || f.x < -120 || f.x > W + 120){ spawn(f, W, hy, k, false, big); f.x -= drift*1.5; continue; }
+      if(f.x < -120) f.x += W + 240; else if(f.x > W + 120) f.x -= W + 240;     // 3.95: wrap at the sides
+      if(f.y - f.r > hy){ spawn(f, W, hy, k, false, big); f.x -= drift*(0.3 + 0.7*f.z)*(hy/f.v)*Math.random(); continue; }
       if(shaft && shaft(f.x) < 0.35) continue;
       const x = f.x + (f.sw ? Math.sin(t*f.fr + f.ph)*f.sw*(0.4 + 0.6*f.z) : 0);
       const a = f.a*bright;
