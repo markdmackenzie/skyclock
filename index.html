@@ -268,7 +268,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.90 · 2026-12-04';
+const BUILD = 'step3.92 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4613,7 +4613,7 @@ const Clouds = (()=>{
     return { L, S, D };
   }
 
-  let cv = null, cx = null, img = null, gw = 0, gh = 0, step = 4, lastBuild = 0, sunCover = 0, fogF = 0;
+  let cv = null, cx = null, img = null, gw = 0, gh = 0, step = 4, lastBuild = 0, sunCover = 0, fogF = 0, colCover = null;
   const off = { low:[0, 0], mid:[40, 13], high:[90, 57], fog:[7, 3] };
   /** fog/haze strength 0..1 from visibility (km) and humidity (%) */
   function fogAmount(w){
@@ -4645,6 +4645,10 @@ const Clouds = (()=>{
     const sa = st.sun.alt, mo = st.sky && st.sky.moon;
     const moonLight = mo && mo.alt > 0 ? Math.min(1, (mo.illum ?? mo.illumination ?? 0.5)*1.1)*sstep(0, 15, mo.alt) : 0;
     const TL = tones(sa, moonLight), TM = tones(sa + 2.5, moonLight), TH = tones(sa + 6, moonLight);
+    // 3.92: rain and snow skies are darker — heavier precipitation, gloomier cloud
+    const wet = w.code != null && (w.code >= 51 && w.code !== 77);
+    const gloom = wet ? 0.3 + 0.4*sstep(1, 12, w.precip || 0) + (w.code >= 95 ? 0.2 : 0) : 0;
+    if(gloom > 0) for(const T of [TL, TM]) for(const k of ['L', 'S', 'D']) T[k] = mix(T[k], [T[k][0]*0.55, T[k][1]*0.58, T[k][2]*0.64], gloom);
     let sp2 = null;
     if(sa > -12){ const p = skyXY(Math.max(sa, -2), st.sun.az, st.face); sp2 = { x:p.x, y:Math.min(p.y, hy) }; }
     const warm = sa > -8 ? sstep(-8, -2, sa)*(1 - sstep(15, 35, sa)) : 0;     // sunset/sunrise side glow
@@ -4724,6 +4728,9 @@ const Clouds = (()=>{
         if(sp2 && Math.abs(x - sp2.x) < step && Math.abs(y - sp2.y) < step) coverAtSun = A0;
       }
     }
+    // per-column cloud cover, sampled a third of the way down (rain shafts for showers)
+    const jr = Math.min(gh - 1, Math.floor(gh*0.35)); colCover = new Float32Array(gw);
+    for(let i = 0; i < gw; i++){ let m = 0; for(const jj of [jr - 2, jr, jr + 2]){ const q = Math.max(0, Math.min(gh - 1, jj)); m = Math.max(m, d[(q*gw + i)*4 + 3]/255); } colCover[i] = m; }
     cx.putImageData(img, 0, 0);
     sunCover = coverAtSun;
     return true;
@@ -4763,6 +4770,86 @@ const Clouds = (()=>{
     }
     ctx.restore();
   }
+  return { draw, columnCover: x => colCover ? colCover[Math.max(0, Math.min(colCover.length - 1, Math.round(x/step)))] : 1 };
+})();
+
+/* ════════════════════════════════════════════════════════════════════
+   RAIN (3.92) — drizzle, rain, showers and their freezing kinds.
+   • Drops are thin streaks in three depths: far ones short, faint and
+     slow; near ones longer, brighter and faster — that parallax gives
+     the rain depth.
+   • Amount and look from the data: precipitation mm/h sets how many
+     drops (drizzle is a fine, slow mist of specks; heavy rain is dense
+     long streaks); wind speed and direction slant them.
+   • Showers (80–82, and storms) fall in shafts under the cloud masses,
+     not evenly over the whole sky.
+   • Freezing drizzle and rain: the same, with icy glints on some drops.
+   • Colour follows the light (pale by day, faint grey-blue at night,
+     a touch of pink at twilight). Drawn in front of the sky and clouds,
+     behind the dial.                                                   */
+const Rain = (()=>{
+  let drops = [], lastWall = performance.now(), cur = '';
+  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
+  const kind = c => c == null ? null : (c >= 51 && c <= 57) ? 'drizzle' : ((c >= 61 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? 'rain' : null;
+  const freezing = c => c === 56 || c === 57 || c === 66 || c === 67;
+  const showers = c => (c >= 80 && c <= 82) || c >= 95;
+  function spawn(d, W, hy, k, top){
+    d.z = Math.random();                                      // 0 far … 1 near
+    d.x = Math.random()*(W + 200) - 100; d.y = top ? Math.random()*hy : -Math.random()*hy*0.3;
+    const near = 0.35 + 0.65*d.z;
+    d.v = (k === 'drizzle' ? 140 : 700)*near*(0.85 + Math.random()*0.3);       // px/s
+    d.len = (k === 'drizzle' ? 4.5 : 17)*near*(0.8 + Math.random()*0.4);
+    d.a = (k === 'drizzle' ? 0.6 : 0.45)*(0.35 + 0.65*d.z);
+    d.glint = Math.random() < 0.12;
+  }
+  function draw(st){
+    if(!CONFIG.weatherDraw) return;
+    const w = Wx.current(); const k = w && kind(w.code);
+    const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
+    if(!k){ drops.length = 0; return; }
+    const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const mm = Math.max(0.1, w.precip || (k === 'drizzle' ? 0.5 : 3));
+    // how many drops on screen (scaled by sky area)
+    const area = W*hy/(390*560);
+    const n = Math.round(area*(k === 'drizzle' ? 260 + 420*Math.min(1, mm) : 90 + 170*Math.pow(mm, 0.62)));
+    const key = k + '|' + Math.round(W) + '|' + Math.round(hy);
+    if(key !== cur){ cur = key; drops = []; }
+    while(drops.length < n){ const d = {}; spawn(d, W, hy, k, true); drops.push(d); }
+    if(drops.length > n) drops.length = n;
+    // wind slant (screen-horizontal part of the wind)
+    const th = (((w.dir ?? 270) + 180) - (st.face ?? 180))*DEG;
+    const slant = Math.max(-0.9, Math.min(0.9, Math.sin(th)*(w.wind ?? 0)*0.025));
+    // light
+    const sa = st.sun.alt, day = sstep(-6, 6, sa), tw = sstep(-10, -2, sa)*(1 - sstep(2, 10, sa));
+    const col = [Math.round(175 + 60*day + 30*tw), Math.round(186 + 56*day), Math.round(208 + 42*day)];
+    const bright = 0.55 + 0.45*day;
+    // showers: shafts under the cloud masses
+    const shaft = showers(w.code) ? Clouds.columnCover : null;
+    ctx.save(); ctx.lineCap = 'round';
+    for(const band of [0, 1, 2]){                              // far → near, one path each
+      ctx.beginPath();
+      let A = 0, cnt = 0;
+      for(const d of drops){
+        const b = d.z < 0.34 ? 0 : d.z < 0.67 ? 1 : 2; if(b !== band) continue;
+        d.y += d.v*dt; d.x += d.v*dt*slant;
+        if(d.y - d.len > hy || d.x < -120 || d.x > W + 120){ spawn(d, W, hy, k, false); d.x -= slant*hy*0.3; continue; }
+        if(shaft){ const s = shaft(d.x); if(s < 0.35) continue; }
+        const dx = d.len*slant, dy = d.len;
+        ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - dx, d.y - dy);
+        A += d.a; cnt++;
+      }
+      if(!cnt) continue;
+      const a = Math.min(0.85, (A/cnt)*bright);
+      ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
+      ctx.lineWidth = k === 'drizzle' ? 1.1 + band*0.4 : 0.8 + band*0.5;
+      ctx.stroke();
+    }
+    if(freezing(w.code)){                                       // icy glints
+      ctx.fillStyle = `rgba(235,245,255,${(0.55*bright).toFixed(3)})`;
+      for(const d of drops){ if(!d.glint || d.z < 0.5) continue; ctx.beginPath(); ctx.arc(d.x, d.y, 0.9 + d.z*0.6, 0, Math.PI*2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
   return { draw };
 })();
 
@@ -4791,6 +4878,7 @@ function frame(ts){
   drawMoon(State);
   drawSun(State);
   Clouds.draw(State);
+  Rain.draw(State);
   ISS.draw(State);
   Whimsy.draw(State);
   LabelLayer.draw();
