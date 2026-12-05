@@ -270,7 +270,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.18 test · 2026-12-05';
+const BUILD = '4.19 test · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2772,7 +2772,7 @@ const ISS = (()=>{
       text = `ISS in ${mins === 60 ? '1 h' : mins + ' min'} · ${clock}`;
     }
     if(a <= 0.01) return;
-    const e = entryPoint(p, st), s = 2*Math.max(1, Math.min(1.4, L.R/150));   // 3.49: doubled (was too small)
+    const e = entryPoint(p, st), s = (4/3)*Math.max(1, Math.min(1.4, L.R/150));   // 3.49: doubled; 4.19: a third smaller (×2 → ×4/3)
     ctx.save();
     ctx.font = `400 ${10*s}px Oswald, sans-serif`; ctx.textBaseline = 'alphabetic';
     // 3.72: digits drawn in fixed-width cells (Oswald's figures are proportional),
@@ -2781,9 +2781,10 @@ const ISS = (()=>{
     const runs = text.split(/(\d)/).filter(Boolean);
     const tw = runs.reduce((w, r) => w + (/\d/.test(r) ? cell : ctx.measureText(r).width), 0);
     const ink = ctx.measureText('ISS0123456789'), capMid = (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent)/2;
-    const pad = 6*s, bh = 18*s, ic = 14*s, gap = 4*s;
-    const arrL = e.off < 0 ? 8*s : 0, arrR = e.off > 0 ? 8*s : 0;       // room for the edge arrow
-    const bw = arrL + pad + ic + gap + tw + pad + arrR;                  // same space left of the icon and right of the text
+    // 4.19: no edge arrow; tighter box; the icon cell is the icon's real width (±1.05 × 5s),
+    // so icon + text sit centred with equal margins
+    const pad = 4.5*s, bh = 15*s, ic = 10.5*s, gap = 4*s, arrL = 0;
+    const bw = pad + ic + gap + tw + pad;
     // box sits beside the entry point, toward the inside of the screen
     let bx = e.off < 0 ? e.x : e.off > 0 ? e.x - bw : e.x - bw/2;
     let by = e.y - bh - 8*s;
@@ -2801,11 +2802,9 @@ const ISS = (()=>{
       if(/\d/.test(r)){ ctx.textAlign = 'center'; ctx.fillText(r, tx + cell/2, ty); tx += cell; }
       else { ctx.textAlign = 'left'; ctx.fillText(r, tx, ty); tx += ctx.measureText(r).width; }
     }
-    // marker: a small ring on the exact spot (or an arrow at the screen edge)
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2*s;
-    if(e.off){ const ax = e.off < 0 ? bx + 4*s : bx + bw - 4*s, d = e.off*3.5*s;
-      ctx.beginPath(); ctx.moveTo(ax + d, by + bh/2); ctx.lineTo(ax - d, by + bh/2 - 3.5*s); ctx.lineTo(ax - d, by + bh/2 + 3.5*s); ctx.closePath(); ctx.fill(); }
-    else { ctx.beginPath(); ctx.arc(e.x, e.y, 3.5*s, 0, Math.PI*2); ctx.stroke(); }
+    // marker: a small ring on the exact spot (4.19: no arrow when it enters off screen)
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2*s;
+    if(!e.off){ ctx.beginPath(); ctx.arc(e.x, e.y, 3.5*s, 0, Math.PI*2); ctx.stroke(); }
     ctx.restore();
   }
   return {
