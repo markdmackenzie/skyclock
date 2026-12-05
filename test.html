@@ -106,7 +106,9 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpResults:empty{display:none}
 .lpRes{padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.06);line-height:1.25}
 .lpRes:last-child{border-bottom:none}
-.lpRes:hover,.lpRes.hi{background:rgba(255,255,255,0.08)}
+/* 4.24: hover only where there's a real pointer — on iOS a :hover style made the first tap just highlight */
+.lpRes.hi{background:rgba(255,255,255,0.08)}
+@media (hover:hover){.lpRes:hover{background:rgba(255,255,255,0.08)}}
 .lpRes b{font-weight:500;color:#fff;font-size:15px}
 .lpRes span{display:block;font-size:11px;color:rgba(255,255,255,0.55)}
 .lpResNote{padding:7px 10px;font-size:12px;color:rgba(255,255,255,0.5)}
@@ -270,7 +272,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.23 test · 2026-12-05';
+const BUILD = '4.24 test · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3856,7 +3858,7 @@ const LocPicker = (()=>{
         const d = document.createElement('div'); d.className = 'lpRes' + (i === hi ? ' hi' : '');
         const sub = [c.admin1, regionName(c.cc)].filter(Boolean).filter((v, k, a) => a.indexOf(v) === k && v !== c.name).join(', ');
         d.innerHTML = `<b></b><span></span>`; d.firstChild.textContent = c.name; d.lastChild.textContent = sub;
-        d.addEventListener('click', () => pick(c));
+        d.dataset.i = i;
         list.appendChild(d);
       });
       if(note){ const n = document.createElement('div'); n.className = 'lpResNote'; n.textContent = note; list.appendChild(n); }
@@ -3897,6 +3899,17 @@ const LocPicker = (()=>{
       homeMsg = '';
       choose({ name:c.name, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz });   // selects and centres it, zoom unchanged
     }
+    /* 4.24: pick on the finger lifting (not 'click'), so one tap selects and closes even with
+       the keyboard up; a drag that scrolls the list doesn't count as a tap. */
+    let rdown = null;
+    list.addEventListener('pointerdown', e => { const d = e.target.closest('.lpRes');
+      rdown = d ? { d, x:e.clientX, y:e.clientY, st:list.scrollTop, id:e.pointerId } : null; });
+    list.addEventListener('pointerup', e => {
+      const r = rdown; rdown = null;
+      if(!r || e.pointerId !== r.id || Math.hypot(e.clientX - r.x, e.clientY - r.y) > 8 || Math.abs(list.scrollTop - r.st) > 2) return;
+      const c = items[+r.d.dataset.i]; if(c){ e.preventDefault(); pick(c); }
+    });
+    list.addEventListener('pointercancel', () => { rdown = null; });
     btn.addEventListener('click', e => { e.stopPropagation(); isOn ? hide() : show(); });
     clr.addEventListener('click', e => { e.stopPropagation(); clear(); });
     inp.addEventListener('input', refresh);
