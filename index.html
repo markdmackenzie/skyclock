@@ -85,7 +85,7 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #locPicker.open{display:block}
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
 /* 3.86: place search */
-#lpSearchBtn{position:absolute;z-index:3;width:30px;height:30px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
+#lpSearchBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
 #lpSearch{position:absolute;z-index:4;display:none;touch-action:auto}
 #lpSearch.open{display:block}
 #lpSearchRow{position:relative}
@@ -109,8 +109,11 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   background:rgba(8,12,20,0.75);border-left:1px solid rgba(255,255,255,0.08);overflow:hidden}
 #locPicker.lpPortrait #lpPanel{top:62%;left:0;right:0;bottom:0;width:auto;border-left:none;background:rgba(8,12,20,0.94);
   border-top:1px solid rgba(255,255,255,0.08);padding-bottom:var(--sab)}
-#locPicker.lpPortrait #lpBtns{height:40px;padding-top:0}
-#lpBtns{height:calc(40px + var(--sat));display:flex;align-items:center;justify-content:flex-end;padding:var(--sat) calc(6px + var(--sar)) 0 6px}
+/* 4.10: the city name shares the top row with Close; the row sits 6 px lower */
+#locPicker.lpPortrait #lpBtns{height:46px;padding-top:6px}
+#lpBtns{height:calc(46px + var(--sat));box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + var(--sat)) calc(6px + var(--sar)) 0 12px}
+#lpBtns #lpName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lpClose{flex:none}
 #lpClose{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:rgba(255,255,255,0.85);cursor:pointer;
   font-family:Oswald,sans-serif;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;line-height:1;
   height:30px;padding:0 14px;border-radius:6px}
@@ -139,8 +142,13 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #astroPopup.open{display:block}
 #astroPopupContent td{font-size:10px !important}
-#astroPopupClose{position:absolute;top:6px;right:8px;background:none;border:none;
-  color:rgba(255,255,255,0.4);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+/* 4.08: the name stands out like the info panel's section titles; × in a rounded box like the panel's */
+#astroPopupContent tr:first-child td{font-size:17px !important;font-weight:400;color:rgba(255,255,255,0.95) !important;letter-spacing:.08em;padding:0 44px 8px 0 !important}
+#astroPopupContent tr:first-child td svg{transform:scale(1.3);transform-origin:center}
+#astroPopupContent tr:first-child td div{gap:9px !important}
+#astroPopupClose{position:absolute;top:8px;right:8px;width:32px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;
+  color:var(--ink);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:8px;cursor:pointer}
+#astroPopupClose svg{display:block}
 /* Splitter between clock and panel (44 px hit area) */
 #splitGrip{display:none;position:fixed;z-index:11;top:0;bottom:0;width:44px;margin-left:-22px;
   cursor:ew-resize;touch-action:none;align-items:center;justify-content:center}
@@ -226,9 +234,8 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
     <div id="lpResults"></div>
   </div>
   <div id="lpPanel">
-    <div id="lpBtns"><button id="lpClose">Close</button></div>
+    <div id="lpBtns"><div id="lpName"></div><button id="lpClose">Close</button></div>
     <div id="lpInfo">
-      <div id="lpName"></div>
       <div id="lpCountryRow"><img id="lpFlag" alt=""><span id="lpCountry"></span></div>
       <div id="lpCoord"></div>
       <div id="lpTime"></div>
@@ -241,7 +248,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
     </div>
   </div>
 </div>
-<div id="astroPopup" role="dialog" aria-label="Sky object info"><div id="astroPopupContent"></div><button id="astroPopupClose" aria-label="Close">×</button></div>
+<div id="astroPopup" role="dialog" aria-label="Sky object info"><div id="astroPopupContent"></div><button id="astroPopupClose" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
 <div id="splitGrip" role="separator" aria-label="Drag to resize panel"></div>
 
 <div id="panel" aria-label="Info">
@@ -257,7 +264,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.06 · 2026-12-04';
+const BUILD = 'step4.10 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3019,7 +3026,7 @@ const AstroPanel = (()=>{
   const nb = v => String(v).replace(/ (AM|PM)\b/g, '\u00a0$1').replace(/° (?=[A-Z])/g, '°\u00a0')
                           .replace(/\b([A-Z][a-z]{2}) (\d)/g, '$1\u00a0$2').replace(/(\d) (days?|h|m)\b/g, '$1\u00a0$2');
   const WIDE = 'padding:1px 6px 1px 0;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:10px';
-  const hr = () => `<tr><td colspan="${cols}" style="padding:0"><hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:4px 0"></td></tr>`;
+  const hr = () => `<tr><td colspan="${cols}" style="padding:0"><hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:8px 0 4px"></td></tr>`;   // 4.07: +4px above, so the gap below the last line matches the gap above the next name
   const hd = (ic, name) => `<tr><td colspan="${cols}" style="padding:4px 0 2px;font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:.06em"><div style="display:flex;align-items:center;gap:4px">${ic?`<span>${ic}</span>`:''}<span>${name}</span></div></td></tr>`;
   const pair = (l, v) => `<tr><td data-fit style="${LBL}">${l}</td><td style="${WIDE};font-size:11px">${v}</td></tr>`;
   const row = (l1, v1, l2, v2) => cols === 2
@@ -3665,39 +3672,40 @@ const LocPicker = (()=>{
   }
   /** + / − / ◎ pill, upper left */
   function drawZoomPill(){
-    const m = 6, s = 9, gap = 8, w = s*2 + m*2, h = s*2*3 + gap*2 + m*2, ix = m + w/2;
-    const ys = [m + m + s, m + m + s + gap + s*2, m + m + s + 2*(gap + s*2)];
-    const hh = s*2 + m*2, sy0 = m + h + 8, syC = sy0 + hh/2;          // 3.86: search pill below the zoom pill
-    const hy0 = sy0 + hh + 8, hyC = hy0 + hh/2;                         // home button: its own pill below that
+    /* 4.08: one tray of five square buttons, 50 % larger than before (45 px):
+       zoom in, zoom out, re-centre, search, home — thin dividers between.  */
+    const m = 6, C = 45, s = 13.5, ix = m + C/2;
+    const yc = k => m + C*k + C/2;                                  // centre of cell k
+    const ys = [yc(0), yc(1), yc(2)], syC = yc(3), hyC = yc(4);
     // keep clear of the iPhone status bar / Dynamic Island (top) and the notch (left in landscape)
-    const ox = L.safe ? L.safe.l : 0, oy = L.safe ? L.safe.t : 0;
-    hits = { in:{ x:ox+ix, y:oy+ys[0], r:s + 6 }, out:{ x:ox+ix, y:oy+ys[1], r:s + 6 }, reset:{ x:ox+ix, y:oy+ys[2], r:s + 6 }, home:{ x:ox+ix, y:oy+hyC, r:s + 6 }, search:{ x:ox+ix, y:oy+syC, r:s + 6 } };
-    Search.place(ox + m, oy + sy0, w, hh, ox + m + w + 8, oy + m);
+    const ox = L.safe ? L.safe.l : 0, oy = L.safe ? L.safe.t : 0, r = C/2;
+    hits = { in:{ x:ox+ix, y:oy+ys[0], r }, out:{ x:ox+ix, y:oy+ys[1], r }, reset:{ x:ox+ix, y:oy+ys[2], r }, search:{ x:ox+ix, y:oy+syC, r }, home:{ x:ox+ix, y:oy+hyC, r } };
+    Search.place(ox + m, oy + m + C*3, C, C, ox + m + C + 8, oy + m);
     g.save(); g.translate(ox, oy);
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, w, h, 5) : g.rect(m, m, w, h); g.fill();
-    g.lineWidth = 1.3; g.lineCap = 'round';
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, C, C*5, 7) : g.rect(m, m, C, C*5); g.fill();
+    g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
     const col = a => `rgba(220,220,220,${(0.75*a).toFixed(2)})`;
+    // + / −
     g.strokeStyle = col(zoom >= Z_MAX ? 0.3 : 1);
     g.beginPath(); g.moveTo(ix, ys[0] - s*0.55); g.lineTo(ix, ys[0] + s*0.55); g.moveTo(ix - s*0.55, ys[0]); g.lineTo(ix + s*0.55, ys[0]); g.stroke();
     g.strokeStyle = col(zoom <= Z_MIN ? 0.3 : 1);
     g.beginPath(); g.moveTo(ix - s*0.55, ys[1]); g.lineTo(ix + s*0.55, ys[1]); g.stroke();
+    // re-centre
     g.strokeStyle = col(1); g.fillStyle = col(1);
     g.beginPath(); g.arc(ix, ys[2], s*0.55, 0, Math.PI*2); g.stroke();
     g.beginPath(); g.arc(ix, ys[2], s*0.18, 0, Math.PI*2); g.fill();
-    g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.5;
-    for(const y of [ys[0] + s + gap/2, ys[1] + s + gap/2]){ g.beginPath(); g.moveTo(m + 3, y); g.lineTo(m + w - 3, y); g.stroke(); }
-    // Search: magnifying glass
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, sy0, w, hh, 5) : g.rect(m, sy0, w, hh); g.fill();
-    g.strokeStyle = col(1); g.lineWidth = 1.4; g.lineCap = 'round';
+    // search: magnifying glass
     g.beginPath(); g.arc(ix - s*0.12, syC - s*0.12, s*0.42, 0, Math.PI*2); g.stroke();
     g.beginPath(); g.moveTo(ix + s*0.2, syC + s*0.2); g.lineTo(ix + s*0.62, syC + s*0.62); g.stroke();
-    // Home: back to the home location (the pinned one, else the device's current location)
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, hy0, w, hh, 5) : g.rect(m, hy0, w, hh); g.fill();
-    g.strokeStyle = col(homeBusy ? 0.45 : 1); g.lineWidth = 1.3; g.lineJoin = 'round';
+    // home: back to the device's current location
+    g.strokeStyle = col(homeBusy ? 0.45 : 1);
     const k = s*0.62;
     g.beginPath(); g.moveTo(ix - k, hyC - k*0.05); g.lineTo(ix, hyC - k*0.95); g.lineTo(ix + k, hyC - k*0.05); g.stroke();   // roof
     g.beginPath(); g.moveTo(ix - k*0.7, hyC - k*0.3); g.lineTo(ix - k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC - k*0.3); g.stroke();
     g.beginPath(); g.moveTo(ix - k*0.2, hyC + k*0.85); g.lineTo(ix - k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.85); g.stroke();   // door
+    // four dividers
+    g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.6;
+    for(let n = 1; n < 5; n++){ const y = m + C*n; g.beginPath(); g.moveTo(m + 5, y); g.lineTo(m + C - 5, y); g.stroke(); }
     g.restore();
   }
 
