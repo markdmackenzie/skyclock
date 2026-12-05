@@ -268,7 +268,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.95 TEST · 2026-12-04';
+const BUILD = 'step3.96 TEST · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -286,7 +286,7 @@ const CONFIG = {
   // TEMPORARY: pin the location (set to null to use device location again)
   testBar: true,                // true → time-scrub test bar (skyclock_test.html)
   weatherTest: false,           // true → weather chooser in the test bar (weather.html, 3.88)
-  weatherDraw: false,           // true → draw the weather on the sky (3.90: only the weather test page, until approved)
+  weatherDraw: true,            // draw the weather on the sky (3.96: on the real clock too, from live data)
   fixedLocation: null,   // set to {name, cc, lat, lon, tz} to pin a location for testing; null = normal behaviour (3.54)
   sunFovDeg: 260,              // PROVISIONAL: wide enough for summer sunrise/sunset azimuths (±120° from south)          // PROVISIONAL horizontal field of view for the sun marker
   horizonFrac: 1.0         // PROVISIONAL horizon line, as a fraction of stage height
@@ -2313,7 +2313,7 @@ const Wx = (()=>{
       const w = LocGadget.liveWeather; if(!w || !w.cur) return null;
       const k = w.cur;
       return { live:true, code:k.code, cloud:k.cloud, cloudLow:k.cloudLow ?? null, cloudMid:k.cloudMid ?? null, cloudHigh:k.cloudHigh ?? null, vis:k.vis ?? null,
-               precip: k.precip != null ? k.precip*25.4 : 0, wind:k.wind, gust:k.gust, dir:k.dir, rh:k.rh };
+               precip: k.precip != null ? k.precip*25.4*4 : 0, wind:k.wind, gust:k.gust, dir:k.dir, rh:k.rh };   // 15-min total (in) → mm/h
     }
   };
 })();
@@ -2380,7 +2380,7 @@ const LocGadget = (()=>{
       const o = Wx.override; if(!o) return wx;
       const c = Wx.current();
       return { f: wx ? wx.f : 55, at: Date.now(), days: wx ? wx.days : [],
-               cur: { code:c.code, cloud:c.cloud, precip:c.precip/25.4, wind:c.wind, gust:c.gust, dir:c.dir, rh:c.rh, rhTrend:0, day:true } };
+               cur: { code:c.code, cloud:c.cloud, precip:c.precip/25.4/4, wind:c.wind, gust:c.gust, dir:c.dir, rh:c.rh, rhTrend:0, day:true } };
     },
     get liveWeather(){ return wx; },
     useCelsius,
@@ -3055,7 +3055,7 @@ const AstroPanel = (()=>{
         // 3.79: "6 to 14 mph" (sustained to gusts) — short enough not to wrap
         const wind = k.wind == null ? '—' : (k.gust != null && Math.round(k.gust) > Math.round(k.wind) ? `${Math.round(k.wind)} to ${Math.round(k.gust)}\u00a0mph` : `${Math.round(k.wind)}\u00a0mph`);
         html += row('Temp', T(W.f) + (C ? '' : ` / ${Math.round((W.f - 32)*5/9)}°C`), 'Cloud cover', k.cloud == null ? '—' : `${Math.round(k.cloud)}%`)
-              + row('Conditions', `${Weather.emoji(k.code, k.day)} ${Weather.label(k.code)}`, 'Precipitation', k.precip > 0 ? `${k.precip.toFixed(2)} in/h` : 'none')
+              + row('Conditions', `${Weather.emoji(k.code, k.day)} ${Weather.label(k.code)}`, 'Precipitation', k.precip > 0 ? `${(k.precip*4).toFixed(2)} in/h` : 'none')   // 3.96: live value is a 15-min total
               + row('Wind', wind, 'Direction', k.dir == null ? '—' : compass(k.dir))
               + row('Humidity', k.rh == null ? '—' : `${Math.round(k.rh)}%` + (k.rhTrend > 0 ? '\u00a0↑' : k.rhTrend < 0 ? '\u00a0↓' : ''), '', '');
         // 10 days, one line each: day | icon high / low | chance of rain
