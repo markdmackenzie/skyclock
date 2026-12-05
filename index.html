@@ -268,7 +268,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.16 · 2026-12-05';
+const BUILD = '4.17 · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3073,7 +3073,7 @@ const AstroPanel = (()=>{
       const T = v => v == null ? '—' : C ? `${Math.round((v - 32)*5/9)}°C` : `${Math.round(v)}°F`;
       const T2 = v => v == null ? '—' : C ? `${Math.round((v - 32)*5/9)}°` : `${Math.round(v)}°`;
       const cc = (loc.cc || '').toLowerCase();
-      const flagImg = /^[a-z]{2}$/.test(cc) ? `<img src="https://flagcdn.com/32x24/${cc}.png" alt="" style="width:16px;height:12px;vertical-align:-1px;border-radius:2px" onerror="this.remove()">` : '';
+      const flagImg = /^[a-z]{2}$/.test(cc) ? `<img src="https://flagcdn.com/32x24/${cc}.png" alt="" style="width:16px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:4px" onerror="this.remove()">` : '';
       html += hd(flagImg, loc.name + (loc.region ? ', ' + loc.region : ''));
       // 4.04: the place's local time and date under its name
       const dateStr = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
