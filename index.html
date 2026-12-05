@@ -272,7 +272,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.24 · 2026-12-05';
+const BUILD = '4.25 · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1599,7 +1599,9 @@ const UI = (()=>{
   // 4.11: a touch on a planet's info overlay is a touch on the overlay, not the clock face —
   // it doesn't wake the labels (so tapping its × just closes it, with nothing reappearing)
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup')) return;
+  // 4.25: same for anything in the location picker. Waking changes what's on screen during the
+  // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker')) return;
     if(skip && skip(e)) return; UI.wake(); }, { capture:true, passive:true });
   // With a mouse, simply moving it wakes the UI (hover), so a click then acts directly on
   // what it hits (e.g. the INFO tab) instead of being spent on waking. Touch has no hover:
