@@ -76,6 +76,9 @@ body.landscape.side-closed #handle{display:flex;position:fixed;z-index:5;
   cursor:pointer;user-select:none;-webkit-user-select:none;
   opacity:0;pointer-events:none;transform:translateY(-50%) translateX(60%) scale(0.85);
   transition:opacity .22s ease, transform .22s ease}
+/* 4.15: no chevron; the word is centred (the trailing letter-spacing is taken back) */
+#handle{justify-content:center}
+#handle span{margin-inline-end:-.14em}
 /* INFO tab pops in while the UI is awake (see UI in the script) */
 body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   transform:translateY(-50%) translateX(0) scale(1);transition:opacity .18s ease, transform .3s cubic-bezier(.3,1.6,.5,1)}
@@ -144,7 +147,8 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #astroPopupContent td{font-size:10px !important}
 /* 4.08: the name stands out like the info panel's section titles; × in a rounded box like the panel's */
 #astroPopupContent tr:first-child td{font-size:17px !important;font-weight:400;color:rgba(255,255,255,0.95) !important;letter-spacing:.08em;padding:0 44px 8px 0 !important}
-#astroPopupContent tr:first-child td svg{transform:scale(1.3);transform-origin:center}
+/* 4.16: the body's picture 50% larger (14 → 21 px tall; the icons are drawn at 32 px, so they stay sharp) */
+#astroPopupContent tr:first-child td img{height:21px !important;width:auto !important;top:0 !important;margin-right:6px !important}
 #astroPopupContent tr:first-child td div{gap:9px !important}
 #astroPopupClose{position:absolute;top:8px;right:8px;width:32px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;
   color:var(--ink);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:8px;cursor:pointer}
@@ -222,7 +226,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 <div id="safeProbe"></div>
 
 <div id="stageWrap"><canvas id="stage"></canvas></div>
-<div id="handle" role="button" aria-label="Open info panel">‹ INFO</div>
+<div id="handle" role="button" aria-label="Open info panel"><span>INFO</span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
@@ -264,7 +268,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.14 test · 2026-12-05';
+const BUILD = 'step4.16 test · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
