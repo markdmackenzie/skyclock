@@ -264,7 +264,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.10 · 2026-12-04';
+const BUILD = 'step4.11 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1588,7 +1588,9 @@ try{ ['projMode','viewHeading','portraitFrac'].forEach(k => localStorage.removeI
 const UI = (()=>{
   const AWAKE_MS = 5000, RISE_MS = 280, FALL_MS = 450;
   let until = 0, a = 0, lastStep = 0, awake = false;
-  window.addEventListener('pointerdown', ()=> UI.wake(), { capture:true, passive:true });
+  // 4.11: a touch on a planet's info overlay is a touch on the overlay, not the clock face —
+  // it doesn't wake the labels (so tapping its × just closes it, with nothing reappearing)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup')) return; UI.wake(); }, { capture:true, passive:true });
   // With a mouse, simply moving it wakes the UI (hover), so a click then acts directly on
   // what it hits (e.g. the INFO tab) instead of being spent on waking. Touch has no hover:
   // there the first tap wakes, as before.
@@ -3260,9 +3262,16 @@ const BodyPopup = (()=>{
   // Close on a press anywhere outside the overlay and the sky (sky taps handled above)
   window.addEventListener('pointerdown', e=>{ if(open && !el.contains(e.target) && e.target !== canvas) close(); }, true);
   window.addEventListener('keydown', e=>{ if(e.key === 'Escape' && open) close(); });
-  $('astroPopupClose').addEventListener('click', close);
+  /* 4.11: close on the press's release, not on 'click'. When the overlay UI is asleep, the
+     same touch wakes it (the INFO tab appears), and iOS Safari treats a tap that changes
+     what's on screen like a hover and swallows its click — so the first tap did nothing.
+     Pointer events always arrive. 'click' stays for keyboard use. */
+  const closeBtn = $('astroPopupClose');
+  closeBtn.addEventListener('pointerup', e => { if(e.button > 0) return; e.preventDefault(); close(); });
+  closeBtn.addEventListener('click', close);
   window.addEventListener('resize', ()=>{ if(open) requestAnimationFrame(place); });
   return {
+    show, close,                                   // (also for testing / future triggers)
     get open(){ return open; },
     /** called once a second with the panel: live values, follow the body */
     update(){ if(!open) return; AstroPanel.renderOne(State, content, open); place(); }
