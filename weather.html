@@ -264,7 +264,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.11 WX · 2026-12-04';
+const BUILD = 'step4.12 WX · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3029,7 +3029,7 @@ const AstroPanel = (()=>{
                           .replace(/\b([A-Z][a-z]{2}) (\d)/g, '$1\u00a0$2').replace(/(\d) (days?|h|m)\b/g, '$1\u00a0$2');
   const WIDE = 'padding:1px 6px 1px 0;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:10px';
   const hr = () => `<tr><td colspan="${cols}" style="padding:0"><hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:8px 0 4px"></td></tr>`;   // 4.07: +4px above, so the gap below the last line matches the gap above the next name
-  const hd = (ic, name) => `<tr><td colspan="${cols}" style="padding:4px 0 2px;font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:.06em"><div style="display:flex;align-items:center;gap:4px">${ic?`<span>${ic}</span>`:''}<span>${name}</span></div></td></tr>`;
+  const hd = (ic, name) => `<tr><td colspan="${cols}" style="padding:4px 0 6px;font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:.06em"><div style="display:flex;align-items:center;gap:4px">${ic?`<span>${ic}</span>`:''}<span>${name}</span></div></td></tr>`;
   const pair = (l, v) => `<tr><td data-fit style="${LBL}">${l}</td><td style="${WIDE};font-size:11px">${v}</td></tr>`;
   const row = (l1, v1, l2, v2) => cols === 2
     ? pair(l1, v1) + (l2 ? pair(l2, v2) : '')
