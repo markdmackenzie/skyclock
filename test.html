@@ -264,7 +264,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.13 test · 2026-12-04';
+const BUILD = 'step4.14 test · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1587,15 +1587,19 @@ try{ ['projMode','viewHeading','portraitFrac'].forEach(k => localStorage.removeI
    (In the test bed they also stay up while playing or scrubbing.)        */
 const UI = (()=>{
   const AWAKE_MS = 5000, RISE_MS = 280, FALL_MS = 450;
-  let until = 0, a = 0, lastStep = 0, awake = false;
+  let until = 0, a = 0, lastStep = 0, awake = false, skip = null;
   // 4.11: a touch on a planet's info overlay is a touch on the overlay, not the clock face —
   // it doesn't wake the labels (so tapping its × just closes it, with nothing reappearing)
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup')) return; UI.wake(); }, { capture:true, passive:true });
+  // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup')) return;
+    if(skip && skip(e)) return; UI.wake(); }, { capture:true, passive:true });
   // With a mouse, simply moving it wakes the UI (hover), so a click then acts directly on
   // what it hits (e.g. the INFO tab) instead of being spent on waking. Touch has no hover:
   // there the first tap wakes, as before.
   window.addEventListener('pointermove', e=>{ if(e.pointerType === 'mouse') UI.wake(); }, { passive:true });
   return {
+    /** fn(pointerdown event) → true when that touch should not wake the labels */
+    skipWhen(fn){ skip = fn; },
     wake(){ until = performance.now() + AWAKE_MS; if(!awake){ awake = true; document.body.classList.add('ui-awake'); } },
     get awake(){ return awake; },
     get t(){ return a*a*(3 - 2*a); },                      // smoothstep
@@ -3254,6 +3258,8 @@ const BodyPopup = (()=>{
     if(b){ if(b.name === open) close(); else show(b.name); }
     else if(open) close();
   });
+  // 4.14: tapping a body opens its overlay without bringing up the labels, INFO tab or globe
+  UI.skipWhen(e => e.target === canvas && e.button <= 0 && !!hit(e));
   // Mouse: pointer cursor over a tappable body or the location globe
   canvas.addEventListener('pointermove', e=>{
     if(e.pointerType !== 'mouse' || e.buttons) return;
