@@ -270,7 +270,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.98 · 2026-12-04';
+const BUILD = 'step3.99 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2387,7 +2387,7 @@ const LocGadget = (()=>{
     get liveWeather(){ return wx; },
     useCelsius,
     /** is stage point (x, y) on the globe? (tap target: globe + 8 px) */
-    hit(x, y){ return !!geo && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },
+    hit(x, y){ return !!geo && UI.t > 0.5 && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // only once it's showing (3.99)
     /** compute geometry and reserve the area (before labels are placed) */
     layout(st){
       const loc = st.loc; if(!loc){ box = null; return; }
@@ -2430,7 +2430,14 @@ const LocGadget = (()=>{
     draw(st){
       if(!geo || !st.loc) return;
       const { s, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, unitFont, cityW, tempW, temp, unit, lockX } = geo, loc = st.loc;
+      /* 3.99: at rest only the temperature shows. A touch (the same wake that brings up
+         the labels and INFO tab) fades in the globe, flag and city name, and the
+         temperature glides right to make room for the name; it all reverses as the
+         overlay goes back to sleep. */
+      const u = UI.t;
       ctx.save();
+      if(u > 0.005){
+      ctx.globalAlpha = u;
       // Globe (offscreen at device resolution)
       const D = (gR + 1)*2*19/18, gc = Globe.canvas(loc, D*L.dpr, st.now);
       ctx.drawImage(gc, gX - D/2, gY - D/2, D, D);
@@ -2442,12 +2449,15 @@ const LocGadget = (()=>{
       if(fi) ctx.drawImage(fi, gX, flagTop, flagW, flagH);
       ctx.beginPath(); ctx.arc(gX, tipY, 1.8*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
       ctx.beginPath(); ctx.arc(gX, tipY, 1.0*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(210,30,30,0.97)'; ctx.fill();
+      }
       // City + temperature lockup in the dial's numeral colour
-      ctx.globalAlpha = 0.78;
       ctx.fillStyle = (st.dc && st.dc.n) || 'rgba(255,255,255,0.75)';
       ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-      ctx.font = cityFont; ctx.fillText(loc.name || '', lockX, gBot); ctx.fillText(temp, lockX + cityW, gBot);
-      ctx.font = unitFont; ctx.fillText(unit, lockX + cityW + tempW, gBot);
+      ctx.font = cityFont;
+      if(u > 0.005){ ctx.globalAlpha = 0.78*u; ctx.fillText(loc.name || '', lockX, gBot); }
+      const tx = lockX + cityW*u - ctx.measureText(' ').width*(1 - u);   // at rest the temperature sits where the name starts
+      ctx.globalAlpha = 0.78;
+      if(temp){ ctx.fillText(temp, tx, gBot); ctx.font = unitFont; ctx.fillText(unit, tx + tempW, gBot); }
       ctx.restore();
     }
   };
