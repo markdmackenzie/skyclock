@@ -57,6 +57,8 @@ body.landscape #panel{top:0;bottom:0;left:100%;
 body.portrait #panel{left:0;right:0;top:100%;
   padding:0 calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
 body.side-closed #panel{visibility:hidden}
+/* 4.18: the location picker covers the open info panel; hide the panel's text so it doesn't ghost through */
+body.lp-open #panel{visibility:hidden}
 /* INFO tab: right edge in landscape, bottom edge in portrait (placeholder styling) */
 #handle{display:none}
 body.portrait.side-closed #handle{display:flex;position:fixed;z-index:5;
@@ -268,7 +270,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.17 weather · 2026-12-05';
+const BUILD = '4.18 weather · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3322,8 +3324,15 @@ const LocPicker = (()=>{
 
   /* ── geometry ───────────────────────────────────────────────────────── */
   function layout(){
-    const r = canvas.getBoundingClientRect();
-    const w = Math.round(L.w), h = Math.round((L.h - L.reserve)*CONFIG.horizonFrac);
+    const c = canvas.getBoundingClientRect();
+    let x0 = c.left, y0 = c.top, x1 = c.left + L.w, y1 = c.top + (L.h - L.reserve)*CONFIG.horizonFrac;
+    // 4.18: with the info panel open (beside or below the clock), cover it too
+    if(!document.body.classList.contains('side-closed')){
+      const p = $('panel').getBoundingClientRect();
+      if(p.width > 0 && p.height > 0){ x0 = Math.min(x0, p.left); y0 = Math.min(y0, p.top); x1 = Math.max(x1, p.right); y1 = Math.max(y1, p.bottom); }
+    }
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(innerWidth, x1); y1 = Math.min(innerHeight, y1);
+    const r = { left: Math.round(x0), top: Math.round(y0) }, w = Math.round(x1) - r.left, h = Math.round(y1) - r.top;
     const key = `${r.left}|${r.top}|${w}|${h}`;
     if(key === rectKey) return;
     rectKey = key;
@@ -4011,13 +4020,13 @@ const LocPicker = (()=>{
     sel = { name:loc.name, cc:loc.cc, lat:loc.lat, lon:loc.lon, tz:loc.tz };
     changed = false; showCities = false;   // (3.59: 'Show Cities' control removed; city dots to return another way)
     zoom = 1; lon = loc.lon*DEG; lat = 0; tween = null; inertia = null; interacting = false;
-    rectKey = ''; el.classList.add('open'); isOpen = true;
+    rectKey = ''; el.classList.add('open'); isOpen = true; document.body.classList.add('lp-open');
     layout(); panel(); dirty = true;
     if(!raf) raf = requestAnimationFrame(loop);
   }
   function close(){
     Search.hide();
-    isOpen = false; el.classList.remove('open'); ptrs.clear(); drag = pinch = null;
+    isOpen = false; el.classList.remove('open'); document.body.classList.remove('lp-open'); ptrs.clear(); drag = pinch = null;
   }
   return { open, close, get isOpen(){ return isOpen; } };
 })();
