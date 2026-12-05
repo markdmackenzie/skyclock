@@ -270,7 +270,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.00 · 2026-12-04';
+const BUILD = 'step4.01 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4505,13 +4505,11 @@ const Whimsy = (()=>{
     prevT = t; prevHour = h;
   }
 
-  /** Draw all active animations; call after the sun, before labels and the dial. */
-  function draw(st){
+  /** 4.01: the high-up ones — satellites and shooting stars — are drawn before the
+      clouds, so they pass behind them. Call after the sun, before the clouds. */
+  function drawBehind(st){
     const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
-    sunPos = null;
-    if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
-    clockTriggers(st);
     const now = wallNow();
     if(st.sun.alt < DARK_SUN){
       if(now >= nextStar) triggerShootingStar();
@@ -4519,6 +4517,16 @@ const Whimsy = (()=>{
     }
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
     drawSatellites(); drawShootingStar();
+    ctx.restore();
+  }
+  /** The rest (hummingbird, fireworks, bursts) in front of the clouds; before labels and the dial. */
+  function draw(st){
+    const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
+    sunPos = null;
+    if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
+    clockTriggers(st);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
     stepHummingbird(st);
     FW.draw();
     drawSunburst(st); drawNoonburst();
@@ -4534,7 +4542,7 @@ const Whimsy = (()=>{
     else if(name === 'noonburst') noonburst = wallNow();
     else if(name === 'fireworks') FW.start(State.wall ? State.wall.h : 12);
   }
-  return { draw, trigger };
+  return { draw, drawBehind, trigger };
 })();
 
 
@@ -5070,11 +5078,13 @@ function frame(ts){
   drawPlanets(State);
   drawMoon(State);
   drawSun(State);
+  // 4.01: things high in the sky — the ISS, satellites, shooting stars — go behind the clouds
+  ISS.draw(State);
+  Whimsy.drawBehind(State);
   Clouds.draw(State);
   Storm.draw(State);
   Rain.draw(State);
   Snow.draw(State);
-  ISS.draw(State);
   Whimsy.draw(State);
   LabelLayer.draw();
   drawDial(State);
