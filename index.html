@@ -270,7 +270,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.99 · 2026-12-04';
+const BUILD = 'step4.00 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2430,10 +2430,8 @@ const LocGadget = (()=>{
     draw(st){
       if(!geo || !st.loc) return;
       const { s, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, unitFont, cityW, tempW, temp, unit, lockX } = geo, loc = st.loc;
-      /* 3.99: at rest only the temperature shows. A touch (the same wake that brings up
-         the labels and INFO tab) fades in the globe, flag and city name, and the
-         temperature glides right to make room for the name; it all reverses as the
-         overlay goes back to sleep. */
+      /* 4.00: the city name and temperature always show; the globe with its flag pin
+         fades in with the rest of the overlay on a touch, and out again with it. */
       const u = UI.t;
       ctx.save();
       if(u > 0.005){
@@ -2454,9 +2452,9 @@ const LocGadget = (()=>{
       ctx.fillStyle = (st.dc && st.dc.n) || 'rgba(255,255,255,0.75)';
       ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
       ctx.font = cityFont;
-      if(u > 0.005){ ctx.globalAlpha = 0.78*u; ctx.fillText(loc.name || '', lockX, gBot); }
-      const tx = lockX + cityW*u - ctx.measureText(' ').width*(1 - u);   // at rest the temperature sits where the name starts
       ctx.globalAlpha = 0.78;
+      ctx.fillText(loc.name || '', lockX, gBot);
+      const tx = lockX + cityW;
       if(temp){ ctx.fillText(temp, tx, gBot); ctx.font = unitFont; ctx.fillText(unit, tx + tempW, gBot); }
       ctx.restore();
     }
