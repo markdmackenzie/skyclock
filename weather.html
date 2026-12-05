@@ -128,6 +128,7 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 .lpKV span:first-child{font-size:10px;color:rgba(255,255,255,0.45);min-width:52px}
 .lpKV span:last-child{font-size:12px;color:rgba(255,255,255,0.88)}
 #lpTemp{font-size:12px;color:rgba(255,255,255,0.88);margin-top:4px}
+#lpWx{font-size:12px;color:rgba(255,255,255,0.7);margin-top:1px;line-height:1.35}
 #lpHint{font-size:9px;color:rgba(255,255,255,0.25);margin-top:10px;letter-spacing:.06em;line-height:1.5}
 /* Tap a body → info overlay (styling from the original project's popup) */
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
@@ -235,6 +236,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
       <div class="lpKV"><span>Sunrise</span><span id="lpRise"></span></div>
       <div class="lpKV"><span>Sunset</span><span id="lpSet"></span></div>
       <div id="lpTemp"></div>
+      <div id="lpWx"></div>
       <div id="lpHint">TAP GLOBE<br>TO SELECT</div>
     </div>
   </div>
@@ -268,7 +270,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step3.96 WX · 2026-12-04';
+const BUILD = 'step3.98 WX · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3927,9 +3929,11 @@ const LocPicker = (()=>{
     if(wx[key] && Date.now() - wx[key].at < 15*60000) return;
     wx[key] = { at: Date.now(), f: wx[key] && wx[key].f };
     try{
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lon.toFixed(3)}&current=temperature_2m&temperature_unit=fahrenheit&timezone=auto`, { cache:'no-store' });
-      const j = await r.json(); const f = j && j.current && j.current.temperature_2m;
-      if(typeof f === 'number'){ wx[key] = { at: Date.now(), f }; if(isOpen) panel(); }
+      // 3.97: current conditions too, for a one-line summary under the temperature
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lon.toFixed(3)}`
+        + `&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`, { cache:'no-store' });
+      const j = await r.json(), k = j && j.current, f = k && k.temperature_2m;
+      if(typeof f === 'number'){ wx[key] = { at: Date.now(), f, code: k.weather_code, cloud: k.cloud_cover, wind: k.wind_speed_10m, dir: k.wind_direction_10m, day: k.is_day === 1 }; if(isOpen) panel(); }
     }catch(_){ /* blocked in the Claude preview, or offline */ }
   }
   function panel(){
@@ -3952,6 +3956,11 @@ const LocPicker = (()=>{
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
     const C = Store.get('tempUnit', 'F') === 'C';
     $('lpTemp').textContent = w && typeof w.f === 'number' ? Math.round(C ? (w.f - 32)*5/9 : w.f) + (C ? '°C' : '°F') : '';
+    const pts = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    $('lpWx').textContent = w && w.code != null
+      ? `${Weather.emoji(w.code, w.day)} ${Weather.label(w.code)}` + (w.cloud != null && w.code > 0 ? ` · ${Math.round(w.cloud)}% cloud` : '')
+        + (w.wind != null ? ` · wind ${Math.round(w.wind)} mph${w.wind >= 2 && w.dir != null ? ' ' + pts[Math.round(w.dir/22.5) % 16] : ''}` : '')
+      : '';
     fetchTemp(c);
     const hint = $('lpHint');
     if(homeMsg){ hint.textContent = homeMsg; hint.style.display = ''; }
@@ -4210,7 +4219,17 @@ const Whimsy = (()=>{
   }
   function stepHummingbird(st){
     const now = wallNow();
-    if(st.sun.alt > DAY_SUN && !bird){
+    // 3.98: daylight only (sun at least 2° up) and fair weather (no fog, rain, snow or
+    // storms). If that ends while a bird is out — sunset, a time jump, the weather
+    // test page — it stops visiting and flies straight off; no new one is scheduled.
+    const wxc = typeof Wx !== 'undefined' && CONFIG.weatherDraw ? Wx.current() : null;
+    const fair = !wxc || wxc.code == null || wxc.code < 45;
+    const ok = st.sun.alt > 2 && fair;
+    if(!ok){
+      nextBird = null;
+      if(bird && bird.i < bird.stops.length){ const h = bird; h.fx = h.x; h.fy = h.y; h.i = h.stops.length; h.phase = 'fly'; h.t0 = now; }
+    }
+    if(ok && !bird){
       if(nextBird === null) nextBird = now + rnd(45, 150)*1000;
       else if(now >= nextBird){ triggerHummingbird(); nextBird = null; }
     }
