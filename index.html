@@ -249,19 +249,6 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 
   <div class="sec" id="astroSec"><div id="astro"></div></div>
 
-  <div class="sec">
-    <h3>Layout (test)</h3>
-    <div class="row"><span>Labels</span><span class="btns" style="margin:0">
-      <button data-labels="on">On</button><button data-labels="off">Off</button></span></div>
-    <div class="row"><span>Info panel</span><span><span id="dSide">—</span> <button id="btnSideReset" style="margin-left:6px;padding:3px 8px;font-size:12px">Reset</button></span></div>
-    <div class="muted">Drag the divider between clock and panel to resize (25–75 %, same share in both orientations).</div>
-    <div class="row"><span>Mode</span><span id="dMode">—</span></div>
-    <div class="row"><span>Stage (CSS px)</span><span id="dStage">—</span></div>
-    <div class="row"><span>Pixel ratio</span><span id="dDpr">—</span></div>
-    <div class="row"><span>Safe insets T/R/B/L</span><span id="dSafe">—</span></div>
-    <div class="row"><span>Frame rate</span><span id="dFps">—</span></div>
-  </div>
-
   <div class="build" id="build"></div>
 </div>
 
@@ -270,7 +257,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.01 · 2026-12-04';
+const BUILD = 'step4.05 · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1716,7 +1703,7 @@ const FACE_WALNUT = {
   // Hour ticks span tickIn → tickOut; numerals centred at numR; a thin dotted
   // guide circle at ringR (original geometry units, rO = 98).
   tickIn: 88, tickOut: 98, numR: 84, ringR: 0,   // ringR 0 = no dotted guide circle
-  faceFill: { night: 0.02, day: 0.04 },   // white wash over the dial disc; blends with the dial tone (dawn/dusk)
+  faceFill: { night: 0.02, day: 0.08 },   // white wash over the dial disc; blends with the dial tone (dawn/dusk). Day 4 % → 8 % (4.05)
   hourTicks: false,   // tick marks at 1,2,4,5,7,8,10,11 (off = numerals only)   // faint wash over the dial disc (radius = tickOut)
   brandAlpha: 0.55,
   // b = perceptual sky brightness 0..1 (same thresholds as the original)
@@ -2990,17 +2977,28 @@ const AstroPanel = (()=>{
       `<ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${(jr*0.935).toFixed(1)}" fill="#ecdcc0"/>`,
       `<g clip-path="url(#gjc)" fill="rgba(176,128,88,.85)"><rect x="${(CX-jr).toFixed(1)}" y="${(jupY-3.6).toFixed(1)}" width="${2*jr}" height="2.2"/><rect x="${(CX-jr).toFixed(1)}" y="${(jupY+1.6).toFixed(1)}" width="${2*jr}" height="2.2"/></g>`);
     moons.filter(m => !m.behind).forEach(drawMoon);
-    // labels: nudge apart, keep the group centred under the moons
-    const charW = 4.9, GAP = 4, labelY = CY + 11 + 13;   // generous width: fallback fonts run wider than Oswald
-    const labels = [...moons].sort((a,b) => a.x - b.x).map(m => ({ m, mx: CX + m.x*JR, lx: CX + m.x*JR, hw: m.name.length*charW/2 }));
-    for(let it=0; it<8; it++){
-      for(let i=1;i<labels.length;i++){ const p=labels[i-1], c=labels[i], mn=p.lx+p.hw+GAP+c.hw; if(c.lx<mn) c.lx=mn; }
-      for(let i=labels.length-2;i>=0;i--){ const c=labels[i], n=labels[i+1], mx=n.lx-n.hw-GAP-c.hw; if(c.lx>mx) c.lx=mx; }
+    // labels (4.02): each centred under its moon; only labels that would overlap are
+    // nudged, as a group, the least distance needed (clusters, each placed so its
+    // labels sit as close as possible on average to their own moons)
+    const charW = 4.3, GAP = 8, labelY = CY + 11 + 13;   // ~Oswald 300 at 7 px with 0.5 letter-spacing; GAP keeps neighbours from reading as one phrase
+    const labels = [...moons].sort((a,b) => a.x - b.x).map(m => ({ m, mx: CX + m.x*JR, w: m.name.length*charW }));
+    let cl = labels.map(l => ({ items:[l] }));
+    const place = c => {                                  // left edge minimising the squared offsets
+      let off = 0, sum = 0;
+      for(const l of c.items){ sum += l.mx - (off + l.w/2); off += l.w + GAP; }
+      c.left = sum/c.items.length; c.width = off - GAP;
+    };
+    cl.forEach(place);
+    for(let merged = true; merged; ){
+      merged = false;
+      for(let n = 0; n < cl.length - 1; n++){
+        if(cl[n].left + cl[n].width + GAP > cl[n + 1].left){
+          cl.splice(n, 2, { items: cl[n].items.concat(cl[n + 1].items) }); place(cl[n]); merged = true; break;
+        }
+      }
     }
-    const moonMid = (Math.min(...labels.map(l=>l.mx)) + Math.max(...labels.map(l=>l.mx)))/2;
-    const grpMid = ((labels[0].lx - labels[0].hw) + (labels[labels.length-1].lx + labels[labels.length-1].hw))/2;
+    for(const c of cl){ let x = c.left; for(const l of c.items){ l.lx = x + l.w/2; x += l.w + GAP; } }
     for(const lb of labels){
-      lb.lx += moonMid - grpMid;
       parts.push(`<text x="${lb.lx.toFixed(1)}" y="${labelY}" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="300" font-size="7" fill="${MOON_COL[lb.m.name]}" opacity="${lb.m.behind && Math.abs(lb.m.x) < 1.05 ? 0.3 : 0.65}" letter-spacing="0.5">${lb.m.name}</text>`);
     }
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px;margin:4px auto;overflow:visible" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
@@ -3059,6 +3057,9 @@ const AstroPanel = (()=>{
       const cc = (loc.cc || '').toLowerCase();
       const flagImg = /^[a-z]{2}$/.test(cc) ? `<img src="https://flagcdn.com/32x24/${cc}.png" alt="" style="width:16px;height:12px;vertical-align:-1px;border-radius:2px" onerror="this.remove()">` : '';
       html += hd(flagImg, loc.name + (loc.region ? ', ' + loc.region : ''));
+      // 4.04: the place's local time and date under its name
+      const dateStr = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
+      html += `<tr><td colspan="${cols}" style="padding:0 0 6px;opacity:.8">${nb(f(now))} ${Time.zoneLabel(tz, now)} · ${dateStr}</td></tr>`;
       if(!W || !W.cur) html += wide('Weather', 'Loading… (live site only)');
       else {
         const k = W.cur;
@@ -4010,8 +4011,7 @@ const Panel = (()=>{
   }
   function initControls(){
     // (Location and Time sections removed from the panel in 3.51 — location is chosen with the globe)
-    $('btnSideReset').addEventListener('click', ()=>{ Side.reset(); });
-    document.querySelectorAll('#panel [data-labels]').forEach(b => b.addEventListener('click', ()=>{ Labels.set(b.dataset.labels === 'on'); syncLabels(); }));
+    // (4.03: the "Layout (test)" section was removed; the build line stays at the bottom)
     $('build').textContent = 'build ' + BUILD;
   }
   function showRatio(){}
@@ -4019,13 +4019,7 @@ const Panel = (()=>{
   function update(st){
     const { loc } = st, tz = loc.tz, now = st.now, f = t => t==null ? '—' : Time.fmtTime(tz,t);
     AstroPanel.render(st);
-    $('dMode').textContent = (L.landscape ? 'Landscape' : 'Portrait') + (Side.isOpen() ? ' · panel open' : ' · full screen');
-    $('dStage').textContent = `${Math.round(L.w)} × ${L.h}`;
-    $('dSide').textContent = Side.label();
     syncLabels();
-    $('dDpr').textContent = `${(window.devicePixelRatio||1).toFixed(2)}${(window.devicePixelRatio||1)>CONFIG.maxDpr?' (capped '+CONFIG.maxDpr+')':''}`;
-    $('dSafe').textContent = `${L.safe.t} / ${L.safe.r} / ${L.safe.b} / ${L.safe.l}`;
-    $('dFps').textContent = `${st.fps.toFixed(0)} fps`;
   }
   return { initGestures, initControls, update, showRatio, open, close };
 })();
