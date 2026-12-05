@@ -270,7 +270,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.19 test · 2026-12-05';
+const BUILD = '4.23 test · 2026-12-05';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1960,6 +1960,93 @@ function syncLabels(){
 /* ── Planets: small discs, exaggerated in size so they read on a phone.
       Saturn: rings at the true tilt (sub-Earth latitude B) and axis angle.
       Jupiter: oblate, cloud bands along its equator. Mars: polar cap.      */
+/* ── 4.21: Saturn, ray-traced ──
+   A small per-pixel renderer (cached) so the rings and globe are geometrically right:
+   • Real ring zones in Saturn radii: C 1.239–1.527 (faint), B 1.527–1.951 (bright),
+     Cassini Division 1.951–2.026 (dark gap), A 2.026–2.270.
+   • Globe: oblate spheroid (polar/equatorial 0.902), so its outline changes with the tilt.
+   • Tilt from the true geometry: Earth's direction gives the ring opening (B), the
+     Sun's gives the shadows — the globe's shadow falling across the rings behind it,
+     the rings' shadow on the globe, and the thin unlit limb at Saturn's phase angle.
+   • Frame: pole up, celestial east to the left (callers rotate it like the other
+     planet pictures). Units: 1 = Saturn's equatorial radius.                        */
+const SaturnArt = (()=>{
+  const D = Math.PI/180, K = 0.902, CK = 1/K - 1;
+  const ZONES = [[1.239, 1.527, [176,164,140], 0.22], [1.527, 1.951, [232,214,170], 0.92],
+                 [1.951, 2.026, [120,110,95], 0.10], [2.026, 2.270, [214,196,156], 0.72]];
+  const unit = (ra, dec) => [Math.cos(dec*D)*Math.cos(ra*D), Math.cos(dec*D)*Math.sin(ra*D), Math.sin(dec*D)];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const add = (a, b, k) => [a[0] + b[0]*k, a[1] + b[1]*k, a[2] + b[2]*k];
+  const nrm = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0]/l, a[1]/l, a[2]/l]; };
+  const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+  const POLE = unit(40.589, 83.537);
+  /** Geometry for Saturn at time t: view frame (right R, up U, toward-Earth E), pole N, Sun direction S */
+  function frame(pl, t){
+    const p = unit(pl.ra, pl.dec), sun = Sky.sunEquatorial(t), q = unit(sun.ra, sun.dec);
+    const S = nrm(add(q.map(v => v*sun.distKm/149597870.7), p, -pl.distAU));          // Saturn → Sun
+    const E = p.map(v => -v), N = POLE;
+    const U = nrm(add(N, p, -dot(N, p))), R = cross(p, U);                                 // right = −(U × p)
+    return { R, U, E, N, S };
+  }
+  const T = (w, N) => add(w, N, CK*dot(w, N));                                           // spheroid → unit sphere
+  function zoneAt(rho){ for(const z of ZONES) if(rho >= z[0] && rho < z[1]) return z; return null; }
+  function render(f, pxR, dpr){
+    const sc = pxR*dpr, W = Math.ceil(2*2.32*sc) + 2, H = W, c = document.createElement('canvas');
+    c.width = W; c.height = H; c.cssW = W/dpr; c.cssH = H/dpr;
+    const g = c.getContext('2d'), img = g.createImageData(W, H), px = img.data;
+    const { R, U, E, N, S } = f;
+    let nE = dot(N, E); if(Math.abs(nE) < 0.012) nE = nE < 0 ? -0.012 : 0.012;            // edge-on: keep a hairline
+    const TE = T(E, N), a2 = dot(TE, TE), TS = T(S, N), aS = dot(TS, TS);
+    const sameSide = Math.sign(dot(N, S)) === Math.sign(nE);                               // do we see the lit face?
+    const SS = 2;                                                                          // 2×2 samples per pixel
+    for(let py = 0; py < H; py++) for(let qx = 0; qx < W; qx++){
+      let r = 0, gg = 0, b = 0, al = 0;
+      for(let sy = 0; sy < SS; sy++) for(let sx = 0; sx < SS; sx++){
+        const X = (qx + (sx + 0.5)/SS - W/2)/sc, Y = (py + (sy + 0.5)/SS - H/2)/sc;
+        const A0 = [R[0]*X - U[0]*Y, R[1]*X - U[1]*Y, R[2]*X - U[2]*Y];
+        // globe: nearest hit along the line of sight
+        let gHit = false, tg = -1e9, gc = null;
+        { const TA = T(A0, N), bq = 2*dot(TA, TE), cq = dot(TA, TA) - 1, disc = bq*bq - 4*a2*cq;
+          if(disc >= 0){ gHit = true; tg = (-bq + Math.sqrt(disc))/(2*a2);
+            const G = add(A0, E, tg), nv = nrm(T(T(G, N), N));
+            const mu = Math.max(0, dot(nv, E)), lit = dot(nv, S);
+            const lat = Math.asin(Math.max(-1, Math.min(1, dot(nrm(T(G, N)), N))));
+            let k = (0.6 + 0.4*Math.pow(mu, 0.5))*(1 - 0.22*Math.pow(Math.abs(Math.sin(lat)), 3))*(1 - 0.05*Math.cos(lat*9));
+            k *= lit > 0 ? 1 : 0.12;                                                       // night side
+            const ts = -dot(N, G)/dot(N, S);                                               // ring shadow on the globe
+            if(ts > 0){ const z = zoneAt(Math.hypot(...add(G, S, ts))); if(z) k *= 1 - 0.8*z[3]; }
+            gc = [232*k, 212*k, 158*k]; } }
+        // rings: where the line of sight crosses the ring plane
+        let rc = null, ra = 0;
+        { const tr = -dot(N, A0)/nE, P = add(A0, E, tr), z = zoneAt(Math.hypot(P[0], P[1], P[2]));
+          if(z && !(gHit && tr < tg)){
+            let k = sameSide ? 1 : 0.45;
+            const TP = T(P, N), bq = 2*dot(TP, TS), cq = dot(TP, TP) - 1, disc = bq*bq - 4*aS*cq;   // globe's shadow on the rings
+            if(disc > 0 && (-bq + Math.sqrt(disc)) > 0) k *= 0.18;
+            rc = [z[2][0]*k, z[2][1]*k, z[2][2]*k]; ra = z[3]; } }
+        // composite (ring over globe, or either over transparent)
+        let cr = 0, cg = 0, cb = 0, ca = 0;
+        if(gc){ cr = gc[0]; cg = gc[1]; cb = gc[2]; ca = 1; }
+        if(rc){ cr = rc[0]*ra + cr*(1 - ra); cg = rc[1]*ra + cg*(1 - ra); cb = rc[2]*ra + cb*(1 - ra); ca = ra + ca*(1 - ra); }
+        r += cr; gg += cg; b += cb; al += ca;                                              // premultiplied sums
+      }
+      const n = SS*SS, i = (py*W + qx)*4, A = al/n;
+      if(A > 0){ px[i] = r/n/A; px[i+1] = gg/n/A; px[i+2] = b/n/A; px[i+3] = Math.round(A*255); }
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+  const cache = new Map();
+  /** Cached picture of Saturn for planet record `pl` at time t, globe radius pxR (CSS px) */
+  function get(pl, t, pxR, dpr){
+    const f = frame(pl, t), r2 = v => Math.round(v*200);
+    const key = [pxR.toFixed(1), dpr, r2(dot(f.N, f.E)), r2(dot(f.S, f.R)), r2(dot(f.S, f.U)), r2(dot(f.S, f.E))].join('|');
+    let c = cache.get(key);
+    if(!c){ c = render(f, pxR, dpr); cache.set(key, c); if(cache.size > 8) cache.delete(cache.keys().next().value); }
+    return c;
+  }
+  return { get, frame };
+})();
 const PLANET_DISC = { mercury:0.30, venus:0.42, mars:0.36, jupiter:0.58, saturn:0.46, uranus:0.30, neptune:0.28, ceres:0.20, pluto:0.18 };  // × sun disc radius
 function drawPlanetBody(pl, r, a, st){
   const north = (pl.name === 'jupiter' || pl.name === 'saturn' || pl.name === 'mars') ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
@@ -1974,24 +2061,9 @@ function drawPlanetBody(pl, r, a, st){
     ctx.fillRect(-r, -r, 2*r, 0.28*r); ctx.fillRect(-r, 0.72*r, 2*r, 0.3*r);               // polar regions
     ctx.restore();
   } else if(pl.name === 'saturn'){
-    ctx.save(); rotatePoleUp(north, pl.polePA);
-    const sinB = Math.sin(Math.abs(pl.poleB)*DEG), ro = 2.27*r, ri = 1.53*r;
-    const ring = (from, to) => {                                   // half-annulus between ellipses
-      ctx.beginPath();
-      ctx.ellipse(0,0,ro,ro*sinB,0,from,to,false);
-      ctx.ellipse(0,0,ri,ri*sinB,0,to,from,true);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(226,206,160,${0.85*a})`; ctx.fill();
-      if(sinB < 0.03){ ctx.strokeStyle = `rgba(226,206,160,${0.8*a})`; ctx.lineWidth = Math.max(0.8, r*0.12);
-        ctx.beginPath(); ctx.moveTo(-ro,0); ctx.lineTo(ro,0); ctx.stroke(); }                // edge-on
-    };
-    // Near half of the rings is below the planet (canvas +y) when we see the north face (B > 0)
-    const front = pl.poleB >= 0 ? [0, Math.PI] : [Math.PI, 2*Math.PI];
-    const back  = pl.poleB >= 0 ? [Math.PI, 2*Math.PI] : [0, Math.PI];
-    ring(...back);
-    ctx.beginPath(); ctx.ellipse(0,0,r,r*0.9,0,0,Math.PI*2);
-    ctx.fillStyle = `rgba(232,212,158,${a})`; ctx.fill();
-    ring(...front);
+    ctx.save(); rotatePoleUp(north, pl.polePA);                    // 4.21: ray-traced (SaturnArt)
+    const c = SaturnArt.get(pl, st.now, r, L.dpr || 1);
+    ctx.globalAlpha *= a; ctx.drawImage(c, -c.cssW/2, -c.cssH/2, c.cssW, c.cssH);
     ctx.restore();
   } else if(pl.name === 'mars'){
     ctx.save(); rotatePoleUp(north, pl.polePA);
@@ -2329,7 +2401,7 @@ const Wx = (()=>{
 
 const LocGadget = (()=>{
   const WX_EVERY = 15*60000, WX_RETRY = 60000;
-  let wx = null, wxKey = '', wxLast = 0, wxBusy = false, box = null, geo = null;
+  let wx = null, wxKey = '', wxLast = 0, wxBusy = false, box = null, tbox = null, geo = null;
   const flags = {};
   /* One scale for every location. A user setting (°F / °C) comes later; until then it's °F. */
   const useCelsius = ()=> Store.get('tempUnit', 'F') === 'C';
@@ -2394,6 +2466,10 @@ const LocGadget = (()=>{
     get liveWeather(){ return wx; },
     useCelsius,
     /** is stage point (x, y) on the globe? (tap target: globe + 8 px) */
+    /** 4.20: what to keep clear of (stage px): the city + temperature text, plus the globe while it's showing */
+    get box(){ return UI.t > 0.02 ? box : tbox; },
+    /** 4.23: a tap on the city name / temperature (always shown) — a generous 10 px margin for fingers */
+    hitLabel(x, y){ return !!tbox && x > tbox.x - 10 && x < tbox.x + tbox.w + 10 && y > tbox.y - 10 && y < tbox.y + tbox.h + 10; },
     hit(x, y){ return !!geo && UI.t > 0.5 && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // only once it's showing (3.99)
     /** compute geometry and reserve the area (before labels are placed) */
     layout(st){
@@ -2432,6 +2508,7 @@ const LocGadget = (()=>{
       const lockX = temp ? Math.max(x0, gX - gR) : Math.max(x0, gX - totalW/2);
       geo = { s, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, unitFont, cityW, tempW, temp, unit, lockX };
       box = { x: x0 - 2, y: flagTop - 2, w: Math.max(gX + flagW, lockX + totalW) - x0 + 6, h: gBot + desc - flagTop + 4 };
+      tbox = { x: lockX - 2, y: gBot - 8*s - 2, w: totalW + 4, h: 8*s + desc + 4 };   // just the city + temperature text
       LabelLayer.obstacle(box);
     },
     draw(st){
@@ -2791,6 +2868,9 @@ const ISS = (()=>{
     if(e.off) by = e.y - bh/2;
     const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     bx = Math.max(6, Math.min(L.w - bw - 6, bx)); by = Math.max(6, Math.min(hy - bh - 6, by));
+    // 4.20: never over the city name / temperature (or the globe above them): lift it clear
+    const ob = LocGadget.box;
+    if(ob && bx < ob.x + ob.w + 4 && bx + bw > ob.x - 4 && by < ob.y + ob.h + 4 && by + bh > ob.y - 4) by = Math.max(6, ob.y - bh - 6*s/2);
     ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(12,18,28,0.72)'; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 4*s) : ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
@@ -2964,12 +3044,10 @@ const AstroPanel = (()=>{
       g.save(); g.beginPath(); g.ellipse(0,0,11,10.3,0,0,Math.PI*2); g.fillStyle='#ecdcc0'; g.fill(); g.clip();
       g.fillStyle='rgba(176,128,88,.85)'; g.fillRect(-11,-3.6,22,2.2); g.fillRect(-11,1.6,22,2.2);
       g.fillStyle='rgba(150,120,95,.5)'; g.fillRect(-11,-11,22,3.4); g.fillRect(-11,8,22,3.4); g.restore(); }),
-    saturn: (pl)=> icon('saturn', Math.round(pl.poleB), g=>{
-      const sb = Math.max(0.08, Math.sin(Math.abs(pl.poleB)*Math.PI/180)), r = 7, ro = 2.27*r, ri = 1.53*r;
-      const ring = (a0,a1)=>{ g.beginPath(); g.ellipse(0,0,ro,ro*sb,0,a0,a1); g.ellipse(0,0,ri,ri*sb,0,a1,a0,true); g.closePath(); g.fillStyle='rgba(226,206,160,.9)'; g.fill(); };
-      const front = pl.poleB >= 0 ? [0,Math.PI] : [Math.PI,2*Math.PI], back = pl.poleB >= 0 ? [Math.PI,2*Math.PI] : [0,Math.PI];
-      ring(...back); g.beginPath(); g.ellipse(0,0,r,r*0.9,0,0,Math.PI*2); g.fillStyle='#e8d49e'; g.fill(); ring(...front);
-    }, true)
+    saturn: (pl)=>{ const t = nowMs(), f = SaturnArt.frame(pl, t), sd = Math.sign(f.S[0]*f.R[0] + f.S[1]*f.R[1] + f.S[2]*f.R[2]);
+      return icon('saturn', Math.round(pl.poleB) + '|' + sd, g=>{                       // 4.21: same renderer as the clock face
+        const dpr = Math.min(3, window.devicePixelRatio || 1), c = SaturnArt.get(pl, t, 7, dpr);
+        g.drawImage(c, -c.cssW/2, -c.cssH/2, c.cssW, c.cssH); }, true); }
   };
 
   /* ── Galilean moon strip (SVG), after the original drawGalileanRow ──
@@ -3258,18 +3336,21 @@ const BodyPopup = (()=>{
     if(!down || e.pointerId !== down.id || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8){ down = null; return; }
     down = null;
     { const r = canvas.getBoundingClientRect();
-      if(LocGadget.hit(e.clientX - r.left, e.clientY - r.top)){ close(); LocPicker.open(); return; } }
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if(LocGadget.hit(x, y) || LocGadget.hitLabel(x, y)){ close(); LocPicker.open(); return; } }
     const b = hit(e);
     if(b){ if(b.name === open) close(); else show(b.name); }
     else if(open) close();
   });
   // 4.14: tapping a body opens its overlay without bringing up the labels, INFO tab or globe
-  UI.skipWhen(e => e.target === canvas && e.button <= 0 && !!hit(e));
+  // 4.23: nor does tapping the city name, which goes straight to the location picker
+  UI.skipWhen(e => { if(e.target !== canvas || e.button > 0) return false;
+    const r = canvas.getBoundingClientRect(); return !!hit(e) || LocGadget.hitLabel(e.clientX - r.left, e.clientY - r.top); });
   // Mouse: pointer cursor over a tappable body or the location globe
   canvas.addEventListener('pointermove', e=>{
     if(e.pointerType !== 'mouse' || e.buttons) return;
     const r = canvas.getBoundingClientRect();
-    canvas.style.cursor = (hit(e) || LocGadget.hit(e.clientX - r.left, e.clientY - r.top)) ? 'pointer' : '';
+    canvas.style.cursor = (hit(e) || LocGadget.hit(e.clientX - r.left, e.clientY - r.top) || LocGadget.hitLabel(e.clientX - r.left, e.clientY - r.top)) ? 'pointer' : '';
   });
   // Close on a press anywhere outside the overlay and the sky (sky taps handled above)
   window.addEventListener('pointerdown', e=>{ if(open && !el.contains(e.target) && e.target !== canvas) close(); }, true);
@@ -3637,6 +3718,13 @@ const LocPicker = (()=>{
       }
       g.restore();
     }
+    { /* 4.22: atmosphere rim — a faint blue-white glow concentrated at the edge (20% at the
+         limb, nothing inside 55% of the radius) so the globe reads as a sphere; it moves
+         off screen with the edge as you zoom in. */
+      const gr = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, R);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.8, 'rgba(235,245,255,0.05)'); gr.addColorStop(0.94, 'rgba(225,240,255,0.13)'); gr.addColorStop(1, 'rgba(220,238,255,0.22)');
+      g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.fill(); }
     drawZoomPill();
     // Zoomed in: the 12 most important cities in view, labels kept apart
     shown = zoom > 1.02 ? topCities() : [];
