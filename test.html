@@ -237,7 +237,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
       <div class="lpKV"><span>Sunset</span><span id="lpSet"></span></div>
       <div id="lpTemp"></div>
       <div id="lpWx"></div>
-      <div id="lpHint">TAP GLOBE<br>TO SELECT</div>
+      <div id="lpHint" style="display:none"></div>
     </div>
   </div>
 </div>
@@ -257,7 +257,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = 'step4.05 TEST · 2026-12-04';
+const BUILD = 'step4.06 TEST · 2026-12-04';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3973,7 +3973,7 @@ const LocPicker = (()=>{
     fetchTemp(c);
     const hint = $('lpHint');
     if(homeMsg){ hint.textContent = homeMsg; hint.style.display = ''; }
-    else { hint.innerHTML = 'TAP GLOBE<br>TO SELECT'; hint.style.display = changed ? 'none' : ''; }
+    else { hint.textContent = ''; hint.style.display = 'none'; }   // 4.06: no "tap globe to select" line; only ⌂ messages show here
   }
   setInterval(()=>{ if(isOpen) panel(); }, 10000);
 
