@@ -126,6 +126,31 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpInfo .apSec{padding-top:10px}
 #astro .ap > .apSec:first-child{padding-top:4px}
 #lpClose.apX{right:calc(10px + var(--sar))}
+/* 4.30: favorites — ♡ beside the × (fills when the place is a favorite); a ♥ list from the tray */
+#lpHeart.apX{right:calc(50px + var(--sar))}
+#lpHeart svg path{fill:none}
+#lpHeart.on{color:#ff5a6e;border-color:rgba(255,90,110,0.5)}
+#lpHeart.on svg path{fill:#ff5a6e}
+#lpInfo .apHdr{padding-right:88px}
+#lpFavBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
+#lpFavs{position:absolute;z-index:4;display:none;background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden}
+#lpFavs.open{display:block}
+#lpFavHead{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 6px 0 10px;border-bottom:1px solid rgba(255,255,255,0.08);
+  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.6)}
+#lpFavDone{display:none;height:24px;padding:0 10px;border-radius:6px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.04em;
+  color:#fff;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25)}
+#lpFavs.edit #lpFavDone{display:block}
+#lpFavList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#lpFavs.edit #lpFavList{touch-action:none}
+.lpFav{display:flex;align-items:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lpFav .lpFavTxt{flex:1;min-width:0}
+.lpFav .lpFavTxt b,.lpFav .lpFavTxt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpFavGrip,.lpFavDel{display:none}
+#lpFavs.edit .lpFavGrip{display:block;flex:none;width:14px;height:10px;opacity:.55;
+  background:linear-gradient(#fff,#fff) 0 0/100% 1.5px no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 1.5px no-repeat,linear-gradient(#fff,#fff) 0 100%/100% 1.5px no-repeat}
+#lpFavs.edit .lpFavDel{display:flex;flex:none;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:50%;
+  border:none;background:#e5484d;color:#fff;font-size:18px;line-height:1}
+.lpFav.drag{background:rgba(255,255,255,0.14);position:relative;z-index:1;box-shadow:0 4px 14px rgba(0,0,0,0.6)}
 #lpName{font-size:18px;font-weight:500;color:rgba(255,255,255,0.95);line-height:1.2}
 #lpCountryRow{display:flex;align-items:center;gap:6px;margin-top:2px}
 #lpFlag{width:16px;height:12px;object-fit:cover;border-radius:1px}
@@ -198,6 +223,35 @@ body.landscape #panelHead{padding-top:calc(10px + var(--sat))}
 #btnClose{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;
   color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22)}
 #btnClose svg{display:block}
+/* 4.28: Settings — gear beside the ×, same rounded box; the panel switches between INFO and SETTINGS */
+#panelBtns{display:flex;gap:8px}
+#btnSettings{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;
+  color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22)}
+#btnSettings svg{display:block}
+#btnSettings.on{color:#fff;background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.4)}
+#settingsSec{display:none}
+body.show-settings #settingsSec{display:block}
+body.show-settings #astroSec{display:none}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,0.08)}
+.setRow:first-child{border-top:none}
+.setName{font-size:13px;color:rgba(255,255,255,0.92)}
+.setNote{font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px;line-height:1.35}
+.seg{display:inline-flex;flex:none;border:1px solid rgba(255,255,255,0.22);border-radius:8px;overflow:hidden}
+.seg button{border:none;border-radius:0;background:transparent;margin:0;padding:6px 11px;font-family:Oswald,sans-serif;font-weight:300;
+  font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,0.7);min-width:44px}
+.seg button + button{border-left:1px solid rgba(255,255,255,0.22)}
+.seg button.on{background:rgba(255,255,255,0.18);color:#fff;font-weight:400}
+.seg button:active{transform:none}
+/* 4.29: radio choices (one per line) */
+.setRadio{display:block}
+.setRadio .radio{display:flex;align-items:flex-start;gap:10px;width:100%;margin:8px 0 0;padding:4px 0;border:none;background:none;border-radius:0;text-align:left;
+  font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;color:rgba(255,255,255,0.85)}
+.setRadio .radio:active{transform:none;background:none}
+.radio .dot{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.45);box-sizing:border-box;position:relative}
+.radio.on .dot{border-color:#fff}
+.radio.on .dot::after{content:'';position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#fff}
+.setOpt{display:block;font-size:12px}
+.radio.on .setOpt{color:#fff}
 
 
 /* ── Panel content ── */
@@ -256,6 +310,8 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
+  <button id="lpFavBtn" aria-label="Favorites"></button>
+  <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button></div><div id="lpFavList"></div></div>
   <div id="lpSearch">
     <div id="lpSearchRow">
       <input id="lpSearchIn" type="search" placeholder="Search places" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
@@ -266,6 +322,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
   <div id="lpPanel">
     <div id="lpBtns"></div>
     <div id="lpInfo">
+      <button id="lpHeart" class="apX" aria-label="Add to favorites" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.8 2.1 8.1A3.5 3.5 0 0 1 7.2 3.3L8 4.1l.8-.8a3.5 3.5 0 0 1 5.1 4.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
       <button id="lpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
       <div id="lpCity"></div>
       <div id="lpHint" style="display:none"></div>
@@ -276,9 +333,10 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 <div id="splitGrip" role="separator" aria-label="Drag to resize panel"></div>
 
 <div id="panel" aria-label="Info">
-  <div id="panelHead"><span>INFO</span><button id="btnClose" aria-label="Close info panel"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+  <div id="panelHead"><span id="panelTitle">INFO</span><div id="panelBtns"><button id="btnSettings" aria-label="Settings" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="btnClose" aria-label="Close info panel"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 
   <div class="sec" id="astroSec"><div id="astro"></div></div>
+  <div class="sec" id="settingsSec"><div id="settings"></div></div>
 
   <div class="build" id="build"></div>
 </div>
@@ -288,7 +346,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.27 test · 2026-12-06';
+const BUILD = '4.30 test · 2026-12-06';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -318,6 +376,8 @@ const Store = {
   get(k, d){ try{ const v = localStorage.getItem('skyclock.'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('skyclock.'+k, JSON.stringify(v)); }catch(e){} }
 };
+// 4.28: Settings → "Weather on clock" (the weather test page always draws it)
+if(!CONFIG.weatherTest && Store.get('wxDraw', true) === false) CONFIG.weatherDraw = false;
 
 /* ════════════════════════════════════════════════════════════════════
    CITIES — compact list used for (a) timezone fallback and (b) the
@@ -1385,6 +1445,9 @@ const Location = (()=>{
     if(last && typeof last.lat==='number' && typeof last.lon==='number' && last.tz){
       current = Object.assign({}, last);
       status = 'Location from your last session.';
+      // 4.29: Settings → "When the clock opens: my current location" — start from the last
+      // place (instant), then move to the device location once it arrives
+      if(Store.get('startLoc', 'last') === 'current'){ watchPermission(); request(); }
       return;
     }
     current = fromTimezone();
@@ -1885,7 +1948,7 @@ const LabelLayer = (()=>{
     reset(){ queue = []; placed = []; },
     /** the body whose label is at stage point (x, y), if labels are showing (3.87) */
     bodyAt(x, y){
-      if(UI.t < 0.5) return null;
+      if(labelFade() < 0.5) return null;
       const b = hitBoxes.find(o => x >= o.x - 6 && x <= o.x + o.w + 6 && y >= o.y - 6 && y <= o.y + o.h + 6);
       return b ? b.body : null;
     },
@@ -1893,7 +1956,7 @@ const LabelLayer = (()=>{
     add(l){ queue.push(l); },
     draw(){
       hitBoxes = [];
-      const fade = UI.t; if(fade <= 0) return;
+      const fade = labelFade(); if(fade <= 0) return;
       ctx.save(); ctx.globalAlpha = fade; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       for(const l of queue.sort((a, b) => a.prio - b.prio)){
         ctx.font = `${Math.round(l.size)}px ${FONT}`;
@@ -1973,6 +2036,9 @@ function rotatePAUp(pa, q){ ctx.rotate(-(pa - q)*DEG); }
 function rotatePoleUp(q, posAngleDeg){ rotatePAUp(posAngleDeg, q); }
 
 /* ── Labels layer (persisted) ── */
+/* 4.29: Settings → Sky labels. On = always shown; Off (default) = shown on tap, fading with the UI. */
+let labelsAlways = Store.get('labelsAlways', false) === true;
+const labelFade = ()=> labelsAlways ? 1 : UI.t;
 const Labels = (()=>{
   let on = Store.get('labels', true) !== false;
   return { get on(){ return on; }, set(v){ on = !!v; Store.set('labels', on); lastPanel = 0; } };
@@ -3005,7 +3071,8 @@ function drawHands(st){
   const dim = Sim.hideSec ? 0.16 : 1;
   walnutHand(hr*30, 62, 12, 5,   dc.h, false, dim);
   if(!Sim.hideMin) walnutHand(min*6, 82, 14, 2.5, dc.m, false, dim);
-  if(!Sim.hideSec) walnutHand(sec*6, 88, 18, 1.5, dc.m, true);   // same colour as the minute hand
+  const sh = Settings.secondHand;                                     // 4.28: sweep | tick | off
+  if(!Sim.hideSec && sh !== 'off') walnutHand((sh === 'tick' ? Math.floor(sec) : sec)*6, 88, 18, 1.5, dc.m, true);   // same colour as the minute hand
   // Centre cap
   ctx.beginPath(); ctx.arc(cx,cy,4*k,0,Math.PI*2); ctx.fillStyle=dc.h; ctx.fill();
   ctx.beginPath(); ctx.arc(cx,cy,2*k,0,Math.PI*2); ctx.fillStyle = dc.c; ctx.fill();
@@ -3824,13 +3891,14 @@ const LocPicker = (()=>{
        zoom in, zoom out, re-centre, search, home — thin dividers between.  */
     const m = 6, C = 45, s = 13.5, ix = m + C/2;
     const yc = k => m + C*k + C/2;                                  // centre of cell k
-    const ys = [yc(0), yc(1), yc(2)], syC = yc(3), hyC = yc(4);
+    const ys = [yc(0), yc(1), yc(2)], syC = yc(3), fyC = yc(4), hyC = yc(5);   // 4.30: ♥ favorites under 🔍
     // keep clear of the iPhone status bar / Dynamic Island (top) and the notch (left in landscape)
     const ox = L.safe ? L.safe.l : 0, oy = L.safe ? L.safe.t : 0, r = C/2;
-    hits = { in:{ x:ox+ix, y:oy+ys[0], r }, out:{ x:ox+ix, y:oy+ys[1], r }, reset:{ x:ox+ix, y:oy+ys[2], r }, search:{ x:ox+ix, y:oy+syC, r }, home:{ x:ox+ix, y:oy+hyC, r } };
+    hits = { in:{ x:ox+ix, y:oy+ys[0], r }, out:{ x:ox+ix, y:oy+ys[1], r }, reset:{ x:ox+ix, y:oy+ys[2], r }, search:{ x:ox+ix, y:oy+syC, r }, favs:{ x:ox+ix, y:oy+fyC, r }, home:{ x:ox+ix, y:oy+hyC, r } };
     Search.place(ox + m, oy + m + C*3, C, C, ox + m + C + 8, oy + m);
+    Favs.place(ox + m, oy + m + C*4, C, C, ox + m + C + 8, oy + m);
     g.save(); g.translate(ox, oy);
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, C, C*5, 7) : g.rect(m, m, C, C*5); g.fill();
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, C, C*6, 7) : g.rect(m, m, C, C*6); g.fill();
     g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
     const col = a => `rgba(220,220,220,${(0.75*a).toFixed(2)})`;
     // + / −
@@ -3845,15 +3913,21 @@ const LocPicker = (()=>{
     // search: magnifying glass
     g.beginPath(); g.arc(ix - s*0.12, syC - s*0.12, s*0.42, 0, Math.PI*2); g.stroke();
     g.beginPath(); g.moveTo(ix + s*0.2, syC + s*0.2); g.lineTo(ix + s*0.62, syC + s*0.62); g.stroke();
+    // favorites: heart (filled while the list is open)
+    { const hs = s*0.62, x0 = ix, y0 = fyC + hs*0.15;
+      g.beginPath(); g.moveTo(x0, y0 + hs*0.75);
+      g.bezierCurveTo(x0 - hs*1.25, y0 - hs*0.05, x0 - hs*0.75, y0 - hs*1.05, x0, y0 - hs*0.45);
+      g.bezierCurveTo(x0 + hs*0.75, y0 - hs*1.05, x0 + hs*1.25, y0 - hs*0.05, x0, y0 + hs*0.75); g.closePath();
+      if(Favs.isOn){ g.fillStyle = col(1); g.fill(); } g.stroke(); }
     // home: back to the device's current location
     g.strokeStyle = col(homeBusy ? 0.45 : 1);
     const k = s*0.62;
     g.beginPath(); g.moveTo(ix - k, hyC - k*0.05); g.lineTo(ix, hyC - k*0.95); g.lineTo(ix + k, hyC - k*0.05); g.stroke();   // roof
     g.beginPath(); g.moveTo(ix - k*0.7, hyC - k*0.3); g.lineTo(ix - k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC - k*0.3); g.stroke();
     g.beginPath(); g.moveTo(ix - k*0.2, hyC + k*0.85); g.lineTo(ix - k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.85); g.stroke();   // door
-    // four dividers
+    // five dividers
     g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.6;
-    for(let n = 1; n < 5; n++){ const y = m + C*n; g.beginPath(); g.moveTo(m + 5, y); g.lineTo(m + C - 5, y); g.stroke(); }
+    for(let n = 1; n < 6; n++){ const y = m + C*n; g.beginPath(); g.moveTo(m + 5, y); g.lineTo(m + C - 5, y); g.stroke(); }
     g.restore();
   }
 
@@ -3876,7 +3950,7 @@ const LocPicker = (()=>{
       list.style.maxHeight = Math.max(120, ZH - sy - 34 - 20) + 'px';
     }
     function show(){
-      isOn = true; box.classList.add('open');
+      Favs.hide(); isOn = true; box.classList.add('open');
       inp.focus({ preventScroll:true });               // in the tap's own handler, so iOS raises the keyboard
       refresh();
     }
@@ -3954,6 +4028,83 @@ const LocPicker = (()=>{
     return { place, show, hide, get isOn(){ return isOn; } };
   })();
 
+  /* ── Favorites (4.30) ─────────────────────────────────────────────────
+     ♡ beside the × in the details adds / removes the shown place; the ♥ in
+     the tray (under 🔍) lists them, newest first. Tap a row to go there.
+     Press and hold a row to edit: drag rows to reorder, − to remove, Done. */
+  const Favs = (()=>{
+    const btn = $('lpFavBtn'), box = $('lpFavs'), list = $('lpFavList'), done = $('lpFavDone');
+    let isOn = false, edit = false, geom = '', g0 = null;
+    const key = c => c.lat.toFixed(2) + ',' + c.lon.toFixed(2);
+    const all = ()=> { const a = Store.get('favorites', []); return Array.isArray(a) ? a : []; };
+    const save = a => Store.set('favorites', a);
+    const has = c => !!c && all().some(f => key(f) === key(c));
+    function toggle(c){
+      const a = all(), i = a.findIndex(f => key(f) === key(c));
+      if(i >= 0) a.splice(i, 1);
+      else a.unshift({ name:c.name, region:c.region || '', cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz });
+      save(a); if(isOn) render(); return i < 0;
+    }
+    function place(bx, by, bw, bh, sx, sy){
+      const k = `${bx}|${by}|${sx}|${sy}|${ZW}|${ZH}`; if(k === geom) return; geom = k;
+      Object.assign(btn.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
+      const right = 10 + (ZW < W ? 0 : (L.safe ? L.safe.r : 0));
+      Object.assign(box.style, { left: sx + 'px', top: sy + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
+      list.style.maxHeight = Math.max(120, ZH - sy - 34 - 20) + 'px';
+    }
+    function render(dragI){
+      const a = all();
+      box.classList.toggle('edit', edit && a.length > 0);
+      if(!a.length){ edit = false; list.innerHTML = '<div class="lpResNote">No favorites yet. Tap ♡ beside a place’s name to add it.</div>'; return; }
+      list.innerHTML = a.map((c, i) => {
+        const sub = [c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', ');
+        return `<div class="lpRes lpFav${i === dragI ? ' drag' : ''}" data-i="${i}"><div class="lpFavGrip"></div>`
+          + `<div class="lpFavTxt"><b>${c.name}</b>${sub ? `<span>${sub}</span>` : ''}</div>`
+          + `<button class="lpFavDel" data-del="${i}" aria-label="Remove ${c.name}">−</button></div>`;
+      }).join('');
+    }
+    function show(){ Search.hide(); isOn = true; edit = false; box.classList.add('open'); render(); dirty = true; }
+    function hide(){ isOn = false; edit = false; g0 = null; box.classList.remove('open', 'edit'); dirty = true; }
+    btn.addEventListener('click', e => { e.stopPropagation(); isOn ? hide() : show(); });
+    done.addEventListener('click', e => { e.stopPropagation(); edit = false; render(); });
+    // one pointer handler for tap / press-and-hold / drag
+    list.addEventListener('pointerdown', e => {
+      const row = e.target.closest('.lpFav'); if(!row) return;
+      const del = e.target.closest('.lpFavDel');
+      g0 = { id:e.pointerId, x:e.clientX, y:e.clientY, i:+row.dataset.i, st:list.scrollTop, del: del ? +del.dataset.del : null,
+             drag:false, h: row.getBoundingClientRect().height, timer:null };
+      if(edit && g0.del == null){ g0.drag = true; list.setPointerCapture(e.pointerId); render(g0.i); return; }
+      if(!edit) g0.timer = setTimeout(()=>{                         // press and hold → edit mode, holding this row
+        if(!g0) return; edit = true; g0.drag = true; g0.timer = null;
+        try{ list.setPointerCapture(g0.id); }catch(_){}
+        render(g0.i); if(navigator.vibrate) navigator.vibrate(10);
+      }, 450);
+    });
+    list.addEventListener('pointermove', e => {
+      if(!g0 || e.pointerId !== g0.id) return;
+      if(!g0.drag){ if(Math.hypot(e.clientX - g0.x, e.clientY - g0.y) > 8 && g0.timer){ clearTimeout(g0.timer); g0.timer = null; } return; }
+      e.preventDefault();
+      const steps = Math.trunc((e.clientY - g0.y)/g0.h), a = all();
+      if(steps){ const j = Math.max(0, Math.min(a.length - 1, g0.i + steps));
+        if(j !== g0.i){ const [c] = a.splice(g0.i, 1); a.splice(j, 0, c); save(a); g0.y += (j - g0.i)*g0.h; g0.i = j; render(j); } }
+    });
+    const end = (e, cancel) => {
+      if(!g0 || e.pointerId !== g0.id) return;
+      const g = g0; g0 = null; if(g.timer) clearTimeout(g.timer);
+      if(g.drag){ render(); return; }
+      if(cancel || Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8 || Math.abs(list.scrollTop - g.st) > 2) return;
+      const a = all();
+      if(edit){ if(g.del != null){ a.splice(g.del, 1); save(a); render(); panel(); } return; }
+      const c = a[g.i]; if(!c) return;
+      e.preventDefault(); hide(); homeMsg = '';
+      choose({ name:c.name, region:c.region, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz });
+    };
+    list.addEventListener('pointerup', e => end(e, false));
+    list.addEventListener('pointercancel', e => end(e, true));
+    box.addEventListener('pointerdown', e => e.stopPropagation());
+    return { place, show, hide, has, toggle, get isOn(){ return isOn; } };
+  })();
+
   /* ── animation loop (runs only while open) ──────────────────────────── */
   const ease = u => u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
   function animate(to, dur){                       // to: {zoom?, lon?, lat?} (lon shortest way round)
@@ -3993,7 +4144,9 @@ const LocPicker = (()=>{
     if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0 }, 1100); return; }
     if(hits.home && hit(hits.home)){ goHome(); return; }
     if(hits.search && hit(hits.search)) return;           // handled by the HTML button on top
+    if(hits.favs && hit(hits.favs)) return;
     if(Search.isOn){ Search.hide(); return; }             // a tap on the globe first just closes the search
+    if(Favs.isOn){ Favs.hide(); return; }                 // … or the favorites list
     const ll = unproject(p.x, p.y); if(!ll) return;
     let city = null;
     let bd = 22;                                        // a shown city dot within reach wins
@@ -4040,7 +4193,7 @@ const LocPicker = (()=>{
   function choose(city){
     sel = city; changed = true; panel();
     // 3.53: a choice applies at once (no SAVE step) — the clock moves to it behind the picker
-    Location.set({ name:city.name, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
+    Location.set({ name:city.name, region:city.region, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
     animate({ lon: city.lon*DEG, lat: city.lat*DEG }, 750);
   }
   cv.addEventListener('pointerdown', e=>{
@@ -4097,6 +4250,7 @@ const LocPicker = (()=>{
   }, { passive:false });
   window.addEventListener('keydown', e=>{ if(isOpen && e.key === 'Escape') close(); });
   $('lpClose').addEventListener('click', ()=> close());
+  $('lpHeart').addEventListener('click', e => { e.stopPropagation(); if(sel){ Favs.toggle(sel); panel(); } });   // 4.30
 
   /* ── city panel ─────────────────────────────────────────────────────── */
   const wx = {};                                  // temperature per city (°F), fetched on demand
@@ -4115,6 +4269,8 @@ const LocPicker = (()=>{
   }
   function panel(){
     const c = sel; if(!c) return;
+    { const on = Favs.has(c), h = $('lpHeart');                 // 4.30: ♡ / ♥
+      h.classList.toggle('on', on); h.setAttribute('aria-pressed', on); h.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites'); }
     // 4.26: the same city block as the info panel (AstroPanel.cityHTML)
     const t = nowMs(); let sun = {};
     try{ sun = Astro.sunDay(c.lat, c.lon, Time.localMidnight(c.tz, t)); }catch(_){}
@@ -4142,16 +4298,93 @@ const LocPicker = (()=>{
     if(!raf) raf = requestAnimationFrame(loop);
   }
   function close(){
-    Search.hide();
+    Search.hide(); Favs.hide();
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('lp-open'); ptrs.clear(); drag = pinch = null;
   }
   return { open, close, get isOpen(){ return isOpen; } };
 })();
 
+/* ════════════════════════════════════════════════════════════════════
+   SETTINGS (4.28) — gear in the info panel header. Each choice is stored and
+   applied at once: units (one imperial/metric switch), sky labels, weather on
+   the clock, second hand, keep screen awake (Screen Wake Lock, Safari 16.4+).
+   ════════════════════════════════════════════════════════════════════ */
+const KeepAwake = (()=>{
+  let want = Store.get('keepAwake', false) === true, lock = null;
+  const supported = 'wakeLock' in navigator;
+  async function acquire(){
+    if(!want || lock || !supported || document.visibilityState !== 'visible') return;
+    try{ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', ()=>{ lock = null; }); }catch(_){ lock = null; }
+  }
+  document.addEventListener('visibilitychange', acquire);             // the lock is dropped whenever the page is hidden
+  window.addEventListener('pointerdown', acquire, { passive:true });  // and some browsers want a user gesture first
+  acquire();
+  return { supported, get on(){ return want; }, get active(){ return !!lock; },
+    set(v){ want = !!v; Store.set('keepAwake', want); if(want) acquire(); else if(lock){ lock.release().catch(()=>{}); lock = null; } } };
+})();
+
+const Settings = (()=>{
+  let second = Store.get('secondHand', 'sweep');
+  const ITEMS = [
+    { key:'units', name:'Units', note:'Temperature, wind, rain and distance',
+      opts:[['imperial','Imperial'], ['metric','Metric']],
+      get: ()=> Units.metric() ? 'metric' : 'imperial',
+      set: v => { Store.set('units', v); Store.set('tempUnit', v === 'metric' ? 'C' : 'F'); } },
+    { key:'labels', name:'Sky labels', note:'On: always shown. Off: shown when you tap the clock',
+      opts:[['on','On'], ['off','Off']],
+      get: ()=> labelsAlways ? 'on' : 'off', set: v => { labelsAlways = v === 'on'; Store.set('labelsAlways', labelsAlways); } },
+    { key:'weather', name:'Weather on clock', note:'Clouds, rain, snow and fog drawn on the sky',
+      opts:[['on','On'], ['off','Off']],
+      get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
+    { key:'second', name:'Second hand', note:'',
+      opts:[['sweep','Sweep'], ['tick','Tick'], ['off','Off']],
+      get: ()=> second, set: v => { second = v; Store.set('secondHand', v); } },
+    { key:'awake', name:'Keep screen awake', note:'', opts:[['off','Off'], ['on','On']],
+      get: ()=> KeepAwake.on ? 'on' : 'off', set: v => KeepAwake.set(v === 'on') },
+    { key:'start', name:'When the clock opens', radio:true,
+      opts:[['last','Show the last place I chose'], ['current','Show my current location']],
+      notes:{ current:'Uses your device’s location — Safari asks permission the first time' },
+      get: ()=> Store.get('startLoc', 'last'), set: v => Store.set('startLoc', v) },
+  ];
+  const awakeNote = ()=> !KeepAwake.supported ? 'Not available in this browser'
+    : KeepAwake.on ? (KeepAwake.active ? 'On while the clock is showing — uses more battery' : 'Waiting for the clock to be in view')
+    : 'For nightstand use — the screen won’t dim or lock';
+  function render(){
+    const box = $('settings');
+    box.innerHTML = '<div class="ap">' + ITEMS.map(it => {
+      const cur = it.get(), note = it.key === 'awake' ? awakeNote() : it.note;
+      if(it.radio) return `<div class="setRow setRadio"><div class="setName">${it.name}</div><div role="radiogroup" aria-label="${it.name}">`
+        + it.opts.map(([v, t]) => `<button class="radio${v === cur ? ' on' : ''}" role="radio" aria-checked="${v === cur}" data-k="${it.key}" data-v="${v}">`
+          + `<span class="dot"></span><span><span class="setOpt">${t}</span>${it.notes && it.notes[v] ? `<span class="setNote">${it.notes[v]}</span>` : ''}</span></button>`).join('')
+        + '</div></div>';
+      return `<div class="setRow"><div><div class="setName">${it.name}</div>${note ? `<div class="setNote">${note}</div>` : ''}</div>`
+        + `<div class="seg" role="group" aria-label="${it.name}">` + it.opts.map(([v, t]) =>
+            `<button data-k="${it.key}" data-v="${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${t}</button>`).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function init(){
+    $('settings').addEventListener('click', e => {
+      const b = e.target.closest('button[data-k]'); if(!b) return;
+      const it = ITEMS.find(i => i.key === b.dataset.k); it.set(b.dataset.v);
+      render(); lastPanel = 0;                                          // re-render the info cards with the new choice
+    });
+    $('btnSettings').addEventListener('click', ()=> show(!document.body.classList.contains('show-settings')));
+    setInterval(()=>{ if(document.body.classList.contains('show-settings')) render(); }, 2000);   // wake-lock status
+  }
+  function show(on){
+    document.body.classList.toggle('show-settings', on);
+    $('btnSettings').classList.toggle('on', on); $('btnSettings').setAttribute('aria-pressed', on);
+    $('panelTitle').textContent = on ? 'SETTINGS' : 'INFO';
+    if(on) render();
+    $('panel').scrollTop = 0;
+  }
+  return { init, show, get secondHand(){ return second; } };
+})();
+
 const Panel = (()=>{
   const el = $('panel');
   const open  = ()=> Side.open();
-  const close = ()=> Side.close();
+  const close = ()=> { Side.close(); setTimeout(()=> Settings.show(false), 400); };   // next open shows INFO
   const toggle= ()=> Side.toggle();
 
   function initGestures(){
@@ -4167,6 +4400,7 @@ const Panel = (()=>{
     // (Location and Time sections removed from the panel in 3.51 — location is chosen with the globe)
     // (4.03: the "Layout (test)" section was removed; the build line stays at the bottom)
     $('build').textContent = 'build ' + BUILD;
+    Settings.init();
   }
   function showRatio(){}
   const SRC = { fixed:'Pinned location', gps:'Device location', last:'Last known device location', timezone:'Guessed from device time zone', manual:'Test location' };
