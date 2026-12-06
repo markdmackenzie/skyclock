@@ -122,8 +122,14 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpBtns #lpName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lpClose.apX:active{background:rgba(255,255,255,0.22)}
 #lpBtns{padding:0 !important}
-#lpInfo{position:relative;padding:0 calc(14px + var(--sar)) 4px 14px}
-#lpInfo .apSec{padding-top:10px}
+/* 4.31: name, ♡ and × stay pinned; the rest scrolls when it doesn't fit */
+#lpPanel{display:flex;flex-direction:column}
+#lpBtns{flex:none}
+#lpInfo{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#lpPin{position:relative;flex:none;padding:10px calc(14px + var(--sar)) 0 14px}
+#lpScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  padding:0 calc(14px + var(--sar)) 10px 14px}
+#lpScroll .apSec{padding-top:0}
 #astro .ap > .apSec:first-child{padding-top:4px}
 #lpClose.apX{right:calc(10px + var(--sar))}
 /* 4.30: favorites — ♡ beside the × (fills when the place is a favorite); a ♥ list from the tray */
@@ -131,7 +137,7 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpHeart svg path{fill:none}
 #lpHeart.on{color:#ff5a6e;border-color:rgba(255,90,110,0.5)}
 #lpHeart.on svg path{fill:#ff5a6e}
-#lpInfo .apHdr{padding-right:88px}
+#lpPin .apHdr{padding-right:88px}
 #lpFavBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
 #lpFavs{position:absolute;z-index:4;display:none;background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden}
 #lpFavs.open{display:block}
@@ -202,7 +208,7 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 .apX{position:absolute;top:10px;right:10px;width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;
   color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px;cursor:pointer}
 .apX svg{display:block}
-#astroPopup .apHdr,#lpInfo .apHdr{padding-right:46px}
+#astroPopup .apHdr{padding-right:46px}
 /* Splitter between clock and panel (44 px hit area) */
 #splitGrip{display:none;position:fixed;z-index:11;top:0;bottom:0;width:44px;margin-left:-22px;
   cursor:ew-resize;touch-action:none;align-items:center;justify-content:center}
@@ -300,6 +306,52 @@ select option{color:#000}
 #tbEvents{color:var(--ink-dim);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:11px}
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
+
+/* 4.31: Text size → Large (generated: every font size above × 1.5) */
+html.lt body.portrait.side-closed #handle{font-size:16.5px}
+html.lt body.landscape.side-closed #handle{font-size:16.5px}
+html.lt #lpSearchIn{font-size:24px}
+html.lt .lpRes b{font-size:22.5px}
+html.lt .lpRes span{font-size:16.5px}
+html.lt .lpResNote{font-size:18px}
+html.lt #lpFavHead{font-size:16.5px}
+html.lt #lpFavDone{font-size:18px}
+html.lt #lpFavs.edit .lpFavDel{font-size:27px}
+html.lt #lpName{font-size:27px}
+html.lt #lpCountry{font-size:16.5px}
+html.lt #lpCoord{font-size:15px}
+html.lt #lpTime{font-size:21px}
+html.lt #lpDate{font-size:18px}
+html.lt .lpKV span:first-child{font-size:15px}
+html.lt .lpKV span:last-child{font-size:18px}
+html.lt #lpTemp{font-size:18px}
+html.lt #lpWx{font-size:18px}
+html.lt #lpHint{font-size:13.5px}
+html.lt #astroPopup{font-size:16.5px}
+html.lt .apName{font-size:25.5px}
+html.lt .apSub{font-size:16.5px}
+html.lt .apNow{font-size:22.5px}
+html.lt .apDate{font-size:18px}
+html.lt .apL{font-size:15px}
+html.lt .apV{font-size:18px}
+html.lt .apHead{font-size:15px}
+html.lt .apDim{font-size:16.5px}
+html.lt #panelHead{font-size:19.5px}
+html.lt .setName{font-size:19.5px}
+html.lt .setNote{font-size:15px}
+html.lt .seg button{font-size:18px}
+html.lt .setOpt{font-size:18px}
+html.lt .sec h3{font-size:15px}
+html.lt .big{font-size:33px}
+html.lt table.bodies{font-size:19.5px}
+html.lt table.bodies th{font-size:15px}
+html.lt .muted{font-size:18px}
+html.lt button,html.lt select{font-size:19.5px}
+html.lt .build{font-size:15px}
+html.lt #testBar{font-size:18px}
+html.lt #testBar button,html.lt #testBar select{font-size:18px}
+html.lt #tbMonths{font-size:15px}
+html.lt #tbEvents{font-size:16.5px}
 </style>
 </head>
 <body class="portrait">
@@ -321,11 +373,12 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
   </div>
   <div id="lpPanel">
     <div id="lpBtns"></div>
-    <div id="lpInfo">
+    <div id="lpInfo"><div id="lpPin">
       <button id="lpHeart" class="apX" aria-label="Add to favorites" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.8 2.1 8.1A3.5 3.5 0 0 1 7.2 3.3L8 4.1l.8-.8a3.5 3.5 0 0 1 5.1 4.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
       <button id="lpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-      <div id="lpCity"></div>
-      <div id="lpHint" style="display:none"></div>
+      <div id="lpCityHead" class="ap"></div></div>
+      <div id="lpScroll"><div id="lpCity"></div>
+      <div id="lpHint" style="display:none"></div></div>
     </div>
   </div>
 </div>
@@ -346,7 +399,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.30 test · 2026-12-06';
+const BUILD = '4.31 test · 2026-12-06';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1959,7 +2012,7 @@ const LabelLayer = (()=>{
       const fade = labelFade(); if(fade <= 0) return;
       ctx.save(); ctx.globalAlpha = fade; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       for(const l of queue.sort((a, b) => a.prio - b.prio)){
-        ctx.font = `${Math.round(l.size)}px ${FONT}`;
+        ctx.font = `${Math.round(l.size*TextSize.canvas())}px ${FONT}`;
         const w = ctx.measureText(l.text).width, h = l.size*1.15, o = l.off, d = o*0.75;
         const cands = [ [l.x + o, l.y], [l.x - o - w, l.y], [l.x - w/2, l.y + o + h/2], [l.x - w/2, l.y - o - h/2],
                         [l.x + d, l.y - d - h/2], [l.x + d, l.y + d + h/2], [l.x - d - w, l.y - d - h/2], [l.x - d - w, l.y + d + h/2] ];
@@ -2036,6 +2089,16 @@ function rotatePAUp(pa, q){ ctx.rotate(-(pa - q)*DEG); }
 function rotatePoleUp(q, posAngleDeg){ rotatePAUp(posAngleDeg, q); }
 
 /* ── Labels layer (persisted) ── */
+/* 4.31: Settings → Text size. Large = 1.5× for panels, cards, overlays and Settings (a class on
+   <html> switches the stylesheet overrides at the end of the CSS); 1.25× for text drawn on the
+   clock and globe (sky labels, the city name, the ISS alert, picker city names). */
+let textLarge = Store.get('textSize', 'regular') === 'large';
+document.documentElement.classList.toggle('lt', textLarge);
+const TextSize = {
+  get large(){ return textLarge; },
+  canvas(){ return textLarge ? 1.25 : 1; },
+  set(v){ textLarge = v === 'large'; Store.set('textSize', textLarge ? 'large' : 'regular'); document.documentElement.classList.toggle('lt', textLarge); },
+};
 /* 4.29: Settings → Sky labels. On = always shown; Off (default) = shown on tap, fading with the UI. */
 let labelsAlways = Store.get('labelsAlways', false) === true;
 const labelFade = ()=> labelsAlways ? 1 : UI.t;
@@ -2576,12 +2639,12 @@ const LocGadget = (()=>{
       const padB = MARGIN + (!L.reserve && L.h >= L.fullH - 0.5 && L.safe ? L.safe.b : 0);
       const gR = 16*s, glowR = (gR + 1)*19/18;
       const x0 = padL, gX = x0 + glowR;
-      const cityFont0 = `300 ${10*s}px Oswald, sans-serif`;
+      const T = TextSize.canvas(), cityFont0 = `300 ${10*s*T}px Oswald, sans-serif`;
       ctx.save(); ctx.font = cityFont0;
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
       ctx.restore();
-      const gBot = hy - padB - desc, gY = gBot - (11 + 3)*s - gR + 4*s;
+      const gBot = hy - padB - desc, gY = gBot - (11*T + 3)*s - gR + 4*s;
       const flagH = 10*s, flagW = flagH*1.33, flagTop = gY - gR - 2*s - flagH*1.1;
       const live = Math.abs(nowMs() - Date.now()) < 30*60000;
       let temp = '', unit = '';
@@ -2589,7 +2652,7 @@ const LocGadget = (()=>{
         const F = !useCelsius();
         temp = ' ' + Math.round(F ? wx.f : (wx.f - 32)*5/9) + '°'; unit = F ? 'F' : 'C';
       }
-      const cityFont = `300 ${10*s}px Oswald, sans-serif`, unitFont = `300 ${7*s}px Oswald, sans-serif`;
+      const cityFont = `300 ${10*s*T}px Oswald, sans-serif`, unitFont = `300 ${7*s*T}px Oswald, sans-serif`;
       ctx.save();
       ctx.font = cityFont; const cityW = ctx.measureText(loc.name || '').width, tempW = ctx.measureText(temp).width;
       ctx.font = unitFont; const unitW = ctx.measureText(unit).width;
@@ -2598,7 +2661,7 @@ const LocGadget = (()=>{
       const lockX = temp ? Math.max(x0, gX - gR) : Math.max(x0, gX - totalW/2);
       geo = { s, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, unitFont, cityW, tempW, temp, unit, lockX };
       box = { x: x0 - 2, y: flagTop - 2, w: Math.max(gX + flagW, lockX + totalW) - x0 + 6, h: gBot + desc - flagTop + 4 };
-      tbox = { x: lockX - 2, y: gBot - 8*s - 2, w: totalW + 4, h: 8*s + desc + 4 };   // just the city + temperature text
+      tbox = { x: lockX - 2, y: gBot - 8*s*T - 2, w: totalW + 4, h: 8*s*T + desc + 4 };   // just the city + temperature text
       LabelLayer.obstacle(box);
     },
     draw(st){
@@ -2939,7 +3002,7 @@ const ISS = (()=>{
       text = `ISS in ${mins === 60 ? '1 h' : mins + ' min'} · ${clock}`;
     }
     if(a <= 0.01) return;
-    const e = entryPoint(p, st), s = (4/3)*Math.max(1, Math.min(1.4, L.R/150));   // 3.49: doubled; 4.19: a third smaller (×2 → ×4/3)
+    const e = entryPoint(p, st), s = (4/3)*Math.max(1, Math.min(1.4, L.R/150))*TextSize.canvas();   // 3.49: doubled; 4.19: a third smaller (×2 → ×4/3)
     ctx.save();
     ctx.font = `400 ${10*s}px Oswald, sans-serif`; ctx.textBaseline = 'alphabetic';
     // 3.72: digits drawn in fixed-width cells (Oswald's figures are proportional),
@@ -3227,15 +3290,16 @@ const AstroPanel = (()=>{
   /** City block — shared by the info panel and the location picker.
       c: {name, region, cc, lat, lon, tz};  cur: current weather (°F, mph, 15-min rain total in inches) or null;
       sun: {rise, set, polar}. */
-  function cityHTML(c, now, cur, f, sun){
+  function cityHTML(c, now, cur, f, sun, split){
     const tz = c.tz, ft = t => t == null ? '—' : Time.fmtTime(tz, t);
     const sub = [ [c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '), coord(c.lat, c.lon) ].filter(Boolean).join(' · ');
     const date = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
-    let h = hdr(flagImg(c.cc), c.name, sub)
+    const head = hdr(flagImg(c.cc), c.name, '');
+    let h = (split ? `<div class="apSub" style="margin-top:0">${sub}</div>` : hdr(flagImg(c.cc), c.name, sub))
       + `<div class="apNow">${nb(ft(now))} ${Time.zoneLabel(tz, now)}</div><div class="apDate">${date}</div>`;
     const rise = sun.polar === 'day' ? 'Up all day' : sun.polar === 'night' ? 'Down all day' : ft(sun.rise);
     const set = sun.polar ? '—' : ft(sun.set);
-    if(!cur){ h += grid([['Weather', 'Loading… (live site only)'], ['Sunrise', rise, 'Sunset', set]]); return h; }
+    if(!cur){ h += grid([['Weather', 'Loading… (live site only)'], ['Sunrise', rise, 'Sunset', set]]); return split ? { head, body:h } : h; }
     const U = Units, w = cur.wind, g = cur.gust;
     const dir = cur.dir != null && w >= 2 ? ' ' + compass(cur.dir) : '';
     const wind = w == null ? '—' : Math.round(w) < 1 ? 'Calm'
@@ -3246,7 +3310,7 @@ const AstroPanel = (()=>{
       ['Wind', wind, 'Humidity', rh],
       ['Cloud cover', cur.cloud == null ? '—' : `${Math.round(cur.cloud)}%`, 'Precipitation', cur.precip > 0 ? U.rain(cur.precip*4) : 'None'],
       ['Sunrise', rise, 'Sunset', set] ]);
-    return h;
+    return split ? { head, body:h } : h;
   }
 
   /* Daily cache: next planet events (scan ~800 days) */
@@ -3838,7 +3902,7 @@ const LocPicker = (()=>{
     // chosen city's label first (it has priority)
     let selLabel = null;
     if(selP){
-      g.font = '500 14px Oswald, sans-serif';
+      g.font = `500 ${14*TextSize.canvas()}px Oswald, sans-serif`;
       const w = g.measureText(sel.name).width, h = 16;
       for(const [dx, dy] of [[10, -h/2], [-10 - w, -h/2], [-w/2, -h - 9], [-w/2, 9]]){
         const r = { x: selP.x + dx, y: selP.y + dy, w, h };
@@ -3847,7 +3911,7 @@ const LocPicker = (()=>{
       if(!selLabel){ selLabel = { x: selP.x + 10, y: selP.y - h/2, w, h }; placed.push(selLabel); }
     }
     // 3.82: national and state/province capitals in a slightly larger bold face
-    const FONT = '400 11px Oswald, sans-serif', CAP_FONT = '600 12.5px Oswald, sans-serif';
+    const T = TextSize.canvas(), FONT = `400 ${11*T}px Oswald, sans-serif`, CAP_FONT = `600 ${12.5*T}px Oswald, sans-serif`;
     g.textBaseline = 'middle';
     for(const { c: k, p } of shown){
       g.font = k.cap ? CAP_FONT : FONT;
@@ -3878,7 +3942,7 @@ const LocPicker = (()=>{
         g.beginPath(); g.arc(p.x, p.y, 7, 0, Math.PI*2); g.fillStyle = 'rgba(255,255,255,0.95)'; g.fill();
         g.beginPath(); g.arc(p.x, p.y, 5, 0, Math.PI*2); g.fillStyle = 'rgba(220,30,30,0.97)'; g.fill();
         if(selLabel){
-          g.save(); g.font = '500 14px Oswald, sans-serif'; g.textBaseline = 'middle';
+          g.save(); g.font = `500 ${14*TextSize.canvas()}px Oswald, sans-serif`; g.textBaseline = 'middle';
           g.fillStyle = 'rgba(255,255,255,0.95)'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 3;
           g.fillText(sel.name, selLabel.x, selLabel.y + selLabel.h/2 + 0.5); g.restore();
         }
@@ -4275,8 +4339,9 @@ const LocPicker = (()=>{
     const t = nowMs(); let sun = {};
     try{ sun = Astro.sunDay(c.lat, c.lon, Time.localMidnight(c.tz, t)); }catch(_){}
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
-    const html = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar });
-    const box = $('lpCity'), wkey = html + '|' + box.clientWidth;
+    const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar }, true);
+    const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
+    const html = parts.body, box = $('lpCity'), wkey = html + '|' + box.clientWidth + '|' + textLarge;
     if(box.dataset.h !== wkey){ box.dataset.h = wkey; box.innerHTML = '<div class="ap"><div class="apSec">' + html + '</div></div>';
       const ap = box.firstChild, over = [...ap.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].some(e => e.scrollWidth > e.clientWidth + 1);
       if(over) ap.classList.add('c2'); }
@@ -4330,6 +4395,9 @@ const Settings = (()=>{
       opts:[['imperial','Imperial'], ['metric','Metric']],
       get: ()=> Units.metric() ? 'metric' : 'imperial',
       set: v => { Store.set('units', v); Store.set('tempUnit', v === 'metric' ? 'C' : 'F'); } },
+    { key:'text', name:'Text size', note:'Large: bigger text in panels, cards and on the clock',
+      opts:[['regular','Regular'], ['large','Large']],
+      get: ()=> textLarge ? 'large' : 'regular', set: v => TextSize.set(v) },
     { key:'labels', name:'Sky labels', note:'On: always shown. Off: shown when you tap the clock',
       opts:[['on','On'], ['off','Off']],
       get: ()=> labelsAlways ? 'on' : 'off', set: v => { labelsAlways = v === 'on'; Store.set('labelsAlways', labelsAlways); } },
