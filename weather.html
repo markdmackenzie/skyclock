@@ -288,7 +288,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.26 weather · 2026-12-06';
+const BUILD = '4.27 weather · 2026-12-06';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -454,7 +454,11 @@ const Time = (()=>{
       .formatToParts(new Date(t)).find(p=>p.type==='timeZoneName');
     const off = offsetMs(tz,t)/3600000, sign = off<0?'−':'+', a=Math.abs(off);
     const hh = Math.floor(a), mm = Math.round((a-hh)*60);
-    return `${name?name.value:''} (UTC${sign}${hh}${mm?':'+String(mm).padStart(2,'0'):''})`;
+    const utc = `UTC${sign}${hh}${mm?':'+String(mm).padStart(2,'0'):''}`;
+    // 4.27: a real zone name keeps the offset beside it ("PST (UTC−8)"); the browser's "GMT+1"
+    // fallback (most of the world) or plain GMT/UTC would just repeat it, so show only "UTC+1"
+    const nm = name ? name.value : '';
+    return !nm || /^(GMT|UTC)([+\-−]\d.*)?$/.test(nm) ? utc : `${nm} (${utc})`;
   }
   return { offset, offsetMs, wall, localMidnight, fmtTime, fmtDate, zoneLabel };
 })();
