@@ -117,16 +117,15 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #locPicker.lpPortrait #lpPanel{top:62%;left:0;right:0;bottom:0;width:auto;border-left:none;background:rgba(8,12,20,0.94);
   border-top:1px solid rgba(255,255,255,0.08);padding-bottom:var(--sab)}
 /* 4.10: the city name shares the top row with Close; the row sits 6 px lower */
-#locPicker.lpPortrait #lpBtns{height:46px;padding-top:6px}
-#lpBtns{height:calc(46px + var(--sat));box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + var(--sat)) calc(6px + var(--sar)) 0 12px}
+#locPicker.lpPortrait #lpBtns{height:0;padding:0}
+#lpBtns{height:var(--sat);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + var(--sat)) calc(6px + var(--sar)) 0 12px}
 #lpBtns #lpName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#lpClose{flex:none}
-#lpClose{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:rgba(255,255,255,0.85);cursor:pointer;
-  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;line-height:1;
-  height:30px;padding:0 14px;border-radius:6px}
-#lpClose:hover{color:#fff;background:rgba(255,255,255,0.16)}
-#lpClose:active{background:rgba(255,255,255,0.22)}
-#lpInfo{padding:4px calc(12px + var(--sar)) 4px 12px;display:flex;flex-direction:column;gap:3px}
+#lpClose.apX:active{background:rgba(255,255,255,0.22)}
+#lpBtns{padding:0 !important}
+#lpInfo{position:relative;padding:0 calc(14px + var(--sar)) 4px 14px}
+#lpInfo .apSec{padding-top:10px}
+#astro .ap > .apSec:first-child{padding-top:4px}
+#lpClose.apX{right:calc(10px + var(--sar))}
 #lpName{font-size:18px;font-weight:500;color:rgba(255,255,255,0.95);line-height:1.2}
 #lpCountryRow{display:flex;align-items:center;gap:6px;margin-top:2px}
 #lpFlag{width:16px;height:12px;object-fit:cover;border-radius:1px}
@@ -148,15 +147,37 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,0.8);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #astroPopup.open{display:block}
-#astroPopupContent td{font-size:10px !important}
-/* 4.08: the name stands out like the info panel's section titles; × in a rounded box like the panel's */
-#astroPopupContent tr:first-child td{font-size:17px !important;font-weight:400;color:rgba(255,255,255,0.95) !important;letter-spacing:.08em;padding:0 44px 8px 0 !important}
-/* 4.16: the body's picture 50% larger (14 → 21 px tall; the icons are drawn at 32 px, so they stay sharp) */
-#astroPopupContent tr:first-child td img{height:21px !important;width:auto !important;top:0 !important;margin-right:6px !important}
-#astroPopupContent tr:first-child td div{gap:9px !important}
-#astroPopupClose{position:absolute;top:8px;right:8px;width:32px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;
-  color:var(--ink);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:8px;cursor:pointer}
-#astroPopupClose svg{display:block}
+/* ── 4.26: one info-card style for the info panel, the sky-object overlay and the location picker ──
+   header: picture/flag (21 px) + name (17 px), one dim subtitle line; then a label/value grid
+   (two pairs per row, one pair when narrow; long values span the row). */
+.ap{font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;color:rgba(255,255,255,0.85)}
+.apSec{padding:12px 0 14px}
+.apSep{border-top:1px solid rgba(255,255,255,0.08)}
+.apHdr{display:flex;align-items:center;gap:9px;min-height:28px}
+.apHdr .pic{height:21px;width:auto;display:block;flex:none}
+.apHdr .flag{width:21px;height:16px;object-fit:cover;border-radius:2px;display:block;flex:none}
+.apName{font-size:17px;font-weight:400;color:rgba(255,255,255,0.95);letter-spacing:.06em;line-height:1.15}
+.apSub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:3px;line-height:1.35}
+.apNow{font-size:15px;color:rgba(255,255,255,0.92);margin-top:8px}
+.apDate{font-size:12px;color:rgba(255,255,255,0.6)}
+.apGrid{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);column-gap:10px;row-gap:4px;margin-top:9px;align-items:baseline}
+.ap.c2 .apGrid{grid-template-columns:max-content minmax(0,1fr)}
+.apL{font-size:10px;color:rgba(255,255,255,0.5);white-space:nowrap}
+.apV{font-size:12px;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apV.w{grid-column:2/-1;white-space:normal;overflow:visible}
+.apHead{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:.12em;text-transform:uppercase;margin:14px 0 2px}
+.apList{border-collapse:collapse;margin-top:6px}
+.apList td{padding:2px 14px 2px 0;white-space:nowrap;vertical-align:baseline}
+.apList td.apL{padding-bottom:3px}
+.apDim{color:rgba(255,255,255,0.6);font-size:11px}
+/* the overlay sizes to its content; the × sits 10 px in from the card's top-right corner (same everywhere) */
+#astroPopup .ap .apGrid{grid-template-columns:max-content max-content max-content max-content}
+#astroPopup .apSec{padding:0}
+#astroPopup .apX{top:9px;right:9px}   /* inside its 1 px border → 10 px from the card's edge */
+.apX{position:absolute;top:10px;right:10px;width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px;cursor:pointer}
+.apX svg{display:block}
+#astroPopup .apHdr,#lpInfo .apHdr{padding-right:46px}
 /* Splitter between clock and panel (44 px hit area) */
 #splitGrip{display:none;position:fixed;z-index:11;top:0;bottom:0;width:44px;margin-left:-22px;
   cursor:ew-resize;touch-action:none;align-items:center;justify-content:center}
@@ -171,10 +192,11 @@ body.splitting{cursor:ew-resize;user-select:none;-webkit-user-select:none}
 body.portrait.splitting{cursor:ns-resize}
 /* 3.74: the header (INFO + ×) stays pinned at the top while the panel scrolls */
 #panelHead{display:flex;align-items:center;justify-content:space-between;
-  font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--ink-dim);margin-bottom:4px;
-  position:sticky;top:0;z-index:2;background:#070c18;padding:8px 0 6px;box-shadow:0 -2px 0 #070c18}
-body.landscape #panelHead{padding-top:calc(8px + var(--sat))}
-#btnClose{width:32px;height:26px;padding:0;display:flex;align-items:center;justify-content:center}   /* 3.75: drawn ×, exactly centred */
+  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.75);
+  position:sticky;top:0;z-index:2;background:#070c18;padding:10px 0 6px;margin-right:-6px;box-shadow:0 -2px 0 #070c18}   /* 4.26: × 10 px from the top and right */
+body.landscape #panelHead{padding-top:calc(10px + var(--sat))}
+#btnClose{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;
+  color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22)}
 #btnClose svg{display:block}
 
 
@@ -242,25 +264,19 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
     <div id="lpResults"></div>
   </div>
   <div id="lpPanel">
-    <div id="lpBtns"><div id="lpName"></div><button id="lpClose">Close</button></div>
+    <div id="lpBtns"></div>
     <div id="lpInfo">
-      <div id="lpCountryRow"><img id="lpFlag" alt=""><span id="lpCountry"></span></div>
-      <div id="lpCoord"></div>
-      <div id="lpTime"></div>
-      <div id="lpDate"></div>
-      <div class="lpKV"><span>Sunrise</span><span id="lpRise"></span></div>
-      <div class="lpKV"><span>Sunset</span><span id="lpSet"></span></div>
-      <div id="lpTemp"></div>
-      <div id="lpWx"></div>
+      <button id="lpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <div id="lpCity"></div>
       <div id="lpHint" style="display:none"></div>
     </div>
   </div>
 </div>
-<div id="astroPopup" role="dialog" aria-label="Sky object info"><div id="astroPopupContent"></div><button id="astroPopupClose" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+<div id="astroPopup" role="dialog" aria-label="Sky object info"><div id="astroPopupContent"></div><button id="astroPopupClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
 <div id="splitGrip" role="separator" aria-label="Drag to resize panel"></div>
 
 <div id="panel" aria-label="Info">
-  <div id="panelHead"><span>INFO</span><button id="btnClose" aria-label="Close info panel"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+  <div id="panelHead"><span>INFO</span><button id="btnClose" aria-label="Close info panel"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
 
   <div class="sec" id="astroSec"><div id="astro"></div></div>
 
@@ -272,7 +288,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.25 test · 2026-12-05';
+const BUILD = '4.26 test · 2026-12-06';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3001,15 +3017,26 @@ const $ = id => document.getElementById(id);
    monospace, 4-column label/value rows, icon + name headers, hairlines,
    Jupiter followed by the Galilean moon strip (SVG).
    ════════════════════════════════════════════════════════════════════ */
+/* 4.26: one imperial/metric switch for the whole UI (temperature, wind, rain, distance).
+   For now it follows the existing °F/°C setting; a Settings switch will set 'units'. */
+const Units = {
+  metric(){ const u = Store.get('units', null); return u ? u === 'metric' : Store.get('tempUnit', 'F') === 'C'; },
+  temp(f){ return f == null ? '—' : Math.round(this.metric() ? (f - 32)*5/9 : f) + '°'; },
+  speed(mph){ return Math.round(this.metric() ? mph*1.609344 : mph); },
+  speedUnit(){ return this.metric() ? 'km/h' : 'mph'; },
+  rain(inPerH){ return this.metric() ? (inPerH*25.4).toFixed(1) + '\u00a0mm/h' : inPerH.toFixed(2) + '\u00a0in/h'; },
+};
+const regionNameOf = (()=>{ try{ const dn = new Intl.DisplayNames(['en'], { type:'region' }); return cc => { try{ return dn.of(cc); }catch(_){ return cc; } }; }catch(_){ return cc => cc; } })();
+
 const AstroPanel = (()=>{
   const AU = 149597870.7, MI = 1.609344;
-  /** Original format: "1.02 AU / 152M km / 95M mi" (km/mi only below 0.01 AU) */
+  /** 4.26: "8.99 AU · 836M mi" — AU (beyond the Moon) plus the chosen unit, 3 significant figures */
   function fmtDistance(km){
     if(km == null) return '—';
-    const au = km/AU, mi = km/MI;
-    const short = (v, u) => v >= 1e9 ? Math.round(v/1e9)+'B '+u : v >= 1e6 ? Math.round(v/1e6)+'M '+u
-                          : v >= 1e3 ? Math.round(v/1e3)+'K '+u : Math.round(v)+' '+u;
-    return (au >= 0.01 ? au.toFixed(2)+' AU / ' : '') + short(km,'km') + ' / ' + short(mi,'mi');
+    const au = km/AU, metric = Units.metric(), v = metric ? km : km/MI, u = metric ? 'km' : 'mi';
+    const sig = x => x >= 100 ? Math.round(x).toString() : x.toPrecision(3);
+    const short = v >= 1e9 ? sig(v/1e9)+'B' : v >= 1e6 ? sig(v/1e6)+'M' : v >= 1e3 ? sig(v/1e3)+'K' : Math.round(v).toString();
+    return (au >= 0.01 ? au.toFixed(2)+' AU · ' : '') + short + '\u00a0' + u;
   }
   const compass = az => ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(az/22.5) % 16];
 
@@ -3021,8 +3048,7 @@ const AstroPanel = (()=>{
     const dpr = Math.min(3, window.devicePixelRatio || 1), lw = wide ? 48 : 32, sz = 32;
     const c = document.createElement('canvas'); c.width = lw*dpr; c.height = sz*dpr;
     const g = c.getContext('2d'); g.scale(dpr, dpr); g.translate(lw/2, sz/2); draw(g);
-    const w = wide ? 21 : 14;
-    return (iconCache[k] = `<img src="${c.toDataURL()}" style="width:${w}px;height:14px;vertical-align:middle;position:relative;top:-1px;margin-right:4px" alt="">`);
+    return (iconCache[k] = `<img class="pic" src="${c.toDataURL()}" style="width:${wide ? 31.5 : 21}px;height:21px" alt="">`);   // 4.26: 21 px everywhere
   }
   const disc = (g, r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(0,0,r,0,Math.PI*2); g.fill(); };
   const ICONS = {
@@ -3105,163 +3131,161 @@ const AstroPanel = (()=>{
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px;margin:4px auto;overflow:visible" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
   }
 
-  /* ── Table helpers (original styling) ── */
-  /* Two layouts: 'double' (label value label value) and 'single' (one
-     label/value pair per row). Double is always tried first; single is used
-     only if something in the double layout doesn't fit (a label or value
-     wider than its column) — e.g. a landscape side panel dragged narrow.
-     Paired cells never wrap, so "doesn't fit" = the cell overflows.          */
+  /* ── 4.26: rationalized info cards ──
+     Same structure for every body:  Rise | Set · Transit | Max altitude · Altitude | Azimuth
+     · Magnitude | Illumination · (body extras) · Next · Distance. Constellation lives in the
+     subtitle ("Planet · in Pisces"). Formats: true minus sign, "8 h 37 min", "9 min 19 s",
+     dates with the year only when it isn't this year, one unit system (Units).            */
   let cols = 4, lastOverflow = [];
-  const LBL = 'padding:1px 6px 1px 0;opacity:.7;font-size:10px;white-space:nowrap;overflow:hidden;text-align:left;vertical-align:top';
-  // Values may wrap between words (e.g. "Waning / gibbous", as in the original panel);
-  // times, dates and directions are glued with no-break spaces so they never split.
-  // A cell "doesn't fit" only if a label, or an unbreakable piece of a value, overflows.
-  const VAL = 'padding:1px 6px 1px 0;text-align:left;vertical-align:top;white-space:normal;overflow:hidden';
+  const esc = v => String(v);
   const nb = v => String(v).replace(/ (AM|PM)\b/g, '\u00a0$1').replace(/° (?=[A-Z])/g, '°\u00a0')
-                          .replace(/\b([A-Z][a-z]{2}) (\d)/g, '$1\u00a0$2').replace(/(\d) (days?|h|m)\b/g, '$1\u00a0$2');
-  const WIDE = 'padding:1px 6px 1px 0;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:10px';
-  const hr = () => `<tr><td colspan="${cols}" style="padding:0"><hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:8px 0 4px"></td></tr>`;   // 4.07: +4px above, so the gap below the last line matches the gap above the next name
-  const hd = (ic, name) => `<tr><td colspan="${cols}" style="padding:4px 0 6px;font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:.06em"><div style="display:flex;align-items:center;gap:4px">${ic?`<span>${ic}</span>`:''}<span>${name}</span></div></td></tr>`;
-  const pair = (l, v) => `<tr><td data-fit style="${LBL}">${l}</td><td style="${WIDE};font-size:11px">${v}</td></tr>`;
-  const row = (l1, v1, l2, v2) => cols === 2
-    ? pair(l1, v1) + (l2 ? pair(l2, v2) : '')
-    : `<tr><td data-fit style="${LBL}">${l1}</td><td data-fit style="${VAL}">${nb(v1)}</td><td data-fit style="${LBL}">${l2||''}</td><td data-fit style="${VAL}">${nb(v2||'')}</td></tr>`;
-  const wide = (l, v) => `<tr><td data-fit style="${LBL}">${l}</td><td colspan="${cols-1}" style="${WIDE}">${v}</td></tr>`;
-  const colgroup = () => cols === 2
-    ? '<colgroup><col style="width:104px"><col></colgroup>'
-    : '<colgroup><col style="width:23.5%"><col style="width:26.5%"><col style="width:23.5%"><col style="width:26.5%"></colgroup>';
+                          .replace(/\b([A-Z][a-z]{2}) (\d)/g, '$1\u00a0$2').replace(/(\d) (days?|h|min|s|mph|km\/h)\b/g, '$1\u00a0$2');
+  const num = (v, d) => (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d);
+  const hdr = (pic, name, sub) => `<div class="apHdr">${pic || ''}<div class="apName">${esc(name)}</div></div>` + (sub ? `<div class="apSub">${sub}</div>` : '');
+  const grid = rows => '<div class="apGrid">' + rows.filter(Boolean).map(r => r.length === 2
+      ? `<div class="apL">${r[0]}</div><div class="apV w">${r[1]}</div>`
+      : cols === 2
+        ? `<div class="apL">${r[0]}</div><div class="apV">${nb(r[1])}</div>` + (r[2] ? `<div class="apL">${r[2]}</div><div class="apV">${nb(r[3])}</div>` : '')
+        : `<div class="apL">${r[0]}</div><div class="apV">${nb(r[1])}</div><div class="apL">${r[2]||''}</div><div class="apV">${nb(r[3]||'')}</div>`).join('') + '</div>';
+  const sec = inner => `<div class="apSec">${inner}</div>`;
+  const SEP = '<div class="apSep"></div>';
+  const coord = (lat, lon) => `${Math.abs(lat).toFixed(2)}°\u00a0${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°\u00a0${lon >= 0 ? 'E' : 'W'}`;
+  const flagImg = cc => /^[a-z]{2}$/i.test(cc || '') ? `<img class="flag" src="https://flagcdn.com/40x30/${cc.toLowerCase()}.png" alt="" onerror="this.remove()">` : '';
+  const TYPE = { sun:'Star', moon:'Moon', ceres:'Dwarf planet', pluto:'Dwarf planet' };
+
+  /** City block — shared by the info panel and the location picker.
+      c: {name, region, cc, lat, lon, tz};  cur: current weather (°F, mph, 15-min rain total in inches) or null;
+      sun: {rise, set, polar}. */
+  function cityHTML(c, now, cur, f, sun){
+    const tz = c.tz, ft = t => t == null ? '—' : Time.fmtTime(tz, t);
+    const sub = [ [c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '), coord(c.lat, c.lon) ].filter(Boolean).join(' · ');
+    const date = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
+    let h = hdr(flagImg(c.cc), c.name, sub)
+      + `<div class="apNow">${nb(ft(now))} ${Time.zoneLabel(tz, now)}</div><div class="apDate">${date}</div>`;
+    const rise = sun.polar === 'day' ? 'Up all day' : sun.polar === 'night' ? 'Down all day' : ft(sun.rise);
+    const set = sun.polar ? '—' : ft(sun.set);
+    if(!cur){ h += grid([['Weather', 'Loading… (live site only)'], ['Sunrise', rise, 'Sunset', set]]); return h; }
+    const U = Units, w = cur.wind, g = cur.gust;
+    const dir = cur.dir != null && w >= 2 ? ' ' + compass(cur.dir) : '';
+    const wind = w == null ? '—' : Math.round(w) < 1 ? 'Calm'
+      : (g != null && U.speed(g) > U.speed(w) ? `${U.speed(w)}–${U.speed(g)}` : `${U.speed(w)}`) + ' ' + U.speedUnit() + dir;
+    const rh = cur.rh == null ? '—' : `${Math.round(cur.rh)}%` + (cur.rhTrend > 0 ? '\u00a0↑' : cur.rhTrend < 0 ? '\u00a0↓' : '');
+    h += grid([
+      ['Temp', U.temp(f), 'Conditions', cur.code == null ? '—' : `${Weather.emoji(cur.code, cur.day)} ${Weather.label(cur.code)}`],
+      ['Wind', wind, 'Humidity', rh],
+      ['Cloud cover', cur.cloud == null ? '—' : `${Math.round(cur.cloud)}%`, 'Precipitation', cur.precip > 0 ? U.rain(cur.precip*4) : 'None'],
+      ['Sunrise', rise, 'Sunset', set] ]);
+    return h;
+  }
 
   /* Daily cache: next planet events (scan ~800 days) */
   let evKey = '', events = {};
 
   /** Renders every body into the panel, or — with `only` — one body into `target` (the tap popup). */
-  function render(st, target, only, font){
-    font = font || 'ui-monospace,Menlo,Consolas,monospace';
+  function render(st, target, only){
     const { loc } = st, tz = loc.tz, now = st.now, d = st.day;
     const box = target || $('astro');
     const f = t => t==null ? '—' : Time.fmtTime(tz, t);
-    const fd = t => t==null ? '—' : new Date(t).toLocaleDateString('en-US',{timeZone:tz, month:'short', day:'numeric'});
-    const fdy = t => t==null ? '—' : new Date(t).toLocaleDateString('en-US',{timeZone:tz, month:'short', day:'numeric', year:'numeric'});
-    const alt = a => (a + Astro.refraction(a)).toFixed(1) + '°';
+    const yearOf = t => new Date(t).toLocaleDateString('en-US', { timeZone:tz, year:'numeric' });
+    const fdate = t => t==null ? '—' : new Date(t).toLocaleDateString('en-US', { timeZone:tz, month:'short', day:'numeric', ...(yearOf(t) !== yearOf(now) ? { year:'numeric' } : {}) });
+    const alt = a => num(a + Astro.refraction(a), 1) + '°';
+    const deg = a => a == null ? '—' : num(a, 1) + '°';
     const azs = az => `${Math.round(az)}° ${compass(az)}`;
     const ev = (e, k) => e.polar ? (e.polar==='up' ? 'Up all day' : 'Down all day') : f(e[k]);
+    const sub = (name, ra, dec) => `${TYPE[name] || 'Planet'} · in ${Constellation.zodiac(ra, dec, now)}`;
     if(evKey !== st.dayKey){ evKey = st.dayKey; events = {}; for(const n of Sky.PLANETS) events[n] = PlanetEvents.next(n, now); }
 
     const build = () => {
-    let html = '';
-    // ── Weather (3.77): city, current conditions, 10-day forecast — as in the original project.
-    //    Network: Open-Meteo, GitHub Pages only (blocked in the Claude preview).
+    const parts = [];
+    // ── City: header, local time, current weather, sun times; then the 10-day forecast
     if(!only){
-      const W = LocGadget.weather, C = LocGadget.useCelsius();
-      const T = v => v == null ? '—' : C ? `${Math.round((v - 32)*5/9)}°C` : `${Math.round(v)}°F`;
-      const T2 = v => v == null ? '—' : C ? `${Math.round((v - 32)*5/9)}°` : `${Math.round(v)}°`;
-      const cc = (loc.cc || '').toLowerCase();
-      const flagImg = /^[a-z]{2}$/.test(cc) ? `<img src="https://flagcdn.com/32x24/${cc}.png" alt="" style="width:16px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:4px" onerror="this.remove()">` : '';
-      html += hd(flagImg, loc.name + (loc.region ? ', ' + loc.region : ''));
-      // 4.04: the place's local time and date under its name
-      const dateStr = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
-      html += `<tr><td colspan="${cols}" style="padding:0 0 6px;opacity:.8">${nb(f(now))} ${Time.zoneLabel(tz, now)} · ${dateStr}</td></tr>`;
-      if(!W || !W.cur) html += wide('Weather', 'Loading… (live site only)');
-      else {
-        const k = W.cur;
-        // 3.79: "6 to 14 mph" (sustained to gusts) — short enough not to wrap
-        const wind = k.wind == null ? '—' : (k.gust != null && Math.round(k.gust) > Math.round(k.wind) ? `${Math.round(k.wind)} to ${Math.round(k.gust)}\u00a0mph` : `${Math.round(k.wind)}\u00a0mph`);
-        html += row('Temp', T(W.f) + (C ? '' : ` / ${Math.round((W.f - 32)*5/9)}°C`), 'Cloud cover', k.cloud == null ? '—' : `${Math.round(k.cloud)}%`)
-              + row('Conditions', `${Weather.emoji(k.code, k.day)} ${Weather.label(k.code)}`, 'Precipitation', k.precip > 0 ? `${(k.precip*4).toFixed(2)} in/h` : 'none')   // 3.96: live value is a 15-min total
-              + row('Wind', wind, 'Direction', k.dir == null ? '—' : compass(k.dir))
-              + row('Humidity', k.rh == null ? '—' : `${Math.round(k.rh)}%` + (k.rhTrend > 0 ? '\u00a0↑' : k.rhTrend < 0 ? '\u00a0↓' : ''), '', '');
-        // 10 days, one line each: day | icon high / low | chance of rain
-        const DAYCELL = 'padding:1px 6px 1px 0;text-align:left;vertical-align:top;white-space:nowrap';
-        W.days.forEach((dd, i) => {
+      const W = LocGadget.weather;
+      let h = cityHTML(loc, now, W && W.cur ? W.cur : null, W ? W.f : null, { rise:d.rise, set:d.set, polar:d.polar });
+      if(W && W.days && W.days.length){
+        h += '<div class="apHead">10-day forecast</div><table class="apList">' + W.days.map((dd, i) => {
           const [y, m, dm] = dd.date.split('-').map(Number);
-          const name = i === 0 ? 'Today' : new Date(Date.UTC(y, m - 1, dm, 12)).toLocaleDateString('en-US', { timeZone:'UTC', weekday:'short', month:'short', day:'numeric' });
-          const pop = dd.pop != null && dd.pop >= 20 ? `<span style="opacity:.6;font-size:10px">&nbsp;&nbsp;💧${dd.pop}%</span>` : '';
-          html += `<tr><td data-fit style="${LBL}">${name}</td><td colspan="${cols-1}" style="${DAYCELL}">${Weather.emoji(dd.code, true)}&nbsp;${T2(dd.hi)}&nbsp;/&nbsp;${T2(dd.lo)}${pop}</td></tr>`;
-        });
+          const name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.UTC(y, m - 1, dm, 12)).toLocaleDateString('en-US', { timeZone:'UTC', weekday:'short', month:'short', day:'numeric' });
+          const pop = dd.pop != null && dd.pop >= 20 ? `💧${dd.pop}%` : '';
+          return `<tr><td class="apL">${nb(name)}</td><td class="apV">${Weather.emoji(dd.code, true)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
+        }).join('') + '</table>';
       }
-      html += hr();
+      parts.push(sec(h));
     }
     // ── Sun
     if(!only || only === 'sun'){
-    const sunEq = Sky.sunEquatorial(now);
-    let len = '—';
-    if(d.polar==='day') len = '24 h'; else if(d.polar==='night') len = '0 h';
-    else if(d.rise!=null && d.set!=null){ const m = Math.round(((d.set-d.rise+86400000)%86400000)/60000); len = `${Math.floor(m/60)}h ${m%60}m`; }
-    html += hd(ICONS.sun(), 'Sun')
-      + row('Rise', d.polar==='day' ? 'Up all day' : d.polar==='night' ? 'Down all day' : f(d.rise), 'Solar noon', f(d.noon))
-      + row('Set', d.polar ? '—' : f(d.set), 'Day length', len)
-      + row('Civil dawn', f(d.dawn), 'Civil dusk', f(d.dusk))
-      + row('Altitude now', alt(st.sun.alt), 'Altitude max', d.noonAlt.toFixed(1)+'°')
-      + row('Azimuth', azs(st.sun.az), 'Sky', Astro.phaseName(st.sun.alt))
-      + row('Constellation', Constellation.zodiac(sunEq.ra, sunEq.dec, now), '', '')
-      + wide('Distance', fmtDistance(sunEq.distKm));
+      const sunEq = Sky.sunEquatorial(now);
+      let len = '—';
+      if(d.polar==='day') len = '24 h'; else if(d.polar==='night') len = '0 h';
+      else if(d.rise!=null && d.set!=null){ const m = Math.round(((d.set-d.rise+86400000)%86400000)/60000); len = `${Math.floor(m/60)} h ${m%60} min`; }
+      parts.push(sec(hdr(ICONS.sun(), 'Sun', sub('sun', sunEq.ra, sunEq.dec)) + grid([
+        ['Rise', d.polar==='day' ? 'Up all day' : d.polar==='night' ? 'Down all day' : f(d.rise), 'Set', d.polar ? '—' : f(d.set)],
+        ['Transit', f(d.noon), 'Max altitude', deg(d.noonAlt)],
+        ['Altitude', alt(st.sun.alt), 'Azimuth', azs(st.sun.az)],
+        ['Day length', len, 'Sky', Astro.phaseName(st.sun.alt)],
+        ['Civil dawn', f(d.dawn), 'Civil dusk', f(d.dusk)],
+        ['Distance', fmtDistance(sunEq.distKm)] ])));
     }
     // ── Moon
     if(!only || only === 'moon'){
-    const mo = st.sky.moon, md = d.moon || {};
-    const nextFull = (d.phases||[]).find(p => p.name==='Full moon' && p.t > now), nextNew = (d.phases||[]).find(p => p.name==='New moon' && p.t > now);
-    html += (only ? '' : hr()) + hd(ICONS.moon(mo), 'Moon')
-      + row('Rise', md.rise!==undefined ? ev(md,'rise') : '—', 'Transit', md.transit ? f(md.transit) : '—')
-      + row('Set', md.set!==undefined ? ev(md,'set') : '—', 'Constellation', Constellation.zodiac(mo.ra, mo.dec, now))
-      + row('Altitude now', alt(mo.alt), 'Altitude max', md.transitAlt!=null ? md.transitAlt.toFixed(1)+'°' : '—')
-      + row('Azimuth', azs(mo.az), 'Age', (mo.age/360*29.53).toFixed(1)+' days')
-      + row('Phase', Sky.moonPhaseName(mo.age), 'Illumination', (mo.illum*100).toFixed(0)+'%')
-      + row('Next full', nextFull ? fd(nextFull.t) : '—', 'Next new', nextNew ? fd(nextNew.t) : '—')
-      + wide('Distance', fmtDistance(mo.distKm));
+      const mo = st.sky.moon, md = d.moon || {};
+      const nextFull = (d.phases||[]).find(p => p.name==='Full moon' && p.t > now), nextNew = (d.phases||[]).find(p => p.name==='New moon' && p.t > now);
+      const i = Math.acos(Math.max(-1, Math.min(1, 2*mo.illum - 1)))/DEG;                 // phase angle from the lit fraction
+      const mag = -12.73 + 0.026*i + 4e-9*Math.pow(i, 4);                                  // Allen's formula
+      parts.push(sec(hdr(ICONS.moon(mo), 'Moon', sub('moon', mo.ra, mo.dec)) + grid([
+        ['Rise', md.rise!==undefined ? ev(md,'rise') : '—', 'Set', md.set!==undefined ? ev(md,'set') : '—'],
+        ['Transit', md.transit ? f(md.transit) : '—', 'Max altitude', deg(md.transitAlt)],
+        ['Altitude', alt(mo.alt), 'Azimuth', azs(mo.az)],
+        ['Magnitude', num(mag, 1), 'Illumination', (mo.illum*100).toFixed(0)+'%'],
+        ['Phase', Sky.moonPhaseName(mo.age), 'Age', (mo.age/360*29.53).toFixed(1)+' days'],
+        ['Next new', nextNew ? fdate(nextNew.t) : '—', 'Next full', nextFull ? fdate(nextFull.t) : '—'],
+        ['Distance', fmtDistance(mo.distKm)] ])));
     }
     // ── Planets
     for(const pl of st.sky.planets){
       if(only && only !== pl.name) continue;
       const e = (d.planets||{})[pl.name] || {}, S = PLANET_STYLE[pl.name], nx = events[pl.name];
       const inner = pl.name==='mercury' || pl.name==='venus';
-      html += (only ? '' : hr()) + hd(ICONS[pl.name](pl), S.label)
-        + row('Rise', e.rise!==undefined ? ev(e,'rise') : '—', 'Transit', e.transit ? f(e.transit) : '—')
-        + row('Set', e.set!==undefined ? ev(e,'set') : '—', 'Constellation', Constellation.zodiac(pl.ra, pl.dec, now))
-        + row('Altitude now', alt(pl.alt), 'Altitude max', e.transitAlt!=null ? e.transitAlt.toFixed(1)+'°' : '—')
-        + row('Azimuth', azs(pl.az), 'Magnitude', (pl.mag < 0 ? '−' : '') + Math.abs(pl.mag).toFixed(1));
+      const rows = [
+        ['Rise', e.rise!==undefined ? ev(e,'rise') : '—', 'Set', e.set!==undefined ? ev(e,'set') : '—'],
+        ['Transit', e.transit ? f(e.transit) : '—', 'Max altitude', deg(e.transitAlt)],
+        ['Altitude', alt(pl.alt), 'Azimuth', azs(pl.az)],
+        ['Magnitude', num(pl.mag, 1), 'Illumination', pl.illum != null ? (pl.illum*100).toFixed(0)+'%' : '—'] ];
       if(inner){
         const el = PlanetEvents.signedElong(pl.name, now);
-        const phase = (pl.illum < 0.5 ? 'Crescent' : 'Gibbous') + ' · ' + (el >= 0 ? 'evening sky' : 'morning sky');
-        html += row('Elongation', `${Math.abs(el).toFixed(1)}° ${el >= 0 ? 'E' : 'W'}`, 'Illumination', (pl.illum*100).toFixed(0)+'%') + wide('Phase', phase);
-        if(nx){ const days = Math.max(0, Math.round((nx.t - now)/86400000)); html += wide('Next', `${nx.event} in ${days===1 ? '1 day' : days+' days'}`); }
-      } else if(nx){
-        html += wide('Next', `${nx.event} on ${fdy(nx.t)}`);
+        rows.push(['Phase', (pl.illum < 0.5 ? 'Crescent' : 'Gibbous') + ', ' + (el >= 0 ? 'evening sky' : 'morning sky'), 'Elongation', `${Math.abs(el).toFixed(1)}° ${el >= 0 ? 'E' : 'W'}`]);
       }
-      if(pl.name === 'saturn') html += wide('Rings', `tilted ${Math.abs(pl.poleB).toFixed(1)}° (${pl.poleB >= 0 ? 'north' : 'south'} face)`);
-      html += wide('Distance', fmtDistance(pl.distAU*AU));
-      if(pl.name === 'jupiter') html += `<tr><td colspan="${cols}" style="padding:10px 0 0;text-align:center">${galileanSVG(now)}</td></tr>`;
+      if(pl.name === 'saturn') rows.push(['Rings', `${Math.abs(pl.poleB).toFixed(1)}° open, ${pl.poleB >= 0 ? 'north' : 'south'} face`]);
+      if(nx) rows.push(['Next', `${nx.event} on ${fdate(nx.t)}`]);
+      rows.push(['Distance', fmtDistance(pl.distAU*AU)]);
+      let h = hdr(ICONS[pl.name](pl), S.label, sub(pl.name, pl.ra, pl.dec)) + grid(rows);
+      if(pl.name === 'jupiter') h += `<div style="padding-top:10px;text-align:center">${galileanSVG(now)}</div>`;
+      parts.push(sec(h));
     }
-    // ── International Space Station: next 5 visible passes (full panel only, 3.69)
+    // ── International Space Station: next 5 visible passes (full panel only)
     if(!only && ISS.tleEpoch){
       ISS.ensure(now, st.loc);
       const ps = ISS.passes.filter(q => q.end > now && q.maxAlt >= 10).slice(0, 5);
-      html += hr() + hd(ICONS.iss(), 'International Space Station');
-      if(!ps.length) html += wide('Next pass', 'none visible in the next 10 days');
-      else {
-        const TH = 'padding:1px 6px 2px 0;opacity:.7;font-size:10px;font-weight:normal;text-align:left;white-space:nowrap';
-        const TD = 'padding:1px 6px 1px 0;text-align:left;white-space:nowrap';
+      let h = hdr(ICONS.iss(), 'International Space Station', ps.length ? 'Visible passes · next 10 days' : 'No visible passes in the next 10 days');
+      if(ps.length){
         const day = t => new Date(t).toLocaleDateString('en-US', { timeZone:tz, weekday:'short', month:'short', day:'numeric' });
-        const dur = q => { const sec = Math.round((q.end - q.start)/1000); return `${Math.floor(sec/60)}\u00a0min ${String(sec%60).padStart(2,'0')}\u00a0s`; };
-        const mag = m => `${m < 0 ? '−' : ''}${Math.abs(m).toFixed(1)}`;
-        html += `<tr><td colspan="${cols}" style="padding:0"><table style="border-collapse:collapse;width:100%;font-size:11px;color:inherit;font-family:inherit">`
-          + `<tr><th style="${TH}">Date</th><th style="${TH}">Time</th><th style="${TH}">Duration</th><th style="${TH}">Max brightness</th></tr>`
-          + ps.map(q => `<tr><td style="${TD}">${day(q.start).replace(' ', '\u00a0')}</td><td style="${TD}">${nb(f(q.start))}</td><td style="${TD}">${dur(q)}</td><td style="${TD}">mag\u00a0${mag(q.minMag)}</td></tr>`).join('')
-          + `</table></td></tr>`;
+        const dur = q => { const sec = Math.round((q.end - q.start)/1000); return `${Math.floor(sec/60)} min ${sec%60} s`; };
+        h += '<table class="apList"><tr><td class="apL">Date</td><td class="apL">Time</td><td class="apL">Duration</td><td class="apL">Magnitude</td></tr>'
+          + ps.map(q => `<tr><td class="apV">${nb(day(q.start))}</td><td class="apV">${nb(f(q.start))}</td><td class="apV">${nb(dur(q))}</td><td class="apV">${num(q.minMag, 1)}</td></tr>`).join('')
+          + '</table>';
       }
       const ageD = (now - ISS.tleEpoch)/86400000;
-      if(ageD >= 1.5) html += wide('Orbit data', `${Math.round(ageD)} days old${ageD > 7 ? ' — times may be off' : ''}`);   // shown only when not current (3.70)
+      if(ageD >= 1.5) h += grid([['Orbit data', `${Math.round(ageD)} days old${ageD > 7 ? ' — times may be off' : ''}`]]);   // only when not current (3.70)
+      parts.push(sec(h));
     }
-    if(!only) html += hr();
-    return `<table style="font-size:11px;color:rgba(255,255,255,${only ? 0.8 : 0.55});font-family:${font};border-collapse:collapse;${target ? 'width:auto;table-layout:auto' : 'width:100%;table-layout:fixed'}">${target ? '' : colgroup()}${html}</table>`;
+    return `<div class="ap${cols === 2 ? ' c2' : ''}">${parts.join(SEP)}</div>` + (only ? '' : SEP);
     };
-    // Popup: always two pairs per row, sized to its content (as in the original overlay).
+    // Overlay: always two pairs per row, sized to its content.
     if(target){ cols = 4; box.innerHTML = build(); return; }
-    // Try two pairs per row; fall back to one pair per row only if a cell overflows.
+    // Panel: two pairs per row; one pair per row only if a value or label doesn't fit.
     cols = 4; box.innerHTML = build();
-    const over = [...box.querySelectorAll('td[data-fit]')].filter(td => td.scrollWidth > td.clientWidth + 1);
-    if(!target) lastOverflow = over.map(td => `${td.textContent} (${td.scrollWidth}>${td.clientWidth})`);
-    const overflow = over.length > 0;
-    if(overflow){ cols = 2; box.innerHTML = build(); }
+    const over = [...box.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].filter(el => el.scrollWidth > el.clientWidth + 1);
+    lastOverflow = over.map(el => `${el.textContent} (${el.scrollWidth}>${el.clientWidth})`);
+    if(over.length){ cols = 2; box.innerHTML = build(); }
   }
   // Re-layout right away when the panel's width changes (splitter drag, rotation)
   if(window.ResizeObserver){
@@ -3269,8 +3293,8 @@ const AstroPanel = (()=>{
     new ResizeObserver(entries => { const w = Math.round(entries[0].contentRect.width); if(w !== lastW){ lastW = w; lastPanel = 0; } })
       .observe(document.getElementById('astro'));
   }
-  return { render, galileanSVG, fmtDistance, overflowReport: () => lastOverflow,
-           renderOne: (st, el, name) => render(st, el, name, "Oswald,sans-serif") };
+  return { render, galileanSVG, fmtDistance, cityHTML, overflowReport: () => lastOverflow,
+           renderOne: (st, el, name) => render(st, el, name) };
 })();
 
 
@@ -4079,36 +4103,23 @@ const LocPicker = (()=>{
     try{
       // 3.97: current conditions too, for a one-line summary under the temperature
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lon.toFixed(3)}`
-        + `&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`, { cache:'no-store' });
+        + `&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`, { cache:'no-store' });
       const j = await r.json(), k = j && j.current, f = k && k.temperature_2m;
-      if(typeof f === 'number'){ wx[key] = { at: Date.now(), f, code: k.weather_code, cloud: k.cloud_cover, wind: k.wind_speed_10m, dir: k.wind_direction_10m, day: k.is_day === 1 }; if(isOpen) panel(); }
+      if(typeof f === 'number'){ wx[key] = { at: Date.now(), f, code: k.weather_code, cloud: k.cloud_cover, wind: k.wind_speed_10m, gust: k.wind_gusts_10m,
+        dir: k.wind_direction_10m, rh: k.relative_humidity_2m, precip: k.precipitation, day: k.is_day === 1 }; if(isOpen) panel(); }
     }catch(_){ /* blocked in the Claude preview, or offline */ }
   }
   function panel(){
     const c = sel; if(!c) return;
-    $('lpName').textContent = c.name;
-    const fl = $('lpFlag');
-    if(/^[A-Z]{2}$/.test(c.cc || '')){ fl.src = `https://flagcdn.com/40x30/${c.cc.toLowerCase()}.png`; fl.style.visibility = ''; }
-    else fl.style.visibility = 'hidden';
-    fl.onerror = ()=>{ fl.style.visibility = 'hidden'; };
-    $('lpCountry').textContent = c.cc ? regionName(c.cc) : '';
-    $('lpCoord').textContent = `${Math.abs(c.lat).toFixed(2)}°${c.lat >= 0 ? 'N' : 'S'}  ${Math.abs(c.lon).toFixed(2)}°${c.lon >= 0 ? 'E' : 'W'}`;
-    const t = nowMs();
-    $('lpTime').textContent = Time.fmtTime(c.tz, t) + '  ' + Time.zoneLabel(c.tz, t);
-    $('lpDate').textContent = new Date(t).toLocaleDateString('en-US', { timeZone: c.tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });   // 3.66
-    try{
-      const day = Astro.sunDay(c.lat, c.lon, Time.localMidnight(c.tz, t));
-      $('lpRise').textContent = day.rise != null ? Time.fmtTime(c.tz, day.rise) : '—';
-      $('lpSet').textContent  = day.set  != null ? Time.fmtTime(c.tz, day.set)  : '—';
-    }catch(_){ $('lpRise').textContent = $('lpSet').textContent = '—'; }
+    // 4.26: the same city block as the info panel (AstroPanel.cityHTML)
+    const t = nowMs(); let sun = {};
+    try{ sun = Astro.sunDay(c.lat, c.lon, Time.localMidnight(c.tz, t)); }catch(_){}
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
-    const C = Store.get('tempUnit', 'F') === 'C';
-    $('lpTemp').textContent = w && typeof w.f === 'number' ? Math.round(C ? (w.f - 32)*5/9 : w.f) + (C ? '°C' : '°F') : '';
-    const pts = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-    $('lpWx').textContent = w && w.code != null
-      ? `${Weather.emoji(w.code, w.day)} ${Weather.label(w.code)}` + (w.cloud != null && w.code > 0 ? ` · ${Math.round(w.cloud)}% cloud` : '')
-        + (w.wind != null ? ` · wind ${Math.round(w.wind)} mph${w.wind >= 2 && w.dir != null ? ' ' + pts[Math.round(w.dir/22.5) % 16] : ''}` : '')
-      : '';
+    const html = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar });
+    const box = $('lpCity'), wkey = html + '|' + box.clientWidth;
+    if(box.dataset.h !== wkey){ box.dataset.h = wkey; box.innerHTML = '<div class="ap"><div class="apSec">' + html + '</div></div>';
+      const ap = box.firstChild, over = [...ap.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].some(e => e.scrollWidth > e.clientWidth + 1);
+      if(over) ap.classList.add('c2'); }
     fetchTemp(c);
     const hint = $('lpHint');
     if(homeMsg){ hint.textContent = homeMsg; hint.style.display = ''; }
@@ -4119,7 +4130,7 @@ const LocPicker = (()=>{
   function open(){
     if(isOpen) return;
     const loc = Location.get();
-    sel = { name:loc.name, cc:loc.cc, lat:loc.lat, lon:loc.lon, tz:loc.tz };
+    sel = { name:loc.name, region:loc.region, cc:loc.cc, lat:loc.lat, lon:loc.lon, tz:loc.tz };
     changed = false; showCities = false;   // (3.59: 'Show Cities' control removed; city dots to return another way)
     zoom = 1; lon = loc.lon*DEG; lat = 0; tween = null; inertia = null; interacting = false;
     rectKey = ''; el.classList.add('open'); isOpen = true; document.body.classList.add('lp-open');
