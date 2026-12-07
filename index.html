@@ -310,6 +310,21 @@ select option{color:#000}
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 
+/* 4.35: knob menu — long press the centre of the dial to play an animation */
+#stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#whimMenu{position:fixed;z-index:15;display:none;min-width:190px;padding:6px 0;background:rgba(12,18,28,0.9);
+  border:1px solid rgba(255,255,255,0.14);border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;
+  transform-origin:50% 100%;animation:wmIn .16s ease-out}
+#whimMenu.open{display:block}
+@keyframes wmIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+#whimMenu .wmHead{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:4px 14px 6px}
+#whimMenu button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 14px;border:none;border-radius:0;background:none;
+  text-align:left;font-family:inherit;font-weight:300;letter-spacing:inherit;font-size:14px;color:rgba(255,255,255,0.92)}
+#whimMenu button:active{background:rgba(255,255,255,0.12);transform:none}
+#whimMenu button span{width:18px;text-align:center;opacity:.8}
+html.lt #whimMenu button{font-size:21px}
+html.lt #whimMenu .wmHead{font-size:15px}
 /* 4.31: Text size → Large (generated: every font size above × 1.5) */
 html.lt body.portrait.side-closed #handle{font-size:16.5px}
 html.lt body.landscape.side-closed #handle{font-size:16.5px}
@@ -361,6 +376,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="safeProbe"></div>
 
 <div id="stageWrap"><canvas id="stage"></canvas></div>
+<div id="whimMenu" role="menu" aria-label="Animations"></div>
 <div id="handle" role="button" aria-label="Open info panel"><span>INFO</span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
@@ -402,7 +418,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.34 · 2026-12-07';
+const BUILD = '4.35 · 2026-12-07';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1790,7 +1806,7 @@ const UI = (()=>{
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker')) return;
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu')) return;
     if(skip && skip(e)) return; UI.wake(); }, { capture:true, passive:true });
   // With a mouse, simply moving it wakes the UI (hover), so a click then acts directly on
   // what it hits (e.g. the INFO tab) instead of being spent on waking. Touch has no hover:
@@ -1798,7 +1814,7 @@ const UI = (()=>{
   window.addEventListener('pointermove', e=>{ if(e.pointerType === 'mouse') UI.wake(); }, { passive:true });
   return {
     /** fn(pointerdown event) → true when that touch should not wake the labels */
-    skipWhen(fn){ skip = fn; },
+    skipWhen(fn){ const prev = skip; skip = prev ? (e => prev(e) || fn(e)) : fn; },   // 4.35: tests combine
     wake(){ until = performance.now() + AWAKE_MS; if(!awake){ awake = true; document.body.classList.add('ui-awake'); } },
     get awake(){ return awake; },
     get t(){ return a*a*(3 - 2*a); },                      // smoothstep
@@ -3549,6 +3565,7 @@ const BodyPopup = (()=>{
   // Tap = press and release without moving
   canvas.addEventListener('pointerdown', e=>{ down = (e.button > 0) ? null : { x:e.clientX, y:e.clientY, id:e.pointerId }; });
   canvas.addEventListener('pointerup', e=>{
+    if(KnobMenu.swallow(e)){ down = null; return; }                 // 4.35: long press on the knob
     if(!down || e.pointerId !== down.id || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8){ down = null; return; }
     down = null;
     { const r = canvas.getBoundingClientRect();
@@ -4508,6 +4525,54 @@ const Settings = (()=>{
   return { init, show, get secondHand(){ return second; } };
 })();
 
+/* ════════════════════════════════════════════════════════════════════
+   KNOB MENU (4.35) — press and hold the knob at the centre of the dial for
+   about half a second: a menu of the animations opens above it. Tap one —
+   the menu closes and it plays 2 s later. Tap elsewhere (or Esc) to close.
+   A short tap on the knob behaves like a tap anywhere (shows the labels).
+   ════════════════════════════════════════════════════════════════════ */
+const KnobMenu = (()=>{
+  const menu = $('whimMenu'), HOLD_MS = 500, HIT = 28;
+  const ITEMS = [['hummingbird','🐦','Hummingbird'], ['shootingstar','☄️','Shooting star'], ['satellite','🛰️','Satellite'],
+                 ['sunburst','✺','Hourly sunburst'], ['noonburst','☀️','Solar-noon burst'], ['fireworks','🎆','Fireworks']];
+  menu.innerHTML = '<div class="wmHead">Animations</div>' + ITEMS.map(([k, ic, t]) =>
+    `<button role="menuitem" data-a="${k}"><span>${ic}</span>${t}</button>`).join('');
+  let press = null, opened = false, swallowId = null;
+  const onKnob = e => { const r = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - L.cx, e.clientY - r.top - L.cy) <= HIT; };
+  function open(){
+    const r = canvas.getBoundingClientRect(), x = r.left + L.cx, y = r.top + L.cy;
+    menu.classList.add('open'); opened = true;
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    let top = y - 24 - h; if(top < 8) top = y + 24;                     // above the knob, else below
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w/2)) + 'px';
+    menu.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + 'px';
+    if(navigator.vibrate) navigator.vibrate(10);
+  }
+  function close(){ menu.classList.remove('open'); opened = false; }
+  canvas.addEventListener('pointerdown', e => {
+    if(e.button > 0 || !onKnob(e)) return;
+    press = { id:e.pointerId, x:e.clientX, y:e.clientY, timer: setTimeout(()=>{ if(press){ swallowId = press.id; press = null; open(); } }, HOLD_MS) };
+  });
+  canvas.addEventListener('pointermove', e => { if(press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10){ clearTimeout(press.timer); press = null; } });
+  const cancel = e => { if(press && e.pointerId === press.id){ clearTimeout(press.timer); press = null; if(e.type === 'pointerup') UI.wake(); } };
+  canvas.addEventListener('pointerup', cancel); canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('contextmenu', e => { if(onKnob(e)) e.preventDefault(); });
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if(!b) return;
+    close(); const name = b.dataset.a; setTimeout(()=> Whimsy.trigger(name), 2000);
+  });
+  // anything outside the menu closes it (that touch does nothing else)
+  window.addEventListener('pointerdown', e => { if(opened && !menu.contains(e.target)){ close(); swallowId = e.pointerId; e.stopPropagation(); } }, { capture:true });
+  window.addEventListener('keydown', e => { if(opened && e.key === 'Escape') close(); });
+  // no labels on the press itself: the knob only wakes the UI on a short tap (above)
+  UI.skipWhen(e => opened || (e.target === canvas && e.button <= 0 && onKnob(e)));
+  return {
+    /** true for the pointerup that belongs to a long press or a menu-closing tap */
+    swallow(e){ if(swallowId !== null && e.pointerId === swallowId){ swallowId = null; return true; } return false; },
+    get isOpen(){ return opened; }
+  };
+})();
+
 const Panel = (()=>{
   const el = $('panel');
   const open  = ()=> Side.open();
@@ -4741,7 +4806,7 @@ const Whimsy = (()=>{
     // test page — it stops visiting and flies straight off; no new one is scheduled.
     const wxc = typeof Wx !== 'undefined' && CONFIG.weatherDraw ? Wx.current() : null;
     const fair = !wxc || wxc.code == null || wxc.code < 45;
-    const ok = st.sun.alt > 2 && fair;
+    const ok = (st.sun.alt > 2 && fair) || !!(bird && bird.manual);   // 4.35: a bird you asked for stays
     if(!ok){
       nextBird = null;
       if(bird && bird.i < bird.stops.length){ const h = bird; h.fx = h.x; h.fy = h.y; h.i = h.stops.length; h.phase = 'fly'; h.t0 = now; }
@@ -5042,9 +5107,9 @@ const Whimsy = (()=>{
     ctx.restore();
   }
 
-  /** Start one now — the hook for manual triggers later (not wired to any UI). */
+  /** Start one now — used by the knob menu (KnobMenu, 4.35). */
   function trigger(name){
-    if(name === 'hummingbird'){ bird = null; triggerHummingbird(); }
+    if(name === 'hummingbird'){ bird = null; triggerHummingbird(); if(bird) bird.manual = true; }
     else if(name === 'shootingstar') triggerShootingStar();
     else if(name === 'satellite') triggerSatellite();
     else if(name === 'sunburst') sunburst = wallNow();
