@@ -418,7 +418,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.35 · 2026-12-07';
+const BUILD = '4.36 · 2026-12-07';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1724,7 +1724,7 @@ const Side = (()=>{
   const pos = e => L.landscape ? e.clientX : e.clientY;
   grip.addEventListener('pointerdown', e=>{
     if(!isOpen) return;
-    id=e.pointerId; grip.setPointerCapture(id); startX=pos(e); startW=S.cur; anim=null;
+    id=e.pointerId; try{ grip.setPointerCapture(id); }catch(_){} startX=pos(e); startW=S.cur; anim=null;
     grip.classList.add('dragging'); document.body.classList.add('splitting'); e.preventDefault();
   });
   grip.addEventListener('pointermove', e=>{
@@ -2623,7 +2623,7 @@ const Wx = (()=>{
 
 const LocGadget = (()=>{
   const WX_EVERY = 15*60000, WX_RETRY = 60000;
-  let wx = null, wxKey = '', wxLast = 0, wxBusy = false, box = null, tbox = null, geo = null;
+  let wx = null, wxKey = '', wxLast = 0, wxBusy = false, wxFailed = false, box = null, tbox = null, geo = null;
   const flags = {};
   /* One scale for every location. A user setting (°F / °C) comes later; until then it's °F. */
   const useCelsius = ()=> Store.get('tempUnit', 'F') === 'C';
@@ -2651,18 +2651,19 @@ const LocGadget = (()=>{
             rhTrend = dRh >= 3 ? 1 : dRh <= -3 ? -1 : 0;
           }
         }
+        wxFailed = false;
         wx = { f, at: Date.now(),
                cur: { code: c.weather_code, cloud: c.cloud_cover, cloudLow: c.cloud_cover_low, cloudMid: c.cloud_cover_mid, cloudHigh: c.cloud_cover_high, vis: c.visibility != null ? c.visibility/1000 : null, precip: c.precipitation, wind: c.wind_speed_10m,
                       gust: c.wind_gusts_10m, dir: c.wind_direction_10m, rh: c.relative_humidity_2m, rhTrend, day: c.is_day === 1 },
                days: (dl.time || []).map((d, i) => ({ date: d, code: dl.weather_code[i], hi: dl.temperature_2m_max[i],
                                                        lo: dl.temperature_2m_min[i], pop: dl.precipitation_probability_max ? dl.precipitation_probability_max[i] : null })) };
       }
-    }catch(e){ /* blocked in the Claude preview, or offline — retry in a minute */ }
+    }catch(e){ if(key === wxKey) wxFailed = true; /* blocked in the Claude preview, or offline — retry in a minute */ }
     wxBusy = false;
   }
   function maybeWx(loc){
     const key = loc.lat.toFixed(2) + ',' + loc.lon.toFixed(2);
-    if(key !== wxKey){ wxKey = key; wx = null; wxLast = 0; }
+    if(key !== wxKey){ wxKey = key; wx = null; wxLast = 0; wxFailed = false; }
     const due = wx ? WX_EVERY : WX_RETRY;
     if(!wxBusy && Date.now() - wxLast > due) fetchWx(loc, key);
   }
@@ -2679,6 +2680,8 @@ const LocGadget = (()=>{
   return {
     get box(){ return box; },
     /** latest Open-Meteo data for the shown location (null until it arrives) */
+    /** 4.36: true after a weather request failed (offline, server error, blocked preview) */
+    get weatherFailed(){ return wxFailed && !wx; },
     get weather(){                                      // 3.88: the weather test page's choice wins
       const o = Wx.override; if(!o) return wx;
       const c = Wx.current();
@@ -3248,6 +3251,7 @@ const AstroPanel = (()=>{
   function icon(name, key, draw, wide){
     const k = name + '|' + key;
     if(iconCache[k]) return iconCache[k];
+    { const ks = Object.keys(iconCache); if(ks.length > 80) for(const x of ks.slice(0, 40)) delete iconCache[x]; }   // 4.36: bounded (moon phase keys pile up in fast test play)
     const dpr = Math.min(3, window.devicePixelRatio || 1), lw = wide ? 48 : 32, sz = 32;
     const c = document.createElement('canvas'); c.width = lw*dpr; c.height = sz*dpr;
     const g = c.getContext('2d'); g.scale(dpr, dpr); g.translate(lw/2, sz/2); draw(g);
@@ -3368,7 +3372,7 @@ const AstroPanel = (()=>{
       + `<div class="apNow">${nb(ft(now))} ${Time.zoneLabel(tz, now)}</div><div class="apDate">${date}</div>`;
     const rise = sun.polar === 'day' ? 'Up all day' : sun.polar === 'night' ? 'Down all day' : ft(sun.rise);
     const set = sun.polar ? '—' : ft(sun.set);
-    if(!cur){ h += grid([['Weather', 'Loading… (live site only)'], ['Sunrise', rise, 'Sunset', set]]); return split ? { head, body:h } : h; }
+    if(!cur){ h += grid([['Weather', sun.wxFailed ? 'Not available right now' : 'Loading…'], ['Sunrise', rise, 'Sunset', set]]); return split ? { head, body:h } : h; }
     const U = Units, w = cur.wind, g = cur.gust;
     const dir = cur.dir != null && w >= 2 ? ' ' + compass(cur.dir) : '';
     const wind = w == null ? '—' : Math.round(w) < 1 ? 'Calm'
@@ -3404,7 +3408,7 @@ const AstroPanel = (()=>{
     // ── City: header, local time, current weather, sun times; then the 10-day forecast
     if(!only){
       const W = LocGadget.weather;
-      let h = cityHTML(loc, now, W && W.cur ? W.cur : null, W ? W.f : null, { rise:d.rise, set:d.set, polar:d.polar });
+      let h = cityHTML(loc, now, W && W.cur ? W.cur : null, W ? W.f : null, { rise:d.rise, set:d.set, polar:d.polar, wxFailed: LocGadget.weatherFailed });
       if(W && W.days && W.days.length){
         h += '<div class="apHead">10-day forecast</div><table class="apList">' + W.days.map((dd, i) => {
           const [y, m, dm] = dd.date.split('-').map(Number);
@@ -4207,7 +4211,7 @@ const LocPicker = (()=>{
       const del = e.target.closest('.lpFavDel');
       g0 = { id:e.pointerId, x:e.clientX, y:e.clientY, i:+row.dataset.i, st:list.scrollTop, del: del ? +del.dataset.del : null,
              drag:false, h: row.getBoundingClientRect().height, timer:null };
-      if(edit && g0.del == null){ g0.drag = true; list.setPointerCapture(e.pointerId); render(g0.i); return; }
+      if(edit && g0.del == null){ g0.drag = true; try{ list.setPointerCapture(e.pointerId); }catch(_){} render(g0.i); return; }
       if(!edit) g0.timer = setTimeout(()=>{                         // press and hold → edit mode, holding this row
         if(!g0) return; edit = true; g0.drag = true; g0.timer = null;
         try{ list.setPointerCapture(g0.id); }catch(_){}
@@ -4331,7 +4335,7 @@ const LocPicker = (()=>{
     animate({ lon: city.lon*DEG, lat: city.lat*DEG }, 750);
   }
   cv.addEventListener('pointerdown', e=>{
-    cv.setPointerCapture(e.pointerId);
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
     tween = null; inertia = null;
     if(ptrs.size === 1){ drag = { x:e.clientX, y:e.clientY, lon0:lon, lat0:lat, moved:false }; wasPinch = false; }
@@ -4396,10 +4400,12 @@ const LocPicker = (()=>{
       // 3.97: current conditions too, for a one-line summary under the temperature
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lon.toFixed(3)}`
         + `&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`, { cache:'no-store' });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json(), k = j && j.current, f = k && k.temperature_2m;
       if(typeof f === 'number'){ wx[key] = { at: Date.now(), f, code: k.weather_code, cloud: k.cloud_cover, wind: k.wind_speed_10m, gust: k.wind_gusts_10m,
         dir: k.wind_direction_10m, rh: k.relative_humidity_2m, precip: k.precipitation, day: k.is_day === 1 }; if(isOpen) panel(); }
-    }catch(_){ /* blocked in the Claude preview, or offline */ }
+    }catch(_){ /* blocked in the Claude preview, or offline — say so, and retry in a minute */
+      if(wx[key] && wx[key].f == null){ wx[key].failed = true; wx[key].at = Date.now() - 14*60000; if(isOpen) panel(); } }
   }
   function panel(){
     const c = sel; if(!c) return;
@@ -4409,7 +4415,7 @@ const LocPicker = (()=>{
     const t = nowMs(); let sun = {};
     try{ sun = Astro.sunDay(c.lat, c.lon, Time.localMidnight(c.tz, t)); }catch(_){}
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
-    const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar }, true);
+    const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar, wxFailed: !!(w && w.failed) }, true);
     const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
     const html = parts.body, box = $('lpCity'), wkey = html + '|' + box.clientWidth + '|' + textLarge;
     if(box.dataset.h !== wkey){ box.dataset.h = wkey; box.innerHTML = '<div class="ap"><div class="apSec">' + html + '</div></div>';
