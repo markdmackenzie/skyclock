@@ -1,0 +1,20 @@
+{
+  "name": "skyclock-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sky Clock as an iOS app (Capacitor). The app is the same index.html as the website.",
+  "scripts": {
+    "web": "node copy-web.js",
+    "sync": "node copy-web.js && npx cap sync ios",
+    "open": "npx cap open ios",
+    "assets": "npx capacitor-assets generate --ios --iconBackgroundColor '#050a18' --splashBackgroundColor '#050a18' --splashBackgroundColorDark '#050a18'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1"
+  }
+}

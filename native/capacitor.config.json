@@ -1,0 +1,12 @@
+{
+  "appId": "com.markmackenzie.skyclock",
+  "appName": "Sky Clock",
+  "webDir": "www",
+  "backgroundColor": "#050a18",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#050a18",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

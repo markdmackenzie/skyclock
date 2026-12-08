@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.41 · 2026-12-08';
+const BUILD = '4.42 · 2026-12-08';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1527,7 +1527,7 @@ const Location = (()=>{
   function request(){
     if(pending) return;
     if(!('geolocation' in navigator)){ setStatus('Geolocation not available in this browser.'); return; }
-    if(!window.isSecureContext){ setStatus('Location needs HTTPS (open from GitHub Pages, not a local file).'); return; }
+    if(!window.isSecureContext && !window.Capacitor){ setStatus('Location needs HTTPS (open from GitHub Pages, not a local file).'); return; }
     if(inFrame){ perm = 'preview'; setStatus('Location isn’t available in this preview (it runs in a sandboxed frame). Open the build from GitHub Pages to use it.'); return; }
     pending = true;
     setStatus('Requesting location…');
@@ -4331,7 +4331,7 @@ const LocPicker = (()=>{
     };
     if(F) return pick({ name:F.name, cc:F.cc, lat:F.lat, lon:F.lon, tz:F.tz });
     const inFrame = (()=>{ try{ return window.self !== window.top; }catch(_){ return true; } })();
-    if(!navigator.geolocation || !window.isSecureContext || inFrame) return fallback('Current location isn’t available here');
+    if(!navigator.geolocation || !(window.isSecureContext || window.Capacitor) || inFrame)   // 4.42: the iOS app counts as secure return fallback('Current location isn’t available here');
     homeBusy = true; dirty = true; homeMsg = 'Finding your location…'; panel();
     navigator.geolocation.getCurrentPosition(pos => {
       homeBusy = false; dirty = true;
