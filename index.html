@@ -418,7 +418,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.36 · 2026-12-07';
+const BUILD = '4.37 · 2026-12-08';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -5250,7 +5250,7 @@ const Clouds = (()=>{
     if(!cv || nw !== gw || nh !== gh){ gw = nw; gh = nh; cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; cx = cv.getContext('2d'); img = cx.createImageData(gw, gh); }
     // drift (wall-clock, so it stays calm whatever the test bar does)
     const now = performance.now(), dt = Math.min(0.5, (now - lastWall)/1000); lastWall = now;
-    const moveAz = ((w.dir ?? 270) + 180)*DEG, th = moveAz - (st.face ?? 180)*DEG, sp = (w.wind ?? 6)*0.0009;
+    const moveAz = ((w.dir ?? 270) + 180)*DEG, th = moveAz - (st.face ?? 180)*DEG, sp = (w.wind ?? 6)*0.0018;   // 4.37: doubled
     const vx = Math.sin(th), vy = Math.cos(th);
     off.low[0] += vx*sp*dt; off.low[1] += vy*sp*dt;
     off.mid[0] += vx*sp*1.5*dt; off.mid[1] += vy*sp*1.5*dt;
