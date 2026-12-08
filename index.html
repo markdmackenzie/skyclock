@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.39 · 2026-12-08';
+const BUILD = '4.40 · 2026-12-08';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4559,7 +4559,8 @@ const Settings = (()=>{
    Double-tap again to undo. At dawn it brightens gradually (sun −10° → −2°)
    and switches itself off. Never automatic; each night starts normal.
    Setting 'nightDim' (on by default) turns the gesture off entirely.
-   A one-time tip offers it the first evening the clock is open after 9 pm.
+   A one-time tip offers it the first evening the clock is open after 9 pm;
+   it stays until answered (or the gesture is used).
    ════════════════════════════════════════════════════════════════════ */
 const NightDim = (()=>{
   const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;
@@ -4591,7 +4592,7 @@ const NightDim = (()=>{
   }
   /* ── one-time tip ── */
   const Tip = (()=>{
-    const el = $('nightTip'); let shown = Store.get('nightTip', false) === true, since = 0, timer = null;
+    const el = $('nightTip'); let shown = Store.get('nightTip', false) === true, since = 0;
     el.innerHTML = '<div>Using it on a nightstand?<br>Double-tap the clock at night to dim it.</div>'
       + '<div class="ntBtns"><button data-a="try">Try it</button><button data-a="no">No thanks</button></div>';
     function place(){
@@ -4599,7 +4600,7 @@ const NightDim = (()=>{
       const below = L.cy + L.R*1.08, room = r.height - el.offsetHeight - 60;   // under the dial when it fits, else over its lower half
       el.style.top = Math.round(r.top + (below <= room ? below : Math.min(room, L.cy + L.R*0.62))) + 'px';
     }
-    function hide(done){ if(!el.classList.contains('open')) return; el.classList.remove('open'); clearTimeout(timer); if(done){ shown = true; Store.set('nightTip', true); } }
+    function hide(done){ if(!el.classList.contains('open')) return; el.classList.remove('open'); if(done){ shown = true; Store.set('nightTip', true); } }
     // pointerup, not click: the first tap on iOS must act (see 4.11)
     el.addEventListener('pointerup', e => {
       const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault();
@@ -4614,8 +4615,7 @@ const NightDim = (()=>{
         if(!late || !night() || document.visibilityState !== 'visible' || LocPicker.isOpen || KnobMenu.isOpen){ since = 0; return; }
         if(!since){ since = now; return; }
         if(now - since < 4000) return;                                   // let the clock settle first
-        el.classList.add('open'); place();
-        timer = setTimeout(()=> hide(true), 25000);                      // shown once, either way
+        el.classList.add('open'); place();                               // 4.40: stays until answered
       }
     };
   })();
