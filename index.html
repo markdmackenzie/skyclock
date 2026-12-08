@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.40 · 2026-12-08';
+const BUILD = '4.41 · 2026-12-08';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1827,6 +1827,7 @@ const UI = (()=>{
     /** fn(pointerdown event) → true when that touch should not wake the labels */
     skipWhen(fn){ const prev = skip; skip = prev ? (e => prev(e) || fn(e)) : fn; },   // 4.35: tests combine
     wake(){ until = performance.now() + AWAKE_MS; if(!awake){ awake = true; document.body.classList.add('ui-awake'); } },
+    sleep(){ until = 0; },                                  // 4.41: let the labels fade now
     get awake(){ return awake; },
     get t(){ return a*a*(3 - 2*a); },                      // smoothstep
     step(now){
@@ -4556,6 +4557,7 @@ const Settings = (()=>{
 /* ════════════════════════════════════════════════════════════════════
    NIGHT DIMMING (4.39) — for a clock on a nightstand. Double-tap open sky
    after sunset: the sky and weather drop to 50 % and the dial to 25 %.
+   A single tap shows the labels at full brightness; it dims again as they fade.
    Double-tap again to undo. At dawn it brightens gradually (sun −10° → −2°)
    and switches itself off. Never automatic; each night starts normal.
    Setting 'nightDim' (on by default) turns the gesture off entirely.
@@ -4567,7 +4569,7 @@ const NightDim = (()=>{
   let enabled = Store.get('nightDim', true) !== false, on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0;
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
   const night = ()=> State.sun && State.sun.alt < 0;
-  function set(v){ on = !!v; }
+  function set(v){ on = !!v; if(on) UI.sleep(); }                   // turning it on fades the labels so the dimming shows at once
   function tap(e){
     if(!enabled || e.pointerType === 'mouse' && e.button > 0) return;
     const t = performance.now();
@@ -4587,7 +4589,7 @@ const NightDim = (()=>{
     if(on && sun && sun.az < 180 && sun.alt >= -2) on = false;
     amt = on ? Math.min(1, amt + dt/FADE_MS) : Math.max(0, amt - dt/FADE_MS);
     const a = amt*amt*(3 - 2*amt);
-    d = a*dawn;
+    d = a*dawn*(1 - UI.t);                                             // 4.41: a tap wakes the labels at full brightness; dims again as they fade
     Tip.check(now);
   }
   /* ── one-time tip ── */
