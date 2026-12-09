@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.55 · 2026-12-09';
+const BUILD = '4.56 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -6064,7 +6064,7 @@ const Rain = (()=>{
     // light
     const sa = st.sun.alt, day = sstep(-6, 6, sa), tw = sstep(-10, -2, sa)*(1 - sstep(2, 10, sa));
     // 4.54: grey, not white (white streaks read as snow)
-    const col = [Math.round(128 + 12*day + 20*tw), Math.round(138 + 10*day), Math.round(156 + 6*day)];
+    const col = [Math.round(142 + 26*day + 22*tw), Math.round(152 + 24*day), Math.round(172 + 16*day)];   // 4.56: a touch whiter
     const bright = 0.55 + 0.45*day;
     // showers: shafts under the cloud masses
     const shaft = showers(w.code) ? Clouds.columnCover : null;
