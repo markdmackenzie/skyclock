@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.47 · 2026-12-09';
+const BUILD = '4.48 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3385,14 +3385,7 @@ const Starlink = (()=>{
   };
 })();
 
-function drawGlare(){
-  // Original: faint glass glare over the top 45 % of the window
-  // 4.47: gone in night dimming (it was drawn after the dimming, so it stood out on the darkened sky)
-  const ga = 0.07*(1 - NightDim.d); if(ga < 0.002) return;
-  const g = ctx.createLinearGradient(0,0,0,L.h*0.45);
-  g.addColorStop(0,`rgba(255,255,255,${ga.toFixed(4)})`); g.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle = g; ctx.fillRect(0,0,L.w,L.h);
-}
+/* 4.48: the glass glare (a faint white wash over the top of the sky) was removed — it greyed the sky at twilight and night */
 
 function drawDial(st){
   const F = FACE_WALNUT, { cx, cy, R } = L, k = R/100;
@@ -3400,7 +3393,6 @@ function drawDial(st){
   if(nk < 1) for(const key in dc) dc[key] = withAlpha(dc[key], nk);
   st.dc = dc; st.tone = x;
   if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.5*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }   // …and the sky and weather to 50 %
-  drawGlare();
   ctx.save();
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
   if(F.faceFill){
