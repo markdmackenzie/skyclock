@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.43 · 2026-12-08';
+const BUILD = '4.44 · 2026-12-08';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2910,10 +2910,79 @@ const SGP4 = (()=>{
   return { init, pos };
 })();
 
+/* ════════════════════════════════════════════════════════════════════
+   ORBIT HELPERS (4.44) — shared by the ISS and Starlink.
+   look(): where a satellite is for an observer (alt, az, range, sunlit).
+   through(): a circular orbit that passes a given spot in the sky at time T,
+   used to make the ISS and Starlink demo passes from the animations menu.
+   ════════════════════════════════════════════════════════════════════ */
+const Orbit = (()=>{
+  const DEG = Math.PI/180, RE84 = 6378.137, F84 = 1/298.257223563, MU = 398600.4418;
+  const WE = 360.98564736629/86400000;                      // Earth's rotation, ° per ms
+  const gmst = t => { const d = (t - Date.UTC(2000,0,1,12))/86400000; return ((280.46061837 + 360.98564736629*d) % 360)*DEG; };
+  function look(sat, t, lat, lon){
+    const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
+    const x = cg*r[0] + sg*r[1], y = -sg*r[0] + cg*r[1], z = r[2];           // TEME → Earth-fixed
+    const la = lat*DEG, lo = lon*DEG, e2 = F84*(2 - F84), sl = Math.sin(la), cl = Math.cos(la);
+    const N = RE84/Math.sqrt(1 - e2*sl*sl), ox = N*cl*Math.cos(lo), oy = N*cl*Math.sin(lo), oz = N*(1 - e2)*sl;
+    const dx = x - ox, dy = y - oy, dz = z - oz, so = Math.sin(lo), co = Math.cos(lo);
+    const east = -so*dx + co*dy, north = -sl*co*dx - sl*so*dy + cl*dz, up = cl*co*dx + cl*so*dy + sl*dz;
+    const range = Math.hypot(dx, dy, dz), alt = Math.asin(up/range)/DEG, az = (Math.atan2(east, north)/DEG + 360) % 360;
+    const rr = Math.hypot(x, y, z), sv = GeoData.sunVec(t), s = x*sv[0] + y*sv[1] + z*sv[2];
+    let lit = 1;
+    if(s < 0){ const perp = Math.sqrt(Math.max(0, rr*rr - s*s)); lit = Math.max(0, Math.min(1, (perp - RE84 + 30)/60)); }
+    const cosb = -(dx*sv[0] + dy*sv[1] + dz*sv[2])/range;     // phase angle, for brightness
+    return { alt, az, range, lit, height: rr - RE84, cosb };
+  }
+  const f = (v, w, dp) => v.toFixed(dp).padStart(w, ' ');
+  /** a two-line element set for a near-circular orbit (no drag) */
+  function tle(epochMs, inc, raan, M, n, id){
+    const d = new Date(epochMs), y0 = Date.UTC(d.getUTCFullYear(), 0, 1), doy = (epochMs - y0)/86400000 + 1;
+    const l1 = '1 ' + String(id).padStart(5, '0') + 'U 26999A   ' + String(d.getUTCFullYear() % 100).padStart(2, '0')
+      + doy.toFixed(8).padStart(12, '0') + '  .00000000  00000-0  00000-0 0  9990';
+    const l2 = '2 ' + String(id).padStart(5, '0') + ' ' + f(inc, 8, 4) + ' ' + f(((raan % 360) + 360) % 360, 8, 4) + ' 0001000   0.0000 '
+      + f(((M % 360) + 360) % 360, 8, 4) + ' ' + f(n, 11, 8) + '    10';
+    return [l1, l2];
+  }
+  const meanMotion = hKm => 86400/(2*Math.PI*Math.sqrt(Math.pow(6378.137 + hKm, 3)/MU));   // rev/day
+  /** orbit elements that put a satellite at (alt A, az Z) for an observer at (lat, lon) at time T */
+  function through(T, lat, lon, A, Z, hKm, inc, asc){
+    const Re = 6371, lam = (90 - A)*DEG - Math.asin(Re*Math.cos(A*DEG)/(Re + hKm));   // Earth angle to the sub-point
+    const la1 = lat*DEG, lo1 = lon*DEG, z = Z*DEG;
+    const la2 = Math.asin(Math.sin(la1)*Math.cos(lam) + Math.cos(la1)*Math.sin(lam)*Math.cos(z));
+    const lo2 = lo1 + Math.atan2(Math.sin(z)*Math.sin(lam)*Math.cos(la1), Math.cos(lam) - Math.sin(la1)*Math.sin(la2));
+    if(Math.abs(la2) > inc*DEG*0.99) return null;                   // the orbit never gets that far north/south
+    let u = Math.asin(Math.sin(la2)/Math.sin(inc*DEG)); if(!asc) u = Math.PI - u;
+    const raan = (lo2 + gmst(T) - Math.atan2(Math.cos(inc*DEG)*Math.sin(u), Math.cos(u)))/DEG;
+    return { raan, M: u/DEG };
+  }
+  /** a made-up pass for the animations menu: `count` satellites `gapDeg` apart along one orbit,
+      the first rising at `riseAt` somewhere random in this observer's sky. */
+  function demoPass(riseAt, lat, lon, hKm, inc, count, gapDeg, idBase, riseAlt = 0){
+    const n = meanMotion(hKm), Tref = riseAt + 6*60000;
+    for(let tries = 0; tries < 80; tries++){
+      const A = 15 + Math.random()*60, Z = Math.random()*360, asc = Math.random() < 0.5;
+      const el = through(Tref, lat, lon, A, Z, hKm, inc, asc); if(!el) continue;
+      const s0 = SGP4.init(...tle(Tref, inc, el.raan, el.M, n, idBase));
+      if(look(s0, Tref, lat, lon).alt < 10) continue;
+      let t = Tref; while(t > Tref - 20*60000 && look(s0, t, lat, lon).alt > riseAlt) t -= 5000;
+      if(t <= Tref - 20*60000) continue;
+      let a = t, b = t + 5000; for(let i = 0; i < 14; i++){ const m = (a + b)/2; look(s0, m, lat, lon).alt > riseAlt ? (b = m) : (a = m); }
+      const dt = riseAt - b;                                  // shift the whole pass so it rises right on time
+      const sats = [];
+      for(let k = 0; k < count; k++) sats.push(SGP4.init(...tle(Tref + dt, inc, el.raan + WE*dt, el.M - k*gapDeg, n, idBase + k)));
+      return sats;
+    }
+    return null;
+  }
+  return { look, tle, through, demoPass, meanMotion, gmst };
+})();
+
 const ISS = (()=>{
   const DEG = Math.PI/180, RE84 = 6378.137, F84 = 1/298.257223563;
   const OFFSETS = [60, 30, 10, 5];                 // minutes: 15 s labels; 2 min → live countdown
   let sat = null, tleAt = 0, passes = [], passKey = '', passFrom = 0, passTo = 0;
+  let demo = null, real = null, screen = null;        // 4.44: demo pass from the animations menu; last drawn spot (taps)
   function useTLE(l1, l2, at){ try{ sat = SGP4.init(l1, l2); tleAt = at || sat.epochMs; passKey = ''; }catch(e){ console.warn('bad ISS TLE', e); } }
   const okTLE = (l1, l2)=> /^1 25544/.test(l1 || '') && /^2 25544/.test(l2 || '') && l1.length >= 69 && l2.length >= 69;
   { const c = Store.get('issTLE', null);
@@ -2941,6 +3010,9 @@ const ISS = (()=>{
     return ((280.46061837 + 360.98564736629*d) % 360)*DEG; };
   /** ISS geometry for an observer at time t */
   function look(t, lat, lon){
+    if(demo){ const o = Orbit.look(sat, t, lat, lon), b = Math.acos(Math.max(-1, Math.min(1, o.cosb)));
+      const F = (Math.sin(b) + (Math.PI - b)*Math.cos(b))/Math.PI;
+      return { alt:o.alt, az:o.az, range:o.range, lit:1, height:o.height, mag: -1.8 + 5*Math.log10(o.range/1000) - 2.5*Math.log10(Math.max(1e-3, F)/(1/Math.PI)) }; }
     const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
     const x = cg*r[0] + sg*r[1], y = -sg*r[0] + cg*r[1], z = r[2];           // TEME → Earth-fixed
     const la = lat*DEG, lo = lon*DEG, e2 = F84*(2 - F84), sl = Math.sin(la), cl = Math.cos(la);
@@ -2959,10 +3031,11 @@ const ISS = (()=>{
     const cosb = -(dx*sv[0] + dy*sv[1] + dz*sv[2])/range, b = Math.acos(Math.max(-1, Math.min(1, cosb)));
     const F = (Math.sin(b) + (Math.PI - b)*Math.cos(b))/Math.PI;
     const mag = -1.8 + 5*Math.log10(range/1000) - 2.5*Math.log10(Math.max(1e-3, F)/(1/Math.PI));
-    return { alt, az, range, lit, mag };
+    return { alt, az, range, lit, mag, height: Math.hypot(x, y, z) - RE84 };
   }
   /** 0..1: how visible the ISS is (above horizon × sunlit × dark sky) */
   function vis(t, lat, lon, L_){
+    if(demo){ const l = L_ || look(t, lat, lon); return l.alt <= 0 ? 0 : Math.min(1, l.alt/1.5); }   // demo: shown day or night
     const sun = Astro.sunAltAz(t, lat, lon).alt;
     if(sun >= -4 && !L_) return 0;                     // sky too bright: skip the orbit maths (3.69)
     const l = L_ || look(t, lat, lon); if(l.alt <= 0) return 0;
@@ -2985,6 +3058,12 @@ const ISS = (()=>{
     return out;
   }
   function ensurePasses(t, loc){
+    if(demo){
+      if(passKey !== 'demo'){ passKey = 'demo'; passes = scan(demo.from, demo.from + 25*60000, loc.lat, loc.lon); }
+      const p = passes[0];
+      if(!p || t > p.end + 3000 || t < demo.from - 60000){ demo = null; sat = real; passKey = ''; }   // over (or time jumped): back to the real ISS
+      else return;
+    }
     const key = `${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}|${sat && sat.epochMs}`;
     if(key === passKey && t >= passFrom && t < passTo - 8*86400e3) return;
     passKey = key; passFrom = t - 2*3600e3; passTo = t + 10*86400e3;   // 10 days: the info panel lists the next 5 (3.69)
@@ -3021,6 +3100,7 @@ const ISS = (()=>{
   }
   const ISS_GOLD = a => `rgba(255,225,140,${a.toFixed(3)})`;
   function draw(st){
+    screen = null;
     if(!sat || !st.loc) return;
     const t = st.now, { lat, lon } = st.loc;
     ensurePasses(t, st.loc);
@@ -3055,7 +3135,8 @@ const ISS = (()=>{
       ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 2*sc;
       icon(ctx, S, ISS_GOLD(v*(0.75 + 0.25*bright)));
       ctx.restore();
-      if(Labels.on) LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false });
+      screen = { x:p.x, y:p.y, r:S };
+      if(Labels.on) LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false, body:'iss' });
     }
   }
   /** where the ISS will appear, kept on screen: horizon / left / right edge */
@@ -3127,7 +3208,25 @@ const ISS = (()=>{
   return {
     draw,
     drawAlert: st => { if(sat && st.loc){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
-    get passes(){ return passes; },
+    get passes(){ return demo ? [] : passes; },
+    /** 4.44: the animations menu — a random pass that rises 10 s from now, alert and all */
+    demo(){
+      const st = State; if(!st.loc || !sat) return;
+      const sats = Orbit.demoPass(st.now + 10000, st.loc.lat, st.loc.lon, 420, 51.64, 1, 0, 99001, 0.75);   // 0.75°: where a pass counts as begun (vis > 0.5) if(!sats) return;
+      if(!demo) real = sat;
+      sat = sats[0]; demo = { from: st.now }; passKey = '';
+    },
+    get demoing(){ return !!demo; },
+    /** where it was drawn last frame (for taps), or null */
+    get screen(){ return screen; },
+    /** for the info card */
+    info(t, loc){
+      if(!sat || !loc) return null;
+      ensurePasses(t, loc);
+      const l = look(t, loc.lat, loc.lon), cur = passes.find(p => p.start <= t && p.end >= t);
+      const next = passes.find(p => p.start > (cur ? cur.end : t) && p.maxAlt >= 10);
+      return { ...l, cur, next, demo: !!demo };
+    },
     ensure: (t, loc) => { if(sat && loc) ensurePasses(t, loc); },
     icon,
     get tleEpoch(){ return sat ? sat.epochMs : 0; },
@@ -3137,6 +3236,128 @@ const ISS = (()=>{
   };
 })();
 
+
+/* ════════════════════════════════════════════════════════════════════
+   STARLINK TRAINS (4.44) — a fresh batch of Starlink satellites flies in a
+   tight line for a few days after launch. Orbits: CelesTrak's last-30-days
+   launches (refreshed every 6 h), grouped by launch; a launch counts as a
+   train while its satellites are still low (< ~430 km) and bunched together.
+   Drawn like the ISS: only when sunlit and the sky is dark enough. Each dot
+   goes out on its own as it enters the Earth's shadow.
+   ════════════════════════════════════════════════════════════════════ */
+const Starlink = (()=>{
+  const URL_LAST30 = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=last-30-days&FORMAT=tle';
+  let groups = [], screens = [], demo = null;
+  const launches = Store.get('slLaunch', {});              // intl designator → launch date (ms)
+  function build(cache){
+    groups = (cache && cache.groups || []).map(g => {
+      const sats = []; for(const [l1, l2] of g.tles){ try{ sats.push(SGP4.init(l1, l2)); }catch(_){} }
+      return { id: g.id, sats, train: false, checked: 0, up: false, upAt: 0 };
+    }).filter(g => g.sats.length >= 8);
+  }
+  build(Store.get('starlink', null));
+  async function refresh(){
+    const c = Store.get('starlink', null);
+    if(c && Date.now() - c.at < 6*3600e3) return;
+    try{
+      const txt = await (await fetch(URL_LAST30, { cache:'no-store' })).text();
+      const lines = txt.split(/\r?\n/).map(x => x.trimEnd()), by = {};
+      for(let i = 0; i + 2 < lines.length + 1; i++){
+        if(!/^STARLINK/i.test(lines[i]) || !/^1 /.test(lines[i + 1] || '') || !/^2 /.test(lines[i + 2] || '')) continue;
+        const l1 = lines[i + 1], l2 = lines[i + 2], n = parseFloat(l2.slice(52, 63));
+        if(!(n > 15.45)) continue;                           // already raised toward its working orbit: no longer a train
+        const id = l1.slice(9, 14).trim(); (by[id] = by[id] || []).push([l1, l2]); i += 2;
+      }
+      const out = Object.entries(by).filter(([, t]) => t.length >= 8).map(([id, tles]) => ({ id, tles }));
+      Store.set('starlink', { at: Date.now(), groups: out }); build({ groups: out });
+      for(const g of out) if(!launches[g.id]) launchDate(g.id);
+    }catch(_){ /* blocked in the Claude preview, or offline: keep what we have */ }
+  }
+  async function launchDate(id){
+    try{
+      const des = '20' + id.slice(0, 2) + '-' + id.slice(2);
+      const j = await (await fetch(`https://celestrak.org/satcat/records.php?INTDES=${des}&FORMAT=json`)).json();
+      const d = j && j[0] && j[0].LAUNCH_DATE; if(d){ launches[id] = Date.parse(d + 'T12:00:00Z'); Store.set('slLaunch', launches); }
+    }catch(_){}
+  }
+  refresh(); setInterval(refresh, 3600e3);
+
+  /** still bunched: most satellites within 40° of the group's middle */
+  function tight(g, t){
+    const v = g.sats.map(s => { const r = SGP4.pos(s, t), m = Math.hypot(r[0], r[1], r[2]); return [r[0]/m, r[1]/m, r[2]/m]; });
+    const c = [0, 1, 2].map(k => v.reduce((a, x) => a + x[k], 0)), cm = Math.hypot(...c) || 1;
+    const near = v.filter(x => (x[0]*c[0] + x[1]*c[1] + x[2]*c[2])/cm > Math.cos(40*Math.PI/180)).length;
+    return near >= 0.7*v.length;
+  }
+  const all = () => demo ? groups.concat([demo]) : groups;
+
+  function draw(st){
+    screens = [];
+    if(!st.loc) return;
+    const t = st.now, { lat, lon } = st.loc;
+    if(demo && t > demo.until) demo = null;
+    const sun = Astro.sunAltAz(t, lat, lon).alt, dark = Math.max(0, Math.min(1, (-3 - sun)/3));
+    const sc = bodyScale();
+    for(const g of all()){
+      const d = g.demo ? 1 : dark; if(!d) continue;
+      if(!g.demo && Math.abs(t - g.checked) > 600e3){ g.checked = t; try{ g.train = tight(g, t); }catch(_){ g.train = false; } }
+      if(!g.demo && !g.train) continue;
+      if(Math.abs(t - g.upAt) > 1000){                       // cheap test once a second: any of it near the sky?
+        g.upAt = t; const n = g.sats.length;
+        g.up = [0, n >> 1, n - 1].some(i => Orbit.look(g.sats[i], t, lat, lon).alt > -8);
+      }
+      if(!g.up) continue;
+      let lead = null;
+      ctx.save();
+      for(const s of g.sats){
+        const l = Orbit.look(s, t, lat, lon), lit = g.demo ? 1 : l.lit;
+        if(l.alt <= 0 || lit <= 0) continue;
+        const p = apparentXY(l.alt, l.az, st);
+        const mag = 2.6 + 5*Math.log10(l.range/350);           // a fresh, low train: about magnitude 2–4
+        const b = Math.max(0.25, Math.min(1, (5 - mag)/3))*lit*d*Math.min(1, l.alt/2);
+        const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 5*sc);
+        gr.addColorStop(0, `rgba(255,250,235,${(0.45*b).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,250,235,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, 5*sc, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = `rgba(255,252,240,${Math.min(1, 1.1*b).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, (1.2 + 0.7*b)*sc, 0, Math.PI*2); ctx.fill();
+        screens.push({ name: 'starlink:' + g.id, x: p.x, y: p.y, r: 2.5*sc });
+        if(!lead) lead = { p, b };
+      }
+      ctx.restore();
+      if(lead && Labels.on) LabelLayer.add({ text:'Starlink', x:lead.p.x, y:lead.p.y, off:8*sc, size:10*sc,
+        color:`rgba(255,255,255,${(0.75*lead.b).toFixed(3)})`, prio:-5, optional:false, body:'starlink:' + g.id });
+    }
+  }
+  /* next visible pass of a train's lead satellite (cached ten minutes) */
+  const nextCache = {};
+  function nextPass(g, t, lat, lon){
+    const k = g.id + '|' + lat.toFixed(2) + ',' + lon.toFixed(2), c = nextCache[k];
+    if(c && Math.abs(t - c.at) < 600e3 && (c.t == null || c.t > t)) return c.t;
+    let found = null, was = true;
+    for(let tt = t; tt < t + 3*86400e3; tt += 30000){
+      const l = Orbit.look(g.sats[0], tt, lat, lon);
+      const v = l.alt > 10 && l.lit > 0.5 && Astro.sunAltAz(tt, lat, lon).alt < -6;
+      if(v && !was){ found = tt; break; } was = v;
+    }
+    nextCache[k] = { at: t, t: found }; return found;
+  }
+  return {
+    draw,
+    get screens(){ return screens; },
+    /** 4.44: the animations menu — a made-up fresh train, rising now */
+    demo(){
+      const st = State; if(!st.loc) return;
+      const sats = Orbit.demoPass(st.now + 1500, st.loc.lat, st.loc.lon, 340, 53, 26, 0.45, 98001); if(!sats) return;
+      demo = { id:'demo', sats, demo:true, train:true, up:true, upAt:0, until: st.now + 16*60000 };
+    },
+    info(id, t, loc){
+      const g = all().find(x => x.id === id); if(!g || !loc) return null;
+      const l = Orbit.look(g.sats[0], t, loc.lat, loc.lon);
+      return { count: g.sats.length, demo: !!g.demo, launch: g.demo ? null : launches[g.id] || null, ...l,
+               next: g.demo ? null : nextPass(g, t, loc.lat, loc.lon) };
+    }
+  };
+})();
 
 function drawGlare(){
   // Original: faint glass glare over the top 45 % of the window
@@ -3290,6 +3511,8 @@ const AstroPanel = (()=>{
     neptune: ()=> icon('neptune','',g=>{ const gr=g.createRadialGradient(-1,-1,0,0,0,6); gr.addColorStop(0,'#a0c0ff'); gr.addColorStop(1,'#2050c8'); disc(g,6,gr); }),
     ceres:   ()=> icon('ceres','',  g=> disc(g, 4.5, '#a09880')),
     iss:     ()=> icon('iss','', g=> ISS.icon(g, 9, 'rgba(255,225,140,0.95)'), true),
+    starlink:()=> icon('starlink','', g=>{ for(let i = 0; i < 5; i++){ g.fillStyle = `rgba(255,250,235,${(0.95 - i*0.14).toFixed(2)})`;
+                    g.beginPath(); g.arc(-14 + i*7, 5 - i*2.5, 1.8, 0, Math.PI*2); g.fill(); } }, true),
     pluto:   ()=> icon('pluto','',  g=>{ disc(g, 4, '#c8b090'); disc(g, 2, 'rgba(138,96,64,.8)'); }),
     jupiter: ()=> icon('jupiter','',g=>{
       g.save(); g.beginPath(); g.ellipse(0,0,11,10.3,0,0,Math.PI*2); g.fillStyle='#ecdcc0'; g.fill(); g.clip();
@@ -3483,6 +3706,39 @@ const AstroPanel = (()=>{
       if(pl.name === 'jupiter') h += `<div style="padding-top:10px;text-align:center">${galileanSVG(now)}</div>`;
       parts.push(sec(h));
     }
+    // ── 4.44: tap cards for the ISS and a Starlink train
+    const MU = 398600.4418, RE = 6378.137;
+    const height = km => Units.metric() ? `${Math.round(km)} km` : `${Math.round(km/MI)} mi`;
+    const speed = hKm => { const kmh = Math.sqrt(MU/(RE + hKm))*3600;
+      return Units.metric() ? `${(Math.round(kmh/100)*100).toLocaleString('en-US')} km/h` : `${(Math.round(kmh/MI/100)*100).toLocaleString('en-US')} mph`; };
+    const period = hKm => Math.round(2*Math.PI*Math.sqrt(Math.pow(RE + hKm, 3)/MU)/60);
+    const when = t => t == null ? '—' : `${fdate(t)}, ${f(t)}`;
+    if(only === 'iss'){
+      const i = ISS.info(now, loc);
+      if(i){
+        const rows = [['Altitude', deg(i.alt), 'Azimuth', azs(i.az)]];
+        if(i.cur) rows.push(['Max altitude', deg(i.cur.maxAlt), 'Pass ends', f(i.cur.end)]);
+        rows.push(['Magnitude', num(i.mag, 1), 'Height', height(i.height)],
+                  ['Speed', speed(i.height), 'Orbit', `${period(i.height)} min`]);
+        if(!i.demo) rows.push(['Next', i.next ? `Visible pass ${when(i.next.start)}` : 'No visible pass in the next 10 days']);
+        rows.push(['Distance', fmtDistance(i.range)]);
+        parts.push(sec(hdr(ICONS.iss(), 'International Space Station', i.demo ? 'Space station · demo pass' : 'Space station · crewed') + grid(rows)));
+      }
+    }
+    if(only && /^starlink:/.test(only)){
+      const i = Starlink.info(only.slice(9), now, loc);
+      if(i){
+        const ymd = (t, z) => Date.parse(new Date(t).toLocaleDateString('en-CA', { timeZone:z }));   // calendar days, not 24 h blocks
+        const ago = i.launch ? Math.max(0, Math.round((ymd(now, tz) - ymd(i.launch, 'UTC'))/86400000)) : null;
+        const rows = [['Altitude', deg(i.alt), 'Azimuth', azs(i.az)],
+          ['Satellites', String(i.count), 'Launched', i.demo ? 'Demo' : i.launch ? fdate(i.launch) : '—'],
+          ['Height', height(i.height), 'Speed', speed(i.height)]];
+        if(!i.demo) rows.push(['Next', i.next ? `Visible pass ${when(i.next)}` : 'No visible pass in the next 3 days']);
+        rows.push(['Distance', fmtDistance(i.range)]);
+        const subt = i.demo ? 'Satellite train · demo pass' : ago == null ? 'Satellite train' : `Satellite train · launched ${ago === 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago'}`;
+        parts.push(sec(hdr(ICONS.starlink(), 'Starlink', subt) + grid(rows)));
+      }
+    }
     // ── International Space Station: next 5 visible passes (full panel only)
     if(!only && ISS.tleEpoch){
       ISS.ensure(now, st.loc);
@@ -3540,6 +3796,8 @@ const BodyPopup = (()=>{
     if(mo && mo.alt > -2) add('moon', apparentXY(mo.alt, mo.az, st), sunRadiusPx()*mo.semiDiam/SUN_SEMI_DIAM);
     for(const pl of st.sky.planets) if(pl.alt > -1)
       add(pl.name, apparentXY(pl.alt, pl.az, st), Math.max(2.2, PLANET_DISC[pl.name]*BODY_BASE_R()));
+    const iss = ISS.screen; if(iss) out.push({ name:'iss', x:iss.x, y:iss.y, r:iss.r });          // 4.44
+    for(const o of Starlink.screens) out.push(o);
     return out;
   }
   function hit(e){
@@ -3555,8 +3813,9 @@ const BodyPopup = (()=>{
     }
     return best;
   }
-  function place(){
-    const b = bodies(State).find(o => o.name === open); if(!b) return;
+  const moving = n => n === 'iss' || /^starlink:/.test(n || '');      // 4.44: placed once, beside where it was tapped
+  function place(at){
+    const b = at || bodies(State).find(o => o.name === open); if(!b) return;
     const S = stageRect(), pw = el.offsetWidth, ph = el.offsetHeight, m = 8;
     const ox = S.left + b.x, oy = S.top + b.y, edge = b.r + 8;
     const sf = L.stageSafe || { t:0, r:0, b:0, l:0 };
@@ -3575,9 +3834,9 @@ const BodyPopup = (()=>{
          || { left: cl(S.left + (S.right - S.left - pw)/2, m, innerWidth - pw - m), top: cl(S.top + (S.bottom - S.top - ph)/2, m, innerHeight - ph - m) };
     el.style.left = Math.round(c.left) + 'px'; el.style.top = Math.round(c.top) + 'px';
   }
-  function show(name){
+  function show(name, at){
     open = name; el.classList.add('open');
-    AstroPanel.renderOne(State, content, name); place();
+    AstroPanel.renderOne(State, content, name); place(at);
   }
   function close(){ open = null; el.classList.remove('open'); el.style.left = '-9999px'; }
   // Tap = press and release without moving
@@ -3590,7 +3849,7 @@ const BodyPopup = (()=>{
       const x = e.clientX - r.left, y = e.clientY - r.top;
       if(LocGadget.hit(x, y) || LocGadget.hitLabel(x, y)){ close(); LocPicker.open(); return; } }
     const b = hit(e);
-    if(b){ if(b.name === open) close(); else show(b.name); }
+    if(b){ if(b.name === open) close(); else show(b.name, b); }
     else if(open) close();
     else NightDim.tap(e);                                              // 4.39: double-tap on open sky
   });
@@ -3619,7 +3878,7 @@ const BodyPopup = (()=>{
     show, close,                                   // (also for testing / future triggers)
     get open(){ return open; },
     /** called once a second with the panel: live values, follow the body */
-    update(){ if(!open) return; AstroPanel.renderOne(State, content, open); place(); }
+    update(){ if(!open) return; AstroPanel.renderOne(State, content, open); if(!moving(open)) place(); }
   };
 })();
 
@@ -4637,9 +4896,14 @@ const NightDim = (()=>{
 const KnobMenu = (()=>{
   const menu = $('whimMenu'), HOLD_MS = 500, HIT = 28;
   const ITEMS = [['hummingbird','🐦','Hummingbird'], ['shootingstar','☄️','Shooting star'], ['satellite','🛰️','Satellite'],
+                 ['iss','ISS','ISS'], ['starlink','•••','Starlink train'],
                  ['sunburst','✺','Hourly sunburst'], ['noonburst','☀️','Solar-noon burst'], ['fireworks','🎆','Fireworks'], ['ufo','🛸','UFO']];
+  // 4.44: the ISS gets its own silhouette, like its alert
+  const issPic = (()=>{ const c = document.createElement('canvas'), d = 3; c.width = 22*d; c.height = 18*d;
+    const g = c.getContext('2d'); g.scale(d, d); g.translate(11, 9); ISS.icon(g, 8, 'rgba(255,225,140,0.95)');
+    return `<img src="${c.toDataURL()}" style="width:22px;height:18px;vertical-align:middle" alt="">`; })();
   menu.innerHTML = '<div class="wmHead">Animations</div>' + ITEMS.map(([k, ic, t]) =>
-    `<button role="menuitem" data-a="${k}"><span>${ic}</span>${t}</button>`).join('');
+    `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('');
   let press = null, opened = false, swallowId = null;
   const onKnob = e => { const r = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - L.cx, e.clientY - r.top - L.cy) <= HIT; };
   function open(){
@@ -5177,7 +5441,17 @@ const Whimsy = (()=>{
   const ease = t => t*t*(3 - 2*t), easeOut = t => 1 - Math.pow(1 - t, 3);
   function triggerUfo(){
     const { x:DX, y:DY, w:DW, h:DH } = sky;
-    const rx = DX + DW*rnd(0.22, 0.78), ry = DY + DH*rnd(0.12, 0.28);
+    // 4.44: settle somewhere clear of the planets, the moon and the sun
+    const st = State, avoid = [];
+    if(st.sky){ for(const pl of st.sky.planets) if(pl.alt > -1) avoid.push(apparentXY(pl.alt, pl.az, st));
+      if(st.sky.moon && st.sky.moon.alt > -2) avoid.push(apparentXY(st.sky.moon.alt, st.sky.moon.az, st)); }
+    if(st.sun && st.sun.app > -2) avoid.push(skyXY(st.sun.app, st.sun.az, st.face));
+    const clear = Math.max(45, L.R*0.3);
+    let rx, ry;
+    for(let i = 0; i < 60; i++){
+      rx = DX + DW*rnd(0.22, 0.78); ry = DY + DH*rnd(0.12, 0.28);
+      if(avoid.every(p => Math.hypot(p.x - rx, p.y - ry) > clear)) break;
+    }
     const sx = DX + DW*rnd(0.08, 0.92), sy = DY + DH*rnd(0.42, 0.62);
     const side = (sx < rx ? -1 : 1);
     ufo = { t0: wallNow(), rx, ry, sx, sy,
@@ -5231,14 +5505,16 @@ const Whimsy = (()=>{
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for(const [wk, al] of [[1, 0.06], [0.7, 0.07], [0.4, 0.09]]){                     // soft edges: nested cones
       const g = ctx.createLinearGradient(0, top, 0, top + len);
-      g.addColorStop(0, `rgba(200,255,225,${(al*1.6*a).toFixed(3)})`); g.addColorStop(1, `rgba(170,255,210,${(al*0.5*a).toFixed(3)})`);
+      g.addColorStop(0, `rgba(200,255,225,${(al*1.6*a).toFixed(3)})`); g.addColorStop(0.7, `rgba(170,255,210,${(al*0.7*a).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(170,255,210,0)');                                         // 4.44: no hard edge at the bottom
       ctx.fillStyle = g; ctx.beginPath();
       ctx.moveTo(x - tw*wk, top); ctx.lineTo(x + tw*wk, top); ctx.lineTo(x + bw*wk, top + len); ctx.lineTo(x - bw*wk, top + len); ctx.closePath(); ctx.fill();
     }
     // glow where it meets the ground
-    const g = ctx.createRadialGradient(x, top + len, 0, x, top + len, bw*1.1);
+    ctx.save(); ctx.translate(x, top + len); ctx.scale(1, 0.3);                       // 4.44: gradient squashed with the oval, so it fades to nothing at every edge
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, bw*1.1);
     g.addColorStop(0, `rgba(200,255,225,${(0.14*a).toFixed(3)})`); g.addColorStop(1, 'rgba(200,255,225,0)');
-    ctx.fillStyle = g; ctx.save(); ctx.translate(x, top + len); ctx.scale(1, 0.3); ctx.beginPath(); ctx.arc(0, 0, bw*1.1, 0, Math.PI*2); ctx.restore(); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, bw*1.1, 0, Math.PI*2); ctx.fill(); ctx.restore();
     // motes rising in the beam
     for(let i = 0; i < 14; i++){
       const f = ((t*0.25 + i*0.137 + ufo.seed) % 1), yy = top + len*(1 - f);
@@ -5337,6 +5613,8 @@ const Whimsy = (()=>{
     else if(name === 'noonburst') noonburst = wallNow();
     else if(name === 'fireworks') FW.start(State.wall ? State.wall.h : 12);
     else if(name === 'ufo'){ ufo = null; triggerUfo(); }
+    else if(name === 'iss') ISS.demo();
+    else if(name === 'starlink') Starlink.demo();
   }
   return { draw, drawBehind, trigger };
 })();
@@ -5909,6 +6187,7 @@ function frame(ts){
   drawSun(State);
   // 4.01: things high in the sky — the ISS, satellites, shooting stars — go behind the clouds
   ISS.draw(State);
+  Starlink.draw(State);
   Whimsy.drawBehind(State);
   Clouds.draw(State);
   Storm.draw(State);
