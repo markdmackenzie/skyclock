@@ -80,7 +80,7 @@ body.landscape.side-closed #handle{display:flex;position:fixed;z-index:5;
   transition:opacity .22s ease, transform .22s ease}
 /* 4.15: no chevron; the word is centred (the trailing letter-spacing is taken back) */
 #handle{justify-content:center}
-#handle span{margin-inline-end:-.14em}
+#handle span{margin-inline-end:-.14em;white-space:nowrap}   /* 4.51: INFO + WEATHER */
 /* INFO tab pops in while the UI is awake (see UI in the script) */
 body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   transform:translateY(-50%) translateX(0) scale(1);transition:opacity .18s ease, transform .3s cubic-bezier(.3,1.6,.5,1)}
@@ -388,7 +388,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="stageWrap"><canvas id="stage"></canvas></div>
 <div id="whimMenu" role="menu" aria-label="Animations"></div>
 <div id="nightTip" role="dialog" aria-label="Night dimming"></div>
-<div id="handle" role="button" aria-label="Open info panel"><span>INFO</span></div>
+<div id="handle" role="button" aria-label="Open info and weather panel"><span>INFO + WEATHER</span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.50 · 2026-12-09';
+const BUILD = '4.51 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
