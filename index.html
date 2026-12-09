@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.44 · 2026-12-08';
+const BUILD = '4.45 · 2026-12-08';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3104,7 +3104,8 @@ const ISS = (()=>{
     if(!sat || !st.loc) return;
     const t = st.now, { lat, lon } = st.loc;
     ensurePasses(t, st.loc);
-    const l = look(t, lat, lon), v = vis(t, lat, lon, l);
+    // 4.45: it appears exactly when the pass begins (vis 0.5 — the countdown's zero), fading in from there
+    const l = look(t, lat, lon), v = Math.max(0, Math.min(1, (vis(t, lat, lon, l) - 0.5)/0.3));
     if(v > 0.01){
       const sc = bodyScale();
       // trail: last 45 s, fading
@@ -3299,7 +3300,7 @@ const Starlink = (()=>{
     const sun = Astro.sunAltAz(t, lat, lon).alt, dark = Math.max(0, Math.min(1, (-3 - sun)/3));
     const sc = bodyScale();
     for(const g of all()){
-      const d = g.demo ? 1 : dark; if(!d) continue;
+      const d = g.demo ? Math.max(0, Math.min(1, (t - g.t0)/1500)) : dark; if(!d) continue;   // the demo fades in
       if(!g.demo && Math.abs(t - g.checked) > 600e3){ g.checked = t; try{ g.train = tight(g, t); }catch(_){ g.train = false; } }
       if(!g.demo && !g.train) continue;
       if(Math.abs(t - g.upAt) > 1000){                       // cheap test once a second: any of it near the sky?
@@ -3313,7 +3314,7 @@ const Starlink = (()=>{
         const l = Orbit.look(s, t, lat, lon), lit = g.demo ? 1 : l.lit;
         if(l.alt <= 0 || lit <= 0) continue;
         const p = apparentXY(l.alt, l.az, st);
-        const mag = 2.6 + 5*Math.log10(l.range/350);           // a fresh, low train: about magnitude 2–4
+        const mag = 2.0 + 5*Math.log10(l.range/350);           // a fresh, low train: about magnitude 2–3.5
         const b = Math.max(0.25, Math.min(1, (5 - mag)/3))*lit*d*Math.min(1, l.alt/2);
         const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 5*sc);
         gr.addColorStop(0, `rgba(255,250,235,${(0.45*b).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,250,235,0)');
@@ -3347,8 +3348,20 @@ const Starlink = (()=>{
     /** 4.44: the animations menu — a made-up fresh train, rising now */
     demo(){
       const st = State; if(!st.loc) return;
-      const sats = Orbit.demoPass(st.now + 1500, st.loc.lat, st.loc.lon, 340, 53, 26, 0.45, 98001); if(!sats) return;
-      demo = { id:'demo', sats, demo:true, train:true, up:true, upAt:0, until: st.now + 16*60000 };
+      // 4.45: the lead satellite starts well up in a part of the sky that's on screen, climbing,
+      // with the rest of the train following it up from the horizon
+      const { lat, lon } = st.loc, t = st.now, hy = (L.h - L.reserve)*CONFIG.horizonFrac, n = Orbit.meanMotion(340);
+      for(let tries = 0; tries < 120; tries++){
+        const A = 22 + Math.random()*25, Z = Math.random()*360, p = apparentXY(A, Z, st);
+        if(!(p.x > L.w*0.12 && p.x < L.w*0.88 && p.y > hy*0.25 && p.y < hy*0.8)) continue;
+        const el = Orbit.through(t, lat, lon, A, Z, 340, 53, Math.random() < 0.5); if(!el) continue;
+        const lead = SGP4.init(...Orbit.tle(t, 53, el.raan, el.M, n, 98001));
+        if(Orbit.look(lead, t + 20000, lat, lon).alt <= Orbit.look(lead, t, lat, lon).alt) continue;   // must be climbing
+        const sats = [lead];
+        for(let k = 1; k < 26; k++) sats.push(SGP4.init(...Orbit.tle(t, 53, el.raan, el.M - k*0.45, n, 98001 + k)));
+        demo = { id:'demo', sats, demo:true, train:true, up:true, upAt:0, t0: t, until: t + 14*60000 };
+        return;
+      }
     },
     info(id, t, loc){
       const g = all().find(x => x.id === id); if(!g || !loc) return null;
