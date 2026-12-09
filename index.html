@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.48 · 2026-12-09';
+const BUILD = '4.49 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4359,12 +4359,11 @@ const LocPicker = (()=>{
       g.bezierCurveTo(x0 - hs*1.25, y0 - hs*0.05, x0 - hs*0.75, y0 - hs*1.05, x0, y0 - hs*0.45);
       g.bezierCurveTo(x0 + hs*0.75, y0 - hs*1.05, x0 + hs*1.25, y0 - hs*0.05, x0, y0 + hs*0.75); g.closePath();
       if(Favs.isOn){ g.fillStyle = col(1); g.fill(); } g.stroke(); }
-    // home: back to the device's current location
+    // current location (4.49: the usual location arrow, pointing up and to the right, instead of a house)
     g.strokeStyle = col(homeBusy ? 0.45 : 1);
-    const k = s*0.62;
-    g.beginPath(); g.moveTo(ix - k, hyC - k*0.05); g.lineTo(ix, hyC - k*0.95); g.lineTo(ix + k, hyC - k*0.05); g.stroke();   // roof
-    g.beginPath(); g.moveTo(ix - k*0.7, hyC - k*0.3); g.lineTo(ix - k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC + k*0.85); g.lineTo(ix + k*0.7, hyC - k*0.3); g.stroke();
-    g.beginPath(); g.moveTo(ix - k*0.2, hyC + k*0.85); g.lineTo(ix - k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.3); g.lineTo(ix + k*0.2, hyC + k*0.85); g.stroke();   // door
+    { const k = s*0.6, rot = Math.PI/4, P = [[0, -1.05], [0.72, 0.78], [0, 0.38], [-0.72, 0.78]].map(([x, y]) =>
+        [ix + k*(x*Math.cos(rot) - y*Math.sin(rot)) - k*0.08, hyC + k*(x*Math.sin(rot) + y*Math.cos(rot)) + k*0.08]);
+      g.beginPath(); g.moveTo(...P[0]); for(let i = 1; i < 4; i++) g.lineTo(...P[i]); g.closePath(); g.stroke(); }
     // five dividers
     g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.6;
     for(let n = 1; n < 6; n++){ const y = m + C*n; g.beginPath(); g.moveTo(m + 5, y); g.lineTo(m + C - 5, y); g.stroke(); }
@@ -5475,11 +5474,18 @@ const Whimsy = (()=>{
       if(st.sky.moon && st.sky.moon.alt > -2) avoid.push(apparentXY(st.sky.moon.alt, st.sky.moon.az, st)); }
     if(st.sun && st.sun.app > -2) avoid.push(skyXY(st.sun.app, st.sun.az, st.face));
     const clear = Math.max(45, L.R*0.3);
-    let rx, ry;
-    for(let i = 0; i < 60; i++){
-      rx = DX + DW*rnd(0.22, 0.78); ry = DY + DH*rnd(0.12, 0.28);
-      if(avoid.every(p => Math.hypot(p.x - rx, p.y - ry) > clear)) break;
+    // 4.49: …and off the dial, so it never sits on a numeral or the hands (they all lie inside the dial's radius)
+    const W0 = Math.max(8, L.R*0.12), offDial = (x, y) => Math.hypot(x - L.cx, y - L.cy) > L.R*1.02 + W0*0.7;
+    let rx, ry, best = null;
+    for(let i = 0; i < 200; i++){
+      const w = Math.min(1, i/120);                            // start in the preferred band, widen if nothing fits
+      const x = DX + DW*rnd(0.22 - 0.16*w, 0.78 + 0.16*w), y = DY + DH*rnd(0.12 - 0.07*w, 0.28 + 0.22*w);
+      const dPl = avoid.length ? Math.min(...avoid.map(p => Math.hypot(p.x - x, p.y - y))) : 1e9;
+      if(offDial(x, y) && dPl > clear){ rx = x; ry = y; break; }
+      const score = (offDial(x, y) ? 1e6 : 0) + Math.min(dPl, clear);   // fallback: off the dial first, then farthest from planets
+      if(!best || score > best.s) best = { x, y, s: score };
     }
+    if(rx == null){ rx = best.x; ry = best.y; }
     const sx = DX + DW*rnd(0.08, 0.92), sy = DY + DH*rnd(0.42, 0.62);
     const side = (sx < rx ? -1 : 1);
     ufo = { t0: wallNow(), rx, ry, sx, sy,
@@ -5560,11 +5566,11 @@ const Whimsy = (()=>{
     let x, y, sc, tilt = 0, beam = 0, a = 1, glow = 0.6;
     const bob = Math.sin(t*1.7)*W*0.06;
     if(t < t1){                                       // approach: perspective — far away is small and low
-      const z = 1 + 29*(1 - easeOut(t/T.in)), u = (1/z - 1/30)/(1 - 1/30);
+      const z = 1 + 7*(1 - easeOut(t/T.in)), u = (1/z - 1/8)/(1 - 1/8);   // 4.49: starts as a small saucer, not a point
       const v = 1 - u;
       x = v*v*ufo.sx + 2*v*u*ufo.cx + u*u*ufo.rx;
       y = v*v*ufo.sy + 2*v*u*ufo.cy + u*u*ufo.ry + bob*u;
-      sc = 1/z; a = Math.min(1, t/1.5);
+      sc = 1/z; a = Math.min(1, t/2.5);
       const dx = 2*v*(ufo.cx - ufo.sx) + 2*u*(ufo.rx - ufo.cx);
       tilt = Math.max(-0.35, Math.min(0.35, dx/sky.w*0.6))*(1 - Math.pow(u, 6)) + Math.sin(t*1.3)*0.05;
     } else if(t < t6){                                // hover, beam down, hold, beam up
@@ -5580,12 +5586,7 @@ const Whimsy = (()=>{
       a = f > 0.85 ? (1 - f)/0.15 : 1;
     } else { ufo = null; return; }
     if(beam > 0) drawBeam(x, y, W, groundLen*beam, 1, t);
-    if(W*sc < 5){                                     // far away: a single shifting point of light
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const r = 1 + W*sc*0.3, g = ctx.createRadialGradient(x, y, 0, x, y, r*3);
-      g.addColorStop(0, `hsla(${(ufo.hue + t*60) % 360},100%,85%,${(0.9*a).toFixed(3)})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*3, 0, Math.PI*2); ctx.fill(); ctx.restore();
-    } else drawSaucer(x, y, W*sc, tilt, a, t, glow);
+    drawSaucer(x, y, W*sc, tilt, a, t, glow);           // 4.49: a saucer the whole way, however far
   }
 
   /* ── Triggers that follow the clock (hour, solar noon) ─────────── */
