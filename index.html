@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.56 · 2026-12-09';
+const BUILD = '4.57 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -6043,6 +6043,7 @@ const Rain = (()=>{
     d.len = (k === 'drizzle' ? 6 : 15)*near*(0.8 + Math.random()*0.4);   // 4.55: shorter
     d.a = (k === 'drizzle' ? 0.6 : 0.45)*(0.35 + 0.65*d.z);
     d.glint = Math.random() < 0.12;
+    d.shade = Math.floor(Math.random()*4);                    // 4.57: dark … light, so some read on any cloud
   }
   function draw(st){
     if(!CONFIG.weatherDraw) return;
@@ -6064,16 +6065,18 @@ const Rain = (()=>{
     // light
     const sa = st.sun.alt, day = sstep(-6, 6, sa), tw = sstep(-10, -2, sa)*(1 - sstep(2, 10, sa));
     // 4.54: grey, not white (white streaks read as snow)
-    const col = [Math.round(142 + 26*day + 22*tw), Math.round(152 + 24*day), Math.round(172 + 16*day)];   // 4.56: a touch whiter
+    // 4.57: drops spread across the greys, dark to near-white (light ones read on dark cloud, dark ones on pale cloud)
+    const SH = [[82, 90, 104], [130, 138, 152], [178, 186, 198], [222, 228, 236]];
+    const lift = 0.15*tw;                                      // a little warmth/light at twilight
     const bright = 0.55 + 0.45*day;
     // showers: shafts under the cloud masses
     const shaft = showers(w.code) ? Clouds.columnCover : null;
     ctx.save(); ctx.lineCap = 'round';
-    for(const band of [0, 1, 2]){                              // far → near, one path each
+    for(const band of [0, 1, 2]) for(let sh = 0; sh < 4; sh++){   // far → near; one path per band and shade
       ctx.beginPath();
       let A = 0, cnt = 0;
       for(const d of drops){
-        const b = d.z < 0.34 ? 0 : d.z < 0.67 ? 1 : 2; if(b !== band) continue;
+        const b = d.z < 0.34 ? 0 : d.z < 0.67 ? 1 : 2; if(b !== band || (d.shade ?? 2) !== sh) continue;
         d.y += d.v*dt; d.x += d.v*dt*slant;
         // 3.95: wrap at the sides, and re-enter at the top across the whole upwind band
         // (a strong wind used to empty the downwind side of the screen)
@@ -6086,7 +6089,8 @@ const Rain = (()=>{
       }
       if(!cnt) continue;
       const a = Math.min(0.8, (A/cnt)*bright*(1.05 + 0.4*day));   // 4.54: a little stronger, so grey streaks still show on a pale sky
-      ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
+      const c = SH[sh].map((v, i) => Math.round(v + (255 - v)*lift*(i === 0 ? 1.2 : 1)));
+      ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
       ctx.lineWidth = k === 'drizzle' ? 0.9 + band*0.3 : 0.65 + band*0.4;   // 4.55: finer
       ctx.stroke();
     }
