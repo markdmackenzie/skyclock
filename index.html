@@ -430,7 +430,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.59 · 2026-12-09';
+const BUILD = '4.60 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4940,8 +4940,6 @@ const KnobMenu = (()=>{
   const onKnob = e => { const r = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - L.cx, e.clientY - r.top - L.cy) <= HIT; };
   function open(){
     const r = canvas.getBoundingClientRect(), x = r.left + L.cx;
-    // 4.59: with Animations off, only the real sky objects are offered
-    for(const b of menu.querySelectorAll('button[data-a]')) b.style.display = (Whimsy.on || b.dataset.a === 'iss' || b.dataset.a === 'starlink') ? '' : 'none';
     menu.classList.add('open'); opened = true; menu.scrollTop = 0;
     const w = menu.offsetWidth, h = menu.offsetHeight;                 // (at most 80 % of the window; it scrolls past that)
     menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w/2)) + 'px';
@@ -5211,7 +5209,7 @@ const Whimsy = (()=>{
       nextBird = null;
       if(bird && bird.i < bird.stops.length){ const h = bird; h.fx = h.x; h.fy = h.y; h.i = h.stops.length; h.phase = 'fly'; h.t0 = now; }
     }
-    if(ufo && ufo.abduct){ nextBird = null; }                     // 4.59: no other hummingbirds while the UFO is hunting
+    if((ufo && ufo.abduct) || !on){ nextBird = null; }            // 4.59: none while the UFO is hunting; 4.60: none on their own when Animations is off
     else if(ok && !bird){
       if(nextBird === null) nextBird = now + rnd(45, 150)*1000;
       else if(now >= nextBird){ triggerHummingbird(); nextBird = null; }
@@ -5657,16 +5655,15 @@ const Whimsy = (()=>{
 
   /** 4.01: the high-up ones — satellites and shooting stars — are drawn before the
       clouds, so they pass behind them. Call after the sun, before the clouds. */
-  // 4.59: Settings → Animations (on by default). Off: none of these play, automatic or from the
-  // menu. The ISS and Starlink (real sky objects, drawn elsewhere) are not affected.
+  // 4.59/4.60: Settings → Animations (on by default). Off: none of these start on their own;
+  // they still play when picked from the knob menu. (The real ISS and Starlink are separate.)
   let on = Store.get('anims', true) !== false;
   function setOn(v){ on = !!v; Store.set('anims', on); if(!on){ bird = null; ufo = null; sats = []; FW.stop(); sunburst = noonburst = null; } }
   function drawBehind(st){
     const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
-    if(!on) return;
     const now = wallNow();
-    if(st.sun.alt < DARK_SUN){
+    if(on && st.sun.alt < DARK_SUN){
       if(now >= nextStar) triggerShootingStar();
       if(now >= nextSat) triggerSatellite();
     }
@@ -5680,11 +5677,11 @@ const Whimsy = (()=>{
     sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
     sunPos = null;
     if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
-    if(!on) return;
-    clockTriggers(st);
+    if(on) clockTriggers(st);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
     stepHummingbird(st);
-    ufoSchedule(st); drawUfo();
+    if(on) ufoSchedule(st);
+    drawUfo();
     FW.draw();
     drawSunburst(st); drawNoonburst();
     ctx.restore();
@@ -5692,7 +5689,6 @@ const Whimsy = (()=>{
 
   /** Start one now — used by the knob menu (KnobMenu, 4.35). */
   function trigger(name){
-    if(!on && name !== 'iss' && name !== 'starlink') return;
     if(name === 'hummingbird'){ bird = null; triggerHummingbird(); if(bird) bird.manual = true; }
     else if(name === 'shootingstar') triggerShootingStar();
     else if(name === 'satellite') triggerSatellite();
