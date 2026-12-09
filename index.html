@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.45 · 2026-12-08';
+const BUILD = '4.46 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1240,9 +1240,22 @@ const Sky = (()=>{
     const lam = 34.35 + 0.083091*d + 0.329*sind(V) + B;
     const Ds = 3.12*sind(lam + 42.8);
     const De = Ds - 2.22*sind(psi)*cosd(lam + 22) - 1.30*((r - Del)/Del)*sind(lam - 100.5);
-    return [['Io',r1,u1],['Europa',r2,u2],['Ganymede',r3,u3],['Callisto',r4,u4]].map(([name, ri, ui])=>({
-      name, x: ri*sind(ui), y: -ri*cosd(ui)*sind(De), behind: cosd(ui) < 0   // cos u < 0 → far side of Jupiter
-    }));
+    // 4.46: also as seen from the Sun (Meeus: drop ψ, use the Sun's declination Ds), for
+    // shadows on Jupiter and moons eclipsed in Jupiter's shadow. Units: Jupiter's equatorial radius.
+    const onDisc = (a, b) => a*a + (b/0.935)*(b/0.935) < 1;            // Jupiter's flattening
+    return [['Io',r1,u1],['Europa',r2,u2],['Ganymede',r3,u3],['Callisto',r4,u4]].map(([name, ri, ui])=>{
+      const x = ri*sind(ui), y = -ri*cosd(ui)*sind(De), behind = cosd(ui) < 0;   // cos u < 0 → far side of Jupiter
+      const us = ui - psi, xs = ri*sind(us), ys = -ri*cosd(us)*sind(Ds);
+      const occulted = behind && onDisc(x, y);                          // hidden behind the disc
+      const eclipsed = cosd(us) < 0 && onDisc(xs, ys);                  // in Jupiter's shadow
+      let shadow = null;
+      if(cosd(us) > 0 && onDisc(xs, ys)){                               // its shadow falls on the cloud tops…
+        const zs = Math.sqrt(Math.max(0, 1 - xs*xs - (ys/0.935)*(ys/0.935)));
+        const rho = Math.hypot(xs, zs), ph = Math.atan2(xs, zs) + psi*Math.PI/180;   // …turned from the Sun's view to ours
+        if(rho*Math.cos(ph) > 0) shadow = { x: rho*Math.sin(ph), y: ys };
+      }
+      return { name, x, y, behind, occulted, eclipsed, shadow };
+    });
   }
 
   /* ── Daily events for any body ── */
@@ -3541,31 +3554,39 @@ const AstroPanel = (()=>{
      Jupiter in the middle, moons along its equator, labels de-overlapped.
      Oriented as seen with the naked eye: west to the right.             */
   const MOON_COL = { Io:'#e8c97a', Europa:'#a8c8e0', Ganymede:'#c8b898', Callisto:'#b4c0ce' };   // Callisto lightened (was #8898a8) — label was hard to read
+  let galSeq = 0;
   function galileanSVG(t){
-    const W = 320, H = 60, JR = 4.2, CY = 21, moons = Sky.galilean(t);
-    const xs = moons.map(m => m.x), mid = (Math.max(...xs) + Math.min(...xs))/2;
-    const CX = W/2 - mid*JR;                                   // centre the group
-    const parts = [];
-    const jupY = CY;
-    // moons behind Jupiter first, then Jupiter, then moons in front
+    const W = 320, H = 60, CY = 21, moons = Sky.galilean(t);
+    // 4.46: true scale across the disc (so transits, shadows and occultations line up with
+    // the drawn planet), compressed outside it so Callisto still fits
+    const jr = 11, K = 5.3, ry = jr*0.935;
+    const mx = x => Math.abs(x) <= 1 ? x*jr : Math.sign(x)*(jr + (Math.abs(x) - 1)*K);
+    const xs = moons.map(m => mx(m.x)), mid = (Math.max(...xs) + Math.min(...xs))/2;
+    const CX = W/2 - mid;                                      // centre the group
+    const parts = [], jupY = CY, cid = 'gjc' + (++galSeq);           // unique clip id: the panel and the popup can both show Jupiter
+    const MR = 2.1;                                            // moon dot radius
+    const pos = m => ({ px: CX + mx(m.x), py: CY - m.y*jr });
     const drawMoon = m => {
-      const px = CX + m.x*JR, py = CY - m.y*JR*3, onDisc = Math.abs(m.x) < 1.05, col = MOON_COL[m.name];
-      if(onDisc && m.behind) parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2" fill="none" stroke="${col}" stroke-width="0.8" opacity="0.2"/>`);
-      else if(onDisc) parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.5" fill="rgba(40,30,20,0.85)" stroke="${col}" stroke-width="0.8" opacity="0.8"/>`);
-      else parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2" fill="${col}" opacity="${m.behind ? 0.45 : 0.75}"/>`);
+      const { px, py } = pos(m), col = MOON_COL[m.name];
+      const op = m.eclipsed ? 0.12 : 0.85;                     // in Jupiter's shadow: all but gone
+      if(!m.behind && Math.hypot(px - CX, (py - jupY)*jr/ry) < jr + MR)   // in transit: a dark rim so it reads against the bright disc
+        parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${MR + 0.6}" fill="rgba(60,40,25,0.55)"/>`);
+      parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${MR}" fill="${col}" opacity="${op}"/>`);
     };
+    // far side first (the disc then hides any that are behind it, even partly at the limb), then Jupiter, its shadows, the near side
     moons.filter(m => m.behind).forEach(drawMoon);
-    // Jupiter disc with bands
-    const jr = 11;
-    parts.push(`<defs><clipPath id="gjc"><ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${(jr*0.935).toFixed(1)}"/></clipPath></defs>`,
-      `<ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${(jr*0.935).toFixed(1)}" fill="#ecdcc0"/>`,
-      `<g clip-path="url(#gjc)" fill="rgba(176,128,88,.85)"><rect x="${(CX-jr).toFixed(1)}" y="${(jupY-3.6).toFixed(1)}" width="${2*jr}" height="2.2"/><rect x="${(CX-jr).toFixed(1)}" y="${(jupY+1.6).toFixed(1)}" width="${2*jr}" height="2.2"/></g>`);
+    parts.push(`<defs><clipPath id="${cid}"><ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${ry.toFixed(2)}"/></clipPath></defs>`,
+      `<ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${ry.toFixed(2)}" fill="#ecdcc0"/>`,
+      `<g clip-path="url(#${cid})" fill="rgba(176,128,88,.85)"><rect x="${(CX-jr).toFixed(1)}" y="${(jupY-3.6).toFixed(1)}" width="${2*jr}" height="2.2"/><rect x="${(CX-jr).toFixed(1)}" y="${(jupY+1.6).toFixed(1)}" width="${2*jr}" height="2.2"/></g>`);
+    const shadows = moons.filter(m => m.shadow).map(m =>
+      `<circle cx="${(CX + m.shadow.x*jr).toFixed(1)}" cy="${(CY - m.shadow.y*jr).toFixed(1)}" r="${MR*0.9}" fill="#0b0b0e" opacity="0.9"/>`).join('');
+    if(shadows) parts.push(`<g clip-path="url(#${cid})">${shadows}</g>`);
     moons.filter(m => !m.behind).forEach(drawMoon);
     // labels (4.02): each centred under its moon; only labels that would overlap are
     // nudged, as a group, the least distance needed (clusters, each placed so its
     // labels sit as close as possible on average to their own moons)
     const charW = 4.3, GAP = 8, labelY = CY + 11 + 13;   // ~Oswald 300 at 7 px with 0.5 letter-spacing; GAP keeps neighbours from reading as one phrase
-    const labels = [...moons].sort((a,b) => a.x - b.x).map(m => ({ m, mx: CX + m.x*JR, w: m.name.length*charW }));
+    const labels = [...moons].sort((a,b) => a.x - b.x).map(m => ({ m, mx: CX + mx(m.x), w: m.name.length*charW }));
     let cl = labels.map(l => ({ items:[l] }));
     const place = c => {                                  // left edge minimising the squared offsets
       let off = 0, sum = 0;
@@ -3583,7 +3604,7 @@ const AstroPanel = (()=>{
     }
     for(const c of cl){ let x = c.left; for(const l of c.items){ l.lx = x + l.w/2; x += l.w + GAP; } }
     for(const lb of labels){
-      parts.push(`<text x="${lb.lx.toFixed(1)}" y="${labelY}" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="300" font-size="7" fill="${MOON_COL[lb.m.name]}" opacity="${lb.m.behind && Math.abs(lb.m.x) < 1.05 ? 0.3 : 0.65}" letter-spacing="0.5">${lb.m.name}</text>`);
+      parts.push(`<text x="${lb.lx.toFixed(1)}" y="${labelY}" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="300" font-size="7" fill="${MOON_COL[lb.m.name]}" opacity="${lb.m.occulted || lb.m.eclipsed ? 0.3 : 0.65}" letter-spacing="0.5">${lb.m.name}</text>`);
     }
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px;margin:4px auto;overflow:visible" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
   }
