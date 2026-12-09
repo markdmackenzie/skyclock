@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.57 · 2026-12-09';
+const BUILD = '4.58 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -5461,11 +5461,12 @@ const Whimsy = (()=>{
   })();
 
   /* ── UFO (4.43) ───────────────────────────────────────────────────
-     Night only and rare: at most two a night (some nights none). It comes in
+     Rare, at any time of day (4.58; it was night only): at most two a day, none on
+     about 30 % of days. It comes in
      from the distance (small and low, growing as it nears), settles high in the
      sky, lowers a cone of light toward the ground, draws it back up, then shoots
      off into the distance far faster than it came. Sized like the bowl of the 9. */
-  let ufo = null, ufoNext = null, ufoCount = 0;
+  let ufo = null, ufoNext = null, ufoCount = 0, ufoDay = '';
   const UFO_T = { in:16, hover:2, grow:3, hold:5, shrink:2.5, wait:1.5, out:2.2 };
   const ease = t => t*t*(3 - 2*t), easeOut = t => 1 - Math.pow(1 - t, 3);
   function triggerUfo(){
@@ -5496,14 +5497,13 @@ const Whimsy = (()=>{
             hue: rnd(0, 360), seed: Math.random()*100 };
   }
   function ufoSchedule(st){
-    const now = wallNow();
-    if(st.sun.alt < NIGHT_SUN){
-      if(ufoNext === null) ufoNext = Math.random() < 0.3 ? Infinity : now + rnd(45, 200)*60000;   // some nights none
-      else if(now >= ufoNext && !ufo){
-        triggerUfo(); ufoCount++;
-        ufoNext = ufoCount < 2 && Math.random() < 0.5 ? now + rnd(120, 300)*60000 : Infinity;
-      }
-    } else if(st.sun.alt > DARK_SUN){ ufoNext = null; ufoCount = 0; }
+    const now = wallNow(), w = st.wall, day = w ? `${w.y}-${w.mo}-${w.d}` : '';
+    if(day !== ufoDay){ ufoDay = day; ufoCount = 0; ufoNext = null; }          // a new local day: a new allowance
+    if(ufoNext === null) ufoNext = Math.random() < 0.3 ? Infinity : now + rnd(60, 600)*60000;   // some days none
+    else if(now >= ufoNext && !ufo){
+      triggerUfo(); ufoCount++;
+      ufoNext = ufoCount < 2 && Math.random() < 0.5 ? now + rnd(180, 480)*60000 : Infinity;
+    }
   }
   function drawSaucer(x, y, W, tilt, a, t, glow){
     ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.globalAlpha = a;
@@ -5537,6 +5537,7 @@ const Whimsy = (()=>{
   }
   function drawBeam(x, y, W, len, a, t){
     if(len <= 0.5) return;
+    { const sa = State.sun ? State.sun.alt : -20; a *= 1 - 0.55*Math.max(0, Math.min(1, (sa + 4)/10)); }   // 4.58: softer in daylight (it adds light)
     const top = y + W*0.08, tw = W*0.16, bw = tw + len*0.17;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for(const [wk, al] of [[1, 0.06], [0.7, 0.07], [0.4, 0.09]]){                     // soft edges: nested cones
