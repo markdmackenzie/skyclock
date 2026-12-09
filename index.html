@@ -430,7 +430,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.61 · 2026-12-09';
+const BUILD = '4.62 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -5239,13 +5239,16 @@ const Whimsy = (()=>{
       if(t >= 1){
         h.x = dest.x; h.y = dest.y; h.t0 = now;
         if(h.i < h.stops.length){
-          h.phase = 'hover';
+          h.phase = 'hover'; h.arrLook = h.look;               // 4.62: keeps facing the way it came in
           if(h.i === 0 && !h.buddy){ h.buddy = true; if(Math.random() < 0.25) nextBird = now + rnd(4, 8)*1000; }
         } else { bird = null; if(nextBird === null) nextBird = now + rnd(45, 150)*1000; return; }
       }
     } else {
       const s = h.stops[h.i]; h.x = s.x; h.y = s.y;
-      h.look = el < s.dur*0.5 ? 1 : -1;
+      // 4.62: it turns round only after hovering still for at least half a second (once, midway, on stops
+      // of a second or more — so it's also been still half a second before it turns to fly off)
+      const arr = h.arrLook ?? h.look;
+      h.look = (s.dur >= 1 && el >= Math.max(0.5, s.dur*0.5)) ? -arr : arr;
       if(el >= s.dur){ h.fx = s.x; h.fy = s.y; h.i++; h.phase = 'fly'; h.t0 = now; }
     }
     const m = 30*sky.k, a = Math.max(0, Math.min(1, (h.x - sky.x)/m, (sky.x + sky.w - h.x)/m));
