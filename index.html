@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.49 · 2026-12-09';
+const BUILD = '4.50 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4578,6 +4578,8 @@ const LocPicker = (()=>{
   function zoomTo(z){ animate({ zoom: Math.max(Z_MIN, Math.min(Z_MAX, z)), lon: sel ? sel.lon*DEG : undefined, lat: z <= 1 ? 0 : (sel ? sel.lat*DEG : lat) }, 300); }
   function tap(p){
     const hit = h => Math.hypot(p.x - h.x, p.y - h.y) < h.r;
+    // 4.50: any other tray button closes the favorites list (and does its own job)
+    if(Favs.isOn && ['in', 'out', 'reset', 'home'].some(k => hits[k] && hit(hits[k]))) Favs.hide();
     if(hits.in && hit(hits.in)){ const z = ZOOM_STEPS.find(v => v > zoom + 0.05); if(z) zoomTo(z); return; }
     if(hits.out && hit(hits.out)){ const z = ZOOM_STEPS.slice().reverse().find(v => v < zoom - 0.05); if(z) zoomTo(z); return; }
     if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0 }, 1100); return; }
