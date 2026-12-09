@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.52 · 2026-12-09';
+const BUILD = '4.53 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -6039,8 +6039,8 @@ const Rain = (()=>{
     d.z = Math.random();                                      // 0 far … 1 near
     d.x = Math.random()*(W + 200) - 100; d.y = top ? Math.random()*hy : -Math.random()*hy*0.3;
     const near = 0.35 + 0.65*d.z;
-    d.v = (k === 'drizzle' ? 140 : 700)*near*(0.85 + Math.random()*0.3);       // px/s
-    d.len = (k === 'drizzle' ? 4.5 : 17)*near*(0.8 + Math.random()*0.4);
+    d.v = (k === 'drizzle' ? 380 : 850)*near*(0.85 + Math.random()*0.3);       // px/s (4.53: faster — drizzle read as snow)
+    d.len = (k === 'drizzle' ? 8 : 20)*near*(0.8 + Math.random()*0.4);
     d.a = (k === 'drizzle' ? 0.6 : 0.45)*(0.35 + 0.65*d.z);
     d.glint = Math.random() < 0.12;
   }
