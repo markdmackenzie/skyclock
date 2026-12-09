@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.53 · 2026-12-09';
+const BUILD = '4.54 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -6063,7 +6063,8 @@ const Rain = (()=>{
     const slant = Math.max(-0.9, Math.min(0.9, Math.sin(th)*(w.wind ?? 0)*0.025));
     // light
     const sa = st.sun.alt, day = sstep(-6, 6, sa), tw = sstep(-10, -2, sa)*(1 - sstep(2, 10, sa));
-    const col = [Math.round(175 + 60*day + 30*tw), Math.round(186 + 56*day), Math.round(208 + 42*day)];
+    // 4.54: grey, not white (white streaks read as snow)
+    const col = [Math.round(128 + 12*day + 20*tw), Math.round(138 + 10*day), Math.round(156 + 6*day)];
     const bright = 0.55 + 0.45*day;
     // showers: shafts under the cloud masses
     const shaft = showers(w.code) ? Clouds.columnCover : null;
@@ -6084,7 +6085,7 @@ const Rain = (()=>{
         A += d.a; cnt++;
       }
       if(!cnt) continue;
-      const a = Math.min(0.85, (A/cnt)*bright);
+      const a = Math.min(0.9, (A/cnt)*bright*(1.25 + 0.45*day));   // 4.54: a little stronger, so grey streaks still show on a pale sky
       ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
       ctx.lineWidth = k === 'drizzle' ? 1.1 + band*0.4 : 0.8 + band*0.5;
       ctx.stroke();
