@@ -429,7 +429,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.54 · 2026-12-09';
+const BUILD = '4.55 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -6040,7 +6040,7 @@ const Rain = (()=>{
     d.x = Math.random()*(W + 200) - 100; d.y = top ? Math.random()*hy : -Math.random()*hy*0.3;
     const near = 0.35 + 0.65*d.z;
     d.v = (k === 'drizzle' ? 380 : 850)*near*(0.85 + Math.random()*0.3);       // px/s (4.53: faster — drizzle read as snow)
-    d.len = (k === 'drizzle' ? 8 : 20)*near*(0.8 + Math.random()*0.4);
+    d.len = (k === 'drizzle' ? 6 : 15)*near*(0.8 + Math.random()*0.4);   // 4.55: shorter
     d.a = (k === 'drizzle' ? 0.6 : 0.45)*(0.35 + 0.65*d.z);
     d.glint = Math.random() < 0.12;
   }
@@ -6085,9 +6085,9 @@ const Rain = (()=>{
         A += d.a; cnt++;
       }
       if(!cnt) continue;
-      const a = Math.min(0.9, (A/cnt)*bright*(1.25 + 0.45*day));   // 4.54: a little stronger, so grey streaks still show on a pale sky
+      const a = Math.min(0.8, (A/cnt)*bright*(1.05 + 0.4*day));   // 4.54: a little stronger, so grey streaks still show on a pale sky
       ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
-      ctx.lineWidth = k === 'drizzle' ? 1.1 + band*0.4 : 0.8 + band*0.5;
+      ctx.lineWidth = k === 'drizzle' ? 0.9 + band*0.3 : 0.65 + band*0.4;   // 4.55: finer
       ctx.stroke();
     }
     // hail: fast white pellets with a short trail
