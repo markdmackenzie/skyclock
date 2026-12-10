@@ -136,6 +136,12 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
   padding:0 calc(14px + var(--sar)) 10px 14px}
 #lpScroll .apSec{padding-top:0}
+/* 4.76: draggable divider between the globe and the details (globe 40–80 %) */
+#lpDiv{position:absolute;z-index:4;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:row-resize}
+#lpDiv span{display:block;width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,0.35)}
+#lpDiv:hover span,#lpDiv.drag span{background:rgba(255,255,255,0.7)}
+#lpDiv.side{cursor:col-resize}
+#lpDiv.side span{width:4px;height:38px}
 /* 4.75: sunrise/sunset in the time lockup; thumbnail + weather list */
 .lpSun{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lpSun .apV{font-size:12px}
@@ -430,6 +436,7 @@ html.lt #tbEvents{font-size:16.5px}
     </div>
     <div id="lpResults"></div>
   </div>
+  <div id="lpDiv" role="separator" aria-label="Drag to resize the globe and the details"><span></span></div>
   <div id="lpPanel">
     <div id="lpBtns"></div>
     <div id="lpInfo"><div id="lpPin">
@@ -458,7 +465,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.75 · 2026-12-09';
+const BUILD = '4.76 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4364,60 +4371,28 @@ const LocPicker = (()=>{
     const p = $('lpPanel'), sc = $('lpScroll'), hasB = !!$('lpCity').querySelector('.lpB');
     const key = `${W}|${H}|${hasB}|${$('lpCity').dataset.h ? $('lpCity').dataset.h.length : 0}|${textLarge}`;
     if(!force && key === fitKey) return; fitKey = key;
-    // panel height that shows everything (content bottom, not scrollHeight, which never drops below the box)
-    const need = ()=>{
-      const top = sc.getBoundingClientRect().top - sc.scrollTop; let bot = 0;
-      for(const k of sc.children){ if(!k.offsetHeight) continue; bot = Math.max(bot, k.getBoundingClientRect().bottom - top + (parseFloat(getComputedStyle(k).marginBottom) || 0)); }
-      return p.offsetHeight - sc.clientHeight + bot + (parseFloat(getComputedStyle(sc).paddingBottom) || 0);
-    };
-    // nothing clipped sideways (the forecast's rain column, the city grid's values)
-    const wide = ()=> [...$('lpCity').querySelectorAll('.apList, .apSec')].every(e => e.scrollWidth <= e.clientWidth + 1)
-      && [...$('lpCity').querySelectorAll('.lpG .apV, .lpWxTop, .lpSun')].every(e => e.scrollWidth <= e.clientWidth)   // ellipsised text: no slack
-      && [...$('lpCity').querySelectorAll('.apList')].every(t => t.offsetWidth <= t.parentNode.clientWidth + 1);
-    const setTwo = on => { el.classList.toggle('lpTwo', on); };
-    /* 4.74: try the panel below the globe and beside it; use whichever shows everything
-       (if only one does) with the bigger globe. A squarish window can go either way. */
-    const st = L.safe ? L.safe.t : 0;
-    const run = port => {
-      below = port; el.classList.toggle('lpPortrait', port); layoutAs(port);
-      const fits = need() <= (port ? PH : H) + 0.5 && wide();
-      return { port, fits, R: Math.min(port ? W : W - PW, (port ? H - PH - st : H)) };
-    };
-    const a = run(H > W), b = run(!(H > W));
-    const pick = a.fits !== b.fits ? (a.fits ? a : b) : (b.R > a.R + 12 ? b : a);
-    if(pick !== b) run(pick.port);
-    zone();
-    function layoutAs(port){
-    if(port){
-      // 4.74: the globe can't be wider than the window, so any height beyond that goes to the panel;
-      // and the globe zone keeps room for the whole button tray (six buttons)
-      const st = L.safe ? L.safe.t : 0, trayH = st + 6 + 45*6 + 10;
-      const hMax = Math.max(Math.min(140, H*0.5), H - trayH), hMin = Math.min(hMax, Math.max(0, H - (st + W)));
-      Object.assign(p.style, { width:'', top:'', height:'' });
-      p.style.top = (H - hMax) + 'px';                       // measure at the largest share
-      setTwo(false); c2check();
-      let n = need();
-      if(hasB && W >= 520){ setTwo(true);   // 4.74: side by side whenever that's shorter
-        c2check(); const n2 = need(); if(n2 < n) n = n2; else { setTwo(false); c2check(); } }
-      PH = Math.min(hMax, Math.max(hMin, Math.ceil(n) + 1)); PW = W;
-      p.style.top = (H - PH) + 'px';
-    } else {
-      p.style.top = ''; p.style.height = '';
-      const wMax = Math.round(W*0.66), w1 = Math.min(wMax, Math.max(Math.round(W*0.33), Math.min(320, Math.round(W*0.5))));
-      const tryW = (w, two)=>{ p.style.width = w + 'px'; setTwo(two); c2check(); return need() <= H + 0.5 && wide(); };
-      let ok = tryW(w1, false), best = w1, two = false;
-      if(!ok && hasB){
-        // two columns: smallest width (in 4 % steps) that fits
-        for(let f = Math.max(0.44, w1/W); f <= 0.6601; f += 0.04){ const w = Math.min(wMax, Math.round(W*f)); if(tryW(w, true)){ ok = true; best = w; two = true; break; } }
-        if(!ok){
-          // neither fits: whichever layout needs less scrolling, at the widest
-          const n2 = (tryW(wMax, true), wide() ? need() : Infinity), n1 = (tryW(Math.max(w1, Math.min(wMax, 380)), false), need());
-          if(n2 < n1){ best = wMax; two = true; } else best = Math.max(w1, Math.min(wMax, 380));
-        }
-      }
-      tryW(best, two); PW = best; PH = H;
-    }
-    }
+    // 4.76: the globe gets 60 % (drag the divider: 40–80 %), the details the rest, in one column (scrolls when it needs more)
+    below = H > W; el.classList.toggle('lpPortrait', below); el.classList.remove('lpTwo');
+    const d = $('lpDiv'); d.classList.toggle('side', !below);
+    if(below){ PH = Math.round(H*(1 - split)); PW = W; Object.assign(p.style, { width:'', height:'', top: (H - PH) + 'px' });
+      Object.assign(d.style, { left: (W/2 - 60) + 'px', right:'', width:'120px', top: (H - PH - 11) + 'px', height:'22px', bottom:'' }); }
+    else { PW = Math.round(W*(1 - split)); PH = H; Object.assign(p.style, { top:'', height:'', width: PW + 'px' });
+      Object.assign(d.style, { top: (H/2 - 60) + 'px', bottom:'', height:'120px', left: (W - PW - 11) + 'px', width:'22px', right:'' }); }
+    c2check(); zone();
+  }
+  let split = Math.max(0.4, Math.min(0.8, +Store.get('lpSplit', 0.6) || 0.6));
+  { const d = $('lpDiv'); let dragId = null;
+    d.addEventListener('pointerdown', e => { dragId = e.pointerId; try{ d.setPointerCapture(e.pointerId); }catch(_){} d.classList.add('drag'); e.preventDefault(); e.stopPropagation(); });
+    d.addEventListener('pointermove', e => {
+      if(e.pointerId !== dragId) return;
+      const r = el.getBoundingClientRect();
+      const f = below ? (e.clientY - r.top)/H : (e.clientX - r.left)/W;
+      const v = Math.max(0.4, Math.min(0.8, f));
+      if(Math.abs(v - split) > 0.002){ split = v; fitPanel(true); if(sel){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); } }
+    });
+    const end = e => { if(e.pointerId !== dragId) return; dragId = null; d.classList.remove('drag'); Store.set('lpSplit', +split.toFixed(3)); };
+    d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+    d.addEventListener('dblclick', () => { split = 0.6; Store.set('lpSplit', split); fitPanel(true); });   // double-click: back to 60 %
   }
   function zone(){
     const port = below, st = L.safe ? L.safe.t : 0;
