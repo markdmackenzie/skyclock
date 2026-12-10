@@ -474,7 +474,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.80 · 2026-12-09';
+const BUILD = '4.81 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2149,7 +2149,7 @@ const LabelLayer = (()=>{
       const b = hitBoxes.find(o => x >= o.x - 6 && x <= o.x + o.w + 6 && y >= o.y - 6 && y <= o.y + o.h + 6);
       return b ? b.body : null;
     },
-    obstacle(box){ placed.push(box); },
+    obstacle(box){ placed.push(Object.assign({ hard:true }, box)); },   // 4.81: hard = never drawn over, even as a last resort
     add(l){ queue.push(l); },
     draw(){
       hitBoxes = [];
@@ -2172,12 +2172,14 @@ const LabelLayer = (()=>{
           // planets: first candidate that fits once nudged and is free; else the first nudged one
           for(const [cx, cy] of cands){ const f = fitLabel(cx, cy, w, h); if(f && !overlaps({ x:f[0], y:f[1] - h/2, w, h })){ best = f; break; } }
           // still crowded: step further out (above, then right/left) until a free spot is found
-          for(let k = 2; !best && k <= 6; k++){
-            for(const [cx, cy] of [[l.x - w/2, l.y - o*k - h/2], [l.x + o*k, l.y - o*(k-1)], [l.x - o*k - w, l.y - o*(k-1)]]){
+          for(let k = 2; !best && k <= 14; k++){                // 4.81: further out, and below too
+            for(const [cx, cy] of [[l.x - w/2, l.y - o*k - h/2], [l.x + o*k, l.y - o*(k-1)], [l.x - o*k - w, l.y - o*(k-1)], [l.x + o*k, l.y], [l.x - w/2, l.y + o*k + h/2]]){
               const f = fitLabel(cx, cy, w, h); if(f && !overlaps({ x:f[0], y:f[1] - h/2, w, h })){ best = f; break; }
             }
           }
-          if(!best) best = fitLabel(cands[0][0], cands[0][1], w, h);
+          if(!best){ best = fitLabel(cands[0][0], cands[0][1], w, h);
+            // never over the location gadget (globe, flag, city and temperature): skip the label instead
+            if(best && placed.some(o => o.hard && best[0] < o.x + o.w + PAD && best[0] + w + PAD > o.x && best[1] - h/2 < o.y + o.h && best[1] + h/2 > o.y)) best = null; }
           if(!best) continue;
         }
         placed.push({ x:best[0], y:best[1] - h/2, w, h });
