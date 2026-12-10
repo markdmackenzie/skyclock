@@ -130,6 +130,10 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
   padding:0 calc(14px + var(--sar)) 10px 14px}
 #lpScroll .apSec{padding-top:0}
+/* 4.68: 10-day forecast beside (two columns) or below the city block */
+#locPicker.lpTwo .lpCols{display:flex;gap:18px;align-items:flex-start}
+#locPicker.lpTwo .lpCols>.apSec{flex:1 1 0;min-width:0}
+#locPicker:not(.lpTwo) .lpB{margin-top:6px}
 #astro .ap > .apSec:first-child{padding-top:4px}
 #lpClose.apX{right:calc(10px + var(--sar))}
 /* 4.30: favorites — ♡ beside the × (fills when the place is a favorite); a ♥ list from the tray */
@@ -430,7 +434,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.67 · 2026-12-09';
+const BUILD = '4.68 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3850,6 +3854,15 @@ const AstroPanel = (()=>{
   /** City block — shared by the info panel and the location picker.
       c: {name, region, cc, lat, lon, tz};  cur: current weather (°F, mph, 15-min rain total in inches) or null;
       sun: {rise, set, polar}. */
+  /** 4.68: the 10-day forecast block (info panel and location picker) */
+  function forecastHTML(days){
+    return '<div class="apHead">10-day forecast</div><table class="apList">' + days.map((dd, i) => {
+      const [y, m, dm] = dd.date.split('-').map(Number);
+      const name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.UTC(y, m - 1, dm, 12)).toLocaleDateString('en-US', { timeZone:'UTC', weekday:'short', month:'short', day:'numeric' });
+      const pop = dd.pop != null && dd.pop >= 20 ? `💧${dd.pop}%` : '';
+      return `<tr><td class="apL">${nb(name)}</td><td class="apV">${Weather.emoji(dd.code, true)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
+    }).join('') + '</table>';
+  }
   function cityHTML(c, now, cur, f, sun, split){
     const tz = c.tz, ft = t => t == null ? '—' : Time.fmtTime(tz, t);
     const sub = [ [c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '), coord(c.lat, c.lon) ].filter(Boolean).join(' · ');
@@ -3896,14 +3909,7 @@ const AstroPanel = (()=>{
     if(!only){
       const W = LocGadget.weather;
       let h = cityHTML(loc, now, W && W.cur ? W.cur : null, W ? W.f : null, { rise:d.rise, set:d.set, polar:d.polar, wxFailed: LocGadget.weatherFailed });
-      if(W && W.days && W.days.length){
-        h += '<div class="apHead">10-day forecast</div><table class="apList">' + W.days.map((dd, i) => {
-          const [y, m, dm] = dd.date.split('-').map(Number);
-          const name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.UTC(y, m - 1, dm, 12)).toLocaleDateString('en-US', { timeZone:'UTC', weekday:'short', month:'short', day:'numeric' });
-          const pop = dd.pop != null && dd.pop >= 20 ? `💧${dd.pop}%` : '';
-          return `<tr><td class="apL">${nb(name)}</td><td class="apV">${Weather.emoji(dd.code, true)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
-        }).join('') + '</table>';
-      }
+      if(W && W.days && W.days.length) h += forecastHTML(W.days);
       parts.push(sec(h));
     }
     // ── Sun
@@ -4021,7 +4027,7 @@ const AstroPanel = (()=>{
     new ResizeObserver(entries => { const w = Math.round(entries[0].contentRect.width); if(w !== lastW){ lastW = w; lastPanel = 0; } })
       .observe(document.getElementById('astro'));
   }
-  return { render, galileanSVG, fmtDistance, cityHTML, overflowReport: () => lastOverflow,
+  return { render, galileanSVG, fmtDistance, cityHTML, forecastHTML, overflowReport: () => lastOverflow,
            renderOne: (st, el, name) => render(st, el, name) };
 })();
 
@@ -4181,15 +4187,74 @@ const LocPicker = (()=>{
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = w; H = h; cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    // Landscape: globe on the left two-thirds, details on the right third.
-    // Portrait (3.59): globe on the top 62 %, details below. Fixed shares.
-    const port = h > w; el.classList.toggle('lpPortrait', port);
-    const zw = port ? w : w - Math.round(w*0.33), zh = port ? Math.round(h*0.62) : h;
+    // 4.68: the details panel takes the room its content needs (fitPanel); the globe gets the rest.
+    el.classList.toggle('lpPortrait', h > w);
+    fitKey = ''; fitPanel(true);
+  }
+  /* 4.68: size the details panel to its content (city block + 10-day forecast).
+     Portrait: the panel grows upward from 38 % up to 66 % of the height (two
+     columns when the window is wide enough). Landscape: one column at about a
+     third of the width; if that's too tall, two columns, widening up to 66 %.
+     If nothing fits (large text, tiny windows) it takes the largest share and scrolls. */
+  let PW = 0, PH = 0, fitKey = '';
+  const SAB = ()=> parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0;
+  function c2check(){
+    const ap = $('lpCity').firstChild; if(!ap || !ap.classList) return;
+    ap.classList.remove('c2');
+    if([...ap.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].some(e => e.scrollWidth > e.clientWidth + 1)) ap.classList.add('c2');
+  }
+  function fitPanel(force){
+    if(!W || !H) return;
+    const p = $('lpPanel'), sc = $('lpScroll'), port = H > W, hasB = !!$('lpCity').querySelector('.lpB');
+    const key = `${W}|${H}|${port}|${hasB}|${$('lpCity').dataset.h ? $('lpCity').dataset.h.length : 0}|${textLarge}`;
+    if(!force && key === fitKey) return; fitKey = key;
+    // panel height that shows everything (content bottom, not scrollHeight, which never drops below the box)
+    const need = ()=>{
+      const top = sc.getBoundingClientRect().top - sc.scrollTop; let bot = 0;
+      for(const k of sc.children){ if(!k.offsetHeight) continue; bot = Math.max(bot, k.getBoundingClientRect().bottom - top + (parseFloat(getComputedStyle(k).marginBottom) || 0)); }
+      return p.offsetHeight - sc.clientHeight + bot + (parseFloat(getComputedStyle(sc).paddingBottom) || 0);
+    };
+    // nothing clipped sideways (the forecast's rain column, the city grid's values)
+    const wide = ()=> [...$('lpCity').querySelectorAll('.apList, .apSec')].every(e => e.scrollWidth <= e.clientWidth + 1)
+      && [...$('lpCity').querySelectorAll('.apList')].every(t => t.offsetWidth <= t.parentNode.clientWidth + 1);
+    const setTwo = on => { el.classList.toggle('lpTwo', on); };
+    if(port){
+      const hMin = Math.round(H*0.38), hMax = Math.round(H*0.66);
+      Object.assign(p.style, { width:'', top:'', height:'' });
+      p.style.top = (H - hMax) + 'px';                       // measure at the largest share
+      setTwo(false); c2check();
+      let n = need();
+      if(n > hMax && hasB && W >= 520){ setTwo(true); c2check(); const n2 = need(); if(n2 < n) n = n2; else { setTwo(false); c2check(); } }
+      PH = Math.max(hMin, Math.min(hMax, Math.ceil(n) + 1)); PW = W;
+      p.style.top = (H - PH) + 'px';
+    } else {
+      p.style.top = ''; p.style.height = '';
+      const wMax = Math.round(W*0.66), w1 = Math.min(wMax, Math.max(Math.round(W*0.33), Math.min(320, Math.round(W*0.5))));
+      const tryW = (w, two)=>{ p.style.width = w + 'px'; setTwo(two); c2check(); return need() <= H + 0.5 && wide(); };
+      let ok = tryW(w1, false), best = w1, two = false;
+      if(!ok && hasB){
+        // two columns: smallest width (in 4 % steps) that fits
+        for(let f = Math.max(0.44, w1/W); f <= 0.6601; f += 0.04){ const w = Math.min(wMax, Math.round(W*f)); if(tryW(w, true)){ ok = true; best = w; two = true; break; } }
+        if(!ok){
+          // neither fits: whichever layout needs less scrolling, at the widest
+          const n2 = (tryW(wMax, true), wide() ? need() : Infinity), n1 = (tryW(Math.max(w1, Math.min(wMax, 380)), false), need());
+          if(n2 < n1){ best = wMax; two = true; } else best = Math.max(w1, Math.min(wMax, 380));
+        }
+      }
+      tryW(best, two); PW = best; PH = H;
+    }
+    zone();
+  }
+  function zone(){
+    const port = H > W, st = L.safe ? L.safe.t : 0;
+    const zw = port ? W : W - PW, zh = port ? H - PH : H;
+    if(zw === ZW && zh === ZH && R0) return;
     ZH = zh; ZW = zw;
-    R0 = Math.max(20, Math.floor(Math.min(zw, zh - (port ? (L.safe ? L.safe.t : 0) : 0))/2) - 10);
-    GCX = zw/2; GCY = port ? (L.safe ? L.safe.t : 0)/2 + zh/2 : zh/2;
+    R0 = Math.max(20, Math.floor(Math.min(zw, zh - (port ? st : 0))/2) - 10);
+    GCX = zw/2; GCY = port ? st/2 + zh/2 : zh/2;
     lat = clampLat(lat); dirty = true;
   }
+  const fitSoon = ()=> fitPanel(false);
   const Rz = ()=> R0*zoom;
   const centre = ()=> ({ x: GCX, y: GCY + Rz()*Math.sin(lat) });
   /** vertical pan only when the zoomed globe is taller than the window, kept 10 px inside */
@@ -4924,11 +4989,13 @@ const LocPicker = (()=>{
     try{
       // 3.97: current conditions too, for a one-line summary under the temperature
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lon.toFixed(3)}`
-        + `&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`, { cache:'no-store' });
+        + `&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,precipitation,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=10&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`, { cache:'no-store' });
       if(!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json(), k = j && j.current, f = k && k.temperature_2m;
+      const j = await r.json(), k = j && j.current, f = k && k.temperature_2m, dl = (j && j.daily) || {};
+      const days = (dl.time || []).map((d, i) => ({ date: d, code: dl.weather_code[i], hi: dl.temperature_2m_max[i], lo: dl.temperature_2m_min[i],
+        pop: dl.precipitation_probability_max ? dl.precipitation_probability_max[i] : null })).filter(d => d.hi != null && d.lo != null);
       if(typeof f === 'number'){ wx[key] = { at: Date.now(), f, code: k.weather_code, cloud: k.cloud_cover, wind: k.wind_speed_10m, gust: k.wind_gusts_10m,
-        dir: k.wind_direction_10m, rh: k.relative_humidity_2m, precip: k.precipitation, day: k.is_day === 1 }; if(isOpen) panel(); }
+        dir: k.wind_direction_10m, rh: k.relative_humidity_2m, precip: k.precipitation, day: k.is_day === 1, days }; if(isOpen) panel(); }
     }catch(_){ /* blocked in the Claude preview, or offline — say so, and retry in a minute */
       if(wx[key] && wx[key].f == null){ wx[key].failed = true; wx[key].at = Date.now() - 14*60000; if(isOpen) panel(); } }
   }
@@ -4942,10 +5009,13 @@ const LocPicker = (()=>{
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
     const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar, wxFailed: !!(w && w.failed) }, true);
     const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
-    const html = parts.body, box = $('lpCity'), wkey = html + '|' + box.clientWidth + '|' + textLarge;
-    if(box.dataset.h !== wkey){ box.dataset.h = wkey; box.innerHTML = '<div class="ap"><div class="apSec">' + html + '</div></div>';
+    const fc = w && w.days && w.days.length ? AstroPanel.forecastHTML(w.days) : '';   // 4.68: 10-day forecast
+    const html = parts.body, box = $('lpCity'), wkey = html + '|' + fc + '|' + box.clientWidth + '|' + textLarge;
+    if(box.dataset.h !== wkey){ box.dataset.h = wkey;
+      box.innerHTML = '<div class="ap"><div class="lpCols"><div class="apSec lpA">' + html + '</div>' + (fc ? '<div class="apSec lpB">' + fc + '</div>' : '') + '</div></div>';
       const ap = box.firstChild, over = [...ap.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].some(e => e.scrollWidth > e.clientWidth + 1);
-      if(over) ap.classList.add('c2'); }
+      if(over) ap.classList.add('c2');
+      fitSoon(); }
     fetchTemp(c);
     const hint = $('lpHint');
     if(homeMsg){ hint.textContent = homeMsg; hint.style.display = ''; }
