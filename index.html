@@ -357,8 +357,8 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #alarmPage button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #apBox{position:relative}
 #apHead{min-height:30px}
-#alarmPage #apDone{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);top:12px;right:12px}   /* 5.07: the same × box as the other overlays */
-.apRow{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-top:1px solid rgba(255,255,255,0.08);cursor:pointer}
+#alarmPage #apDone{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);top:12px;right:16px}   /* 5.08: right edge on the content edge */   /* 5.07: the same × box as the other overlays */
+.apRow{display:flex;align-items:center;justify-content:space-between;padding:10px 0 10px 4px;border-top:1px solid rgba(255,255,255,0.08);cursor:pointer}
 .apTime{font-size:40px;font-weight:300;letter-spacing:.02em;line-height:1}
 .apTime small{font-size:16px;margin-left:6px;letter-spacing:.1em;color:rgba(255,255,255,0.6)}
 .apSw{position:relative;width:52px;height:30px;flex:none}
@@ -552,7 +552,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.07 · 2026-12-10';
+const BUILD = '5.08 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
