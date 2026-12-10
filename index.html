@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.93 · 2026-12-10';
+const BUILD = '4.94 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1464,7 +1464,7 @@ const CeresLive = (()=>{
    ════════════════════════════════════════════════════════════════════ */
 const Location = (()=>{
   const deviceTz = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(e){ return 'UTC'; } })();
-  let current = null, status = '', listeners = [], pending = false, perm = 'unknown';
+  let current = null, status = '', listeners = [], pending = false, perm = 'unknown', pickGen = 0;
 
   function km(aLat,aLon,bLat,bLon){
     const dLat=(bLat-aLat)*DEG, dLon=(bLon-aLon)*DEG;
@@ -1527,6 +1527,7 @@ const Location = (()=>{
       remembered and reused at the next launch — except a time-zone guess,
       so a launch without a fix still asks for the device location next time. */
   function set(loc){
+    if(loc && loc.source !== 'gps') pickGen++;            // 4.94: a late device fix must not undo this
     current=loc;
     if(loc && loc.source !== 'timezone')
       Store.set('lastLoc', { name:loc.name, region:loc.region||'', cc:loc.cc||'', lat:loc.lat, lon:loc.lon, tz:loc.tz, source:loc.source, near:loc.near||'' });
@@ -1553,14 +1554,19 @@ const Location = (()=>{
     if(inFrame){ perm = 'preview'; setStatus('Location isn’t available in this preview (it runs in a sandboxed frame). Open the build from GitHub Pages to use it.'); return; }
     pending = true;
     if(!quiet) setStatus('Requesting location…');
+    const gen = pickGen;
     navigator.geolocation.getCurrentPosition(
       pos=>{
         pending = false; perm = 'granted';
         let loc = fromFix(+pos.coords.latitude.toFixed(4), +pos.coords.longitude.toFixed(4));
         Store.set('lastFix', {lat:loc.lat, lon:loc.lon, at:Date.now()});
         status = `Location from device (±${Math.round(pos.coords.accuracy)} m) · ${stamp()}`;
-        // 4.32: barely moved since the last named fix → keep its name, flag and region (no flicker)
+        // 4.94: a place was picked while this fix was on its way (or a poll came back after one) — keep the pick
+        if(gen !== pickGen || (quiet && (!current || current.source !== 'gps'))) return;
         const c = current;
+        // 4.94: hardly moved (< 200 m, same zone): nothing to update — skip the day's recomputation
+        if(c && c.source === 'gps' && c.tz === loc.tz && km(c.lat, c.lon, loc.lat, loc.lon) < 0.2) return;
+        // 4.32: barely moved since the last named fix → keep its name, flag and region (no flicker)
         if(c && c.source === 'gps' && c.name !== 'Current location' && km(c.lat, c.lon, loc.lat, loc.lon) < 5){
           set(Object.assign({}, c, { lat:loc.lat, lon:loc.lon })); return; }
         set(loc); refineName(loc);
@@ -2030,9 +2036,10 @@ function makeTone(TONE_ALT, TONE_MIN, TONE_CHASE_MS){
     step(st){
       const tg = target(st), now = performance.now();
       if(shown == null){ shown = tg; last = now; }
-      const dt = Math.min(250, now - last); last = now;
+      const dt = Math.min(2000, now - last); last = now;            // (4.94: frames can be a second apart)
       const max = dt/TONE_CHASE_MS;
       shown += Math.max(-max, Math.min(max, tg - shown));
+      if(Math.abs(tg - shown) > 0.01) Render.mark(30);
       return shown*shown*(3 - 2*shown);                              // smoothstep: gentle start and finish
     }
   };
@@ -2616,10 +2623,9 @@ const Weather = {
 
 /* ════════════════════════════════════════════════════════════════════
    WX — the one place the clock asks "what is the weather here, now?" (3.88)
-   Normally that's the live Open-Meteo data. On the weather test page
-   (CONFIG.weatherTest) a condition chosen by hand overrides it. The sky
-   renderer will read Wx.current() as weather drawing is added; for now
-   nothing on the clock face changes with the weather (by design).
+   Normally that's the live Open-Meteo data, blended over 20 s when it
+   changes (4.89). In the test bench a condition chosen by hand overrides
+   it. Clouds, fog, rain, snow, storms and the hands' weather all read it.
    Fields: code (WMO), cloud / cloudLow / cloudMid / cloudHigh (%),
    vis (km), precip (mm/h), wind / gust (mph), dir (° from), rh (%).   */
 const Wx = (()=>{
@@ -2781,7 +2787,6 @@ const LocGadget = (()=>{
     flagShown = true;
   }
   return {
-    get box(){ return box; },
     /** latest Open-Meteo data for the shown location (null until it arrives) */
     /** 4.36: true after a weather request failed (offline, server error, blocked preview) */
     get weatherFailed(){ return wxFailed && !wx; },
@@ -3235,7 +3240,7 @@ const ISS = (()=>{
       icon(ctx, S, ISS_GOLD(v*(0.75 + 0.25*bright)));
       ctx.restore();
       screen = { x:p.x, y:p.y, r:S }; Render.mark(30);
-      if(Labels.on) LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false, body:'iss' });
+      LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false, body:'iss' });
     }
   }
   /** where the ISS will appear, kept on screen: horizon / left / right edge */
@@ -3312,7 +3317,8 @@ const ISS = (()=>{
     /** 4.44: the animations menu — a random pass that rises 10 s from now, alert and all */
     demo(){
       const st = State; if(!st.loc || !sat) return;
-      const sats = Orbit.demoPass(st.now + 10000, st.loc.lat, st.loc.lon, 420, 51.64, 1, 0, 99001, 0.75);   // 0.75°: where a pass counts as begun (vis > 0.5) if(!sats) return;
+      const sats = Orbit.demoPass(st.now + 10000, st.loc.lat, st.loc.lon, 420, 51.64, 1, 0, 99001, 0.75);   // 0.75°: where a pass counts as begun (vis > 0.5)
+      if(!sats) return;                             // (no pass reaches far-north / far-south places)
       if(!demo) real = sat;
       sat = sats[0]; demo = { from: st.now }; passKey = '';
     },
@@ -3423,7 +3429,7 @@ const Starlink = (()=>{
         if(!lead) lead = { p, b };
       }
       ctx.restore();
-      if(lead && Labels.on) LabelLayer.add({ text:'Starlink', x:lead.p.x, y:lead.p.y, off:8*sc, size:10*sc,
+      if(lead) LabelLayer.add({ text:'Starlink', x:lead.p.x, y:lead.p.y, off:8*sc, size:10*sc,
         color:`rgba(255,255,255,${(0.75*lead.b).toFixed(3)})`, prio:-5, optional:false, body:'starlink:' + g.id });
     }
   }
@@ -3532,7 +3538,7 @@ const Ink = (()=>{
     try{ d = src.getContext('2d').getImageData(0, 0, mw, mh).data; broken = false; }
     catch(_){ broken = true; return; }                       // can't read the sky (shouldn't happen now) → time-of-day fallback
     const fresh = !tone; if(fresh) tone = new Float32Array(mw*mh);
-    const dim = 1 - 0.5*(typeof NightDim !== 'undefined' ? NightDim.d : 0);   // night dimming darkens the sky after this point
+    const dim = 1 - 0.5*(typeof NightDim !== 'undefined' ? NightDim.d : 0);   // night dimming stage 2 (after this point) — approximate
     const o = img.data;
     // the dial disc's sky: mean lightness and how busy it is (for the wash — see washAlpha)
     const dcx = L.cx*L.dpr/cellX, dcy = L.cy*L.dpr/cellY, dr = L.R*1.05*L.dpr/cellX, dr2 = dr*dr;
@@ -3543,7 +3549,7 @@ const Ink = (()=>{
     // Point-by-point alone gave half-light, half-dark hands on skies near the switch-over.
     { let sY = 0, n = 0; const r2 = (L.R*L.dpr/cellX)**2;
       for(let i = 0, j = 0; i < mw*mh; i++, j += 4){ const cx_ = i % mw + 0.5 - L.cx*L.dpr/cellX, cy_ = Math.floor(i/mw) + 0.5 - L.cy*L.dpr/cellY;
-        if(cx_*cx_ + cy_*cy_ < r2){ let Y = (0.2126*lin[d[j]] + 0.7152*lin[d[j+1]] + 0.0722*lin[d[j+2]])*dim; if(wash > 0) Y += wash*(1 - Y); sY += Y; n++; } }
+        if(cx_*cx_ + cy_*cy_ < r2){ let Y = (0.2126*lin[d[j]] + 0.7152*lin[d[j+1]] + 0.0722*lin[d[j+2]])*dim; if(wash > 0 && ClockStyles.hasDial) Y += wash*(1 - Y); sY += Y; n++; } }
       const mY = n ? sY/n : 0;
       if(gTarget < 0) gTarget = mY > Lx ? 1 : 0;
       else if(gTarget === 0 && mY > Lx*1.1) gTarget = 1;
@@ -3557,7 +3563,7 @@ const Ink = (()=>{
         if(cx_*cx_ + cy_*cy_ < dr2){ const ls = Lstar(Lb), row = Math.floor(i/mw); sL += ls; sL2 += ls*ls; nL++;
           if(prevRow === row && prevL >= 0){ sE += Math.abs(ls - prevL); nE++; }   // texture: change from cell to cell
           prevL = ls; prevRow = row; } else prevL = -1;
-        if(inDisc && wash > 0) Lb += wash*(1 - Lb);            // the ink sits on the wash, which is drawn after this sample
+        if(inDisc && wash > 0 && ClockStyles.hasDial) Lb += wash*(1 - Lb);            // the ink sits on the wash, which is drawn after this sample
       }
       // 0 light ink … 1 dark ink: the clock's tone, overridden where the sky is clearly brighter or darker
       const toDark = sstep(Lx*1.5, Lx*2.0, Lb), toLight = 1 - sstep(Lx*0.45, Lx*0.65, Lb);
@@ -3631,7 +3637,7 @@ const Ink = (()=>{
     /** call once the sky (clouds, weather, animations) is drawn, before any ink */
     begin(){
       const now = performance.now();
-      if(now - last > 500 || !tone){ last = now; try{ sample(); }catch(_){} }   // 4.89: twice a second (was 10×) — reading pixels back is costly
+      if(now - last > 500 || !tone || layer.width !== canvas.width || layer.height !== canvas.height){ last = now; try{ sample(); }catch(_){} }   // (4.94: and at once after a resize)   // 4.89: twice a second (was 10×) — reading pixels back is costly
       // 4.89: only the part of the layer with ink this frame: the dial and the city lockup, or
       // everything while sky labels show. Cleared where last frame drew, plus where this one will.
       const d = L.dpr, W = layer.width, H = layer.height;
@@ -3641,7 +3647,12 @@ const Ink = (()=>{
       if(labelFade() <= 0){
         const R = L.R*1.14, gb = LocGadget.box;
         rs = [box(L.cx - R, L.cy - R, L.cx + R, L.cy + R)];
-        if(gb) rs.push(box(gb.x - 8, gb.y - 8, gb.x + gb.w + 8, gb.y + gb.h + 8));
+        if(gb){ const q = box(gb.x - 8, gb.y - 8, gb.x + gb.w + 8, gb.y + gb.h + 8), a = rs[0];
+          // 4.94: overlapping (small landscape stages): one rectangle, or the overlap would be inked twice
+          if(q[0] < a[0] + a[2] && a[0] < q[0] + q[2] && q[1] < a[1] + a[3] && a[1] < q[1] + q[3]){
+            const x0 = Math.min(a[0], q[0]), y0 = Math.min(a[1], q[1]);
+            rs = [[x0, y0, Math.max(a[0] + a[2], q[0] + q[2]) - x0, Math.max(a[1] + a[3], q[1] + q[3]) - y0]];
+          } else rs.push(q); }
       }
       lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1;
       for(const q of (inkRect || [[0, 0, W, H]])) lg.clearRect(q[0], q[1], q[2], q[3]);   // what last frame drew
@@ -3685,7 +3696,7 @@ function drawDial(st){
   if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.5*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }   // …stage 2: stars, planets and weather to 50 % (sky 20 %, with stage 1)
   ctx.save();
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
-  if(F.faceFill){
+  if(F.faceFill && ClockStyles.hasDial){                              // 4.94: digital faces have no disc
     // 2 % at night → 4 % by day, following the same hour-long dawn/dusk blend as the ink (DialTone)
     const fa = (Ink.washAlpha >= 0 ? Ink.washAlpha : F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x);   // 4.65: from the sky behind it (4.84: not dimmed with the dial)
     ctx.fillStyle = `rgba(255,255,255,${fa.toFixed(4)})`; ctx.beginPath(); ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2); ctx.fill();
@@ -3725,7 +3736,7 @@ function drawDial(st){
   const bc = brandCycle(Date.now(), F.brands.length);
   if(bc.alpha > 0){
     ctx.globalAlpha = F.brandAlpha * bc.alpha * nk; ctx.font = `${8*k}px ${F.font}`;
-    ctx.fillText(F.brands[bc.index], cx, cy+22*k);
+    ctx.fillText(F.brands[bc.index], cx, cy + (ClockStyles.hasDial ? 22 : 32)*k);   // 4.94: below the digital box
   }
   ctx.restore();
   }
@@ -5063,7 +5074,8 @@ const LocPicker = (()=>{
     if(inertia){
       const el_ = now - inertia.t0;
       if(el_ >= 750){ inertia = null; interacting = false; }
-      else { const ef = Math.pow(1 - el_/750, 2); lon += inertia.vLon*16*ef; lat = clampLat(lat + inertia.vLat*16*ef); }
+      else { const ef = Math.pow(1 - el_/750, 2), fdt = Math.min(50, now - (inertia.last || now - 16)); inertia.last = now;   // 4.94: by elapsed time (60/120 Hz alike)
+        lon += inertia.vLon*fdt*ef; lat = clampLat(lat + inertia.vLat*fdt*ef); }
       dirty = true;
     }
     if(dirty){ dirty = false; draw(); }
@@ -5123,7 +5135,8 @@ const LocPicker = (()=>{
     };
     if(F) return pick({ name:F.name, cc:F.cc, lat:F.lat, lon:F.lon, tz:F.tz });
     const inFrame = (()=>{ try{ return window.self !== window.top; }catch(_){ return true; } })();
-    if(!navigator.geolocation || !(window.isSecureContext || window.Capacitor) || inFrame)   // 4.42: the iOS app counts as secure return fallback('Current location isn’t available here');
+    if(!navigator.geolocation || !(window.isSecureContext || window.Capacitor) || inFrame)   // 4.42: the iOS app counts as secure
+      return fallback('Current location isn’t available here');
     homeBusy = true; dirty = true; homeMsg = 'Finding your location…'; panel();
     navigator.geolocation.getCurrentPosition(pos => {
       homeBusy = false; dirty = true;
@@ -5312,7 +5325,7 @@ const KeepAwake = (()=>{
 
 
 /* ════════════════════════════════════════════════════════════════════
-   CLOCK STYLES (4.86) — sixteen faces. A style changes only the hour marks
+   CLOCK STYLES (4.86) — seventeen faces (14 analog + 3 digital since 4.92). A style changes only the hour marks
    (numerals, dots or ticks) and the three hands; the sky, the dial wash and
    everything else stay. "Meridian" is the original face (drawn by drawDial /
    drawHands into the ink layer). The others are drawn here, after the ink,
@@ -5399,6 +5412,9 @@ const ClockStyles = (()=>{
     return { h24:H24, pm, hText:hT, mText:mT, text: hT + ':' + mT,
              d:[hT.length > 1 ? +hT[0] : null, +hT[hT.length - 1], +mT[0], +mT[1]] };
   }
+  /** 4.94: all three digital faces share one box, centred on the dial */
+  const BOX_W = 92, BOX_H = 40;
+  const box = ()=> ({ x: cx - BOX_W/2*k, y: cy - BOX_H/2*k, w: BOX_W*k, h: BOX_H*k });
   const blink = w => dimmed() || (w.s % 1) < 0.5;          // the colon blinks once a second (steady when dimmed)
   function rrect(x, y, w, h, r, fill, stroke){
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
@@ -5545,19 +5561,19 @@ const ClockStyles = (()=>{
     // ---- 4.92: digital faces (no hands: draw() is the whole face) ----
     { id:'led', name:'LED', note:'1970s red LED, medium', digital:true,
       draw(w){ const hm = hhmm(w), on = '#ff3a1c';
-        const dw = 15*k, dh = 26*k, th = 3.2*k, gap = 4.5*k, colW = 6*k, W = 4*dw + 3*gap + colW + gap, x0 = cx - W/2, y0 = cy - 8*k - dh/2;
-        rrect(x0 - 7*k, y0 - 6*k, W + 14*k, dh + 12*k, 5*k, 'rgba(26,2,2,0.82)', 'rgba(255,90,60,0.10)');
+        const b = box(), dw = 14*k, dh = 25*k, th = 3*k, gap = 4*k, colW = 6*k, W = 4*dw + 3*gap + colW + gap, x0 = cx - W/2 - 2*k, y0 = cy - dh/2;
+        rrect(b.x, b.y, b.w, b.h, 5*k, 'rgba(26,2,2,0.82)', 'rgba(255,90,60,0.10)');
         g.save(); g.shadowColor = col(on, 0.85); g.shadowBlur = 6*k;
         let x = x0;
         hm.d.forEach((dg, i) => { seg7(x, y0, dw, dh, th, dg, col(on), col(on, 0.07)); x += dw + gap; if(i === 1){ colon(x + colW/2 - gap/2, y0, dh, 1.7*k, col(on, blink(w) ? 1 : 0.12)); x += colW; } });
         g.restore();
         if(!hm.h24){ g.fillStyle = col(on, 0.9); g.beginPath(); g.arc(x0 + W + 2*k, y0 + (hm.pm ? dh - 2*k : 2*k), 1.5*k, 0, Math.PI*2); g.fill(); }   // AM/PM dot, like the old ones
         if(!dimmed()) Render.mark(2); } },
-    { id:'lcd', name:'LCD', note:'Modern LCD, small, with seconds', digital:true,
+    { id:'lcd', name:'LCD', note:'Modern LCD, with seconds', digital:true,
       draw(w){ const hm = hhmm(w), ink = '#1b2219', ghost = 'rgba(27,34,25,0.07)';
-        const dw = 9.5*k, dh = 17*k, th = 1.9*k, gap = 2.6*k, colW = 4*k, sw = 5.6*k, sh = 10*k, showS = Settings.secondHand !== 'off' && !dimmed();
-        const W = 4*dw + 3*gap + colW + gap + (showS ? 3*k + 2*sw + 1.6*k : 0), x0 = cx - W/2, y0 = cy - 6*k - dh/2;
-        const pad = 5*k, px = x0 - pad, py = y0 - pad - 3*k, pw = W + 2*pad, ph = dh + 2*pad + 6*k;
+        const dw = 12*k, dh = 21*k, th = 2.3*k, gap = 3.2*k, colW = 5*k, sw = 7*k, sh = 12*k, showS = Settings.secondHand !== 'off' && !dimmed();
+        const W = 4*dw + 3*gap + colW + gap + (showS ? 3*k + 2*sw + 1.6*k : 0), x0 = cx - W/2, y0 = cy - dh/2 + 3*k;
+        const b = box(), px = b.x, py = b.y, pw = b.w, ph = b.h;
         const gr = g.createLinearGradient(0, py, 0, py + ph); gr.addColorStop(0, col('#c9d2bd', 0.95)); gr.addColorStop(1, col('#a9b59c', 0.95));
         rrect(px, py, pw, ph, 3*k, gr, col('#5d6656', 0.8));
         let x = x0;
@@ -5565,13 +5581,25 @@ const ClockStyles = (()=>{
         if(showS){ const s2 = String(Math.floor(w.s)).padStart(2, '0'); x += 3*k - gap;
           for(const c of s2){ seg7(x, y0 + dh - sh, sw, sh, 1.2*k, +c, col(ink), ghost, 0.09); x += sw + 1.6*k; } }
         g.fillStyle = col(ink); g.font = `600 ${3.6*k}px Oswald, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top';
-        if(!hm.h24) g.fillText(hm.pm ? 'PM' : 'AM', x0, py + 2*k);
-        g.textAlign = 'right'; g.fillText(['SUN','MON','TUE','WED','THU','FRI','SAT'][w.dow], x0 + W, py + 2*k); } },
-    { id:'flip', name:'Flip', note:'Flip cards, lower right', digital:true,
-      draw(w){ const hm = hhmm(w), now = performance.now();
+        if(!hm.h24) g.fillText(hm.pm ? 'PM' : 'AM', px + 5*k, py + 3*k);
+        g.textAlign = 'right'; g.fillText(['SUN','MON','TUE','WED','THU','FRI','SAT'][w.dow], px + pw - 5*k, py + 3*k); } },
+    { id:'flip', name:'Flip', note:'Flip cards and a sweep second hand', digital:true, seconds:true,
+      draw(w){ const hm = hhmm(w), now = performance.now(), b = box();
+        // 4.94: an analog second hand on the face behind the cards — cream, like the numbers, with a brass tip
+        const sh = Settings.secondHand;
+        if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99){
+          const a = (sh === 'tick' ? Math.floor(w.s) : w.s)*6, A0 = A; A = A0*(1 - NightDim.d);
+          stick(a, 92, 20, 1.3, '#efece4', 'round');
+          at(a); g.fillStyle = col('#1d1d21'); g.strokeStyle = col('#c9a46a'); g.lineWidth = 0.8*k;
+          g.beginPath(); g.roundRect ? g.roundRect(-2.6*k, -92*k, 5.2*k, 8*k, 1.2*k) : g.rect(-2.6*k, -92*k, 5.2*k, 8*k); g.fill(); g.stroke();
+          g.restore(); A = A0;
+        }
+        // the wrapper: brass outline, smoky glass fill
+        g.save(); shadowOn(0.6); rrect(b.x, b.y, b.w, b.h, 7*k, `rgba(18,17,20,${(0.6*A).toFixed(3)})`, null); shadowOff();
+        g.strokeStyle = col('#c9a46a', 0.85); g.lineWidth = 1.1*k; g.stroke(); g.restore();
         const key = hm.text; if(key !== flipLast.key){ flipLast = { key, prev: flipLast.key || key, t0: flipLast.key ? now : -1e9 }; }
         const u = Math.min(1, (now - flipLast.t0)/650); if(u < 1) Render.mark(60);
-        const cw = 27*k, ch = 34*k, gp = 4*k, ox = cx + 44*k - (2*cw + gp)/2, oy = cy + 44*k - ch/2;
+        const ch = 32*k, gp = 4*k, cw = (b.w - 8*k - gp)/2, ox = b.x + 4*k, oy = cy - ch/2;
         const cur = [hm.hText, hm.mText], prev = (flipLast.prev || key).split(':');
         if(!font('SCStatement')) return;
         cur.forEach((t, i) => card(ox + i*(cw + gp), oy, cw, ch, t, prev[i] !== t ? prev[i] : t, prev[i] !== t ? u : 1, i === 0 && !hm.h24 ? (hm.pm ? 'PM' : 'AM') : '')); } },
@@ -5604,7 +5632,13 @@ const ClockStyles = (()=>{
   return {
     list: ST, draw,
     get isMeridian(){ return active().id === 'meridian'; },
+    /** 4.94: [len, tail, width] of the hour and minute hands, for rain and snow landing on them */
+    get handGeo(){ return HAND_GEO[active().id] || HAND_GEO.meridian; },
     get hasHands(){ return !active().digital; },
+    /** 4.94: a dial disc (wash) behind the face — analog faces only */
+    get hasDial(){ return !active().digital; },
+    /** 4.94: a second hand to draw (analog faces, and Flip) */
+    get hasSecond(){ const s = active(); return !s.digital || !!s.seconds; },
     get current(){ return ST.find(s => s.id === cur); },
     preview(id){ preview = id; const s = ST.find(x => x.id === id); if(s && s.face) font(s.face); },
     commit(){ if(preview){ cur = preview; Store.set('clockStyle', cur); } preview = null; },
@@ -5709,7 +5743,9 @@ const Settings = (()=>{
       render(); lastPanel = 0;                                          // re-render the info cards with the new choice
     });
     $('btnSettings').addEventListener('click', ()=> show(!document.body.classList.contains('show-settings')));
-    setInterval(()=>{ if(document.body.classList.contains('show-settings')) render(); }, 2000);   // wake-lock status
+    setInterval(()=>{ if(!document.body.classList.contains('show-settings')) return;   // wake-lock status: just that note (4.94: a full re-render could eat a tap)
+      const b = $('settings').querySelector('button[data-k="awake"]'), row = b && b.closest('.setRow'), n = row && row.querySelector('.setNote');
+      const t = awakeNote(); if(n){ if(n.textContent !== t) n.textContent = t; } else render(); }, 2000);
   }
   function show(on){
     document.body.classList.toggle('show-settings', on);
@@ -5803,6 +5839,7 @@ const NightDim = (()=>{
     get sky(){ return 1 - (1 - SKY)*d; },
     get fading(){ return on ? amt < 0.999 : amt > 0.001; },
     get dial(){ return 1 - (1 - DIAL)*d; },
+    hideTip(){ Tip.hide(false); },
   };
 })();
 
@@ -6567,7 +6604,7 @@ const Whimsy = (()=>{
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
     drawSatellites(); drawShootingStar();
     ctx.restore();
-    if(star || sats.length) Render.mark(60);
+    if(star) Render.mark(60); else if(sats.length) Render.mark(10);   // 4.94: a slow satellite doesn't need 60
   }
   /** The rest (hummingbird, fireworks, bursts) in front of the clouds; before labels and the dial. */
   function draw(st){
@@ -7161,6 +7198,14 @@ const Snow = (()=>{
    slides off (falling in clumps) as the hand turns steep. It melts away
    slowly once the snow stops. Lengths are in dial units (R/100).
    ════════════════════════════════════════════════════════════════════ */
+/* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
+const HAND_GEO = {
+  meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
+  pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
+  deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
+  folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
+  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]]
+};
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [];
   const snow = { h: new Float32Array(NB), m: new Float32Array(NB) };
@@ -7170,7 +7215,8 @@ const HandWx = (()=>{
     const { cx, cy, R } = L, k = R/100, w = st.wall, sec = w.s, min = w.m + sec/60, hr = (w.h%12) + min/60;
     geo = [];
     if(Sim.hideSec || !ClockStyles.hasHands) return;          // test bench playing: hands are faded; digital faces have none
-    for(const [key, deg, len, tail, wd] of [['h', hr*30, 62, 12, 5], ['m', min*6, 82, 14, 2.5]]){
+    const [gh, gm] = ClockStyles.handGeo;                    // 4.94: this face's hands, not always Meridian's
+    for(const [key, deg, len, tail, wd] of [['h', hr*30, ...gh], ['m', min*6, ...gm]]){
       const r = (deg - 90)*DEG, c = Math.cos(r), sn = Math.sin(r);
       geo.push({ key, c, sn, x0: cx - c*tail*k, y0: cy - sn*tail*k, x1: cx + c*len*k, y1: cy + sn*len*k, hw: wd*k/2, k, slope: Math.abs(sn) });
     }
@@ -7281,17 +7327,20 @@ const HandWx = (()=>{
    Render.mark(fps) while they draw; a touch or key asks with Render.kick().
    ════════════════════════════════════════════════════════════════════ */
 const Render = (()=>{
-  let pending = false, timer = null, want = 0, hotUntil = 0, t0 = 0;
+  let pending = false, timer = null, want = 0, hotUntil = 0, t0 = 0, errLogged = false;
   function go(){
     if(timer){ clearTimeout(timer); timer = null; }
-    if(!pending){ pending = true; requestAnimationFrame(ts => { pending = false; t0 = performance.now(); frame(ts); }); }
+    if(!pending){ pending = true; requestAnimationFrame(ts => { pending = false; t0 = performance.now();
+      // 4.94: an error in one frame must not stop the clock — log it once, and carry on with the next frame
+      try{ frame(ts); }catch(e){ if(!errLogged){ errLogged = true; console.error('Sky Clock frame error:', e); } } finally{ Render.next(); } }); }
   }
   function target(){
     const now = performance.now();
     if(now < hotUntil || (UI.t > 0 && UI.t < 1) || Side.animating() || Sim.hideSec || Sim.hideMin || needLayout || needSide
        || StylePicker.isOpen || KnobMenu.isOpen || NightDim.fading) return 60;
+    if(LocPicker.isOpen) return 0;                            // 4.94: the picker covers the clock — once a second underneath
     const dim = NightDim.d > 0.5, sh = Settings.secondHand;
-    let f = Math.max(want, sh === 'sweep' && NightDim.d < 0.99 && ClockStyles.hasHands ? 20 : 0);   // 4.91: no second hand while dimmed (4.92: nor on digital faces)
+    let f = Math.max(want, sh === 'sweep' && NightDim.d < 0.99 && ClockStyles.hasSecond ? 20 : 0);   // 4.91: no second hand while dimmed (4.92: nor on digital faces)
     if(dim) f = Math.min(f, 20);
     return f;
   }
@@ -7308,7 +7357,9 @@ const Render = (()=>{
       const f = target(); want = 0;
       if(f >= 50){ go(); return; }
       // nothing moving faster than the second hand's tick: draw again just after the next whole second
-      const wait = f > 0 ? 1000/f - (performance.now() - t0) : 1000 - (Date.now() % 1000) + 15;   // from this frame's start
+      const wait = f > 2 ? 1000/f - (performance.now() - t0)                          // from this frame's start
+                 : f > 0 ? 500 - (Date.now() % 500) + 15                                  // 2/s: on the half-second (the LED colon)
+                 : 1000 - (Date.now() % 1000) + 15;
       timer = setTimeout(()=>{ timer = null; go(); }, Math.max(0, wait - 8));
     }
   };
@@ -7367,10 +7418,9 @@ function frame(ts){
     lastPanel = State.now;
     if(fpsN) { State.fps = 1000/(fpsAcc/fpsN); fpsAcc=0; fpsN=0; }
     refreshDay(false);
-    Panel.update(State);
+    if(Side.isOpen() && !document.body.classList.contains('show-settings')) Panel.update(State);   // 4.94: only when it can be seen
     BodyPopup.update();
   }
-  Render.next();                                        // 4.89: paced (see Render)
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -7669,6 +7719,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // 4.33: back from the test bench → straight to Settings, where the bench was opened
   if(window.name === 'skyclock-settings'){ window.name = ''; setTimeout(()=>{ Side.open(); Settings.show(true); }, 300); }
   Render.start();
+  // 4.94: the web font for Deco arrives after the first frames — redraw once it does
+  if(document.fonts && document.fonts.load) document.fonts.load('28px "Poiret One"').then(()=>Render.kick(), ()=>{});
 })();
 </script>
 </body>
