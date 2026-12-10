@@ -176,7 +176,11 @@ html.lt .lpSun .apV{font-size:18px}
 #lpHeart svg path{fill:none}
 #lpHeart.on{color:#ff5a6e;border-color:rgba(255,90,110,0.5)}
 #lpHeart.on svg path{fill:#ff5a6e}
-#lpPin .apHdr{padding-right:calc(88px + var(--lpsr, var(--sar)))}
+#lpPin .apHdr{padding-right:84px}   /* (the buttons and this block are both inset by the safe area already) */
+#lpPin .apName{min-width:0;overflow-wrap:break-word}
+/* 4.80: a panel too narrow for the name beside ♡ and ×: the name goes under them */
+#locPicker.lpNarrowHead #lpPin .apHdr{padding-right:0;margin-top:40px}
+#locPicker.lpNarrowHead #lpCity .apNowRow .apDate{white-space:normal}
 #lpFavBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
 #lpFavs{position:absolute;z-index:4;display:none;background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden}
 #lpFavs.open{display:block}
@@ -470,7 +474,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.79 · 2026-12-09';
+const BUILD = '4.80 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4410,6 +4414,9 @@ const LocPicker = (()=>{
       Object.assign(d.style, { left: (W/2 - 60) + 'px', right:'', width:'120px', top: (H - PH - 11) + 'px', height:'22px', bottom:'' }); }
     else { PW = Math.round(W*(1 - split)); PH = H; Object.assign(p.style, { top:'', height:'', width: PW + 'px' });
       Object.assign(d.style, { top: (H/2 - 60) + 'px', bottom:'', height:'120px', left: (W - PW - 11) + 'px', width:'22px', right:'' }); }
+    { const pin = $('lpPin'), cs = getComputedStyle(pin);
+      const room = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 84 - 30;   // beside the buttons, after the flag
+      el.classList.toggle('lpNarrowHead', room < 110); }
     c2check(); zone();
     if(sel){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); }
   }
