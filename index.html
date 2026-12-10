@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.17 · 2026-12-10';
+const BUILD = '5.18 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5683,7 +5683,7 @@ const ClockStyles = (()=>{
       second(a){ stick(a, 90, 16, 0.9, '#ff3b30', 'butt'); }, cap(){ hub(3.6, '#ff3b30'); } },
     // ---- 5.16: Bubble — no disc, no hands: the hour and the minute as numbers in clear bubbles, each sitting where
     //      its hand's tip would be, and the silver ball for the seconds. The minute number changes on the minute. ----
-    { id:'bubble', name:'Bubble', note:'The hour and minute in bubbles, where the hands would point', noDial:true,
+    { id:'bubble', name:'Bubble', note:'Hour, minute and second in bubbles, where the hands would point', noDial:true,
       markers(){},
       bub(deg, r, size, txt){ const t = ang(deg), x = cx + Math.cos(t)*r*k, y = cy + Math.sin(t)*r*k;
         g.font = `600 ${size*k}px Oswald, sans-serif`; const R = g.measureText('88').width/2 + size*0.22*k;   // just big enough for "88"
@@ -5696,7 +5696,7 @@ const ClockStyles = (()=>{
         g.fillText(txt, x - (R0 - L0)/2, y + (up - dn)/2); g.restore(); },
       hour(a){ const w = State.wall; this.bub(a, 50, 22, String((w.h % 12) || 12)); },
       minute(a){ const w = State.wall; this.bub(a, 80, 16, String(w.m).padStart(2, '0')); },
-      second(a){ ST.find(x => x.id === 'h24').second(a); },
+      second(a){ const w = State.wall; this.bub(a, 93, 11, String(Math.floor(w.s) % 60).padStart(2, '0')); },   // 5.18: the seconds in a bubble too
       cap(){} },
     // ---- 5.03: a 24-hour face — midnight at the top, noon at the bottom, one hand a day; the seconds are a
     //      silver ball rolling round a groove at the rim ----
