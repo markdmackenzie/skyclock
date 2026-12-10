@@ -496,10 +496,10 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.88 · 2026-12-10';
+const BUILD = '4.89 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
-  maxDpr: 3,
+  maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
   /* Portrait web page on a phone (3.67): iOS draws a blurred gradient under
      the status bar that reaches below the safe area. The clock starts this
      many px below the safe-area top so nothing is drawn under it. A native
@@ -2732,6 +2732,7 @@ const Wx = (()=>{
     P('Thunderstorm, heavy hail', 99, 95, 90, 80, 1, 25, 35, 92),
   ];
   let override = null;                               // null = live data
+  const BLEND_MS = 20000; let shown = null, from = null, t0 = 0, rawKey = '', rawAt = 0;
   const total = o => Math.round(Math.max(o.cloudLow, o.cloudMid*0.8, o.cloudHigh*0.5));
   return {
     PRESETS,
@@ -2741,12 +2742,42 @@ const Wx = (()=>{
     /** the weather the clock should show now, in one shape whatever the source */
     current(){
       if(override){ const o = override; return Object.assign({}, o, { cloud: total(o), gust: o.gust != null ? o.gust : Math.round(o.wind*1.5), live:false }); }
-      const w = LocGadget.liveWeather; if(!w || !w.cur) return null;
+      const w = LocGadget.liveWeather; if(!w || !w.cur) return blend(null);
       const k = w.cur;
-      return { live:true, code:k.code, cloud:k.cloud, cloudLow:k.cloudLow ?? null, cloudMid:k.cloudMid ?? null, cloudHigh:k.cloudHigh ?? null, vis:k.vis ?? null,
-               precip: k.precip != null ? k.precip*25.4*4 : 0, wind:k.wind, gust:k.gust, dir:k.dir, rh:k.rh };   // 15-min total (in) → mm/h
+      return blend({ live:true, code:k.code, cloud:k.cloud, cloudLow:k.cloudLow ?? null, cloudMid:k.cloudMid ?? null, cloudHigh:k.cloudHigh ?? null, vis:k.vis ?? null,
+               precip: k.precip != null ? k.precip*25.4*4 : 0, wind:k.wind, gust:k.gust, dir:k.dir, rh:k.rh });   // 15-min total (in) → mm/h
     }
   };
+  /* 4.89: live weather changes (a new reading, or a new place) blend in over 20 s instead of
+     switching: cloud cover, fog, wind and rain rate glide; if the kind of precipitation changes
+     (rain → none, rain → snow…), the old one thins out over the first half and the new one fills
+     in over the second (`fade` scales the number of drops and flakes). Test-bench choices stay instant. */
+  function blend(raw){
+    if(!raw){                                          // no reading yet (e.g. just moved): hold the last for up to 90 s
+      if(shown && performance.now() - rawAt < 90000) return shown;
+      shown = from = null; rawKey = ''; return null;
+    }
+    rawAt = performance.now();
+    const key = [raw.code, raw.cloud, raw.cloudLow, raw.cloudMid, raw.cloudHigh, raw.vis, raw.precip, raw.wind, raw.dir].join('|');
+    if(key !== rawKey){ rawKey = key; if(shown){ from = shown; t0 = performance.now(); } }
+    if(!from){ shown = raw; return raw; }
+    const u = Math.min(1, (performance.now() - t0)/BLEND_MS);
+    if(u >= 1){ from = null; shown = raw; return raw; }
+    Render.mark(10);
+    const e = u*u*(3 - 2*u), lerp = (a, b) => a == null || b == null ? b : a + (b - a)*e;
+    const out = Object.assign({}, raw);
+    for(const f of ['cloud', 'cloudLow', 'cloudMid', 'cloudHigh', 'vis', 'wind', 'gust', 'rh']) out[f] = lerp(from[f], raw[f]);
+    if(from.dir != null && raw.dir != null){ const dd = ((raw.dir - from.dir + 540) % 360) - 180; out.dir = (from.dir + dd*e + 360) % 360; }
+    const fadeOf = x => x.fade == null ? 1 : x.fade;
+    if(group(from.code) === group(raw.code)){
+      out.code = u < 0.5 ? from.code : raw.code; out.precip = lerp(from.precip, raw.precip); out.fade = fadeOf(from) + (1 - fadeOf(from))*e;
+    } else if(u < 0.5){
+      out.code = from.code; out.precip = from.precip; out.fade = fadeOf(from)*(1 - 2*u);
+    } else { out.fade = 2*u - 1; }
+    shown = out; return out;
+  }
+  function group(c){ return c == null ? '' : (c >= 51 && c <= 57) ? 'drizzle' : ((c >= 61 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? 'rain'
+    : c === 77 ? 'grains' : ((c >= 71 && c <= 75) || c === 85 || c === 86) ? 'snow' : ''; }
 })();
 
 const LocGadget = (()=>{
@@ -3278,7 +3309,7 @@ const ISS = (()=>{
       ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 2*sc;
       icon(ctx, S, ISS_GOLD(v*(0.75 + 0.25*bright)));
       ctx.restore();
-      screen = { x:p.x, y:p.y, r:S };
+      screen = { x:p.x, y:p.y, r:S }; Render.mark(30);
       if(Labels.on) LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false, body:'iss' });
     }
   }
@@ -3290,6 +3321,7 @@ const ISS = (()=>{
   function drawAlert(st, t){
     const p = nextPass(t); if(!p) return;
     const dt = (p.start - t)/1000;                     // seconds until it appears
+    if(dt <= 125 && dt > -2) Render.mark(dt <= 6 ? 30 : 4);
     let a = 0, text = '';
     const clock = Time.fmtTime(st.loc.tz, p.start);
     if(dt <= 120 && dt > 3){                           // live countdown, fading out 5 s → 3 s
@@ -3463,7 +3495,7 @@ const Starlink = (()=>{
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, 5*sc, 0, Math.PI*2); ctx.fill();
         ctx.fillStyle = `rgba(255,252,240,${Math.min(1, 1.1*b).toFixed(3)})`;
         ctx.beginPath(); ctx.arc(p.x, p.y, (1.2 + 0.7*b)*sc, 0, Math.PI*2); ctx.fill();
-        screens.push({ name: 'starlink:' + g.id, x: p.x, y: p.y, r: 2.5*sc });
+        screens.push({ name: 'starlink:' + g.id, x: p.x, y: p.y, r: 2.5*sc }); Render.mark(30);
         if(!lead) lead = { p, b };
       }
       ctx.restore();
@@ -3543,6 +3575,7 @@ const Ink = (()=>{
   const layer = mk(), lg = layer.getContext('2d');
   const map = mk(), mg = map.getContext('2d');
   const halves = [];                                          // successive half-size copies = a true box average
+  let inkRect = null;
   let tone = null, last = 0, mw = 0, mh = 0, cellX = 1, cellY = 1, img = null, broken = false, wash = -1, washStats = null, gTarget = -1, gTone = 0;
   const Lstar = Y => Y > 0.008856 ? 116*Math.cbrt(Y) - 16 : 903.3*Y, Yof = Ls => Ls > 8 ? Math.pow((Ls + 16)/116, 3) : Ls/903.3;
   const handle = document.getElementById('handle');
@@ -3672,9 +3705,21 @@ const Ink = (()=>{
     /** call once the sky (clouds, weather, animations) is drawn, before any ink */
     begin(){
       const now = performance.now();
-      if(now - last > 100 || !tone){ last = now; try{ sample(); }catch(_){} }
+      if(now - last > 500 || !tone){ last = now; try{ sample(); }catch(_){} }   // 4.89: twice a second (was 10×) — reading pixels back is costly
+      // 4.89: only the part of the layer with ink this frame: the dial and the city lockup, or
+      // everything while sky labels show. Cleared where last frame drew, plus where this one will.
+      const d = L.dpr, W = layer.width, H = layer.height;
+      const box = (x0, y0, x1, y1) => { const a = [Math.max(0, Math.floor(x0*d)), Math.max(0, Math.floor(y0*d))];
+        return [a[0], a[1], Math.min(W, Math.ceil(x1*d)) - a[0], Math.min(H, Math.ceil(y1*d)) - a[1]]; };
+      let rs = [[0, 0, W, H]];
+      if(labelFade() <= 0){
+        const R = L.R*1.14, gb = LocGadget.box;
+        rs = [box(L.cx - R, L.cy - R, L.cx + R, L.cy + R)];
+        if(gb) rs.push(box(gb.x - 8, gb.y - 8, gb.x + gb.w + 8, gb.y + gb.h + 8));
+      }
       lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1;
-      lg.clearRect(0, 0, layer.width, layer.height);
+      for(const q of (inkRect || [[0, 0, W, H]])) lg.clearRect(q[0], q[1], q[2], q[3]);   // what last frame drew
+      inkRect = rs;
       lg.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
       if(broken && tone){                                   // fallback: the old time-of-day choice, everywhere
         const t = State.sun && State.sun.alt > 0 ? 1 : 0; tone.fill(t);
@@ -3686,11 +3731,18 @@ const Ink = (()=>{
     get washStats(){ return washStats; },
     /** colour the ink by the map and lay it on the clock */
     end(){
-      lg.save(); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalAlpha = 1;
-      lg.globalCompositeOperation = 'source-in'; lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'high';
-      lg.drawImage(map, 0, 0, layer.width, layer.height);
-      lg.restore();
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(layer, 0, 0); ctx.restore();
+      const sx = mw/layer.width, sy = mh/layer.height;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+      for(const [x, y, w, h] of (inkRect || [[0, 0, layer.width, layer.height]])){
+        if(w <= 0 || h <= 0) continue;
+        lg.save(); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalAlpha = 1;
+        lg.globalCompositeOperation = 'source-in'; lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'low';   // 4.89: bilinear is plenty for the coarse tone map
+        lg.beginPath(); lg.rect(x, y, w, h); lg.clip();                                  // (source-in would clear the rest)
+        lg.drawImage(map, x*sx, y*sy, w*sx, h*sy, x, y, w, h);
+        lg.restore();
+        ctx.drawImage(layer, x, y, w, h, x, y, w, h);
+      }
+      ctx.restore();
     },
     /** white, keeping the opacity of an rgba() colour */
     w(css){ const m = /rgba?\(([^)]+)\)/.exec(css || ''); const v = m ? m[1].split(',') : []; return `rgba(255,255,255,${v.length > 3 ? +v[3] : 1})`; },
@@ -3705,7 +3757,7 @@ function drawDial(st){
   const x = DialTone.step(st), dc = F.dialColors(x), nk = NightDim.dial;   // 4.39: night dimming fades the dial to 25 %
   if(nk < 1) for(const key in dc) dc[key] = withAlpha(dc[key], nk);
   st.dc = dc; st.tone = x;
-  if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.5*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }   // …and the sky and weather to 50 %
+  if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.8*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }   // …and the sky and weather to 20 % (4.89)
   ctx.save();
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
   if(F.faceFill){
@@ -5255,7 +5307,7 @@ const LocPicker = (()=>{
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
     const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar, wxFailed: !!(w && w.failed) }, true);
     const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
-    const fc = w && w.days && w.days.length ? AstroPanel.forecastHTML(w.days, 5) : '';   // 4.68: forecast (4.74: 5 days)
+    const fc = w && w.days && w.days.length ? AstroPanel.forecastHTML(w.days, 10) : '';   // 4.68: forecast (4.74: 5 days; 4.89: back to 10)
     const html = parts.body, box = $('lpCity'), wkey = html + '|' + fc + '|' + box.clientWidth + '|' + textLarge;
     if(box.dataset.h !== wkey){ box.dataset.h = wkey;
       box.innerHTML = '<div class="ap"><div class="lpCols"><div class="apSec lpA">' + html + '</div>' + (fc ? '<div class="apSec lpB">' + fc + '</div>' : '') + '</div></div>';
@@ -5671,7 +5723,7 @@ const Settings = (()=>{
    it stays until answered (or the gesture is used).
    ════════════════════════════════════════════════════════════════════ */
 const NightDim = (()=>{
-  const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;
+  const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.2, DIAL = 0.25;            // 4.89: sky to 20 % (nearly black = OLED pixels off)
   let enabled = Store.get('nightDim', true) !== false, on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0;
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
   const night = ()=> State.sun && State.sun.alt < 0;
@@ -5688,7 +5740,7 @@ const NightDim = (()=>{
     last = { t, x:e.clientX, y:e.clientY };
   }
   function step(now){
-    const dt = lastStep ? Math.min(100, now - lastStep) : 16; lastStep = now;
+    const dt = lastStep ? Math.max(0, Math.min(100, now - lastStep)) : 16; lastStep = now;   // 4.89: never negative
     const sun = State.sun;
     // dawn: in the morning (sun in the east) brighten over −10° → −2°, then switch off
     dawn = (sun && sun.az < 180) ? 1 - sstep(-10, -2, sun.alt) : 1;
@@ -5735,6 +5787,7 @@ const NightDim = (()=>{
     get d(){ return d; },
     /** multipliers for the sky overlay UI and the dial ink */
     get sky(){ return 1 - (1 - SKY)*d; },
+    get fading(){ return on ? amt < 0.999 : amt > 0.001; },
     get dial(){ return 1 - (1 - DIAL)*d; },
   };
 })();
@@ -6502,6 +6555,7 @@ const Whimsy = (()=>{
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
     drawSatellites(); drawShootingStar();
     ctx.restore();
+    if(star || sats.length) Render.mark(60);
   }
   /** The rest (hummingbird, fireworks, bursts) in front of the clouds; before labels and the dial. */
   function draw(st){
@@ -6517,6 +6571,7 @@ const Whimsy = (()=>{
     FW.draw();
     drawSunburst(st); drawNoonburst();
     ctx.restore();
+    if(bird || ufo || FW.active || sunburst || noonburst) Render.mark(60);   // 4.89
   }
 
   /** Start one now — used by the knob menu (KnobMenu, 4.35). */
@@ -6539,7 +6594,7 @@ const Whimsy = (()=>{
    UPDATE CHECK (3.75) — GitHub Pages and the phone both cache the page
    (up to ~10 min, longer for a home-screen app), so a new build could
    show up half-applied or late. When the app comes to the front, and
-   every 5 minutes, fetch this page again past every cache; if its BUILD
+   every 30 minutes (4.89), fetch version.json past every cache; if its BUILD
    differs, reload onto the new one. Network: GitHub Pages only (in the
    Claude preview the fetch is blocked and nothing happens).            */
 const Updater = (()=>{
@@ -6549,10 +6604,13 @@ const Updater = (()=>{
     if(busy || location.protocol !== 'https:' || Date.now() - last < 30000) return;
     busy = true; last = Date.now();
     try{
-      const r = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
+      // 4.89: a few bytes (version.json, published with each build) instead of the whole page;
+      // the page itself only if that file isn't there
+      let want = null;
+      try{ const v = await fetch('version.json?check=' + Date.now(), { cache:'no-store' }); if(v.ok){ const j = await v.json(); if(j && j.build) want = ver(j.build); } }catch(_){}
+      const r = want ? { ok:true } : await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
       if(r.ok){
-        const m = (await r.text()).match(/const BUILD = '([^']+)'/);
-        const want = m && ver(m[1]);
+        if(!want){ const m = (await r.text()).match(/const BUILD = '([^']+)'/); want = m && ver(m[1]); }
         let tried = null; try{ tried = sessionStorage.getItem('skyclock.updTried'); }catch(e){}
         if(want && want !== ver(BUILD) && tried !== want){            // one attempt per new build (no reload loops)
           try{ sessionStorage.setItem('skyclock.updTried', want); }catch(e){}
@@ -6563,7 +6621,7 @@ const Updater = (()=>{
     busy = false;
   }
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(); });
-  setInterval(check, 5*60000);
+  setInterval(check, 30*60000);                                     // 4.89: every 30 min while left open (was 5); and on coming back
   setTimeout(check, 3000);
   return { check };
 })();
@@ -6799,6 +6857,7 @@ const Clouds = (()=>{
     if(now - lastBuild > 80){ lastBuild = now; has = build(st, W, hy); }
     const cdt = Math.min(0.5, (now - coronaWall)/1000); coronaWall = now;
     if(!has){ corona = 0; return; }
+    Render.mark(15);                                    // 4.89: drifting clouds
     corona += (coronaSrc - corona)*Math.min(1, cdt*1.5);           // ease in and out as patches pass
     ctx.save();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -6861,6 +6920,7 @@ const Storm = (()=>{
   function draw(st){
     if(!CONFIG.weatherDraw) return;
     const w = Wx.current(); if(!w || w.code == null || w.code < 95){ flash = null; return; }
+    Render.mark(flash ? 30 : 10);
     const now = performance.now(), W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     if(!flash && now >= next){
       const isBolt = Math.random() < 0.35, cx = W*(0.1 + Math.random()*0.8);
@@ -6935,11 +6995,12 @@ const Rain = (()=>{
     const w = Wx.current(); const k = w && kind(w.code);
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
     if(!k){ drops.length = 0; hail.length = 0; return; }
+    Render.mark(24);
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const mm = Math.max(0.1, w.precip || (k === 'drizzle' ? 0.5 : 3));
     // how many drops on screen (scaled by sky area)
     const area = W*hy/(390*560);
-    const n = Math.round(area*(k === 'drizzle' ? 260 + 420*Math.min(1, mm) : 90 + 170*Math.pow(mm, 0.62)));
+    const n = Math.round(area*(k === 'drizzle' ? 260 + 420*Math.min(1, mm) : 90 + 170*Math.pow(mm, 0.62))*(w.fade ?? 1));   // 4.89: fade while the weather changes
     const key = k + '|' + Math.round(W) + '|' + Math.round(hy);
     if(key !== cur){ cur = key; drops = []; }
     while(drops.length < n){ const d = {}; spawn(d, W, hy, k, true); drops.push(d); }
@@ -7049,11 +7110,12 @@ const Snow = (()=>{
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
     active = !!k;
     if(!k){ flakes.length = 0; return; }
+    Render.mark(20);
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const mm = Math.max(0.1, w.precip || 1);
     const big = sstep(0.5, 4, mm);                                            // heavy snow: bigger, faster flakes
     const area = W*hy/(390*560);
-    const n = Math.round(area*(k === 'grains' ? 380 : 90 + 230*Math.pow(mm, 0.75)));
+    const n = Math.round(area*(k === 'grains' ? 380 : 90 + 230*Math.pow(mm, 0.75))*(w.fade ?? 1));
     const key = k + '|' + Math.round(W) + '|' + Math.round(hy);
     if(key !== cur){ cur = key; flakes = []; }
     while(flakes.length < n){ const f = {}; spawn(f, W, hy, k, true, big); flakes.push(f); }
@@ -7182,6 +7244,7 @@ const HandWx = (()=>{
       ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(c.x + c.r*0.7, c.y - c.r*0.3, c.r*0.6, 0, Math.PI*2); ctx.fill();
     }
+    if(splashes.length || clumps.length) Render.mark(30);
     const bright = 0.6 + 0.4*day;                             // rain splashes: a quick crown and a few droplets
     for(let i = splashes.length - 1; i >= 0; i--){
       const p = splashes[i]; p.t += dt;
@@ -7200,6 +7263,49 @@ const HandWx = (()=>{
   }
   return { update, rain, flake, draw, clear(){ snow.h.fill(0); snow.m.fill(0); splashes.length = 0; clumps.length = 0; },
            get snow(){ return snow; } };
+})();
+
+/* ════════════════════════════════════════════════════════════════════
+   RENDER PACING (4.89) — draw only as often as something on screen moves.
+   60 fps while touching, during transitions, animations and test-bench
+   playback; otherwise the slowest rate that keeps what's moving smooth:
+   20 fps for a sweeping second hand (10 when night-dimmed), rain 24, snow
+   20, clouds 15, satellites 30 … and with a ticking or hidden second hand
+   and still weather, once a second (on the second). Modules ask with
+   Render.mark(fps) while they draw; a touch or key asks with Render.kick().
+   ════════════════════════════════════════════════════════════════════ */
+const Render = (()=>{
+  let pending = false, timer = null, want = 0, hotUntil = 0, t0 = 0;
+  function go(){
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(!pending){ pending = true; requestAnimationFrame(ts => { pending = false; t0 = performance.now(); frame(ts); }); }
+  }
+  function target(){
+    const now = performance.now();
+    if(now < hotUntil || (UI.t > 0 && UI.t < 1) || Side.animating() || Sim.hideSec || Sim.hideMin || needLayout || needSide
+       || StylePicker.isOpen || KnobMenu.isOpen || NightDim.fading) return 60;
+    const dim = NightDim.d > 0.5, sh = Settings.secondHand;
+    let f = Math.max(want, sh === 'sweep' ? (dim ? 10 : 20) : 0);
+    if(dim) f = Math.min(f, 20);
+    return f;
+  }
+  const kickEv = ()=> Render.kick();
+  for(const ev of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(ev, kickEv, { capture:true, passive:true });
+  window.addEventListener('pointermove', e => { if(e.buttons || e.pointerType === 'mouse') Render.kick(800); }, { capture:true, passive:true });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) Render.kick(); });
+  return {
+    mark(fps){ if(fps > want) want = fps; },
+    kick(ms = 1500){ hotUntil = Math.max(hotUntil, performance.now() + ms); go(); },
+    start: go,
+    /** call at the end of each frame: schedules the next one */
+    next(){
+      const f = target(); want = 0;
+      if(f >= 50){ go(); return; }
+      // nothing moving faster than the second hand's tick: draw again just after the next whole second
+      const wait = f > 0 ? 1000/f - (performance.now() - t0) : 1000 - (Date.now() % 1000) + 15;   // from this frame's start
+      timer = setTimeout(()=>{ timer = null; go(); }, Math.max(0, wait - 8));
+    }
+  };
 })();
 
 function frame(ts){
@@ -7255,7 +7361,7 @@ function frame(ts){
     Panel.update(State);
     BodyPopup.update();
   }
-  requestAnimationFrame(frame);
+  Render.next();                                        // 4.89: paced (see Render)
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -7543,7 +7649,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // until the divider was nudged).
   let rt = [];
   const relayout = ()=>{
-    requestLayout(); lastPanel = 0;
+    requestLayout(); lastPanel = 0; Render.kick();
     rt.forEach(clearTimeout);
     rt = [150, 350, 700, 1200].map(ms => setTimeout(()=>{ requestLayout(); lastPanel = 0; }, ms));
   };
@@ -7553,7 +7659,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   if(TestBar) TestBar.init();
   // 4.33: back from the test bench → straight to Settings, where the bench was opened
   if(window.name === 'skyclock-settings'){ window.name = ''; setTimeout(()=>{ Side.open(); Settings.show(true); }, 300); }
-  requestAnimationFrame(frame);
+  Render.start();
 })();
 </script>
 </body>
