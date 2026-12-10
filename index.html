@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.90 · 2026-12-10';
+const BUILD = '4.91 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3682,7 +3682,7 @@ function drawDial(st){
   const x = DialTone.step(st), dc = F.dialColors(x), nk = NightDim.dial;   // 4.39: night dimming fades the dial to 25 %
   if(nk < 1) for(const key in dc) dc[key] = withAlpha(dc[key], nk);
   st.dc = dc; st.tone = x;
-  if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.8*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }   // …and the sky and weather to 20 % (4.89)
+  if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.5*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }   // …stage 2: stars, planets and weather to 50 % (sky 20 %, with stage 1)
   ctx.save();
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
   if(F.faceFill){
@@ -3763,7 +3763,8 @@ function drawHands(st){
   walnutHand(hr*30, 62, 12, 5,   dc.h, false, dim);
   if(!Sim.hideMin) walnutHand(min*6, 82, 14, 2.5, dc.m, false, dim);
   const sh = Settings.secondHand;                                     // 4.28: sweep | tick | off
-  if(!Sim.hideSec && sh !== 'off') walnutHand((sh === 'tick' ? Math.floor(sec) : sec)*6, 88, 18, 1.5, dc.m, true);   // same colour as the minute hand
+  // 4.91: night dimming hides the second hand (fading with the dimming) — and lets the clock redraw far less often
+  if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99) walnutHand((sh === 'tick' ? Math.floor(sec) : sec)*6, 88, 18, 1.5, dc.m, true, 1 - NightDim.d);   // same colour as the minute hand
   // Centre cap (ink); its pin is drawn after the ink, in the opposite tone (drawHubPin)
   const g = Ink.g;
   g.beginPath(); g.arc(cx,cy,4*k,0,Math.PI*2); g.fillStyle = Ink.w(dc.h); g.fill();
@@ -5501,7 +5502,7 @@ const ClockStyles = (()=>{
     if(!Sim.hideMin) s.minute(min*6);
     A = dimA;
     const sh = Settings.secondHand;
-    if(!Sim.hideSec && sh !== 'off') s.second((sh === 'tick' ? Math.floor(sec) : sec)*6);
+    if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99){ A = dimA*(1 - NightDim.d); s.second((sh === 'tick' ? Math.floor(sec) : sec)*6); A = dimA; }   // 4.91: hidden when dimmed
     shadowOff(); s.cap();
     g.restore();
     return true;
@@ -5642,7 +5643,7 @@ const Settings = (()=>{
    it stays until answered (or the gesture is used).
    ════════════════════════════════════════════════════════════════════ */
 const NightDim = (()=>{
-  const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.2, DIAL = 0.25;            // 4.89: sky to 20 % (nearly black = OLED pixels off)
+  const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;            // SKY: sky labels' share when dimmed (the sky itself goes to 20 %, see frame)
   let enabled = Store.get('nightDim', true) !== false, on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0;
   const night = ()=> State.sun && State.sun.alt < 0;
   function set(v){ on = !!v; if(on){ UI.sleep(); Tip.hide(true); } }   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
@@ -7179,7 +7180,7 @@ const HandWx = (()=>{
    RENDER PACING (4.89) — draw only as often as something on screen moves.
    60 fps while touching, during transitions, animations and test-bench
    playback; otherwise the slowest rate that keeps what's moving smooth:
-   20 fps for a sweeping second hand (10 when night-dimmed), rain 24, snow
+   20 fps for a sweeping second hand (hidden when night-dimmed), rain 24, snow
    20, clouds 15, satellites 30 … and with a ticking or hidden second hand
    and still weather, once a second (on the second). Modules ask with
    Render.mark(fps) while they draw; a touch or key asks with Render.kick().
@@ -7195,7 +7196,7 @@ const Render = (()=>{
     if(now < hotUntil || (UI.t > 0 && UI.t < 1) || Side.animating() || Sim.hideSec || Sim.hideMin || needLayout || needSide
        || StylePicker.isOpen || KnobMenu.isOpen || NightDim.fading) return 60;
     const dim = NightDim.d > 0.5, sh = Settings.secondHand;
-    let f = Math.max(want, sh === 'sweep' ? (dim ? 10 : 20) : 0);
+    let f = Math.max(want, sh === 'sweep' && NightDim.d < 0.99 ? 20 : 0);   // 4.91: no second hand while dimmed
     if(dim) f = Math.min(f, 20);
     return f;
   }
@@ -7237,6 +7238,9 @@ function frame(ts){
 
   NightDim.step(ts);
   drawSky(State);
+  // 4.91: night dimming, stage 1 — the sky's colour alone (before the stars and planets): with stage 2
+  // (in drawDial) the sky ends at 20 %, while stars, planets and weather keep 50 % — still a night sky
+  if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.6*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }
   LabelLayer.reset();
   LocGadget.layout(State);
   drawStars(State);
