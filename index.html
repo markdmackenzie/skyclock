@@ -368,10 +368,14 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apEdit{display:none;text-align:center}
 #alarmPage.editing #apList{display:none}
 #alarmPage.editing #apEdit{display:block}
+#alarmPage.editing #apHead,#alarmPage.editing #apEdTitle{display:none}   /* 5.05: just the clock while setting a time */
+#alarmPage.editing #apBox{padding:12px 12px 12px;width:min(300px,calc(100vw - 28px))}
 #apEdTitle{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:2px 0 8px}
 #apClock{width:min(250px,64vw);height:min(250px,64vw);touch-action:none;display:block;margin:0 auto}
-#apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:10px;font-size:44px;font-weight:300}
+#apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:6px;font-size:44px;font-weight:300}
 #apDigi button{font-size:44px;font-weight:300;padding:0 6px;border-radius:8px;line-height:1.15}
+#apDigi .dg{display:inline-block;width:.56em;text-align:center}
+#apAP{width:2.4em;text-align:left}
 #apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
 #apAP{font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 #apGrid{display:none;gap:4px;margin:8px auto 0}
@@ -382,7 +386,6 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apGrid button{height:30px;border-radius:7px;background:rgba(255,255,255,0.07) !important;font-size:13px;padding:0;min-width:0}
 #apGrid.g12 button{height:36px;font-size:17px}
 #apGrid button.on{background:#e0a91c !important;color:#111 !important}
-#apHint{font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,0.45);margin:8px 0 2px;font-weight:300}
 #apBtns{display:flex;gap:10px;margin-top:12px}
 #apBtns button{flex:1;height:40px;border-radius:10px;font-size:15px;letter-spacing:.08em;border:1px solid rgba(255,255,255,0.18) !important}
 #apSave{background:#e0a91c !important;color:#111 !important;border-color:#e0a91c !important}
@@ -488,7 +491,6 @@ html.lt #tbEvents{font-size:16.5px}
       <canvas id="apClock"></canvas>
       <div id="apDigi"><button id="apH">7</button><span>:</span><button id="apM">00</button><button id="apAP">AM</button></div>
       <div id="apGrid"></div>
-      <div id="apHint">Drag the short hand round the day, then the long hand for the minutes</div>
       <div id="apBtns"><button id="apCancel">Cancel</button><button id="apSave">Save</button></div>
     </div>
   </div>
@@ -548,7 +550,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.04 · 2026-12-10';
+const BUILD = '5.05 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6204,7 +6206,8 @@ const AlarmPage = (()=>{
   }
   function digital(){
     const h = Math.floor(T/60) % 24, m = T % 60;
-    $('apH').textContent = (h % 12) || 12; $('apM').textContent = String(m).padStart(2, '0'); $('apAP').textContent = h < 12 ? 'AM' : 'PM';
+    const cells = t => [...t].map(ch => `<span class="dg">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');   // 5.05: one fixed-width cell per digit, so nothing shifts
+    $('apH').innerHTML = cells(String((h % 12) || 12).padStart(2, ' ')); $('apM').innerHTML = cells(String(m).padStart(2, '0')); $('apAP').textContent = h < 12 ? 'AM' : 'PM';
   }
   /* analog */
   function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); if(cv.width !== Math.round(r.width*d)){ cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); } return { w: r.width, d }; }
@@ -6230,6 +6233,8 @@ const AlarmPage = (()=>{
     return { deg: (Math.atan2(y, x)/DEG + 90 + 360) % 360, rr: Math.hypot(x, y)/(r.width/2) }; };
   const wrap = d => ((d + 540) % 360) - 180;
   cv.addEventListener('pointerdown', e => {
+    { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5, R = 0.5 - 6/r.width;
+      if(Math.abs(x) < 0.1 && Math.abs(y - R*0.36) < 0.07){ T = (T + 720) % 1440; digital(); paint(); e.preventDefault(); return; } }   // 5.05: the dial's AM/PM flips too
     const p = angleAt(e), hA = (T % 720)/2, mA = (T % 60)*6, dh = Math.abs(wrap(p.deg - hA)), dm = Math.abs(wrap(p.deg - mA));
     const which = (dh < 28 && p.rr < 0.7) || (dh <= dm && p.rr < 0.62) ? 'h' : 'm';
     drag = { which, last: p.deg, acc: 0, id: e.pointerId };
