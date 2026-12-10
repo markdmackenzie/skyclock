@@ -496,7 +496,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.87 · 2026-12-10';
+const BUILD = '4.88 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1579,7 +1579,8 @@ const Location = (()=>{
   function fromFix(lat,lon){
     const n = nearestCity(lat,lon);
     const name = n.km < 60 ? n.city.name : 'Current location';
-    return { name, cc: n.km < 60 ? n.city.cc : '', lat, lon, tz:deviceTz, source:'gps',
+    let tz = deviceTz; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || deviceTz; }catch(_){}   // 4.88: read fresh — on a road trip the phone changes zone
+    return { name, cc: n.km < 60 ? n.city.cc : '', lat, lon, tz, source:'gps',
              near: n.km >= 60 ? `${Math.round(n.km)} km from ${n.city.name}` : '' };
   }
   /** Every location the clock moves to (device fix, globe pick, test menu) is
@@ -1604,13 +1605,14 @@ const Location = (()=>{
   const inFrame = (()=>{ try{ return window.self !== window.top; }catch(e){ return true; } })();
   const stamp = ()=> new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
 
-  function request(){
+  function request(quiet){
     if(pending) return;
+    lastPoll = Date.now();
     if(!('geolocation' in navigator)){ setStatus('Geolocation not available in this browser.'); return; }
     if(!window.isSecureContext && !window.Capacitor){ setStatus('Location needs HTTPS (open from GitHub Pages, not a local file).'); return; }
     if(inFrame){ perm = 'preview'; setStatus('Location isn’t available in this preview (it runs in a sandboxed frame). Open the build from GitHub Pages to use it.'); return; }
     pending = true;
-    setStatus('Requesting location…');
+    if(!quiet) setStatus('Requesting location…');
     navigator.geolocation.getCurrentPosition(
       pos=>{
         pending = false; perm = 'granted';
@@ -1626,11 +1628,23 @@ const Location = (()=>{
       err=>{
         pending = false;
         if(err.code === 1){ perm = 'denied'; setStatus(`Location is blocked for this site · ${stamp()}. ${fixHint()}`); }
+        else if(quiet) return;                                          // a missed poll: keep where we are, try again next time
         else setStatus(({2:'Position unavailable',3:'Timed out'}[err.code] || err.message) + ` — using time zone instead · ${stamp()}. Tap again to retry.`);
       },
-      { enableHighAccuracy:false, timeout:15000, maximumAge:10*60000 }
+      { enableHighAccuracy:false, timeout:15000, maximumAge: quiet ? 30000 : 10*60000 }
     );
   }
+  /* 4.88: while the clock is following the device (its location came from a fix, not a city
+     picked on the globe), ask again every 5 minutes, and on coming back to the app if a poll
+     is due — so on the move the sky, time zone and weather keep up. */
+  const POLL_MS = 5*60000; let lastPoll = 0;
+  function poll(){
+    if(!current || current.source !== 'gps' || perm === 'denied' || perm === 'preview' || inFrame || document.visibilityState !== 'visible') return;
+    if(!('geolocation' in navigator) || (!window.isSecureContext && !window.Capacitor)) return;
+    request(true);
+  }
+  setInterval(()=>{ if(Date.now() - lastPoll >= POLL_MS - 2000) poll(); }, 20000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && Date.now() - lastPoll >= POLL_MS) poll(); });
   /** Permissions API (Chrome, Safari 16+, Firefox): know the state up front and
       react if the user unblocks the site while the page is open. */
   function watchPermission(){
