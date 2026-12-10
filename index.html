@@ -345,6 +345,66 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 #whimMenu.open{display:block}
 /* 4.39: one-time night-dimming tip */
 /* 4.86: clock style picker — over the live clock */
+/* 5.03: alarms */
+#alarmPage{position:fixed;inset:0;z-index:32;display:none;background:rgba(6,10,18,0.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  font-family:Oswald,sans-serif;color:rgba(255,255,255,0.92);touch-action:none}
+#alarmPage.open{display:flex;align-items:center;justify-content:center}
+body.ap-open #handle,body.ap-open #nightTip{display:none !important}
+#apBox{width:min(360px,calc(100vw - 28px));max-height:calc(100vh - var(--sat) - var(--sab) - 24px);overflow:auto;padding:14px 16px 16px;border-radius:16px;
+  background:rgba(14,20,32,0.85);border:1px solid rgba(255,255,255,0.12);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+#apHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#apTitle{font-size:13px;letter-spacing:.2em;color:rgba(255,255,255,0.6)}
+#alarmPage button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+#apDone{font-size:15px;letter-spacing:.06em;color:#ffc93c !important;padding:6px 2px}
+.apRow{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-top:1px solid rgba(255,255,255,0.08);cursor:pointer}
+.apTime{font-size:40px;font-weight:300;letter-spacing:.02em;line-height:1}
+.apTime small{font-size:16px;margin-left:6px;letter-spacing:.1em;color:rgba(255,255,255,0.6)}
+.apSw{position:relative;width:52px;height:30px;flex:none}
+.apSw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.apSw span{position:absolute;inset:0;border-radius:15px;background:rgba(255,255,255,0.18);transition:background .2s}
+.apSw span::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,0.4)}
+.apSw input:checked + span{background:#e0a91c}
+.apSw input:checked + span::after{transform:translateX(22px)}
+#apEdit{display:none;text-align:center}
+#alarmPage.editing #apList{display:none}
+#alarmPage.editing #apEdit{display:block}
+#apEdTitle{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:2px 0 8px}
+#apClock{width:min(250px,64vw);height:min(250px,64vw);touch-action:none;display:block;margin:0 auto}
+#apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:10px;font-size:44px;font-weight:300}
+#apDigi button{font-size:44px;font-weight:300;padding:0 6px;border-radius:8px;line-height:1.15}
+#apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
+#apAP{font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
+#apGrid{display:none;gap:4px;margin:8px auto 0}
+#apGrid.open{display:grid}
+#apGrid.g12{grid-template-columns:repeat(6,1fr)}
+#apGrid.g60{grid-template-columns:repeat(10,minmax(0,1fr))}
+#apGrid.g12{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+#apGrid button{height:30px;border-radius:7px;background:rgba(255,255,255,0.07) !important;font-size:13px;padding:0;min-width:0}
+#apGrid.g12 button{height:36px;font-size:17px}
+#apGrid button.on{background:#e0a91c !important;color:#111 !important}
+#apHint{font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,0.45);margin:8px 0 2px;font-weight:300}
+#apBtns{display:flex;gap:10px;margin-top:12px}
+#apBtns button{flex:1;height:40px;border-radius:10px;font-size:15px;letter-spacing:.08em;border:1px solid rgba(255,255,255,0.18) !important}
+#apSave{background:#e0a91c !important;color:#111 !important;border-color:#e0a91c !important}
+#alarmRing{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
+#alarmRing.open{display:flex;animation:ntIn .3s ease-out}
+#arBox{width:min(340px,calc(100vw - 28px));padding:22px 18px 18px;border-radius:18px;text-align:center;background:rgba(16,22,34,0.92);
+  border:1px solid rgba(255,201,60,0.45);box-shadow:0 0 50px rgba(255,190,40,0.25),0 10px 40px rgba(0,0,0,0.6)}
+#arTitle{font-size:14px;letter-spacing:.35em;color:#ffc93c;animation:arPulse 1.4s ease-in-out infinite}
+@keyframes arPulse{50%{opacity:.45}}
+#arTime{font-size:64px;font-weight:300;line-height:1.05;margin:6px 0 2px}
+#arLabel{font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,0.55);font-weight:300}
+#arBtns{display:flex;gap:8px;margin-top:18px}
+#arBtns button{flex:1;height:58px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.06em;cursor:pointer;color:#fff;
+  background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#arBtns button small{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.5);margin-top:1px}
+#arBtns button[data-a="dismiss"]{background:#e0a91c;border-color:#e0a91c;color:#111}
+#alarmToast{position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 70px);display:none;padding:9px 16px;border-radius:10px;
+  background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);font-family:Oswald,sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;
+  color:rgba(255,255,255,0.9);transition:opacity .8s;opacity:1;white-space:nowrap}
+#alarmToast.open{display:block}
+#alarmToast.fade{opacity:0}
 #stylePick{position:fixed;inset:0;z-index:30;display:none;touch-action:pan-y}
 #stylePick.open{display:block}
 body.sp-open #handle,body.sp-open #nightTip{display:none !important}
@@ -419,6 +479,25 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="stageWrap"><canvas id="stage"></canvas></div>
 <div id="whimMenu" role="menu" aria-label="Animations"></div>
 <div id="nightTip" role="dialog" aria-label="Night dimming"></div>
+<div id="alarmPage" role="dialog" aria-label="Alarms">
+  <div id="apBox">
+    <div id="apHead"><span id="apTitle">ALARMS</span><button id="apDone">Done</button></div>
+    <div id="apList"></div>
+    <div id="apEdit">
+      <div id="apEdTitle">Alarm</div>
+      <canvas id="apClock"></canvas>
+      <div id="apDigi"><button id="apH">7</button><span>:</span><button id="apM">00</button><button id="apAP">AM</button></div>
+      <div id="apGrid"></div>
+      <div id="apHint">Drag the short hand round the day, then the long hand for the minutes</div>
+      <div id="apBtns"><button id="apCancel">Cancel</button><button id="apSave">Save</button></div>
+    </div>
+  </div>
+</div>
+<div id="alarmRing" role="alertdialog" aria-label="Alarm">
+  <div id="arBox"><div id="arTitle">ALARM</div><div id="arTime">7:00 AM</div><div id="arLabel"></div>
+    <div id="arBtns"><button data-a="snooze">Snooze<small>9 min</small></button><button data-a="reset">Reset<small>tomorrow</small></button><button data-a="dismiss">Dismiss</button></div></div>
+</div>
+<div id="alarmToast" role="status"></div>
 <div id="stylePick" role="dialog" aria-label="Clock style">
   <div id="spBar">
     <div id="spRow"><button id="spPrev" aria-label="Previous style">‹</button>
@@ -469,7 +548,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.02 · 2026-12-10';
+const BUILD = '5.03 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1856,7 +1935,7 @@ const UI = (()=>{
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick')) return;   // 4.38: + test bench bar (first tap on a tab was lost on iOS)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing')) return;   // 4.38: + test bench bar (first tap on a tab was lost on iOS)
     if(skip && skip(e)) return; UI.wake(); }, { capture:true, passive:true });
   // With a mouse, simply moving it wakes the UI (hover), so a click then acts directly on
   // what it hits (e.g. the INFO tab) instead of being spent on waking. Touch has no hover:
@@ -2839,11 +2918,13 @@ const LocGadget = (()=>{
       ctx.restore();
       const totalW = cityW + tempW + unitW;
       const lockX = temp ? Math.max(x0, gX - gR) : Math.max(x0, gX - totalW/2);
-      geo = { s, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, tempFont, unitFont, cityW, tempW, temp, unit, lockX };
+      geo = { s, T, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, tempFont, unitFont, cityW, tempW, temp, unit, lockX };
       box = { x: x0 - 2, y: flagTop - 2, w: Math.max(gX + flagW, lockX + totalW) - x0 + 6, h: gBot + desc - flagTop + 4 };
       tbox = { x: lockX - 2, y: gBot - 9.5*s*T - 2, w: totalW + 4, h: 9.5*s*T + desc + 4 };   // just the city + temperature text
       LabelLayer.obstacle(box);
     },
+    /** 5.03: the city + temperature lockup's geometry (for the alarm bell, which mirrors it) */
+    get lock(){ return geo; },
     draw(st){
       flagShown = false;
       this.draw0(st);
@@ -3654,6 +3735,10 @@ const Ink = (()=>{
             const x0 = Math.min(a[0], q[0]), y0 = Math.min(a[1], q[1]);
             rs = [[x0, y0, Math.max(a[0] + a[2], q[0] + q[2]) - x0, Math.max(a[1] + a[3], q[1] + q[3]) - y0]];
           } else rs.push(q); }
+        const bb = AlarmBell.box;                              // 5.03: the alarm bell, lower right (last frame's box)
+        if(bb){ const q = box(bb.x - 8, bb.y - 8, bb.x + bb.w + 8, bb.y + bb.h + 8);
+          const over = rs.some(a => q[0] < a[0] + a[2] && a[0] < q[0] + q[2] && q[1] < a[1] + a[3] && a[1] < q[1] + q[3]);
+          if(over) rs = [[0, 0, W, H]]; else rs.push(q); }
       }
       lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1;
       for(const q of (inkRect || [[0, 0, W, H]])) lg.clearRect(q[0], q[1], q[2], q[3]);   // what last frame drew
@@ -4213,7 +4298,8 @@ const BodyPopup = (()=>{
     down = null;
     { const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
-      if(LocGadget.hit(x, y) || LocGadget.hitLabel(x, y)){ close(); LocPicker.open(); return; } }
+      if(LocGadget.hit(x, y) || LocGadget.hitLabel(x, y)){ close(); LocPicker.open(); return; }
+      if(AlarmBell.downHit && AlarmBell.hit(x, y)){ AlarmBell.clear(); close(); AlarmPage.open(); return; } }   // 5.03
     const b = hit(e);
     if(b){ if(b.name === open) close(); else show(b.name, b); }
     else if(open) close();
@@ -5587,6 +5673,31 @@ const ClockStyles = (()=>{
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
       minute(a){ poly(a, [[-3.4, 10], [3.4, 10], [3.4, -86], [-3.4, -86]], ['#ffffff','#141414']); poly(a, [[-3.4, -76], [3.4, -76], [3.4, -86], [-3.4, -86]], '#ff3b30', false); },
       second(a){ stick(a, 90, 16, 0.9, '#ff3b30', 'butt'); }, cap(){ hub(3.6, '#ff3b30'); } },
+    // ---- 5.03: a 24-hour face — midnight at the top, noon at the bottom, one hand a day; the seconds are a
+    //      silver ball rolling round a groove at the rim ----
+    { id:'h24', name:'24 Hour', note:'One hand a day, a silver ball for the seconds', day24:true,
+      markers(){ const c = ['#f4f1ea','#1c1c1c'];
+        // the groove the ball runs in
+        g.strokeStyle = `rgba(0,0,0,${(0.22*A).toFixed(3)})`; g.lineWidth = 3.4*k; g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke();
+        g.strokeStyle = `rgba(255,255,255,${(0.16*A).toFixed(3)})`; g.lineWidth = 0.5*k; g.beginPath(); g.arc(cx, cy, 98.9*k, 0, Math.PI*2); g.stroke();
+        ticks(96, 90.5, 93.5, 0.45, c, i => i % 4 === 0);               // every 15 minutes
+        ticks(24, 87, 93.5, 1.3, c, i => i % 6 === 0);                  // every hour
+        ticks(4, 84, 93.5, 2.6, c);                                     // midnight, 6, noon, 18
+        g.fillStyle = col(c); g.textAlign = 'center'; g.textBaseline = 'middle';
+        for(let h = 0; h < 24; h += 2){ const a = ang(h*15), big = h % 6 === 0, r = big ? 74 : 78;
+          g.font = `${big ? 500 : 300} ${(big ? 11 : 7.5)*k}px Oswald, sans-serif`;
+          text(h === 0 ? '24' : String(h), cx + Math.cos(a)*r*k, cy + Math.sin(a)*r*k + 0.5*k); } },
+      hour(a){ const c = ['#f4f1ea','#1c1c1c']; stick(a, 72, 16, 2.4, c, 'butt');
+        poly(a, [[0, -86], [3.4, -74], [0, -71.5], [-3.4, -74]], '#ff8a3d'); },   // an orange arrow tip
+      minute(){}, 
+      second(a){ const r = 1.9*k;                                     // the ball: lit from the upper left whatever its position
+        const t = (a - 90)*DEG2, x0 = cx + Math.cos(t)*97*k, y0 = cy + Math.sin(t)*97*k;
+        g.save(); g.globalAlpha = A;
+        g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(x0 + 0.5*k, y0 + 0.7*k, r*1.05, 0, Math.PI*2); g.fill();
+        const gr = g.createRadialGradient(x0 - r*0.4, y0 - r*0.45, r*0.1, x0, y0, r);
+        gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#dfe3e8'); gr.addColorStop(0.8, '#8a929c'); gr.addColorStop(1, '#5c636c');
+        g.fillStyle = gr; g.beginPath(); g.arc(x0, y0, r, 0, Math.PI*2); g.fill(); g.restore(); },
+      cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); } },
     // ---- 4.92: digital faces (no hands: draw() is the whole face) ----
     { id:'led', name:'LED', note:'1970s red LED, medium', digital:true,
       draw(w){ const hm = hhmm(w), on = '#ff3a1c';
@@ -5651,7 +5762,7 @@ const ClockStyles = (()=>{
     g.save();
     s.markers();
     const dimA = A; if(Sim.hideSec) A = dimA*0.16;
-    s.hour(hr*30);
+    s.hour(s.day24 ? (w.h*60 + min)/4 : hr*30);              // 5.03: the 24-hour face turns once a day
     if(!Sim.hideMin) s.minute(min*6);
     A = dimA;
     const sh = Settings.secondHand;
@@ -5666,6 +5777,7 @@ const ClockStyles = (()=>{
     /** 4.94: [len, tail, width] of the hour and minute hands, for rain and snow landing on them */
     get handGeo(){ return HAND_GEO[active().id] || HAND_GEO.meridian; },
     get hasHands(){ return !active().digital; },
+    get is24(){ return !!active().day24; },
     /** 4.96: the digital faces' shared box (CSS px, with its corner radius), or null on analog faces */
     get digitalBox(){ const s = active(); if(!s.digital) return null; const kk = L.R/100;
       return { x: L.cx - BOX_W/2*kk, y: L.cy - BOX_H/2*kk, w: BOX_W*kk, h: BOX_H*kk, r: (s.id === 'flip' ? 7 : s.id === 'led' ? 5 : 3)*kk }; },
@@ -5809,7 +5921,7 @@ const Settings = (()=>{
    ════════════════════════════════════════════════════════════════════ */
 const NightDim = (()=>{
   const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;            // SKY: sky labels' share when dimmed (the sky itself goes to 20 %, see frame)
-  let enabled = Store.get('nightDim', true) !== false, on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0;
+  let enabled = Store.get('nightDim', true) !== false, on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
   const night = ()=> State.sun && State.sun.alt < 0;
   function set(v){ on = !!v; if(on){ UI.sleep(); Tip.hide(true); } }   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
   function tap(e){
@@ -5831,7 +5943,8 @@ const NightDim = (()=>{
     if(on && sun && sun.az < 180 && sun.alt >= -2) on = false;
     amt = on ? Math.min(1, amt + dt/FADE_MS) : Math.max(0, amt - dt/FADE_MS);
     const a = amt*amt*(3 - 2*amt);
-    d = a*dawn*(1 - UI.t);                                             // 4.41: a tap wakes the labels at full brightness; dims again as they fade
+    hold = held ? Math.min(1, hold + dt/400) : Math.max(0, hold - dt/FADE_MS);   // 5.03: a ringing alarm brightens the clock until it's answered
+    d = a*dawn*(1 - UI.t)*(1 - hold);                                  // 4.41: a tap wakes the labels at full brightness; dims again as they fade
     Tip.check(now);
   }
   /* ── one-time tip ── */
@@ -5871,10 +5984,285 @@ const NightDim = (()=>{
     get d(){ return d; },
     /** multipliers for the sky overlay UI and the dial ink */
     get sky(){ return 1 - (1 - SKY)*d; },
-    get fading(){ return on ? amt < 0.999 : amt > 0.001; },
+    get fading(){ return (on ? amt < 0.999 : amt > 0.001) || (held ? hold < 0.999 : hold > 0.001); },
     get dial(){ return 1 - (1 - DIAL)*d; },
     hideTip(){ Tip.hide(false); },
+    /** 5.03: true while an alarm rings — full brightness; back to dimmed (if it was) once answered */
+    hold(v){ held = !!v; },
   };
+})();
+
+/* ── ALARMS (5.03) ─────────────────────────────────────────────────
+   Up to three alarms, in the device's own local time (an alarm clock
+   wakes you where you are, whichever city the face is showing). Each is a
+   one-shot: when it rings, Dismiss turns it off, Snooze rings again in
+   9 minutes, Reset turns it off and sets it again for the same time
+   tomorrow. Default times 7:00 AM, 12:00 PM and 6:30 PM, all off.
+
+   In this web app an alarm rings only while the page is open (the clock is
+   meant to sit on a nightstand, awake). A wrapping native app can take
+   over: whenever the alarms change, window.SkyClockNative.alarms(list) is
+   called (if it exists) with every enabled alarm's next ring time, so it
+   can schedule system alarms/notifications (iOS AlarmKit) that ring with
+   the app closed. While the app is in the foreground the native side
+   should leave the ringing to this page, and it can call
+   SkyClockAlarms.ringNow(i) / .snooze() / .dismiss() / .reset().
+
+   Sound: a bell-like chime made with Web Audio (no files), rising in
+   volume over half a minute. Browsers only allow sound after a touch, so
+   the first touch anywhere unlocks it; on iOS it also asks to play even
+   with the ring/silent switch on (navigator.audioSession).            */
+const Alarms = (()=>{
+  const SNOOZE_MIN = 9, MISS_MS = 30*60000;
+  const DEF = [{ h:7, m:0, on:false }, { h:12, m:0, on:false }, { h:18, m:30, on:false }];
+  let list = (Store.get('alarms', null) || DEF).map((a, i) => Object.assign({}, DEF[i], a)).slice(0, 3);
+  let ringing = -1;
+  const save = ()=>{ Store.set('alarms', list); native(); };
+  /** the next time h:m comes round (device local time), after `from` */
+  function next(h, m, from = Date.now()){
+    const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m);
+    if(d.getTime() <= from) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  const fmt = (h, m) => `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  function native(){
+    try{ if(window.SkyClockNative && window.SkyClockNative.alarms)
+      window.SkyClockNative.alarms(list.map((a, i) => a.on ? { id: i, at: a.at, label: fmt(a.h, a.m), snoozed: !!a.snoozed } : null).filter(Boolean)); }catch(_){}
+  }
+  /* ── sound ── */
+  let ac = null, sound = null;
+  function unlock(){
+    try{ if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(C) ac = new C(); }
+      if(ac && ac.state === 'suspended') ac.resume(); }catch(_){}
+  }
+  window.addEventListener('pointerdown', unlock, { capture:true, passive:true });
+  function chime(t, f, vol){                                 // one bell strike: a few inharmonic partials, fast attack, slow decay
+    for(const [mul, a, dec] of [[1, 1, 2.4], [2.76, 0.45, 1.2], [5.4, 0.22, 0.6], [0.5, 0.25, 3]]){
+      const o = ac.createOscillator(), gn = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f*mul;
+      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vol*a, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + dec + 0.05);
+    }
+  }
+  function startSound(){
+    stopSound(); unlock(); if(!ac) return;
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(_){}
+    const t0 = ac.currentTime, NOTES = [659.25, 830.61, 987.77, 830.61];   // E5 G#5 B5 G#5, a gentle arpeggio
+    let n = 0;
+    const tick = ()=>{
+      if(!ac) return;
+      const el = ac.currentTime - t0, vol = 0.08 + 0.32*Math.min(1, el/30);   // louder over 30 s
+      const t = ac.currentTime + 0.05;
+      for(let i = 0; i < 4; i++) chime(t + i*0.28, NOTES[i], vol);
+      n++;
+    };
+    tick(); sound = setInterval(tick, 2200);
+    try{ if(navigator.vibrate) navigator.vibrate([400, 200, 400]); }catch(_){}
+  }
+  function stopSound(){ if(sound){ clearInterval(sound); sound = null; } try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_){} }
+  /* ── ringing ── */
+  const ov = $('alarmRing'), toastEl = $('alarmToast');
+  let clockTimer = null;
+  function showRing(i){
+    ringing = i; const a = list[i];
+    $('arLabel').textContent = (a.snoozed ? 'Snoozed alarm · ' : 'Alarm · ') + fmt(a.h, a.m);
+    const upd = ()=>{ const d = new Date(); $('arTime').textContent = fmt(d.getHours(), d.getMinutes()); };
+    upd(); clearInterval(clockTimer); clockTimer = setInterval(upd, 1000);
+    ov.classList.add('open'); document.body.classList.add('alarm-ringing');
+    NightDim.hold(true); UI.sleep(); Render.kick();
+    startSound();
+  }
+  function endRing(){
+    ringing = -1; stopSound(); clearInterval(clockTimer);
+    ov.classList.remove('open'); document.body.classList.remove('alarm-ringing');
+    NightDim.hold(false); Render.kick();
+  }
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.remove('fade'); toastEl.classList.add('open');
+    clearTimeout(toast.t); toast.t = setTimeout(()=> toastEl.classList.add('fade'), 4200);
+    clearTimeout(toast.u); toast.u = setTimeout(()=> toastEl.classList.remove('open', 'fade'), 5000);
+  }
+  const act = {
+    dismiss(){ if(ringing < 0) return; const a = list[ringing]; a.on = false; a.snoozed = false; save(); endRing(); },
+    snooze(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.at = Date.now() + SNOOZE_MIN*60000; a.snoozed = true; save(); endRing(); },
+    reset(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.snoozed = false; a.at = next(a.h, a.m); save(); endRing();
+      toast(`Alarm reset for ${fmt(a.h, a.m)} tomorrow`); }
+  };
+  ov.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault(); act[b.dataset.a](); });
+  function check(){
+    if(ringing >= 0) return;
+    const now = Date.now();
+    for(let i = 0; i < list.length; i++){ const a = list[i];
+      if(!a.on || !a.at || now < a.at) continue;
+      if(now - a.at > MISS_MS){ a.on = false; a.snoozed = false; save(); continue; }   // missed while asleep/closed: let it go
+      showRing(i); return;
+    }
+  }
+  setInterval(check, 1000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') check(); });
+  return {
+    get list(){ return list; }, fmt, next,
+    get ringing(){ return ringing; },
+    /** enabled alarms, soonest first: [{ i, at, label }] */
+    upcoming(){ return list.map((a, i) => ({ i, a })).filter(x => x.a.on).map(x => ({ i: x.i, at: x.a.at, label: fmt(new Date(x.a.at).getHours(), new Date(x.a.at).getMinutes()), snoozed: !!x.a.snoozed }))
+                  .sort((p, q) => p.at - q.at); },
+    get any(){ return list.some(a => a.on); },
+    set(i, h, m, on){ const a = list[i]; a.h = h; a.m = m; a.on = on; a.snoozed = false; a.at = on ? next(h, m) : 0; save(); Render.kick(); },
+    toggle(i, on){ const a = list[i]; a.on = on; a.snoozed = false; a.at = on ? next(a.h, a.m) : 0; save(); Render.kick(); },
+    ringNow(i = 0){ showRing(i); }, dismiss: act.dismiss, snooze: act.snooze, reset: act.reset, toast
+  };
+})();
+window.SkyClockAlarms = Alarms;
+
+/* ── THE BELL (5.03) ───────────────────────────────────────────────
+   Lower right, mirroring the city + temperature at the lower left (same
+   baseline, same inset from the right edge as that is from the left).
+   No alarm set: nothing — until a touch wakes the labels, then an outline
+   bell. Alarm(s) set: a filled bell in the dial's ink, muted; with the
+   labels awake it turns gold and the alarm times appear to its left in the
+   city's font, soonest on top, the last one on the bell's baseline.
+   Tapping it opens the alarm page.                                     */
+const AlarmBell = (()=>{
+  let box = null, downHit = false;
+  function bellPath(c, x, y, h){                           // a bell h tall, its bottom centre at (x, y)
+    const w = h*0.92;
+    c.beginPath();
+    c.moveTo(x - w/2, y - h*0.16);
+    c.quadraticCurveTo(x - w*0.38, y - h*0.26, x - w*0.36, y - h*0.5);
+    c.bezierCurveTo(x - w*0.36, y - h*0.86, x - w*0.12, y - h*0.9, x, y - h*0.9);
+    c.bezierCurveTo(x + w*0.12, y - h*0.9, x + w*0.36, y - h*0.86, x + w*0.36, y - h*0.5);
+    c.quadraticCurveTo(x + w*0.38, y - h*0.26, x + w/2, y - h*0.16);
+    c.closePath();
+  }
+  function draw(st){
+    box = null;
+    const geo = LocGadget.lock; if(!geo) return;
+    const any = Alarms.any, u = UI.t;
+    if(!any && u < 0.01) return;
+    const { s, gBot, cityFont, lockX } = geo, h = 12*s*(geo.T || 1), right = L.w - lockX, x = right - h*0.46, y = gBot;
+    const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
+    // the bell: outline (no alarms) or filled; gold over it when awake
+    ink.save(); ink.fillStyle = tone; ink.strokeStyle = tone; ink.lineWidth = Math.max(1, 1.1*s); ink.lineJoin = 'round';
+    ink.globalAlpha = any ? 0.5*(1 - u) : 0.78*u;
+    bellPath(ink, x, y, h); any ? ink.fill() : ink.stroke();
+    ink.beginPath(); ink.arc(x, y - h*0.06, h*0.1, 0, Math.PI*2); any ? ink.fill() : ink.stroke();       // clapper
+    ink.beginPath(); ink.arc(x, y - h*0.94, h*0.06, 0, Math.PI*2); ink.fill();                             // the knob on top
+    ink.restore();
+    if(any && u > 0.01){
+      ctx.save(); ctx.globalAlpha = u*NightDim.sky; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.55)'; ctx.shadowBlur = 6*s;
+      bellPath(ctx, x, y, h); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(x, y - h*0.06, h*0.1, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y - h*0.94, h*0.06, 0, Math.PI*2); ctx.fill(); ctx.restore();
+    }
+    let left = x - h*0.5, top = y - h;
+    // the times, with the labels awake
+    if(any && u > 0.01){
+      const up = Alarms.upcoming(), lh = 12*s*(geo.T || 1);
+      ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = tone; ink.globalAlpha = 0.78*u;
+      let wmax = 0;
+      up.forEach((a, j) => { const yy = y - (up.length - 1 - j)*lh, t = a.label + (a.snoozed ? ' z' : ''); ink.fillText(t, x - h*0.75, yy); wmax = Math.max(wmax, ink.measureText(t).width); });
+      ink.restore();
+      left = x - h*0.75 - wmax; top = Math.min(top, y - (up.length - 1)*lh - lh*0.8);
+    }
+    box = { x: left - 4, y: top - 4, w: right - left + 8, h: y - top + 8 };
+    LabelLayer.obstacle(box);
+  }
+  const hit = (x, y) => !!box && x >= box.x - 8 && x <= box.x + box.w + 8 && y >= box.y - 8 && y <= box.y + box.h + 10;
+  // a touch on the bell (when it's showing) doesn't wake the labels: it opens the alarm page on release
+  UI.skipWhen(e => { if(e.target !== canvas || e.button > 0){ downHit = false; return false; }
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    downHit = hit(x, y) && (Alarms.any || UI.t > 0.3); return downHit; });
+  return { draw, hit, get box(){ return box; }, get downHit(){ return downHit; }, clear(){ downHit = false; } };
+})();
+
+/* ── ALARM PAGE (5.03) ─────────────────────────────────────────────
+   Three alarms, each with a switch. Tap one to set its time: an analog
+   clock (drag the hour hand round the day — the minute hand dims and spins
+   as it goes — then drag the minute hand to fine-tune) above a digital
+   readout (tap the hour or minutes to pick from a grid, tap AM/PM to
+   flip). Either one updates the other. Cancel / Save (Save switches the
+   alarm on).                                                            */
+const AlarmPage = (()=>{
+  const el = $('alarmPage'), listEl = $('apList'), ed = $('apEdit'), cv = $('apClock'), grid = $('apGrid');
+  let editing = -1, T = 0, drag = null, pickWhat = null;   // T: minutes after midnight
+  function renderList(){
+    listEl.innerHTML = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apTime">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '<small>$1</small>')}</div>`
+      + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
+  }
+  function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
+  function close(){ el.classList.remove('open'); document.body.classList.remove('ap-open'); grid.classList.remove('open'); AlarmBell.clear(); Render.kick(); }
+  function showEdit(i){
+    editing = i; el.classList.toggle('editing', i >= 0); grid.classList.remove('open');
+    if(i < 0) return;
+    const a = Alarms.list[i]; T = a.h*60 + a.m; digital(); paint();
+    $('apEdTitle').textContent = `Alarm ${i + 1}`;
+  }
+  function digital(){
+    const h = Math.floor(T/60) % 24, m = T % 60;
+    $('apH').textContent = (h % 12) || 12; $('apM').textContent = String(m).padStart(2, '0'); $('apAP').textContent = h < 12 ? 'AM' : 'PM';
+  }
+  /* analog */
+  function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); if(cv.width !== Math.round(r.width*d)){ cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); } return { w: r.width, d }; }
+  function paint(){
+    const { w, d } = size(), c = cv.getContext('2d'), R = w/2 - 6, cx = w/2, cy = w/2;
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, w);
+    c.fillStyle = 'rgba(255,255,255,0.06)'; c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(cx, cy, R, 0, Math.PI*2); c.fill(); c.stroke();
+    for(let i = 0; i < 60; i++){ const a = i*6*DEG - Math.PI/2, big = i % 5 === 0, r0 = R*(big ? 0.86 : 0.91);
+      c.strokeStyle = `rgba(255,255,255,${big ? 0.75 : 0.3})`; c.lineWidth = big ? 2 : 1;
+      c.beginPath(); c.moveTo(cx + Math.cos(a)*r0, cy + Math.sin(a)*r0); c.lineTo(cx + Math.cos(a)*R*0.96, cy + Math.sin(a)*R*0.96); c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,0.85)'; c.font = `300 ${R*0.15}px Oswald, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for(let i = 1; i <= 12; i++){ const a = i*30*DEG - Math.PI/2; c.fillText(i, cx + Math.cos(a)*R*0.72, cy + Math.sin(a)*R*0.72); }
+    const h = Math.floor(T/60) % 24;
+    c.fillStyle = 'rgba(255,201,60,0.9)'; c.font = `400 ${R*0.11}px Oswald, sans-serif`; c.fillText(h < 12 ? 'AM' : 'PM', cx, cy + R*0.36);
+    const hand = (deg, len, wd, col, alpha) => { const a = deg*DEG - Math.PI/2; c.globalAlpha = alpha; c.strokeStyle = col; c.lineWidth = wd; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(cx - Math.cos(a)*R*0.08, cy - Math.sin(a)*R*0.08); c.lineTo(cx + Math.cos(a)*len, cy + Math.sin(a)*len); c.stroke(); c.globalAlpha = 1; };
+    hand((T % 60)*6, R*0.82, 3, '#ffffff', drag && drag.which === 'h' ? 0.35 : 1);
+    hand((T % 720)/2, R*0.55, 6, '#ffc93c', 1);
+    c.fillStyle = '#ffc93c'; c.beginPath(); c.arc(cx, cy, 5, 0, Math.PI*2); c.fill();
+  }
+  const angleAt = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left - r.width/2, y = e.clientY - r.top - r.height/2;
+    return { deg: (Math.atan2(y, x)/DEG + 90 + 360) % 360, rr: Math.hypot(x, y)/(r.width/2) }; };
+  const wrap = d => ((d + 540) % 360) - 180;
+  cv.addEventListener('pointerdown', e => {
+    const p = angleAt(e), hA = (T % 720)/2, mA = (T % 60)*6, dh = Math.abs(wrap(p.deg - hA)), dm = Math.abs(wrap(p.deg - mA));
+    const which = (dh < 28 && p.rr < 0.7) || (dh <= dm && p.rr < 0.62) ? 'h' : 'm';
+    drag = { which, last: p.deg, acc: 0, id: e.pointerId };
+    if(which === 'm'){ T = (T - (T % 60) + Math.round(p.deg/6)) % 1440; if(T < 0) T += 1440; }   // the minute hand jumps to the touch
+    cv.setPointerCapture(e.pointerId); digital(); paint(); e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const p = angleAt(e), dd = wrap(p.deg - drag.last); drag.last = p.deg;
+    drag.acc += drag.which === 'h' ? dd*2 : dd/6;             // the hour hand: 2 min per degree; the minute hand: 1/6 min per degree
+    const step = Math.trunc(drag.acc); if(step){ drag.acc -= step; T = ((T + step) % 1440 + 1440) % 1440; digital(); }
+    paint();
+  });
+  const up = e => { if(drag && e.pointerId === drag.id){ drag = null; paint(); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  /* digital: tap the hour or the minutes for a grid; tap AM/PM to flip */
+  function showGrid(what){
+    pickWhat = what; const h = Math.floor(T/60), m = T % 60;
+    const items = what === 'h' ? Array.from({ length: 12 }, (_, i) => i + 1) : Array.from({ length: 60 }, (_, i) => i);
+    const curv = what === 'h' ? ((h % 12) || 12) : m;
+    grid.className = 'open ' + (what === 'h' ? 'g12' : 'g60');
+    grid.innerHTML = items.map(v => `<button data-v="${v}" class="${v === curv ? 'on' : ''}">${what === 'h' ? v : String(v).padStart(2, '0')}</button>`).join('');
+  }
+  grid.addEventListener('pointerup', e => { const b = e.target.closest('button[data-v]'); if(!b) return; e.preventDefault();
+    const v = +b.dataset.v, h = Math.floor(T/60), m = T % 60;
+    if(pickWhat === 'h'){ const pm = h >= 12; T = (((v % 12) + (pm ? 12 : 0))*60 + m); } else T = h*60 + v;
+    grid.classList.remove('open'); digital(); paint(); });
+  $('apH').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.contains('open') && pickWhat === 'h' ? grid.classList.remove('open') : showGrid('h'); });
+  $('apM').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.contains('open') && pickWhat === 'm' ? grid.classList.remove('open') : showGrid('m'); });
+  $('apAP').addEventListener('pointerup', e => { e.preventDefault(); T = (T + 720) % 1440; digital(); paint(); });
+  /* list: tap a row to edit; the switch turns it on/off */
+  listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); });
+  listEl.addEventListener('click', e => { if(e.target.closest('.apSw')) return; const r = e.target.closest('.apRow'); if(r) showEdit(+r.dataset.i); });
+  $('apCancel').addEventListener('click', ()=> showEdit(-1));
+  $('apSave').addEventListener('click', ()=>{ Alarms.set(editing, Math.floor(T/60), T % 60, true); renderList(); showEdit(-1); });
+  $('apDone').addEventListener('click', close);
+  ['pointerdown','pointermove','pointerup','wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
+  return { open, close, get isOpen(){ return el.classList.contains('open'); } };
 })();
 
 const KnobMenu = (()=>{
@@ -7668,7 +8056,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]]
+  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
@@ -7691,7 +8079,9 @@ const HandWx = (()=>{
     }
     if(Sim.hideSec || !ClockStyles.hasHands) return;          // test bench playing: hands are faded
     const [gh, gm] = ClockStyles.handGeo;                    // 4.94: this face's hands, not always Meridian's
-    for(const [key, deg, len, tail, wd] of [['h', hr*30, ...gh], ['m', min*6, ...gm]]){
+    const d24 = ClockStyles.is24;                            // 5.03: one hand, once a day
+    for(const [key, deg, len, tail, wd] of [['h', d24 ? (st.wall.h*60 + st.wall.m + st.wall.s/60)/4 : hr*30, ...gh], ['m', min*6, ...gm]]){
+      if(!len) continue;
       const r = (deg - 90)*DEG, c = Math.cos(r), sn = Math.sin(r);
       geo.push({ key, c, sn, x0: cx - c*tail*k, y0: cy - sn*tail*k, x1: cx + c*len*k, y1: cy + sn*len*k, hw: wd*k/2, k, slope: Math.abs(sn) });
     }
@@ -7937,6 +8327,7 @@ function frame(ts){
   drawDial(State);
   drawHands(State);
   LocGadget.draw(State);
+  AlarmBell.draw(State);                                // 5.03: the alarm bell, lower right
   Ink.end();
   drawHubPin(State);
   ClockStyles.draw(State);                              // 4.86: hour marks + hands of the chosen style (not Meridian)
