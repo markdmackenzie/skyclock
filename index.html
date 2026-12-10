@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.98 · 2026-12-10';
+const BUILD = '4.99 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5857,7 +5857,10 @@ const KnobMenu = (()=>{
   const menu = $('whimMenu'), HOLD_MS = 500, HIT = 28;
   const ITEMS = [['hummingbird','🐦','Hummingbird'], ['shootingstar','☄️','Shooting star'], ['satellite','🛰️','Satellite'],
                  ['iss','ISS','ISS'], ['starlink','•••','Starlink train'],
-                 ['sunburst','✺','Hourly sunburst'], ['noonburst','☀️','Solar-noon burst'], ['fireworks','🎆','Fireworks'], ['ufo','🛸','UFO']];
+                 ['sunburst','✺','Hourly sunburst'], ['noonburst','☀️','Solar-noon burst'], ['fireworks','🎆','Fireworks'], ['ufo','🛸','UFO'],
+                 // 4.99: the rare and seasonal ones from 4.97–4.98 (fog, lightning and sun shadows follow the test bench's weather and time)
+                 ['meteors','🌠','Meteor shower'], ['greenflash','🟢','Green flash'], ['fireflies','✨','Fireflies'],
+                 ['leaves','🍂','Autumn leaves'], ['petals','🌸','Blossom petals'], ['frost','❄️','Frost on the glass']];
   // 4.44: the ISS gets its own silhouette, like its alert
   const issPic = (()=>{ const c = document.createElement('canvas'), d = 3; c.width = 22*d; c.height = 18*d;
     const g = c.getContext('2d'); g.scale(d, d); g.translate(11, 9); ISS.icon(g, 8, 'rgba(255,225,140,0.95)');
@@ -5865,9 +5868,12 @@ const KnobMenu = (()=>{
   menu.innerHTML = '<div class="wmHead">Animations</div>' + ITEMS.map(([k, ic, t]) =>
     `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('');
   let press = null, opened = false, swallowId = null;
-  const onKnob = e => { const r = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - L.cx, e.clientY - r.top - L.cy) <= HIT; };
+  const onKnob = e => { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, b = ClockStyles.digitalBox;
+    if(b) return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;   // 4.99: digital faces — anywhere on the box
+    return Math.hypot(x - L.cx, y - L.cy) <= HIT; };
   function open(){
     const r = canvas.getBoundingClientRect(), x = r.left + L.cx;
+    const fb = menu.querySelector('[data-a="frost"]'); if(fb) fb.style.display = ClockStyles.digitalBox ? '' : 'none';   // 4.99: frost is on digital faces only
     menu.classList.add('open'); opened = true; menu.scrollTop = 0;
     const w = menu.offsetWidth, h = menu.offsetHeight;                 // (at most 80 % of the window; it scrolls past that)
     menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w/2)) + 'px';
@@ -6644,6 +6650,11 @@ const Whimsy = (()=>{
     else if(name === 'ufo'){ ufo = null; triggerUfo(); }
     else if(name === 'iss') ISS.demo();
     else if(name === 'starlink') Starlink.demo();
+    else if(name === 'meteors') Meteors.demo();                 // 4.99
+    else if(name === 'greenflash') GreenFlash.fire();
+    else if(name === 'fireflies') Fireflies.demo();
+    else if(name === 'leaves' || name === 'petals') Drifters.demo(name === 'leaves' ? 'leaf' : 'petal');
+    else if(name === 'frost') Frost.demo();
   }
   return { draw, drawBehind, trigger, get on(){ return on; }, setOn };
 })();
@@ -7284,7 +7295,7 @@ const FogWipe = (()=>{
    into the night: a dozen soft yellow-green blinks drifting low above the
    horizon, each on its own slow rhythm.                                  */
 const Fireflies = (()=>{
-  let flies = [], last = 0;
+  let flies = [], last = 0, demoUntil = 0;
   const SEASON_N = { 5:0.35, 6:1, 7:1, 8:0.55 }, SEASON_S = { 11:0.35, 12:1, 1:1, 2:0.55 };
   function strength(st){
     const wx = CONFIG.weatherDraw ? Wx.current() : null, lw = LocGadget.liveWeather, f = lw && lw.f != null ? lw.f : 60;
@@ -7295,9 +7306,11 @@ const Fireflies = (()=>{
   }
   return {
     test: false,
+    /** 4.99: the animation menu — 25 s of fireflies, whatever the season */
+    demo(){ demoUntil = performance.now() + 25000; Render.kick(); },
     draw(st){
       const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
-      const s = this.test ? 1 : strength(st), want = Math.round(14*s);
+      const dm = demoUntil - now, s = this.test ? 1 : Math.max(strength(st), dm > 0 ? Math.min(1, dm/3000) : 0), want = Math.round(14*s);
       const hy = (L.h - L.reserve)*CONFIG.horizonFrac, k = L.R/100;
       while(flies.length < want) flies.push({ x: Math.random()*L.w, y: hy*(0.8 + Math.random()*0.18), vx: (Math.random() - 0.5)*8*k, vy: (Math.random() - 0.5)*4*k,
                                               per: 2.4 + Math.random()*3.2, ph: Math.random()*6, z: 0.6 + Math.random()*0.8 });
@@ -7327,7 +7340,7 @@ const Fireflies = (()=>{
    blossom petals (late Mar–mid May) — seasons swap south of the equator —
    tumble across the sky in the real wind's direction, a few at a time.  */
 const Drifters = (()=>{
-  let items = [], last = 0, acc = 0;
+  let items = [], last = 0, acc = 0, demo = null;
   const LEAF = ['#c8642a', '#d9902e', '#b8402a', '#e0b23c', '#8a5a2b', '#c97b2f'], PETAL = ['#f8d7e0', '#f3c2d0', '#fbe8ee', '#f6cfdc'];
   function season(st){
     const d = new Date(st.now), doy = (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0))/864e5;
@@ -7338,14 +7351,18 @@ const Drifters = (()=>{
   }
   return {
     test: null,                                              // test bench: 'leaf' or 'petal'
+    /** 4.99: the animation menu — 15 s of leaves or petals on a good breeze */
+    demo(kind){ demo = { kind, until: performance.now() + 15000 }; Render.kick(); },
     draw(st){
       const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
       const wx = CONFIG.weatherDraw ? Wx.current() : null, mph = wx ? Math.max(wx.wind || 0, 0.6*(wx.gust || 0)) : 0;
-      const sea = this.test ? { kind: this.test, s: 1 } : season(st), k = L.R/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+      if(demo && now > demo.until) demo = null;
+      const forced = this.test || (demo && demo.kind);
+      const sea = forced ? { kind: forced, s: 1 } : season(st), k = L.R/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
       const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG, side = Math.sin(to) >= 0 ? 1 : -1;
-      const wf = this.test ? 1 : Math.max(0, Math.min(1, (mph - 9)/20));
-      if(sea.s > 0 && wf > 0 && !(wx && wx.code >= 51)){
-        acc += dt*sea.s*(0.15 + 0.6*wf);
+      const wf = forced ? 1 : Math.max(0, Math.min(1, (mph - 9)/20));
+      if(sea.s > 0 && wf > 0 && (forced || !(wx && wx.code >= 51))){
+        acc += dt*sea.s*(0.15 + 0.6*wf)*(demo ? 2 : 1);
         while(acc > 1 && items.length < 10){ acc -= Math.random();
           const leaf = sea.kind === 'leaf', z = 0.7 + Math.random()*0.7;
           items.push({ leaf, x: side > 0 ? -20 : L.w + 20, y: hy*(0.08 + Math.random()*0.75), vx: side*(45 + 70*wf)*k*z*(0.8 + Math.random()*0.4), vy: (Math.random()*10 + 4)*k,
@@ -7383,7 +7400,7 @@ const GreenFlash = (()=>{
   let prev = null, prevT = 0, fx = null;
   const lucky = (key) => { let h = 2166136261; for(const ch of key){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000)/1000 < 0.35; };
   return {
-    fire(){ fx = { t0: performance.now() }; Render.kick(); },
+    fire(){ fx = { t0: performance.now(), manual: true }; Render.kick(); },
     draw(st){
       const sun = st.sun, top = sun.alt + Astro.refraction(sun.alt) + 0.27;    // the upper limb, as seen
       if(prev != null && Math.abs(st.now - prevT) < 180000 && (prev > 0) !== (top > 0)){
@@ -7396,6 +7413,7 @@ const GreenFlash = (()=>{
       const t = (performance.now() - fx.t0)/1000; if(t > 2.2){ fx = null; return; }
       const a = Math.min(1, t/0.25)*Math.min(1, (2.2 - t)/0.6);
       const p = skyXY(0, sun.az, st.face), r = BODY_BASE_R()*bodyScale();
+      if(fx.manual && (p.x < r || p.x > L.w - r)) p.x = L.w*0.5;   // 4.99: menu demo with the sun out of view — mid-horizon
       if(p.x < -r || p.x > L.w + r) return;
       ctx.save();
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r*2.4);
@@ -7429,7 +7447,7 @@ const Meteors = (()=>{
     ['Geminids',     12, 14, 112,  33, 150, 2.0, 35, [255,250,225]],
     ['Ursids',       12, 22, 217,  76,  10, 0.8, 33, [245,245,255]],
   ];
-  const live = []; let last = 0, test = null;
+  const live = []; let last = 0, test = null, demoUntil = 0, demoS = null;
   /** strength 0–1 of each shower now (by days from its peak, nearest year) */
   function activity(t){
     const d = new Date(t), y = d.getUTCFullYear(), out = [];
@@ -7440,6 +7458,14 @@ const Meteors = (()=>{
       if(a > 0.02) out.push({ S, a });
     }
     return out;
+  }
+  /** like spawn, but the radiant may be below the horizon — then they fall from above, roughly away from it */
+  function spawnDemo(st, S, fire){
+    const rad = Sky.altAz(S[3], S[4], st.now, st.loc.lat, st.loc.lon);
+    if(rad.alt > 5) return spawn(st, S, fire);
+    const k = L.R/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac, x = Math.random()*L.w, y = hy*(0.08 + Math.random()*0.4);
+    const ang = Math.PI/2 + (Math.random() - 0.5)*1.4, len = (fire ? 70 : 30 + Math.random()*45)*k, dur = (fire ? 1.1 : 0.5 + Math.random()*0.4)*45/S[7];
+    live.push({ x, y, dx: Math.cos(ang), dy: Math.sin(ang), len, dur, t: 0, w: (fire ? 2.4 : 0.9 + Math.random()*0.8)*Math.min(1.6, k*0.9), tint: S[8], fire });
   }
   function spawn(st, S, fire){
     const { lat, lon } = st.loc, rad = Sky.altAz(S[3], S[4], st.now, lat, lon);
@@ -7460,12 +7486,21 @@ const Meteors = (()=>{
   return {
     /** test bench: Meteors.test = 'Geminids' pretends that shower is at its peak, at 30× the rate */
     set test(v){ test = v; }, get test(){ return test; },
+    /** 4.99: the animation menu — 12 s of the nearest shower (by date), in any sky */
+    demo(){
+      const t = State.now || Date.now(), y = new Date(t).getUTCFullYear(); let best = null, bd = 1e9;
+      for(const S of SHOWERS) for(const yy of [y - 1, y, y + 1]){ const d = Math.abs(t - Date.UTC(yy, S[1] - 1, S[2]))/864e5; if(d < bd){ bd = d; best = S; } }
+      demoS = best; demoUntil = performance.now() + 12000; Render.kick();
+    },
     burst(name = 'Geminids', n = 5){ const S = SHOWERS.find(x => x[0] === name) || SHOWERS[6]; for(let i = 0; i < n; i++) spawn(State, S, i === 0); Render.kick(); },
     /** showers active now, with how strong (for the info panel or a label) */
     active(t){ return activity(t); },
     draw(st){
       const now = performance.now(), dt = last ? Math.min(2, (now - last)/1000) : 0; last = now;
       const dark = skyDarkness(st.sun.alt), wx = CONFIG.weatherDraw ? Wx.current() : null, clear = wx ? Math.max(0, 1 - (wx.cloud || 0)/100) : 1;
+      if(demoS && now < demoUntil && dt > 0){                // menu demo: ~1 a second, from the radiant even if it's set (then from the top)
+        if(Math.random() < dt*1.1) spawnDemo(st, demoS, Math.random() < 0.12);
+      } else demoS = null;
       if(dark > 0.3 && clear > 0.05 && dt > 0){
         const act = test ? [{ S: SHOWERS.find(x => x[0] === test) || SHOWERS[6], a: 30 }] : activity(st.now);
         for(const { S, a } of act){
@@ -7504,7 +7539,7 @@ const Meteors = (()=>{
    doesn't change between visits) and kept in an offscreen canvas, redrawn
    only when the box size or the amount changes noticeably.           */
 const Frost = (()=>{
-  let amt = 0, last = 0, cache = null, cacheKey = '';
+  let amt = 0, last = 0, cache = null, cacheKey = '', demoAt = 0;
   const strokes = (()=>{                                       // [x0, y0, x1, y1, t, depth] in a 1 × 0.435 box (92 × 40)
     let seed = 7; const rnd = ()=> (seed = (seed*16807) % 2147483647)/2147483647;
     const AR = 40/92, out = [], C = [[0, 0, 1, 1], [1, 0, -1, 1], [0, AR, 1, -1], [1, AR, -1, -1]];
@@ -7558,8 +7593,11 @@ const Frost = (()=>{
     draw(g, b, A){
       const now = performance.now(), dt = last ? Math.min(5, (now - last)/1000) : 0; last = now;
       const wx = LocGadget.liveWeather, f = this.testF != null ? this.testF : (wx && wx.f != null ? wx.f : 50);
-      const target = Math.max(0, Math.min(1, (32 - f)/18));
-      if(Math.abs(target - amt) > 0.002){ amt += Math.sign(target - amt)*Math.min(Math.abs(target - amt), dt/90); if(Math.abs(target - amt) > 0.002) Render.mark(2); }
+      let target = Math.max(0, Math.min(1, (32 - f)/18)), rate = 1/90;
+      const de = (now - demoAt)/1000;                          // 4.99: menu demo — creeps in over ~8 s, holds, melts
+      if(demoAt && de < 30){ if(de < 22){ target = Math.max(target, 1); rate = 1/8; } else rate = 1/6; } else demoAt = 0;
+      if(Math.abs(target - amt) > 0.002){ amt += Math.sign(target - amt)*Math.min(Math.abs(target - amt), dt*rate); if(Math.abs(target - amt) > 0.002) Render.mark(demoAt ? 15 : 2); }
+      else if(demoAt) Render.mark(2);
       if(amt < 0.01) return;
       const dpr = L.dpr, key = [Math.round(b.w*dpr), Math.round(b.h*dpr), Math.round(amt*100)].join('|');
       if(key !== cacheKey){ cache = render(b.w, b.h, b.r, Math.round(amt*100)/100, dpr); cacheKey = key; }
@@ -7567,7 +7605,8 @@ const Frost = (()=>{
     },
     get amount(){ return amt; },
     /** test bench: skip the slow creep */
-    jump(v){ amt = v; Render.kick(); }
+    jump(v){ amt = v; Render.kick(); },
+    demo(){ demoAt = performance.now(); Render.kick(); }
   };
 })();
 
