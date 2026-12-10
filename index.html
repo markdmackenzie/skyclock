@@ -430,7 +430,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.65 · 2026-12-09';
+const BUILD = '4.66 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2267,16 +2267,25 @@ const SaturnArt = (()=>{
             const lat = Math.asin(Math.max(-1, Math.min(1, dot(nrm(T(G, N)), N))));
             let k = (0.6 + 0.4*Math.pow(mu, 0.5))*(1 - 0.22*Math.pow(Math.abs(Math.sin(lat)), 3))*(1 - 0.05*Math.cos(lat*9));
             k *= lit > 0 ? 1 : 0.12;                                                       // night side
-            const ts = -dot(N, G)/dot(N, S);                                               // ring shadow on the globe
-            if(ts > 0){ const z = zoneAt(Math.hypot(...add(G, S, ts))); if(z) k *= 1 - 0.8*z[3]; }
+            // (4.66: no ring shadow on the globe — it read as a heavy, blotchy band)
             gc = [232*k, 212*k, 158*k]; } }
         // rings: where the line of sight crosses the ring plane
         let rc = null, ra = 0;
-        { const tr = -dot(N, A0)/nE, P = add(A0, E, tr), z = zoneAt(Math.hypot(P[0], P[1], P[2]));
+        { const tr = -dot(N, A0)/nE, P = add(A0, E, tr), rho = Math.hypot(P[0], P[1], P[2]), z = zoneAt(rho);
           if(z && !(gHit && tr < tg)){
             let k = sameSide ? 1 : 0.45;
-            const TP = T(P, N), bq = 2*dot(TP, TS), cq = dot(TP, TP) - 1, disc = bq*bq - 4*aS*cq;   // globe's shadow on the rings
-            if(disc > 0 && (-bq + Math.sqrt(disc)) > 0) k *= 0.18;
+            // 4.66: the back of the rings darkens a little where it meets the globe's edge — a soft
+            // gap that separates the two (no other shadows: they looked heavy and blotchy)
+            if(!gHit && dot(P, E) < 0){
+              const TA = T(A0, N), b0 = dot(TA, TE), miss = Math.sqrt(Math.max(0, dot(TA, TA) - b0*b0/a2)) - 1;
+              const w = 0.16; if(miss < w){ const f = 1 - miss/w; k *= 1 - 0.7*Math.pow(f, 1.5); }
+            }
+            // …and the front of the rings, where it crosses the globe, gets a hairline at its edges
+            if(gHit){
+              const px1 = 1/(sc*Math.max(0.06, Math.abs(nE)));        // one screen pixel, in ring radius
+              const e = Math.min(Math.abs(rho - 1.239), Math.abs(rho - 2.270));
+              if(e < 1.1*px1) k *= 0.5;
+            }
             rc = [z[2][0]*k, z[2][1]*k, z[2][2]*k]; ra = z[3]; } }
         // composite (ring over globe, or either over transparent)
         let cr = 0, cg = 0, cb = 0, ca = 0;
@@ -2704,20 +2713,34 @@ const LocGadget = (()=>{
     const due = wx ? WX_EVERY : WX_RETRY;
     if(!wxBusy && Date.now() - wxLast > due) fetchWx(loc, key);
   }
-  // 4.65: flags come from our own sprite (flags.png, from the flag-icons set), not flagcdn.com.
-  // A picture from another site "taints" the canvas, and a tainted canvas can't be read back —
-  // which silently froze the adaptive ink (Ink) on whatever colour it had before the flag appeared.
-  const FLAG_CODES = 'ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cp cr cu cv cw cx cy cz de dg dj dk dm do dz ec ee eg eh er es et eu fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu ic id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pc pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um un us uy uz va vc ve vg vi vn vu wf ws xk xx ye yt za zm zw'.split(' ');
-  let sprite = null, spriteState = 0;
+  // 4.66: flags from flagcdn.com, asked for in CORS mode. A picture from another site that
+  // hasn't said "OK to draw on other sites' canvases" would lock the canvas against reading
+  // back — which froze the adaptive ink (Ink). If flagcdn allows it, the flag is drawn into the
+  // clock as before; if not, it's shown as an ordinary page image laid over the globe instead.
+  let flagEl = null, flagShown = false;
   function flag(cc){
     cc = (cc||'').toLowerCase(); if(!/^[a-z]{2}$/.test(cc)) return null;
-    if(cc in flags) return flags[cc];
-    const i = FLAG_CODES.indexOf(cc); if(i < 0){ flags[cc] = null; return null; }
-    if(!spriteState){ spriteState = 1; sprite = new Image(); sprite.onload = ()=>{ spriteState = 2; }; sprite.onerror = ()=>{ spriteState = 3; }; sprite.src = 'flags.png'; }
-    if(spriteState !== 2) return null;
-    const c = document.createElement('canvas'); c.width = 64; c.height = 48;
-    c.getContext('2d').drawImage(sprite, (i % 16)*64, Math.floor(i/16)*48, 64, 48, 0, 0, 64, 48);
-    return (flags[cc] = c);
+    if(!(cc in flags)){
+      flags[cc] = null;
+      const url = `https://flagcdn.com/32x24/${cc}.png`, img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = ()=>{ flags[cc] = img; };
+      img.onerror = ()=>{ flags[cc] = { overlay: url }; };
+      img.src = url;
+    }
+    return flags[cc];
+  }
+  function drawFlag(fi, x, y, w, h, alpha){
+    if(!fi.overlay){ ctx.drawImage(fi, x, y, w, h); return; }
+    if(!flagEl){
+      flagEl = document.createElement('img'); flagEl.alt = ''; flagEl.setAttribute('aria-hidden', 'true');
+      flagEl.style.cssText = 'position:fixed;z-index:3;pointer-events:none;display:none';
+      document.body.appendChild(flagEl);
+    }
+    if(flagEl.getAttribute('src') !== fi.overlay) flagEl.src = fi.overlay;
+    const r = canvas.getBoundingClientRect();
+    Object.assign(flagEl.style, { display:'block', left:(r.left + x) + 'px', top:(r.top + y) + 'px', width:w + 'px', height:h + 'px', opacity:String(alpha) });
+    flagShown = true;
   }
   return {
     get box(){ return box; },
@@ -2779,6 +2802,11 @@ const LocGadget = (()=>{
       LabelLayer.obstacle(box);
     },
     draw(st){
+      flagShown = false;
+      this.draw0(st);
+      if(flagEl && !flagShown && flagEl.style.display !== 'none') flagEl.style.display = 'none';   // overlay flag follows the globe
+    },
+    draw0(st){
       if(!geo || !st.loc) return;
       const { s, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, unitFont, cityW, tempW, temp, unit, lockX } = geo, loc = st.loc;
       /* 4.00: the city name and temperature always show; the globe with its flag pin
@@ -2795,7 +2823,7 @@ const LocGadget = (()=>{
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(gX, poleTop); ctx.lineTo(gX, tipY); ctx.stroke();
       const fi = flag(loc.cc);
-      if(fi) ctx.drawImage(fi, gX, flagTop, flagW, flagH);
+      if(fi) drawFlag(fi, gX, flagTop, flagW, flagH, ctx.globalAlpha);
       ctx.beginPath(); ctx.arc(gX, tipY, 1.8*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
       ctx.beginPath(); ctx.arc(gX, tipY, 1.0*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(210,30,30,0.97)'; ctx.fill();
       }

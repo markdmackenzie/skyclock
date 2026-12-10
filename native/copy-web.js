@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), www = path.join(__dirname, 'www');
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www);
-for (const f of ['index.html', 'apple-touch-icon.png', 'flags.png', 'cities', 'coast']) {
+for (const f of ['index.html', 'apple-touch-icon.png', 'cities', 'coast']) {
   const src = path.join(root, f);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(www, f), { recursive: true });
 }
