@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.92 · 2026-12-10';
+const BUILD = '4.93 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5530,7 +5530,7 @@ const ClockStyles = (()=>{
     { id:'celestial', name:'Celestial', note:'Stars, a crescent moon, a star-tipped hand',
       markers(){ const c = ['#f0cf7f','#6b4a10'];
         for(let i = 0; i < 12; i++){ const a = ang(i*30), x = cx + Math.cos(a)*86*k, y = cy + Math.sin(a)*86*k;
-          if(i === 0) star(x, y, 6.5*k, c); else if(i % 3 === 0) star(x, y, 3.6*k, c); else { g.fillStyle = col(c); g.beginPath(); g.arc(x, y, 1*k, 0, Math.PI*2); g.fill(); } } },
+          if(i === 0) star(x, y, 6.5*k, c); else if(i % 3 === 0) star(x, y, 3.6*k, c); } },   // 4.93: stars at the quarters only
       hour(a){ const c = ['#f0cf7f','#6b4a10']; stick(a, 44, 6, 1.8, c);
         at(a); shadowOn(); g.fillStyle = col(c); g.beginPath(); g.arc(0, -50*k, 6.5*k, 0, Math.PI*2); g.clip();     // crescent: the disc less an offset disc
         g.beginPath(); g.rect(-8*k, -58*k, 16*k, 16*k); g.arc(2.8*k, -52*k, 5.6*k, 0, Math.PI*2); g.fill('evenodd'); g.restore(); },
