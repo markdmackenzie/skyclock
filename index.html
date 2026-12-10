@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.97 · 2026-12-10';
+const BUILD = '4.98 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3637,7 +3637,8 @@ const Ink = (()=>{
     /** call once the sky (clouds, weather, animations) is drawn, before any ink */
     begin(){
       const now = performance.now();
-      if(now - last > 500 || !tone || layer.width !== canvas.width || layer.height !== canvas.height){ last = now; try{ sample(); }catch(_){} }   // (4.94: and at once after a resize)   // 4.89: twice a second (was 10×) — reading pixels back is costly
+      if((now - last > 500 && !(tone && Storm.flash.f > 0.02)) || !tone || layer.width !== canvas.width || layer.height !== canvas.height){   // (4.98: not mid-lightning — the flash would flip the ink dark)
+       last = now; try{ sample(); }catch(_){} }   // (4.94: and at once after a resize)   // 4.89: twice a second (was 10×) — reading pixels back is costly
       // 4.89: only the part of the layer with ink this frame: the dial and the city lockup, or
       // everything while sky labels show. Cleared where last frame drew, plus where this one will.
       const d = L.dpr, W = layer.width, H = layer.height;
@@ -3756,7 +3757,8 @@ function walnutHand(angleDeg, len, tail, w, color, isSec, alpha = 1){
   // 4.63: its soft shadow stays on the sky (the stroke is drawn far off to one side; only the shadow lands here)…
   const OFF = 20000;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.shadowColor=`rgba(0,0,0,${(0.4*alpha*alpha).toFixed(3)})`; ctx.shadowBlur=(isSec?3:4)*k; ctx.shadowOffsetX=-1*k + OFF; ctx.shadowOffsetY=1.5*k;
+  const S = HandShadow;   // 4.98: cast away from the real sun by day, sharp under lightning
+  ctx.shadowColor=`rgba(0,0,0,${Math.min(0.85, 0.4*alpha*alpha*S.mix(1, S.a)).toFixed(3)})`; ctx.shadowBlur=S.mix(isSec?3:4, S.blur)*k; ctx.shadowOffsetX=S.mix(-1, S.dx)*k + OFF; ctx.shadowOffsetY=S.mix(1.5, S.dy)*k;
   ctx.strokeStyle='#000'; ctx.lineWidth=w*k*d; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x0*d - OFF, y0*d); ctx.lineTo(x1*d - OFF, y1*d); ctx.stroke(); ctx.restore();
   // …and the hand itself is ink
@@ -5378,7 +5380,8 @@ const ClockStyles = (()=>{
     for(let i = 0; i < n; i++){ const a = ang(i*360/n), rr = big && i % (n/4) === 0 ? big : rad;
       g.beginPath(); g.arc(cx + Math.cos(a)*r*k, cy + Math.sin(a)*r*k, rr*k, 0, Math.PI*2); g.fill(); }
   }
-  const shadowOn = (s = 1)=>{ g.shadowColor = `rgba(0,0,0,${(0.35*A*A*s).toFixed(3)})`; g.shadowBlur = 3*k; g.shadowOffsetX = 0.9*k; g.shadowOffsetY = 1.3*k; };
+  const shadowOn = (s = 1)=>{ const S = HandShadow;   // 4.98: from HandShadow (sun, lightning); default as before
+    g.shadowColor = `rgba(0,0,0,${Math.min(0.85, 0.35*A*A*s*S.mix(1, S.a)).toFixed(3)})`; g.shadowBlur = S.mix(3, 0.8*S.blur)*k; g.shadowOffsetX = S.mix(0.9, S.dx)*k; g.shadowOffsetY = S.mix(1.3, S.dy)*k; };
   const shadowOff = ()=>{ g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = g.shadowOffsetY = 0; };
   function at(deg){ g.save(); g.translate(cx, cy); g.rotate(deg*DEG2); }
   function stick(deg, Ln, Tl, w, c, cap = 'round', sh = true){
@@ -6971,7 +6974,9 @@ const Storm = (()=>{
     }
     return { pts, branches };
   }
+  let level = 0, lx = 0;                                 // 4.98: the current flash, for lightning-lit hands
   function draw(st){
+    level = 0;
     if(!CONFIG.weatherDraw) return;
     const w = Wx.current(); if(!w || w.code == null || w.code < 95){ flash = null; return; }
     Render.mark(flash ? 30 : 10);
@@ -6988,6 +6993,7 @@ const Storm = (()=>{
     let f = 0; for(let p = 0; p < flash.pulses; p++){ const tp = t - p*0.11; if(tp >= 0) f = Math.max(f, Math.exp(-tp*16)*(1 - p*0.25)); }
     f *= flash.strength*Math.max(0, 1 - t/0.9);
     if(f < 0.01) return;
+    level = f; lx = flash.cx;
     const night = 1 - sstep(-6, 6, st.sun.alt);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     // sky lights up, strongest around the flash
@@ -7006,8 +7012,9 @@ const Storm = (()=>{
     }
     ctx.restore();
   }
-  /** force a flash now (for testing, and later manual triggers) */
-  return { draw };
+  return { draw, get flash(){ return { f: level, x: lx }; },
+           /** test bench: a flash now (needs thunderstorm weather) */
+           fire(){ next = 0; Render.kick(); } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
@@ -7205,6 +7212,202 @@ const Snow = (()=>{
    slides off (falling in clumps) as the hand turns steep. It melts away
    slowly once the snow stops. Lengths are in dial units (R/100).
    ════════════════════════════════════════════════════════════════════ */
+/* ── HAND SHADOWS (4.98) ───────────────────────────────────────────
+   By day the hands' shadows fall away from the real sun: to the left when
+   it's to your right (you face the clock's facing direction), lower and
+   longer as it sinks. Overcast skies soften it back to the usual shadow.
+   In a thunderstorm each flash throws a brief, sharp, dark shadow, away
+   from where it struck. Faces mix their own default shadow with this by
+   `w` (0 = own default).                                                */
+const HandShadow = {
+  w: 0, dx: 0, dy: 0, blur: 3, a: 1,
+  mix(own, v){ return own + (v - own)*this.w; },
+  update(st){
+    const wx = CONFIG.weatherDraw ? Wx.current() : null, cloud = wx ? (wx.cloud || 0)/100 : 0;
+    const alt = st.sun.alt, day = sstep(-1, 8, alt)*(1 - 0.85*cloud);
+    const rel = Math.sin((st.sun.az - st.face)*DEG), Ls = 1.6 + 4.2*(1 - sstep(4, 55, alt));
+    let vx = -rel, vy = 0.35 + 0.9*Math.max(0, Math.sin(alt*DEG)); const n = Math.hypot(vx, vy) || 1; vx /= n; vy /= n;
+    let w = day, dx = vx*Ls, dy = vy*Ls, blur = 2.2 + Ls*0.55, a = 1 + 0.9*day;
+    const fl = Storm.flash;                                   // lightning: sharp, dark, away from the strike
+    if(fl.f > 0.03){ const lw = Math.min(1, fl.f*3), side = Math.max(-1, Math.min(1, (L.cx - fl.x)/(L.w*0.5)));
+      w = w + (1 - w)*lw; dx = dx + (side*3 - dx)*lw; dy = dy + (4 - dy)*lw; blur = blur + (0.5 - blur)*lw; a = a + (2.6 - a)*lw; }
+    Object.assign(this, { w, dx, dy, blur, a });
+  }
+};
+
+/* ── FOG ON THE GLASS (4.98) ───────────────────────────────────────
+   Analog faces with a sweeping second hand: in fog, mist or near-saturated
+   air the glass slowly fogs over (still legible), and the second hand
+   wipes it like a windscreen wiper — clear just behind it, fogging back in
+   over the rest of the turn. A conic gradient that starts at the hand.  */
+const FogWipe = (()=>{
+  let amt = 0, last = 0;
+  return {
+    test: false,
+    draw(st){
+      const now = performance.now(), dt = last ? Math.min(5, (now - last)/1000) : 0; last = now;
+      const wx = CONFIG.weatherDraw ? Wx.current() : null;
+      let want = 0;
+      if(this.test) want = 1;
+      else if(wx){ const c = wx.code, rh = wx.rh || 0;
+        if(c === 45 || c === 48) want = 1; else if(wx.vis != null && wx.vis < 2) want = 0.85;
+        else if(c >= 51 && c <= 57 && rh >= 90) want = 0.7; else if(rh >= 96) want = 0.6; }
+      const on = ClockStyles.hasHands && Settings.secondHand === 'sweep' && !Sim.hideSec && NightDim.d < 0.5;
+      if(!on) want = 0;
+      amt += Math.max(-dt/15, Math.min(dt/120, want - amt));   // fogs over in ~2 min, clears in ~15 s
+      if(amt < 0.01) return;
+      const { cx, cy, R } = L, k = R/100, sec = st.wall.s, hand = (sec*6 - 90)*DEG;
+      const night = 1 - sstep(-6, 4, st.sun.alt), A = NightDim.dial;
+      const Fm = (0.42 - 0.12*night)*amt*A, c = night > 0.5 ? '165,172,186' : '228,232,238';
+      const g = ctx.createConicGradient ? ctx.createConicGradient(hand + 1.5*DEG, cx, cy) : null;
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 98*k, 0, Math.PI*2); ctx.clip();
+      if(g){
+        const E = 1 - Math.exp(-3.2);
+        for(let i = 0; i <= 12; i++){ const f = i/12, e = 1 - f, v = Fm*(1 - Math.exp(-3.2*e))/E; g.addColorStop(f, `rgba(${c},${v.toFixed(3)})`); }
+        g.addColorStop(0.995, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},0)`);
+        ctx.fillStyle = g;
+      } else ctx.fillStyle = `rgba(${c},${(Fm*0.6).toFixed(3)})`;
+      ctx.fillRect(cx - R, cy - R, 2*R, 2*R);
+      // a soft edge round the rim, where fog gathers
+      const rg = ctx.createRadialGradient(cx, cy, 80*k, cx, cy, 98*k); rg.addColorStop(0, `rgba(${c},0)`); rg.addColorStop(1, `rgba(${c},${(Fm*0.35).toFixed(3)})`);
+      ctx.fillStyle = rg; ctx.fillRect(cx - R, cy - R, 2*R, 2*R);
+      ctx.restore();
+      if(Math.abs(want - amt) > 0.005) Render.mark(2);
+    },
+    get amount(){ return amt; }, jump(v){ amt = v; }
+  };
+})();
+
+/* ── FIREFLIES (4.98) ──────────────────────────────────────────────
+   Warm (≥ 64 °F), humid, calm, dry summer evenings — June–July most, May
+   and August less (Nov–Feb south of the equator) — from sunset until well
+   into the night: a dozen soft yellow-green blinks drifting low above the
+   horizon, each on its own slow rhythm.                                  */
+const Fireflies = (()=>{
+  let flies = [], last = 0;
+  const SEASON_N = { 5:0.35, 6:1, 7:1, 8:0.55 }, SEASON_S = { 11:0.35, 12:1, 1:1, 2:0.55 };
+  function strength(st){
+    const wx = CONFIG.weatherDraw ? Wx.current() : null, lw = LocGadget.liveWeather, f = lw && lw.f != null ? lw.f : 60;
+    if(!wx || f < 64 || (wx.rh || 0) < 55 || (wx.code || 0) >= 51 || (wx.wind || 0) > 12) return 0;
+    const m = new Date(st.now).getMonth() + 1, sea = (st.loc.lat >= 0 ? SEASON_N : SEASON_S)[m] || 0;
+    const alt = st.sun.alt, eve = sstep(1, -3, alt)*(1 - 0.6*sstep(-14, -24, alt));
+    return sea*eve*Math.min(1, (f - 62)/8);
+  }
+  return {
+    test: false,
+    draw(st){
+      const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
+      const s = this.test ? 1 : strength(st), want = Math.round(14*s);
+      const hy = (L.h - L.reserve)*CONFIG.horizonFrac, k = L.R/100;
+      while(flies.length < want) flies.push({ x: Math.random()*L.w, y: hy*(0.8 + Math.random()*0.18), vx: (Math.random() - 0.5)*8*k, vy: (Math.random() - 0.5)*4*k,
+                                              per: 2.4 + Math.random()*3.2, ph: Math.random()*6, z: 0.6 + Math.random()*0.8 });
+      if(flies.length > want) flies.length = want;
+      if(!flies.length) return;
+      const tt = now/1000;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for(const f of flies){
+        f.vx += (Math.random() - 0.5)*12*k*dt; f.vy += (Math.random() - 0.5)*8*k*dt; f.vx *= 0.98; f.vy *= 0.98;
+        f.x += f.vx*dt; f.y += f.vy*dt;
+        if(f.x < -10) f.x = L.w + 10; if(f.x > L.w + 10) f.x = -10;
+        f.y = Math.max(hy*0.74, Math.min(hy*0.985, f.y));
+        const u = ((tt + f.ph) % f.per)/f.per, on = u < 0.14 ? Math.sin(Math.PI*u/0.14) : 0;
+        const a = (0.06 + 0.94*on)*(1 - 0.4*NightDim.d), r = 7*f.z*Math.max(0.8, k*0.7);
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+        g.addColorStop(0, `rgba(235,255,150,${a.toFixed(3)})`); g.addColorStop(0.25, `rgba(190,255,90,${(0.45*a).toFixed(3)})`); g.addColorStop(1, 'rgba(150,230,60,0)');
+        ctx.fillStyle = g; ctx.fillRect(f.x - r, f.y - r, 2*r, 2*r);
+      }
+      ctx.restore();
+      Render.mark(30);
+    }
+  };
+})();
+
+/* ── LEAVES AND PETALS (4.98) ──────────────────────────────────────
+   On a breezy day (≥ 10 mph): autumn leaves (late Sep–Nov) or spring
+   blossom petals (late Mar–mid May) — seasons swap south of the equator —
+   tumble across the sky in the real wind's direction, a few at a time.  */
+const Drifters = (()=>{
+  let items = [], last = 0, acc = 0;
+  const LEAF = ['#c8642a', '#d9902e', '#b8402a', '#e0b23c', '#8a5a2b', '#c97b2f'], PETAL = ['#f8d7e0', '#f3c2d0', '#fbe8ee', '#f6cfdc'];
+  function season(st){
+    const d = new Date(st.now), doy = (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0))/864e5;
+    const sh = st.loc.lat < 0 ? 182 : 0, day = (doy + sh) % 365;
+    const tri = (a, p, b) => day < a || day > b ? 0 : day < p ? (day - a)/(p - a) : (b - day)/(b - p);
+    const leaves = tri(262, 300, 335), petals = tri(78, 105, 132);
+    return leaves > petals ? { kind:'leaf', s: leaves } : { kind:'petal', s: petals };
+  }
+  return {
+    test: null,                                              // test bench: 'leaf' or 'petal'
+    draw(st){
+      const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
+      const wx = CONFIG.weatherDraw ? Wx.current() : null, mph = wx ? Math.max(wx.wind || 0, 0.6*(wx.gust || 0)) : 0;
+      const sea = this.test ? { kind: this.test, s: 1 } : season(st), k = L.R/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+      const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG, side = Math.sin(to) >= 0 ? 1 : -1;
+      const wf = this.test ? 1 : Math.max(0, Math.min(1, (mph - 9)/20));
+      if(sea.s > 0 && wf > 0 && !(wx && wx.code >= 51)){
+        acc += dt*sea.s*(0.15 + 0.6*wf);
+        while(acc > 1 && items.length < 10){ acc -= Math.random();
+          const leaf = sea.kind === 'leaf', z = 0.7 + Math.random()*0.7;
+          items.push({ leaf, x: side > 0 ? -20 : L.w + 20, y: hy*(0.08 + Math.random()*0.75), vx: side*(45 + 70*wf)*k*z*(0.8 + Math.random()*0.4), vy: (Math.random()*10 + 4)*k,
+                       rot: Math.random()*6.28, vr: (Math.random() - 0.5)*5, flip: Math.random()*6.28, vf: 2 + Math.random()*4, z,
+                       col: (leaf ? LEAF : PETAL)[Math.random()*(leaf ? LEAF.length : PETAL.length) | 0], t: Math.random()*10 });
+        }
+      } else acc = 0;
+      if(!items.length) return;
+      const lit = 0.35 + 0.65*sstep(-8, 4, st.sun.alt);
+      ctx.save();
+      for(let i = items.length - 1; i >= 0; i--){
+        const p = items[i]; p.t += dt;
+        p.x += (p.vx + Math.sin(p.t*1.7)*12*k)*dt; p.y += (p.vy + Math.sin(p.t*2.3 + p.rot)*18*k)*dt; p.rot += p.vr*dt; p.flip += p.vf*dt;
+        if(p.x < -40 || p.x > L.w + 40 || p.y > hy + 20){ items.splice(i, 1); continue; }
+        const sz = (p.leaf ? 7 : 3)*k*p.z;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.max(0.15, Math.abs(Math.cos(p.flip))));
+        ctx.globalAlpha = lit*(1 - 0.5*NightDim.d);
+        ctx.fillStyle = p.col; ctx.beginPath();
+        if(p.leaf){ ctx.moveTo(-sz, 0); ctx.quadraticCurveTo(0, -sz*0.75, sz, 0); ctx.quadraticCurveTo(0, sz*0.75, -sz, 0); ctx.fill();
+          ctx.strokeStyle = 'rgba(70,40,20,0.5)'; ctx.lineWidth = Math.max(0.5, 0.35*k); ctx.beginPath(); ctx.moveTo(-sz*1.25, 0); ctx.lineTo(sz*0.9, 0); ctx.stroke(); }
+        else { ctx.ellipse(0, 0, sz, sz*0.62, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-sz*0.25, -sz*0.15, sz*0.4, sz*0.2, 0, 0, Math.PI*2); ctx.fill(); }
+        ctx.restore();
+      }
+      ctx.restore();
+      Render.mark(30);
+    }
+  };
+})();
+
+/* ── GREEN FLASH (4.98) ────────────────────────────────────────────
+   At sunset (and sunrise) over a clear horizon — and only on about one
+   clear evening in three, decided per day — the last sliver of the Sun
+   turns green for a moment as it slips under (or first peeps over).     */
+const GreenFlash = (()=>{
+  let prev = null, prevT = 0, fx = null;
+  const lucky = (key) => { let h = 2166136261; for(const ch of key){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000)/1000 < 0.35; };
+  return {
+    fire(){ fx = { t0: performance.now() }; Render.kick(); },
+    draw(st){
+      const sun = st.sun, top = sun.alt + Astro.refraction(sun.alt) + 0.27;    // the upper limb, as seen
+      if(prev != null && Math.abs(st.now - prevT) < 180000 && (prev > 0) !== (top > 0)){
+        const wx = CONFIG.weatherDraw ? Wx.current() : null, clear = !wx || ((wx.cloudLow || 0) < 25 && (wx.cloud || 0) < 45 && (wx.code || 0) < 45);
+        const key = new Date(st.now).toDateString() + (top < 0 ? 'set' : 'rise');
+        if(clear && lucky(key)) fx = { t0: performance.now() };
+      }
+      prev = top; prevT = st.now;
+      if(!fx) return;
+      const t = (performance.now() - fx.t0)/1000; if(t > 2.2){ fx = null; return; }
+      const a = Math.min(1, t/0.25)*Math.min(1, (2.2 - t)/0.6);
+      const p = skyXY(0, sun.az, st.face), r = BODY_BASE_R()*bodyScale();
+      if(p.x < -r || p.x > L.w + r) return;
+      ctx.save();
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r*2.4);
+      g.addColorStop(0, `rgba(120,255,150,${(0.55*a).toFixed(3)})`); g.addColorStop(1, 'rgba(60,220,120,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.x, p.y, r*2.4, r*1.1, 0, Math.PI, 2*Math.PI); ctx.fill();
+      ctx.fillStyle = `rgba(150,255,170,${(0.95*a).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(p.x, p.y, r*0.95, r*0.28, 0, Math.PI, 2*Math.PI); ctx.fill();
+      ctx.restore();
+      Render.mark(60);
+    }
+  };
+})();
+
 /* ── METEOR SHOWERS (4.97) ─────────────────────────────────────────
    The eight major annual showers: around each one's peak, meteors streak
    outward from its radiant (the point in the sky they appear to come from),
@@ -7623,6 +7826,7 @@ function frame(ts){
   drawPlanets(State);
   drawMoon(State);
   drawSun(State);
+  GreenFlash.draw(State);                               // 4.98
   // 4.01: things high in the sky — the ISS, satellites, shooting stars — go behind the clouds
   ISS.draw(State);
   Starlink.draw(State);
@@ -7630,9 +7834,12 @@ function frame(ts){
   Whimsy.drawBehind(State);
   Clouds.draw(State);
   Storm.draw(State);
+  HandShadow.update(State);                             // 4.98: the hands' shadows (sun, lightning)
   HandWx.update(State);                                 // 4.73: hand positions for drops and flakes that land on them
   Rain.draw(State);
   Snow.draw(State);
+  Drifters.draw(State);                                 // 4.98: leaves and petals on the wind
+  Fireflies.draw(State);                                // 4.98
   Whimsy.draw(State);
   Ink.begin();
   LabelLayer.draw();
@@ -7642,6 +7849,7 @@ function frame(ts){
   Ink.end();
   drawHubPin(State);
   ClockStyles.draw(State);                              // 4.86: hour marks + hands of the chosen style (not Meridian)
+  FogWipe.draw(State);                                  // 4.98: fog on the glass, wiped by the second hand
   if(CONFIG.weatherDraw) HandWx.draw(State, Snow.active);
   ISS.drawAlert(State);
 
