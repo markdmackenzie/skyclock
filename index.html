@@ -430,7 +430,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.63 · 2026-12-09';
+const BUILD = '4.64 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1933,6 +1933,11 @@ function drawSun(st){
   if(alt < -2*SUN_SEMI_DIAM) return;                        // fully below the horizon
   const p = skyXY(alt, az, st.face);
   const r = sunRadiusPx();
+  if(Labels.on && p.y < p.horizonY){                         // 4.64: labelled like the planets (and tappable by its label)
+    const sc = bodyScale();
+    for(const x of Proj.xs(p.x, r*5)) if(x >= 0 && x <= L.w)
+      LabelLayer.add({ text:'Sun', x, y:p.y, off:r*1.2 + 5*sc, size:10*sc, color:'rgba(255,255,255,0.75)', prio:-30, optional:false, body:'sun' });
+  }
   ctx.save();
   ctx.beginPath(); ctx.rect(0,0,L.w,p.horizonY); ctx.clip();  // horizon hides the lower limb
   const low = Math.max(0, Math.min(1, 1 - alt/12));         // 1 at horizon → 0 above 12°
@@ -2363,6 +2368,11 @@ function drawMoon(st){
   const th = m.limbFromZenith*DEG, limb = Math.atan2(-Math.cos(th), -Math.sin(th));
   // Lunar north: axis PA − q counter-clockwise from the zenith → rotation that puts it up
   const q = parallacticAt(m.ra, m.dec, st), lunarUp = -(m.axisPA - q)*DEG;
+  if(Labels.on && m.alt > 0){                                 // 4.64: labelled like the planets
+    const sc = bodyScale();
+    for(const x of Proj.xs(p.x, r*6)) if(x >= 0 && x <= L.w)
+      LabelLayer.add({ text:'Moon', x, y:p.y, off:r*1.2 + 5*sc, size:10*sc, color:'rgba(255,255,255,0.75)', prio:-29, optional:false, body:'moon' });
+  }
   const sky = skyPaints(st);
   const cres = clamp01(1 - k/0.5), esAmt = es*cres*cres*(3 - 2*cres);   // night × crescent thinness
   const daysFromFull = Math.abs(((m.age - 180 + 540) % 360) - 180)/360*29.53;
@@ -3464,8 +3474,9 @@ const Ink = (()=>{
   }
   let handleTone = -1;
   function styleHandle(){                                     // the INFO + WEATHER tab: one tone for the whole tab
-    if(!handle || !handle.offsetParent) return;
-    const r = handle.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+    if(!handle) return;
+    const r = handle.getBoundingClientRect(), c = canvas.getBoundingClientRect();   // (position:fixed — offsetParent is always null)
+    if(!r.width) return;
     const t = toneIn(r.left - c.left, r.top - c.top, r.width, r.height);
     if(Math.abs(t - handleTone) < 0.04) return; handleTone = t;
     const m = (a, b) => Math.round(a + (b - a)*t);
