@@ -81,6 +81,12 @@ body.landscape.side-closed #handle{display:flex;position:fixed;z-index:5;
 /* 4.15: no chevron; the word is centred (the trailing letter-spacing is taken back) */
 #handle{justify-content:center}
 #handle span{margin-inline-end:-.14em;white-space:nowrap}   /* 4.51: INFO + WEATHER */
+/* 4.70: INFO + WEATHER + SETTINGS; where one line won't fit, the three words stack, centred */
+#handle .h3{display:none;text-align:center;line-height:1.35}
+#handle.stack .h1{display:none}
+#handle.stack .h3{display:block;margin-inline-end:0}
+body.landscape.side-closed #handle.stack{writing-mode:horizontal-tb;padding:9px 8px 9px 10px}
+body.portrait.side-closed #handle.stack{padding:8px 14px 7px}
 /* INFO tab pops in while the UI is awake (see UI in the script) */
 body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   transform:translateY(-50%) translateX(0) scale(1);transition:opacity .18s ease, transform .3s cubic-bezier(.3,1.6,.5,1)}
@@ -393,7 +399,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="stageWrap"><canvas id="stage"></canvas></div>
 <div id="whimMenu" role="menu" aria-label="Animations"></div>
 <div id="nightTip" role="dialog" aria-label="Night dimming"></div>
-<div id="handle" role="button" aria-label="Open info and weather panel"><span>INFO + WEATHER</span></div>
+<div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO + WEATHER + SETTINGS</span><span class="h3">INFO<br>WEATHER<br>SETTINGS</span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
@@ -434,7 +440,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.69 · 2026-12-09';
+const BUILD = '4.70 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3555,8 +3561,31 @@ const Ink = (()=>{
     return n ? s/n : 0;
   }
   let handleTone = -1;
+  /* 4.70: one line if it fits along its edge (with 12 px to spare each end), else stacked */
+  let fitHandleKey = '';
+  function fitHandle(){
+    const land = document.body.classList.contains('landscape'), cs = getComputedStyle(handle);
+    // portrait: keep clear of the location gadget at the bottom left (the tab centres in the space beside it)
+    let gR = 0;
+    if(!land){ const gb = LocGadget.box, c = canvas.getBoundingClientRect();
+      if(gb && c.top + gb.y + gb.h > innerHeight - 60) gR = Math.ceil(c.left + gb.x + gb.w + 8); }
+    const key = `${innerWidth}|${innerHeight}|${land}|${cs.fontSize}|${gR >> 3}`; if(key === fitHandleKey) return; fitHandleKey = key;
+    const m = fitHandle.c || (fitHandle.c = document.createElement('canvas').getContext('2d'));
+    m.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const txt = 'INFO + WEATHER + SETTINGS', ls = parseFloat(cs.letterSpacing) || 0;
+    const len = m.measureText(txt).width + ls*(txt.length - 1) + 28;          // + the tab's padding
+    const css = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
+    if(land){ handle.style.left = ''; handle.classList.toggle('stack', len > innerHeight - css('--sat') - css('--sab') - 24); return; }
+    const W = innerWidth - css('--sar'), L0 = Math.max(css('--sal'), gR);
+    const centred = len <= W - 2*Math.max(12, L0) ;                       // fits centred on the screen, clear of the gadget
+    const beside = len <= W - L0 - 12;                                     // fits centred in the space beside it
+    handle.classList.toggle('stack', !beside);
+    const w = beside ? len : 0;
+    handle.style.left = centred || !beside ? '' : Math.round(L0 + (W - L0)/2) + 'px';
+  }
   function styleHandle(){                                     // the INFO + WEATHER tab: one tone for the whole tab
     if(!handle) return;
+    fitHandle();
     const r = handle.getBoundingClientRect(), c = canvas.getBoundingClientRect();   // (position:fixed — offsetParent is always null)
     if(!r.width) return;
     const t = toneIn(r.left - c.left, r.top - c.top, r.width, r.height);
@@ -4879,14 +4908,20 @@ const LocPicker = (()=>{
   /* ── input ──────────────────────────────────────────────────────────── */
   const local = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   /** + / − zoom about the chosen city (keeps it in view; the original kept the equator centred) */
-  function zoomTo(z){ animate({ zoom: Math.max(Z_MIN, Math.min(Z_MAX, z)), lon: sel ? sel.lon*DEG : undefined, lat: z <= 1 ? 0 : (sel ? sel.lat*DEG : lat) }, 300); }
+  /* 4.70: + / − zoom in place once the globe has been panned; until then they zoom on the chosen place */
+  let panned = false;
+  function zoomTo(z){
+    z = Math.max(Z_MIN, Math.min(Z_MAX, z));
+    if(panned || !sel) animate({ zoom: z, lat: z <= 1 ? 0 : lat }, 300);
+    else animate({ zoom: z, lon: sel.lon*DEG, lat: z <= 1 ? 0 : sel.lat*DEG - tilt }, 300);
+  }
   function tap(p){
     const hit = h => Math.hypot(p.x - h.x, p.y - h.y) < h.r;
     // 4.50: any other tray button closes the favorites list (and does its own job)
     if(Favs.isOn && ['in', 'out', 'reset', 'home'].some(k => hits[k] && hit(hits[k]))) Favs.hide();
     if(hits.in && hit(hits.in)){ const z = ZOOM_STEPS.find(v => v > zoom + 0.05); if(z) zoomTo(z); return; }
     if(hits.out && hit(hits.out)){ const z = ZOOM_STEPS.slice().reverse().find(v => v < zoom - 0.05); if(z) zoomTo(z); return; }
-    if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0, tiltV:0 }, 1100); return; }
+    if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); panned = false; animate({ zoom:1, lon: s.lon*DEG, lat:0, tiltV:0 }, 1100); return; }
     if(hits.home && hit(hits.home)){ goHome(); return; }
     if(hits.search && hit(hits.search)) return;           // handled by the HTML button on top
     if(hits.favs && hit(hits.favs)) return;
@@ -4936,7 +4971,7 @@ const LocPicker = (()=>{
     }, { enableHighAccuracy:false, timeout:10000, maximumAge:120000 });
   }
   function choose(city){
-    sel = city; changed = true; panel();
+    sel = city; changed = true; panned = false; panel();
     // 3.53: a choice applies at once (no SAVE step) — the clock moves to it behind the picker
     Location.set({ name:city.name, region:city.region, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
     animate({ lon: city.lon*DEG, lat: city.lat*DEG - tilt }, 750);
@@ -4957,11 +4992,11 @@ const LocPicker = (()=>{
     if(pinch && ptrs.size >= 2){
       const [a, b] = [...ptrs.values()];
       zoom = Math.max(Z_MIN, Math.min(Z_MAX, pinch.z0*Math.hypot(b.x - a.x, b.y - a.y)/pinch.d0));
-      lon = pinch.lon0 + (pinch.mx0 - (a.x + b.x)/2)/Rz()*0.8;
+      lon = pinch.lon0 + (pinch.mx0 - (a.x + b.x)/2)/Rz()*0.8; if(Math.abs(lon - pinch.lon0) > 0.002) panned = true;
       lat = clampLat(lat); interacting = true; dirty = true;
     } else if(drag){
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if(!drag.moved && Math.hypot(dx, dy) > 4){ drag.moved = true; interacting = true; cv.style.cursor = 'grabbing'; }
+      if(!drag.moved && Math.hypot(dx, dy) > 4){ drag.moved = true; panned = true; interacting = true; cv.style.cursor = 'grabbing'; }
       if(drag.moved){
         lon = drag.lon0 - dx/W*Math.PI*1.2/zoom;
         // 4.69: vertical: pan first (when zoomed in), the rest tilts the globe
@@ -5047,7 +5082,7 @@ const LocPicker = (()=>{
     const loc = Location.get();
     sel = { name:loc.name, region:loc.region, cc:loc.cc, lat:loc.lat, lon:loc.lon, tz:loc.tz };
     changed = false; showCities = false;   // (3.59: 'Show Cities' control removed; city dots to return another way)
-    zoom = 1; lon = loc.lon*DEG; lat = 0; setTiltV(0); tween = null; inertia = null; interacting = false;
+    zoom = 1; lon = loc.lon*DEG; lat = 0; setTiltV(0); panned = false; tween = null; inertia = null; interacting = false;
     rectKey = ''; el.classList.add('open'); isOpen = true; document.body.classList.add('lp-open');
     layout(); panel(); dirty = true;
     if(!raf) raf = requestAnimationFrame(loop);
