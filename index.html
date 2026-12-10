@@ -136,6 +136,18 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
   padding:0 calc(14px + var(--sar)) 10px 14px}
 #lpScroll .apSec{padding-top:0}
+/* 4.75: sunrise/sunset in the time lockup; thumbnail + weather list */
+.lpSun{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpSun .apV{font-size:12px}
+.lpSunGap{display:inline-block;width:14px}
+.lpWx{display:flex;align-items:stretch;gap:12px;margin-top:9px}
+.lpThumbBox{flex:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.12);background:#223}
+.lpThumbBox canvas{display:block;width:100%;height:100%}
+.lpWxCol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.lpWxTop{font-size:15px;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.apGrid.lpG,.ap.c2 .apGrid.lpG{grid-template-columns:max-content minmax(0,1fr);margin-top:6px}
+html.lt .lpWxTop{font-size:22.5px}
+html.lt .lpSun .apV{font-size:18px}
 /* 4.72: time and date share a line (the date wraps under when it won't fit) */
 #lpCity .apNowRow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
 #lpCity .apNowRow .apDate{white-space:nowrap}
@@ -144,7 +156,8 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 /* 4.68: 10-day forecast beside (two columns) or below the city block */
 #locPicker.lpTwo .lpCols{display:flex;gap:18px;align-items:flex-start}
 #locPicker.lpTwo .lpCols>.apSec{flex:1 1 0;min-width:0}
-#locPicker:not(.lpTwo) .lpB{margin-top:6px}
+#locPicker.lpTwo .lpCols>.lpA{flex:1.35 1 0}
+#locPicker:not(.lpTwo) .lpB{margin-top:2px}
 #astro .ap > .apSec:first-child{padding-top:4px}
 #lpClose.apX{right:calc(10px + var(--sar))}
 /* 4.30: favorites — ♡ beside the × (fills when the place is a favorite); a ♥ list from the tray */
@@ -445,7 +458,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.74 · 2026-12-09';
+const BUILD = '4.75 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3908,6 +3921,20 @@ const AstroPanel = (()=>{
                : `<div class="apNow">${nb(ft(now))} ${Time.zoneLabel(tz, now)}</div><div class="apDate">${date}</div>`);
     const rise = sun.polar === 'day' ? 'Up all day' : sun.polar === 'night' ? 'Down all day' : ft(sun.rise);
     const set = sun.polar ? '—' : ft(sun.set);
+    if(split){
+      // 4.75: sunrise and sunset under the time and date; then a live sky thumbnail beside the weather
+      h += `<div class="lpSun"><span class="apL">Sunrise</span>\u00a0<span class="apV">${nb(rise)}</span><span class="lpSunGap"></span><span class="apL">Sunset</span>\u00a0<span class="apV">${nb(set)}</span></div>`;
+      if(!cur){ h += `<div class="lpWx"><div class="lpWxCol"><div class="apV">${sun.wxFailed ? 'Weather not available right now' : 'Loading weather…'}</div></div></div>`; return { head, body:h }; }
+      const U = Units, w = cur.wind, g = cur.gust;
+      const dir = cur.dir != null && w >= 2 ? ' ' + compass(cur.dir) : '';
+      const wind = w == null ? '—' : Math.round(w) < 1 ? 'Calm'
+        : (g != null && U.speed(g) > U.speed(w) ? `${U.speed(w)}–${U.speed(g)}` : `${U.speed(w)}`) + ' ' + U.speedUnit() + dir;
+      const rh = cur.rh == null ? '—' : `${Math.round(cur.rh)}%` + (cur.rhTrend > 0 ? '\u00a0↑' : cur.rhTrend < 0 ? '\u00a0↓' : '');
+      const rows = [['Wind', wind], ['Humidity', rh], ['Cloud cover', cur.cloud == null ? '—' : `${Math.round(cur.cloud)}%`], ['Precipitation', cur.precip > 0 ? U.rain(cur.precip*4) : 'None']];
+      h += `<div class="lpWx"><div class="lpThumbBox"></div><div class="lpWxCol"><div class="lpWxTop">${U.temp(f)}\u00a0 ${cur.code == null ? '' : Weather.label(cur.code)}</div>`
+        + '<div class="apGrid lpG">' + rows.map(([l, v]) => `<div class="apL">${l}</div><div class="apV">${nb(v)}</div>`).join('') + '</div></div></div>';
+      return { head, body:h };
+    }
     if(!cur){ h += grid([['Weather', sun.wxFailed ? 'Not available right now' : 'Loading…'], ['Sunrise', rise, 'Sunset', set]]); return split ? { head, body:h } : h; }
     const U = Units, w = cur.wind, g = cur.gust;
     const dir = cur.dir != null && w >= 2 ? ' ' + compass(cur.dir) : '';
@@ -4190,6 +4217,88 @@ const BodyPopup = (()=>{
       zoomed globe rather than tilting it.
       NETWORK: flags (flagcdn.com) and temperature (Open-Meteo) — GitHub
       Pages only; blocked in the Claude preview.                            */
+/* ════════════════════════════════════════════════════════════════════
+   WEATHER THUMBNAIL (4.75) — a small live clip of a city's sky for the
+   location picker: sky colour for its sun height, drifting clouds, rain,
+   snow, hail, lightning, fog, stars. o = { kind, cloud, alt, wind, px }.
+   ════════════════════════════════════════════════════════════════════ */
+const WxThumb = (()=>{
+  const R = (a,b)=> a + Math.random()*(b-a);
+  function make(cv, o){
+    const S = { o, clouds:[], drops:[], flakes:[], hail:[], stars:[], bolt:null, flash:0, nextBolt: 1.5, t:0 };
+    const W = cv.width, H = cv.height;
+    const nC = Math.round((o.cloud/100)*9);
+    for(let i=0;i<nC;i++) S.clouds.push({ x:R(-0.2,1.1)*W, y:R(0.05,0.75)*H, s:R(0.35,0.7)*H, k:R(0.6,1) });
+    for(let i=0;i<70;i++) S.stars.push({ x:Math.random()*W, y:Math.random()*H*0.9, a:R(0.3,1) });
+    S.dark = o.kind==='storm' ? 0.85 : o.kind==='rain' ? 0.6 : o.kind==='hail' ? 0.5 : o.kind==='snow' ? 0.2 : o.cloud>80 ? 0.3 : 0;
+    return S;
+  }
+  function frame(cv, S, dt){
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height, o = S.o, px = o.px || 1; S.t += dt;
+    const sc = skyColors(o.alt);
+    let zen = sc.zen, hor = sc.hor;
+    const cov = Math.min(1, o.cloud/100);
+    zen = Color.mix(zen, Color.mix(Color.mix([150,156,166],[70,76,88],S.dark),[30,33,40], o.alt<0?0.85:0), Math.min(1, cov*0.8 + S.dark*0.2));
+    hor = Color.mix(hor, Color.mix(Color.mix([176,180,188],[100,106,116],S.dark),[44,47,54], o.alt<0?0.85:0), Math.min(1, cov*0.75 + S.dark*0.2));
+    const gr = g.createLinearGradient(0,0,0,H); gr.addColorStop(0, Color.css(zen)); gr.addColorStop(1, Color.css(hor));
+    g.fillStyle = gr; g.fillRect(0,0,W,H);
+    // stars at night under clear-ish skies
+    if(o.alt < -8){ const v = (1-cov)*Math.min(1,(-8-o.alt)/8);
+      for(const s of S.stars){ g.fillStyle = `rgba(255,255,255,${(s.a*v*(0.7+0.3*Math.sin(S.t*2+s.x))).toFixed(3)})`; g.beginPath(); g.arc(s.x, s.y, (s.a > 0.85 ? 1.4 : 0.9)*px, 0, 7); g.fill(); } }
+    // sun disc when it's up and the sky isn't overcast
+    if(o.alt > 0 && cov < 0.85){ const x = W*0.72, y = H*(0.62 - Math.min(0.45,o.alt/90)), r = H*0.09;
+      const h = g.createRadialGradient(x,y,0,x,y,r*4); h.addColorStop(0,`rgba(255,246,220,${0.5*(1-cov)})`); h.addColorStop(1,'rgba(255,246,220,0)');
+      g.fillStyle = h; g.beginPath(); g.arc(x,y,r*4,0,7); g.fill(); g.fillStyle = `rgba(255,248,228,${1-cov*0.8})`; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+    // clouds: soft puffs drifting with the wind
+    const vx = (o.wind||5)*0.9*(W/120);
+    const cl = o.alt > 0 ? [236,238,242] : o.alt > -6 ? [200,170,170] : [70,74,84];
+    const ck = Color.mix(cl, [90,94,102], S.dark);
+    for(const c of S.clouds){
+      c.x += vx*dt*c.k; if(c.x - c.s*1.6 > W) c.x = -c.s*1.6;
+      for(let j=0;j<4;j++){ const px = c.x + (j-1.5)*c.s*0.55, py = c.y + Math.sin(j*1.7)*c.s*0.12, r = c.s*(0.55 + 0.2*Math.sin(j*2.3+1));
+        const sh = Color.mix(ck,[60,64,74],0.35), rs = g.createRadialGradient(px,py+r*0.25,0,px,py+r*0.25,r); rs.addColorStop(0, Color.css(sh, 0.6*c.k)); rs.addColorStop(1, Color.css(sh,0));
+        g.fillStyle = rs; g.beginPath(); g.arc(px,py+r*0.25,r,0,7); g.fill();
+        const rg = g.createRadialGradient(px,py-r*0.1,0,px,py-r*0.1,r*0.85); rg.addColorStop(0, Color.css(ck, 0.9*c.k)); rg.addColorStop(1, Color.css(ck,0));
+        g.fillStyle = rg; g.beginPath(); g.arc(px,py-r*0.1,r*0.85,0,7); g.fill(); }
+    }
+    // rain: mixed greys like the clock (4.57)
+    if(o.kind==='rain' || o.kind==='storm'){
+      const n = Math.round((o.kind==='storm' ? 70 : 45)*W*H/(px*px*120*160)); while(S.drops.length < n) S.drops.push({ x:Math.random()*W, y:Math.random()*H, v:R(0.9,1.2), s:Math.floor(R(0,4)) });
+      const SH = ['rgba(235,240,248,0.75)','rgba(200,208,220,0.7)','rgba(160,168,182,0.7)','rgba(125,132,146,0.7)'];
+      g.lineWidth = px; const sl = Math.min(0.35, (o.wind||5)/40), L = H*0.09;
+      for(const d of S.drops){ const dy = H*1.6*d.v*dt; d.y += dy; d.x += sl*dy; if(d.y > H + L){ d.y -= H + L + 6; d.x = Math.random()*W; } if(d.x > W + 4) d.x -= W + 8;
+        g.strokeStyle = SH[d.s]; g.beginPath(); g.moveTo(d.x,d.y); g.lineTo(d.x - sl*L, d.y - L); g.stroke(); }
+    }
+    if(o.kind==='snow'){
+      while(S.flakes.length < 40) S.flakes.push({ x:Math.random()*W, y:Math.random()*H, r:R(0.8,2)*px, ph:Math.random()*6 });
+      for(const f of S.flakes){ f.y += H*0.18*dt*(0.6+f.r/px/2); f.x += Math.sin(S.t*1.5+f.ph)*0.3*px + vx*dt*0.3; if(f.y > H){ f.y = -3; f.x = Math.random()*W; } if(f.x > W) f.x -= W;
+        g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(f.x,f.y,f.r,0,7); g.fill(); }
+    }
+    if(o.kind==='hail' || o.hail){
+      while(S.hail.length < 22) S.hail.push({ x:Math.random()*W, y:Math.random()*H, vy:R(1.4,2)*H, r:R(1.2,2.2)*px, b:0 });
+      for(const h of S.hail){ h.y += h.vy*dt; if(h.y > H - h.r && !h.b){ h.b = 1; h.vy = -h.vy*0.35; } else if(h.b){ h.vy += H*6*dt; if(h.y > H + 4){ h.y = -4; h.b = 0; h.vy = R(1.4,2)*H; h.x = Math.random()*W; } }
+        g.fillStyle = 'rgba(240,246,255,0.95)'; g.beginPath(); g.arc(h.x,h.y,h.r,0,7); g.fill(); }
+    }
+    if(o.kind==='storm'){
+      S.nextBolt -= dt; if(S.nextBolt <= 0){ S.flash = 1; S.nextBolt = R(2,5); const pts=[[R(0.25,0.75)*W,0]]; while(pts[pts.length-1][1] < H*0.95){ const [x,y]=pts[pts.length-1]; pts.push([x+R(-0.08,0.08)*W, y+R(0.08,0.16)*H]); } S.bolt = pts; }
+      if(S.flash > 0){ g.fillStyle = `rgba(230,235,255,${(0.45*S.flash).toFixed(3)})`; g.fillRect(0,0,W,H);
+        if(S.bolt && S.flash > 0.4){ g.strokeStyle = `rgba(255,255,255,${S.flash})`; g.lineWidth = 1.6*px; g.beginPath(); S.bolt.forEach(([x,y],i)=> i?g.lineTo(x,y):g.moveTo(x,y)); g.stroke(); }
+        S.flash = Math.max(0, S.flash - dt*2.2); }
+    }
+    if(o.kind==='fog'){ const fg = g.createLinearGradient(0,0,0,H); fg.addColorStop(0,'rgba(200,204,210,0.35)'); fg.addColorStop(1,'rgba(210,214,220,0.8)'); g.fillStyle = fg; g.fillRect(0,0,W,H); }
+  }
+  /** Open-Meteo code (+ cloud %) → thumbnail kind */
+  function kindOf(code, cloud){
+    if(code == null) return cloud > 60 ? 'clouds' : 'clear';
+    if(code >= 95) return 'storm';
+    if(code === 45 || code === 48) return 'fog';
+    if((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+    return cloud > 8 || code >= 1 ? 'clouds' : 'clear';
+  }
+  return { make, frame, kindOf };
+})();
+
 const LocPicker = (()=>{
   const el = $('locPicker'), cv = $('lpGlobe'), g = cv.getContext('2d');
   /* Zoom: 1× shows the whole hemisphere; 11× shows an area about the size of
@@ -4263,6 +4372,7 @@ const LocPicker = (()=>{
     };
     // nothing clipped sideways (the forecast's rain column, the city grid's values)
     const wide = ()=> [...$('lpCity').querySelectorAll('.apList, .apSec')].every(e => e.scrollWidth <= e.clientWidth + 1)
+      && [...$('lpCity').querySelectorAll('.lpG .apV, .lpWxTop, .lpSun')].every(e => e.scrollWidth <= e.clientWidth)   // ellipsised text: no slack
       && [...$('lpCity').querySelectorAll('.apList')].every(t => t.offsetWidth <= t.parentNode.clientWidth + 1);
     const setTwo = on => { el.classList.toggle('lpTwo', on); };
     /* 4.74: try the panel below the globe and beside it; use whichever shows everything
@@ -4909,6 +5019,7 @@ const LocPicker = (()=>{
   function loop(now){
     if(!isOpen){ raf = null; return; }
     layout();
+    if(thumbS && thumbCv.isConnected){ const dt = Math.min(0.1, (now - (thumbLast || now))/1000); thumbLast = now; WxThumb.frame(thumbCv, thumbS, dt); }
     if(tween){
       const u = Math.min(1, (now - tween.t0)/tween.dur), e = ease(u), f = tween.from, t = tween.to;
       if(t.zoom != null) zoom = f.zoom + (t.zoom - f.zoom)*e;
@@ -5091,14 +5202,34 @@ const LocPicker = (()=>{
     if(box.dataset.h !== wkey){ box.dataset.h = wkey;
       box.innerHTML = '<div class="ap"><div class="lpCols"><div class="apSec lpA">' + html + '</div>' + (fc ? '<div class="apSec lpB">' + fc + '</div>' : '') + '</div></div>';
       const ap = box.firstChild, over = [...ap.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].some(e => e.scrollWidth > e.clientWidth + 1);
-      if(over) ap.classList.add('c2');
-      fitSoon(); }
+      if(over) ap.classList.add('c2'); }
+    if(w && w.code != null) placeThumb(c, w);
+    fitSoon();
     fetchTemp(c);
     const hint = $('lpHint');
     if(homeMsg){ hint.textContent = homeMsg; hint.style.display = ''; }
     else { hint.textContent = ''; hint.style.display = 'none'; }   // 4.06: no "tap globe to select" line; only ⌂ messages show here
   }
   setInterval(()=>{ if(isOpen) panel(); }, 10000);
+  /* 4.75: the live sky thumbnail — one canvas, moved into each re-render; as tall as the
+     weather list beside it, 3:4 */
+  const thumbCv = document.createElement('canvas'); let thumbS = null, thumbKey = '', thumbLast = 0;
+  function placeThumb(c, w){
+    const box = $('lpCity').querySelector('.lpThumbBox'); if(!box){ thumbS = null; return; }
+    const hgt = box.nextElementSibling.offsetHeight, wd = Math.round(hgt*0.75);
+    if(!hgt) return;
+    box.style.width = wd + 'px'; box.style.height = hgt + 'px';
+    if(thumbCv.parentNode !== box) box.appendChild(thumbCv);
+    const px = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(wd*px), ch = Math.round(hgt*px);
+    let alt = 0; try{ alt = Astro.sunAltAz(nowMs(), c.lat, c.lon).alt; }catch(_){}
+    const cloud = w.cloud ?? 0, kind = WxThumb.kindOf(w.code, cloud);
+    const key = [c.lat, c.lon, kind, Math.round(cloud/10), cw, ch].join('|');
+    if(key !== thumbKey || !thumbS){
+      thumbKey = key; thumbCv.width = cw; thumbCv.height = ch;
+      thumbS = WxThumb.make(thumbCv, { kind, cloud, alt, wind: w.wind ?? 5, px, hail: w.code >= 96 });
+      for(let i = 0; i < 40; i++) WxThumb.frame(thumbCv, thumbS, 1/30);    // settle (drops spread, clouds placed)
+    } else thumbS.o.alt = alt;
+  }
 
   function open(){
     if(isOpen) return;
