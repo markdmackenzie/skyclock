@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.96 · 2026-12-10';
+const BUILD = '4.97 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5620,7 +5620,7 @@ const ClockStyles = (()=>{
     T = Ink.toneAt(cx, cy); A = NightDim.dial;
     const w = st.wall, sec = w.s, min = w.m + sec/60, hr = (w.h % 12) + min/60;
     if(s.face) font(s.face);
-    if(s.digital){ g.save(); s.draw(w); g.restore(); return true; }   // 4.92: digital faces draw the time themselves
+    if(s.digital){ g.save(); s.draw(w); g.restore(); Frost.draw(g, ClockStyles.digitalBox, A); return true; }   // 4.92: digital faces draw the time themselves (4.97: frost on the glass)
     g.save();
     s.markers();
     const dimA = A; if(Sim.hideSec) A = dimA*0.16;
@@ -7205,6 +7205,169 @@ const Snow = (()=>{
    slides off (falling in clumps) as the hand turns steep. It melts away
    slowly once the snow stops. Lengths are in dial units (R/100).
    ════════════════════════════════════════════════════════════════════ */
+/* ── METEOR SHOWERS (4.97) ─────────────────────────────────────────
+   The eight major annual showers: around each one's peak, meteors streak
+   outward from its radiant (the point in the sky they appear to come from),
+   at a rate that follows the shower's strength (ZHR), how close to the peak
+   it is, how high the radiant stands (rate × sin altitude), how dark the sky
+   is and how clear. Faster showers leave quicker, longer streaks; now and
+   then one is a bright fireball. The radiant gets a faint name label while
+   the shower is strong. Drawn behind the clouds. No network.
+   Peak dates are the usual ones (they drift by a day year to year).     */
+const Meteors = (()=>{
+  //            name            peak m/d    RA°   Dec°  ZHR  width (days, e-fold)  speed km/s   tint
+  const SHOWERS = [
+    ['Quadrantids',   1,  4, 230,  49, 110, 0.6, 41, [235,240,255]],
+    ['Lyrids',        4, 22, 271,  34,  18, 1.0, 49, [245,245,255]],
+    ['Eta Aquariids', 5,  6, 338,  -1,  50, 3.0, 66, [230,245,255]],
+    ['Perseids',      8, 12,  48,  58, 100, 2.5, 59, [235,255,240]],
+    ['Orionids',     10, 21,  95,  16,  20, 3.0, 66, [240,250,255]],
+    ['Leonids',      11, 17, 152,  22,  15, 1.5, 71, [235,255,235]],
+    ['Geminids',     12, 14, 112,  33, 150, 2.0, 35, [255,250,225]],
+    ['Ursids',       12, 22, 217,  76,  10, 0.8, 33, [245,245,255]],
+  ];
+  const live = []; let last = 0, test = null;
+  /** strength 0–1 of each shower now (by days from its peak, nearest year) */
+  function activity(t){
+    const d = new Date(t), y = d.getUTCFullYear(), out = [];
+    for(const S of SHOWERS){
+      let best = 1e9;
+      for(const yy of [y - 1, y, y + 1]){ const dd = (t - Date.UTC(yy, S[1] - 1, S[2], 12))/864e5; if(Math.abs(dd) < Math.abs(best)) best = dd; }
+      const a = Math.abs(best) > 12 ? 0 : Math.exp(-Math.abs(best)/S[6]);
+      if(a > 0.02) out.push({ S, a });
+    }
+    return out;
+  }
+  function spawn(st, S, fire){
+    const { lat, lon } = st.loc, rad = Sky.altAz(S[3], S[4], st.now, lat, lon);
+    if(rad.alt < -5) return;
+    // where it shows: anywhere in view, 15–75° up, not right at the radiant (meteors there are short)
+    const fov = Proj.fov();
+    for(let tries = 0; tries < 6; tries++){
+      const alt = 15 + Math.random()*60, az = st.face + (Math.random() - 0.5)*fov*0.9;
+      const sep = Math.acos(Math.max(-1, Math.min(1, Math.sin(alt*DEG)*Math.sin(rad.alt*DEG) + Math.cos(alt*DEG)*Math.cos(rad.alt*DEG)*Math.cos((az - rad.az)*DEG))))/DEG;
+      if(sep < 8) continue;
+      const p = skyXY(alt, az, st.face), q = skyXY(rad.alt, rad.az, st.face);
+      let dx = p.x - q.x, dy = p.y - q.y; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+      const k = L.R/100, len = (fire ? 70 : 30 + Math.random()*45)*k*Math.min(1.4, 0.5 + sep/60), dur = (fire ? 1.1 : 0.5 + Math.random()*0.4)*45/S[7];
+      live.push({ x: p.x, y: p.y, dx, dy, len, dur, t: 0, w: (fire ? 2.4 : 0.9 + Math.random()*0.8)*Math.min(1.6, k*0.9), tint: S[8], fire });
+      return;
+    }
+  }
+  return {
+    /** test bench: Meteors.test = 'Geminids' pretends that shower is at its peak, at 30× the rate */
+    set test(v){ test = v; }, get test(){ return test; },
+    burst(name = 'Geminids', n = 5){ const S = SHOWERS.find(x => x[0] === name) || SHOWERS[6]; for(let i = 0; i < n; i++) spawn(State, S, i === 0); Render.kick(); },
+    /** showers active now, with how strong (for the info panel or a label) */
+    active(t){ return activity(t); },
+    draw(st){
+      const now = performance.now(), dt = last ? Math.min(2, (now - last)/1000) : 0; last = now;
+      const dark = skyDarkness(st.sun.alt), wx = CONFIG.weatherDraw ? Wx.current() : null, clear = wx ? Math.max(0, 1 - (wx.cloud || 0)/100) : 1;
+      if(dark > 0.3 && clear > 0.05 && dt > 0){
+        const act = test ? [{ S: SHOWERS.find(x => x[0] === test) || SHOWERS[6], a: 30 }] : activity(st.now);
+        for(const { S, a } of act){
+          const rad = Sky.altAz(S[3], S[4], st.now, st.loc.lat, st.loc.lon); if(rad.alt <= 0) continue;
+          const perMin = S[5]*a*Math.sin(rad.alt*DEG)*dark*clear/60*1.5;     // a little richer than real life: the clock is small
+          if(Math.random() < perMin*dt/60) spawn(st, S, Math.random() < 0.06);
+          if(a > 0.35 && !test){                              // the radiant's name, faint, while the shower is strong
+            const p = apparentXY(rad.alt, rad.az, st);
+            if(p.x > 0 && p.x < L.w) LabelLayer.add({ text: S[0], x: p.x, y: p.y, off: 3, size: 8*bodyScale(), color: `rgba(200,210,235,${(0.35*dark*Math.min(1, a)).toFixed(3)})`, prio: 140, optional: true });
+          }
+        }
+      }
+      if(!live.length) return;
+      ctx.save(); clipAboveHorizon(); ctx.lineCap = 'round';
+      for(let i = live.length - 1; i >= 0; i--){
+        const m = live[i]; m.t += dt; const u = m.t/m.dur; if(u >= 1){ live.splice(i, 1); continue; }
+        const head = m.len*u, tail = Math.max(0, head - m.len*(m.fire ? 0.55 : 0.4)), a = Math.sin(Math.PI*Math.min(1, u*1.1))*(m.fire ? 1 : 0.85)*(1 - 0.5*NightDim.d);
+        const hx = m.x + m.dx*head, hy = m.y + m.dy*head, tx = m.x + m.dx*tail, ty = m.y + m.dy*tail, [r, gg, b] = m.tint;
+        const gr = ctx.createLinearGradient(hx, hy, tx, ty);
+        gr.addColorStop(0, `rgba(${r},${gg},${b},${a.toFixed(3)})`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+        ctx.strokeStyle = gr; ctx.lineWidth = m.w; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+        if(m.fire){ ctx.fillStyle = `rgba(255,250,230,${(0.9*a).toFixed(3)})`; ctx.shadowColor = `rgba(255,240,200,${(0.8*a).toFixed(3)})`; ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.arc(hx, hy, m.w*1.1, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0; }
+      }
+      ctx.restore();
+      Render.mark(60);
+    }
+  };
+})();
+
+/* ── FROST (4.97) ─────────────────────────────────────────────────
+   Below freezing, frost creeps in from the corners of a digital face's
+   glass: fern-like crystals plus a pale haze, growing over a minute or two
+   as it gets colder (none at 32 °F, full by about 14 °F) and fading back
+   when it warms. The crystal pattern is generated once (seeded, so it
+   doesn't change between visits) and kept in an offscreen canvas, redrawn
+   only when the box size or the amount changes noticeably.           */
+const Frost = (()=>{
+  let amt = 0, last = 0, cache = null, cacheKey = '';
+  const strokes = (()=>{                                       // [x0, y0, x1, y1, t, depth] in a 1 × 0.435 box (92 × 40)
+    let seed = 7; const rnd = ()=> (seed = (seed*16807) % 2147483647)/2147483647;
+    const AR = 40/92, out = [], C = [[0, 0, 1, 1], [1, 0, -1, 1], [0, AR, 1, -1], [1, AR, -1, -1]];
+    const tOf = (x, y, cx, cy) => Math.hypot(x - cx, (y - cy)*1.5)/0.42;
+    const seg = (x, y, ang, L, cx, cy, d) => { const nx = x + Math.cos(ang)*L, ny = y + Math.sin(ang)*L;
+      if(nx < 0 || nx > 1 || ny < 0 || ny > AR) return null; const t = tOf(nx, ny, cx, cy); if(t > 1) return null;
+      out.push([x, y, nx, ny, t, d]); return [nx, ny]; };
+    for(const [cx, cy, sx, sy] of C){
+      const base = Math.atan2(sy*AR, sx*0.6);
+      for(let i = 0; i < 6; i++){                             // feathery spines: a gently curving stem with paired barbs
+        const along = rnd()*0.1, onX = rnd() < 0.5;
+        let x = cx + (onX ? sx*along : 0), y = cy + (onX ? 0 : sy*along*AR*2.2), ang = base + (rnd() - 0.5)*1.4, bend = (rnd() - 0.5)*0.08;
+        const n = 10 + rnd()*14 | 0;
+        for(let s = 0; s < n; s++){
+          const p = seg(x, y, ang, 0.014, cx, cy, 0); if(!p) break; [x, y] = p; ang += bend + (rnd() - 0.5)*0.06;
+          if(s % 2 === 1){ const bl = 0.035*(1 - s/n) + 0.008;
+            for(const side of [-1, 1]){ let bx = x, by = y; const ba = ang + side*(0.95 + rnd()*0.15);
+              for(let m = 0; m < 3; m++){ const q = seg(bx, by, ba, bl/3, cx, cy, 1); if(!q) break; [bx, by] = q; } } }
+        }
+      }
+      for(let i = 0; i < 40; i++){                            // fine crystals near the corner
+        const r = Math.pow(rnd(), 1.6)*0.2, a = base + (rnd() - 0.5)*1.6, x = cx + Math.cos(a)*r, y = cy + Math.sin(a)*r*0.7, aa = rnd()*Math.PI;
+        if(x > 0 && x < 1 && y > 0 && y < AR) out.push([x, y, x + Math.cos(aa)*0.008, y + Math.sin(aa)*0.008, tOf(x, y, cx, cy), 2]);
+      }
+    }
+    return out;
+  })();
+  function render(w, h, r, a, dpr){
+    const c = cache && cache.width === Math.ceil(w*dpr) && cache.height === Math.ceil(h*dpr) ? cache : document.createElement('canvas');
+    c.width = Math.ceil(w*dpr); c.height = Math.ceil(h*dpr);
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.save(); g.beginPath(); g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, r); g.arcTo(0, h, 0, 0, r); g.arcTo(0, 0, w, 0, r); g.closePath(); g.clip();
+    for(const [px, py] of [[0, 0], [w, 0], [0, h], [w, h]]){   // the pale haze
+      const R = Math.max(1, a*0.55*w), gr = g.createRadialGradient(px, py, 0, px, py, R);
+      gr.addColorStop(0, `rgba(235,242,250,${(0.42*Math.min(1, a*1.6)).toFixed(3)})`); gr.addColorStop(1, 'rgba(235,242,250,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+    const sx = w, sy = w;                                      // pattern units → px (box is 1 wide)
+    g.lineCap = 'round';
+    for(const [x0, y0, x1, y1, t, d] of strokes){
+      if(t > a) continue;
+      const fade = Math.min(1, (a - t)/0.12);
+      g.strokeStyle = `rgba(240,246,252,${(fade*(0.7 - d*0.15)).toFixed(3)})`; g.lineWidth = Math.max(0.5, w*(d === 0 ? 0.004 : 0.0028));
+      g.beginPath(); g.moveTo(x0*sx, y0*sy); g.lineTo(x1*sx, y1*sy); g.stroke();
+    }
+    g.restore(); return c;
+  }
+  return {
+    testF: null,                                               // test bench: a temperature (°F) to pretend
+    /** draws onto `g` over the box (x, y, w, h, corner radius r); A = dial opacity */
+    draw(g, b, A){
+      const now = performance.now(), dt = last ? Math.min(5, (now - last)/1000) : 0; last = now;
+      const wx = LocGadget.liveWeather, f = this.testF != null ? this.testF : (wx && wx.f != null ? wx.f : 50);
+      const target = Math.max(0, Math.min(1, (32 - f)/18));
+      if(Math.abs(target - amt) > 0.002){ amt += Math.sign(target - amt)*Math.min(Math.abs(target - amt), dt/90); if(Math.abs(target - amt) > 0.002) Render.mark(2); }
+      if(amt < 0.01) return;
+      const dpr = L.dpr, key = [Math.round(b.w*dpr), Math.round(b.h*dpr), Math.round(amt*100)].join('|');
+      if(key !== cacheKey){ cache = render(b.w, b.h, b.r, Math.round(amt*100)/100, dpr); cacheKey = key; }
+      g.save(); g.globalAlpha = A; g.drawImage(cache, b.x, b.y, b.w, b.h); g.restore();
+    },
+    get amount(){ return amt; },
+    /** test bench: skip the slow creep */
+    jump(v){ amt = v; Render.kick(); }
+  };
+})();
+
 /* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
 const HAND_GEO = {
   meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
@@ -7214,13 +7377,18 @@ const HAND_GEO = {
   celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]]
 };
 const HandWx = (()=>{
-  const NB = 28, splashes = [], clumps = [];
+  const NB = 28, splashes = [], clumps = [], puffs = [];
+  let wind = { f:0, side:0 }, sloughT = 0;               // 4.97: wind strength 0–1 and which way it blows across the screen (−1 left … +1 right)
   const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB) };   // (4.96: b = the digital box's top)
   let geo = [], last = performance.now(), slideT = { h:0, m:0 };
   /** hour and minute hands this frame (same geometry as walnutHand) */
   function update(st){
     const { cx, cy, R } = L, k = R/100, w = st.wall, sec = w.s, min = w.m + sec/60, hr = (w.h%12) + min/60;
     geo = [];
+    { const wx = CONFIG.weatherDraw ? Wx.current() : null, mph = wx ? Math.max(wx.wind || 0, 0.7*(wx.gust || 0)) : 0;
+      wind.f = Math.max(0, Math.min(1, (mph - 12)/23));          // 4.97: from ~12 mph, full by ~35
+      const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG;   // blowing towards (screen right = facing + 90°)
+      wind.side = Math.sin(to) >= 0 ? 1 : -1; }
     const bx = ClockStyles.digitalBox;
     if(bx){                                                   // 4.96: digital faces — rain splashes on, and snow settles on, the box's flat top
       const hw = 0.6*k, inset = bx.r*0.7;
@@ -7248,28 +7416,70 @@ const HandWx = (()=>{
   function rain(x, ya, yb, a){
     const h = cross(x, ya, yb); if(!h) return false;
     const k = h.g.k, n = 3 + (Math.random()*3 | 0);
-    for(let i = 0; i < n; i++) splashes.push({ x: h.x, y: h.y, vx: (Math.random()*2 - 1)*55*k, vy: -(30 + Math.random()*55)*k, t: 0, life: 0.25 + Math.random()*0.15, r: (0.45 + Math.random()*0.4)*k, a });
+    for(let i = 0; i < n; i++) splashes.push({ x: h.x, y: h.y, vx: ((Math.random()*2 - 1)*55 + wind.side*wind.f*70)*k,   // (4.97: + wind)
+                                           vy: -(30 + Math.random()*55)*k, t: 0, life: 0.25 + Math.random()*0.15, r: (0.45 + Math.random()*0.4)*k, a });
     splashes.push({ x: h.x, y: h.y, ring: true, t: 0, life: 0.14, r: 2.2*k, a, c: h.g.c, sn: h.g.sn });
     if(splashes.length > 400) splashes.splice(0, splashes.length - 400);
     return true;
   }
   /** most snow a hand holds (dial units): plenty when flat, none past ~50° */
-  const capacity = g => 2.4*Math.max(0, Math.min(1, (0.72 - g.slope)/0.4));
+  const capacity = g => g.key === 'b' ? 5.5 : 2.4*Math.max(0, Math.min(1, (0.72 - g.slope)/0.4));   // 4.97: the box's flat top holds a deeper bank
   /** Snow: true if this flake settles on a hand */
   function flake(x, ya, yb, r){
     const h = cross(x, ya, yb); if(!h) return false;
     const g = h.g, b = snow[g.key], cap = capacity(g);
     if(cap <= 0.05) return false;                             // too steep: it doesn't stick
     const i = Math.max(0, Math.min(NB - 1, Math.round(h.t*(NB - 1)))), add = 0.14*(r/2.5);
-    for(const [j, f] of [[i, 0.5], [i - 1, 0.25], [i + 1, 0.25]]) if(j >= 0 && j < NB) b[j] = Math.min(cap*1.05, b[j] + add*f);
+    // 4.97: the box's ends round off (snow banks taper at an edge); hands as before
+    const capAt = j => g.key === 'b' ? cap*Math.min(1, 0.35 + 0.65*Math.min(j, NB - 1 - j)/4) : cap*1.05;
+    for(const [j, f] of [[i, 0.5], [i - 1, 0.25], [i + 1, 0.25]]) if(j >= 0 && j < NB) b[j] = Math.min(capAt(j), b[j] + add*f);
     return true;
+  }
+  /** 4.97: a chunk breaks off an end of the box's bank — likelier the deeper it is — and falls */
+  function slough(g, b, cap, dt){
+    let sum = 0; for(let i = 0; i < NB; i++) sum += b[i];
+    const fill = sum/(NB*cap); if(fill < 0.3) return;
+    sloughT += dt;
+    if(Math.random() > dt*0.25*(fill - 0.3)*(fill - 0.3)*5*(1 + 0.5*sloughT/20)) return;   // ~every 10–30 s when deep
+    sloughT = 0;
+    const left = wind.f > 0.2 ? wind.side*(g.x1 - g.x0) < 0 : Math.random() < 0.5;   // downwind end when windy
+    const n = 3 + (Math.random()*Math.min(10, 3 + fill*10) | 0);
+    for(let m = 0; m < n; m++){
+      const i = left ? m : NB - 1 - m, keep = 0.15 + 0.25*m/n, lost = b[i]*(1 - keep); b[i] *= keep;
+      if(lost > 0.15){ const t = i/(NB - 1);
+        clumps.push({ x: g.x0 + t*(g.x1 - g.x0), y: g.y0 - g.hw - lost*g.k*0.7, vx: (left ? -1 : 1)*(6 + Math.random()*14)*g.k + wind.side*wind.f*30*g.k,
+                      vy: -Math.random()*8*g.k, r: Math.min(3.2, 0.6 + lost*0.55)*g.k }); }
+    }
+  }
+  /** 4.97: in a strong wind, snow creeps downwind along a hand or the box and blows off the end in puffs */
+  const driftT = {};
+  function drift(g, b, dt){
+    if(wind.f < 0.05 || Math.abs(g.c) < 0.2) return;
+    const dir = Math.sign(wind.side*(g.x1 - g.x0)) || 1;    // +1: towards bin NB−1
+    driftT[g.key] = (driftT[g.key] || 0) + dt*wind.f*0.9;
+    while(driftT[g.key] > 1){
+      driftT[g.key] -= 1;
+      const end = dir > 0 ? NB - 1 : 0, gone = b[end]*0.35; b[end] -= gone;
+      for(let n = 0; n < NB - 1; n++){ const i = dir > 0 ? NB - 1 - n : n, j = i - dir, mv = b[j]*0.1; b[j] -= mv; b[i] += mv; }
+      if(gone > 0.05){ const t = end/(NB - 1); puff(g.x0 + t*(g.x1 - g.x0), g.y0 + t*(g.y1 - g.y0) - g.hw - gone*g.k, gone, g.k); }
+    }
+    // gusts lift a little off the top anywhere along the bank
+    if(Math.random() < dt*wind.f*1.2){ const i = Math.random()*NB | 0; if(b[i] > 0.4){ const lost = b[i]*0.1; b[i] -= lost; const t = i/(NB - 1);
+      puff(g.x0 + t*(g.x1 - g.x0), g.y0 + t*(g.y1 - g.y0) - g.hw - b[i]*g.k*1.5, lost, g.k); } }
+  }
+  function puff(x, y, amt, k){
+    const n = 3 + Math.min(10, amt*8 | 0);
+    for(let i = 0; i < n; i++) puffs.push({ x: x + (Math.random() - 0.5)*3*k, y: y - Math.random()*1.5*k, vx: wind.side*(25 + 45*wind.f + Math.random()*30)*k, vy: -(4 + Math.random()*12)*k,
+                                            t: 0, life: 0.7 + Math.random()*0.8, r: (0.35 + Math.random()*0.5)*k });
+    if(puffs.length > 300) puffs.splice(0, puffs.length - 300);
   }
   function step(dt, isSnow){
     for(const g of geo){
       const b = snow[g.key], cap = capacity(g);
       // more than this angle holds: it slides to the low end and falls off in clumps
       let over = 0; for(let i = 0; i < NB; i++) if(b[i] > cap) over += b[i] - cap;
-      if(g.slope < 0.05){ for(let i = 0; i < NB; i++) if(b[i] > cap) b[i] = cap; over = 0; }   // 4.96: a flat top (digital box) just fills up, nothing slides off
+      if(g.slope < 0.05){ for(let i = 0; i < NB; i++) if(b[i] > cap) b[i] = cap; over = 0; slough(g, b, cap, dt); }   // 4.97: a flat top builds, then sheds chunks off its ends
+      drift(g, b, dt);                                        // 4.97: wind carries it along and off the downwind end
       if(over > 0.02){
         slideT[g.key] += dt*(0.5 + 6*Math.max(0, g.slope - 0.4));
         while(slideT[g.key] > 0.06){
@@ -7311,7 +7521,13 @@ const HandWx = (()=>{
       ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(c.x + c.r*0.7, c.y - c.r*0.3, c.r*0.6, 0, Math.PI*2); ctx.fill();
     }
-    if(splashes.length || clumps.length) Render.mark(30);
+    for(let i = puffs.length - 1; i >= 0; i--){                // 4.97: wind-blown snow
+      const p = puffs[i]; p.t += dt; if(p.t > p.life){ puffs.splice(i, 1); continue; }
+      p.vy += 40*dt*(L.R/100); p.vx *= Math.exp(-dt*0.6); p.x += p.vx*dt; p.y += p.vy*dt;
+      const f = 1 - p.t/p.life; ctx.fillStyle = sc.replace(/[\d.]+\)$/, (0.9*f*dim).toFixed(3) + ')');
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r*(1 + 0.6*(1 - f)), 0, Math.PI*2); ctx.fill();
+    }
+    if(splashes.length || clumps.length || puffs.length) Render.mark(30);
     const bright = 0.6 + 0.4*day;                             // rain splashes: a quick crown and a few droplets
     for(let i = splashes.length - 1; i >= 0; i--){
       const p = splashes[i]; p.t += dt;
@@ -7410,6 +7626,7 @@ function frame(ts){
   // 4.01: things high in the sky — the ISS, satellites, shooting stars — go behind the clouds
   ISS.draw(State);
   Starlink.draw(State);
+  Meteors.draw(State);                                  // 4.97: meteor showers
   Whimsy.drawBehind(State);
   Clouds.draw(State);
   Storm.draw(State);
