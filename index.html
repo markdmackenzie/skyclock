@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.14 · 2026-12-10';
+const BUILD = '5.15 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7503,7 +7503,7 @@ const Rain = (()=>{
     d.x = Math.random()*(W + 200) - 100; d.y = top ? Math.random()*hy : -Math.random()*hy*0.3;
     const near = 0.35 + 0.65*d.z;
     d.v = (k === 'drizzle' ? 380 : 850)*near*(0.85 + Math.random()*0.3);       // px/s (4.53: faster — drizzle read as snow)
-    d.len = (k === 'drizzle' ? 6 : 15)*near*(0.8 + Math.random()*0.4);   // 4.55: shorter
+    d.len = (k === 'drizzle' ? 3 : 7.5)*near*(0.8 + Math.random()*0.4);   // 4.55: shorter (5.15: half again)
     d.a = (k === 'drizzle' ? 0.6 : 0.45)*(0.35 + 0.65*d.z);
     d.glint = Math.random() < 0.12;
     d.shade = Math.floor(Math.random()*4);                    // 4.57: dark … light, so some read on any cloud
@@ -7531,7 +7531,7 @@ const Rain = (()=>{
     const sa = st.sun.alt, day = sstep(-6, 6, sa), tw = sstep(-10, -2, sa)*(1 - sstep(2, 10, sa));
     // 4.54: grey, not white (white streaks read as snow)
     // 4.57: drops spread across the greys, dark to near-white (light ones read on dark cloud, dark ones on pale cloud)
-    const SH = [[64, 64, 64], [106, 106, 106], [149, 149, 149], [191, 191, 191]];   // 5.14: plain greys, 75 % … 25 % (no near-white or near-black)
+    const SH = [[140, 140, 140], [166, 166, 166], [191, 191, 191], [217, 217, 217]];   // 5.15: plain greys, 45 % … 15 % from white towards black
     const lift = 0.15*tw;                                      // a little warmth/light at twilight
     const bright = 0.55 + 0.45*day;
     // showers: shafts under the cloud masses
@@ -7554,7 +7554,7 @@ const Rain = (()=>{
         A += d.a; cnt++;
       }
       if(!cnt) continue;
-      const a = 0.75;                                          // 5.14: every streak at 75 % opacity
+      const a = 0.6;                                           // 5.15: every streak at 60 % opacity
       const c = SH[sh];
       ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
       ctx.lineWidth = k === 'drizzle' ? 0.9 + band*0.3 : 0.65 + band*0.4;   // 4.55: finer
