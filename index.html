@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.18 · 2026-12-10';
+const BUILD = '5.19 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5687,6 +5687,9 @@ const ClockStyles = (()=>{
       markers(){},
       bub(deg, r, size, txt){ const t = ang(deg), x = cx + Math.cos(t)*r*k, y = cy + Math.sin(t)*r*k;
         g.font = `600 ${size*k}px Oswald, sans-serif`; const R = g.measureText('88').width/2 + size*0.22*k;   // just big enough for "88"
+        // 5.19: a faint thread from the hub to the bubble, for structure
+        g.save(); g.strokeStyle = `rgba(150,150,150,${(0.55*A).toFixed(3)})`; g.lineWidth = Math.max(0.6, 0.3*k); g.lineCap = 'butt';
+        g.beginPath(); g.moveTo(cx + Math.cos(t)*2.2*k, cy + Math.sin(t)*2.2*k); g.lineTo(x - Math.cos(t)*R, y - Math.sin(t)*R); g.stroke(); g.restore();
         g.save(); shadowOn(0.6); g.fillStyle = `rgba(255,255,255,${(0.32*A).toFixed(3)})`; g.beginPath(); g.arc(x, y, R, 0, Math.PI*2); g.fill(); shadowOff();
         g.strokeStyle = `rgba(255,255,255,${(0.95*A).toFixed(3)})`; g.lineWidth = Math.max(1, 0.55*k); g.stroke();
         // 5.17: centre the ink itself (its measured bounds), not the font's advance box, both ways
@@ -5697,7 +5700,8 @@ const ClockStyles = (()=>{
       hour(a){ const w = State.wall; this.bub(a, 50, 22, String((w.h % 12) || 12)); },
       minute(a){ const w = State.wall; this.bub(a, 80, 16, String(w.m).padStart(2, '0')); },
       second(a){ const w = State.wall; this.bub(a, 93, 11, String(Math.floor(w.s) % 60).padStart(2, '0')); },   // 5.18: the seconds in a bubble too
-      cap(){} },
+      cap(){ g.strokeStyle = `rgba(160,160,160,${(0.7*A).toFixed(3)})`; g.lineWidth = Math.max(0.6, 0.3*k);   // 5.19: the lightest of hubs, a thin ring
+        g.beginPath(); g.arc(cx, cy, 2.2*k, 0, Math.PI*2); g.stroke(); } },
     // ---- 5.03: a 24-hour face — midnight at the top, noon at the bottom, one hand a day; the seconds are a
     //      silver ball rolling round a groove at the rim ----
     { id:'h24', name:'24 Hour', note:'One hand a day, a silver ball for the seconds', day24:true,
