@@ -560,7 +560,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.25 · 2026-12-10';
+const BUILD = '5.26 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5709,11 +5709,11 @@ const ClockStyles = (()=>{
         sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = sh; g.beginPath(); g.arc(x + R*0.12, y + R*0.2, R*1.15, 0, Math.PI*2); g.fill();
         g.drawImage(sp, x - sp.width/d/2, y - sp.height/d/2, sp.width/d, sp.height/d);
-        // 5.24: the reflection — with the sun up, a highlight on the side facing the real sun, in the sun's colour
+        // 5.24/5.26: the reflection — with the sun up, a highlight on the side away from the real sun (light seen through the far wall), in the sun's colour
         // (warmer as it sinks), moving as the bubble travels; otherwise a faint neutral one at the upper left
         const sun = State.sun; let vx = -0.62, vy = -0.78, rgb = [255, 255, 255], str = 0.55;
         if(sun && sun.app > -0.3){ const sp2 = skyXY(sun.app, sun.az, State.face), ux = sp2.x - x, uy = sp2.y - y, n = Math.hypot(ux, uy) || 1;
-          vx = ux/n; vy = uy/n; const low = Math.max(0, Math.min(1, 1 - sun.app/12));
+          vx = -ux/n; vy = -uy/n; const low = Math.max(0, Math.min(1, 1 - sun.app/12));
           rgb = Color.mix([255, 248, 225], [255, 170, 90], low);
           const wx = CONFIG.weatherDraw ? Wx.current() : null, cl = wx ? (wx.cloud || 0) : 0;
           str = 1 - 0.92*sstep(35, 95, cl);                   // 5.25: strongest in clear sun, all but gone when overcast
