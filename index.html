@@ -121,10 +121,10 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpPanel{position:absolute;top:0;right:0;bottom:0;width:33%;box-sizing:border-box;
   background:rgba(8,12,20,0.75);border-left:1px solid rgba(255,255,255,0.08);overflow:hidden}
 #locPicker.lpPortrait #lpPanel{top:62%;left:0;right:0;bottom:0;width:auto;border-left:none;background:rgba(8,12,20,0.94);
-  border-top:1px solid rgba(255,255,255,0.08);padding-bottom:var(--sab)}
+  border-top:1px solid rgba(255,255,255,0.08);padding-bottom:var(--lpsb, var(--sab))}
 /* 4.10: the city name shares the top row with Close; the row sits 6 px lower */
 #locPicker.lpPortrait #lpBtns{height:0;padding:0}
-#lpBtns{height:var(--sat);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + var(--sat)) calc(6px + var(--sar)) 0 12px}
+#lpBtns{height:var(--sat);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + var(--sat)) calc(6px + var(--lpsr, var(--sar))) 0 12px}
 #lpBtns #lpName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lpClose.apX:active{background:rgba(255,255,255,0.22)}
 #lpBtns{padding:0 !important}
@@ -132,9 +132,9 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpPanel{display:flex;flex-direction:column}
 #lpBtns{flex:none}
 #lpInfo{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-#lpPin{position:relative;flex:none;padding:10px calc(14px + var(--sar)) 0 14px}
+#lpPin{position:relative;flex:none;padding:10px calc(14px + var(--lpsr, var(--sar))) 0 14px}
 #lpScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
-  padding:0 calc(14px + var(--sar)) 10px 14px}
+  padding:0 calc(14px + var(--lpsr, var(--sar))) 10px 14px}
 #lpScroll .apSec{padding-top:0}
 /* 4.76: draggable divider between the globe and the details (globe 40–80 %) */
 #lpDiv{position:absolute;z-index:4;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:row-resize}
@@ -143,7 +143,11 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpDiv.side{cursor:col-resize}
 #lpDiv.side span{width:4px;height:38px}
 /* 4.75: sunrise/sunset in the time lockup; thumbnail + weather list */
-.lpSun{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpSun{margin-top:2px;display:flex;flex-wrap:wrap;column-gap:14px}
+.lpSunI{white-space:nowrap}
+.lpWx.lpStack{flex-direction:column;gap:9px}
+.lpWx.lpStack .apGrid.lpG{grid-template-columns:max-content minmax(0,1fr)}
+.lpWx.lpStack .lpG .apV{overflow:visible;text-overflow:clip;white-space:normal}
 .lpSun .apV{font-size:12px}
 .lpSunGap{display:inline-block;width:14px}
 .lpWx{display:flex;align-items:stretch;gap:12px;margin-top:9px}
@@ -165,13 +169,13 @@ html.lt .lpSun .apV{font-size:18px}
 #locPicker.lpTwo .lpCols>.lpA{flex:1.35 1 0}
 #locPicker:not(.lpTwo) .lpB{margin-top:2px}
 #astro .ap > .apSec:first-child{padding-top:4px}
-#lpClose.apX{right:calc(10px + var(--sar))}
+#lpClose.apX{right:calc(10px + var(--lpsr, var(--sar)))}
 /* 4.30: favorites — ♡ beside the × (fills when the place is a favorite); a ♥ list from the tray */
-#lpHeart.apX{right:calc(50px + var(--sar))}
+#lpHeart.apX{right:calc(50px + var(--lpsr, var(--sar)))}
 #lpHeart svg path{fill:none}
 #lpHeart.on{color:#ff5a6e;border-color:rgba(255,90,110,0.5)}
 #lpHeart.on svg path{fill:#ff5a6e}
-#lpPin .apHdr{padding-right:88px}
+#lpPin .apHdr{padding-right:calc(88px + var(--lpsr, var(--sar)))}
 #lpFavBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
 #lpFavs{position:absolute;z-index:4;display:none;background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden}
 #lpFavs.open{display:block}
@@ -465,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.76 · 2026-12-09';
+const BUILD = '4.77 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3930,7 +3934,7 @@ const AstroPanel = (()=>{
     const set = sun.polar ? '—' : ft(sun.set);
     if(split){
       // 4.75: sunrise and sunset under the time and date; then a live sky thumbnail beside the weather
-      h += `<div class="lpSun"><span class="apL">Sunrise</span>\u00a0<span class="apV">${nb(rise)}</span><span class="lpSunGap"></span><span class="apL">Sunset</span>\u00a0<span class="apV">${nb(set)}</span></div>`;
+      h += `<div class="lpSun"><span class="lpSunI"><span class="apL">Sunrise</span>\u00a0<span class="apV">${nb(rise)}</span></span><span class="lpSunI"><span class="apL">Sunset</span>\u00a0<span class="apV">${nb(set)}</span></span></div>`;
       if(!cur){ h += `<div class="lpWx"><div class="lpWxCol"><div class="apV">${sun.wxFailed ? 'Weather not available right now' : 'Loading weather…'}</div></div></div>`; return { head, body:h }; }
       const U = Units, w = cur.wind, g = cur.gust;
       const dir = cur.dir != null && w >= 2 ? ' ' + compass(cur.dir) : '';
@@ -4348,6 +4352,11 @@ const LocPicker = (()=>{
     if(key === rectKey) return;
     rectKey = key;
     Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: w + 'px', height: h + 'px' });
+    // 4.77: safe-area insets only where the picker actually reaches under the status bar / notch
+    // (it starts below the browser's own bar in Chrome on iPhone: the inset was being counted twice)
+    ST = Math.max(0, (L.safe ? L.safe.t : 0) - r.top); SL = Math.max(0, (L.safe ? L.safe.l : 0) - r.left);
+    el.style.setProperty('--lpsr', Math.max(0, (L.safe ? L.safe.r : 0) - (innerWidth - (r.left + w))) + 'px');
+    el.style.setProperty('--lpsb', Math.max(0, (L.safe ? L.safe.b : 0) - (innerHeight - (r.top + h))) + 'px');
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = w; H = h; cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -4359,7 +4368,7 @@ const LocPicker = (()=>{
      columns when the window is wide enough). Landscape: one column at about a
      third of the width; if that's too tall, two columns, widening up to 66 %.
      If nothing fits (large text, tiny windows) it takes the largest share and scrolls. */
-  let PW = 0, PH = 0, fitKey = '', below = false;
+  let PW = 0, PH = 0, fitKey = '', below = false, ST = 0, SL = 0;
   const SAB = ()=> parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0;
   function c2check(){
     const ap = $('lpCity').firstChild; if(!ap || !ap.classList) return;
@@ -4373,12 +4382,15 @@ const LocPicker = (()=>{
     if(!force && key === fitKey) return; fitKey = key;
     // 4.76: the globe gets 60 % (drag the divider: 40–80 %), the details the rest, in one column (scrolls when it needs more)
     below = H > W; el.classList.toggle('lpPortrait', below); el.classList.remove('lpTwo');
+    const lo = below ? Math.min(0.8, Math.max(0.4, (ST + 6 + 45*6 + 8)/H)) : 0.4;   // 4.77: room for all six tray buttons
+    if(split < lo) split = lo;
     const d = $('lpDiv'); d.classList.toggle('side', !below);
     if(below){ PH = Math.round(H*(1 - split)); PW = W; Object.assign(p.style, { width:'', height:'', top: (H - PH) + 'px' });
       Object.assign(d.style, { left: (W/2 - 60) + 'px', right:'', width:'120px', top: (H - PH - 11) + 'px', height:'22px', bottom:'' }); }
     else { PW = Math.round(W*(1 - split)); PH = H; Object.assign(p.style, { top:'', height:'', width: PW + 'px' });
       Object.assign(d.style, { top: (H/2 - 60) + 'px', bottom:'', height:'120px', left: (W - PW - 11) + 'px', width:'22px', right:'' }); }
     c2check(); zone();
+    if(sel){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); }
   }
   let split = Math.max(0.4, Math.min(0.8, +Store.get('lpSplit', 0.6) || 0.6));
   { const d = $('lpDiv'); let dragId = null;
@@ -4387,15 +4399,15 @@ const LocPicker = (()=>{
       if(e.pointerId !== dragId) return;
       const r = el.getBoundingClientRect();
       const f = below ? (e.clientY - r.top)/H : (e.clientX - r.left)/W;
-      const v = Math.max(0.4, Math.min(0.8, f));
-      if(Math.abs(v - split) > 0.002){ split = v; fitPanel(true); if(sel){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); } }
+      const v = Math.max(below ? Math.min(0.8, Math.max(0.4, (ST + 284)/H)) : 0.4, Math.min(0.8, f));
+      if(Math.abs(v - split) > 0.002){ split = v; fitPanel(true); }
     });
     const end = e => { if(e.pointerId !== dragId) return; dragId = null; d.classList.remove('drag'); Store.set('lpSplit', +split.toFixed(3)); };
     d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
     d.addEventListener('dblclick', () => { split = 0.6; Store.set('lpSplit', split); fitPanel(true); });   // double-click: back to 60 %
   }
   function zone(){
-    const port = below, st = L.safe ? L.safe.t : 0;
+    const port = below, st = ST;
     const zw = port ? W : W - PW, zh = port ? H - PH : H;
     if(zw === ZW && zh === ZH && R0) return;
     ZH = zh; ZW = zw;
@@ -4587,7 +4599,7 @@ const LocPicker = (()=>{
       if(sel && c.name === sel.name && c.cc === sel.cc) continue;
       const p = project(c.lat, c.lon);
       if(p.front <= 0.05 || p.x < m || p.x > ZW - m || p.y < m || p.y > ZH - m) continue;
-      if(p.x < (L.safe ? L.safe.l : 0) + 50 && p.y < (L.safe ? L.safe.t : 0) + 150) continue;   // under the zoom/home buttons
+      if(p.x < SL + 57 && p.y < ST + 282) continue;   // under the button tray
       out.push({ c, p });
     }
     /* 3.83: evenly spread, not just the biggest. Cities are ranked by importance
@@ -4708,7 +4720,7 @@ const LocPicker = (()=>{
     shown = zoom > 1.02 ? topCities() : [];
     const placed = [];                                   // rectangles already taken (dots + labels)
     const hitRect = r => placed.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
-    const zl = (L.safe ? L.safe.l : 0), zt = (L.safe ? L.safe.t : 0);
+    const zl = SL, zt = ST;
     placed.push({ x: zl, y: zt, w: 6 + 45 + 4, h: 6 + 45*6 + 4 });   // the button tray (4.71: its full height)
     let selP = null;
     if(sel){ const p = project(sel.lat, sel.lon); if(p.front > 0){ selP = p; placed.push({ x:p.x - 8, y:p.y - 8, w:16, h:16 }); } }
@@ -4773,7 +4785,7 @@ const LocPicker = (()=>{
     const yc = k => m + C*k + C/2;                                  // centre of cell k
     const ys = [yc(0), yc(1), yc(2)], syC = yc(3), fyC = yc(4), hyC = yc(5);   // 4.30: ♥ favorites under 🔍
     // keep clear of the iPhone status bar / Dynamic Island (top) and the notch (left in landscape)
-    const ox = L.safe ? L.safe.l : 0, oy = L.safe ? L.safe.t : 0, r = C/2;
+    const ox = SL, oy = ST, r = C/2;
     hits = { in:{ x:ox+ix, y:oy+ys[0], r }, out:{ x:ox+ix, y:oy+ys[1], r }, reset:{ x:ox+ix, y:oy+ys[2], r }, search:{ x:ox+ix, y:oy+syC, r }, favs:{ x:ox+ix, y:oy+fyC, r }, home:{ x:ox+ix, y:oy+hyC, r } };
     Search.place(ox + m, oy + m + C*3, C, C, ox + m + C + 8, oy + m);
     Favs.place(ox + m, oy + m + C*4, C, C, ox + m + C + 8, oy + m);
@@ -5191,9 +5203,16 @@ const LocPicker = (()=>{
   const thumbCv = document.createElement('canvas'); let thumbS = null, thumbKey = '', thumbLast = 0;
   function placeThumb(c, w){
     const box = $('lpCity').querySelector('.lpThumbBox'); if(!box){ thumbS = null; return; }
-    const hgt = box.nextElementSibling.offsetHeight, wd = Math.round(hgt*0.75);
+    const row = box.parentNode; row.classList.remove('lpStack');
+    let hgt = box.nextElementSibling.offsetHeight, wd = Math.round(hgt*0.75);
     if(!hgt) return;
     box.style.width = wd + 'px'; box.style.height = hgt + 'px';
+    // 4.77: too narrow for thumbnail + list side by side (values would be cut off): the thumbnail
+    // goes above, full width and wide, and the list gets the whole width
+    if([...row.querySelectorAll('.lpG .apV, .lpG .apL, .lpWxTop')].some(e => e.scrollWidth > e.clientWidth)){
+      row.classList.add('lpStack'); wd = row.clientWidth; hgt = Math.round(wd*0.42);
+      box.style.width = wd + 'px'; box.style.height = hgt + 'px';
+    }
     if(thumbCv.parentNode !== box) box.appendChild(thumbCv);
     const px = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(wd*px), ch = Math.round(hgt*px);
     let alt = 0; try{ alt = Astro.sunAltAz(nowMs(), c.lat, c.lon).alt; }catch(_){}
