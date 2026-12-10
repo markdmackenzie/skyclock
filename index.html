@@ -355,7 +355,9 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 #apTitle{font-size:13px;letter-spacing:.2em;color:rgba(255,255,255,0.6)}
 #alarmPage button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
-#apDone{font-size:15px;letter-spacing:.06em;color:#ffc93c !important;padding:6px 2px}
+#apBox{position:relative}
+#apHead{min-height:30px}
+#alarmPage #apDone{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);top:12px;right:12px}   /* 5.07: the same × box as the other overlays */
 .apRow{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-top:1px solid rgba(255,255,255,0.08);cursor:pointer}
 .apTime{font-size:40px;font-weight:300;letter-spacing:.02em;line-height:1}
 .apTime small{font-size:16px;margin-left:6px;letter-spacing:.1em;color:rgba(255,255,255,0.6)}
@@ -484,7 +486,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="nightTip" role="dialog" aria-label="Night dimming"></div>
 <div id="alarmPage" role="dialog" aria-label="Alarms">
   <div id="apBox">
-    <div id="apHead"><span id="apTitle">ALARMS</span><button id="apDone">Done</button></div>
+    <div id="apHead"><span id="apTitle">ALARMS</span><button id="apDone" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     <div id="apList"></div>
     <div id="apEdit">
       <div id="apEdTitle">Alarm</div>
@@ -550,7 +552,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.06 · 2026-12-10';
+const BUILD = '5.07 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
