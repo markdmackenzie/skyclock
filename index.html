@@ -445,7 +445,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.72 · 2026-12-09';
+const BUILD = '4.73 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -6465,6 +6465,7 @@ const Rain = (()=>{
     d.a = (k === 'drizzle' ? 0.6 : 0.45)*(0.35 + 0.65*d.z);
     d.glint = Math.random() < 0.12;
     d.shade = Math.floor(Math.random()*4);                    // 4.57: dark … light, so some read on any cloud
+    d.hit = d.z > 0.6 && Math.random() < 0.55;                // 4.73: some of the nearer drops can land on a hand
   }
   function draw(st){
     if(!CONFIG.weatherDraw) return;
@@ -6498,7 +6499,8 @@ const Rain = (()=>{
       let A = 0, cnt = 0;
       for(const d of drops){
         const b = d.z < 0.34 ? 0 : d.z < 0.67 ? 1 : 2; if(b !== band || (d.shade ?? 2) !== sh) continue;
-        d.y += d.v*dt; d.x += d.v*dt*slant;
+        const py = d.y; d.y += d.v*dt; d.x += d.v*dt*slant;
+        if(d.hit && HandWx.rain(d.x, py, d.y, d.a)){ spawn(d, W, hy, k, false); d.x -= slant*hy*Math.random(); continue; }   // 4.73
         // 3.95: wrap at the sides, and re-enter at the top across the whole upwind band
         // (a strong wind used to empty the downwind side of the screen)
         if(d.x < -120) d.x += W + 240; else if(d.x > W + 120) d.x -= W + 240;
@@ -6555,7 +6557,7 @@ const Rain = (()=>{
    • Colour: white by day, grey-blue at night, a touch of pink at
      twilight. Snow skies are brighter and softer than rain skies.     */
 const Snow = (()=>{
-  let flakes = [], lastWall = performance.now(), cur = '';
+  let flakes = [], lastWall = performance.now(), cur = '', active = false;
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
   const kind = c => c == null ? null : c === 77 ? 'grains' : ((c >= 71 && c <= 75) || c === 85 || c === 86) ? 'snow' : null;
   const showers = c => c === 85 || c === 86;
@@ -6576,11 +6578,13 @@ const Snow = (()=>{
     else { f.v = (34 + 30*big)*near*(0.75 + Math.random()*0.5); f.r = (1.1 + 3.4*f.z)*(0.85 + 0.5*big)*(0.8 + Math.random()*0.4); f.sw = 6 + Math.random()*14; }
     f.ph = Math.random()*Math.PI*2; f.fr = 0.6 + Math.random()*0.9;            // sway phase and rate
     f.a = 0.35 + 0.65*f.z;
+    f.hit = f.z > 0.55 && Math.random() < 0.6;                // 4.73: some nearer flakes can settle on a hand
   }
   function draw(st){
     if(!CONFIG.weatherDraw) return;
     const w = Wx.current(); const k = w && kind(w.code);
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
+    active = !!k;
     if(!k){ flakes.length = 0; return; }
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const mm = Math.max(0.1, w.precip || 1);
@@ -6601,11 +6605,12 @@ const Snow = (()=>{
     const sprite = makeSprite([q(196 + 59*day + 30*tw), q(206 + 49*day), q(226 + 29*day - 10*tw)]);
     const t = now/1000;
     for(const f of flakes){
-      f.y += f.v*dt; f.x += drift*(0.3 + 0.7*f.z)*dt;
+      const py = f.y; f.y += f.v*dt; f.x += drift*(0.3 + 0.7*f.z)*dt;
       if(f.x < -120) f.x += W + 240; else if(f.x > W + 120) f.x -= W + 240;     // 3.95: wrap at the sides
       if(f.y - f.r > hy){ spawn(f, W, hy, k, false, big); f.x -= drift*(0.3 + 0.7*f.z)*(hy/f.v)*Math.random(); continue; }
       if(shaft && shaft(f.x) < 0.35) continue;
       const x = f.x + (f.sw ? Math.sin(t*f.fr + f.ph)*f.sw*(0.4 + 0.6*f.z) : 0);
+      if(f.hit && HandWx.flake(x, py, f.y, f.r)){ spawn(f, W, hy, k, false, big); continue; }   // 4.73: settles on a hand
       const a = f.a*bright;
       ctx.globalAlpha = Math.min(1, a);
       const s = f.r*2.4;
@@ -6614,7 +6619,124 @@ const Snow = (()=>{
     ctx.globalAlpha = 1;
     ctx.restore();
   }
-  return { draw };
+  return { draw, get active(){ return active; } };
+})();
+
+/* ════════════════════════════════════════════════════════════════════
+   HAND WEATHER (4.73) — some of the nearer raindrops land on the hour and
+   minute hands and splash; some nearer snowflakes settle on them. Snow
+   builds up along the upper edge while a hand lies near horizontal and
+   slides off (falling in clumps) as the hand turns steep. It melts away
+   slowly once the snow stops. Lengths are in dial units (R/100).
+   ════════════════════════════════════════════════════════════════════ */
+const HandWx = (()=>{
+  const NB = 28, splashes = [], clumps = [];
+  const snow = { h: new Float32Array(NB), m: new Float32Array(NB) };
+  let geo = [], last = performance.now(), slideT = { h:0, m:0 };
+  /** hour and minute hands this frame (same geometry as walnutHand) */
+  function update(st){
+    const { cx, cy, R } = L, k = R/100, w = st.wall, sec = w.s, min = w.m + sec/60, hr = (w.h%12) + min/60;
+    geo = [];
+    if(Sim.hideSec) return;                                   // test bench playing: hands are faded
+    for(const [key, deg, len, tail, wd] of [['h', hr*30, 62, 12, 5], ['m', min*6, 82, 14, 2.5]]){
+      const r = (deg - 90)*DEG, c = Math.cos(r), sn = Math.sin(r);
+      geo.push({ key, c, sn, x0: cx - c*tail*k, y0: cy - sn*tail*k, x1: cx + c*len*k, y1: cy + sn*len*k, hw: wd*k/2, k, slope: Math.abs(sn) });
+    }
+  }
+  /** where a point falling from ya to yb at x meets a hand's upper edge, or null */
+  function cross(x, ya, yb){
+    for(const g of geo){
+      if(Math.abs(g.c) < 0.2) continue;                       // near vertical: almost nothing to land on
+      const t = (x - g.x0)/(g.x1 - g.x0); if(t < 0.02 || t > 0.98) continue;
+      const top = g.y0 + t*(g.y1 - g.y0) - g.hw/Math.abs(g.c);
+      if(ya <= top && yb > top) return { g, t, x, y: top };
+    }
+    return null;
+  }
+  /** Rain: true if this drop ends on a hand (and splashes) */
+  function rain(x, ya, yb, a){
+    const h = cross(x, ya, yb); if(!h) return false;
+    const k = h.g.k, n = 3 + (Math.random()*3 | 0);
+    for(let i = 0; i < n; i++) splashes.push({ x: h.x, y: h.y, vx: (Math.random()*2 - 1)*55*k, vy: -(30 + Math.random()*55)*k, t: 0, life: 0.25 + Math.random()*0.15, r: (0.45 + Math.random()*0.4)*k, a });
+    splashes.push({ x: h.x, y: h.y, ring: true, t: 0, life: 0.14, r: 2.2*k, a, c: h.g.c, sn: h.g.sn });
+    if(splashes.length > 400) splashes.splice(0, splashes.length - 400);
+    return true;
+  }
+  /** most snow a hand holds (dial units): plenty when flat, none past ~50° */
+  const capacity = g => 2.4*Math.max(0, Math.min(1, (0.72 - g.slope)/0.4));
+  /** Snow: true if this flake settles on a hand */
+  function flake(x, ya, yb, r){
+    const h = cross(x, ya, yb); if(!h) return false;
+    const g = h.g, b = snow[g.key], cap = capacity(g);
+    if(cap <= 0.05) return false;                             // too steep: it doesn't stick
+    const i = Math.max(0, Math.min(NB - 1, Math.round(h.t*(NB - 1)))), add = 0.14*(r/2.5);
+    for(const [j, f] of [[i, 0.5], [i - 1, 0.25], [i + 1, 0.25]]) if(j >= 0 && j < NB) b[j] = Math.min(cap*1.05, b[j] + add*f);
+    return true;
+  }
+  function step(dt, isSnow){
+    for(const g of geo){
+      const b = snow[g.key], cap = capacity(g);
+      // more than this angle holds: it slides to the low end and falls off in clumps
+      let over = 0; for(let i = 0; i < NB; i++) if(b[i] > cap) over += b[i] - cap;
+      if(over > 0.02){
+        slideT[g.key] += dt*(0.5 + 6*Math.max(0, g.slope - 0.4));
+        while(slideT[g.key] > 0.06){
+          slideT[g.key] -= 0.06;
+          const down = g.y1 > g.y0 ? 1 : -1, end = down > 0 ? NB - 1 : 0, fell = b[end];
+          for(let n = 0; n < NB - 1; n++){ const i = down > 0 ? NB - 1 - n : n; b[i] = b[i - down]; }
+          b[down > 0 ? 0 : NB - 1] = 0;
+          if(fell > 0.15){ const t = end/(NB - 1);
+            clumps.push({ x: g.x0 + t*(g.x1 - g.x0), y: g.y0 + t*(g.y1 - g.y0) - g.hw, vx: down*g.c*25*g.k*(0.7 + Math.random()*0.6), vy: 10*g.k, r: Math.min(2.6, 0.5 + fell*0.5)*g.k }); }
+        }
+      } else slideT[g.key] = 0;
+      if(!isSnow){ const m = Math.exp(-dt/90); for(let i = 0; i < NB; i++) b[i] *= m; }   // melting once it stops
+    }
+  }
+  function draw(st, isSnow){
+    const now = performance.now(), dt = Math.min(0.1, (now - last)/1000); last = now;
+    step(dt, isSnow);
+    const sa = st.sun.alt, day = Math.max(0, Math.min(1, (sa + 6)/12)), dim = NightDim.dial;
+    ctx.save();
+    const sc = `rgba(${Math.round(205 + 50*day)},${Math.round(212 + 43*day)},${Math.round(228 + 27*day)},${(0.95*dim).toFixed(3)})`;
+    for(const g of geo){                                      // snow along each hand's upper edge
+      const b = snow[g.key]; let any = false; for(let i = 0; i < NB; i++) if(b[i] > 0.08){ any = true; break; }
+      if(!any) continue;
+      let nx = -g.sn, ny = g.c; if(ny > 0){ nx = -nx; ny = -ny; }   // normal pointing up the screen
+      const P = i => { const t = i/(NB - 1); return [g.x0 + t*(g.x1 - g.x0), g.y0 + t*(g.y1 - g.y0)]; }, e = g.hw*0.6;
+      ctx.beginPath();
+      for(let i = 0; i < NB; i++){ const [x, y] = P(i); i ? ctx.lineTo(x + nx*e, y + ny*e) : ctx.moveTo(x + nx*e, y + ny*e); }
+      for(let i = NB - 1; i >= 0; i--){
+        const [x, y] = P(i), h = e + (b[i] > 0.08 ? b[i]*g.k*1.5 : 0) + (b[i] > 0.3 ? Math.sin(i*2.7 + g.key.charCodeAt(0))*0.25*g.k : 0);
+        ctx.lineTo(x + nx*h, y + ny*h);
+      }
+      ctx.closePath();
+      ctx.shadowColor = `rgba(0,0,0,${(0.25*dim).toFixed(3)})`; ctx.shadowBlur = 2*g.k; ctx.shadowOffsetY = 0.6*g.k;
+      ctx.fillStyle = sc; ctx.fill(); ctx.shadowColor = 'transparent';
+    }
+    for(let i = clumps.length - 1; i >= 0; i--){              // falling clumps
+      const c = clumps[i]; c.vy += 500*dt*(L.R/100); c.x += c.vx*dt; c.y += c.vy*dt;
+      if(c.y > L.h + 20){ clumps.splice(i, 1); continue; }
+      ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(c.x + c.r*0.7, c.y - c.r*0.3, c.r*0.6, 0, Math.PI*2); ctx.fill();
+    }
+    const bright = 0.6 + 0.4*day;                             // rain splashes: a quick crown and a few droplets
+    for(let i = splashes.length - 1; i >= 0; i--){
+      const p = splashes[i]; p.t += dt;
+      if(p.t > p.life){ splashes.splice(i, 1); continue; }
+      const f = 1 - p.t/p.life;
+      if(p.ring){
+        ctx.strokeStyle = `rgba(225,232,242,${(0.7*f*bright*dim).toFixed(3)})`; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r*(0.6 + 1.4*(1 - f)), p.r*0.45*f + 0.01, Math.atan2(p.sn, p.c), Math.PI, 2*Math.PI); ctx.stroke();
+        continue;
+      }
+      p.vy += 700*dt*(L.R/100); p.x += p.vx*dt; p.y += p.vy*dt;
+      ctx.fillStyle = `rgba(225,232,242,${(0.85*f*bright*dim).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  return { update, rain, flake, draw, clear(){ snow.h.fill(0); snow.m.fill(0); splashes.length = 0; clumps.length = 0; },
+           get snow(){ return snow; } };
 })();
 
 function frame(ts){
@@ -6648,6 +6770,7 @@ function frame(ts){
   Whimsy.drawBehind(State);
   Clouds.draw(State);
   Storm.draw(State);
+  HandWx.update(State);                                 // 4.73: hand positions for drops and flakes that land on them
   Rain.draw(State);
   Snow.draw(State);
   Whimsy.draw(State);
@@ -6658,6 +6781,7 @@ function frame(ts){
   LocGadget.draw(State);
   Ink.end();
   drawHubPin(State);
+  if(CONFIG.weatherDraw) HandWx.draw(State, Snow.active);
   ISS.drawAlert(State);
 
   if(State.now - lastPanel > 1000){
