@@ -470,7 +470,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.78 · 2026-12-09';
+const BUILD = '4.79 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4255,8 +4255,8 @@ const WxThumb = (()=>{
     const gr = g.createLinearGradient(0,0,0,H); gr.addColorStop(0, Color.css(zen)); gr.addColorStop(1, Color.css(hor));
     g.fillStyle = gr; g.fillRect(0,0,W,H);
     // stars at night under clear-ish skies
-    if(o.alt < -8){ const v = (1-cov)*Math.min(1,(-8-o.alt)/8);
-      for(const s of S.stars){ g.fillStyle = `rgba(255,255,255,${(s.a*v*(0.7+0.3*Math.sin(S.t*2+s.x))).toFixed(3)})`; g.beginPath(); g.arc(s.x, s.y, (s.a > 0.85 ? 1.4 : 0.9)*px, 0, 7); g.fill(); } }
+    if(o.alt < -8){ const v = (1-cov)*Math.min(1,(-8-o.alt)/8)*(o.tz ? 0.35 : 1);   // 4.79: dimmer in the mini clock, so the face stands out
+      for(const s of S.stars){ g.fillStyle = `rgba(255,255,255,${(s.a*v*(0.7+0.3*Math.sin(S.t*2+s.x))).toFixed(3)})`; g.beginPath(); g.arc(s.x, s.y, (s.a > 0.85 ? 1.4 : 0.9)*px*(o.tz ? 0.7 : 1), 0, 7); g.fill(); } }
     // sun disc when it's up and the sky isn't overcast
     if(o.alt > 0 && cov < 0.85){ const rel = o.az == null ? 50 : ((o.az - (o.face ?? 180) + 540) % 360) - 180;   // 4.78: where the clock would show it
       const x = W/2 + rel/CONFIG.sunFovDeg*W, y = H*(0.92 - 0.85*Math.min(1, o.alt/90)), r = (o.tz ? W*0.05 : H*0.09);
