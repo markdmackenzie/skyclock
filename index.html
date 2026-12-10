@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.91 · 2026-12-10';
+const BUILD = '4.92 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5389,6 +5389,66 @@ const ClockStyles = (()=>{
     g.closePath(); g.fill();
   }
   const N12 = ['12','1','2','3','4','5','6','7','8','9','10','11'];
+  // ---- 4.92: digital helpers ----
+  const H24 = (()=>{ try{ const hc = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions().hourCycle; return hc === 'h23' || hc === 'h24'; }catch(_){ return false; } })();
+  const dimmed = ()=> NightDim.d > 0.5;
+  /** the wall time as display digits: 12-hour (no leading zero) unless the device uses a 24-hour clock */
+  function hhmm(w){
+    let h = w.h; const pm = h >= 12; if(!H24){ h = h % 12 || 12; }
+    const hT = H24 ? String(h).padStart(2, '0') : String(h), mT = String(w.m).padStart(2, '0');
+    return { h24:H24, pm, hText:hT, mText:mT, text: hT + ':' + mT,
+             d:[hT.length > 1 ? +hT[0] : null, +hT[hT.length - 1], +mT[0], +mT[1]] };
+  }
+  const blink = w => dimmed() || (w.s % 1) < 0.5;          // the colon blinks once a second (steady when dimmed)
+  function rrect(x, y, w, h, r, fill, stroke){
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    g.fillStyle = fill; g.fill(); if(stroke){ g.strokeStyle = stroke; g.lineWidth = Math.max(0.6, 0.5*k); g.stroke(); }
+  }
+  const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+  /** a seven-segment digit in the box (x, y, w, h); unlit segments drawn faintly (`off`), optional italic slant */
+  function seg7(x, y, w, h, t, digit, on, off, slant = 0){
+    const lit = digit == null ? '' : SEG[digit], e = t*0.18, hm = h/2;
+    const H = (x0, x1, yc) => [[x0 + e, yc], [x0 + t/2 + e, yc - t/2], [x1 - t/2 - e, yc - t/2], [x1 - e, yc], [x1 - t/2 - e, yc + t/2], [x0 + t/2 + e, yc + t/2]];
+    const V = (xc, y0, y1) => [[xc, y0 + e], [xc + t/2, y0 + t/2 + e], [xc + t/2, y1 - t/2 - e], [xc, y1 - e], [xc - t/2, y1 - t/2 - e], [xc - t/2, y0 + t/2 + e]];
+    const P = { a:H(t/2, w - t/2, t/2), g:H(t/2, w - t/2, hm), d:H(t/2, w - t/2, h - t/2),
+                f:V(t/2, t/2, hm), b:V(w - t/2, t/2, hm), e:V(t/2, hm, h - t/2), c:V(w - t/2, hm, h - t/2) };
+    g.save(); g.translate(x, y + h); g.transform(1, 0, -slant, 1, 0, 0); g.translate(0, -h);
+    for(const sname of 'abcdefg'){
+      const isOn = lit.includes(sname); if(!isOn && !off) continue;
+      g.fillStyle = isOn ? on : off; g.beginPath(); P[sname].forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.fill();
+    }
+    g.restore();
+  }
+  function colon(x, y, h, r, c){ g.fillStyle = c; for(const f of [0.32, 0.68]){ g.beginPath(); g.arc(x, y + h*f, r, 0, Math.PI*2); g.fill(); } }
+  let flipLast = { key:'', prev:'', t0:-1e9 };
+  /** one flip card: `text` showing; while u < 1 the old `prev` flips down over it */
+  function card(x, y, w, h, text, prev, u, tag){
+    const r = 3*k, hinge = y + h/2;
+    const face = (t, clipTop) => {
+      g.save(); g.beginPath(); g.rect(x, clipTop ? y : hinge, w, h/2); g.clip();
+      const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, col('#2c2c31')); gr.addColorStop(0.5, col('#1d1d21')); gr.addColorStop(1, col('#26262b'));
+      rrect(x, y, w, h, r, gr, null);
+      g.fillStyle = col('#efece4'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${h*0.78}px SCStatement`;
+      g.fillText(t, x + w/2, y + h*0.53);
+      g.restore();
+    };
+    g.save(); shadowOn(0.8);
+    rrect(x, y, w, h, r, col('#1d1d21'), null); shadowOff();
+    face(text, true);                                            // top: the new number
+    face(u < 1 ? prev : text, false);                            // bottom: the old one until the flap lands
+    if(u < 1){                                                   // the flap, folding down about the hinge
+      const top = u < 0.5, sY = top ? 1 - 2*u : 2*u - 1;
+      g.save(); g.translate(0, hinge); g.scale(1, Math.max(0.001, sY)); g.translate(0, -hinge);
+      face(top ? prev : text, top);
+      g.fillStyle = `rgba(0,0,0,${(0.35*(1 - sY)*A).toFixed(3)})`; g.fillRect(x, top ? y : hinge, w, h/2);   // darker as it turns edge-on
+      g.restore();
+    }
+    g.strokeStyle = `rgba(0,0,0,${(0.7*A).toFixed(3)})`; g.lineWidth = Math.max(1, 0.8*k);
+    g.beginPath(); g.moveTo(x, hinge); g.lineTo(x + w, hinge); g.stroke();
+    if(tag){ g.fillStyle = col('#9c998f'); g.font = `500 ${4*k}px Oswald, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(tag, x + 2.5*k, y + h - 2*k); }
+    g.restore();
+  }
+
 
   // ---- the styles. Each: markers(), hour(a), minute(a), second(a), cap() ----
   const ST = [
@@ -5482,6 +5542,39 @@ const ClockStyles = (()=>{
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
       minute(a){ poly(a, [[-3.4, 10], [3.4, 10], [3.4, -86], [-3.4, -86]], ['#ffffff','#141414']); poly(a, [[-3.4, -76], [3.4, -76], [3.4, -86], [-3.4, -86]], '#ff3b30', false); },
       second(a){ stick(a, 90, 16, 0.9, '#ff3b30', 'butt'); }, cap(){ hub(3.6, '#ff3b30'); } },
+    // ---- 4.92: digital faces (no hands: draw() is the whole face) ----
+    { id:'led', name:'LED', note:'1970s red LED, medium', digital:true,
+      draw(w){ const hm = hhmm(w), on = '#ff3a1c';
+        const dw = 15*k, dh = 26*k, th = 3.2*k, gap = 4.5*k, colW = 6*k, W = 4*dw + 3*gap + colW + gap, x0 = cx - W/2, y0 = cy - 8*k - dh/2;
+        rrect(x0 - 7*k, y0 - 6*k, W + 14*k, dh + 12*k, 5*k, 'rgba(26,2,2,0.82)', 'rgba(255,90,60,0.10)');
+        g.save(); g.shadowColor = col(on, 0.85); g.shadowBlur = 6*k;
+        let x = x0;
+        hm.d.forEach((dg, i) => { seg7(x, y0, dw, dh, th, dg, col(on), col(on, 0.07)); x += dw + gap; if(i === 1){ colon(x + colW/2 - gap/2, y0, dh, 1.7*k, col(on, blink(w) ? 1 : 0.12)); x += colW; } });
+        g.restore();
+        if(!hm.h24){ g.fillStyle = col(on, 0.9); g.beginPath(); g.arc(x0 + W + 2*k, y0 + (hm.pm ? dh - 2*k : 2*k), 1.5*k, 0, Math.PI*2); g.fill(); }   // AM/PM dot, like the old ones
+        if(!dimmed()) Render.mark(2); } },
+    { id:'lcd', name:'LCD', note:'Modern LCD, small, with seconds', digital:true,
+      draw(w){ const hm = hhmm(w), ink = '#1b2219', ghost = 'rgba(27,34,25,0.07)';
+        const dw = 9.5*k, dh = 17*k, th = 1.9*k, gap = 2.6*k, colW = 4*k, sw = 5.6*k, sh = 10*k, showS = Settings.secondHand !== 'off' && !dimmed();
+        const W = 4*dw + 3*gap + colW + gap + (showS ? 3*k + 2*sw + 1.6*k : 0), x0 = cx - W/2, y0 = cy - 6*k - dh/2;
+        const pad = 5*k, px = x0 - pad, py = y0 - pad - 3*k, pw = W + 2*pad, ph = dh + 2*pad + 6*k;
+        const gr = g.createLinearGradient(0, py, 0, py + ph); gr.addColorStop(0, col('#c9d2bd', 0.95)); gr.addColorStop(1, col('#a9b59c', 0.95));
+        rrect(px, py, pw, ph, 3*k, gr, col('#5d6656', 0.8));
+        let x = x0;
+        hm.d.forEach((dg, i) => { seg7(x, y0, dw, dh, th, dg, col(ink), ghost, 0.09); x += dw + gap; if(i === 1){ colon(x + colW/2 - gap/2, y0, dh, 1*k, col(ink)); x += colW; } });
+        if(showS){ const s2 = String(Math.floor(w.s)).padStart(2, '0'); x += 3*k - gap;
+          for(const c of s2){ seg7(x, y0 + dh - sh, sw, sh, 1.2*k, +c, col(ink), ghost, 0.09); x += sw + 1.6*k; } }
+        g.fillStyle = col(ink); g.font = `600 ${3.6*k}px Oswald, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top';
+        if(!hm.h24) g.fillText(hm.pm ? 'PM' : 'AM', x0, py + 2*k);
+        g.textAlign = 'right'; g.fillText(['SUN','MON','TUE','WED','THU','FRI','SAT'][w.dow], x0 + W, py + 2*k); } },
+    { id:'flip', name:'Flip', note:'Flip cards, lower right', digital:true,
+      draw(w){ const hm = hhmm(w), now = performance.now();
+        const key = hm.text; if(key !== flipLast.key){ flipLast = { key, prev: flipLast.key || key, t0: flipLast.key ? now : -1e9 }; }
+        const u = Math.min(1, (now - flipLast.t0)/650); if(u < 1) Render.mark(60);
+        const cw = 27*k, ch = 34*k, gp = 4*k, ox = cx + 44*k - (2*cw + gp)/2, oy = cy + 44*k - ch/2;
+        const cur = [hm.hText, hm.mText], prev = (flipLast.prev || key).split(':');
+        if(!font('SCStatement')) return;
+        cur.forEach((t, i) => card(ox + i*(cw + gp), oy, cw, ch, t, prev[i] !== t ? prev[i] : t, prev[i] !== t ? u : 1, i === 0 && !hm.h24 ? (hm.pm ? 'PM' : 'AM') : '')); } },
   ];
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
 
@@ -5495,6 +5588,7 @@ const ClockStyles = (()=>{
     T = Ink.toneAt(cx, cy); A = NightDim.dial;
     const w = st.wall, sec = w.s, min = w.m + sec/60, hr = (w.h % 12) + min/60;
     if(s.face) font(s.face);
+    if(s.digital){ g.save(); s.draw(w); g.restore(); return true; }   // 4.92: digital faces draw the time themselves
     g.save();
     s.markers();
     const dimA = A; if(Sim.hideSec) A = dimA*0.16;
@@ -5510,6 +5604,7 @@ const ClockStyles = (()=>{
   return {
     list: ST, draw,
     get isMeridian(){ return active().id === 'meridian'; },
+    get hasHands(){ return !active().digital; },
     get current(){ return ST.find(s => s.id === cur); },
     preview(id){ preview = id; const s = ST.find(x => x.id === id); if(s && s.face) font(s.face); },
     commit(){ if(preview){ cur = preview; Store.set('clockStyle', cur); } preview = null; },
@@ -7074,7 +7169,7 @@ const HandWx = (()=>{
   function update(st){
     const { cx, cy, R } = L, k = R/100, w = st.wall, sec = w.s, min = w.m + sec/60, hr = (w.h%12) + min/60;
     geo = [];
-    if(Sim.hideSec) return;                                   // test bench playing: hands are faded
+    if(Sim.hideSec || !ClockStyles.hasHands) return;          // test bench playing: hands are faded; digital faces have none
     for(const [key, deg, len, tail, wd] of [['h', hr*30, 62, 12, 5], ['m', min*6, 82, 14, 2.5]]){
       const r = (deg - 90)*DEG, c = Math.cos(r), sn = Math.sin(r);
       geo.push({ key, c, sn, x0: cx - c*tail*k, y0: cy - sn*tail*k, x1: cx + c*len*k, y1: cy + sn*len*k, hw: wd*k/2, k, slope: Math.abs(sn) });
@@ -7196,7 +7291,7 @@ const Render = (()=>{
     if(now < hotUntil || (UI.t > 0 && UI.t < 1) || Side.animating() || Sim.hideSec || Sim.hideMin || needLayout || needSide
        || StylePicker.isOpen || KnobMenu.isOpen || NightDim.fading) return 60;
     const dim = NightDim.d > 0.5, sh = Settings.secondHand;
-    let f = Math.max(want, sh === 'sweep' && NightDim.d < 0.99 ? 20 : 0);   // 4.91: no second hand while dimmed
+    let f = Math.max(want, sh === 'sweep' && NightDim.d < 0.99 && ClockStyles.hasHands ? 20 : 0);   // 4.91: no second hand while dimmed (4.92: nor on digital faces)
     if(dim) f = Math.min(f, 20);
     return f;
   }
