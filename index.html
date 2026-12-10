@@ -472,7 +472,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.84 · 2026-12-09';
+const BUILD = '4.85 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -5388,7 +5388,7 @@ const NightDim = (()=>{
   let enabled = Store.get('nightDim', true) !== false, on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0;
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
   const night = ()=> State.sun && State.sun.alt < 0;
-  function set(v){ on = !!v; if(on) UI.sleep(); }                   // turning it on fades the labels so the dimming shows at once
+  function set(v){ on = !!v; if(on){ UI.sleep(); Tip.hide(true); } }   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
   function tap(e){
     if(!enabled || e.pointerType === 'mouse' && e.button > 0) return;
     const t = performance.now();
@@ -5415,17 +5415,16 @@ const NightDim = (()=>{
   const Tip = (()=>{
     const el = $('nightTip'); let shown = Store.get('nightTip', false) === true, since = 0;
     el.innerHTML = '<div>Using it on a nightstand?<br>Double-tap the clock at night to dim it.</div>'
-      + '<div class="ntBtns"><button data-a="try">Try it</button><button data-a="no">No thanks</button></div>';
+      + '<div class="ntBtns"><button data-a="ok">Dismiss</button></div>';   // 4.85: one button: the user learns the gesture by doing it
     function place(){
       const r = canvas.getBoundingClientRect();
       const below = L.cy + L.R*1.08, room = r.height - el.offsetHeight - 60;   // under the dial when it fits, else over its lower half
       el.style.top = Math.round(r.top + (below <= room ? below : Math.min(room, L.cy + L.R*0.62))) + 'px';
     }
-    function hide(done){ if(!el.classList.contains('open')) return; el.classList.remove('open'); if(done){ shown = true; Store.set('nightTip', true); } }
+    function hide(done){ if(done){ shown = true; Store.set('nightTip', true); } el.classList.remove('open'); }   // 4.85: done even if it hadn't shown yet
     // pointerup, not click: the first tap on iOS must act (see 4.11)
     el.addEventListener('pointerup', e => {
       const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault();
-      if(b.dataset.a === 'try') set(true);
       hide(true);
     });
     return {
