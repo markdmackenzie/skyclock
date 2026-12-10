@@ -472,7 +472,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.83 · 2026-12-09';
+const BUILD = '4.84 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3672,7 +3672,7 @@ function drawDial(st){
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
   if(F.faceFill){
     // 2 % at night → 4 % by day, following the same hour-long dawn/dusk blend as the ink (DialTone)
-    const fa = (Ink.washAlpha >= 0 ? Ink.washAlpha : F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x)*nk;   // 4.65: from the sky behind it
+    const fa = (Ink.washAlpha >= 0 ? Ink.washAlpha : F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x);   // 4.65: from the sky behind it (4.84: not dimmed with the dial)
     ctx.fillStyle = `rgba(255,255,255,${fa.toFixed(4)})`; ctx.beginPath(); ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2); ctx.fill();
   }
   ctx.restore();
