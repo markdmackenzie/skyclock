@@ -152,7 +152,8 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 .lpSunGap{display:inline-block;width:14px}
 .lpWx{display:flex;align-items:stretch;gap:12px;margin-top:9px}
 .lpThumbBox{flex:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.12);background:#223}
-.lpThumbBox canvas{display:block;width:100%;height:100%}
+.lpThumbBox canvas{display:block;width:100%;height:100%;cursor:pointer}
+.lpWx.lpStack .lpThumbBox{align-self:flex-start}
 .lpWxCol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 .lpWxTop{font-size:15px;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .apGrid.lpG,.ap.c2 .apGrid.lpG{grid-template-columns:max-content minmax(0,1fr);margin-top:6px}
@@ -469,7 +470,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.77 · 2026-12-09';
+const BUILD = '4.78 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4257,7 +4258,8 @@ const WxThumb = (()=>{
     if(o.alt < -8){ const v = (1-cov)*Math.min(1,(-8-o.alt)/8);
       for(const s of S.stars){ g.fillStyle = `rgba(255,255,255,${(s.a*v*(0.7+0.3*Math.sin(S.t*2+s.x))).toFixed(3)})`; g.beginPath(); g.arc(s.x, s.y, (s.a > 0.85 ? 1.4 : 0.9)*px, 0, 7); g.fill(); } }
     // sun disc when it's up and the sky isn't overcast
-    if(o.alt > 0 && cov < 0.85){ const x = W*0.72, y = H*(0.62 - Math.min(0.45,o.alt/90)), r = H*0.09;
+    if(o.alt > 0 && cov < 0.85){ const rel = o.az == null ? 50 : ((o.az - (o.face ?? 180) + 540) % 360) - 180;   // 4.78: where the clock would show it
+      const x = W/2 + rel/CONFIG.sunFovDeg*W, y = H*(0.92 - 0.85*Math.min(1, o.alt/90)), r = (o.tz ? W*0.05 : H*0.09);
       const h = g.createRadialGradient(x,y,0,x,y,r*4); h.addColorStop(0,`rgba(255,246,220,${0.5*(1-cov)})`); h.addColorStop(1,'rgba(255,246,220,0)');
       g.fillStyle = h; g.beginPath(); g.arc(x,y,r*4,0,7); g.fill(); g.fillStyle = `rgba(255,248,228,${1-cov*0.8})`; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
     // clouds: soft puffs drifting with the wind
@@ -4281,7 +4283,7 @@ const WxThumb = (()=>{
         g.strokeStyle = SH[d.s]; g.beginPath(); g.moveTo(d.x,d.y); g.lineTo(d.x - sl*L, d.y - L); g.stroke(); }
     }
     if(o.kind==='snow'){
-      while(S.flakes.length < 40) S.flakes.push({ x:Math.random()*W, y:Math.random()*H, r:R(0.8,2)*px, ph:Math.random()*6 });
+      while(S.flakes.length < 40) S.flakes.push({ x:Math.random()*W, y:Math.random()*H, r:R(0.8,2)*px*(o.tz ? 0.6 : 1), ph:Math.random()*6 });
       for(const f of S.flakes){ f.y += H*0.18*dt*(0.6+f.r/px/2); f.x += Math.sin(S.t*1.5+f.ph)*0.3*px + vx*dt*0.3; if(f.y > H){ f.y = -3; f.x = Math.random()*W; } if(f.x > W) f.x -= W;
         g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(f.x,f.y,f.r,0,7); g.fill(); }
     }
@@ -4297,6 +4299,25 @@ const WxThumb = (()=>{
         S.flash = Math.max(0, S.flash - dt*2.2); }
     }
     if(o.kind==='fog'){ const fg = g.createLinearGradient(0,0,0,H); fg.addColorStop(0,'rgba(200,204,210,0.35)'); fg.addColorStop(1,'rgba(210,214,220,0.8)'); g.fillStyle = fg; g.fillRect(0,0,W,H); }
+    // 4.78: a miniature of the clock face as it looks on a phone in that city — same layout
+    // (dial centre 35 % down, radius 44 % of the width), numerals, wash and hands at local time;
+    // ink light or dark by the sky behind it, as on the clock. No labels.
+    if(o.tz){
+      const cx = W/2, cy = H*0.346, R = W*0.44, k = R/100;
+      const lin = v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4); };
+      const sky = Color.mix(zen, hor, 0.35), Y = 0.2126*lin(sky[0]) + 0.7152*lin(sky[1]) + 0.0722*lin(sky[2]);
+      const dark = Y > 0.095, ink = dark ? [36, 22, 10] : [232, 223, 200], ic = a => Color.css(ink, a);
+      g.fillStyle = `rgba(255,255,255,${dark ? 0.08 : 0.035})`; g.beginPath(); g.arc(cx, cy, 98*k, 0, 7); g.fill();
+      g.fillStyle = ic(0.9); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${28*k}px ${FACE_WALNUT.font}`;
+      [[0,'12'],[90,'3'],[180,'6'],[270,'9']].forEach(([a, lb]) => { const r = (a - 90)*DEG; g.fillText(lb, cx + Math.cos(r)*84*k, cy + Math.sin(r)*84*k); });
+      const w = Time.wall(o.tz, nowMs()), mn = w.m + w.s/60, hr = (w.h % 12) + mn/60;
+      const hand = (deg, len, tail, wd) => { const r = (deg - 90)*DEG;
+        g.strokeStyle = ic(1); g.lineWidth = Math.max(px*0.8, wd*k); g.lineCap = 'round';
+        g.beginPath(); g.moveTo(cx - Math.cos(r)*tail*k, cy - Math.sin(r)*tail*k); g.lineTo(cx + Math.cos(r)*len*k, cy + Math.sin(r)*len*k); g.stroke(); };
+      hand(hr*30, 62, 12, 5); hand(mn*6, 82, 14, 2.5);
+      if(Settings.secondHand !== 'off') hand(Math.floor(w.s)*6, 88, 18, 1.5);
+      g.fillStyle = ic(1); g.beginPath(); g.arc(cx, cy, Math.max(px*1.2, 4*k), 0, 7); g.fill();
+    }
   }
   /** Open-Meteo code (+ cloud %) → thumbnail kind */
   function kindOf(code, cloud){
@@ -5204,26 +5225,31 @@ const LocPicker = (()=>{
   function placeThumb(c, w){
     const box = $('lpCity').querySelector('.lpThumbBox'); if(!box){ thumbS = null; return; }
     const row = box.parentNode; row.classList.remove('lpStack');
-    let hgt = box.nextElementSibling.offsetHeight, wd = Math.round(hgt*0.75);
+    const PHONE = 0.46;                                                  // 4.78: a phone screen's shape (393 × 852)
+    let hgt = box.nextElementSibling.offsetHeight, wd = Math.round(hgt*PHONE);
     if(!hgt) return;
     box.style.width = wd + 'px'; box.style.height = hgt + 'px';
     // 4.77: too narrow for thumbnail + list side by side (values would be cut off): the thumbnail
     // goes above, full width and wide, and the list gets the whole width
     if([...row.querySelectorAll('.lpG .apV, .lpG .apL, .lpWxTop')].some(e => e.scrollWidth > e.clientWidth)){
-      row.classList.add('lpStack'); wd = row.clientWidth; hgt = Math.round(wd*0.42);
+      row.classList.add('lpStack'); hgt = Math.max(hgt, 150); wd = Math.round(hgt*PHONE);
       box.style.width = wd + 'px'; box.style.height = hgt + 'px';
     }
     if(thumbCv.parentNode !== box) box.appendChild(thumbCv);
     const px = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(wd*px), ch = Math.round(hgt*px);
-    let alt = 0; try{ alt = Astro.sunAltAz(nowMs(), c.lat, c.lon).alt; }catch(_){}
+    let alt = 0, az = 180; try{ const sa = Astro.sunAltAz(nowMs(), c.lat, c.lon); alt = sa.alt; az = sa.az; }catch(_){}
+    const face = c.lat >= 0 ? 180 : 0;                                   // facing the noon sun, like the clock
     const cloud = w.cloud ?? 0, kind = WxThumb.kindOf(w.code, cloud);
     const key = [c.lat, c.lon, kind, Math.round(cloud/10), cw, ch].join('|');
     if(key !== thumbKey || !thumbS){
       thumbKey = key; thumbCv.width = cw; thumbCv.height = ch;
-      thumbS = WxThumb.make(thumbCv, { kind, cloud, alt, wind: w.wind ?? 5, px, hail: w.code >= 96 });
+      thumbS = WxThumb.make(thumbCv, { kind, cloud, alt, az, face, wind: w.wind ?? 5, px, hail: w.code >= 96, tz: c.tz });
       for(let i = 0; i < 40; i++) WxThumb.frame(thumbCv, thumbS, 1/30);    // settle (drops spread, clouds placed)
-    } else thumbS.o.alt = alt;
+    } else { thumbS.o.alt = alt; thumbS.o.az = az; thumbS.o.tz = c.tz; }
+    box.style.borderRadius = Math.round(wd*0.16) + 'px';
   }
+  thumbCv.title = 'Back to the clock';
+  thumbCv.addEventListener('click', e => { e.stopPropagation(); close(); });   // 4.78: tapping the mini clock goes back to the clock
 
   function open(){
     if(isOpen) return;
