@@ -360,6 +360,22 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #alarmPage #apDone{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);top:12px;right:16px}   /* 5.08: right edge on the content edge */   /* 5.07: the same × box as the other overlays */
 .apRow{display:flex;align-items:center;justify-content:space-between;padding:10px 0 10px 4px;border-top:1px solid rgba(255,255,255,0.08);cursor:pointer}
 .apTime{font-size:40px;font-weight:300;letter-spacing:.02em;line-height:1}
+.apInfo{min-width:0}
+.apName{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin:0 0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.apRow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
+.apRow.pressed{background:rgba(255,255,255,0.06)}
+.apEmpty{padding:18px 4px;border-top:1px solid rgba(255,255,255,0.08);font-size:16px;color:rgba(255,255,255,0.5);font-weight:300}
+#alarmPage .apAdd{display:block;width:100%;height:42px;margin-top:6px;border-radius:10px;border:1px dashed rgba(255,255,255,0.28);font-size:15px;letter-spacing:.06em;color:#ffc93c}
+#apList{max-height:min(60vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#apMenu{display:none;position:absolute;right:16px;z-index:2;flex-direction:column;min-width:150px;padding:4px 0;border-radius:10px;background:rgba(28,36,52,0.98);
+  border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 28px rgba(0,0,0,0.6)}
+#apMenu.open{display:flex}
+#alarmPage #apMenu button{height:40px;padding:0 16px;text-align:left;font-size:16px}
+#alarmPage #apMenu button.danger,#alarmPage #apDel{color:#ff7a6b}
+#apName{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:9px;font-family:inherit;font-size:17px;color:#fff;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);outline:none;text-align:center;letter-spacing:.04em}
+#apEdit .apSound{border-top:none;padding:10px 0 0}
+#alarmPage #apDel{display:block;margin:10px auto 0;height:32px;font-size:14px;letter-spacing:.06em}
 .apTime small{font-size:16px;margin-left:6px;letter-spacing:.1em;color:rgba(255,255,255,0.6)}
 .apSw{position:relative;width:52px;height:30px;flex:none}
 .apSound{display:flex;align-items:center;gap:10px;padding:12px 0 2px 4px;border-top:1px solid rgba(255,255,255,0.08)}
@@ -495,12 +511,15 @@ html.lt #tbEvents{font-size:16.5px}
   <div id="apBox">
     <div id="apHead"><span id="apTitle">ALARMS</span><button id="apDone" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     <div id="apList"></div>
+    <div id="apMenu"><button data-a="edit">Edit</button><button data-a="delete" class="danger">Delete</button></div>
     <div id="apEdit">
-      <div id="apEdTitle">Alarm</div>
+      <input id="apName" type="text" maxlength="40" placeholder="Alarm name" autocomplete="off" enterkeyhint="done">
       <canvas id="apClock"></canvas>
       <div id="apDigi"><button id="apH">7</button><span>:</span><button id="apM">00</button><button id="apAP">AM</button></div>
       <div id="apGrid"></div>
+      <div class="apSound"><span>Sound</span><select id="apSnd"></select><button id="apPlay" class="apX" aria-label="Play the sound"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button></div>
       <div id="apBtns"><button id="apCancel">Cancel</button><button id="apSave">Save</button></div>
+      <button id="apDel">Delete alarm</button>
     </div>
   </div>
 </div>
@@ -560,7 +579,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.29 · 2026-12-10';
+const BUILD = '5.30 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6182,8 +6201,10 @@ const NightDim = (()=>{
    with the ring/silent switch on (navigator.audioSession).            */
 const Alarms = (()=>{
   const SNOOZE_MIN = 9, MISS_MS = 30*60000;
-  const DEF = [{ h:7, m:0, on:false }, { h:12, m:0, on:false }, { h:18, m:30, on:false }];
-  let list = (Store.get('alarms', null) || DEF).map((a, i) => Object.assign({}, DEF[i], a)).slice(0, 3);
+  // 5.30: any number of alarms (none is fine), each with its own name, time, switch and sound
+  const DEF = [{ name:'Morning', h:7, m:0, on:false, sound:'chime' }, { name:'Noon', h:12, m:0, on:false, sound:'marimba' }, { name:'Evening', h:18, m:30, on:false, sound:'swell' }];
+  const oldSound = Store.get('alarmSound', null);
+  let list = (Store.get('alarms', null) || DEF).map((a, i) => Object.assign({ name: (DEF[i] || {}).name || 'Alarm', h:7, m:0, on:false, sound: oldSound || 'chime' }, a));
   let ringing = -1;
   const save = ()=>{ Store.set('alarms', list); native(); };
   /** the next time h:m comes round (device local time), after `from` */
@@ -6195,7 +6216,7 @@ const Alarms = (()=>{
   const fmt = (h, m) => `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
   function native(){
     try{ if(window.SkyClockNative && window.SkyClockNative.alarms)
-      window.SkyClockNative.alarms(list.map((a, i) => a.on ? { id: i, at: a.at, label: fmt(a.h, a.m), snoozed: !!a.snoozed } : null).filter(Boolean)); }catch(_){}
+      window.SkyClockNative.alarms(list.map((a, i) => a.on ? { id: i, at: a.at, name: a.name, label: fmt(a.h, a.m), sound: a.sound, snoozed: !!a.snoozed } : null).filter(Boolean)); }catch(_){}
   }
   /* ── sound ── */
   let ac = null, sound = null;
@@ -6246,9 +6267,8 @@ const Alarms = (()=>{
     { id:'rise', name:'Sunrise', every:3.0,                      // a soft run up the scale that ends on a held note
       play(t, v){ [392, 440, 493.88, 587.33, 659.25, 783.99].forEach((f, i) => note(t + i*0.14, f, i === 5 ? 1.6 : 0.4, v*0.55, 'triangle', 0.01)); } },
   ];
-  let soundId = Store.get('alarmSound', 'chime'); if(!SOUNDS.some(x => x.id === soundId)) soundId = 'chime';
   const soundOf = id => SOUNDS.find(x => x.id === id) || SOUNDS[0];
-  function startSound(){
+  function startSound(soundId){
     stopSound(); unlock(); if(!ac) return;
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(_){}
     const S = soundOf(soundId), t0 = ac.currentTime;
@@ -6265,12 +6285,12 @@ const Alarms = (()=>{
   let clockTimer = null;
   function showRing(i){
     ringing = i; const a = list[i];
-    $('arLabel').textContent = (a.snoozed ? 'Snoozed alarm · ' : 'Alarm · ') + fmt(a.h, a.m);
+    $('arLabel').textContent = (a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m);
     const upd = ()=>{ const d = new Date(); $('arTime').textContent = fmt(d.getHours(), d.getMinutes()); };
     upd(); clearInterval(clockTimer); clockTimer = setInterval(upd, 1000);
     ov.classList.add('open'); document.body.classList.add('alarm-ringing');
     NightDim.hold(true); UI.sleep(); Render.kick();
-    startSound();
+    startSound(a.sound);
   }
   function endRing(){
     ringing = -1; stopSound(); clearInterval(clockTimer);
@@ -6286,7 +6306,7 @@ const Alarms = (()=>{
     dismiss(){ if(ringing < 0) return; const a = list[ringing]; a.on = false; a.snoozed = false; save(); endRing(); },
     snooze(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.at = Date.now() + SNOOZE_MIN*60000; a.snoozed = true; save(); endRing(); },
     reset(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.snoozed = false; a.at = next(a.h, a.m); save(); endRing();
-      toast(`Alarm reset for ${fmt(a.h, a.m)} tomorrow`); }
+      toast(`${a.name || 'Alarm'} reset for ${fmt(a.h, a.m)} tomorrow`); }
   };
   ov.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault(); act[b.dataset.a](); });
   function check(){
@@ -6307,11 +6327,15 @@ const Alarms = (()=>{
     upcoming(){ return list.map((a, i) => ({ i, a })).filter(x => x.a.on).map(x => ({ i: x.i, at: x.a.at, label: fmt(new Date(x.a.at).getHours(), new Date(x.a.at).getMinutes()), snoozed: !!x.a.snoozed }))
                   .sort((p, q) => p.at - q.at); },
     get any(){ return list.some(a => a.on); },
-    set(i, h, m, on){ const a = list[i]; a.h = h; a.m = m; a.on = on; a.snoozed = false; a.at = on ? next(h, m) : 0; save(); Render.kick(); },
-    toggle(i, on){ const a = list[i]; a.on = on; a.snoozed = false; a.at = on ? next(a.h, a.m) : 0; save(); Render.kick(); },
-    ringNow(i = 0){ showRing(i); }, dismiss: act.dismiss, snooze: act.snooze, reset: act.reset, toast,
-    sounds: SOUNDS.map(x => ({ id: x.id, name: x.name })), get sound(){ return soundId; },
-    setSound(id){ soundId = soundOf(id).id; Store.set('alarmSound', soundId); }, preview
+    /** change any of name, h, m, on, sound */
+    update(i, o){ const a = list[i]; if(!a) return; Object.assign(a, o); if(o.sound) a.sound = soundOf(o.sound).id;
+      a.snoozed = false; a.at = a.on ? next(a.h, a.m) : 0; save(); Render.kick(); },
+    toggle(i, on){ this.update(i, { on }); },
+    /** a new alarm (off, 8:00 AM, Chime); returns its index */
+    add(){ list.push({ name:'Alarm', h:8, m:0, on:false, sound:'chime', at:0 }); save(); return list.length - 1; },
+    remove(i){ if(i === ringing) return; list.splice(i, 1); if(ringing > i) ringing--; save(); Render.kick(); },
+    ringNow(i = 0){ if(list[i]) showRing(i); }, dismiss: act.dismiss, snooze: act.snooze, reset: act.reset, toast,
+    sounds: SOUNDS.map(x => ({ id: x.id, name: x.name })), preview
   };
 })();
 window.SkyClockAlarms = Alarms;
@@ -6372,22 +6396,24 @@ const AlarmBell = (()=>{
     let left = x - h*0.5, top = y - h;
     // the times, with the labels awake
     if(any && u > 0.01){
-      const up = Alarms.upcoming(), lh = 12*s*(geo.T || 1);
+      const all = Alarms.upcoming(), up = all.slice(0, 3), lh = 12*s*(geo.T || 1);   // 5.30: the three soonest …
+      if(all.length > 3) up.unshift({ label: `+${all.length - 3} more`, more: true });                 // … and how many others
       ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = tone; ink.globalAlpha = 0.78*u;
       let wmax = 0;
       up.forEach((a, j) => { const yy = y - (up.length - 1 - j)*lh, t = a.label + (a.snoozed ? ' z' : ''); ink.fillText(t, x - h*0.75, yy); wmax = Math.max(wmax, ink.measureText(t).width); });
       ink.restore();
       left = x - h*0.75 - wmax; top = Math.min(top, y - (up.length - 1)*lh - lh*0.8);
     }
-    box = { x: left - 4, y: top - 4, w: right - left + 8, h: y - top + 8 };
-    LabelLayer.obstacle(box);
+    box = { x: left - 4, y: top - 4, w: right - left + 8, h: y - top + 8 };   // (reserved for the sky labels before they're placed: reserve())
   }
   const hit = (x, y) => !!box && x >= box.x - 8 && x <= box.x + box.w + 8 && y >= box.y - 8 && y <= box.y + box.h + 10;
   // a touch on the bell (when it's showing) doesn't wake the labels: it opens the alarm page on release
   UI.skipWhen(e => { if(e.target !== canvas || e.button > 0){ downHit = false; return false; }
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     downHit = hit(x, y) && (Alarms.any || UI.t > 0.3); return downHit; });
-  return { draw, hit, get box(){ return box; }, get downHit(){ return downHit; }, clear(){ downHit = false; } };
+  return { draw, hit, get box(){ return box; },
+    /** 5.30: keep the sky labels off the bell and its times (last frame's box, registered before the labels are laid out) */
+    reserve(){ if(box && (Alarms.any || UI.t > 0.01)) LabelLayer.obstacle(box); }, get downHit(){ return downHit; }, clear(){ downHit = false; } };
 })();
 
 /* ── ALARM PAGE (5.03) ─────────────────────────────────────────────
@@ -6400,11 +6426,14 @@ const AlarmBell = (()=>{
 const AlarmPage = (()=>{
   const el = $('alarmPage'), listEl = $('apList'), ed = $('apEdit'), cv = $('apClock'), grid = $('apGrid');
   let editing = -1, T = 0, drag = null, pickWhat = null;   // T: minutes after midnight
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  let isNew = false;
   function renderList(){
-    const snd = `<div class="apSound"><span>Sound</span><select id="apSnd">${Alarms.sounds.map(x => `<option value="${x.id}"${x.id === Alarms.sound ? ' selected' : ''}>${x.name}</option>`).join('')}</select>`
-      + `<button id="apPlay" class="apX" aria-label="Play the sound"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button></div>`;
-    listEl.innerHTML = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apTime">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '<small>$1</small>')}</div>`
-      + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('') + snd;   // 5.23: + the sound menu
+    const rows = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}</div>`
+      + `<div class="apTime">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '<small>$1</small>')}</div></div>`
+      + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
+    listEl.innerHTML = (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
+    $('apMenu').classList.remove('open');
   }
   function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
   function close(){ el.classList.remove('open'); document.body.classList.remove('ap-open'); grid.classList.remove('open'); AlarmBell.clear(); Render.kick(); }
@@ -6412,7 +6441,8 @@ const AlarmPage = (()=>{
     editing = i; el.classList.toggle('editing', i >= 0); grid.classList.remove('open');
     if(i < 0) return;
     const a = Alarms.list[i]; T = a.h*60 + a.m; digital(); paint();
-    $('apEdTitle').textContent = `Alarm ${i + 1}`;
+    $('apName').value = a.name || '';
+    $('apSnd').innerHTML = Alarms.sounds.map(x => `<option value="${x.id}"${x.id === a.sound ? ' selected' : ''}>${x.name}</option>`).join('');
   }
   function digital(){
     const h = Math.floor(T/60) % 24, m = T % 60;
@@ -6476,13 +6506,33 @@ const AlarmPage = (()=>{
   $('apM').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.contains('open') && pickWhat === 'm' ? grid.classList.remove('open') : showGrid('m'); });
   $('apAP').addEventListener('pointerup', e => { e.preventDefault(); T = (T + 720) % 1440; digital(); paint(); });
   /* list: tap a row to edit; the switch turns it on/off */
-  listEl.addEventListener('change', e => {
-    if(e.target.id === 'apSnd'){ Alarms.setSound(e.target.value); Alarms.preview(e.target.value); return; }   // 5.23: choosing a sound plays it
-    const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); });
-  listEl.addEventListener('pointerup', e => { if(e.target.closest('#apPlay')){ e.preventDefault(); Alarms.preview(Alarms.sound); } });
-  listEl.addEventListener('click', e => { if(e.target.closest('.apSw') || e.target.closest('.apSound')) return; const r = e.target.closest('.apRow'); if(r) showEdit(+r.dataset.i); });
-  $('apCancel').addEventListener('click', ()=> showEdit(-1));
-  $('apSave').addEventListener('click', ()=>{ Alarms.set(editing, Math.floor(T/60), T % 60, true); renderList(); showEdit(-1); });
+  /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
+  listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); });
+  let press = null, menuFor = -1;
+  listEl.addEventListener('pointerdown', e => { const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw')) return;
+    press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, t: setTimeout(()=>{ press.long = true; showMenu(+r.dataset.i, r); }, 550) }; });
+  listEl.addEventListener('pointermove', e => { if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10){ clearTimeout(press.t); press = null; } });   // a scroll, not a press
+  listEl.addEventListener('pointerup', e => {
+    if(e.target.closest('#apAdd')){ e.preventDefault(); const i = Alarms.add(); isNew = true; renderList(); showEdit(i); return; }
+    if(!press) return; clearTimeout(press.t); const p = press; press = null;
+    if(!p.long && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
+  listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } });
+  listEl.addEventListener('contextmenu', e => e.preventDefault());
+  function showMenu(i, row){ menuFor = i; const m = $('apMenu'), b = row.getBoundingClientRect(), box = $('apBox').getBoundingClientRect();
+    m.style.top = Math.round(b.top - box.top + $('apBox').scrollTop + b.height*0.5) + 'px'; m.classList.add('open');
+    row.classList.add('pressed'); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){} }
+  $('apMenu').addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
+    const i = menuFor; $('apMenu').classList.remove('open'); listEl.querySelectorAll('.pressed').forEach(r => r.classList.remove('pressed'));
+    if(b.dataset.a === 'edit') showEdit(i);
+    else if(b.dataset.a === 'delete'){ const n = Alarms.list[i] && Alarms.list[i].name; Alarms.remove(i); renderList(); Alarms.toast(`${n || 'Alarm'} deleted`); } });
+  /* the editor */
+  $('apCancel').addEventListener('click', ()=>{ if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
+  $('apSave').addEventListener('click', ()=>{ const nm = $('apName').value.trim() || 'Alarm';
+    Alarms.update(editing, { name: nm.slice(0, 40), h: Math.floor(T/60), m: T % 60, sound: $('apSnd').value, on: true }); isNew = false; renderList(); showEdit(-1); });
+  $('apDel').addEventListener('click', ()=>{ const n = Alarms.list[editing] && Alarms.list[editing].name; Alarms.remove(editing); isNew = false; renderList(); showEdit(-1);
+    Alarms.toast(`${n || 'Alarm'} deleted`); });
+  $('apSnd').addEventListener('change', e => Alarms.preview(e.target.value));
+  $('apPlay').addEventListener('pointerup', e => { e.preventDefault(); Alarms.preview($('apSnd').value); });
   $('apDone').addEventListener('click', close);
   ['pointerdown','pointermove','pointerup','wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
   return { open, close, get isOpen(){ return el.classList.contains('open'); } };
@@ -8549,6 +8599,7 @@ function frame(ts){
   Fireflies.draw(State);                                // 4.98
   Whimsy.draw(State);
   Ink.begin();
+  AlarmBell.reserve();
   LabelLayer.draw();
   drawDial(State);
   drawHands(State);
