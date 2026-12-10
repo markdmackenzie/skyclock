@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.12 · 2026-12-10';
+const BUILD = '5.13 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5774,10 +5774,7 @@ const ClockStyles = (()=>{
           g.font = `${big ? 500 : 400} ${(big ? 11 : 9)*k}px Oswald, sans-serif`;
           text(h === 0 ? '24' : String(h), cx + Math.cos(t)*r*k, cy + Math.sin(t)*r*k + 0.5*k); }
         g.restore();
-        // the window's edges, faint
-        g.strokeStyle = col(c, 0.28); g.lineWidth = 0.5*k; g.beginPath();
-        g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0)*100*k, cy + Math.sin(a0)*100*k);
-        g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a1)*100*k, cy + Math.sin(a1)*100*k); g.stroke(); },
+      },
       hour(a){ stick(a, 93.5, 0, 1.1, '#ff8a3d', 'butt'); },          // 5.12: a thin orange hand, centre to the tick ends
       cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); } })); }
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
