@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.19 · 2026-12-10';
+const BUILD = '5.20 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6208,6 +6208,20 @@ const AlarmBell = (()=>{
     }
     ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.15*s); shape(ctx); ctx.stroke();
     ctx.restore();
+    // 5.20: with the labels awake, a small gold bell just outside the dial where the hour hand will be when each alarm rings
+    if(any && u > 0.01 && !ClockStyles.digitalBox && st.loc){
+      const bh = h*0.85, k = L.R/100, d24 = ClockStyles.is24;
+      ctx.save(); ctx.globalAlpha = u*NightDim.sky; ctx.lineJoin = 'round';
+      for(const al of Alarms.upcoming()){
+        const w = Time.wall(st.loc.tz, al.at), deg = d24 ? (w.h*60 + w.m)/4 : ((w.h % 12) + w.m/60)*30, t = (deg - 90)*DEG;
+        const bx = L.cx + Math.cos(t)*108*k, by = L.cy + Math.sin(t)*108*k + bh*0.47;   // the bell's middle on the point
+        const sh = c => { bellPath(c, bx, by, bh); c.moveTo(bx + bh*0.1, by - bh*0.06); c.arc(bx, by - bh*0.06, bh*0.1, 0, Math.PI*2);
+          c.moveTo(bx + bh*0.06, by - bh*0.94); c.arc(bx, by - bh*0.94, bh*0.06, 0, Math.PI*2); };
+        ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.45)'; ctx.shadowBlur = 4*s; sh(ctx); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.05*s); sh(ctx); ctx.stroke();
+      }
+      ctx.restore();
+    }
     let left = x - h*0.5, top = y - h;
     // the times, with the labels awake
     if(any && u > 0.01){
