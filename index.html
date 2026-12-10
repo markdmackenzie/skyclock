@@ -445,7 +445,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.73 · 2026-12-09';
+const BUILD = '4.74 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3889,8 +3889,9 @@ const AstroPanel = (()=>{
       c: {name, region, cc, lat, lon, tz};  cur: current weather (°F, mph, 15-min rain total in inches) or null;
       sun: {rise, set, polar}. */
   /** 4.68: the 10-day forecast block (info panel and location picker) */
-  function forecastHTML(days){
-    return '<div class="apHead">10-day forecast</div><table class="apList">' + days.map((dd, i) => {
+  function forecastHTML(days, n){
+    if(n) days = days.slice(0, n);                                // 4.74: the picker shows 5 days
+    return `<div class="apHead">${days.length}-day forecast</div><table class="apList">` + days.map((dd, i) => {
       const [y, m, dm] = dd.date.split('-').map(Number);
       const name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.UTC(y, m - 1, dm, 12)).toLocaleDateString('en-US', { timeZone:'UTC', weekday:'short', month:'short', day:'numeric' });
       const pop = dd.pop != null && dd.pop >= 20 ? `💧${dd.pop}%` : '';
@@ -4235,7 +4236,6 @@ const LocPicker = (()=>{
     W = w; H = h; cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     // 4.68: the details panel takes the room its content needs (fitPanel); the globe gets the rest.
-    el.classList.toggle('lpPortrait', h > w);
     fitKey = ''; fitPanel(true);
   }
   /* 4.68: size the details panel to its content (city block + 10-day forecast).
@@ -4243,7 +4243,7 @@ const LocPicker = (()=>{
      columns when the window is wide enough). Landscape: one column at about a
      third of the width; if that's too tall, two columns, widening up to 66 %.
      If nothing fits (large text, tiny windows) it takes the largest share and scrolls. */
-  let PW = 0, PH = 0, fitKey = '';
+  let PW = 0, PH = 0, fitKey = '', below = false;
   const SAB = ()=> parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0;
   function c2check(){
     const ap = $('lpCity').firstChild; if(!ap || !ap.classList) return;
@@ -4252,8 +4252,8 @@ const LocPicker = (()=>{
   }
   function fitPanel(force){
     if(!W || !H) return;
-    const p = $('lpPanel'), sc = $('lpScroll'), port = H > W, hasB = !!$('lpCity').querySelector('.lpB');
-    const key = `${W}|${H}|${port}|${hasB}|${$('lpCity').dataset.h ? $('lpCity').dataset.h.length : 0}|${textLarge}`;
+    const p = $('lpPanel'), sc = $('lpScroll'), hasB = !!$('lpCity').querySelector('.lpB');
+    const key = `${W}|${H}|${hasB}|${$('lpCity').dataset.h ? $('lpCity').dataset.h.length : 0}|${textLarge}`;
     if(!force && key === fitKey) return; fitKey = key;
     // panel height that shows everything (content bottom, not scrollHeight, which never drops below the box)
     const need = ()=>{
@@ -4265,14 +4265,31 @@ const LocPicker = (()=>{
     const wide = ()=> [...$('lpCity').querySelectorAll('.apList, .apSec')].every(e => e.scrollWidth <= e.clientWidth + 1)
       && [...$('lpCity').querySelectorAll('.apList')].every(t => t.offsetWidth <= t.parentNode.clientWidth + 1);
     const setTwo = on => { el.classList.toggle('lpTwo', on); };
+    /* 4.74: try the panel below the globe and beside it; use whichever shows everything
+       (if only one does) with the bigger globe. A squarish window can go either way. */
+    const st = L.safe ? L.safe.t : 0;
+    const run = port => {
+      below = port; el.classList.toggle('lpPortrait', port); layoutAs(port);
+      const fits = need() <= (port ? PH : H) + 0.5 && wide();
+      return { port, fits, R: Math.min(port ? W : W - PW, (port ? H - PH - st : H)) };
+    };
+    const a = run(H > W), b = run(!(H > W));
+    const pick = a.fits !== b.fits ? (a.fits ? a : b) : (b.R > a.R + 12 ? b : a);
+    if(pick !== b) run(pick.port);
+    zone();
+    function layoutAs(port){
     if(port){
-      const hMin = Math.round(H*0.38), hMax = Math.round(H*0.66);
+      // 4.74: the globe can't be wider than the window, so any height beyond that goes to the panel;
+      // and the globe zone keeps room for the whole button tray (six buttons)
+      const st = L.safe ? L.safe.t : 0, trayH = st + 6 + 45*6 + 10;
+      const hMax = Math.max(Math.min(140, H*0.5), H - trayH), hMin = Math.min(hMax, Math.max(0, H - (st + W)));
       Object.assign(p.style, { width:'', top:'', height:'' });
       p.style.top = (H - hMax) + 'px';                       // measure at the largest share
       setTwo(false); c2check();
       let n = need();
-      if(n > hMax && hasB && W >= 520){ setTwo(true); c2check(); const n2 = need(); if(n2 < n) n = n2; else { setTwo(false); c2check(); } }
-      PH = Math.max(hMin, Math.min(hMax, Math.ceil(n) + 1)); PW = W;
+      if(hasB && W >= 520){ setTwo(true);   // 4.74: side by side whenever that's shorter
+        c2check(); const n2 = need(); if(n2 < n) n = n2; else { setTwo(false); c2check(); } }
+      PH = Math.min(hMax, Math.max(hMin, Math.ceil(n) + 1)); PW = W;
       p.style.top = (H - PH) + 'px';
     } else {
       p.style.top = ''; p.style.height = '';
@@ -4290,10 +4307,10 @@ const LocPicker = (()=>{
       }
       tryW(best, two); PW = best; PH = H;
     }
-    zone();
+    }
   }
   function zone(){
-    const port = H > W, st = L.safe ? L.safe.t : 0;
+    const port = below, st = L.safe ? L.safe.t : 0;
     const zw = port ? W : W - PW, zh = port ? H - PH : H;
     if(zw === ZW && zh === ZH && R0) return;
     ZH = zh; ZW = zw;
@@ -5069,7 +5086,7 @@ const LocPicker = (()=>{
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
     const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar, wxFailed: !!(w && w.failed) }, true);
     const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
-    const fc = w && w.days && w.days.length ? AstroPanel.forecastHTML(w.days) : '';   // 4.68: 10-day forecast
+    const fc = w && w.days && w.days.length ? AstroPanel.forecastHTML(w.days, 5) : '';   // 4.68: forecast (4.74: 5 days)
     const html = parts.body, box = $('lpCity'), wkey = html + '|' + fc + '|' + box.clientWidth + '|' + textLarge;
     if(box.dataset.h !== wkey){ box.dataset.h = wkey;
       box.innerHTML = '<div class="ap"><div class="lpCols"><div class="apSec lpA">' + html + '</div>' + (fc ? '<div class="apSec lpB">' + fc + '</div>' : '') + '</div></div>';
