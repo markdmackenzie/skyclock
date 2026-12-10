@@ -560,7 +560,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.23 · 2026-12-10';
+const BUILD = '5.24 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5709,6 +5709,21 @@ const ClockStyles = (()=>{
         sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = sh; g.beginPath(); g.arc(x + R*0.12, y + R*0.2, R*1.15, 0, Math.PI*2); g.fill();
         g.drawImage(sp, x - sp.width/d/2, y - sp.height/d/2, sp.width/d, sp.height/d);
+        // 5.24: the reflection — with the sun up, a highlight on the side facing the real sun, in the sun's colour
+        // (warmer as it sinks), moving as the bubble travels; otherwise a faint neutral one at the upper left
+        const sun = State.sun; let vx = -0.62, vy = -0.78, rgb = [255, 255, 255], str = 0.55;
+        if(sun && sun.app > -0.3){ const sp2 = skyXY(sun.app, sun.az, State.face), ux = sp2.x - x, uy = sp2.y - y, n = Math.hypot(ux, uy) || 1;
+          vx = ux/n; vy = uy/n; const low = Math.max(0, Math.min(1, 1 - sun.app/12));
+          rgb = Color.mix([255, 248, 225], [255, 170, 90], low); str = 1; }
+        g.beginPath(); g.arc(x, y, R*0.97, 0, Math.PI*2); g.clip();
+        const hx = x + vx*R*0.4, hy = y + vy*R*0.4, c = `${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0}`;
+        g.save(); g.translate(hx, hy); g.rotate(Math.atan2(vy, vx) + Math.PI/2); g.scale(1, 0.55);
+        const hg = g.createRadialGradient(0, 0, 0, 0, 0, R*0.5);
+        hg.addColorStop(0, `rgba(${c},${(0.42*str).toFixed(3)})`); hg.addColorStop(0.55, `rgba(${c},${(0.14*str).toFixed(3)})`); hg.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = hg; g.beginPath(); g.arc(0, 0, R*0.5, 0, Math.PI*2); g.fill(); g.restore();
+        const gx = x + vx*R*0.52, gy = y + vy*R*0.52, gg = g.createRadialGradient(gx, gy, 0, gx, gy, R*0.09);   // the glint, softened
+        gg.addColorStop(0, `rgba(${c},${(0.6*str).toFixed(3)})`); gg.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = gg; g.beginPath(); g.arc(gx, gy, R*0.09, 0, Math.PI*2); g.fill();
         g.restore(); },
       dome(txt, fpx, R, d, ink){
         const CURVE = 0.5;                                        // 5.22: 0 = flat, 1 = a full sphere — a gentler dome
@@ -5743,16 +5758,11 @@ const ClockStyles = (()=>{
         }
         const nm = document.createElement('canvas'); nm.width = nm.height = S; nm.getContext('2d').putImageData(out, 0, 0);
         q.drawImage(nm, 0, 0);
-        // 3 · gloss over everything: a soft window highlight at the upper left, a small bright glint, a thin bright rim
-        q.save(); q.beginPath(); q.arc(m, m, RR, 0, Math.PI*2); q.clip();
-        q.translate(m - RR*0.33, m - RR*0.42); q.rotate(-0.6);
-        gr = q.createRadialGradient(0, 0, 0, 0, 0, RR*0.55); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-        q.fillStyle = gr; q.scale(1, 0.55); q.beginPath(); q.arc(0, 0, RR*0.55, 0, Math.PI*2); q.fill(); q.restore();
-        q.fillStyle = 'rgba(255,255,255,0.9)'; q.beginPath(); q.arc(m - RR*0.42, m - RR*0.5, RR*0.07, 0, Math.PI*2); q.fill();
+        // 3 · (5.24: the highlight and glint are drawn live in bub(), aimed at the real sun)
         q.save(); q.beginPath(); q.arc(m, m, RR, 0, Math.PI*2); q.clip();                 // reflected light along the lower rim
-        gr = q.createLinearGradient(m, m + RR*0.55, m, m + RR); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0.35)');
+        gr = q.createLinearGradient(m, m + RR*0.55, m, m + RR); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0.22)');
         q.fillStyle = gr; q.fillRect(0, m, S, S); q.restore();
-        q.strokeStyle = 'rgba(255,255,255,0.85)'; q.lineWidth = Math.max(1, 0.5*d); q.beginPath(); q.arc(m, m, RR - q.lineWidth/2, 0, Math.PI*2); q.stroke();
+        q.strokeStyle = 'rgba(255,255,255,0.18)'; q.lineWidth = Math.max(1, 0.5*d);   // 5.24: a whisper of a rim q.beginPath(); q.arc(m, m, RR - q.lineWidth/2, 0, Math.PI*2); q.stroke();
         return c;
       },
       hour(a){ const w = State.wall; this.bub(a, 50, 22, String((w.h % 12) || 12)); },
