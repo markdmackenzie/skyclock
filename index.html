@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.21 · 2026-12-10';
+const BUILD = '5.22 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5685,15 +5685,69 @@ const ClockStyles = (()=>{
     //      its hand's tip would be, and the silver ball for the seconds. The minute number changes on the minute. ----
     { id:'bubble', name:'Bubble', note:'Hour, minute and second in bubbles, where the hands would point',   // 5.21: with the disc
       markers(){},
+      /* 5.22: each bubble is a little glass dome. Its sprite — the shaded dome with the number painted on its curved
+         surface — is made once per number, size and ink tone, and reused (the seconds bubble makes one a second at
+         most). The number is drawn flat, then mapped onto a sphere: a point at distance s from the centre (0…1) lands
+         at r = sin(s·π/2), so it bulges in the middle and crowds towards the rim, as print on a ball does. */
       bub(deg, r, size, txt){ const t = ang(deg), x = cx + Math.cos(t)*r*k, y = cy + Math.sin(t)*r*k;
         g.font = `600 ${size*k}px Oswald, sans-serif`; const R = g.measureText('88').width/2 + size*0.22*k;   // just big enough for "88"
-        g.save(); shadowOn(0.6); g.fillStyle = `rgba(255,255,255,${(0.32*A).toFixed(3)})`; g.beginPath(); g.arc(x, y, R, 0, Math.PI*2); g.fill(); shadowOff();
-        g.strokeStyle = `rgba(255,255,255,${(0.95*A).toFixed(3)})`; g.lineWidth = Math.max(1, 0.55*k); g.stroke();
-        // 5.17: centre the ink itself (its measured bounds), not the font's advance box, both ways
-        g.fillStyle = col(['#ffffff','#1c1c1c']); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-        const m = g.measureText(txt), L0 = m.actualBoundingBoxLeft || 0, R0 = m.actualBoundingBoxRight || m.width,
-              up = m.actualBoundingBoxAscent || size*0.72*k, dn = m.actualBoundingBoxDescent || 0;
-        g.fillText(txt, x - (R0 - L0)/2, y + (up - dn)/2); g.restore(); },
+        const A0 = A; A = 1; const ink = col(['#ffffff','#1c1c1c']); A = A0;
+        const d = L.dpr, key = `${txt}|${size}|${Math.round(R*d)}|${ink}`;
+        const cache = this._c || (this._c = new Map());
+        let sp = cache.get(key);
+        if(!sp){ sp = this.dome(txt, size*k, R, d, ink); cache.set(key, sp); if(cache.size > 140) cache.delete(cache.keys().next().value); }
+        g.save(); g.globalAlpha = A;
+        // a soft contact shadow under the dome
+        const sh = g.createRadialGradient(x + R*0.12, y + R*0.2, R*0.6, x + R*0.12, y + R*0.2, R*1.15);
+        sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = sh; g.beginPath(); g.arc(x + R*0.12, y + R*0.2, R*1.15, 0, Math.PI*2); g.fill();
+        g.drawImage(sp, x - sp.width/d/2, y - sp.height/d/2, sp.width/d, sp.height/d);
+        g.restore(); },
+      dome(txt, fpx, R, d, ink){
+        const CURVE = 0.5;                                        // 5.22: 0 = flat, 1 = a full sphere — a gentler dome
+        const S = Math.ceil(2*R*d) + 4, m = S/2, RR = R*d, c = document.createElement('canvas'); c.width = c.height = S;
+        const q = c.getContext('2d');
+        // 1 · the glass: clear in the middle, brighter towards the rim (light skims the edge), a faint cool tint
+        let gr = q.createRadialGradient(m - RR*0.25, m - RR*0.3, RR*0.1, m, m, RR);
+        gr.addColorStop(0, 'rgba(255,255,255,0.14)'); gr.addColorStop(0.6, 'rgba(235,242,255,0.22)'); gr.addColorStop(0.88, 'rgba(255,255,255,0.34)'); gr.addColorStop(1, 'rgba(255,255,255,0.52)');
+        q.fillStyle = gr; q.beginPath(); q.arc(m, m, RR, 0, Math.PI*2); q.fill();
+        // shade on the lower right, away from the light
+        gr = q.createRadialGradient(m - RR*0.45, m - RR*0.5, RR*0.6, m - RR*0.2, m - RR*0.25, RR*1.35);
+        gr.addColorStop(0, 'rgba(20,30,50,0)'); gr.addColorStop(1, 'rgba(20,30,50,0.13)');
+        q.save(); q.beginPath(); q.arc(m, m, RR, 0, Math.PI*2); q.clip(); q.fillStyle = gr; q.fillRect(0, 0, S, S); q.restore();
+        // 2 · the number, flat, slightly larger than before (the sphere squeezes its edges) …
+        const n = document.createElement('canvas'); n.width = n.height = S; const p = n.getContext('2d');
+        p.font = `300 ${fpx*d*(txt.length > 1 ? 0.82 : 0.9)}px Oswald, sans-serif`; p.fillStyle = ink; p.globalAlpha = 0.82;   // 5.22: light, smaller, a touch see-through p.textAlign = 'left'; p.textBaseline = 'alphabetic';
+        const mt = p.measureText(txt), L0 = mt.actualBoundingBoxLeft || 0, R0 = mt.actualBoundingBoxRight || mt.width,
+              up = mt.actualBoundingBoxAscent || fpx*d*0.8, dn = mt.actualBoundingBoxDescent || 0;
+        p.fillText(txt, m - (R0 - L0)/2, m + (up - dn)/2);
+        // … then wrapped onto the dome: each output pixel at radius r fetches the flat pixel at s = asin(r)·2/π
+        const src = p.getImageData(0, 0, S, S).data, out = q.createImageData(S, S), o = out.data;
+        for(let yy = 0; yy < S; yy++) for(let xx = 0; xx < S; xx++){
+          const dx = (xx + 0.5 - m)/RR, dy = (yy + 0.5 - m)/RR, rr = Math.hypot(dx, dy); if(rr >= 0.985) continue;
+          const sc = 1 - CURVE + CURVE*(rr > 1e-6 ? (Math.asin(rr)*2/Math.PI)/rr : 2/Math.PI), sx = m + dx*sc*RR - 0.5, sy = m + dy*sc*RR - 0.5;
+          const x0 = Math.floor(sx), y0 = Math.floor(sy), fx = sx - x0, fy = sy - y0; if(x0 < 0 || y0 < 0 || x0 >= S - 1 || y0 >= S - 1) continue;
+          const i00 = (y0*S + x0)*4, i10 = i00 + 4, i01 = i00 + S*4, i11 = i01 + 4, j = (yy*S + xx)*4;
+          const w00 = src[i00 + 3]*(1 - fx)*(1 - fy), w10 = src[i10 + 3]*fx*(1 - fy), w01 = src[i01 + 3]*(1 - fx)*fy, w11 = src[i11 + 3]*fx*fy, a = w00 + w10 + w01 + w11;
+          if(a < 1) continue;
+          const lit = 1 - 0.18*rr*rr;                             // the print darkens a little as the surface turns away
+          for(let ch = 0; ch < 3; ch++) o[j + ch] = (src[i00 + ch]*w00 + src[i10 + ch]*w10 + src[i01 + ch]*w01 + src[i11 + ch]*w11)/a*lit;
+          o[j + 3] = a;
+        }
+        const nm = document.createElement('canvas'); nm.width = nm.height = S; nm.getContext('2d').putImageData(out, 0, 0);
+        q.drawImage(nm, 0, 0);
+        // 3 · gloss over everything: a soft window highlight at the upper left, a small bright glint, a thin bright rim
+        q.save(); q.beginPath(); q.arc(m, m, RR, 0, Math.PI*2); q.clip();
+        q.translate(m - RR*0.33, m - RR*0.42); q.rotate(-0.6);
+        gr = q.createRadialGradient(0, 0, 0, 0, 0, RR*0.55); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        q.fillStyle = gr; q.scale(1, 0.55); q.beginPath(); q.arc(0, 0, RR*0.55, 0, Math.PI*2); q.fill(); q.restore();
+        q.fillStyle = 'rgba(255,255,255,0.9)'; q.beginPath(); q.arc(m - RR*0.42, m - RR*0.5, RR*0.07, 0, Math.PI*2); q.fill();
+        q.save(); q.beginPath(); q.arc(m, m, RR, 0, Math.PI*2); q.clip();                 // reflected light along the lower rim
+        gr = q.createLinearGradient(m, m + RR*0.55, m, m + RR); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0.35)');
+        q.fillStyle = gr; q.fillRect(0, m, S, S); q.restore();
+        q.strokeStyle = 'rgba(255,255,255,0.85)'; q.lineWidth = Math.max(1, 0.5*d); q.beginPath(); q.arc(m, m, RR - q.lineWidth/2, 0, Math.PI*2); q.stroke();
+        return c;
+      },
       hour(a){ const w = State.wall; this.bub(a, 50, 22, String((w.h % 12) || 12)); },
       minute(a){ const w = State.wall; this.bub(a, 80, 16, String(w.m).padStart(2, '0')); },
       second(a){ const w = State.wall; this.bub(a, 93, 11, String(Math.floor(w.s) % 60).padStart(2, '0')); },   // 5.18: the seconds in a bubble too
