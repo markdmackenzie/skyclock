@@ -560,7 +560,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.24 · 2026-12-10';
+const BUILD = '5.25 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5714,7 +5714,11 @@ const ClockStyles = (()=>{
         const sun = State.sun; let vx = -0.62, vy = -0.78, rgb = [255, 255, 255], str = 0.55;
         if(sun && sun.app > -0.3){ const sp2 = skyXY(sun.app, sun.az, State.face), ux = sp2.x - x, uy = sp2.y - y, n = Math.hypot(ux, uy) || 1;
           vx = ux/n; vy = uy/n; const low = Math.max(0, Math.min(1, 1 - sun.app/12));
-          rgb = Color.mix([255, 248, 225], [255, 170, 90], low); str = 1; }
+          rgb = Color.mix([255, 248, 225], [255, 170, 90], low);
+          const wx = CONFIG.weatherDraw ? Wx.current() : null, cl = wx ? (wx.cloud || 0) : 0;
+          str = 1 - 0.92*sstep(35, 95, cl);                   // 5.25: strongest in clear sun, all but gone when overcast
+          if(str < 0.25){ const u = (0.25 - str)/0.25; vx = vx + (-0.62 - vx)*u; vy = vy + (-0.78 - vy)*u; const nn = Math.hypot(vx, vy) || 1; vx /= nn; vy /= nn;
+            rgb = Color.mix(rgb, [255, 255, 255], u); str = Math.max(str, 0.25*u + str*(1 - u)); } }   // fading to the faint neutral highlight
         g.beginPath(); g.arc(x, y, R*0.97, 0, Math.PI*2); g.clip();
         const hx = x + vx*R*0.4, hy = y + vy*R*0.4, c = `${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0}`;
         g.save(); g.translate(hx, hy); g.rotate(Math.atan2(vy, vx) + Math.PI/2); g.scale(1, 0.55);
