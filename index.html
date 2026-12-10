@@ -440,7 +440,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.70 · 2026-12-09';
+const BUILD = '4.71 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4596,13 +4596,12 @@ const LocPicker = (()=>{
       gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)');
       gr.addColorStop(0.8, 'rgba(235,245,255,0.05)'); gr.addColorStop(0.94, 'rgba(225,240,255,0.13)'); gr.addColorStop(1, 'rgba(220,238,255,0.22)');
       g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, R, 0, Math.PI*2); g.fill(); }
-    drawZoomPill();
     // Zoomed in: the 12 most important cities in view, labels kept apart
     shown = zoom > 1.02 ? topCities() : [];
     const placed = [];                                   // rectangles already taken (dots + labels)
     const hitRect = r => placed.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
     const zl = (L.safe ? L.safe.l : 0), zt = (L.safe ? L.safe.t : 0);
-    placed.push({ x: zl, y: zt, w: 50, h: 150 });          // zoom / home buttons
+    placed.push({ x: zl, y: zt, w: 6 + 45 + 4, h: 6 + 45*6 + 4 });   // the button tray (4.71: its full height)
     let selP = null;
     if(sel){ const p = project(sel.lat, sel.lon); if(p.front > 0){ selP = p; placed.push({ x:p.x - 8, y:p.y - 8, w:16, h:16 }); } }
     for(const { p } of shown) placed.push({ x:p.x - 4, y:p.y - 4, w:8, h:8 });
@@ -4656,6 +4655,7 @@ const LocPicker = (()=>{
         }
       }
     }
+    drawZoomPill();                                      // 4.71: the tray last, over any dot or label behind it
   }
   /** + / − / ◎ pill, upper left */
   function drawZoomPill(){
