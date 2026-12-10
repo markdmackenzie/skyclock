@@ -550,7 +550,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.05 · 2026-12-10';
+const BUILD = '5.06 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6148,19 +6148,18 @@ const AlarmBell = (()=>{
     if(!any && u < 0.01) return;
     const { s, gBot, cityFont, lockX } = geo, h = 12*s*(geo.T || 1), right = L.w - lockX, x = right - h*0.46, y = gBot;
     const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
-    // the bell: outline (no alarms) or filled; gold over it when awake
-    ink.save(); ink.fillStyle = tone; ink.strokeStyle = tone; ink.lineWidth = Math.max(1, 1.1*s); ink.lineJoin = 'round';
-    ink.globalAlpha = any ? 0.5*(1 - u) : 0.78*u;
-    bellPath(ink, x, y, h); any ? ink.fill() : ink.stroke();
-    ink.beginPath(); ink.arc(x, y - h*0.06, h*0.1, 0, Math.PI*2); any ? ink.fill() : ink.stroke();       // clapper
-    ink.beginPath(); ink.arc(x, y - h*0.94, h*0.06, 0, Math.PI*2); ink.fill();                             // the knob on top
-    ink.restore();
-    if(any && u > 0.01){
-      ctx.save(); ctx.globalAlpha = u*NightDim.sky; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.55)'; ctx.shadowBlur = 6*s;
-      bellPath(ctx, x, y, h); ctx.fill(); ctx.shadowBlur = 0;
-      ctx.beginPath(); ctx.arc(x, y - h*0.06, h*0.1, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x, y - h*0.94, h*0.06, 0, Math.PI*2); ctx.fill(); ctx.restore();
+    // 5.06: always a grey outline (readable on white cloud); no alarm: outline only (with the labels awake);
+    // alarm set: filled grey, turning gold while the labels are awake
+    const shape = c => { bellPath(c, x, y, h); c.moveTo(x + h*0.1, y - h*0.06); c.arc(x, y - h*0.06, h*0.1, 0, Math.PI*2);
+      c.moveTo(x + h*0.06, y - h*0.94); c.arc(x, y - h*0.94, h*0.06, 0, Math.PI*2); };
+    ctx.save(); ctx.globalAlpha = (any ? 1 : u)*NightDim.sky; ctx.lineJoin = 'round';
+    if(any){
+      ctx.fillStyle = 'rgba(118,123,133,0.92)'; shape(ctx); ctx.fill();
+      if(u > 0.01){ ctx.globalAlpha = u*NightDim.sky; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.5)'; ctx.shadowBlur = 5*s;
+        shape(ctx); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = NightDim.sky; }
     }
+    ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.15*s); shape(ctx); ctx.stroke();
+    ctx.restore();
     let left = x - h*0.5, top = y - h;
     // the times, with the labels awake
     if(any && u > 0.01){
