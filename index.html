@@ -469,7 +469,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.01 · 2026-12-10';
+const BUILD = '5.02 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2832,7 +2832,7 @@ const LocGadget = (()=>{
         const F = !useCelsius();
         temp = ' ' + Math.round(F ? wx.f : (wx.f - 32)*5/9) + '°'; unit = F ? 'F' : 'C';
       }
-      const cityFont = `300 ${10*s*T}px Oswald, sans-serif`, tempFont = `600 ${12*s*T}px Oswald, sans-serif`, unitFont = `500 ${8*s*T}px Oswald, sans-serif`;   // 5.01: temperature 2 larger, semibold
+      const cityFont = `300 ${10*s*T}px Oswald, sans-serif`, tempFont = `300 ${12*s*T}px Oswald, sans-serif`, unitFont = `300 ${8*s*T}px Oswald, sans-serif`;   // 5.01: temperature 2 larger (5.02: same weight as the city)
       ctx.save();
       ctx.font = cityFont; const cityW = ctx.measureText(loc.name || '').width; ctx.font = tempFont; const tempW = ctx.measureText(temp).width;
       ctx.font = unitFont; const unitW = ctx.measureText(unit).width;
