@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.09 · 2026-12-10';
+const BUILD = '5.10 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5755,6 +5755,25 @@ const ClockStyles = (()=>{
         if(!font('SCStatement')) return;
         cur.forEach((t, i) => card(ox + i*(cw + gp), oy, cw, ch, t, prev[i] !== t ? prev[i] : t, prev[i] !== t ? u : 1, i === 0 && !hm.h24 ? (hm.pm ? 'PM' : 'AM') : '')); } },
   ];
+  /* 5.10: 24 Hour Simple — the 24 Hour face pared down: no rim, no groove, and only the three hour numbers nearest
+     the hand (the hour it's in, the one before and the one after) with the ticks between them. On the hour the
+     oldest number fades out as the next one fades in. */
+  { const base = ST.find(x => x.id === 'h24');
+    ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h24s', name:'24 Hour Simple', note:'Just the hand and the hours around it',
+      markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
+        const H = w.h + w.m/60 + w.s/3600, A0 = A;
+        const vis = x => sstep(-2.08, -1.92, x)*(1 - sstep(0.92, 1.08, x));     // x = position − now (hours); crossfade ≈ 10 min round the hour
+        const rel = p => { let x = p - H; x -= 24*Math.round(x/24); return x; };
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineCap = 'butt';
+        for(let q = Math.floor((H - 2.25)*4); q <= Math.ceil((H + 1.25)*4); q++){
+          const p = q/4, x = rel(p), v = vis(x); if(v < 0.005) continue;
+          A = A0*v; const a = ang(p*15), hr = q % 4 === 0, r0 = hr ? 87 : 90.5;
+          g.strokeStyle = col(c); g.lineWidth = (hr ? 1.3 : 0.45)*k; g.beginPath();
+          g.moveTo(cx + Math.cos(a)*r0*k, cy + Math.sin(a)*r0*k); g.lineTo(cx + Math.cos(a)*93.5*k, cy + Math.sin(a)*93.5*k); g.stroke();
+          if(hr){ const n = ((p % 24) + 24) % 24; g.fillStyle = col(c); g.font = `400 ${10*k}px Oswald, sans-serif`;
+            text(n === 0 ? '24' : String(n), cx + Math.cos(a)*77*k, cy + Math.sin(a)*77*k + 0.5*k); }
+        }
+        A = A0; } })); }
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
 
   let cur = Store.get('clockStyle', 'meridian'); if(!ST.some(s => s.id === cur)) cur = 'meridian';
@@ -8069,7 +8088,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[72,16,2.4],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
