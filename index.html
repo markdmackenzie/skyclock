@@ -434,7 +434,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.68 · 2026-12-09';
+const BUILD = '4.69 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -1826,7 +1826,7 @@ try{ ['projMode','viewHeading','portraitFrac'].forEach(k => localStorage.removeI
 /* Clean at rest: the INFO tab and the labels are hidden until the user
    moves the mouse, or touches/clicks anywhere. Each touch keeps them up for AWAKE_MS; then
    the labels fade and the tab pops off. UI.t is the eased 0→1 amount.
-   (In the test bed they also stay up while playing or scrubbing.)        */
+   (4.69: the test bed's playback no longer keeps them up.)               */
 const UI = (()=>{
   const AWAKE_MS = 5000, RISE_MS = 280, FALL_MS = 450;
   let until = 0, a = 0, lastStep = 0, awake = false, skip = null;
@@ -1850,7 +1850,7 @@ const UI = (()=>{
     get t(){ return a*a*(3 - 2*a); },                      // smoothstep
     step(now){
       const dt = lastStep ? Math.min(100, now - lastStep) : 16; lastStep = now;
-      if(Sim.hideMin) until = Math.max(until, now + 1000);  // test bed playing/scrubbing
+      // 4.69: playing/scrubbing in the test bed no longer holds the labels up (they follow the Labels setting and touches)
       const on = now < until;
       if(awake && !on){ awake = false; document.body.classList.remove('ui-awake'); }
       a = on ? Math.min(1, a + dt/RISE_MS) : Math.max(0, a - dt/FALL_MS);
@@ -4164,6 +4164,18 @@ const LocPicker = (()=>{
   let isOpen = false, raf = null, dirty = false;
   let W = 0, H = 0, dpr = 1, R0 = 0, GCX = 0, GCY = 0, ZH = 0, ZW = 0, rectKey = '';
   let zoom = 1, lon = 0, lat = 0;                 // lat = vertical pan (radians)
+  /* 4.69: tilt — a vertical drag rotates the globe toward or away from you, up to 23.5°.
+     tiltV is the drag's raw angle; the shown tilt has a 4° notch at 0 (a detent), so
+     dragging through 0 holds the globe level for a moment and it's easy to find. */
+  const TILT_MAX = 23.5*DEG, NOTCH = 4*DEG;
+  let tiltV = 0, tilt = 0, notchHeld = false;
+  function setTiltV(v){
+    tiltV = Math.max(-(TILT_MAX + NOTCH), Math.min(TILT_MAX + NOTCH, v));
+    const a = Math.abs(tiltV), held = a <= NOTCH;
+    tilt = held ? 0 : Math.sign(tiltV)*(a - NOTCH);
+    if(held && !notchHeld && interacting){ try{ navigator.vibrate && navigator.vibrate(8); }catch(_){} }
+    notchHeld = held; dirty = true;
+  }
   let interacting = false, tween = null, inertia = null;
   let sel = null, changed = false, showCities = false, hits = {}, shown = [], coastLines = null, stateLines = null;
   const ptrs = new Map(); let drag = null, pinch = null, wasPinch = false, vel = { t:0, lon:0, lat:0, pt:0, plon:0, plat:0 };
@@ -4265,14 +4277,19 @@ const LocPicker = (()=>{
     return Math.asin(Math.max(-1, Math.min(1, Math.max(lo, Math.min(hi, Math.sin(la))))));
   }
   function project(latD, lonD){
-    const c = centre(), R = Rz(), la = latD*DEG, dl = lonD*DEG - lon;
-    return { x: c.x + R*Math.cos(la)*Math.sin(dl), y: c.y - R*Math.sin(la), front: Math.cos(la)*Math.cos(dl) };
+    const c = centre(), R = Rz(), la = latD*DEG, dl = lonD*DEG - lon, cl = Math.cos(la);
+    const X = cl*Math.sin(dl), Y = Math.sin(la), Z = cl*Math.cos(dl), ct = Math.cos(tilt), st = Math.sin(tilt);
+    return { x: c.x + R*X, y: c.y - R*(Y*ct - Z*st), front: Y*st + Z*ct };
+  }
+  /** screen offset (in globe radii, y up) → [lat, lon] radians, through the tilt */
+  function inv(X, Yp, ct, st){
+    const Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*st, Z = -Yp*st + Zp*ct;
+    return [Math.asin(Math.max(-1, Math.min(1, Y))), lon + Math.atan2(X, Z)];
   }
   function unproject(x, y){
     const c = centre(), R = Rz(), dx = x - c.x, dy = y - c.y;
     if(dx*dx + dy*dy >= R*R) return null;
-    const la = Math.asin(Math.max(-1, Math.min(1, -dy/R)));
-    const lo = lon + Math.asin(Math.max(-1, Math.min(1, dx/(R*Math.max(Math.cos(la), 0.01)))));
+    const [la, lo] = inv(dx/R, -dy/R, Math.cos(tilt), Math.sin(tilt));
     return { lat: la/DEG, lon: ((lo/DEG) % 360 + 540) % 360 - 180 };
   }
 
@@ -4474,15 +4491,14 @@ const LocPicker = (()=>{
     const y0 = Math.max(0, Math.floor(cy - Rd - 1)), y1 = Math.min(cv.height, Math.ceil(cy + Rd + 1));
     if(x1 > x0 && y1 > y0){
       const bw = x1 - x0, bh = y1 - y0, img = g.createImageData(bw, bh), d = img.data;
-      const sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1, R2 = (Rd + 1)*(Rd + 1);
+      const sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1, R2 = (Rd + 1)*(Rd + 1), tct = Math.cos(tilt), tst = Math.sin(tilt);
       const MK = coastMasks();                             // detailed outlines in view (3.5× and closer)
       coastLines = MK ? MK.lines : null; stateLines = MK ? MK.states : null;
       for(let py = y0; py < y1; py += ST){
         for(let px = x0; px < x1; px += ST){
           const dx = px + 0.5 - cx, dy = py + 0.5 - cy, d2 = dx*dx + dy*dy;
           if(d2 >= R2) continue;
-          const la = Math.asin(Math.max(-1, Math.min(1, -dy/Rd))), cl = Math.cos(la);
-          const lo = lon + Math.asin(Math.max(-1, Math.min(1, dx/(Rd*Math.max(cl, 0.01)))));
+          const ll = inv(dx/Rd, -dy/Rd, tct, tst), la = ll[0], lo = ll[1], cl = Math.cos(la);
           let lf;
           if(MK){ const mi = (py*MK.w + px)*4 + 3; lf = MK.cover[mi] > 127 ? MK.land[mi]/255 : GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180); }
           else lf = GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
@@ -4834,7 +4850,7 @@ const LocPicker = (()=>{
   /* ── animation loop (runs only while open) ──────────────────────────── */
   const ease = u => u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
   function animate(to, dur){                       // to: {zoom?, lon?, lat?} (lon shortest way round)
-    const from = { zoom, lon, lat };
+    const from = { zoom, lon, lat, tiltV };
     if(to.lon != null) to.lon = lon + (((to.lon - lon + Math.PI*3) % (Math.PI*2)) - Math.PI);
     tween = { from, to, t0: performance.now(), dur }; inertia = null; dirty = true;
   }
@@ -4846,6 +4862,7 @@ const LocPicker = (()=>{
       if(t.zoom != null) zoom = f.zoom + (t.zoom - f.zoom)*e;
       if(t.lon != null) lon = f.lon + (t.lon - f.lon)*e;
       lat = t.lat != null ? f.lat + (clampLat(t.lat) - f.lat)*e : clampLat(lat);
+      if(t.tiltV != null) setTiltV(f.tiltV + (t.tiltV - f.tiltV)*e);
       dirty = true;
       if(u >= 1){ tween = null; interacting = false; }
     }
@@ -4869,7 +4886,7 @@ const LocPicker = (()=>{
     if(Favs.isOn && ['in', 'out', 'reset', 'home'].some(k => hits[k] && hit(hits[k]))) Favs.hide();
     if(hits.in && hit(hits.in)){ const z = ZOOM_STEPS.find(v => v > zoom + 0.05); if(z) zoomTo(z); return; }
     if(hits.out && hit(hits.out)){ const z = ZOOM_STEPS.slice().reverse().find(v => v < zoom - 0.05); if(z) zoomTo(z); return; }
-    if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0 }, 1100); return; }
+    if(hits.reset && hit(hits.reset)){ const s = sel || Location.get(); animate({ zoom:1, lon: s.lon*DEG, lat:0, tiltV:0 }, 1100); return; }
     if(hits.home && hit(hits.home)){ goHome(); return; }
     if(hits.search && hit(hits.search)) return;           // handled by the HTML button on top
     if(hits.favs && hit(hits.favs)) return;
@@ -4922,13 +4939,13 @@ const LocPicker = (()=>{
     sel = city; changed = true; panel();
     // 3.53: a choice applies at once (no SAVE step) — the clock moves to it behind the picker
     Location.set({ name:city.name, region:city.region, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
-    animate({ lon: city.lon*DEG, lat: city.lat*DEG }, 750);
+    animate({ lon: city.lon*DEG, lat: city.lat*DEG - tilt }, 750);
   }
   cv.addEventListener('pointerdown', e=>{
     try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
     tween = null; inertia = null;
-    if(ptrs.size === 1){ drag = { x:e.clientX, y:e.clientY, lon0:lon, lat0:lat, moved:false }; wasPinch = false; }
+    if(ptrs.size === 1){ drag = { x:e.clientX, y:e.clientY, lon0:lon, lat0:lat, ly:e.clientY, moved:false }; wasPinch = false; }
     else if(ptrs.size === 2){
       const [a, b] = [...ptrs.values()];
       pinch = { d0: Math.hypot(b.x - a.x, b.y - a.y) || 1, z0: zoom, mx0: (a.x + b.x)/2, lon0: lon }; wasPinch = true; drag = null;
@@ -4947,7 +4964,9 @@ const LocPicker = (()=>{
       if(!drag.moved && Math.hypot(dx, dy) > 4){ drag.moved = true; interacting = true; cv.style.cursor = 'grabbing'; }
       if(drag.moved){
         lon = drag.lon0 - dx/W*Math.PI*1.2/zoom;
-        lat = clampLat(drag.lat0 + dy/H*Math.PI/zoom);
+        // 4.69: vertical: pan first (when zoomed in), the rest tilts the globe
+        const dv = (e.clientY - drag.ly)/H*Math.PI/zoom; drag.ly = e.clientY;
+        const nl = clampLat(lat + dv); setTiltV(tiltV + (dv - (nl - lat))); lat = nl;
         const now = performance.now();
         vel = { pt: vel.t, plon: vel.lon, plat: vel.lat, t: now, lon, lat }; dirty = true;
       }
@@ -4967,7 +4986,7 @@ const LocPicker = (()=>{
       drag = null; pinch = null; dirty = true; cv.style.cursor = 'grab';
     } else if(ptrs.size === 1){                     // pinch → one finger keeps dragging
       const [p] = [...ptrs.values()]; pinch = null;
-      drag = { x:p.x, y:p.y, lon0:lon, lat0:lat, moved:true };
+      drag = { x:p.x, y:p.y, lon0:lon, lat0:lat, ly:p.y, moved:true };
     }
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -5028,7 +5047,7 @@ const LocPicker = (()=>{
     const loc = Location.get();
     sel = { name:loc.name, region:loc.region, cc:loc.cc, lat:loc.lat, lon:loc.lon, tz:loc.tz };
     changed = false; showCities = false;   // (3.59: 'Show Cities' control removed; city dots to return another way)
-    zoom = 1; lon = loc.lon*DEG; lat = 0; tween = null; inertia = null; interacting = false;
+    zoom = 1; lon = loc.lon*DEG; lat = 0; setTiltV(0); tween = null; inertia = null; interacting = false;
     rectKey = ''; el.classList.add('open'); isOpen = true; document.body.classList.add('lp-open');
     layout(); panel(); dirty = true;
     if(!raf) raf = requestAnimationFrame(loop);
