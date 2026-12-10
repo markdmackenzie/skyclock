@@ -430,7 +430,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.64 · 2026-12-09';
+const BUILD = '4.65 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -2704,15 +2704,20 @@ const LocGadget = (()=>{
     const due = wx ? WX_EVERY : WX_RETRY;
     if(!wxBusy && Date.now() - wxLast > due) fetchWx(loc, key);
   }
+  // 4.65: flags come from our own sprite (flags.png, from the flag-icons set), not flagcdn.com.
+  // A picture from another site "taints" the canvas, and a tainted canvas can't be read back —
+  // which silently froze the adaptive ink (Ink) on whatever colour it had before the flag appeared.
+  const FLAG_CODES = 'ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cp cr cu cv cw cx cy cz de dg dj dk dm do dz ec ee eg eh er es et eu fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu ic id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pc pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um un us uy uz va vc ve vg vi vn vu wf ws xk xx ye yt za zm zw'.split(' ');
+  let sprite = null, spriteState = 0;
   function flag(cc){
     cc = (cc||'').toLowerCase(); if(!/^[a-z]{2}$/.test(cc)) return null;
-    if(!(cc in flags)){
-      flags[cc] = null;
-      const img = new Image();
-      img.onload = ()=>{ flags[cc] = img; };
-      img.src = `https://flagcdn.com/32x24/${cc}.png`;
-    }
-    return flags[cc];
+    if(cc in flags) return flags[cc];
+    const i = FLAG_CODES.indexOf(cc); if(i < 0){ flags[cc] = null; return null; }
+    if(!spriteState){ spriteState = 1; sprite = new Image(); sprite.onload = ()=>{ spriteState = 2; }; sprite.onerror = ()=>{ spriteState = 3; }; sprite.src = 'flags.png'; }
+    if(spriteState !== 2) return null;
+    const c = document.createElement('canvas'); c.width = 64; c.height = 48;
+    c.getContext('2d').drawImage(sprite, (i % 16)*64, Math.floor(i/16)*48, 64, 48, 0, 0, 64, 48);
+    return (flags[cc] = c);
   }
   return {
     get box(){ return box; },
@@ -3425,7 +3430,8 @@ const Ink = (()=>{
   const layer = mk(), lg = layer.getContext('2d');
   const map = mk(), mg = map.getContext('2d');
   const halves = [];                                          // successive half-size copies = a true box average
-  let tone = null, last = 0, mw = 0, mh = 0, cellX = 1, cellY = 1, img = null;
+  let tone = null, last = 0, mw = 0, mh = 0, cellX = 1, cellY = 1, img = null, broken = false, wash = -1, washStats = null;
+  const Lstar = Y => Y > 0.008856 ? 116*Math.cbrt(Y) - 16 : 903.3*Y, Yof = Ls => Ls > 8 ? Math.pow((Ls + 16)/116, 3) : Ls/903.3;
   const handle = document.getElementById('handle');
   function sizes(){
     const W = canvas.width, H = canvas.height;
@@ -3449,19 +3455,45 @@ const Ink = (()=>{
     let src = canvas;
     for(const c of halves){ const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
       g.clearRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, src.width, src.height, 0, 0, c.width, c.height); src = c; }
-    const d = src.getContext('2d').getImageData(0, 0, mw, mh).data;
+    let d;
+    try{ d = src.getContext('2d').getImageData(0, 0, mw, mh).data; broken = false; }
+    catch(_){ broken = true; return; }                       // can't read the sky (shouldn't happen now) → time-of-day fallback
     const fresh = !tone; if(fresh) tone = new Float32Array(mw*mh);
     const dim = 1 - 0.5*(typeof NightDim !== 'undefined' ? NightDim.d : 0);   // night dimming darkens the sky after this point
     const o = img.data;
+    // the dial disc's sky: mean lightness and how busy it is (for the wash — see washAlpha)
+    const dcx = L.cx*L.dpr/cellX, dcy = L.cy*L.dpr/cellY, dr = L.R*1.05*L.dpr/cellX, dr2 = dr*dr;
+    let sL = 0, sL2 = 0, nL = 0, sE = 0, nE = 0, prevL = -1, prevRow = -1;
     for(let i = 0, j = 0; i < tone.length; i++, j += 4){
-      const Lb = (0.2126*lin[d[j]] + 0.7152*lin[d[j+1]] + 0.0722*lin[d[j+2]])*dim;
-      const t = sstep(Lx*0.65, Lx*1.5, Lb);                   // 0 light ink … 1 dark ink
+      let Lb = (0.2126*lin[d[j]] + 0.7152*lin[d[j+1]] + 0.0722*lin[d[j+2]])*dim;
+      { const cx_ = i % mw + 0.5 - dcx, cy_ = Math.floor(i/mw) + 0.5 - dcy;
+        const inDisc = cx_*cx_ + cy_*cy_ < (L.R*0.98*L.dpr/cellX)*(L.R*0.98*L.dpr/cellX);
+        if(cx_*cx_ + cy_*cy_ < dr2){ const ls = Lstar(Lb), row = Math.floor(i/mw); sL += ls; sL2 += ls*ls; nL++;
+          if(prevRow === row && prevL >= 0){ sE += Math.abs(ls - prevL); nE++; }   // texture: change from cell to cell
+          prevL = ls; prevRow = row; } else prevL = -1;
+        if(inDisc && wash > 0) Lb += wash*(1 - Lb);            // the ink sits on the wash, which is drawn after this sample
+      }
+      const t = sstep(Lx*0.8, Lx*1.25, Lb);                    // 0 light ink … 1 dark ink (a short blend: mid-tone ink reads worst)
       tone[i] = fresh ? t : tone[i] + (t - tone[i])*0.35;      // eased, so drifting cloud doesn't flicker
       const u = tone[i];
       o[j] = LIGHT[0] + (DARK[0] - LIGHT[0])*u; o[j+1] = LIGHT[1] + (DARK[1] - LIGHT[1])*u; o[j+2] = LIGHT[2] + (DARK[2] - LIGHT[2])*u; o[j+3] = 255;
     }
     mg.putImageData(img, 0, 0);
     styleHandle();
+    // Wash: one steady colour (white); only its opacity follows the sky. Aim for a lift in
+    // lightness that reads but doesn't shout: more on a dark sky (where a little shows a lot
+    // anyway), less on a flat bright sky, and extra when the sky behind the dial is busy
+    // (cloud edges), so the disc still reads as one shape.
+    if(nL){
+      const mean = sL/nL, sd = Math.sqrt(Math.max(0, sL2/nL - mean*mean));
+      const base = mean <= 10 ? 12 : mean >= 60 ? 2.0 : 12 + (2.0 - 12)*(mean - 10)/50;   // ΔL* the eye needs
+      const edge = nE ? sE/nE : 0;                          // ≈0 on smooth sky (even a glow), larger across cloud edges
+      const dL = base + 7*edge;
+      washStats = [mean, sd, edge];
+      const Y = Yof(mean), Y2 = Yof(Math.min(100, mean + dL));
+      const a = Math.max(0.01, Math.min(0.16, (Y2 - Y)/Math.max(0.05, 1 - Y)));
+      wash = wash < 0 ? a : wash + (a - wash)*0.15;          // eased (≈1 s)
+    }
   }
   /** average tone over a CSS-pixel rectangle of the canvas */
   function toneIn(x, y, w, h){
@@ -3493,7 +3525,14 @@ const Ink = (()=>{
       lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1;
       lg.clearRect(0, 0, layer.width, layer.height);
       lg.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+      if(broken && tone){                                   // fallback: the old time-of-day choice, everywhere
+        const t = State.sun && State.sun.alt > 0 ? 1 : 0; tone.fill(t);
+        mg.fillStyle = this.rgb(t); mg.fillRect(0, 0, mw, mh);
+      }
     },
+    /** 4.65: opacity for the dial's white wash, from the sky behind it (−1 until first measured) */
+    get washAlpha(){ return wash; },
+    get washStats(){ return washStats; },
     /** colour the ink by the map and lay it on the clock */
     end(){
       lg.save(); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalAlpha = 1;
@@ -3520,7 +3559,7 @@ function drawDial(st){
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
   if(F.faceFill){
     // 2 % at night → 4 % by day, following the same hour-long dawn/dusk blend as the ink (DialTone)
-    const fa = (F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x)*nk;
+    const fa = (Ink.washAlpha >= 0 ? Ink.washAlpha : F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x)*nk;   // 4.65: from the sky behind it
     ctx.fillStyle = `rgba(255,255,255,${fa.toFixed(4)})`; ctx.beginPath(); ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2); ctx.fill();
   }
   ctx.restore();
