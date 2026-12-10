@@ -548,7 +548,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.03 · 2026-12-10';
+const BUILD = '5.04 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5697,7 +5697,11 @@ const ClockStyles = (()=>{
         const gr = g.createRadialGradient(x0 - r*0.4, y0 - r*0.45, r*0.1, x0, y0, r);
         gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#dfe3e8'); gr.addColorStop(0.8, '#8a929c'); gr.addColorStop(1, '#5c636c');
         g.fillStyle = gr; g.beginPath(); g.arc(x0, y0, r, 0, Math.PI*2); g.fill(); g.restore(); },
-      cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); } },
+      cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); },
+      // 5.04: with the labels awake, the time in digits just below the dial, in the numerals' colour
+      after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
+        g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
+        g.fillText(`${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`, cx, cy + 112*k); A = A0; } },
     // ---- 4.92: digital faces (no hands: draw() is the whole face) ----
     { id:'led', name:'LED', note:'1970s red LED, medium', digital:true,
       draw(w){ const hm = hhmm(w), on = '#ff3a1c';
@@ -5768,6 +5772,7 @@ const ClockStyles = (()=>{
     const sh = Settings.secondHand;
     if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99){ A = dimA*(1 - NightDim.d); s.second((sh === 'tick' ? Math.floor(sec) : sec)*6); A = dimA; }   // 4.91: hidden when dimmed
     shadowOff(); s.cap();
+    if(s.after) s.after(w);
     g.restore();
     return true;
   }
