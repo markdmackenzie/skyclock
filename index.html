@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.15 · 2026-12-10';
+const BUILD = '5.17 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3830,7 +3830,7 @@ function drawDial(st){
   const bc = brandCycle(Date.now(), F.brands.length);
   if(bc.alpha > 0 && ClockStyles.windowAt == null){                    // 5.11: not on 24 Hour Simple — only its window shows
     ctx.globalAlpha = F.brandAlpha * bc.alpha * nk; ctx.font = `${8*k}px ${F.font}`;
-    ctx.fillText(F.brands[bc.index], cx, cy + (ClockStyles.hasDial ? 22 : 32)*k);   // 4.94: below the digital box
+    ctx.fillText(F.brands[bc.index], cx, cy + (ClockStyles.digitalBox ? 32 : 22)*k);   // 4.94: below the digital box
   }
   ctx.restore();
   }
@@ -5681,6 +5681,23 @@ const ClockStyles = (()=>{
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
       minute(a){ poly(a, [[-3.4, 10], [3.4, 10], [3.4, -86], [-3.4, -86]], ['#ffffff','#141414']); poly(a, [[-3.4, -76], [3.4, -76], [3.4, -86], [-3.4, -86]], '#ff3b30', false); },
       second(a){ stick(a, 90, 16, 0.9, '#ff3b30', 'butt'); }, cap(){ hub(3.6, '#ff3b30'); } },
+    // ---- 5.16: Bubble — no disc, no hands: the hour and the minute as numbers in clear bubbles, each sitting where
+    //      its hand's tip would be, and the silver ball for the seconds. The minute number changes on the minute. ----
+    { id:'bubble', name:'Bubble', note:'The hour and minute in bubbles, where the hands would point', noDial:true,
+      markers(){},
+      bub(deg, r, size, txt){ const t = ang(deg), x = cx + Math.cos(t)*r*k, y = cy + Math.sin(t)*r*k;
+        g.font = `600 ${size*k}px Oswald, sans-serif`; const R = g.measureText('88').width/2 + size*0.22*k;   // just big enough for "88"
+        g.save(); shadowOn(0.6); g.fillStyle = `rgba(255,255,255,${(0.32*A).toFixed(3)})`; g.beginPath(); g.arc(x, y, R, 0, Math.PI*2); g.fill(); shadowOff();
+        g.strokeStyle = `rgba(255,255,255,${(0.95*A).toFixed(3)})`; g.lineWidth = Math.max(1, 0.55*k); g.stroke();
+        // 5.17: centre the ink itself (its measured bounds), not the font's advance box, both ways
+        g.fillStyle = col(['#ffffff','#1c1c1c']); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+        const m = g.measureText(txt), L0 = m.actualBoundingBoxLeft || 0, R0 = m.actualBoundingBoxRight || m.width,
+              up = m.actualBoundingBoxAscent || size*0.72*k, dn = m.actualBoundingBoxDescent || 0;
+        g.fillText(txt, x - (R0 - L0)/2, y + (up - dn)/2); g.restore(); },
+      hour(a){ const w = State.wall; this.bub(a, 50, 22, String((w.h % 12) || 12)); },
+      minute(a){ const w = State.wall; this.bub(a, 80, 16, String(w.m).padStart(2, '0')); },
+      second(a){ ST.find(x => x.id === 'h24').second(a); },
+      cap(){} },
     // ---- 5.03: a 24-hour face — midnight at the top, noon at the bottom, one hand a day; the seconds are a
     //      silver ball rolling round a groove at the rim ----
     { id:'h24', name:'24 Hour', note:'One hand a day, a silver ball for the seconds', day24:true,
@@ -5816,7 +5833,7 @@ const ClockStyles = (()=>{
     get digitalBox(){ const s = active(); if(!s.digital) return null; const kk = L.R/100;
       return { x: L.cx - BOX_W/2*kk, y: L.cy - BOX_H/2*kk, w: BOX_W*kk, h: BOX_H*kk, r: (s.id === 'flip' ? 7 : s.id === 'led' ? 5 : 3)*kk }; },
     /** 4.94: a dial disc (wash) behind the face — analog faces only */
-    get hasDial(){ return !active().digital; },
+    get hasDial(){ const s = active(); return !s.digital && !s.noDial; },   // (5.16: Bubble has no disc either)
     /** 4.94: a second hand to draw (analog faces, and Flip) */
     get hasSecond(){ const s = active(); return !s.digital || !!s.seconds; },
     get current(){ return ST.find(s => s.id === cur); },
@@ -8093,7 +8110,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
