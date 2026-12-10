@@ -560,7 +560,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.28 · 2026-12-10';
+const BUILD = '5.29 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5703,42 +5703,27 @@ const ClockStyles = (()=>{
         const cache = this._c || (this._c = new Map());
         let sp = cache.get(key);
         if(!sp){ sp = this.dome(txt, size*k, R, d, ink); cache.set(key, sp); if(cache.size > 140) cache.delete(cache.keys().next().value); }
-        // 5.28 (trial): Claude's take — "backlit": the sun sits far below the dial, off to one side, and shines up through it
-        if(BUBBLE_LIGHT === 'backlit'){ const Ls = this.sunLight(x, y); if(Ls.vis > 0.02){ this.backlit(x, y, R, sp, d, Ls); return; } }
-        g.save(); g.globalAlpha = A;
-        // a soft contact shadow under the dome
-        const sh = g.createRadialGradient(x + R*0.12, y + R*0.2, R*0.6, x + R*0.12, y + R*0.2, R*1.15);
-        sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = sh; g.beginPath(); g.arc(x + R*0.12, y + R*0.2, R*1.15, 0, Math.PI*2); g.fill();
-        g.drawImage(sp, x - sp.width/d/2, y - sp.height/d/2, sp.width/d, sp.height/d);
-        // 5.24/5.26: the reflection — with the sun up, a highlight on the side away from the real sun (light seen through the far wall), in the sun's colour
-        // (warmer as it sinks), moving as the bubble travels; otherwise a faint neutral one at the upper left
-        // 5.27: how visible the sun is from here — up, and not behind cloud (the cloud in front of the sun when it's on
-        // screen, else the overall cover). vis blends between the sun-lit look and the faint neutral one used at night.
-        const sun = State.sun; let vis = 0, sx = 0, sy = 0, rgb = [255, 255, 255];
-        if(sun && sun.app > -0.3){ const sp2 = skyXY(sun.app, sun.az, State.face); sx = sp2.x; sy = sp2.y;
-          const onScreen = sx >= 0 && sx <= L.w && sy >= 0 && sy < (sp2.horizonY || L.h);
-          const wx = CONFIG.weatherDraw ? Wx.current() : null, cover = onScreen ? Clouds.sunCover : (wx ? (wx.cloud || 0)/100 : 0);
-          vis = sstep(-0.3, 1.5, sun.app)*(1 - sstep(0.2, 0.65, cover));
-          rgb = Color.mix([255, 248, 225], [255, 170, 90], Math.max(0, Math.min(1, 1 - sun.app/12))); }
-        let ux = sx - x, uy = sy - y; { const n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n; }      // towards the sun
-        // the highlight sits on the far side from the sun (light seen through the far wall); neutral: upper left
-        let vx = -0.62 + (-ux + 0.62)*vis, vy = -0.78 + (-uy + 0.78)*vis; { const n = Math.hypot(vx, vy) || 1; vx /= n; vy /= n; }
-        rgb = Color.mix([255, 255, 255], rgb, vis); const str = 0.55 + 0.45*vis;
-        // the rim: lit on the side nearest the sun, fading round to the far side
-        if(vis > 0.02){ const th = Math.atan2(uy, ux), cg = g.createConicGradient ? g.createConicGradient(th - Math.PI, x, y) : null;
-          if(cg){ for(let i = 0; i <= 16; i++){ const f = i/16, a = 0.05 + 0.7*vis*Math.pow(Math.max(0, -Math.cos(f*Math.PI*2)), 1.6);
-              cg.addColorStop(f, `rgba(${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0},${a.toFixed(3)})`); }
-            g.strokeStyle = cg; g.lineWidth = Math.max(1, R*0.07); g.beginPath(); g.arc(x, y, R - g.lineWidth/2, 0, Math.PI*2); g.stroke(); } }
-        g.beginPath(); g.arc(x, y, R*0.97, 0, Math.PI*2); g.clip();
-        const hx = x + vx*R*0.4, hy = y + vy*R*0.4, c = `${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0}`;
-        g.save(); g.translate(hx, hy); g.rotate(Math.atan2(vy, vx) + Math.PI/2); g.scale(1, 0.55);
-        const hg = g.createRadialGradient(0, 0, 0, 0, 0, R*0.5);
-        hg.addColorStop(0, `rgba(${c},${(0.42*str).toFixed(3)})`); hg.addColorStop(0.55, `rgba(${c},${(0.14*str).toFixed(3)})`); hg.addColorStop(1, `rgba(${c},0)`);
-        g.fillStyle = hg; g.beginPath(); g.arc(0, 0, R*0.5, 0, Math.PI*2); g.fill(); g.restore();
-        const gx = x + vx*R*0.52, gy = y + vy*R*0.52, gg = g.createRadialGradient(gx, gy, 0, gx, gy, R*0.09);   // the glint, softened
-        gg.addColorStop(0, `rgba(${c},${(0.6*str).toFixed(3)})`); gg.addColorStop(1, `rgba(${c},0)`);
-        g.fillStyle = gg; g.beginPath(); g.arc(gx, gy, R*0.09, 0, Math.PI*2); g.fill();
+        // 5.29: one look. The sun, when it's up and not behind cloud, is a lamp far beneath the dial (backlit());
+        // otherwise — night, cloud — a quiet glass bubble with a soft shadow and a faint neutral highlight at the upper left.
+        // The two crossfade with the sun's visibility.
+        const Ls = this.sunLight(x, y), q = 1 - Ls.vis;
+        g.save();
+        if(q > 0.01){ g.globalAlpha = A*q;
+          const sh = g.createRadialGradient(x + R*0.12, y + R*0.2, R*0.6, x + R*0.12, y + R*0.2, R*1.15);
+          sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = sh; g.beginPath(); g.arc(x + R*0.12, y + R*0.2, R*1.15, 0, Math.PI*2); g.fill(); }
+        if(Ls.vis > 0.01) this.backlit(x, y, R, sp, d, Ls);
+        else { g.globalAlpha = A; g.drawImage(sp, x - sp.width/d/2, y - sp.height/d/2, sp.width/d, sp.height/d); }
+        if(q > 0.01){ g.globalAlpha = A*q;
+          g.beginPath(); g.arc(x, y, R*0.97, 0, Math.PI*2); g.clip();
+          const vx = -0.62, vy = -0.78, hx = x + vx*R*0.4, hy = y + vy*R*0.4;
+          g.save(); g.translate(hx, hy); g.rotate(Math.atan2(vy, vx) + Math.PI/2); g.scale(1, 0.55);
+          const hg = g.createRadialGradient(0, 0, 0, 0, 0, R*0.5);
+          hg.addColorStop(0, 'rgba(255,255,255,0.23)'); hg.addColorStop(0.55, 'rgba(255,255,255,0.08)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = hg; g.beginPath(); g.arc(0, 0, R*0.5, 0, Math.PI*2); g.fill(); g.restore();
+          const gx = x + vx*R*0.52, gy = y + vy*R*0.52, gg = g.createRadialGradient(gx, gy, 0, gx, gy, R*0.09);
+          gg.addColorStop(0, 'rgba(255,255,255,0.33)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = gg; g.beginPath(); g.arc(gx, gy, R*0.09, 0, Math.PI*2); g.fill(); }
         g.restore(); },
       /** where the sun is (screen), how visible (up, not behind cloud: 0…1) and its colour */
       sunLight(x, y){ const sun = State.sun; let vis = 0, sx = x, sy = y + 1, rgb = [255, 255, 255];
@@ -8292,8 +8277,6 @@ const Frost = (()=>{
 })();
 
 /* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
-/** 5.28: Bubble lighting — 'backlit' (the sun as a lamp beneath the dial) or 'reflect' (the 5.27 design) */
-let BUBBLE_LIGHT = (()=>{ try{ return new URLSearchParams(location.search).get('bubble') || 'backlit'; }catch(_){ return 'backlit'; } })();   // 5.28: backlit is the look; ?bubble=reflect shows the 5.27 one
 const HAND_GEO = {
   meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
