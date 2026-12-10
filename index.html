@@ -472,7 +472,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.82 · 2026-12-09';
+const BUILD = '4.83 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -4373,18 +4373,20 @@ const LocPicker = (()=>{
     }
     x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(innerWidth, x1); y1 = Math.min(innerHeight, y1);
     const r = { left: Math.round(x0), top: Math.round(y0) }, w = Math.round(x1) - r.left, h = Math.round(y1) - r.top;
-    const key = `${r.left}|${r.top}|${w}|${h}`;
+    const sf = readSafe();                                    // 4.83: read fresh (insets can arrive after the first layout)
+    const key = `${r.left}|${r.top}|${w}|${h}|${sf.t}|${sf.l}|${sf.r}|${sf.b}`;
     if(key === rectKey) return;
     rectKey = key;
     Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: w + 'px', height: h + 'px' });
     // 4.77: safe-area insets only where the picker actually reaches under the status bar / notch
     // (it starts below the browser's own bar in Chrome on iPhone: the inset was being counted twice)
-    ST = Math.max(0, (L.safe ? L.safe.t : 0) - r.top); SL = Math.max(0, (L.safe ? L.safe.l : 0) - r.left);
-    el.style.setProperty('--lpsr', Math.max(0, (L.safe ? L.safe.r : 0) - (innerWidth - (r.left + w))) + 'px');
-    el.style.setProperty('--lpsb', Math.max(0, (L.safe ? L.safe.b : 0) - (innerHeight - (r.top + h))) + 'px');
+    ST = Math.max(0, sf.t - r.top); SL = Math.max(0, sf.l - r.left);
+    el.style.setProperty('--lpsr', Math.max(0, sf.r - (innerWidth - (r.left + w))) + 'px');
+    el.style.setProperty('--lpsb', Math.max(0, sf.b - (innerHeight - (r.top + h))) + 'px');
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = w; H = h; cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    dirty = true;                                             // the resize cleared the canvas
     // 4.68: the details panel takes the room its content needs (fitPanel); the globe gets the rest.
     fitKey = ''; fitPanel(true);
   }
