@@ -136,6 +136,11 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #lpScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
   padding:0 calc(14px + var(--sar)) 10px 14px}
 #lpScroll .apSec{padding-top:0}
+/* 4.72: time and date share a line (the date wraps under when it won't fit) */
+#lpCity .apNowRow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+#lpCity .apNowRow .apDate{white-space:nowrap}
+#lpCity .apNowRow{margin-top:8px}
+#lpCity .apNowRow .apNow{margin-top:0}
 /* 4.68: 10-day forecast beside (two columns) or below the city block */
 #locPicker.lpTwo .lpCols{display:flex;gap:18px;align-items:flex-start}
 #locPicker.lpTwo .lpCols>.apSec{flex:1 1 0;min-width:0}
@@ -440,7 +445,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '4.71 · 2026-12-09';
+const BUILD = '4.72 · 2026-12-09';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 3,
@@ -3898,7 +3903,8 @@ const AstroPanel = (()=>{
     const date = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
     const head = hdr(flagImg(c.cc), c.name, '');
     let h = (split ? `<div class="apSub" style="margin-top:0">${sub}</div>` : hdr(flagImg(c.cc), c.name, sub))
-      + `<div class="apNow">${nb(ft(now))} ${Time.zoneLabel(tz, now)}</div><div class="apDate">${date}</div>`;
+      + (split ? `<div class="apNowRow"><div class="apNow">${nb(ft(now))} ${Time.zoneLabel(tz, now)}</div><div class="apDate">${date}</div></div>`   // 4.72: one line in the picker
+               : `<div class="apNow">${nb(ft(now))} ${Time.zoneLabel(tz, now)}</div><div class="apDate">${date}</div>`);
     const rise = sun.polar === 'day' ? 'Up all day' : sun.polar === 'night' ? 'Down all day' : ft(sun.rise);
     const set = sun.polar ? '—' : ft(sun.set);
     if(!cur){ h += grid([['Weather', sun.wxFailed ? 'Not available right now' : 'Loading…'], ['Sunrise', rise, 'Sunset', set]]); return split ? { head, body:h } : h; }
