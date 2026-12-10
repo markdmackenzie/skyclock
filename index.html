@@ -553,7 +553,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.11 · 2026-12-10';
+const BUILD = '5.12 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5778,8 +5778,8 @@ const ClockStyles = (()=>{
         g.strokeStyle = col(c, 0.28); g.lineWidth = 0.5*k; g.beginPath();
         g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0)*100*k, cy + Math.sin(a0)*100*k);
         g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a1)*100*k, cy + Math.sin(a1)*100*k); g.stroke(); },
-      hour(a){ poly(a, [[0, -86], [3.4, -74], [0, -71.5], [-3.4, -74]], '#ff8a3d'); },   // just the pointer
-      cap(){} })); }
+      hour(a){ stick(a, 93.5, 0, 1.1, '#ff8a3d', 'butt'); },          // 5.12: a thin orange hand, centre to the tick ends
+      cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); } })); }
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
 
   let cur = Store.get('clockStyle', 'meridian'); if(!ST.some(s => s.id === cur)) cur = 'meridian';
@@ -8096,7 +8096,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[86,-71,6.8],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
