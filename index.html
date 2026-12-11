@@ -603,7 +603,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.35 · 2026-12-10';
+const BUILD = '5.36 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5813,45 +5813,7 @@ const ClockStyles = (()=>{
     // ---- 5.16: Bubble — no disc, no hands: the hour and the minute as numbers in clear bubbles, each sitting where
     //      its hand's tip would be, and the silver ball for the seconds. The minute number changes on the minute. ----
     { id:'bubble', name:'Bubble', note:'Hour, minute and second in bubbles, where the hands would point',   // 5.21: with the disc
-      /* 5.34: the disc is a big shallow lens — part of a sphere's surface — lit the same way as the bubbles (the sun far
-         below, or a quiet neutral glass at night and under cloud); the bubbles sit on its outer surface, tilted with it. */
-      DOME: 1.75,                                                 // the lens's sphere radius, in dial radii (bigger = flatter)
-      markers(){ const Rd = 98*k, x = cx, y = cy, Ls = this.sunLight(x, y), vis = Ls.vis, q = 1 - vis;
-        g.save();
-        // the glass: clear in the middle, brightening towards the rim where the curve turns away
-        let gr = g.createRadialGradient(x, y, Rd*0.35, x, y, Rd);
-        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.78, `rgba(255,255,255,${(0.035*A).toFixed(3)})`); gr.addColorStop(1, `rgba(255,255,255,${(0.11*A).toFixed(3)})`);
-        g.fillStyle = gr; g.beginPath(); g.arc(x, y, Rd, 0, Math.PI*2); g.fill();
-        g.save(); g.beginPath(); g.arc(x, y, Rd, 0, Math.PI*2); g.clip();
-        // neutral (night / cloud): a soft sheen at the upper left, light picked up along the lower rim, the far side a touch shaded
-        if(q > 0.01){ g.globalAlpha = A*q;
-          g.save(); g.translate(x - Rd*0.34, y - Rd*0.4); g.rotate(-0.7); g.scale(1, 0.5);
-          const hg = g.createRadialGradient(0, 0, 0, 0, 0, Rd*0.55); hg.addColorStop(0, 'rgba(255,255,255,0.075)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
-          g.fillStyle = hg; g.beginPath(); g.arc(0, 0, Rd*0.55, 0, Math.PI*2); g.fill(); g.restore();
-          gr = g.createLinearGradient(x, y + Rd*0.5, x, y + Rd); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0.09)');
-          g.fillStyle = gr; g.fillRect(x - Rd, y, 2*Rd, Rd);
-          gr = g.createRadialGradient(x - Rd*0.3, y - Rd*0.35, Rd*0.7, x - Rd*0.1, y - Rd*0.1, Rd*1.4); gr.addColorStop(0, 'rgba(15,20,40,0)'); gr.addColorStop(1, 'rgba(15,20,40,0.10)');
-          g.fillStyle = gr; g.fillRect(x - Rd, y - Rd, 2*Rd, 2*Rd); }
-        // backlit: the sun beneath fills the lens on its side, and the lens gathers it into a broad soft spot on the far side
-        if(vis > 0.01){ const ddx = Ls.sx - x, ddy = Ls.sy - y, dist = Math.hypot(ddx, ddy) || 1, ux = ddx/dist, uy = ddy/dist;
-          const t = dist/Math.hypot(dist, 1.3*L.R), c = `${Ls.rgb[0] | 0},${Ls.rgb[1] | 0},${Ls.rgb[2] | 0}`, a = A*vis;
-          g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
-          const lg = g.createLinearGradient(x + ux*Rd, y + uy*Rd, x - ux*Rd, y - uy*Rd);
-          lg.addColorStop(0, `rgba(${c},${(0.10*a*(0.4 + 0.6*t)).toFixed(3)})`); lg.addColorStop(0.5, `rgba(${c},${(0.02*a).toFixed(3)})`); lg.addColorStop(1, `rgba(${c},0)`);
-          g.fillStyle = lg; g.fillRect(x - Rd, y - Rd, 2*Rd, 2*Rd);
-          const fx = x - ux*Rd*(0.32 + 0.22*t), fy = y - uy*Rd*(0.32 + 0.22*t);
-          g.save(); g.translate(fx, fy); g.rotate(Math.atan2(uy, ux)); g.scale(0.5 + 0.25*(1 - t), 1);
-          const cg = g.createRadialGradient(0, 0, 0, 0, 0, Rd*0.42);
-          cg.addColorStop(0, `rgba(${c},${(0.16*a).toFixed(3)})`); cg.addColorStop(0.4, `rgba(${c},${(0.05*a).toFixed(3)})`); cg.addColorStop(1, `rgba(${c},0)`);
-          g.fillStyle = cg; g.beginPath(); g.arc(0, 0, Rd*0.42, 0, Math.PI*2); g.fill(); g.restore();
-          g.restore(); g.save();
-          if(g.createConicGradient){ const cn = g.createConicGradient(Math.atan2(uy, ux) - Math.PI, x, y), pw = 1 + 6*t;   // the rim catching it
-            for(let i = 0; i <= 32; i++){ const f = i/32, cs = -Math.cos(f*Math.PI*2), al = a*(0.03*(1 - t) + 0.22*Math.pow(Math.max(0, cs), pw)); cn.addColorStop(f, `rgba(${c},${al.toFixed(3)})`); }
-            g.globalCompositeOperation = 'lighter'; g.strokeStyle = cn; g.lineWidth = Math.max(1, 1.3*k); g.beginPath(); g.arc(x, y, Rd - g.lineWidth/2, 0, Math.PI*2); g.stroke(); }
-        }
-        g.restore();
-        if(q > 0.01){ g.globalAlpha = A*q*0.6; g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = Math.max(0.6, 0.4*k); g.beginPath(); g.arc(x, y, Rd - 0.3*k, 0, Math.PI*2); g.stroke(); }   // a whisper of an edge
-        g.restore(); },
+      markers(){},
       /* 5.22: each bubble is a little glass dome. Its sprite — the shaded dome with the number painted on its curved
          surface — is made once per number, size and ink tone, and reused (the seconds bubble makes one a second at
          most). The number is drawn flat, then mapped onto a sphere: a point at distance s from the centre (0…1) lands
@@ -5869,9 +5831,6 @@ const ClockStyles = (()=>{
         // The two crossfade with the sun's visibility.
         const Ls = this.sunLight(x, y), q = 1 - Ls.vis;
         g.save();
-        // 5.34: on the lens's outer surface: tilted with it — squeezed along the radius by the cosine of the surface's slope there
-        { const tilt = Math.asin(Math.min(0.95, r/(this.DOME*100))), sq = Math.cos(tilt);
-          g.translate(x, y); g.rotate(t); g.scale(sq, 1); g.rotate(-t); g.translate(-x, -y); }
         if(q > 0.01){ g.globalAlpha = A*q;
           const sh = g.createRadialGradient(x + R*0.12, y + R*0.2, R*0.6, x + R*0.12, y + R*0.2, R*1.15);
           sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
@@ -5936,7 +5895,7 @@ const ClockStyles = (()=>{
           g.beginPath(); g.arc(x, y, R - g.lineWidth/2, 0, Math.PI*2); g.stroke(); }
         g.restore(); },
       dome(txt, fpx, R, d, ink){
-        const CURVE = 0.58;                                       // 5.22: 0 = flat, 1 = a full sphere (5.34: 0.5 → 0.58, a touch more)
+        const CURVE = 0.5;                                        // 5.22: 0 = flat, 1 = a full sphere — a gentler dome
         const S = Math.ceil(2*R*d) + 4, m = S/2, RR = R*d, c = document.createElement('canvas'); c.width = c.height = S;
         const q = c.getContext('2d');
         // 1 · the glass: clear in the middle, brighter towards the rim (light skims the edge), a faint cool tint
