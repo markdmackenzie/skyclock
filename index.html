@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.64 · 2026-12-10';
+const BUILD = '5.65 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8206,6 +8206,7 @@ const HandShadow = {
 const Glass = (()=>{
   const CELL = 10;                                            // css px per wetness cell
   let on = Store.get('glassRain', true);
+  let AUTO_MS = 4*60000, lastWipe = 0, autoDir = 1;
   let sn = null, flakes = [], cold = 0, smx = null, smg = null, simg = null;   // 5.64: snow on the glass
   let gW = 0, gH = 0, gw = 0, gh = 0, wet = null, beads = [], splashes = [], lastT = 0, wiper = null, img = null, mx = null, mg = null;
   /** a bead: irregular (an ellipse, tilted), as real drops on glass are */
@@ -8377,10 +8378,16 @@ const Glass = (()=>{
     // off, or the clock dimmed for the night: no water. (Dimming with a double-tap wipes the glass clean: it fades out
     // with the first half of the dimming, then is gone — and none gathers while dimmed.)
     const nd = NightDim.d;
-    if(!on || nd > 0.5){ if(beads.length || maxWet > 0 || maxSnow > 0 || flakes.length){ beads = []; flakes = []; if(wet) wet.fill(0); if(sn) sn.fill(0); maxWet = maxSnow = 0; cold = 0; } wiper = null; lastT = 0; return; }
+    if(!on || nd > 0.5){ lastWipe = 0; if(beads.length || maxWet > 0 || maxSnow > 0 || flakes.length){ beads = []; flakes = []; if(wet) wet.fill(0); if(sn) sn.fill(0); maxWet = maxSnow = 0; cold = 0; } wiper = null; lastT = 0; return; }
     grid();
     const now = performance.now(), dt = lastT ? Math.min(0.25, (now - lastT)/1000) : 0; lastT = now;
     const R = step(dt);
+    const anyWater = maxWet > 0.02 || maxSnow > 0.02 || beads.length || flakes.length;
+    // 5.65: auto-wipe — while there's any water or snow on the glass, the wiper runs by itself at most once every
+    // 4 minutes (counted from the last wipe, manual or automatic, or from when the glass first got wet). Dry glass: none.
+    if(!anyWater) lastWipe = 0;
+    else if(!lastWipe) lastWipe = now;
+    else if(!wiper && now - lastWipe >= AUTO_MS){ autoDir = -autoDir; wipe(autoDir); }
     if(maxWet < 0.005 && maxSnow < 0.005 && !beads.length && !flakes.length && !wiper) return;
     if(R > 0 || wiper || flakes.length || beads.some(b => b.run)) Render.mark(wiper ? 60 : 24);
     const d = L.dpr, W = L.w, H = L.h, dim = Math.max(0, 1 - 2*nd);
@@ -8472,6 +8479,7 @@ const Glass = (()=>{
     const r1 = py - Math.max(40, H*0.12), r0 = (py - H)*0.85;                          // reach: short of the top; from just below the bottom edge
     const amax = Math.atan2(W/2 + 40, py - H) + 0.06;                                    // far enough that the blade passes the bottom corners
     const a0 = dir > 0 ? -amax : amax;
+    lastWipe = performance.now();
     wiper = { el: 0, a0, a1: -a0, prev: a0, cur: a0, px, py, r0, r1 }; Render.kick(); return true;
   }
   // a swipe anywhere on the clock: quick, mostly sideways
@@ -8486,6 +8494,7 @@ const Glass = (()=>{
     /** test hook: a snow cover (top v·0.3 … bottom v) */
     snowSoak(v = 1){ grid(); cold = 1; for(let y = 0; y < gh; y++){ const fy = (y + 0.5)/gh; for(let x = 0; x < gw; x++) sn[y*gw + x] = Math.min(1, v*(0.3 + 0.75*Math.pow(fy, 1.4)) + (fy > 0.93 ? 1 : 0)); } Render.kick(); },
     get snow(){ return maxSnow; }, get cold(){ return cold; },
+    /** test hook: the auto-wipe interval */ set autoMs(v){ AUTO_MS = v; },
     get wetness(){ return maxWet; }, get beads(){ return beads.length; }, get wiping(){ return !!wiper; }, get wiperAngle(){ return wiper ? wiper.cur : null; },
     get mean(){ if(!wet) return 0; let t = 0; for(const v of wet) t += v; return t/wet.length; } };
 })();
