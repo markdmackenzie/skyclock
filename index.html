@@ -603,7 +603,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.41 · 2026-12-10';
+const BUILD = '5.42 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1858,11 +1858,12 @@ function stageGeometry(){
   L.R = Math.min(sw, shR) * CONFIG.dialFill / 2;
   L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
   // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
-  if(ClockSize.small){ let dig = false; try{ dig = !!ClockStyles.digitalBox; }catch(_){}
+  // (5.42: digital faces shrink too — everything scales from L.R, and the dial-sized circle also holds the Flip astronaut's orbit)
+  if(ClockSize.small){
     const qw = sw/2, qh = shR/2, m = Math.max(8, Math.min(qw, qh)*0.06);
-    if(!dig) L.R = Math.min(qw, qh)*CONFIG.dialFill/2;
-    const half = dig ? 50*L.R/100 : L.R*1.04;              // half the clock's width (the digital box is 92 wide, in dial units)
-    L.cx = Math.min(sx + sw - m - half, sx + qw + qw/2); L.cy = Math.max(sy + m + (dig ? 24*L.R/100 : L.R*1.04), sy + qh/2); }
+    L.R = Math.min(qw, qh)*CONFIG.dialFill/2;
+    const half = L.R*1.04;
+    L.cx = Math.min(sx + sw - m - half, sx + qw + qw/2); L.cy = Math.max(sy + m + half, sy + qh/2); }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
