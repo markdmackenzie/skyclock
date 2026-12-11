@@ -610,7 +610,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.47 · 2026-12-10';
+const BUILD = '5.48 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1869,9 +1869,11 @@ function stageGeometry(){
   if(ClockSize.small){ let dig = false; try{ dig = !!ClockStyles.digitalBox; }catch(_){}   // (the face showing, previews included)
     const qw = sw/2, qh = shR/2, m = Math.max(8, Math.min(qw, qh)*0.06);
     L.R = Math.min(qw, qh)*CONFIG.dialFill/2;
-    if(dig){ const k = L.R/100, g = Math.max(28, 48*k);   /* 5.47: doubled */   // 5.43: digital — tucked into the corner, the same gap above as to the right (room for the Flip astronaut's loop)
-      L.cx = sx + sw - g - 46*k; L.cy = sy + g + 20*k; }
-    else { const half = L.R*1.04; L.cx = Math.min(sx + sw - m - half, sx + qw + qw/2); L.cy = Math.max(sy + m + half, sy + qh/2); } }
+    // 5.48: one corner for every face — the digital box's top-right corner and the analog dial's bounding square's
+    // sit at the same point, the same gap from the top as from the right (5.47: the gap doubled)
+    const k = L.R/100, g = Math.max(28, 48*k);
+    if(dig){ L.cx = sx + sw - g - 46*k; L.cy = sy + g + 20*k; }
+    else { L.cx = sx + sw - g - L.R; L.cy = sy + g + L.R; } }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
