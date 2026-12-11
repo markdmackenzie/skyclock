@@ -627,7 +627,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.70 · 2026-12-10';
+const BUILD = '5.71 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8345,6 +8345,7 @@ const Glass = (()=>{
       if(gW && gH){ const sx = L.w/gW, sy = L.h/gH; for(const b of beads){ b.x *= sx; b.y *= sy; } for(const sp of splashes){ sp.x *= sx; sp.y *= sy; } for(const f of flakes){ f.x *= sx; f.y *= sy; } }
     }
     gW = L.w; gH = L.h; wiper = null;
+    if(old && ow > 0 && (ow !== w || oh !== h)) setTimeout(()=> wipe(1), 350);   // 5.71: after turning the phone, a fresh wipe
     if(!mx){ mx = mk(); mg = mx.getContext('2d'); smx = mk(); smg = smx.getContext('2d'); } mx.width = w; mx.height = h; img = mg.createImageData(w, h);
     smx.width = w; smx.height = h; simg = smg.createImageData(w, h);
   }
@@ -8580,7 +8581,9 @@ const Glass = (()=>{
     // 5.60: the pivot is far below the screen, so the blade crosses almost straight: it clears the whole lower part
     // (the globe and the alarm corner) and leaves only an arc of wet glass along the top
     const W = L.w, H = L.h, px = W/2, py = H*1.6;
-    const r1 = py - Math.max(40, H*0.12), r0 = (py - H)*0.85;                          // reach: short of the top; from just below the bottom edge
+    // 5.71: the blade reaches past the top edge in the middle, so a Small clock in the upper-right corner is wiped whole;
+    // only the window's two top corners stay wet (the arc dips just inside them)
+    const r1 = Math.hypot(py - Math.min(22, H*0.03), W/2*0.82), r0 = (py - H)*0.85;
     const amax = Math.atan2(W/2 + 40, py - H) + 0.06;                                    // far enough that the blade passes the bottom corners
     const a0 = dir > 0 ? -amax : amax;
     lastWipe = performance.now();
