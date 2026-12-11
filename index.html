@@ -407,7 +407,13 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
 #alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:#ffc93c;padding:2px 8px;margin-left:8px;border-radius:7px;border:1px solid rgba(255,201,60,0.35) !important;vertical-align:middle;line-height:1.3}
 #alarmPage #apDay{margin:6px auto 0;display:inline-block}
-.apTime .apDay{position:relative;top:-4px}
+/* 5.49: one baseline for a row's time, AM/PM and day; the switch centred on the time; name and time share a left edge */
+.apTime{display:flex;align-items:baseline;white-space:nowrap}
+.apTime small{align-self:baseline}
+#alarmPage .apTime .apDay{align-self:baseline;margin-left:10px;padding:3px 8px 2px;line-height:1}
+.apRow{align-items:flex-end}
+.apRow .apSw{margin-bottom:5px}
+.apName{margin-left:0 !important}
 #apCal{display:none;position:absolute;inset:0;z-index:5;padding:14px 12px;border-radius:16px;background:rgba(16,22,34,0.98);box-sizing:border-box}
 #apCal.open{display:block}
 #apCal .acHead{display:flex;align-items:center;gap:6px;margin:0 0 10px;min-height:32px}
@@ -610,7 +616,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.48 · 2026-12-10';
+const BUILD = '5.49 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
