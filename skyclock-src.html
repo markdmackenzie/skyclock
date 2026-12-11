@@ -631,7 +631,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.82 · 2026-12-11';
+const BUILD = '5.83 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2160,12 +2160,12 @@ function drawSky(st){
   if(P.glow){ ctx.fillStyle = P.glow; ctx.fillRect(0,0,L.w,L.h); }
 }
 
-function drawSun(st){
+function drawSun(st, mode){                                // 5.83: mode 'halo' (label + glow) | 'disc' | both
   const { az } = st.sun, alt = st.sun.app;                  // apparent altitude
   if(alt < -2*SUN_SEMI_DIAM) return;                        // fully below the horizon
   const p = skyXY(alt, az, st.face);
   const r = sunRadiusPx();
-  if(p.y < p.horizonY){                         // 4.64: labelled like the planets (and tappable by its label)
+  if(p.y < p.horizonY && mode !== 'disc'){      // 4.64: labelled like the planets (and tappable by its label)
     const sc = bodyScale();
     for(const x of Proj.xs(p.x, r*5)) if(x >= 0 && x <= L.w)
       LabelLayer.add({ text:'Sun', x, y:p.y, off:r*1.2 + 5*sc, size:10*sc, color:'rgba(255,255,255,0.75)', prio:-30, optional:false, body:'sun' });
@@ -2176,10 +2176,10 @@ function drawSun(st){
   const core = Color.mix([255,248,225],[255,170,90],low);
   for(const x of Proj.xs(p.x, r*5)){
     if(x < -r*5 || x > L.w + r*5) continue;
-    const halo = ctx.createRadialGradient(x,p.y,0,x,p.y,r*5);
-    halo.addColorStop(0, Color.css(core,0.55)); halo.addColorStop(1, Color.css(core,0));
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x,p.y,r*5,0,Math.PI*2); ctx.fill();
-    SunLife.disc(x, p.y, r, core, low);                    // 5.34: a living disc (was a flat fill)
+    if(mode !== 'disc'){ const halo = ctx.createRadialGradient(x,p.y,0,x,p.y,r*5);
+      halo.addColorStop(0, Color.css(core,0.55)); halo.addColorStop(1, Color.css(core,0));
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x,p.y,r*5,0,Math.PI*2); ctx.fill(); }
+    if(mode !== 'halo') SunLife.disc(x, p.y, r, core, low);   // 5.34: a living disc (was a flat fill)
   }
   ctx.restore();
 }
@@ -2409,7 +2409,7 @@ const LabelLayer = (()=>{
   };
 })();
 
-function drawStars(st){
+function drawStars(st, mode){                                // 5.83: mode 'still' | 'twinkle' (low stars) | all
   const dark = Sim.showAll ? 1 : skyDarkness(st.sun.alt);
   if(dark <= 0) return;
   const limit = 1 + 3*dark, sc = bodyScale();                // faintest magnitude shown
@@ -2423,6 +2423,8 @@ function drawStars(st){
     if(p.x < -4 || p.x > L.w+4) return;
     // Scintillation: stronger near the horizon (more air), none above ~25°
     const amp = 0.5*clamp01(1 - s.alt/25);
+    if(mode && (mode === 'twinkle') !== (amp > 0)) return;
+    if(amp > 0 && mode === 'twinkle' && drawMoon.disc){ const m = drawMoon.disc; if((p.x - m.x)**2 + (p.y - m.y)**2 < (m.r*1.15)**2) return; }   // hidden by the moon
     const flick = amp ? 1 - amp*(0.5 + 0.5*Math.sin(tw*(5 + (i % 7)) + i*2.1)*Math.sin(tw*(3.1 + (i % 5)) + i)) : 1;
     const a = dark * clamp01(limit - s.mag + 0.5) * clamp01((s.alt + 1)/4) * flick;   // fade near horizon
     const r = Math.max(0.45, (4.6 - s.mag)*0.42) * sc;
@@ -2625,6 +2627,7 @@ function drawPlanets(st){
    angle q → angle from "up" on screen). Earthshine on the dark part at night. */
 function drawMoon(st){
   const m = st.sky.moon, es = 1 - EarthshineTone.step(st);   // 1 = night; stepped every frame
+  drawMoon.disc = null;
   if(m.alt < -1) return;
   const p = apparentXY(m.alt, m.az, st);
   // Drawn size: the sun's disc stands for its mean 0.2666° semi-diameter; the
@@ -2634,6 +2637,7 @@ function drawMoon(st){
   const th = m.limbFromZenith*DEG, limb = Math.atan2(-Math.cos(th), -Math.sin(th));
   // Lunar north: axis PA − q counter-clockwise from the zenith → rotation that puts it up
   const q = parallacticAt(m.ra, m.dec, st), lunarUp = -(m.axisPA - q)*DEG;
+  drawMoon.disc = { x: p.x, y: p.y, r };
   if(m.alt > 0){                                 // 4.64: labelled like the planets
     const sc = bodyScale();
     for(const x of Proj.xs(p.x, r*6)) if(x >= 0 && x <= L.w)
@@ -9359,6 +9363,24 @@ const HandWx = (()=>{
      lower resolution for the glass layers, its blurred view re-read less often, fewer drops.
    • In the test bench a small readout (top left) shows frames drawn per second, ms per frame, the
      level, and where the time goes (sky · clouds · rain/snow · clock and ink · glass).            */
+const Bg = (()=>{
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  let at = 0, key = '', simAt = 0;
+  return {
+    need(st){
+      const now = performance.now();
+      if(c.width !== canvas.width || c.height !== canvas.height){ c.width = canvas.width; c.height = canvas.height; key = ''; }
+      const k = [L.w, L.h, L.dpr, L.fullW, L.fullH, (st.face || 0).toFixed(2), st.loc.lat, st.loc.lon, NightDim.d.toFixed(3), Sim.showAll ? 1 : 0, CONFIG.weatherDraw ? 1 : 0].join('|');
+      const jump = Math.abs((st.now - simAt) - (now - at)) > 2500;   // the clock's time ran ahead (test bench)
+      const live = labelFade() > 0 || labelsAlways || UI.t > 0.005;
+      if(live || jump || k !== key || now - at > 1000){ key = k; at = now; simAt = st.now; return true; }
+      return false;
+    },
+    save(){ g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1; g.drawImage(canvas, 0, 0); g.globalCompositeOperation = 'source-over'; },
+    blit(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(c, 0, 0); ctx.restore(); }
+  };
+})();
+
 const Perf = (()=>{
   let ms = 0, level = 0, since = performance.now(), frames = 0, shown = 0, hud = null, last = performance.now();
   const acc = {}, sec = {};
@@ -9443,16 +9465,28 @@ function frame(ts){
   if(lastT){ fpsAcc += ts-lastT; fpsN++; } lastT = ts;
 
   NightDim.step(ts);
-  drawSky(State);
-  // 4.91: night dimming, stage 1 — the sky's colour alone (before the stars and planets): with stage 2
-  // (in drawDial) the sky ends at 20 %, while stars, planets and weather keep 50 % — still a night sky
-  if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.6*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }
+  // 5.83: the background (sky, the still stars, planets, moon, the sun's glow) is painted about once a second into a
+  // stored picture, and each frame starts by copying it; painted fresh every frame while the labels show, while the
+  // night dimming fades, after a jump in time (test bench) or a layout change. The twinkling stars low in the sky and
+  // the sun's living disc are drawn every frame on top.
+  const bgNew = Bg.need(State);
+  if(bgNew){
+    drawSky(State);
+    // 4.91: night dimming, stage 1 — the sky's colour alone (before the stars and planets): with stage 2
+    // (in drawDial) the sky ends at 20 %, while stars, planets and weather keep 50 % — still a night sky
+    if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.6*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }
+  } else Bg.blit();
   LabelLayer.reset();
   LocGadget.layout(State);
-  drawStars(State);
-  drawPlanets(State);
-  drawMoon(State);
-  drawSun(State);
+  if(bgNew){
+    drawStars(State, 'still');
+    drawPlanets(State);
+    drawMoon(State);
+    drawSun(State, 'halo');
+    Bg.save();
+  }
+  drawStars(State, 'twinkle');
+  drawSun(State, 'disc');
   GreenFlash.draw(State);                               // 4.98
   // 4.01: things high in the sky — the ISS, satellites, shooting stars — go behind the clouds
   ISS.draw(State);
