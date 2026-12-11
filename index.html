@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.61 · 2026-12-10';
+const BUILD = '5.62 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8211,7 +8211,8 @@ const Glass = (()=>{
   const newBead = (x, y, r) => ({ x, y, r, vy: 0, run: false, ax: 0.8 + Math.random()*0.45, rot: (Math.random() - 0.5)*1.2 });
   const mk = () => document.createElement('canvas');
   const b1 = mk(), b1g = b1.getContext('2d'), b2 = mk(), b2g = b2.getContext('2d'), lay = mk(), lg = lay.getContext('2d');
-  const shp = mk(), shg = shp.getContext('2d'), bl = mk(), blg = bl.getContext('2d'), bm = mk(), bmg = bm.getContext('2d');
+  const shp = mk(), shg = shp.getContext('2d'), bl = mk(), blg = bl.getContext('2d'), bm = mk(), bmg = bm.getContext('2d'), br = mk(), brg = br.getContext('2d');
+  let cacheT = 0;
   // a bead: a dark rim below (it bends the bright sky above into it), a bright cap and a glint at the top
   const sprite = (()=>{ const S = 64, c = mk(); c.width = c.height = S; const q = c.getContext('2d'), m = S/2, r = S/2 - 2;
     let g = q.createRadialGradient(m, m + r*0.25, r*0.2, m, m, r);
@@ -8287,9 +8288,13 @@ const Glass = (()=>{
       if(b.y > L.h + 10){ beads.splice(beads.indexOf(b), 1); }
     }
     // the wiper
-    if(wiper){ const t = (performance.now() - wiper.t0)/wiper.dur;
+    if(wiper){
+      // 5.62: driven by its own clock, advanced at most 1/30 s a frame — a slow frame slows it, never makes it jump.
+      // Across (1.2 s), a beat (0.35 s), back (1.2 s).
+      wiper.el += Math.min(dt, 1/30); const SW = 1.2, BEAT = 0.35, el = wiper.el, t = el/(2*SW + BEAT);
       const ease = x => x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2;
-      const u = Math.min(1, t), a = wiper.a0 + (wiper.a1 - wiper.a0)*ease(u < 0.5 ? u*2 : (1 - u)*2);   // 5.60: a full cycle — across and back
+      const ph = el < SW ? el/SW : el < SW + BEAT ? 1 : Math.max(0, 1 - (el - SW - BEAT)/SW);
+      const a = wiper.a0 + (wiper.a1 - wiper.a0)*ease(Math.min(1, ph));
       const lo = Math.min(wiper.prev, a), hi = Math.max(wiper.prev, a); wiper.prev = a; wiper.cur = a;
       const { px, py, r0, r1 } = wiper;
       for(let y = 0; y < gh; y++) for(let x = 0; x < gw; x++){ const cx = (x + 0.5)*CELL - px, cy = (y + 0.5)*CELL - py, d = Math.hypot(cx, cy);
@@ -8317,7 +8322,10 @@ const Glass = (()=>{
     if(b1.width !== w1 || b1.height !== h1){ b1.width = w1; b1.height = h1; }
     if(b2.width !== w2 || b2.height !== h2){ b2.width = w2; b2.height = h2; }
     b1g.imageSmoothingEnabled = b2g.imageSmoothingEnabled = true;
-    b1g.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, w1, h1); b2g.drawImage(b1, 0, 0, w2, h2);
+    // 5.62: what's behind the glass is re-read at most ~8 times a second (and not at all while the wiper sweeps):
+    // the scene barely changes between frames, and reading the whole stage back is the costly part
+    const fresh = !wiper && (now - cacheT > 120 || b1.width !== w1);
+    if(fresh){ b1g.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, w1, h1); b2g.drawImage(b1, 0, 0, w2, h2); }
     // 2 · through the wetness mask (soft-edged: the grid stretched up)
     const o = img.data; for(let i = 0, j = 3; i < wet.length; i++, j += 4){ o[j - 3] = o[j - 2] = o[j - 1] = 255; o[j] = Math.round(255*Math.min(1, wet[i]*1.05)); }
     mg.putImageData(img, 0, 0);
@@ -8333,16 +8341,22 @@ const Glass = (()=>{
     // each drop is a lens: a wide patch of the sharp picture behind it, shrunk and turned over. Done in two half-size
     // layers (the patches, then the drops' shapes as a mask) — no per-drop clipping, so hundreds stay cheap
     const hs = 0.5*d, hw = Math.round(W*hs), hh = Math.round(H*hs);
-    for(const c of [shp, bl, bm]) if(c.width !== hw || c.height !== hh){ c.width = hw; c.height = hh; }
-    shg.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, hw, hh);
-    blg.setTransform(1, 0, 0, 1, 0, 0); blg.clearRect(0, 0, hw, hh); bmg.setTransform(1, 0, 0, 1, 0, 0); bmg.clearRect(0, 0, hw, hh); bmg.fillStyle = '#fff';
+    let resized = false; for(const c of [shp, bl, bm, br]) if(c.width !== hw || c.height !== hh){ c.width = hw; c.height = hh; resized = true; }
+    if(fresh || resized){ cacheT = now;                                // the patches behind the drops, refreshed with the blur
+      shg.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, hw, hh);
+      brg.setTransform(1, 0, 0, 1, 0, 0); brg.clearRect(0, 0, hw, hh);
+      for(const b of beads){ if(b.r <= 1.4) continue;
+        const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot, span = Math.max(r, ry)*7;
+        const c = Math.cos(rot)*hs, sn = Math.sin(rot)*hs;
+        brg.setTransform(c, sn, sn, -c, b.x*hs, b.y*hs);                // rotated, and flipped top to bottom
+        brg.drawImage(shp, (b.x - span/2)*hs, (b.y - span/2)*hs, span*hs, span*hs, -r*1.05, -ry*1.05, 2.1*r, 2.1*ry); } }
+    // every frame: just the drops' shapes (cheap), so a wiped drop vanishes at once
+    bmg.setTransform(1, 0, 0, 1, 0, 0); bmg.clearRect(0, 0, hw, hh); bmg.fillStyle = '#fff';
     for(const b of beads){ if(b.r <= 1.4) continue;
-      const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot, span = Math.max(r, ry)*7;
-      const c = Math.cos(rot)*hs, sn = Math.sin(rot)*hs;
-      blg.setTransform(c, sn, sn, -c, b.x*hs, b.y*hs);                  // rotated, and flipped top to bottom
-      blg.drawImage(shp, (b.x - span/2)*hs, (b.y - span/2)*hs, span*hs, span*hs, -r*1.05, -ry*1.05, 2.1*r, 2.1*ry);
+      const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot, c = Math.cos(rot)*hs, sn = Math.sin(rot)*hs;
       bmg.setTransform(c, sn, -sn, c, b.x*hs, b.y*hs); bmg.beginPath(); bmg.ellipse(0, 0, r, ry, 0, 0, Math.PI*2); bmg.fill(); }
-    blg.setTransform(1, 0, 0, 1, 0, 0); blg.globalCompositeOperation = 'destination-in'; blg.drawImage(bm, 0, 0); blg.globalCompositeOperation = 'source-over';
+    blg.setTransform(1, 0, 0, 1, 0, 0); blg.globalCompositeOperation = 'copy'; blg.drawImage(br, 0, 0);
+    blg.globalCompositeOperation = 'destination-in'; blg.drawImage(bm, 0, 0); blg.globalCompositeOperation = 'source-over';
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.95*dim; ctx.drawImage(bl, 0, 0, hw, hh, 0, 0, W*d, H*d); ctx.restore();
     for(const b of beads){ const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot;
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(rot); ctx.globalAlpha = dim*(b.r > 1.4 ? 1 : 0.75); ctx.drawImage(sprite, -r, -ry, 2*r, 2*ry); ctx.restore(); }
@@ -8368,7 +8382,7 @@ const Glass = (()=>{
     const r1 = py - Math.max(40, H*0.12), r0 = (py - H)*0.85;                          // reach: short of the top; from just below the bottom edge
     const amax = Math.atan2(W/2 + 40, py - H) + 0.06;                                    // far enough that the blade passes the bottom corners
     const a0 = dir > 0 ? -amax : amax;
-    wiper = { t0: performance.now(), dur: 1700, a0, a1: -a0, prev: a0, cur: a0, px, py, r0, r1 }; Render.kick(); return true;
+    wiper = { el: 0, a0, a1: -a0, prev: a0, cur: a0, px, py, r0, r1 }; Render.kick(); return true;
   }
   // a swipe anywhere on the clock: quick, mostly sideways
   let sw = null;
