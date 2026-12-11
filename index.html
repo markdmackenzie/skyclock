@@ -476,6 +476,11 @@ body.sp-open #handle,body.sp-open #nightTip{display:none !important}
 /* 5.43: a settings-style row between the name and the buttons: SIZE on the left, a quiet two-way switch on the right */
 #spSizeRow,.spRow2{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 0;padding:8px 2px 2px;border-top:1px solid rgba(255,255,255,0.09)}
 .spRow2{border-top:none;margin-top:2px;padding-top:4px}   /* 5.51: Seconds under Size, one group */
+/* 5.70: the face group (name, size, random daily) then a divider, then Seconds — which applies to every face */
+#spSizeRow{border-top:none;margin-top:8px;padding-top:2px}
+#spAutoRow{min-height:32px}
+#spSecRow{border-top:1px solid rgba(255,255,255,0.09);margin-top:8px;padding-top:8px}
+#spAutoRow .apSw{transform:scale(0.85);transform-origin:right center}
 #spSizeRow > span,.spRow2 > span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
 #spSize,#spSec{display:flex;width:180px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)}
 #spSize button,#spSec button{flex:1;font-family:inherit;font-size:13px;letter-spacing:.1em;height:26px;border-radius:7px;color:rgba(255,255,255,0.6);background:none;border:none;cursor:pointer;transition:background .15s,color .15s}
@@ -573,6 +578,7 @@ html.lt #tbEvents{font-size:16.5px}
       <div id="spInfo"><div id="spName"></div><div id="spCount"></div></div>
       <button id="spNext" aria-label="Next style">›</button></div>
     <div id="spSizeRow"><span>Size</span><div id="spSize" class="spSeg" role="group" aria-label="Clock size"><button data-sz="regular">Large</button><button data-sz="small">Small</button></div></div>
+    <div id="spAutoRow" class="spRow2"><span>Random style daily</span><label class="apSw"><input type="checkbox" id="spAuto"><span></span></label></div>
     <div id="spSecRow" class="spRow2"><span>Seconds</span><div id="spSec" class="spSeg" role="group" aria-label="Second hand"><button data-sh="sweep">Sweep</button><button data-sh="tick">Tick</button><button data-sh="off">Off</button></div></div>
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
@@ -621,7 +627,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.69 · 2026-12-10';
+const BUILD = '5.70 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6183,11 +6189,14 @@ const StylePicker = (()=>{
   let size0 = null;
   const sizeUI = ()=> el.querySelectorAll('#spSize button').forEach(b => b.classList.toggle('on', b.dataset.sz === ClockSize.value));
   $('spSize').addEventListener('click', e => { const b = e.target.closest('button[data-sz]'); if(!b) return; ClockSize.set(b.dataset.sz); sizeUI(); });
-  let sec0 = null;                                           // 5.51: the second hand lives here now
+  let sec0 = null, auto0 = null;                             // 5.51: the second hand lives here now
+  // 5.70: the daily random style — the same setting as Settings › "Random style daily"; changing either changes both
+  const autoUI = ()=>{ $('spAuto').checked = AutoStyle.on; };
+  $('spAuto').addEventListener('change', e => { AutoStyle.set(e.target.checked); Settings.refresh && Settings.refresh(); });
   const secUI = ()=> el.querySelectorAll('#spSec button').forEach(b => b.classList.toggle('on', b.dataset.sh === Settings.secondHand));
   $('spSec').addEventListener('click', e => { const b = e.target.closest('button[data-sh]'); if(!b) return; Settings.setSecondHand(b.dataset.sh); secUI(); });
   function show(){
-    const s = ClockStyles.list[i]; ClockStyles.preview(s.id); sizeUI(); secUI();
+    const s = ClockStyles.list[i]; ClockStyles.preview(s.id); sizeUI(); secUI(); autoUI();
     $('spName').textContent = s.name;
     $('spCount').textContent = `${i + 1} of ${ClockStyles.list.length}`;
   }
@@ -6195,13 +6204,13 @@ const StylePicker = (()=>{
   function open(){
     i = Math.max(0, ClockStyles.list.findIndex(s => s.id === ClockStyles.current.id));
     wasSide = Side.isOpen(); if(wasSide) Side.close();
-    size0 = ClockSize.value; sec0 = Settings.secondHand;
+    size0 = ClockSize.value; sec0 = Settings.secondHand; auto0 = AutoStyle.on;
     isOpen = true; el.classList.add('open'); document.body.classList.add('sp-open'); NightDim.hideTip && NightDim.hideTip(); show();
     stageGeometry(); requestAnimationFrame(()=> stageGeometry());   // (once the bar has its size)
   }
   function close(keep){
     if(!isOpen) return;
-    if(keep) ClockStyles.commit(); else { if(size0 && size0 !== ClockSize.value) ClockSize.set(size0); if(sec0 && sec0 !== Settings.secondHand) Settings.setSecondHand(sec0); ClockStyles.cancel(); }
+    if(keep) ClockStyles.commit(); else { if(size0 && size0 !== ClockSize.value) ClockSize.set(size0); if(sec0 && sec0 !== Settings.secondHand) Settings.setSecondHand(sec0); if(auto0 != null && auto0 !== AutoStyle.on) AutoStyle.set(auto0); ClockStyles.cancel(); }
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('sp-open'); stageGeometry();
     if(wasSide) Side.open();
     Settings.refresh && Settings.refresh();
@@ -6278,7 +6287,7 @@ const Settings = (()=>{
       get: ()=> Glass.on ? 'on' : 'off', set: v => Glass.set(v === 'on') },
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
-    { key:'autoStyle', name:'Automatically change the clock style once a day', note:'At 3 AM: a new face and size, chosen at random', opts:[['on','On'], ['off','Off']],
+    { key:'autoStyle', name:'Random style daily', note:'At 3 AM, a new face and size, chosen at random', opts:[['on','On'], ['off','Off']],
       get: ()=> AutoStyle.on ? 'on' : 'off', set: v => AutoStyle.set(v === 'on') },
     { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name + (ClockSize.small ? ' · Small' : ' · Large'); }, act: ()=> StylePicker.open() },
     { key:'timefmt', name:'Time format', get note(){ return this.get() === 'system' ? (TimeFmt.h24 ? 'Following this device: 24-hour' : 'Following this device: 12-hour') : ''; },
