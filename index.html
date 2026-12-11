@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.68 · 2026-12-10';
+const BUILD = '5.69 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6234,12 +6234,18 @@ const AutoStyle = (()=>{
     ClockSize.set(Math.random() < 0.5 ? 'small' : 'regular');
     Settings.refresh && Settings.refresh();
   }
-  function check(){
+  /** fade: true while the clock is on screen at 3 AM (it fades across); false on opening or coming back to the app —
+      then it simply opens as the new face (5.69) */
+  function check(fade){
     if(!on || t0 || StylePicker.isOpen) return;
     const k = dayKey(Date.now());
-    if(k !== Store.get('autoStyleDay', k)){ Store.set('autoStyleDay', k); t0 = performance.now(); swapped = false; Render.kick(2*FADE + 400); }
+    if(k === Store.get('autoStyleDay', k)) return;
+    Store.set('autoStyleDay', k);
+    if(fade){ t0 = performance.now(); swapped = false; Render.kick(2*FADE + 400); } else { try{ change(); }catch(_){} }
   }
-  setInterval(check, 30000); document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(check, 1500); });
+  setInterval(()=>{ if(!document.hidden) check(true); }, 30000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(false); });   // back to the app: straight to the new face
+  setTimeout(()=> check(false), 0);                                                         // opening the clock: the same
   return {
     get on(){ return on; }, set(v){ on = !!v; Store.set('autoStyle', on); if(on) Store.set('autoStyleDay', dayKey(Date.now())); },
     /** 0…1, multiplied into the dial's opacity while it changes */
