@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.54 · 2026-12-10';
+const BUILD = '5.55 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6379,6 +6379,7 @@ const Alarms = (()=>{
     if(days === 0) return 'today';
     if(days === 1) return 'tomorrow';
     if(days <= 6) return DAYS[d.getDay()];
+    if(d.getFullYear() !== n.getFullYear()) return `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`;   // 5.55: another year: 'Dec 2, 2027'
     return `${MONTHS[d.getMonth()]} ${ord(d.getDate())}`;
   }
   /** short form for the clock's alarm list: '' within a day, else 'Wed' or 'Dec 22' */
