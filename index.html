@@ -603,7 +603,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.39 · 2026-12-10';
+const BUILD = '5.40 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6035,7 +6035,7 @@ const ClockStyles = (()=>{
         g.restore();
       },
       hour(a){ stick(a, 93.5, 0, 1.1, '#ff8a3d', 'butt'); },          // 5.12: a thin orange hand, centre to the tick ends
-      cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); } })); }
+      cap(){ hub(1.8, '#ff8a3d'); } })); }                          // 5.40: just the orange hub, no white ring
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
 
   let cur = Store.get('clockStyle', 'bubble'); if(!ST.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
