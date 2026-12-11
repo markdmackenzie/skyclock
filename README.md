@@ -1,0 +1,33 @@
+# Sky Clock
+
+A living-sky clock: the real sky for your place and time (sun, moon, planets, stars, weather) behind a choice of 22 clock faces, with alarms. One self-contained web page.
+
+**Live:** https://markdmackenzie.github.io/skyclock/
+© Mark MacKenzie, with help from Claude.
+
+## What's in this repository
+
+| Item | What it is |
+|---|---|
+| `index.html` | The clock as the website serves it. Built from `skyclock-src.html` by `strip.py` (comments and indentation removed; the code is identical). Don't edit it by hand. |
+| `skyclock-src.html` | The clock's source, fully commented. All changes are made here. |
+| `strip.py` | Publish step: builds `index.html` and `version.json` from the source. Run `python3 strip.py`. |
+| `version.json` | The current build number. Open clocks check it to know a new build is out, so it must change with every publish (`strip.py` does this). |
+| `apple-touch-icon.png` | The icon used when the clock is added to a home screen. |
+| `_config.yml` | GitHub Pages setting that keeps `native/` out of the website. |
+| `cities/` | City names for the location picker's zoomed-in map, one small file per map tile, loaded only when needed. |
+| `coast/` | Detailed coastlines for the zoomed-in map, also loaded tile by tile. |
+| `native/` | The iPhone app project (Capacitor, Xcode). Not part of the website. Setup steps in `native/README.md`. |
+| `archive/` | Earlier builds kept for comparison (`skyclock-5.82.html`: the build before the background-drawing rework). |
+| `skyclock-prototype.html` | The original first clock (Dec 4, 2026), kept for the project's history. |
+| `contents.html` | A small menu page linking to the clock and the prototype. |
+
+## Publishing a build
+
+1. Edit `skyclock-src.html` and bump `const BUILD = '…'`.
+2. `python3 strip.py` (writes `index.html` and `version.json`).
+3. Commit `skyclock-src.html`, `index.html` and `version.json`, then push.
+
+## Test bench
+
+Add `?bench` to the address (or Settings → Test bench) for time, place and weather controls and a live performance readout in the top-left corner. Nothing changed there is saved.
