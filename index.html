@@ -461,10 +461,16 @@ body.sp-open #handle,body.sp-open #nightTip{display:none !important}
 #spInfo{flex:1;min-width:0}
 #spName{font-size:19px;letter-spacing:.1em;text-transform:uppercase;font-weight:400}
 #spCount{font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,0.5);margin-top:1px}
-#spBtns{display:flex;gap:8px;margin-top:6px}
-#spSize{display:flex;gap:0;margin:6px auto 0;width:max-content;border:1px solid rgba(255,255,255,0.22);border-radius:9px;overflow:hidden}   /* 5.35 */
-#spSize button{font-family:inherit;font-size:13px;letter-spacing:.08em;height:28px;padding:0 16px;color:rgba(255,255,255,0.75);background:none;border:none;cursor:pointer}
-#spSize button.on{background:rgba(240,232,212,0.92);color:#101418}
+#spBtns{display:flex;gap:8px;margin-top:10px}
+.setRow.setDanger{margin-top:14px;border-top:1px solid rgba(255,255,255,0.12)}   /* 5.43: Restore defaults, set apart at the bottom */
+.setRow.setDanger .seg button{color:#ff8a7a}
+.setRow.setDanger.armed .seg button{background:#c8442f !important;color:#fff !important;border-color:#c8442f !important}
+/* 5.43: a settings-style row between the name and the buttons: SIZE on the left, a quiet two-way switch on the right */
+#spSizeRow{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 0;padding:8px 2px 2px;border-top:1px solid rgba(255,255,255,0.09)}
+#spSizeRow > span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
+#spSize{display:flex;width:160px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)}
+#spSize button{flex:1;font-family:inherit;font-size:13px;letter-spacing:.1em;height:26px;border-radius:7px;color:rgba(255,255,255,0.6);background:none;border:none;cursor:pointer;transition:background .15s,color .15s}
+#spSize button.on{background:rgba(255,255,255,0.18);color:#fff}
 #spBtns button{flex:1;height:34px;border-radius:9px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
 #spBtns #spUse{color:#101418;background:rgba(240,232,212,0.92);border-color:transparent}
@@ -556,7 +562,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spRow"><button id="spPrev" aria-label="Previous style">‹</button>
       <div id="spInfo"><div id="spName"></div><div id="spCount"></div></div>
       <button id="spNext" aria-label="Next style">›</button></div>
-    <div id="spSize" role="group" aria-label="Clock size"><button data-sz="regular">Regular</button><button data-sz="small">Small</button></div>
+    <div id="spSizeRow"><span>Size</span><div id="spSize" role="group" aria-label="Clock size"><button data-sz="regular">Large</button><button data-sz="small">Small</button></div></div>
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
@@ -603,7 +609,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.42 · 2026-12-10';
+const BUILD = '5.43 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1859,11 +1865,12 @@ function stageGeometry(){
   L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
   // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
   // (5.42: digital faces shrink too — everything scales from L.R, and the dial-sized circle also holds the Flip astronaut's orbit)
-  if(ClockSize.small){
+  if(ClockSize.small){ let dig = false; try{ dig = !!ClockStyles.digitalBox; }catch(_){}   // (the face showing, previews included)
     const qw = sw/2, qh = shR/2, m = Math.max(8, Math.min(qw, qh)*0.06);
     L.R = Math.min(qw, qh)*CONFIG.dialFill/2;
-    const half = L.R*1.04;
-    L.cx = Math.min(sx + sw - m - half, sx + qw + qw/2); L.cy = Math.max(sy + m + half, sy + qh/2); }
+    if(dig){ const k = L.R/100, g = Math.max(14, 24*k);   // 5.43: digital — tucked into the corner, the same gap above as to the right (room for the Flip astronaut's loop)
+      L.cx = sx + sw - g - 46*k; L.cy = sy + g + 20*k; }
+    else { const half = L.R*1.04; L.cx = Math.min(sx + sw - m - half, sx + qw + qw/2); L.cy = Math.max(sy + m + half, sy + qh/2); } }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
@@ -6001,11 +6008,12 @@ const ClockStyles = (()=>{
         // the dial where the hand's tip would be, always the same way up (head to the upper right)
         const sh = Settings.secondHand;
         if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99 && MMU.complete && MMU.naturalWidth){
-          const a = ((sh === 'tick' ? Math.floor(w.s) : w.s)*6 - 90)*DEG, r = 84*k, hh = 20*k, ww = hh*MMU.naturalWidth/MMU.naturalHeight;
+          const a = ((sh === 'tick' ? Math.floor(w.s) : w.s)*6 - 90)*DEG, sm = ClockSize.small, r = 84*k, hh = (sm ? 16 : 20)*k, ww = hh*MMU.naturalWidth/MMU.naturalHeight;
+          const rx = sm ? 58*k : r, ry = sm ? 30*k : r;            // 5.43: Small: a snug loop round the box, so he stays on screen in the corner
           g.save(); g.globalAlpha = A*(1 - NightDim.d);
           g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 3*k; g.shadowOffsetX = 0.8*k; g.shadowOffsetY = 1.2*k;
           g.imageSmoothingQuality = 'high';
-          g.drawImage(MMU, cx + Math.cos(a)*r - ww/2, cy + Math.sin(a)*r - hh/2, ww, hh);
+          g.drawImage(MMU, cx + Math.cos(a)*rx - ww/2, cy + Math.sin(a)*ry - hh/2, ww, hh);
           g.restore();
         }
         // the wrapper: brass outline, smoky glass fill
@@ -6150,7 +6158,7 @@ const Settings = (()=>{
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
-    { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name + (ClockSize.small ? ' · Small' : ''); }, act: ()=> StylePicker.open() },
+    { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name + (ClockSize.small ? ' · Small' : ' · Large'); }, act: ()=> StylePicker.open() },
     { key:'timefmt', name:'Time format', get note(){ return this.get() === 'system' ? (TimeFmt.h24 ? 'Following this device: 24-hour' : 'Following this device: 12-hour') : ''; },
       opts:[['12','AM/PM'], ['24','24-hour'], ['system','System']],
       get: ()=> TimeFmt.mode, set: v => { TimeFmt.set(v); Render.kick(); } },
@@ -6167,7 +6175,16 @@ const Settings = (()=>{
     { key:'start', name:'When the clock opens', radio:true,
       opts:[['last','Show the last place I chose'], ['current','Show my current location']],
       get: ()=> Store.get('startLoc', 'last'), set: v => Store.set('startLoc', v) },
+    // 5.43: back to a first launch — every setting, the place, alarms, favourites, caches: all of it
+    { key:'reset', name:'Restore defaults', button:true, danger:true,
+      get note(){ return armed ? 'Tap again to erase everything and start fresh' : 'Settings, location, alarms and everything else saved — as on first launch'; },
+      get label(){ return armed ? 'Confirm' : 'Restore'; },
+      act(){ if(!armed){ armed = true; render(); clearTimeout(armT); armT = setTimeout(()=>{ armed = false; render(); }, 4000); return; }
+        try{ window.SkyClockNative && window.SkyClockNative.alarms && window.SkyClockNative.alarms([]); }catch(_){}   // a native wrapper: drop its alarms too
+        for(const st of [localStorage, sessionStorage]) try{ Object.keys(st).filter(k => k.startsWith('skyclock.')).forEach(k => st.removeItem(k)); }catch(_){}
+        location.reload(); } },
   ];
+  let armed = false, armT = null;
   const awakeNote = ()=> !KeepAwake.supported ? 'Not available in this browser'
     : KeepAwake.on ? (KeepAwake.active ? 'On while the clock is showing — uses more battery' : 'Waiting for the clock to be in view')
     : 'For nightstand use — the screen won’t dim or lock';
@@ -6175,7 +6192,7 @@ const Settings = (()=>{
     const box = $('settings');
     box.innerHTML = '<div class="ap">' + ITEMS.map(it => {
       const cur = it.get ? it.get() : null, note = it.key === 'awake' ? awakeNote() : it.note;
-      if(it.button) return `<div class="setRow"><div><div class="setName">${it.name}</div><div class="setNote">${it.note}</div></div>`
+      if(it.button) return `<div class="setRow${it.danger ? ' setDanger' + (armed ? ' armed' : '') : ''}"><div><div class="setName">${it.name}</div><div class="setNote">${it.note}</div></div>`
         + `<div class="seg"><button data-k="${it.key}" data-v="go">${it.label}</button></div></div>`;
       if(it.radio) return `<div class="setRow setRadio"><div class="setName">${it.name}</div><div role="radiogroup" aria-label="${it.name}">`
         + it.opts.map(([v, t]) => `<button class="radio${v === cur ? ' on' : ''}" role="radio" aria-checked="${v === cur}" data-k="${it.key}" data-v="${v}">`
