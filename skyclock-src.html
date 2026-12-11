@@ -631,7 +631,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.83 · 2026-12-11';
+const BUILD = '5.84 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2168,7 +2168,7 @@ function drawSun(st, mode){                                // 5.83: mode 'halo' 
   if(p.y < p.horizonY && mode !== 'disc'){      // 4.64: labelled like the planets (and tappable by its label)
     const sc = bodyScale();
     for(const x of Proj.xs(p.x, r*5)) if(x >= 0 && x <= L.w)
-      LabelLayer.add({ text:'Sun', x, y:p.y, off:r*1.2 + 5*sc, size:10*sc, color:'rgba(255,255,255,0.75)', prio:-30, optional:false, body:'sun' });
+      LabelLayer.add({ text:'Sun', x, y:p.y, r, off:r*1.2 + 5*sc, size:10*sc, color:'rgba(255,255,255,0.75)', prio:-30, optional:false, body:'sun' });
   }
   ctx.save();
   ctx.beginPath(); ctx.rect(0,0,L.w,p.horizonY); ctx.clip();  // horizon hides the lower limb
@@ -2374,6 +2374,9 @@ const LabelLayer = (()=>{
       const fade = labelFade(); if(fade <= 0) return;
       const ctx = Ink.g;                                      // 4.63: label text is ink (coloured by the sky behind it)
       ctx.save(); ctx.globalAlpha = fade*NightDim.sky; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      // 5.84: the bodies themselves are in the way too: no label is drawn over another planet, the moon, the sun or a named star
+      // (a label's own body never blocks it: its spots all sit off the body's edge)
+      for(const l of queue) if(l.r > 0){ const r = Math.max(2.5, l.r) + 1.5; placed.push({ x:l.x - r, y:l.y - r, w:2*r, h:2*r, body:true }); }
       for(const l of queue.sort((a, b) => a.prio - b.prio)){
         ctx.font = `${Math.round(l.size*TextSize.canvas())}px ${FONT}`;
         const w = ctx.measureText(l.text).width, h = l.size*1.15, o = l.off, d = o*0.75;
@@ -2431,7 +2434,7 @@ function drawStars(st, mode){                                // 5.83: mode 'stil
     ctx.fillStyle = Color.css(bvColor(s.bv), a);
     ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
     if(s.name && s.mag < 1.6 && dark > 0.5)
-      LabelLayer.add({ text:s.name, x:p.x, y:p.y, off:r + 4*sc, size:9*sc, color:`rgba(200,210,235,${0.45*dark})`,
+      LabelLayer.add({ text:s.name, x:p.x, y:p.y, r, off:r + 4*sc, size:9*sc, color:`rgba(200,210,235,${0.45*dark})`,
                        prio: 100 + s.mag, optional:true });
   });
   ctx.restore();
@@ -2614,7 +2617,7 @@ function drawPlanets(st){
       // (no glow halo around planets — removed in 3.41)
       ctx.save(); ctx.translate(x, p.y); drawPlanetBody(pl, r, a, st); ctx.restore();
       {
-        LabelLayer.add({ text:S.label, x, y:p.y, off:r*(pl.name === 'saturn' ? 2.4 : 1.2) + 5*sc, size:10*sc,
+        LabelLayer.add({ text:S.label, x, y:p.y, r:r*(pl.name === 'saturn' ? 2.2 : 1), off:r*(pl.name === 'saturn' ? 2.4 : 1.2) + 5*sc, size:10*sc,
                          color:`rgba(255,255,255,${0.7*a})`, prio: pl.mag, optional:false, body: pl.name });
       }
     }
@@ -2641,7 +2644,7 @@ function drawMoon(st){
   if(m.alt > 0){                                 // 4.64: labelled like the planets
     const sc = bodyScale();
     for(const x of Proj.xs(p.x, r*6)) if(x >= 0 && x <= L.w)
-      LabelLayer.add({ text:'Moon', x, y:p.y, off:r*1.2 + 5*sc, size:10*sc, color:'rgba(255,255,255,0.75)', prio:-29, optional:false, body:'moon' });
+      LabelLayer.add({ text:'Moon', x, y:p.y, r, off:r*1.2 + 5*sc, size:10*sc, color:'rgba(255,255,255,0.75)', prio:-29, optional:false, body:'moon' });
   }
   const sky = skyPaints(st);
   const cres = clamp01(1 - k/0.5), esAmt = es*cres*cres*(3 - 2*cres);   // night × crescent thinness
@@ -3492,7 +3495,7 @@ const ISS = (()=>{
       icon(ctx, S, ISS_GOLD(v*(0.75 + 0.25*bright)));
       ctx.restore();
       screen = { x:p.x, y:p.y, r:S }; Render.mark(30);
-      LabelLayer.add({ text:'ISS', x:p.x, y:p.y, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false, body:'iss' });
+      LabelLayer.add({ text:'ISS', x:p.x, y:p.y, r:rr, off:rr + 5*sc, size:10*sc, color:`rgba(255,255,255,${(0.75*v).toFixed(3)})`, prio:-5, optional:false, body:'iss' });
     }
   }
   /** where the ISS will appear, kept on screen: horizon / left / right edge */
