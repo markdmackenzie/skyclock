@@ -462,6 +462,9 @@ body.sp-open #handle,body.sp-open #nightTip{display:none !important}
 #spName{font-size:19px;letter-spacing:.1em;text-transform:uppercase;font-weight:400}
 #spCount{font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,0.5);margin-top:1px}
 #spBtns{display:flex;gap:8px;margin-top:6px}
+#spSize{display:flex;gap:0;margin:6px auto 0;width:max-content;border:1px solid rgba(255,255,255,0.22);border-radius:9px;overflow:hidden}   /* 5.35 */
+#spSize button{font-family:inherit;font-size:13px;letter-spacing:.08em;height:28px;padding:0 16px;color:rgba(255,255,255,0.75);background:none;border:none;cursor:pointer}
+#spSize button.on{background:rgba(240,232,212,0.92);color:#101418}
 #spBtns button{flex:1;height:34px;border-radius:9px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
 #spBtns #spUse{color:#101418;background:rgba(240,232,212,0.92);border-color:transparent}
@@ -553,6 +556,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spRow"><button id="spPrev" aria-label="Previous style">‹</button>
       <div id="spInfo"><div id="spName"></div><div id="spCount"></div></div>
       <button id="spNext" aria-label="Next style">›</button></div>
+    <div id="spSize" role="group" aria-label="Clock size"><button data-sz="regular">Regular</button><button data-sz="small">Small</button></div>
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
@@ -599,7 +603,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.34 · 2026-12-10';
+const BUILD = '5.35 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1782,6 +1786,10 @@ const Location = (()=>{
    ════════════════════════════════════════════════════════════════════ */
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
+/* 5.35: clock size — Regular (fills the stage) or Small (the upper-right quarter) */
+const ClockSize = (()=>{ let small = Store.get('clockSize', 'regular') === 'small';
+  return { get small(){ return small; }, get value(){ return small ? 'small' : 'regular'; },
+    set(v){ small = v === 'small'; Store.set('clockSize', small ? 'small' : 'regular'); try{ stageGeometry(); Render.kick(); }catch(_){} } }; })();
 const L = { top:0, stageSafe:{t:0,r:0,b:0,l:0}, reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0 };
 
 /* Portrait stage height: stored as a fraction of the window height, clamped
@@ -1848,6 +1856,13 @@ function stageGeometry(){
   const shR = sh - Math.max(0, L.reserve - botInset);
   L.cx = sx + sw/2; L.cy = sy + shR/2;
   L.R = Math.min(sw, shR) * CONFIG.dialFill / 2;
+  L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
+  // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
+  if(ClockSize.small){ let dig = false; try{ dig = !!ClockStyles.digitalBox; }catch(_){}
+    const qw = sw/2, qh = shR/2, m = Math.max(8, Math.min(qw, qh)*0.06);
+    if(!dig) L.R = Math.min(qw, qh)*CONFIG.dialFill/2;
+    const half = dig ? 50*L.R/100 : L.R*1.04;              // half the clock's width (the digital box is 92 wide, in dial units)
+    L.cx = Math.min(sx + sw - m - half, sx + qw + qw/2); L.cy = Math.max(sy + m + (dig ? 24*L.R/100 : L.R*1.04), sy + qh/2); }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
@@ -2036,7 +2051,7 @@ function skyXY(alt, az, facing){
 
 /* Drawn sun radius (px). The real sun is only 0.53° across; we draw it much
    bigger so it reads on a phone.                                            */
-const BODY_BASE_R = ()=> Math.max(7, L.R*0.055);       // reference size (planet discs scale from this)
+const BODY_BASE_R = ()=> Math.max(7, L.skyR*0.055);       // reference size (planet discs scale from this)
 const SUN_MOON_SCALE = 1.5;                               // sun & moon drawn 50% larger than the reference
 const sunRadiusPx = ()=> BODY_BASE_R()*SUN_MOON_SCALE;
 const SUN_SEMI_DIAM = 0.2666;   // degrees
@@ -2259,7 +2274,7 @@ const PLANET_STYLE = {
 const clamp01 = x => Math.max(0, Math.min(1, x));
 /** 0 in daylight → 1 in full darkness (sun −2° → −12°) */
 const skyDarkness = sunAlt => clamp01((-sunAlt - 2)/10);
-const bodyScale = ()=> Math.max(0.8, Math.min(1.6, L.R/170));
+const bodyScale = ()=> Math.max(0.8, Math.min(1.6, L.skyR/170));
 function apparentXY(alt, az, st){
   return skyXY(alt + Astro.refraction(alt), az, st.face);
 }
@@ -2988,7 +3003,7 @@ const LocGadget = (()=>{
     layout(st){
       const loc = st.loc; if(!loc){ box = null; return; }
       maybeWx(loc);
-      const s = Math.max(1, Math.min(1.5, L.R/150));
+      const s = Math.max(1, Math.min(1.5, L.skyR/150));
       const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
       /* Margins: everything (globe + its glow, flag, text incl. descenders) stays
          at least MARGIN px from the stage's left and bottom edges, plus the
@@ -3454,7 +3469,7 @@ const ISS = (()=>{
       text = `ISS in ${mins === 60 ? '1 h' : mins + ' min'} · ${clock}`;
     }
     if(a <= 0.01) return;
-    const e = entryPoint(p, st), s = (4/3)*Math.max(1, Math.min(1.4, L.R/150))*TextSize.canvas();   // 3.49: doubled; 4.19: a third smaller (×2 → ×4/3)
+    const e = entryPoint(p, st), s = (4/3)*Math.max(1, Math.min(1.4, L.skyR/150))*TextSize.canvas();   // 3.49: doubled; 4.19: a third smaller (×2 → ×4/3)
     ctx.save();
     ctx.font = `400 ${10*s}px Oswald, sans-serif`; ctx.textBaseline = 'alphabetic';
     // 3.72: digits drawn in fixed-width cells (Oswald's figures are proportional),
@@ -3942,7 +3957,7 @@ function drawDial(st){
   // Brand — alternates between watermarks (see brandCycle)
   const bc = brandCycle(Date.now(), F.brands.length);
   if(bc.alpha > 0 && ClockStyles.windowAt == null){                    // 5.11: not on 24 Hour Simple — only its window shows
-    ctx.globalAlpha = F.brandAlpha * bc.alpha * nk; ctx.font = `${8*k}px ${F.font}`;
+    ctx.globalAlpha = F.brandAlpha * bc.alpha * nk; ctx.font = `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`;
     ctx.fillText(F.brands[bc.index], cx, cy + (ClockStyles.digitalBox ? 32 : 22)*k);   // 4.94: below the digital box
   }
   ctx.restore();
@@ -6108,9 +6123,9 @@ const ClockStyles = (()=>{
     /** 4.94: a second hand to draw (analog faces, and Flip) */
     get hasSecond(){ const s = active(); return !s.digital || !!s.seconds; },
     get current(){ return ST.find(s => s.id === cur); },
-    preview(id){ preview = id; const s = ST.find(x => x.id === id); if(s && s.face) font(s.face); },
-    commit(){ if(preview){ cur = preview; Store.set('clockStyle', cur); } preview = null; },
-    cancel(){ preview = null; },
+    preview(id){ preview = id; const s = ST.find(x => x.id === id); if(s && s.face) font(s.face); try{ stageGeometry(); }catch(_){} },
+    commit(){ if(preview){ cur = preview; Store.set('clockStyle', cur); } preview = null; try{ stageGeometry(); }catch(_){} },
+    cancel(){ preview = null; try{ stageGeometry(); }catch(_){} },
   };
 })();
 
@@ -6119,8 +6134,11 @@ const ClockStyles = (()=>{
    Cancel goes back to Settings without changing anything. */
 const StylePicker = (()=>{
   const el = $('stylePick'); let i = 0, isOpen = false, wasSide = false, sx = null;
+  let size0 = null;
+  const sizeUI = ()=> el.querySelectorAll('#spSize button').forEach(b => b.classList.toggle('on', b.dataset.sz === ClockSize.value));
+  $('spSize').addEventListener('click', e => { const b = e.target.closest('button[data-sz]'); if(!b) return; ClockSize.set(b.dataset.sz); sizeUI(); });
   function show(){
-    const s = ClockStyles.list[i]; ClockStyles.preview(s.id);
+    const s = ClockStyles.list[i]; ClockStyles.preview(s.id); sizeUI();
     $('spName').textContent = s.name;
     $('spCount').textContent = `${i + 1} of ${ClockStyles.list.length}`;
   }
@@ -6128,11 +6146,12 @@ const StylePicker = (()=>{
   function open(){
     i = Math.max(0, ClockStyles.list.findIndex(s => s.id === ClockStyles.current.id));
     wasSide = Side.isOpen(); if(wasSide) Side.close();
+    size0 = ClockSize.value;
     isOpen = true; el.classList.add('open'); document.body.classList.add('sp-open'); NightDim.hideTip && NightDim.hideTip(); show();
   }
   function close(keep){
     if(!isOpen) return;
-    if(keep) ClockStyles.commit(); else ClockStyles.cancel();
+    if(keep) ClockStyles.commit(); else { if(size0 && size0 !== ClockSize.value) ClockSize.set(size0); ClockStyles.cancel(); }
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('sp-open');
     if(wasSide) Side.open();
     Settings.refresh && Settings.refresh();
@@ -6169,7 +6188,7 @@ const Settings = (()=>{
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
-    { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name; }, act: ()=> StylePicker.open() },
+    { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name + (ClockSize.small ? ' · Small' : ''); }, act: ()=> StylePicker.open() },
     { key:'timefmt', name:'Time format', get note(){ return this.get() === 'system' ? (TimeFmt.h24 ? 'Following this device: 24-hour' : 'Following this device: 12-hour') : ''; },
       opts:[['12','AM/PM'], ['24','24-hour'], ['system','System']],
       get: ()=> TimeFmt.mode, set: v => { TimeFmt.set(v); Render.kick(); } },
@@ -7325,9 +7344,9 @@ const Whimsy = (()=>{
     if(st.sky){ for(const pl of st.sky.planets) if(pl.alt > -1) avoid.push(apparentXY(pl.alt, pl.az, st));
       if(st.sky.moon && st.sky.moon.alt > -2) avoid.push(apparentXY(st.sky.moon.alt, st.sky.moon.az, st)); }
     if(st.sun && st.sun.app > -2) avoid.push(skyXY(st.sun.app, st.sun.az, st.face));
-    const clear = Math.max(45, L.R*0.3);
+    const clear = Math.max(45, L.skyR*0.3);
     // 4.49: …and off the dial, so it never sits on a numeral or the hands (they all lie inside the dial's radius)
-    const W0 = Math.max(8, L.R*0.12), offDial = (x, y) => Math.hypot(x - L.cx, y - L.cy) > L.R*1.02 + W0*0.7;
+    const W0 = Math.max(8, L.skyR*0.12), offDial = (x, y) => Math.hypot(x - L.cx, y - L.cy) > L.R*1.02 + W0*0.7;
     let rx, ry, best = null;
     for(let i = 0; i < 200; i++){
       const w = Math.min(1, i/120);                            // start in the preferred band, widen if nothing fits
@@ -7347,7 +7366,7 @@ const Whimsy = (()=>{
     // 4.59: by day it comes for a hummingbird — the bird is sent in to hover under the
     // resting spot, the beam catches it and draws it up into the saucer
     if(State.sun && State.sun.alt > 2){
-      const W = Math.max(8, L.R*0.12), ground = DY + DH - ry - W*0.08;
+      const W = Math.max(8, L.skyR*0.12), ground = DY + DH - ry - W*0.08;
       const depth = Math.max(50*sky.k, Math.min(110*sky.k, ground*0.35));   // a little way down the beam
       ufo.abduct = { x: rx, y: Math.min(DY + DH - 20*sky.k, ry + W*0.08 + depth), sent: false };
     }
@@ -7432,7 +7451,7 @@ const Whimsy = (()=>{
   }
   function drawUfo(){
     if(!ufo) return;
-    const T = UFO_T, t = (wallNow() - ufo.t0)/1000, W = Math.max(8, L.R*0.12);     // ≈ the bowl of the 9
+    const T = UFO_T, t = (wallNow() - ufo.t0)/1000, W = Math.max(8, L.skyR*0.12);     // ≈ the bowl of the 9
     const t1 = T.in, t2 = t1 + T.hover, t3 = t2 + T.grow, t4 = t3 + T.hold, t5 = t4 + T.shrink, t6 = t5 + T.wait, t7 = t6 + T.out;
     const groundLen = Math.max(0, sky.y + sky.h - ufo.ry - W*0.08);
     let x, y, sc, tilt = 0, beam = 0, a = 1, glow = 0.6;
@@ -8196,7 +8215,7 @@ const Fireflies = (()=>{
     draw(st){
       const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
       const dm = demoUntil - now, s = this.test ? 1 : Math.max(strength(st), dm > 0 ? Math.min(1, dm/3000) : 0), want = Math.round(14*s);
-      const hy = (L.h - L.reserve)*CONFIG.horizonFrac, k = L.R/100;
+      const hy = (L.h - L.reserve)*CONFIG.horizonFrac, k = L.skyR/100;
       while(flies.length < want) flies.push({ x: Math.random()*L.w, y: hy*(0.8 + Math.random()*0.18), vx: (Math.random() - 0.5)*8*k, vy: (Math.random() - 0.5)*4*k,
                                               per: 2.4 + Math.random()*3.2, ph: Math.random()*6, z: 0.6 + Math.random()*0.8 });
       if(flies.length > want) flies.length = want;
@@ -8261,7 +8280,7 @@ const Drifters = (()=>{
       const wx = CONFIG.weatherDraw ? Wx.current() : null, mph = wx ? Math.max(wx.wind || 0, 0.6*(wx.gust || 0)) : 0;
       if(demo && now > demo.until) demo = null;
       const forced = this.test || (demo && demo.kind);
-      const sea = forced ? { kind: forced, s: 1 } : season(st), k = L.R/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+      const sea = forced ? { kind: forced, s: 1 } : season(st), k = L.skyR/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
       const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG, side = Math.sin(to) >= 0 ? 1 : -1;
       const wf = forced ? 1 : Math.max(0, Math.min(1, (mph - 9)/20));
       if(sea.s > 0 && wf > 0 && (forced || !(wx && wx.code >= 51))){
@@ -8372,7 +8391,7 @@ const Meteors = (()=>{
   function spawnDemo(st, S, fire){
     const rad = Sky.altAz(S[3], S[4], st.now, st.loc.lat, st.loc.lon);
     if(rad.alt > 5) return spawn(st, S, fire);
-    const k = L.R/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const k = L.skyR/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     // 5.01: one radiant for the whole demo — a point high in the sky — so every streak fans out from it
     if(!demoR) demoR = { x: L.w*(0.3 + Math.random()*0.4), y: hy*(0.08 + Math.random()*0.1) };
     const ra = Math.random()*Math.PI*2, rd = (0.12 + Math.random()*0.35)*Math.max(L.w, hy);
@@ -8391,7 +8410,7 @@ const Meteors = (()=>{
       if(sep < 8) continue;
       const p = skyXY(alt, az, st.face), q = skyXY(rad.alt, rad.az, st.face);
       let dx = p.x - q.x, dy = p.y - q.y; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-      const k = L.R/100, len = (fire ? 70 : 30 + Math.random()*45)*k*Math.min(1.4, 0.5 + sep/60), dur = (fire ? 1.1 : 0.5 + Math.random()*0.4)*45/S[7];
+      const k = L.skyR/100, len = (fire ? 70 : 30 + Math.random()*45)*k*Math.min(1.4, 0.5 + sep/60), dur = (fire ? 1.1 : 0.5 + Math.random()*0.4)*45/S[7];
       live.push({ x: p.x, y: p.y, dx, dy, len, dur, t: 0, w: (fire ? 2.4 : 0.9 + Math.random()*0.8)*Math.min(1.6, k*0.9), tint: S[8], fire });
       return;
     }
