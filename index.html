@@ -628,7 +628,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.72 · 2026-12-10';
+const BUILD = '5.73 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2984,13 +2984,15 @@ const LocGadget = (()=>{
         wxFailed = false;
         wx = { f, at: Date.now(),
                cur: { code: c.weather_code, cloud: c.cloud_cover, cloudLow: c.cloud_cover_low, cloudMid: c.cloud_cover_mid, cloudHigh: c.cloud_cover_high, vis: c.visibility != null ? c.visibility/1000 : null, precip: c.precipitation, wind: c.wind_speed_10m,
-                      gust: c.wind_gusts_10m, dir: c.wind_direction_10m, rh: c.relative_humidity_2m, rhTrend, day: c.is_day === 1 },
+                      gust: c.wind_gusts_10m, dir: c.wind_direction_10m, rh: c.relative_humidity_2m, rhTrend, day: c.is_day === 1, at: Date.now() },   // (5.73: when it was fetched)
                days: (dl.time || []).map((d, i) => ({ date: d, code: dl.weather_code[i], hi: dl.temperature_2m_max[i],
                                                        lo: dl.temperature_2m_min[i], pop: dl.precipitation_probability_max ? dl.precipitation_probability_max[i] : null })) };
       }
     }catch(e){ if(key === wxKey) wxFailed = true; /* blocked in the Claude preview, or offline — retry in a minute */ }
     wxBusy = false;
   }
+  // 5.73: coming back to the app always asks for fresh weather (not up to 15 minutes later), so two devices agree
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !wxBusy) wxLast = 0; });
   function maybeWx(loc){
     const key = loc.lat.toFixed(2) + ',' + loc.lon.toFixed(2);
     if(key !== wxKey){ wxKey = key; wx = null; wxLast = 0; wxFailed = false; }
@@ -4227,6 +4229,8 @@ const AstroPanel = (()=>{
       return `<tr><td class="apL">${nb(name)}</td><td class="apV">${Weather.emoji(dd.code, true)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
     }).join('') + '</table>';
   }
+  /** 5.73: 'just now', '3 min ago', '1 h 5 min ago' */
+  const ago = t => { const m = Math.max(0, Math.round((Date.now() - t)/60000)); return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : `${Math.floor(m/60)} h ${m % 60} min ago`; };
   function cityHTML(c, now, cur, f, sun, split){
     const tz = c.tz, ft = t => t == null ? '—' : Time.fmtTime(tz, t);
     const sub = [ [c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '), coord(c.lat, c.lon) ].filter(Boolean).join(' · ');
@@ -4247,6 +4251,7 @@ const AstroPanel = (()=>{
         : (g != null && U.speed(g) > U.speed(w) ? `${U.speed(w)}–${U.speed(g)}` : `${U.speed(w)}`) + ' ' + U.speedUnit() + dir;
       const rh = cur.rh == null ? '—' : `${Math.round(cur.rh)}%` + (cur.rhTrend > 0 ? '\u00a0↑' : cur.rhTrend < 0 ? '\u00a0↓' : '');
       const rows = [['Wind', wind], ['Humidity', rh], ['Cloud cover', cur.cloud == null ? '—' : `${Math.round(cur.cloud)}%`], ['Precipitation', cur.precip > 0 ? U.rain(cur.precip*4) : 'None']];
+      if(cur.at) rows.push(['Updated', ago(cur.at)]);
       h += `<div class="lpWx"><div class="lpThumbBox"></div><div class="lpWxCol"><div class="lpWxTop">${U.temp(f)}\u00a0 ${cur.code == null ? '' : Weather.label(cur.code)}</div>`
         + '<div class="apGrid lpG">' + rows.map(([l, v]) => `<div class="apL">${l}</div><div class="apV">${nb(v)}</div>`).join('') + '</div></div></div>';
       return { head, body:h };
@@ -4261,7 +4266,7 @@ const AstroPanel = (()=>{
       ['Temp', U.temp(f), 'Conditions', cur.code == null ? '—' : `${Weather.emoji(cur.code, cur.day)} ${Weather.label(cur.code)}`],
       ['Wind', wind, 'Humidity', rh],
       ['Cloud cover', cur.cloud == null ? '—' : `${Math.round(cur.cloud)}%`, 'Precipitation', cur.precip > 0 ? U.rain(cur.precip*4) : 'None'],
-      ['Sunrise', rise, 'Sunset', set] ]);
+      ['Sunrise', rise, 'Sunset', set] ].concat(cur.at ? [['Weather updated', ago(cur.at)]] : []));
     return split ? { head, body:h } : h;
   }
 
