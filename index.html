@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.65 · 2026-12-10';
+const BUILD = '5.66 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1885,6 +1885,12 @@ function stageGeometry(){
     const k = L.R/100, g = Math.max(28, 48*k);
     if(dig){ L.cx = sx + sw - g - 46*k; L.cy = sy + g + 20*k; }
     else { L.cx = sx + sw - g - L.R; L.cy = sy + g + L.R; } }
+  // 5.67: while choosing a style, the clock moves (and if need be shrinks) into the space above the picker, clear of it
+  if(document.body.classList.contains('sp-open')){ const bar = document.getElementById('spBar');
+    if(bar){ const top = bar.getBoundingClientRect().top - L.top - 10, ext = L.R*1.06;
+      if(L.cy + ext > top){ const avail = top - sy;
+        if(ClockSize.small){ L.cy = Math.max(sy + ext, top - ext); }
+        else { L.R = Math.min(L.R, Math.min(sw, avail)*CONFIG.dialFill/2); L.cy = sy + avail/2; } } } }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
@@ -5808,6 +5814,24 @@ const ClockStyles = (()=>{
       second(a){ at(a); const c = ['#ff4fd8','#b3007f'];          // 5.00: no hand — a small neon ring orbiting at the tip
         for(const [m, al] of [[9, 0.06], [5, 0.12], [2.6, 0.3], [1, 1]]){ g.fillStyle = col(c, al); g.beginPath(); g.arc(0, -86*k, 2.4*k + 0.45*(m - 1)*k, 0, Math.PI*2); g.fill(); }   // 5.01: filled
         g.restore(); }, cap(){ hub(2.2, ['#ffffff','#222222']); } },
+    /* 5.66: Neon Modern — no hands: the hour, minute and second are neon numerals riding round the dial, inside a neon
+       ring. The colours run hot to cool in reading order, so the eye lands on the hour first: hot pink (biggest, brightest
+       glow), then violet, then cyan (smallest, quietest); the ring is a faint deep blue — just a frame. */
+    { id:'neonmod', name:'Neon Modern', note:'Neon numerals in orbit — hour, minute, second',
+      NC: { h: ['#ff3d9a', '#c4006a'], m: ['#b57bff', '#6a2fd0'], s: ['#38e1ff', '#0090b8'], ring: ['#3d5cff', '#1d2f9e'] },
+      markers(){ const c = this.NC.ring;                                 // the ring: thin, faint, steady
+        for(const [m, a] of [[7, 0.05], [3.5, 0.10], [1.8, 0.28], [1, 0.75]]){ g.strokeStyle = col(c, a); g.lineWidth = 0.55*m*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); } },
+      /** a neon numeral: a glowing tube (stroked outline) with a pale-hot core, glow strength by rank */
+      tube(deg, r, size, txt, c, glow){ const t = ang(deg), x = cx + Math.cos(t)*r*k, y = cy + Math.sin(t)*r*k;
+        g.save(); g.font = `300 ${size*k}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        const lw = Math.max(0.8, size*0.055*k);
+        for(const [m, a] of [[9, 0.05*glow], [5, 0.11*glow], [2.6, 0.30*glow], [1.4, 0.75]]){ g.strokeStyle = col(c, a); g.lineWidth = lw*m; g.strokeText(txt, x, y + size*0.04*k); }
+        g.strokeStyle = `rgba(255,240,250,${(0.85*A).toFixed(3)})`; g.lineWidth = lw*0.45; g.strokeText(txt, x, y + size*0.04*k);   // the hot core of the tube
+        g.restore(); },
+      hour(a){ const w = State.wall; this.tube(a, 46, 34, String((w.h % 12) || 12), this.NC.h, 1.3); },
+      minute(a){ const w = State.wall; this.tube(a, 76, 19, String(w.m).padStart(2, '0'), this.NC.m, 0.9); },
+      second(a){ const w = State.wall; this.tube(a, 92, 10.5, String(Math.floor(w.s) % 60).padStart(2, '0'), this.NC.s, 0.6); },
+      cap(){} },
     { id:'folio', name:'Folio', note:'Italic serif, spade hands', face:'SCFolio',
       markers(){ numerals(['12','3','6','9'], 80, ['#f3e6c8','#3a2a14'], 'SCFolio', 22, { face:'SCFolio', italic:true }); dots(60, 94, 0.45, ['#f3e6c8','#3a2a14']); },
       spade(a, Ln, w){ const c = ['#f3e6c8','#3a2a14']; stick(a, Ln*0.62, 10, w*0.4, c);
@@ -6143,11 +6167,12 @@ const StylePicker = (()=>{
     wasSide = Side.isOpen(); if(wasSide) Side.close();
     size0 = ClockSize.value; sec0 = Settings.secondHand;
     isOpen = true; el.classList.add('open'); document.body.classList.add('sp-open'); NightDim.hideTip && NightDim.hideTip(); show();
+    stageGeometry(); requestAnimationFrame(()=> stageGeometry());   // (once the bar has its size)
   }
   function close(keep){
     if(!isOpen) return;
     if(keep) ClockStyles.commit(); else { if(size0 && size0 !== ClockSize.value) ClockSize.set(size0); if(sec0 && sec0 !== Settings.secondHand) Settings.setSecondHand(sec0); ClockStyles.cancel(); }
-    isOpen = false; el.classList.remove('open'); document.body.classList.remove('sp-open');
+    isOpen = false; el.classList.remove('open'); document.body.classList.remove('sp-open'); stageGeometry();
     if(wasSide) Side.open();
     Settings.refresh && Settings.refresh();
   }
@@ -8892,7 +8917,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
