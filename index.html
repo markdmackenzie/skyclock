@@ -405,7 +405,7 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apAP{font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 #apGrid{display:none;gap:4px;margin:8px auto 0}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
-#alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:#ffc93c;padding:2px 4px;margin-left:8px;border:none !important;vertical-align:baseline;line-height:1.3}   /* 5.53: no frame — still tappable */
+#alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:rgba(255,255,255,0.92);padding:2px 4px;margin-left:8px;border:none !important;vertical-align:baseline;line-height:1.3}   /* 5.53: no frame — still tappable */
 #alarmPage #apDay{margin:6px auto 0;display:inline-block}
 /* 5.52: one bottom line for the row: the time's baseline. The digits' box (Oswald, line-height 1) ends ~0.05em below
    their baseline, so the day pill and the switch are lifted by that much and everything sits on the same line */
@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.53 · 2026-12-10';
+const BUILD = '5.54 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
