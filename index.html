@@ -609,7 +609,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.44 · 2026-12-10';
+const BUILD = '5.45 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6176,15 +6176,12 @@ const Settings = (()=>{
       opts:[['last','Show the last place I chose'], ['current','Show my current location']],
       get: ()=> Store.get('startLoc', 'last'), set: v => Store.set('startLoc', v) },
     // 5.43: back to a first launch — every setting, the place, alarms, favourites, caches: all of it
-    { key:'reset', name:'Restore defaults', button:true, danger:true,
-      get note(){ return armed ? 'Tap Confirm to restore all default settings' : 'Restore all default settings'; },
-      get label(){ return armed ? 'Confirm' : 'Restore'; },
-      act(){ if(!armed){ armed = true; render(); clearTimeout(armT); armT = setTimeout(()=>{ armed = false; render(); }, 4000); return; }
-        try{ window.SkyClockNative && window.SkyClockNative.alarms && window.SkyClockNative.alarms([]); }catch(_){}   // a native wrapper: drop its alarms too
+    { key:'reset', name:'Restore default settings', button:true, danger:true, note:'', label:'Confirm',   // 5.45: one tap
+      act(){ try{ window.SkyClockNative && window.SkyClockNative.alarms && window.SkyClockNative.alarms([]); }catch(_){}   // a native wrapper: drop its alarms too
         for(const st of [localStorage, sessionStorage]) try{ Object.keys(st).filter(k => k.startsWith('skyclock.')).forEach(k => st.removeItem(k)); }catch(_){}
         location.reload(); } },
   ];
-  let armed = false, armT = null;
+  const armed = false;
   const awakeNote = ()=> !KeepAwake.supported ? 'Not available in this browser'
     : KeepAwake.on ? (KeepAwake.active ? 'On while the clock is showing — uses more battery' : 'Waiting for the clock to be in view')
     : 'For nightstand use — the screen won’t dim or lock';
@@ -6192,7 +6189,7 @@ const Settings = (()=>{
     const box = $('settings');
     box.innerHTML = '<div class="ap">' + ITEMS.map(it => {
       const cur = it.get ? it.get() : null, note = it.key === 'awake' ? awakeNote() : it.note;
-      if(it.button) return `<div class="setRow${it.danger ? ' setDanger' + (armed ? ' armed' : '') : ''}"><div><div class="setName">${it.name}</div><div class="setNote">${it.note}</div></div>`
+      if(it.button) return `<div class="setRow${it.danger ? ' setDanger' + (armed ? ' armed' : '') : ''}"><div><div class="setName">${it.name}</div>${it.note ? `<div class="setNote">${it.note}</div>` : ''}</div>`
         + `<div class="seg"><button data-k="${it.key}" data-v="go">${it.label}</button></div></div>`;
       if(it.radio) return `<div class="setRow setRadio"><div class="setName">${it.name}</div><div role="radiogroup" aria-label="${it.name}">`
         + it.opts.map(([v, t]) => `<button class="radio${v === cur ? ' on' : ''}" role="radio" aria-checked="${v === cur}" data-k="${it.key}" data-v="${v}">`
