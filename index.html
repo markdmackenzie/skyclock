@@ -609,7 +609,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.43 · 2026-12-10';
+const BUILD = '5.44 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6177,7 +6177,7 @@ const Settings = (()=>{
       get: ()=> Store.get('startLoc', 'last'), set: v => Store.set('startLoc', v) },
     // 5.43: back to a first launch — every setting, the place, alarms, favourites, caches: all of it
     { key:'reset', name:'Restore defaults', button:true, danger:true,
-      get note(){ return armed ? 'Tap again to erase everything and start fresh' : 'Settings, location, alarms and everything else saved — as on first launch'; },
+      get note(){ return armed ? 'Tap Confirm to restore all default settings' : 'Restore all default settings'; },
       get label(){ return armed ? 'Confirm' : 'Restore'; },
       act(){ if(!armed){ armed = true; render(); clearTimeout(armT); armT = setTimeout(()=>{ armed = false; render(); }, 4000); return; }
         try{ window.SkyClockNative && window.SkyClockNative.alarms && window.SkyClockNative.alarms([]); }catch(_){}   // a native wrapper: drop its alarms too
