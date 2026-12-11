@@ -639,7 +639,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.75 · 2026-12-10';
+const BUILD = '5.76 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8586,9 +8586,9 @@ const Glass = (()=>{
     if(b1.width !== w1 || b1.height !== h1){ b1.width = w1; b1.height = h1; }
     if(b2.width !== w2 || b2.height !== h2){ b2.width = w2; b2.height = h2; }
     b1g.imageSmoothingEnabled = b2g.imageSmoothingEnabled = true;
-    // 5.62: what's behind the glass is re-read at most ~8 times a second (and not at all while the wiper sweeps):
+    // 5.62: what's behind the glass is re-read at most ~8 times a second (5.76: and while the wiper sweeps):
     // the scene barely changes between frames, and reading the whole stage back is the costly part
-    const fresh = !wiper && (now - cacheT > 120 || b1.width !== w1);
+    const fresh = now - cacheT > (wiper ? 160 : 120) || b1.width !== w1;   // 5.76: kept fresh while the wiper sweeps too, or the rain seen through the wet glass stood still
     if(fresh){ b1g.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, w1, h1); b2g.drawImage(b1, 0, 0, w2, h2); }
     // 2 · through the wetness mask (soft-edged: the grid stretched up)
     const o = img.data; for(let i = 0, j = 3; i < wet.length; i++, j += 4){ o[j - 3] = o[j - 2] = o[j - 1] = 255; o[j] = Math.round(255*Math.min(1, Math.max(wet[i]*1.05, sn[i]*1.3))); }   // (5.64: snow frosts the glass too)
