@@ -579,7 +579,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.32 · 2026-12-10';
+const BUILD = '5.33 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6389,12 +6389,13 @@ const AlarmBell = (()=>{
       ctx.save(); ctx.lineJoin = 'round';
       const now = Date.now(), lap = (d24 ? 24 : 12)*3600000;
       for(const al of Alarms.upcoming()){
-        ctx.globalAlpha = u*NightDim.sky*(al.at - now > lap ? 0.5 : 1);   // 5.32: half strength when it rings on the hour hand's second pass, not the next
+        const far = al.at - now > lap;                       // 5.33: rings on the hour hand's second pass, not the next — grey instead of gold
+        ctx.globalAlpha = u*NightDim.sky;
         const w = Time.wall(st.loc.tz, al.at), deg = d24 ? (w.h*60 + w.m)/4 : ((w.h % 12) + w.m/60)*30, t = (deg - 90)*DEG;
         const bx = L.cx + Math.cos(t)*108*k, by = L.cy + Math.sin(t)*108*k + bh*0.47;   // the bell's middle on the point
         const sh = c => { bellPath(c, bx, by, bh); c.moveTo(bx + bh*0.1, by - bh*0.06); c.arc(bx, by - bh*0.06, bh*0.1, 0, Math.PI*2);
           c.moveTo(bx + bh*0.06, by - bh*0.94); c.arc(bx, by - bh*0.94, bh*0.06, 0, Math.PI*2); };
-        ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.45)'; ctx.shadowBlur = 4*s; sh(ctx); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.fillStyle = far ? 'rgb(150,155,165)' : '#ffc93c'; ctx.shadowColor = far ? 'rgba(0,0,0,0.25)' : 'rgba(255,190,40,0.45)'; ctx.shadowBlur = 4*s; sh(ctx); ctx.fill(); ctx.shadowBlur = 0;
         ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.05*s); sh(ctx); ctx.stroke();
       }
       ctx.restore();
