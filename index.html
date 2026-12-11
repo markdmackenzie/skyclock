@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.60 · 2026-12-10';
+const BUILD = '5.61 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8206,7 +8206,7 @@ const HandShadow = {
 const Glass = (()=>{
   const CELL = 10;                                            // css px per wetness cell
   let on = Store.get('glassRain', true);
-  let gw = 0, gh = 0, wet = null, beads = [], splashes = [], lastT = 0, wiper = null, img = null, mx = null, mg = null;
+  let gW = 0, gH = 0, gw = 0, gh = 0, wet = null, beads = [], splashes = [], lastT = 0, wiper = null, img = null, mx = null, mg = null;
   /** a bead: irregular (an ellipse, tilted), as real drops on glass are */
   const newBead = (x, y, r) => ({ x, y, r, vy: 0, run: false, ax: 0.8 + Math.random()*0.45, rot: (Math.random() - 0.5)*1.2 });
   const mk = () => document.createElement('canvas');
@@ -8225,9 +8225,18 @@ const Glass = (()=>{
     return c; })();
   function grid(){
     const w = Math.max(1, Math.ceil(L.w/CELL)), h = Math.max(1, Math.ceil(L.h/CELL));
-    if(w === gw && h === gh) return;
+    if(w === gw && h === gh){ if(gW && (gW !== L.w || gH !== L.h)){ const sx = L.w/gW, sy = L.h/gH; for(const b of beads){ b.x *= sx; b.y *= sy; } gW = L.w; gH = L.h; } return; }
     const old = wet, ow = gw, oh = gh; gw = w; gh = h; wet = new Float32Array(w*h);
-    if(old) for(let y = 0; y < Math.min(oh, h); y++) for(let x = 0; x < Math.min(ow, w); x++) wet[y*w + x] = old[y*ow + x];
+    // 5.61: on a resize (turning the phone) the glass keeps its water where it was relative to the screen: the old grid
+    // is stretched onto the new one, and the drops move with it
+    if(old && ow > 0 && oh > 0){
+      for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+        const fx = Math.min(ow - 1, Math.max(0, (x + 0.5)*ow/w - 0.5)), fy = Math.min(oh - 1, Math.max(0, (y + 0.5)*oh/h - 0.5));
+        const x0 = fx | 0, y0 = fy | 0, x1 = Math.min(ow - 1, x0 + 1), y1 = Math.min(oh - 1, y0 + 1), ax = fx - x0, ay = fy - y0;
+        wet[y*w + x] = (old[y0*ow + x0]*(1 - ax) + old[y0*ow + x1]*ax)*(1 - ay) + (old[y1*ow + x0]*(1 - ax) + old[y1*ow + x1]*ax)*ay; }
+      if(gW && gH){ const sx = L.w/gW, sy = L.h/gH; for(const b of beads){ b.x *= sx; b.y *= sy; } for(const sp of splashes){ sp.x *= sx; sp.y *= sy; } }
+    }
+    gW = L.w; gH = L.h; wiper = null;
     if(!mx){ mx = mk(); mg = mx.getContext('2d'); } mx.width = w; mx.height = h; img = mg.createImageData(w, h);
   }
   const at = (x, y) => { const i = Math.floor(y/CELL)*gw + Math.floor(x/CELL); return i >= 0 && i < wet.length ? i : -1; };
