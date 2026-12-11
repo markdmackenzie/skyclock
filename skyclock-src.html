@@ -631,7 +631,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.80 · 2026-12-11';
+const BUILD = '5.81 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7921,6 +7921,8 @@ const Clouds = (()=>{
     return { L, S, D };
   }
 
+  const cc = document.createElement('canvas'), ccg = cc.getContext('2d');   // 5.81: the clouds, scaled up to full size once per build
+  let ccFresh = false;
   let cv = null, cx = null, img = null, gw = 0, gh = 0, step = 4, lastBuild = 0, sunCover = 0, fogF = 0, colCover = null, coronaSrc = 0, corona = 0, coronaWall = 0;
   const off = { low:[0, 0], mid:[40, 13], high:[90, 57], fog:[7, 3] };
   /** fog/haze strength 0..1 from visibility (km) and humidity (%) */
@@ -8080,14 +8082,19 @@ const Clouds = (()=>{
     if(!CONFIG.weatherDraw) return;
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const now = performance.now();
-    if(now - lastBuild > 80){ lastBuild = now; has = build(st, W, hy); }
+    // 5.81: rebuilt 5 times a second (was ~12; slower still when frames run slow) — clouds drift a pixel or so in that time —
+    // and scaled up to full size once per build, so each frame just copies it (the smooth scale-up was the costly part)
+    if(now - lastBuild > [200, 300, 450][Perf.level]){ lastBuild = now; has = build(st, W, hy); ccFresh = false; }
     const cdt = Math.min(0.5, (now - coronaWall)/1000); coronaWall = now;
     if(!has){ corona = 0; return; }
-    Render.mark(15);                                    // 4.89: drifting clouds
+    Render.mark(1000/[200, 300, 450][Perf.level]);       // 4.89: drifting clouds (5.81: as often as they're rebuilt — redrawing in between showed the same picture)
     corona += (coronaSrc - corona)*Math.min(1, cdt*1.5);           // ease in and out as patches pass
     ctx.save();
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(cv, 0, 0, gw, gh, 0, 0, (gw - 1)*step + step, (gh - 1)*step + step);
+    { const d = L.dpr, dw = Math.ceil(((gw - 1)*step + step)*d), dh = Math.ceil(((gh - 1)*step + step)*d);
+      if(cc.width !== dw || cc.height !== dh){ cc.width = dw; cc.height = dh; ccFresh = false; }
+      if(!ccFresh){ ccFresh = true; ccg.setTransform(1, 0, 0, 1, 0, 0); ccg.clearRect(0, 0, dw, dh);
+        ccg.imageSmoothingEnabled = true; ccg.imageSmoothingQuality = 'high'; ccg.drawImage(cv, 0, 0, gw, gh, 0, 0, dw, dh); }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cc, 0, 0); ctx.restore(); }
     // sun glow through cloud: a soft bright patch where the sun is hidden
     const sa = st.sun.alt;
     if(sa > -1 && sunCover > 0.25){
