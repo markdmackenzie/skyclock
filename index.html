@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.63 · 2026-12-10';
+const BUILD = '5.64 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6181,7 +6181,7 @@ const Settings = (()=>{
     { key:'weather', name:'Weather on clock', note:'Clouds, rain, snow and fog drawn on the sky',
       opts:[['on','On'], ['off','Off']],
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
-    { key:'glass', name:'Rain accumulates on clock face', note:'Swipe across the clock to wipe it', opts:[['on','On'], ['off','Off']],
+    { key:'glass', name:'Rain and snow accumulate on clock face', note:'Swipe across the clock to wipe it', opts:[['on','On'], ['off','Off']],
       get: ()=> Glass.on ? 'on' : 'off', set: v => Glass.set(v === 'on') },
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
@@ -8206,6 +8206,7 @@ const HandShadow = {
 const Glass = (()=>{
   const CELL = 10;                                            // css px per wetness cell
   let on = Store.get('glassRain', true);
+  let sn = null, flakes = [], cold = 0, smx = null, smg = null, simg = null;   // 5.64: snow on the glass
   let gW = 0, gH = 0, gw = 0, gh = 0, wet = null, beads = [], splashes = [], lastT = 0, wiper = null, img = null, mx = null, mg = null;
   /** a bead: irregular (an ellipse, tilted), as real drops on glass are */
   const newBead = (x, y, r) => ({ x, y, r, vy: 0, run: false, ax: 0.8 + Math.random()*0.45, rot: (Math.random() - 0.5)*1.2 });
@@ -8227,18 +8228,20 @@ const Glass = (()=>{
   function grid(){
     const w = Math.max(1, Math.ceil(L.w/CELL)), h = Math.max(1, Math.ceil(L.h/CELL));
     if(w === gw && h === gh){ if(gW && (gW !== L.w || gH !== L.h)){ const sx = L.w/gW, sy = L.h/gH; for(const b of beads){ b.x *= sx; b.y *= sy; } gW = L.w; gH = L.h; } return; }
-    const old = wet, ow = gw, oh = gh; gw = w; gh = h; wet = new Float32Array(w*h);
+    const old = wet, oldS = sn, ow = gw, oh = gh; gw = w; gh = h; wet = new Float32Array(w*h); sn = new Float32Array(w*h);
     // 5.61: on a resize (turning the phone) the glass keeps its water where it was relative to the screen: the old grid
     // is stretched onto the new one, and the drops move with it
     if(old && ow > 0 && oh > 0){
       for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
         const fx = Math.min(ow - 1, Math.max(0, (x + 0.5)*ow/w - 0.5)), fy = Math.min(oh - 1, Math.max(0, (y + 0.5)*oh/h - 0.5));
         const x0 = fx | 0, y0 = fy | 0, x1 = Math.min(ow - 1, x0 + 1), y1 = Math.min(oh - 1, y0 + 1), ax = fx - x0, ay = fy - y0;
-        wet[y*w + x] = (old[y0*ow + x0]*(1 - ax) + old[y0*ow + x1]*ax)*(1 - ay) + (old[y1*ow + x0]*(1 - ax) + old[y1*ow + x1]*ax)*ay; }
-      if(gW && gH){ const sx = L.w/gW, sy = L.h/gH; for(const b of beads){ b.x *= sx; b.y *= sy; } for(const sp of splashes){ sp.x *= sx; sp.y *= sy; } }
+        wet[y*w + x] = (old[y0*ow + x0]*(1 - ax) + old[y0*ow + x1]*ax)*(1 - ay) + (old[y1*ow + x0]*(1 - ax) + old[y1*ow + x1]*ax)*ay;
+        if(oldS) sn[y*w + x] = (oldS[y0*ow + x0]*(1 - ax) + oldS[y0*ow + x1]*ax)*(1 - ay) + (oldS[y1*ow + x0]*(1 - ax) + oldS[y1*ow + x1]*ax)*ay; }
+      if(gW && gH){ const sx = L.w/gW, sy = L.h/gH; for(const b of beads){ b.x *= sx; b.y *= sy; } for(const sp of splashes){ sp.x *= sx; sp.y *= sy; } for(const f of flakes){ f.x *= sx; f.y *= sy; } }
     }
     gW = L.w; gH = L.h; wiper = null;
-    if(!mx){ mx = mk(); mg = mx.getContext('2d'); } mx.width = w; mx.height = h; img = mg.createImageData(w, h);
+    if(!mx){ mx = mk(); mg = mx.getContext('2d'); smx = mk(); smg = smx.getContext('2d'); } mx.width = w; mx.height = h; img = mg.createImageData(w, h);
+    smx.width = w; smx.height = h; simg = smg.createImageData(w, h);
   }
   const at = (x, y) => { const i = Math.floor(y/CELL)*gw + Math.floor(x/CELL); return i >= 0 && i < wet.length ? i : -1; };
   /** how hard it's raining on the glass now: 0 … ~1.5 */
@@ -8249,6 +8252,63 @@ const Glass = (()=>{
     if(!drizzle && !rain) return 0;
     const mm = Math.max(0.1, w.precip || (drizzle ? 0.5 : 3));
     return (drizzle ? 0.45 : 0.7 + 0.25*Math.min(3, Math.log2(1 + mm)))*(w.fade ?? 1);
+  }
+  /** 5.64: how hard it's snowing on the glass: 0 … ~1.3 (light snow ~0.4, heavy ~1.2) */
+  function snowRate(){
+    if(!CONFIG.weatherDraw) return 0;
+    const w = Wx.current(), c = w && w.code; if(c == null) return 0;
+    const k = { 71: 0.4, 73: 0.75, 75: 1.2, 77: 0.3, 85: 0.6, 86: 1.15 }[c]; if(!k) return 0;
+    return k*(w.fade ?? 1);
+  }
+  // a snowflake on the glass: a soft six-armed star, made once
+  const flakeSprite = (()=>{ const S = 48, c = mk(); c.width = c.height = S; const q = c.getContext('2d'), m = S/2;
+    q.strokeStyle = 'rgba(255,255,255,0.95)'; q.lineCap = 'round';
+    for(let i = 0; i < 6; i++){ const a = i*Math.PI/3; q.lineWidth = 3; q.beginPath(); q.moveTo(m, m); q.lineTo(m + Math.cos(a)*m*0.85, m + Math.sin(a)*m*0.85); q.stroke();
+      for(const f of [0.45, 0.65]){ const bx = m + Math.cos(a)*m*f, by = m + Math.sin(a)*m*f; q.lineWidth = 2;
+        for(const s2 of [-1, 1]){ q.beginPath(); q.moveTo(bx, by); q.lineTo(bx + Math.cos(a + s2*0.8)*m*0.22, by + Math.sin(a + s2*0.8)*m*0.22); q.stroke(); } } }
+    const g = q.createRadialGradient(m, m, 0, m, m, m*0.4); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    q.fillStyle = g; q.beginPath(); q.arc(m, m, m*0.4, 0, Math.PI*2); q.fill(); return c; })();
+  // packed snow: white with a fine grain and faint blue-grey shadows, tiled
+  const snowTex = (()=>{ const S = 128, c = mk(); c.width = c.height = S; const q = c.getContext('2d');
+    q.fillStyle = 'rgb(244,247,252)'; q.fillRect(0, 0, S, S);
+    let seed = 11; const rnd = ()=> (seed = (seed*16807) % 2147483647)/2147483647;
+    for(let i = 0; i < 900; i++){ const x = rnd()*S, y = rnd()*S, r = 0.4 + rnd()*1.6, sh = rnd() < 0.5;
+      q.fillStyle = sh ? `rgba(160,175,200,${(0.08 + rnd()*0.14).toFixed(2)})` : `rgba(255,255,255,${(0.5 + rnd()*0.5).toFixed(2)})`;
+      for(const dx of [-S, 0, S]) for(const dy of [-S, 0, S]){ q.beginPath(); q.arc(x + dx, y + dy, r, 0, Math.PI*2); q.fill(); } }
+    return c; })();
+  const snl = mk(), snlg = snl.getContext('2d');
+  let maxSnow = 0;
+  /* Snow: the first flakes melt as they land; as the glass chills (about a minute and a half of snow) more of them
+     linger, then stay — and the cover builds, more low on the glass than high (it settles), deepest along the bottom
+     edge. At its thickest you can still just read the time through it; the wiper clears it. */
+  function stepSnow(dt){
+    const S = snowRate(), W = L.w, H = L.h;
+    if(S > 0){
+      cold = Math.min(1, cold + dt*S/90);
+      const area = (W*H)/(390*700), size = 0.9 + 2.8*Math.min(1.3, S);          // lighter snow, smaller flakes
+      let n = dt*S*22*area;
+      while(n > 0){ if(Math.random() < n && flakes.length < 700*area){
+          const x = Math.random()*W, y = Math.random()*H, r = size*(0.6 + Math.random()*0.8);
+          const stay = Math.random() < cold*cold;                                 // stays (joins the cover) …
+          const life = stay ? 6 + Math.random()*10 : 0.6 + Math.random()*(1 + 6*cold);   // … or melts, sooner on warm glass
+          flakes.push({ x, y, r, t: 0, life, stay, rot: Math.random()*Math.PI }); }
+        n -= 1; }
+      // the cover: builds with the cold, faster low on the glass, piled at the very bottom
+      const k = dt*S*0.0032*cold*cold;   // (heavy snow: thickest after some four minutes)
+      for(let y = 0; y < gh; y++){ const fy = (y + 0.5)/gh, wgt = 0.3 + 0.9*Math.pow(fy, 1.6) + (fy > 0.93 ? 3.5*(fy - 0.93)/0.07 : 0);
+        for(let x = 0; x < gw; x++){ const i = y*gw + x; sn[i] = Math.min(1, sn[i] + k*wgt*(0.9 + 0.12*Math.sin(x*0.31 + Math.sin(y*0.17)*2.1) + 0.08*Math.sin(y*0.23 - x*0.11))); } }   // gently uneven, no stripes
+      // it settles: heavy cover creeps down a little
+      for(let y = gh - 2; y >= 0; y--) for(let x = 0; x < gw; x++){ const i = y*gw + x, j = i + gw; if(sn[i] > 0.55 && sn[j] < 1){ const m = Math.min(sn[i] - 0.55, 1 - sn[j], dt*0.01); sn[i] -= m; sn[j] += m; } }
+    } else {
+      cold = Math.max(0, cold - dt/240);
+      if(maxSnow > 0) for(let i = 0; i < sn.length; i++) if(sn[i] > 0){ const m = Math.min(sn[i], dt/900); sn[i] -= m; wet[i] = Math.min(1, wet[i] + m*0.8); }   // melts to water, slowly
+    }
+    for(let i = flakes.length - 1; i >= 0; i--){ const f = flakes[i]; f.t += dt;
+      if(f.t >= f.life){ if(f.stay){ const j = at(f.x, f.y); if(j >= 0) sn[j] = Math.min(1, sn[j] + f.r*0.02); }
+        else if(Math.random() < 0.5 && beads.length < 600) beads.push(newBead(f.x, f.y, 0.5 + f.r*0.25));   // melted: a tiny drop
+        flakes.splice(i, 1); } }
+    maxSnow = 0; for(let i = 0; i < sn.length; i++) if(sn[i] > maxSnow) maxSnow = sn[i];
+    return S;
   }
   let maxWet = 0;
   function step(dt){
@@ -8298,24 +8358,31 @@ const Glass = (()=>{
       const lo = Math.min(wiper.prev, a), hi = Math.max(wiper.prev, a); wiper.prev = a; wiper.cur = a;
       const { px, py, r0, r1 } = wiper;
       for(let y = 0; y < gh; y++) for(let x = 0; x < gw; x++){ const cx = (x + 0.5)*CELL - px, cy = (y + 0.5)*CELL - py, d = Math.hypot(cx, cy);
-        if(d < r0 || d > r1) continue; const an = Math.atan2(cx, -cy); if(an >= lo - 0.02 && an <= hi + 0.02) wet[y*gw + x] = d > r1 - CELL*1.5 ? Math.min(wet[y*gw + x], 0.25) : 0.015; }
+        const an = Math.atan2(cx, -cy); if(an < lo - 0.02 || an > hi + 0.02) continue;
+        const i = y*gw + x;
+        if(d > r1 && d < r1 + CELL*1.6 && sn[i] > 0.05) sn[i] = Math.min(1, sn[i] + 0.12);   // snow pushed up against the edge of the swept arc
+        if(d < r0 || d > r1) continue;
+        wet[i] = d > r1 - CELL*1.5 ? Math.min(wet[i], 0.25) : 0.015; sn[i] = d > r1 - CELL*1.5 ? Math.min(sn[i], 0.3) : 0; }
+      for(let i = flakes.length - 1; i >= 0; i--){ const f = flakes[i], cx = f.x - px, cy = f.y - py, dd = Math.hypot(cx, cy), an = Math.atan2(cx, -cy);
+        if(dd >= r0 && dd <= r1 - 4 && an >= lo - 0.03 && an <= hi + 0.03) flakes.splice(i, 1); }
       for(let i = beads.length - 1; i >= 0; i--){ const b = beads[i], cx = b.x - px, cy = b.y - py, d = Math.hypot(cx, cy), an = Math.atan2(cx, -cy);
         if(d >= r0 && d <= r1 - 4 && an >= lo - 0.03 && an <= hi + 0.03) beads.splice(i, 1); }
       if(t >= 1) wiper = null;
     }
+    const Sn = stepSnow(dt);
     maxWet = 0; for(let i = 0; i < wet.length; i++) if(wet[i] > maxWet) maxWet = wet[i];
-    return R;
+    return R + Sn;
   }
   function draw(st){
     // off, or the clock dimmed for the night: no water. (Dimming with a double-tap wipes the glass clean: it fades out
     // with the first half of the dimming, then is gone — and none gathers while dimmed.)
     const nd = NightDim.d;
-    if(!on || nd > 0.5){ if(beads.length || maxWet > 0){ beads = []; if(wet) wet.fill(0); maxWet = 0; } wiper = null; lastT = 0; return; }
+    if(!on || nd > 0.5){ if(beads.length || maxWet > 0 || maxSnow > 0 || flakes.length){ beads = []; flakes = []; if(wet) wet.fill(0); if(sn) sn.fill(0); maxWet = maxSnow = 0; cold = 0; } wiper = null; lastT = 0; return; }
     grid();
     const now = performance.now(), dt = lastT ? Math.min(0.25, (now - lastT)/1000) : 0; lastT = now;
     const R = step(dt);
-    if(maxWet < 0.005 && !beads.length && !wiper) return;
-    if(R > 0 || wiper || beads.some(b => b.run)) Render.mark(wiper ? 60 : 24);
+    if(maxWet < 0.005 && maxSnow < 0.005 && !beads.length && !flakes.length && !wiper) return;
+    if(R > 0 || wiper || flakes.length || beads.some(b => b.run)) Render.mark(wiper ? 60 : 24);
     const d = L.dpr, W = L.w, H = L.h, dim = Math.max(0, 1 - 2*nd);
     // 1 · the stage, blurred: drawn at 1/6 and then 1/18 size, stretched back up
     const w1 = Math.max(2, Math.round(W/6)), h1 = Math.max(2, Math.round(H/6)), w2 = Math.max(2, Math.round(W/18)), h2 = Math.max(2, Math.round(H/18));
@@ -8327,7 +8394,7 @@ const Glass = (()=>{
     const fresh = !wiper && (now - cacheT > 120 || b1.width !== w1);
     if(fresh){ b1g.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, w1, h1); b2g.drawImage(b1, 0, 0, w2, h2); }
     // 2 · through the wetness mask (soft-edged: the grid stretched up)
-    const o = img.data; for(let i = 0, j = 3; i < wet.length; i++, j += 4){ o[j - 3] = o[j - 2] = o[j - 1] = 255; o[j] = Math.round(255*Math.min(1, wet[i]*1.05)); }
+    const o = img.data; for(let i = 0, j = 3; i < wet.length; i++, j += 4){ o[j - 3] = o[j - 2] = o[j - 1] = 255; o[j] = Math.round(255*Math.min(1, Math.max(wet[i]*1.05, sn[i]*1.3))); }   // (5.64: snow frosts the glass too)
     mg.putImageData(img, 0, 0);
     const lw = Math.round(W*d/2), lh = Math.round(H*d/2);
     if(lay.width !== lw || lay.height !== lh){ lay.width = lw; lay.height = lh; }
@@ -8360,6 +8427,21 @@ const Glass = (()=>{
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.95*dim; ctx.drawImage(bl, 0, 0, hw, hh, 0, 0, W*d, H*d); ctx.restore();
     for(const b of beads){ const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot;
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(rot); ctx.globalAlpha = dim*(b.r > 1.4 ? 1 : 0.75); ctx.drawImage(sprite, -r, -ry, 2*r, 2*ry); ctx.restore(); }
+    // 5.64: the snow cover — packed snow through the cover's mask; up to ~75 % where it's thickest, solid in the bottom drift
+    if(maxSnow > 0.004){
+      const so = simg.data;
+      for(let y = 0, i = 0; y < gh; y++){ const bottom = (y + 0.5)/gh > 0.94;
+        for(let x = 0; x < gw; x++, i++){ const v = sn[i], a = bottom ? Math.min(1, v*1.15) : 0.7*Math.pow(v, 0.85); const j = i*4; so[j] = so[j + 1] = so[j + 2] = 255; so[j + 3] = Math.round(255*a); } }
+      smg.putImageData(simg, 0, 0);
+      if(snl.width !== lw || snl.height !== lh){ snl.width = lw; snl.height = lh; }
+      snlg.globalCompositeOperation = 'source-over'; snlg.clearRect(0, 0, lw, lh);
+      snlg.fillStyle = snlg.createPattern(snowTex, 'repeat'); snlg.fillRect(0, 0, lw, lh);
+      snlg.globalCompositeOperation = 'destination-in'; snlg.imageSmoothingEnabled = true; snlg.drawImage(smx, 0, 0, gw, gh, 0, 0, gw*CELL*d/2, gh*CELL*d/2);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = dim; ctx.drawImage(snl, 0, 0, lw, lh, 0, 0, W*d, H*d); ctx.restore();
+    }
+    for(const f of flakes){ const fade = f.stay ? Math.min(1, f.t/0.15) : Math.min(1, f.t/0.15)*(1 - Math.max(0, (f.t - f.life*0.5)/(f.life*0.5)));
+      const r = f.r*(f.stay ? 1 : 1 - 0.5*Math.max(0, f.t/f.life - 0.3));
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.globalAlpha = dim*0.9*fade; ctx.drawImage(flakeSprite, -r, -r, 2*r, 2*r); ctx.restore(); }
     // the splash itself: a quick bright ring where a drop lands
     for(let i = splashes.length - 1; i >= 0; i--){ const sp = splashes[i]; sp.t += dt/0.18; if(sp.t >= 1){ splashes.splice(i, 1); continue; }
       ctx.globalAlpha = dim*0.5*(1 - sp.t); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.8;
@@ -8383,7 +8465,7 @@ const Glass = (()=>{
   }
   /** one sweep of the wiper, left→right or right→left */
   function wipe(dir){
-    if(!on || wiper || (maxWet < 0.02 && !beads.length)) return false;
+    if(!on || wiper || (maxWet < 0.02 && maxSnow < 0.02 && !beads.length && !flakes.length)) return false;
     // 5.60: the pivot is far below the screen, so the blade crosses almost straight: it clears the whole lower part
     // (the globe and the alarm corner) and leaves only an arc of wet glass along the top
     const W = L.w, H = L.h, px = W/2, py = H*1.6;
@@ -8401,6 +8483,9 @@ const Glass = (()=>{
   return { draw, wipe, get on(){ return on; }, set(v){ on = !!v; Store.set('glassRain', on); Render.kick(); },
     /** test hook: make the glass this wet (0…1) with a scatter of beads */
     soak(v = 0.85, n = 420){ grid(); wet.fill(v); for(let i = 0; i < n; i++) beads.push(newBead(Math.random()*L.w, Math.random()*L.h, 0.8 + Math.pow(Math.random(), 2.4)*6.2)); Render.kick(); },
+    /** test hook: a snow cover (top v·0.3 … bottom v) */
+    snowSoak(v = 1){ grid(); cold = 1; for(let y = 0; y < gh; y++){ const fy = (y + 0.5)/gh; for(let x = 0; x < gw; x++) sn[y*gw + x] = Math.min(1, v*(0.3 + 0.75*Math.pow(fy, 1.4)) + (fy > 0.93 ? 1 : 0)); } Render.kick(); },
+    get snow(){ return maxSnow; }, get cold(){ return cold; },
     get wetness(){ return maxWet; }, get beads(){ return beads.length; }, get wiping(){ return !!wiper; }, get wiperAngle(){ return wiper ? wiper.cur : null; },
     get mean(){ if(!wet) return 0; let t = 0; for(const v of wet) t += v; return t/wet.length; } };
 })();
