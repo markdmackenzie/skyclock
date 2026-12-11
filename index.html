@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.67 · 2026-12-10';
+const BUILD = '5.68 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6220,6 +6220,38 @@ const StylePicker = (()=>{
   return { open, close, get isOpen(){ return isOpen; } };
 })();
 
+/* 5.68: AUTO STYLE — on by default: once a day at 3 AM (this device's time) the clock fades out and comes back as
+   another face, at a random size. If the clock wasn't open at 3, it changes the next time it is (fading the same way).
+   The day it last changed is remembered, so it changes at most once a day; first use only marks the day. */
+const AutoStyle = (()=>{
+  let on = Store.get('autoStyle', true), t0 = 0, swapped = false;
+  const FADE = 1400;                                            // ms out, then the same in
+  const dayKey = d => { const x = new Date(d - 3*3600000); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; };   // a 'day' runs 3 AM to 3 AM
+  if(!Store.get('autoStyleDay', null)) Store.set('autoStyleDay', dayKey(Date.now()));
+  function change(){
+    const list = ClockStyles.list.filter(s => s.id !== ClockStyles.current.id), pick = list[(Math.random()*list.length) | 0];
+    ClockStyles.preview(pick.id); ClockStyles.commit();
+    ClockSize.set(Math.random() < 0.5 ? 'small' : 'regular');
+    Settings.refresh && Settings.refresh();
+  }
+  function check(){
+    if(!on || t0 || StylePicker.isOpen) return;
+    const k = dayKey(Date.now());
+    if(k !== Store.get('autoStyleDay', k)){ Store.set('autoStyleDay', k); t0 = performance.now(); swapped = false; Render.kick(2*FADE + 400); }
+  }
+  setInterval(check, 30000); document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(check, 1500); });
+  return {
+    get on(){ return on; }, set(v){ on = !!v; Store.set('autoStyle', on); if(on) Store.set('autoStyleDay', dayKey(Date.now())); },
+    /** 0…1, multiplied into the dial's opacity while it changes */
+    get fade(){ if(!t0) return 1; const e = performance.now() - t0;
+      if(e < FADE) return 1 - e/FADE;
+      if(!swapped){ swapped = true; try{ change(); }catch(_){} }
+      if(e < 2*FADE) return (e - FADE)/FADE;
+      t0 = 0; return 1; },
+    /** test hook: change now */ now(){ t0 = performance.now(); swapped = false; Render.kick(2*FADE + 400); }
+  };
+})();
+
 const Settings = (()=>{
   let second = Store.get('secondHand', 'sweep');
   const ITEMS = [
@@ -6240,6 +6272,8 @@ const Settings = (()=>{
       get: ()=> Glass.on ? 'on' : 'off', set: v => Glass.set(v === 'on') },
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
+    { key:'autoStyle', name:'Automatically change the clock style once a day', note:'At 3 AM: a new face and size, chosen at random', opts:[['on','On'], ['off','Off']],
+      get: ()=> AutoStyle.on ? 'on' : 'off', set: v => AutoStyle.set(v === 'on') },
     { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name + (ClockSize.small ? ' · Small' : ' · Large'); }, act: ()=> StylePicker.open() },
     { key:'timefmt', name:'Time format', get note(){ return this.get() === 'system' ? (TimeFmt.h24 ? 'Following this device: 24-hour' : 'Following this device: 12-hour') : ''; },
       opts:[['12','AM/PM'], ['24','24-hour'], ['system','System']],
@@ -6385,7 +6419,7 @@ const NightDim = (()=>{
     /** multipliers for the sky overlay UI and the dial ink */
     get sky(){ return 1 - (1 - SKY)*d; },
     get fading(){ return (on ? amt < 0.999 : amt > 0.001) || (held ? hold < 0.999 : hold > 0.001); },
-    get dial(){ return 1 - (1 - DIAL)*d; },
+    get dial(){ return (1 - (1 - DIAL)*d)*AutoStyle.fade; },   // (5.68: × the daily style change's cross-fade)
     hideTip(){ Tip.hide(false); },
     /** 5.03: true while an alarm rings — full brightness; back to dimmed (if it was) once answered */
     hold(v){ held = !!v; },
