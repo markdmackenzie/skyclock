@@ -404,6 +404,7 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
 #apDigi button.wOpen{visibility:hidden}
 /* 5.75: tap the hour or the minutes for a wheel: a short vertical list, current value centred, drag it and it settles */
+#perfHud{position:fixed;left:calc(var(--sal,0px) + 6px);top:calc(var(--sat,0px) + 4px);z-index:60;pointer-events:none;white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,0.55);padding:3px 6px;border-radius:5px}
 #apWheel{display:none;position:absolute;z-index:6;border-radius:12px;background:rgba(16,22,34,0.97);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 28px rgba(0,0,0,0.55);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #apWheel.open{display:block}
@@ -630,7 +631,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.77 · 2026-12-11';
+const BUILD = '5.78 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8172,12 +8173,12 @@ const Rain = (()=>{
     const w = Wx.current(); const k = w && kind(w.code);
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
     if(!k){ drops.length = 0; hail.length = 0; return; }
-    Render.mark(24);
+    Render.mark(20);                                    // 5.78: 20 a second, with the second hand (was 24)
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const mm = Math.max(0.1, w.precip || (k === 'drizzle' ? 0.5 : 3));
     // how many drops on screen (scaled by sky area)
     const area = Math.min(1.4, W*hy/(390*560));   // 5.72: capped on big screens
-    const n = Math.round(area*(k === 'drizzle' ? 260 + 420*Math.min(1, mm) : 90 + 170*Math.pow(mm, 0.62))*(w.fade ?? 1));   // 4.89: fade while the weather changes
+    const n = Math.round(area*(k === 'drizzle' ? 260 + 420*Math.min(1, mm) : 90 + 170*Math.pow(mm, 0.62))*(w.fade ?? 1)*(1 - 0.2*Perf.level));   // 5.78: fewer when frames run slow   // 4.89: fade while the weather changes
     const key = k + '|' + Math.round(W) + '|' + Math.round(hy);
     if(key !== cur){ cur = key; drops = []; }
     while(drops.length < n){ const d = {}; spawn(d, W, hy, k, true); drops.push(d); }
@@ -8291,7 +8292,7 @@ const Snow = (()=>{
     const mm = Math.max(0.1, w.precip || 1);
     const big = sstep(0.5, 4, mm);                                            // heavy snow: bigger, faster flakes
     const area = Math.min(1.4, W*hy/(390*560));   // 5.72: capped on big screens
-    const n = Math.round(area*(k === 'grains' ? 380 : 90 + 230*Math.pow(mm, 0.75))*(w.fade ?? 1));
+    const n = Math.round(area*(k === 'grains' ? 380 : 90 + 230*Math.pow(mm, 0.75))*(w.fade ?? 1)*(1 - 0.2*Perf.level));   // 5.78
     const key = k + '|' + Math.round(W) + '|' + Math.round(hy);
     if(key !== cur){ cur = key; flakes = []; }
     while(flakes.length < n){ const f = {}; spawn(f, W, hy, k, true, big); flakes.push(f); }
@@ -8488,7 +8489,7 @@ const Glass = (()=>{
       for(let i = 0; i < wet.length; i++){ const x = i % gw, y = (i/gw) | 0; wet[i] += (1 - wet[i])*k*(0.8 + 0.2*Math.sin(x*0.7 + y*0.31) + 0.15*Math.sin(y*0.53 - x*0.23)); }   // a little uneven (smooth)
       // new drops: more as it rains harder, fewer once the glass is crowded
       // 5.59: like a windshield — a dense crowd of drops of every size, each landing with a little splash of droplets
-      const area = Math.min(1.4, (L.w*L.h)/(390*700)), want = Math.min(520, 120 + 280*R)*area;   // 5.72: capped — big screens get a few more drops, not 5×
+      const area = Math.min(1.4, (L.w*L.h)/(390*700)), want = Math.min(520, 120 + 280*R)*area*(1 - 0.2*Perf.level);   // 5.72: capped — big screens get a few more drops, not 5×
       let n = dt*R*45*area*(beads.length < want ? 1 : 0.25);
       const cap = want*1.1;
       while(n > 0 && beads.length < cap){ if(Math.random() < n){ const x = Math.random()*L.w, y = Math.random()*L.h, r = 0.8 + Math.pow(Math.random(), 2.4)*6.2;
@@ -8550,7 +8551,7 @@ const Glass = (()=>{
     grid();
     const now = performance.now(), dt = lastT ? Math.min(0.25, (now - lastT)/1000) : 0; lastT = now;
     if(dt > 0 && dt < 0.2 && (R0 > 0 || wiper)) slow = slow*0.9 + dt*1000*0.1;   // frame time (ms), smoothed — while it's animating
-    const R = step(dt); R0 = R;
+    let gT = performance.now(); const R = step(dt); R0 = R; gT = Perf.t('g.step', gT);
     const anyWater = maxWet > 0.02 || maxSnow > 0.02 || beads.length || flakes.length;
     // 5.65: auto-wipe — while there's any water or snow on the glass, the wiper runs by itself at most once every
     // 4 minutes (counted from the last wipe, manual or automatic, or from when the glass first got wet). Dry glass: none.
@@ -8558,7 +8559,7 @@ const Glass = (()=>{
     else if(!lastWipe) lastWipe = now;
     else if(!wiper && now - lastWipe >= AUTO_MS){ autoDir = -autoDir; wipe(autoDir); }
     if(maxWet < 0.005 && maxSnow < 0.005 && !beads.length && !flakes.length && !wiper) return;
-    if(R > 0 || wiper || flakes.length || beads.some(b => b.run)) Render.mark(wiper ? 60 : 24);
+    if(R > 0 || wiper || flakes.length || beads.some(b => b.run)) Render.mark(wiper ? (Perf.level ? 30 : 60) : 20);   // 5.78: 20 a second; the wiper 60 (30 when frames run slow)
     const d = L.dpr, W = L.w, H = L.h, dim = Math.max(0, 1 - 2*nd);
     // 1 · the stage, blurred: drawn at 1/6 and then 1/18 size, stretched back up
     const w1 = Math.max(2, Math.round(W/6)), h1 = Math.max(2, Math.round(H/6)), w2 = Math.max(2, Math.round(W/18)), h2 = Math.max(2, Math.round(H/18));
@@ -8567,20 +8568,20 @@ const Glass = (()=>{
     b1g.imageSmoothingEnabled = b2g.imageSmoothingEnabled = true;
     // 5.62: what's behind the glass is re-read at most ~8 times a second (5.76: and while the wiper sweeps):
     // the scene barely changes between frames, and reading the whole stage back is the costly part
-    const fresh = now - cacheT > (wiper ? 160 : 120) || b1.width !== w1;   // 5.76: kept fresh while the wiper sweeps too, or the rain seen through the wet glass stood still
-    if(fresh){ b1g.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, w1, h1); b2g.drawImage(b1, 0, 0, w2, h2); }
+    const fresh = now - cacheT > (wiper ? 160 : 120)*(1 + Perf.level) || b1.width !== w1;   // 5.78: less often when frames run slow   // 5.76: kept fresh while the wiper sweeps too, or the rain seen through the wet glass stood still
+    if(fresh){ b1g.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, w1, h1); b2g.drawImage(b1, 0, 0, w2, h2); } gT = Perf.t('g.blurread', gT);
     // 2 · through the wetness mask (soft-edged: the grid stretched up)
     const o = img.data; for(let i = 0, j = 3; i < wet.length; i++, j += 4){ o[j - 3] = o[j - 2] = o[j - 1] = 255; o[j] = Math.round(255*Math.min(1, Math.max(wet[i]*1.05, sn[i]*1.3))); }   // (5.64: snow frosts the glass too)
-    mg.putImageData(img, 0, 0);
+    mg.putImageData(img, 0, 0); gT = Perf.t('g.mask', gT);
     // 5.72: the glass layers' resolution: half on a phone; a third on a big screen, or when frames run slow
-    const q = (W*H > 600000 || slow > 40) ? 1/3 : 1/2;
+    const q = Perf.level >= 2 ? 1/4 : (W*H > 600000 || slow > 40 || Perf.level) ? 1/3 : 1/2;   // 5.78: and a quarter at level 2
     const lw = Math.round(W*d*q), lh = Math.round(H*d*q);
     if(lay.width !== lw || lay.height !== lh){ lay.width = lw; lay.height = lh; }
     lg.globalCompositeOperation = 'source-over'; lg.imageSmoothingEnabled = true; lg.clearRect(0, 0, lw, lh);
     lg.drawImage(b2, 0, 0, lw, lh); lg.globalAlpha = 0.35; lg.drawImage(b1, 0, 0, lw, lh); lg.globalAlpha = 1;   // two blurs mixed: soft but not mush
     lg.fillStyle = 'rgba(190,205,225,0.10)'; lg.fillRect(0, 0, lw, lh);                       // the faint sheen of water
     lg.globalCompositeOperation = 'destination-in'; lg.drawImage(mx, 0, 0, gw, gh, 0, 0, gw*CELL*d*q, gh*CELL*d*q);
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = dim; ctx.drawImage(lay, 0, 0, lw, lh, 0, 0, W*d, H*d); ctx.restore();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = dim; ctx.drawImage(lay, 0, 0, lw, lh, 0, 0, W*d, H*d); ctx.restore(); gT = Perf.t('g.wetlayer', gT);
     // 3 · the beads: each a tiny lens showing the scene above it upside down, with a rim and a glint
     ctx.save(); ctx.globalAlpha = dim;
     // each drop is a lens: a wide patch of the sharp picture behind it, shrunk and turned over. Done in two half-size
@@ -8594,7 +8595,7 @@ const Glass = (()=>{
         const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot, span = Math.max(r, ry)*7;
         const c = Math.cos(rot)*hs, sn = Math.sin(rot)*hs;
         brg.setTransform(c, sn, sn, -c, b.x*hs, b.y*hs);                // rotated, and flipped top to bottom
-        brg.drawImage(shp, (b.x - span/2)*hs, (b.y - span/2)*hs, span*hs, span*hs, -r*1.05, -ry*1.05, 2.1*r, 2.1*ry); } }
+        brg.drawImage(shp, (b.x - span/2)*hs, (b.y - span/2)*hs, span*hs, span*hs, -r*1.05, -ry*1.05, 2.1*r, 2.1*ry); } } gT = Perf.t('g.lens', gT);
     // every frame: just the drops' shapes (cheap), so a wiped drop vanishes at once
     bmg.setTransform(1, 0, 0, 1, 0, 0); bmg.clearRect(0, 0, hw, hh); bmg.fillStyle = '#fff';
     for(const b of beads){ if(b.r <= 1.4) continue;
@@ -8602,9 +8603,9 @@ const Glass = (()=>{
       bmg.setTransform(c, sn, -sn, c, b.x*hs, b.y*hs); bmg.beginPath(); bmg.ellipse(0, 0, r, ry, 0, 0, Math.PI*2); bmg.fill(); }
     blg.setTransform(1, 0, 0, 1, 0, 0); blg.globalCompositeOperation = 'copy'; blg.drawImage(br, 0, 0);
     blg.globalCompositeOperation = 'destination-in'; blg.drawImage(bm, 0, 0); blg.globalCompositeOperation = 'source-over';
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.95*dim; ctx.drawImage(bl, 0, 0, hw, hh, 0, 0, W*d, H*d); ctx.restore();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.95*dim; ctx.drawImage(bl, 0, 0, hw, hh, 0, 0, W*d, H*d); ctx.restore(); gT = Perf.t('g.beadmask', gT);
     for(const b of beads){ const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot;
-      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(rot); ctx.globalAlpha = dim*(b.r > 1.4 ? 1 : 0.75); ctx.drawImage(sprite, -r, -ry, 2*r, 2*ry); ctx.restore(); }
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(rot); ctx.globalAlpha = dim*(b.r > 1.4 ? 1 : 0.75); ctx.drawImage(sprite, -r, -ry, 2*r, 2*ry); ctx.restore(); } gT = Perf.t('g.sprites', gT);
     // 5.64: the snow cover — packed snow through the cover's mask; up to ~75 % where it's thickest, solid in the bottom drift
     if(maxSnow > 0.004){
       const so = simg.data;
@@ -8620,6 +8621,7 @@ const Glass = (()=>{
     for(const f of flakes){ const fade = f.stay ? Math.min(1, f.t/0.15) : Math.min(1, f.t/0.15)*(1 - Math.max(0, (f.t - f.life*0.5)/(f.life*0.5)));
       const r = f.r*(f.stay ? 1 : 1 - 0.5*Math.max(0, f.t/f.life - 0.3));
       ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.globalAlpha = dim*0.9*fade; ctx.drawImage(flakeSprite, -r, -r, 2*r, 2*r); ctx.restore(); }
+    gT = Perf.t('g.snow', gT);
     // the splash itself: a quick bright ring where a drop lands
     for(let i = splashes.length - 1; i >= 0; i--){ const sp = splashes[i]; sp.t += dt/0.18; if(sp.t >= 1){ splashes.splice(i, 1); continue; }
       ctx.globalAlpha = dim*0.5*(1 - sp.t); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.8;
@@ -9290,6 +9292,41 @@ const HandWx = (()=>{
    and still weather, once a second (on the second). Modules ask with
    Render.mark(fps) while they draw; a touch or key asks with Render.kick().
    ════════════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════════════
+   PERF (5.78) — how long each frame takes, and a quality level the costly layers read.
+   • Every frame is timed (JavaScript time, which on a phone includes waiting for the canvas to finish
+     whenever a layer is read back). Smoothed over about a second.
+   • level 0: full quality. When frames run long (over ~30 ms on average for 2 s) it steps to 1, then 2;
+     when they're quick again (under ~14 ms for 6 s) it steps back. The glass, rain and snow read it:
+     lower resolution for the glass layers, its blurred view re-read less often, fewer drops.
+   • In the test bench a small readout (top left) shows frames drawn per second, ms per frame, the
+     level, and where the time goes (sky · clouds · rain/snow · clock and ink · glass).            */
+const Perf = (()=>{
+  let ms = 0, level = 0, since = performance.now(), frames = 0, shown = 0, hud = null, last = performance.now();
+  const acc = {}, sec = {};
+  return {
+    get level(){ return level; },
+    /** time one part of the frame */
+    t(name, t0){ const d = performance.now() - t0; acc[name] = (acc[name] || 0) + d; return performance.now(); },
+    frame(dur){
+      const now = performance.now(); frames++;
+      ms = ms ? ms*0.94 + dur*0.06 : dur;
+      const zone = ms > 30 ? 1 : ms < 14 ? -1 : 0;           // slow · fine · quick
+      if(zone !== Perf._z){ Perf._z = zone; since = now; }
+      if(zone > 0 && level < 2 && now - since > 2000){ level++; since = now; }
+      else if(zone < 0 && level > 0 && now - since > 6000){ level--; since = now; }
+      if(!BENCH) return;
+      if(!hud){ hud = document.createElement('div'); hud.id = 'perfHud'; document.body.appendChild(hud); }
+      if(now - shown > 500){ const span = (now - last)/1000; last = now; shown = now;
+        const f = v => (v/Math.max(1, frames)).toFixed(1), E = Object.entries(acc);
+        const main = E.filter(([k]) => !k.startsWith('g.')).map(([k, v]) => `${k} ${f(v)}`), gl = E.filter(([k]) => k.startsWith('g.')).map(([k, v]) => `${k.slice(2)} ${f(v)}`);
+        hud.textContent = `${(frames/span).toFixed(0)} fps · ${ms.toFixed(1)} ms · level ${level}\n` + main.slice(0, 3).join(' · ') + '\n' + main.slice(3).join(' · ')
+          + (gl.length ? '\nglass: ' + gl.slice(0, 4).join(' · ') + '\n       ' + gl.slice(4).join(' · ') : '');
+        frames = 0; for(const k in acc) acc[k] = 0; }
+    }
+  };
+})();
+
 const Render = (()=>{
   let pending = false, timer = null, want = 0, hotUntil = 0, t0 = 0, errLogged = false;
   function go(){
@@ -9330,6 +9367,7 @@ const Render = (()=>{
 })();
 
 function frame(ts){
+  const fT0 = performance.now(); let pT = fT0;
   if(needLayout){ needLayout = false; layout(); }
   if(needSide){ needSide = false; Side.apply(); }
   Side.step(performance.now());
@@ -9363,12 +9401,15 @@ function frame(ts){
   Starlink.draw(State);
   Meteors.draw(State);                                  // 4.97: meteor showers
   Whimsy.drawBehind(State);
+  pT = Perf.t('sky', pT);
   Clouds.draw(State);
   Storm.draw(State);
+  pT = Perf.t('clouds', pT);
   HandShadow.update(State);                             // 4.98: the hands' shadows (sun, lightning)
   HandWx.update(State);                                 // 4.73: hand positions for drops and flakes that land on them
   Rain.draw(State);
   Snow.draw(State);
+  pT = Perf.t('rain/snow', pT);
   Drifters.draw(State);                                 // 4.98: leaves and petals on the wind
   Fireflies.draw(State);                                // 4.98
   Whimsy.draw(State);
@@ -9384,7 +9425,9 @@ function frame(ts){
   ClockStyles.draw(State);                              // 4.86: hour marks + hands of the chosen style (not Meridian)
   FogWipe.draw(State);                                  // 4.98: fog on the glass, wiped by the second hand
   if(CONFIG.weatherDraw) HandWx.draw(State, Snow.active);
+  pT = Perf.t('clock', pT);
   Glass.draw(State);                                    // 5.58: rain on the glass, over everything on the stage
+  pT = Perf.t('glass', pT);
   ISS.drawAlert(State);
 
   if(State.now - lastPanel > 1000){
@@ -9394,6 +9437,7 @@ function frame(ts){
     if(Side.isOpen() && !document.body.classList.contains('show-settings')) Panel.update(State);   // 4.94: only when it can be seen
     BodyPopup.update();
   }
+  Perf.frame(performance.now() - fT0);
 }
 
 /* ════════════════════════════════════════════════════════════════════
