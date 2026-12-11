@@ -603,7 +603,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.40 · 2026-12-10';
+const BUILD = '5.41 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3011,7 +3011,8 @@ const LocGadget = (()=>{
          the screen edge — at any window size or aspect ratio.              */
       const MARGIN = 12;
       const padL = MARGIN + (L.safe ? L.safe.l : 0);
-      const padB = MARGIN + (!L.reserve && L.h >= L.fullH - 0.5 && L.safe ? L.safe.b : 0);
+      const padB = MARGIN + (!L.reserve && L.h >= L.fullH - 0.5 && L.safe ? L.safe.b : 0)
+        + (L.landscape ? 0 : tabH());                          // 5.41: portrait: sit above the INFO tab's row, clear of it
       const gR = 16*s, glowR = (gR + 1)*19/18;
       const x0 = padL, gX = x0 + glowR;
       const T = TextSize.canvas(), cityFont0 = `300 ${10*s*T}px Oswald, sans-serif`;
@@ -3688,6 +3689,9 @@ const Starlink = (()=>{
    and Ink.end(). Ink.toneAt(x, y) gives the tone at a point (0 light … 1 dark)
    for things drawn elsewhere, like the INFO + WEATHER tab.
    ════════════════════════════════════════════════════════════════════ */
+/** 5.41: the portrait INFO tab's height (0 when it isn't shown), so the bottom corners can sit above it */
+function tabH(){ const hd = document.getElementById('handle'); if(!hd || L.landscape || !document.body.classList.contains('side-closed')) return 0;
+  if(!tabH.v || performance.now() - tabH.t > 1000){ tabH.t = performance.now(); tabH.v = hd.offsetHeight || 0; } return tabH.v ? tabH.v + 6 : 0; }
 const Ink = (()=>{
   const LIGHT = [232, 223, 200], DARK = [36, 22, 10];
   const lin = new Float32Array(256).map((_, i) => { const c = i/255; return c <= 0.04045 ? c/12.92 : Math.pow((c + 0.055)/1.055, 2.4); });
@@ -3809,9 +3813,7 @@ const Ink = (()=>{
   function fitHandle(){
     const land = document.body.classList.contains('landscape'), cs = getComputedStyle(handle);
     // portrait: keep clear of the location gadget at the bottom left (the tab centres in the space beside it)
-    let gR = 0;
-    if(!land){ const gb = LocGadget.box, c = canvas.getBoundingClientRect();
-      if(gb && c.top + gb.y + gb.h > innerHeight - 60) gR = Math.ceil(c.left + gb.x + gb.w + 8); }
+    const gR = 0;                                             // 5.41: the corners sit above the tab now — it always centres
     const key = `${innerWidth}|${innerHeight}|${land}|${cs.fontSize}|${gR >> 3}`; if(key === fitHandleKey) return; fitHandleKey = key;
     const m = fitHandle.c || (fitHandle.c = document.createElement('canvas').getContext('2d'));
     m.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -6502,12 +6504,6 @@ const AlarmBell = (()=>{
     c.quadraticCurveTo(x + w*0.38, y - h*0.26, x + w/2, y - h*0.16);
     c.closePath();
   }
-  // 5.38: the INFO tab's rectangle on the stage (rechecked twice a second)
-  let tabR = null, tabAt = 0;
-  function tabRect(){ const now = performance.now(); if(now - tabAt < 500) return tabR; tabAt = now;
-    const hd = document.getElementById('handle'); if(!hd || document.body.classList.contains('landscape')){ tabR = null; return null; }
-    const r = hd.getBoundingClientRect(), c = canvas.getBoundingClientRect(); if(!r.width){ tabR = null; return null; }
-    return (tabR = { l: r.left - c.left, r: r.right - c.left, t: r.top - c.top }); }
   function draw(st){
     box = null;
     const geo = LocGadget.lock; if(!geo) return;
@@ -6524,9 +6520,7 @@ const AlarmBell = (()=>{
       ink.save(); ink.font = cityFont;
       for(const l of lines){ l.tw = ink.measureText(l.more || l.time).width; l.dw = l.day ? ink.measureText(l.day).width : 0; wmax = Math.max(wmax, l.tw + (l.day ? gap + l.dw : 0)); }
       ink.restore(); }
-    let y = gBot;
-    { const hr = tabRect(), left0 = (lines.length ? tx - wmax : x - h*0.5) - 6;
-      if(hr && left0 < hr.r && right > hr.l && y > hr.t - 4) y = hr.t - 4; }
+    const y = gBot;                                           // 5.41: the corner sits above the INFO tab (LocGadget), so no stepping up
     // 5.06: always a grey outline (readable on white cloud); no alarm: outline only (with the labels awake);
     // alarm set: filled grey, turning gold while the labels are awake
     const shape = c => { bellPath(c, x, y, h); c.moveTo(x + h*0.1, y - h*0.06); c.arc(x, y - h*0.06, h*0.1, 0, Math.PI*2);
