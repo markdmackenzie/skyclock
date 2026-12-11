@@ -472,12 +472,13 @@ body.sp-open #handle,body.sp-open #nightTip{display:none !important}
 .setRow.setDanger .seg button{color:#ff8a7a}
 .setRow.setDanger.armed .seg button{background:#c8442f !important;color:#fff !important;border-color:#c8442f !important}
 /* 5.43: a settings-style row between the name and the buttons: SIZE on the left, a quiet two-way switch on the right */
-#spSizeRow{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 0;padding:8px 2px 2px;border-top:1px solid rgba(255,255,255,0.09)}
-#spSizeRow > span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
-#spSize{display:flex;width:160px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)}
-#spSize button{flex:1;font-family:inherit;font-size:13px;letter-spacing:.1em;height:26px;border-radius:7px;color:rgba(255,255,255,0.6);background:none;border:none;cursor:pointer;transition:background .15s,color .15s}
-#spSize button.on{background:rgba(255,255,255,0.18);color:#fff}
-#spSize button{display:flex;align-items:center;justify-content:center;padding:0 0 1px;line-height:1}   /* 5.50: words centred in their pills (Oswald sits low) */
+#spSizeRow,.spRow2{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 0;padding:8px 2px 2px;border-top:1px solid rgba(255,255,255,0.09)}
+.spRow2{border-top:none;margin-top:2px;padding-top:4px}   /* 5.51: Seconds under Size, one group */
+#spSizeRow > span,.spRow2 > span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
+#spSize,#spSec{display:flex;width:180px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)}
+#spSize button,#spSec button{flex:1;font-family:inherit;font-size:13px;letter-spacing:.1em;height:26px;border-radius:7px;color:rgba(255,255,255,0.6);background:none;border:none;cursor:pointer;transition:background .15s,color .15s}
+#spSize button.on,#spSec button.on{background:rgba(255,255,255,0.18);color:#fff}
+#spSize button,#spSec button{display:flex;align-items:center;justify-content:center;padding:0 0 1px;line-height:1}   /* 5.50: words centred in their pills (Oswald sits low) */
 #spBtns button{flex:1;height:34px;border-radius:9px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
 #spBtns #spUse{color:#101418;background:rgba(240,232,212,0.92);border-color:transparent}
@@ -569,7 +570,8 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spRow"><button id="spPrev" aria-label="Previous style">‹</button>
       <div id="spInfo"><div id="spName"></div><div id="spCount"></div></div>
       <button id="spNext" aria-label="Next style">›</button></div>
-    <div id="spSizeRow"><span>Size</span><div id="spSize" role="group" aria-label="Clock size"><button data-sz="regular">Large</button><button data-sz="small">Small</button></div></div>
+    <div id="spSizeRow"><span>Size</span><div id="spSize" class="spSeg" role="group" aria-label="Clock size"><button data-sz="regular">Large</button><button data-sz="small">Small</button></div></div>
+    <div id="spSecRow" class="spRow2"><span>Seconds</span><div id="spSec" class="spSeg" role="group" aria-label="Second hand"><button data-sh="sweep">Sweep</button><button data-sh="tick">Tick</button><button data-sh="off">Off</button></div></div>
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
@@ -617,7 +619,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.50 · 2026-12-10';
+const BUILD = '5.51 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6117,8 +6119,11 @@ const StylePicker = (()=>{
   let size0 = null;
   const sizeUI = ()=> el.querySelectorAll('#spSize button').forEach(b => b.classList.toggle('on', b.dataset.sz === ClockSize.value));
   $('spSize').addEventListener('click', e => { const b = e.target.closest('button[data-sz]'); if(!b) return; ClockSize.set(b.dataset.sz); sizeUI(); });
+  let sec0 = null;                                           // 5.51: the second hand lives here now
+  const secUI = ()=> el.querySelectorAll('#spSec button').forEach(b => b.classList.toggle('on', b.dataset.sh === Settings.secondHand));
+  $('spSec').addEventListener('click', e => { const b = e.target.closest('button[data-sh]'); if(!b) return; Settings.setSecondHand(b.dataset.sh); secUI(); });
   function show(){
-    const s = ClockStyles.list[i]; ClockStyles.preview(s.id); sizeUI();
+    const s = ClockStyles.list[i]; ClockStyles.preview(s.id); sizeUI(); secUI();
     $('spName').textContent = s.name;
     $('spCount').textContent = `${i + 1} of ${ClockStyles.list.length}`;
   }
@@ -6126,12 +6131,12 @@ const StylePicker = (()=>{
   function open(){
     i = Math.max(0, ClockStyles.list.findIndex(s => s.id === ClockStyles.current.id));
     wasSide = Side.isOpen(); if(wasSide) Side.close();
-    size0 = ClockSize.value;
+    size0 = ClockSize.value; sec0 = Settings.secondHand;
     isOpen = true; el.classList.add('open'); document.body.classList.add('sp-open'); NightDim.hideTip && NightDim.hideTip(); show();
   }
   function close(keep){
     if(!isOpen) return;
-    if(keep) ClockStyles.commit(); else { if(size0 && size0 !== ClockSize.value) ClockSize.set(size0); ClockStyles.cancel(); }
+    if(keep) ClockStyles.commit(); else { if(size0 && size0 !== ClockSize.value) ClockSize.set(size0); if(sec0 && sec0 !== Settings.secondHand) Settings.setSecondHand(sec0); ClockStyles.cancel(); }
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('sp-open');
     if(wasSide) Side.open();
     Settings.refresh && Settings.refresh();
@@ -6172,9 +6177,6 @@ const Settings = (()=>{
     { key:'timefmt', name:'Time format', get note(){ return this.get() === 'system' ? (TimeFmt.h24 ? 'Following this device: 24-hour' : 'Following this device: 12-hour') : ''; },
       opts:[['12','AM/PM'], ['24','24-hour'], ['system','System']],
       get: ()=> TimeFmt.mode, set: v => { TimeFmt.set(v); Render.kick(); } },
-    { key:'second', name:'Second hand', note:'',
-      opts:[['sweep','Sweep'], ['tick','Tick'], ['off','Off']],
-      get: ()=> second, set: v => { second = v; Store.set('secondHand', v); } },
     { key:'bench', name:'Test bench', button:true,
       note: BENCH ? 'You’re in the test bench — nothing you change here is kept' : 'Time and weather test tools. Nothing you change there is kept',
       label: BENCH ? 'Exit' : 'Open', act: ()=> BENCH ? Bench.exit() : Bench.enter() },
@@ -6230,7 +6232,8 @@ const Settings = (()=>{
     if(on) render();
     $('panel').scrollTop = 0;
   }
-  return { init, show, refresh(){ if(document.body.classList.contains('show-settings')) render(); }, get secondHand(){ return second; } };
+  return { init, show, refresh(){ if(document.body.classList.contains('show-settings')) render(); }, get secondHand(){ return second; },
+    /** 5.51: set from the clock style picker */ setSecondHand(v){ second = v; Store.set('secondHand', v); Render.kick(); } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
