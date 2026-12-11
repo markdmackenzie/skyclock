@@ -401,7 +401,8 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apDigi button{font-size:44px;font-weight:300;padding:0 6px;border-radius:8px;line-height:1.15}
 #apDigi .dg{display:inline-block;width:.56em;text-align:center}
 #apAP{width:2.4em;text-align:left}
-#apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
+#apDigi #apAP:active,#apDigi #apAP:hover{background:rgba(255,255,255,0.08)}   /* 5.74: only AM/PM is tappable */
+#apH,#apM{cursor:default;pointer-events:none}
 #apAP{font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 #apGrid{display:none;gap:4px;margin:8px auto 0}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
@@ -429,7 +430,7 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #alarmPage #acGrid button:disabled{color:rgba(255,255,255,0.22);cursor:default}
 #alarmPage #acGrid button.today{color:#ffc93c}
 #alarmPage #acGrid button.on{border-color:#ffc93c !important;background:rgba(255,201,60,0.12)}
-#apGrid.open{display:grid}
+#apGrid.open{display:none}   /* 5.74: retired */
 #apGrid.g12{grid-template-columns:repeat(6,1fr)}
 #apGrid.g60{grid-template-columns:repeat(10,minmax(0,1fr))}
 #apGrid.g12{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
@@ -628,7 +629,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.73 · 2026-12-10';
+const BUILD = '5.74 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6853,8 +6854,7 @@ const AlarmPage = (()=>{
     const v = +b.dataset.v, h = Math.floor(T/60), m = T % 60;
     if(pickWhat === 'h'){ const pm = h >= 12; T = TimeFmt.h24 ? v*60 + m : (((v % 12) + (pm ? 12 : 0))*60 + m); } else T = h*60 + v;
     grid.classList.remove('open'); digital(); paint(); });
-  $('apH').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.contains('open') && pickWhat === 'h' ? grid.classList.remove('open') : showGrid('h'); });
-  $('apM').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.contains('open') && pickWhat === 'm' ? grid.classList.remove('open') : showGrid('m'); });
+  // 5.74: tapping the digits no longer opens a grid of hours / minutes (set the time on the dial; AM/PM still flips)
   $('apAP').addEventListener('pointerup', e => { e.preventDefault(); T = (T + 720) % 1440; digital(); paint(); });
   /* list: tap a row to edit; the switch turns it on/off */
   /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
