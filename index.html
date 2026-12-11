@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.59 · 2026-12-10';
+const BUILD = '5.60 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8280,7 +8280,7 @@ const Glass = (()=>{
     // the wiper
     if(wiper){ const t = (performance.now() - wiper.t0)/wiper.dur;
       const ease = x => x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2;
-      const a = wiper.a0 + (wiper.a1 - wiper.a0)*ease(Math.min(1, t));
+      const u = Math.min(1, t), a = wiper.a0 + (wiper.a1 - wiper.a0)*ease(u < 0.5 ? u*2 : (1 - u)*2);   // 5.60: a full cycle — across and back
       const lo = Math.min(wiper.prev, a), hi = Math.max(wiper.prev, a); wiper.prev = a; wiper.cur = a;
       const { px, py, r0, r1 } = wiper;
       for(let y = 0; y < gh; y++) for(let x = 0; x < gw; x++){ const cx = (x + 0.5)*CELL - px, cy = (y + 0.5)*CELL - py, d = Math.hypot(cx, cy);
@@ -8353,11 +8353,13 @@ const Glass = (()=>{
   /** one sweep of the wiper, left→right or right→left */
   function wipe(dir){
     if(!on || wiper || (maxWet < 0.02 && !beads.length)) return false;
-    const W = L.w, H = L.h, px = W/2, py = H + Math.max(30, H*0.06);
-    const r1 = py - Math.max(40, H*0.13), r0 = Math.max(20, r1*0.12);                // the blade's reach stops short of the top
-    const amax = Math.min(1.45, Math.asin(Math.min(0.999, (W/2 + 30)/r1)) + 0.25);    // far enough to reach the sides
+    // 5.60: the pivot is far below the screen, so the blade crosses almost straight: it clears the whole lower part
+    // (the globe and the alarm corner) and leaves only an arc of wet glass along the top
+    const W = L.w, H = L.h, px = W/2, py = H*1.6;
+    const r1 = py - Math.max(40, H*0.12), r0 = (py - H)*0.85;                          // reach: short of the top; from just below the bottom edge
+    const amax = Math.atan2(W/2 + 40, py - H) + 0.06;                                    // far enough that the blade passes the bottom corners
     const a0 = dir > 0 ? -amax : amax;
-    wiper = { t0: performance.now(), dur: 900, a0, a1: -a0, prev: a0, cur: a0, px, py, r0, r1 }; Render.kick(); return true;
+    wiper = { t0: performance.now(), dur: 1700, a0, a1: -a0, prev: a0, cur: a0, px, py, r0, r1 }; Render.kick(); return true;
   }
   // a swipe anywhere on the clock: quick, mostly sideways
   let sw = null;
@@ -8368,7 +8370,7 @@ const Glass = (()=>{
   return { draw, wipe, get on(){ return on; }, set(v){ on = !!v; Store.set('glassRain', on); Render.kick(); },
     /** test hook: make the glass this wet (0…1) with a scatter of beads */
     soak(v = 0.85, n = 420){ grid(); wet.fill(v); for(let i = 0; i < n; i++) beads.push(newBead(Math.random()*L.w, Math.random()*L.h, 0.8 + Math.pow(Math.random(), 2.4)*6.2)); Render.kick(); },
-    get wetness(){ return maxWet; }, get beads(){ return beads.length; }, get wiping(){ return !!wiper; },
+    get wetness(){ return maxWet; }, get beads(){ return beads.length; }, get wiping(){ return !!wiper; }, get wiperAngle(){ return wiper ? wiper.cur : null; },
     get mean(){ if(!wet) return 0; let t = 0; for(const v of wet) t += v; return t/wet.length; } };
 })();
 
