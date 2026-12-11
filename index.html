@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.66 · 2026-12-10';
+const BUILD = '5.67 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3958,7 +3958,7 @@ function drawDial(st){
     const fa = (Ink.washAlpha >= 0 ? Ink.washAlpha : F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x);   // 4.65: from the sky behind it (4.84: not dimmed with the dial)
     ctx.fillStyle = `rgba(255,255,255,${fa.toFixed(4)})`; ctx.beginPath();
     const wa = ClockStyles.windowAt;                                   // 5.11: 24 Hour Simple — only its two-hour window
-    if(wa != null){ ctx.moveTo(cx, cy); ctx.arc(cx, cy, F.tickOut*k, (wa - 105)*DEG, (wa - 75)*DEG); ctx.closePath(); } else ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2);
+    if(wa != null){ const hw = ClockStyles.windowHalf; ctx.moveTo(cx, cy); ctx.arc(cx, cy, F.tickOut*k, (wa - 90 - hw)*DEG, (wa - 90 + hw)*DEG); ctx.closePath(); } else ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2);
     ctx.fill();
   }
   ctx.restore();
@@ -6093,6 +6093,33 @@ const ClockStyles = (()=>{
       },
       hour(a){ stick(a, 93.5, 0, 1.1, '#ff8a3d', 'butt'); },          // 5.12: a thin orange hand, centre to the tick ends
       cap(){ hub(1.8, '#ff8a3d'); } })); }                          // 5.40: just the orange hub, no white ring
+  /* 5.67: 12 Hour Simple — the same idea on an ordinary 12-hour dial: a 45° window (an hour and a half) turning with
+     the hour hand, showing only that part of the dial; a short, stout hour hand with an elongated spade tip, stopping
+     well short of the numbers, as an old hour hand does. The silver ball keeps the seconds. */
+  { const base = ST.find(x => x.id === 'h24s');
+    ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h12s', name:'12 Hour Simple', note:'A window on the dial that turns with the hour hand',
+      day24: false, window: true, winHalf: 22.5,
+      markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
+        g.save(); g.globalAlpha = A*0.14; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;       // the rim, a hairline, as on 24 Hour Simple
+        g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke(); g.restore();
+        const a = ((w.h % 12)*60 + w.m + w.s/60)/2, a0 = ang(a - 22.5), a1 = ang(a + 22.5);
+        g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 100*k, a0, a1); g.closePath(); g.clip();
+        ticks(60, 90.5, 93.5, 0.45, c, i => i % 5 === 0);              // minutes
+        ticks(12, 86, 93.5, 1.3, c, i => i % 3 === 0);                 // hours
+        ticks(4, 83, 93.5, 2.6, c);                                    // 12, 3, 6, 9
+        g.fillStyle = col(c); g.textAlign = 'center'; g.textBaseline = 'middle';
+        for(let h = 1; h <= 12; h++){ const t = ang(h*30), big = h % 3 === 0, r = big ? 72 : 75;
+          g.font = `${big ? 500 : 400} ${(big ? 14 : 11.5)*k}px Oswald, sans-serif`;
+          text(String(h), cx + Math.cos(t)*r*k, cy + Math.sin(t)*r*k + 0.5*k); }
+        g.restore(); },
+      hour(a){ const c = '#ff8a3d';                                    // a stout shaft and a long spade, tip at 58 (the numbers start near 66)
+        stick(a, 34, 6, 2.2, c, 'butt');
+        poly(a, [[0, -28], [1.3, -31], [4.2, -39], [3.4, -46], [0, -58], [-3.4, -46], [-4.2, -39], [-1.3, -31]], c); },
+      cap(){ hub(3, '#ff8a3d'); hub(1.1, 'rgba(0,0,0,0.35)'); },
+      // with the labels awake, the time in digits just below the dial (in the chosen time format)
+      after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
+        g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
+        g.fillText(TimeFmt.hm(w.h, w.m), cx, cy + 112*k); A = A0; } })); }
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
 
   let cur = Store.get('clockStyle', 'bubble'); if(!ST.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
@@ -6130,7 +6157,10 @@ const ClockStyles = (()=>{
     get bubbles(){ const s = active(); if(s.id !== 'bubble' || !s._geo) return null; const now = performance.now();
       return Object.entries(s._geo).filter(([, b]) => now - b.at < 600).map(([key, b]) => ({ key, x: b.x, y: b.y, R: b.R })); },
     /** 5.11: the 24 Hour Simple window's centre (degrees from the top), or null */
-    get windowAt(){ if(!active().window || !State.wall) return null; const w = State.wall; return (w.h*60 + w.m + w.s/60)/4; },
+    get windowAt(){ const s = active(); if(!s.window || !State.wall) return null; const w = State.wall;
+      return s.day24 ? (w.h*60 + w.m + w.s/60)/4 : ((w.h % 12)*60 + w.m + w.s/60)/2; },   // 5.67: the 12-hour window turns twice a day
+    /** half the window's width, in degrees (24 Hour Simple: 15; 12 Hour Simple: 22.5) */
+    get windowHalf(){ return active().winHalf || 15; },
     /** 4.96: the digital faces' shared box (CSS px, with its corner radius), or null on analog faces */
     get digitalBox(){ const s = active(); if(!s.digital) return null; const kk = L.R/100;
       return { x: L.cx - BOX_W/2*kk, y: L.cy - BOX_H/2*kk, w: BOX_W*kk, h: BOX_H*kk, r: (s.id === 'flip' ? 7 : s.id === 'led' ? 5 : 3)*kk }; },
@@ -8917,7 +8947,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
