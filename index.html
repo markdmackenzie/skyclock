@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.56 · 2026-12-10';
+const BUILD = '5.57 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7309,13 +7309,19 @@ const Whimsy = (()=>{
       }
     }
     function start(hour){
-      parts = []; shells = []; sched = []; t0 = wallNow(); acc = 0; lastWall = t0; active = true;
+      parts = []; shells = []; sched = []; t0 = wallNow(); acc = 0; lastWall = t0; active = true; fadeOut = -1; nStep = 0;
+      if(c){ c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); }
       const n = hour % 12 || 12, gap = rnd(1170, 1820);
       for(let i = 0; i < n; i++){ const last = i === n - 1; sched.push({ at: i*gap + (last ? 2200 : 0), last, fired:false }); }
     }
+    let nStep = 0, fadeOut = -1;
     function step(){
       c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.18;   // fade old trails
-      c.fillRect(0, 0, VW, VH); c.restore();
+      c.fillRect(0, 0, VW, VH);
+      // 5.57: an 18 % fade stalls at the last few alpha levels (8-bit rounding: 2 × 0.82 rounds back to 2), leaving faint
+      // stains over the sky. A stronger pass twice a second takes those last levels away.
+      if(++nStep % 30 === 0){ c.globalAlpha = 0.6; c.fillRect(0, 0, VW, VH); }
+      c.restore();
       const el = wallNow() - t0;
       for(const s of sched) if(!s.fired && el >= s.at){
         s.fired = true;
@@ -7326,8 +7332,9 @@ const Whimsy = (()=>{
       for(let i = shells.length - 1; i >= 0; i--){ const sh = shells[i]; sh.update(); sh.draw();
         if(sh.done){ if(sh.burst) sh.onBurst(); shells.splice(i, 1); } }
       for(let i = parts.length - 1; i >= 0; i--){ parts[i].update(); parts[i].draw(); if(parts[i].dead) parts.splice(i, 1); }
-      const lastAt = sched.length ? sched[sched.length - 1].at : 0;
-      if(el > lastAt + 55000 && !shells.length && !parts.length) active = false;
+      // 5.57: once every shell has fired and every spark has died, fade the layer out over a second and a half and finish
+      // (it used to linger, stains and all, until a fixed 55 s after the last shell, then vanish at once)
+      if(fadeOut < 0 && sched.every(x => x.fired) && !shells.length && !parts.length) fadeOut = 0;
     }
     function draw(){
       if(!active) return;
@@ -7338,10 +7345,12 @@ const Whimsy = (()=>{
       if(cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
       c.setTransform(sc*dpr, 0, 0, sc*dpr, 0, 0);
       const now = wallNow(); acc += Math.min(250, now - lastWall); lastWall = now;   // fixed 60 steps/s
-      while(acc >= 1000/60 && active){ step(); acc -= 1000/60; }
-      ctx.drawImage(cv, sky.x, sky.y, sky.w, sky.h);
+      while(acc >= 1000/60 && active){ step(); acc -= 1000/60; if(fadeOut >= 0) fadeOut += 1000/60; }
+      const a = fadeOut < 0 ? 1 : Math.max(0, 1 - fadeOut/1500);
+      if(a <= 0){ stop(); return; }
+      ctx.save(); ctx.globalAlpha = a; ctx.drawImage(cv, sky.x, sky.y, sky.w, sky.h); ctx.restore();
     }
-    const stop = () => { active = false; parts = []; shells = []; sched = []; if(c) c.clearRect(0, 0, VW, VH); };
+    const stop = () => { active = false; fadeOut = -1; parts = []; shells = []; sched = []; if(c){ c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); } };
     return { start, draw, stop, get active(){ return active; } };
   })();
 
