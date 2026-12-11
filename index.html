@@ -579,7 +579,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.30 · 2026-12-10';
+const BUILD = '5.31 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -5718,6 +5718,7 @@ const ClockStyles = (()=>{
       bub(deg, r, size, txt){ const t = ang(deg), x = cx + Math.cos(t)*r*k, y = cy + Math.sin(t)*r*k;
         g.font = `600 ${size*k}px Oswald, sans-serif`; const R = g.measureText('88').width/2 + size*0.22*k;   // just big enough for "88"
         const A0 = A; A = 1; const ink = col(['#ffffff','#1c1c1c']); A = A0;
+        (this._geo || (this._geo = {}))[size > 18 ? 'bh' : size > 13 ? 'bm' : 'bs'] = { x, y, R, at: performance.now() };   // 5.31: for rain and snow
         const d = L.dpr, key = `${txt}|${size}|${Math.round(R*d)}|${ink}`;
         const cache = this._c || (this._c = new Map());
         let sp = cache.get(key);
@@ -5963,6 +5964,9 @@ const ClockStyles = (()=>{
     get handGeo(){ return HAND_GEO[active().id] || HAND_GEO.meridian; },
     get hasHands(){ return !active().digital; },
     get is24(){ return !!active().day24; },
+    /** 5.31: Bubble's bubbles as drawn last frame ({key, x, y, R}), or null on other faces */
+    get bubbles(){ const s = active(); if(s.id !== 'bubble' || !s._geo) return null; const now = performance.now();
+      return Object.entries(s._geo).filter(([, b]) => now - b.at < 600).map(([key, b]) => ({ key, x: b.x, y: b.y, R: b.R })); },
     /** 5.11: the 24 Hour Simple window's centre (degrees from the top), or null */
     get windowAt(){ if(!active().window || !State.wall) return null; const w = State.wall; return (w.h*60 + w.m + w.s/60)/4; },
     /** 4.96: the digital faces' shared box (CSS px, with its corner radius), or null on analog faces */
@@ -8337,7 +8341,8 @@ const HAND_GEO = {
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
   let wind = { f:0, side:0 }, sloughT = 0;               // 4.97: wind strength 0–1 and which way it blows across the screen (−1 left … +1 right)
-  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB) };   // (4.96: b = the digital box's top)
+  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB), bh: new Float32Array(NB), bm: new Float32Array(NB), bs: new Float32Array(NB) };   // (4.96: b = the digital box's top; 5.31: bh/bm/bs = Bubble's bubbles)
+  const ARC = 78*DEG;                                        // 5.31: a bubble's snow cap spans ±78° from its top
   let geo = [], last = performance.now(), slideT = { h:0, m:0 };
   /** hour and minute hands this frame (same geometry as walnutHand) */
   function update(st){
@@ -8347,6 +8352,8 @@ const HandWx = (()=>{
       wind.f = Math.max(0, Math.min(1, (mph - 12)/23));          // 4.97: from ~12 mph, full by ~35
       const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG;   // blowing towards (screen right = facing + 90°)
       wind.side = Math.sin(to) >= 0 ? 1 : -1; }
+    const bb = ClockStyles.bubbles;
+    if(bb){ for(const b of bb) geo.push({ key: b.key, circle: true, cx: b.x, cy: b.y, R: b.R, k, slope: 0, c: 1, sn: 0 }); return; }   // 5.31
     const bx = ClockStyles.digitalBox;
     if(bx){                                                   // 4.96: digital faces — rain splashes on, and snow settles on, the box's flat top
       const hw = 0.6*k, inset = bx.r*0.7;
@@ -8365,6 +8372,9 @@ const HandWx = (()=>{
   /** where a point falling from ya to yb at x meets a hand's upper edge, or null */
   function cross(x, ya, yb){
     for(const g of geo){
+      if(g.circle){ const dx = x - g.cx; if(Math.abs(dx) > g.R*0.97) continue;   // 5.31: the bubble's upper surface (plus any snow on it)
+        const th = Math.asin(dx/g.R), top = g.cy - Math.sqrt(g.R*g.R - dx*dx);
+        if(ya <= top && yb > top) return { g, t: th, x, y: top }; continue; }
       if(Math.abs(g.c) < 0.2) continue;                       // near vertical: almost nothing to land on
       const t = (x - g.x0)/(g.x1 - g.x0); if(t < 0.02 || t > 0.98) continue;
       const top = g.y0 + t*(g.y1 - g.y0) - g.hw/Math.abs(g.c);
@@ -8375,6 +8385,14 @@ const HandWx = (()=>{
   /** Rain: true if this drop ends on a hand (and splashes) */
   function rain(x, ya, yb, a){
     const h = cross(x, ya, yb); if(!h) return false;
+    if(h.g.circle){                                           // 5.31: a plink off the glass — a bright tick and droplets thrown off the curve
+      const k = h.g.k, nx = Math.sin(h.t), ny = -Math.cos(h.t), n = 2 + (Math.random()*3 | 0);
+      for(let i = 0; i < n; i++){ const sp = (45 + Math.random()*55)*k;
+        splashes.push({ x: h.x, y: h.y, vx: (nx*0.9 + (Math.random() - 0.5)*0.9)*sp + wind.side*wind.f*60*k, vy: (ny*0.9 - 0.35)*sp, t: 0, life: 0.22 + Math.random()*0.14, r: (0.35 + Math.random()*0.3)*k, a }); }
+      splashes.push({ x: h.x, y: h.y, ring: true, t: 0, life: 0.12, r: 1.6*k, a, c: -ny, sn: nx });
+      splashes.push({ x: h.x, y: h.y, glint: true, t: 0, life: 0.09, r: 1.1*k, a });
+      if(splashes.length > 400) splashes.splice(0, splashes.length - 400);
+      return true; }
     const k = h.g.k, n = 3 + (Math.random()*3 | 0);
     for(let i = 0; i < n; i++) splashes.push({ x: h.x, y: h.y, vx: ((Math.random()*2 - 1)*55 + wind.side*wind.f*70)*k,   // (4.97: + wind)
                                            vy: -(30 + Math.random()*55)*k, t: 0, life: 0.25 + Math.random()*0.15, r: (0.45 + Math.random()*0.4)*k, a });
@@ -8385,8 +8403,15 @@ const HandWx = (()=>{
   /** most snow a hand holds (dial units): plenty when flat, none past ~50° */
   const capacity = g => g.key === 'b' ? 5.5 : 2.4*Math.max(0, Math.min(1, (0.72 - g.slope)/0.4));   // 4.97: the box's flat top holds a deeper bank
   /** Snow: true if this flake settles on a hand */
+  /** 5.31: how much snow a bubble holds at angle th from its top: a cap that thins to nothing where the curve steepens */
+  const bubbleCap = (g, th) => (g.R/g.k)*0.26*Math.pow(Math.max(0, 1 - Math.abs(th)/ARC), 0.8);
   function flake(x, ya, yb, r){
     const h = cross(x, ya, yb); if(!h) return false;
+    if(h.g.circle){ const g = h.g, b = snow[g.key], i = Math.max(0, Math.min(NB - 1, Math.round((h.t/ARC*0.5 + 0.5)*(NB - 1))));
+      if(Math.abs(h.t) > ARC) return false;
+      const add = 0.4*(r/2.5);                               // small target: each flake counts for more than on a hand
+      for(const [j, f] of [[i, 0.5], [i - 1, 0.25], [i + 1, 0.25]]) if(j >= 0 && j < NB) b[j] = Math.min(bubbleCap(g, ((j/(NB - 1)) - 0.5)*2*ARC)*1.15, b[j] + add*f);
+      return true; }
     const g = h.g, b = snow[g.key], cap = capacity(g);
     if(cap <= 0.05) return false;                             // too steep: it doesn't stick
     const i = Math.max(0, Math.min(NB - 1, Math.round(h.t*(NB - 1)))), add = 0.14*(r/2.5);
@@ -8435,6 +8460,16 @@ const HandWx = (()=>{
   }
   function step(dt, isSnow){
     for(const g of geo){
+      if(g.circle){ const b = snow[g.key];                    // 5.31: past what the curve holds, snow creeps outward and drops off the sides
+        for(let i = 0; i < NB; i++){ const th = ((i/(NB - 1)) - 0.5)*2*ARC, cap = bubbleCap(g, th), over = b[i] - cap;
+          if(over > 0.02){ const out = i < NB/2 ? -1 : 1, j = i + out, mv = over*Math.min(1, dt*3);
+            b[i] -= mv;
+            if(j >= 0 && j < NB) b[j] += mv;
+            else if(mv > 0.01){ g.spill = (g.spill || 0) + mv;
+              if(g.spill > 0.35){ const x = g.cx + Math.sin(out*ARC)*g.R, y = g.cy - Math.cos(ARC)*g.R;
+                clumps.push({ x, y, vx: out*(8 + Math.random()*10)*g.k, vy: 2*g.k, r: Math.min(2, 0.5 + g.spill*0.5)*g.k }); g.spill = 0; } } } }
+        if(!isSnow){ const m = Math.exp(-dt/60); for(let i = 0; i < NB; i++) b[i] *= m; }
+        continue; }
       const b = snow[g.key], cap = capacity(g);
       // more than this angle holds: it slides to the low end and falls off in clumps
       let over = 0; for(let i = 0; i < NB; i++) if(b[i] > cap) over += b[i] - cap;
@@ -8463,6 +8498,15 @@ const HandWx = (()=>{
     for(const g of geo){                                      // snow along each hand's upper edge
       const b = snow[g.key]; let any = false; for(let i = 0; i < NB; i++) if(b[i] > 0.08){ any = true; break; }
       if(!any) continue;
+      if(g.circle){                                           // 5.31: a cap of snow following the bubble's curve
+        ctx.beginPath();
+        for(let i = 0; i < NB; i++){ const th = ((i/(NB - 1)) - 0.5)*2*ARC; const x = g.cx + Math.sin(th)*g.R*0.98, y = g.cy - Math.cos(th)*g.R*0.98; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        for(let i = NB - 1; i >= 0; i--){ const th = ((i/(NB - 1)) - 0.5)*2*ARC, hh = g.R*0.98 + (b[i] > 0.04 ? b[i]*g.k*1.5 : 0) + (b[i] > 0.25 ? Math.sin(i*2.3 + g.key.charCodeAt(1))*0.1*g.k : 0);
+          ctx.lineTo(g.cx + Math.sin(th)*hh, g.cy - Math.cos(th)*hh); }
+        ctx.closePath();
+        ctx.shadowColor = `rgba(0,0,0,${(0.22*dim).toFixed(3)})`; ctx.shadowBlur = 2*g.k; ctx.shadowOffsetY = 0.5*g.k;
+        ctx.fillStyle = sc; ctx.fill(); ctx.shadowColor = 'transparent';
+        continue; }
       let nx = -g.sn, ny = g.c; if(ny > 0){ nx = -nx; ny = -ny; }   // normal pointing up the screen
       const P = i => { const t = i/(NB - 1); return [g.x0 + t*(g.x1 - g.x0), g.y0 + t*(g.y1 - g.y0)]; }, e = g.hw*0.6;
       ctx.beginPath();
@@ -8493,6 +8537,7 @@ const HandWx = (()=>{
       const p = splashes[i]; p.t += dt;
       if(p.t > p.life){ splashes.splice(i, 1); continue; }
       const f = 1 - p.t/p.life;
+      if(p.glint){ ctx.fillStyle = `rgba(255,255,255,${(0.9*f*bright*dim).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*(0.6 + 0.6*(1 - f)), 0, Math.PI*2); ctx.fill(); continue; }   // 5.31: the plink
       if(p.ring){
         ctx.strokeStyle = `rgba(225,232,242,${(0.7*f*bright*dim).toFixed(3)})`; ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r*(0.6 + 1.4*(1 - f)), p.r*0.45*f + 0.01, Math.atan2(p.sn, p.c), Math.PI, 2*Math.PI); ctx.stroke();
