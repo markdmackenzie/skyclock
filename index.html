@@ -401,8 +401,17 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apDigi button{font-size:44px;font-weight:300;padding:0 6px;border-radius:8px;line-height:1.15}
 #apDigi .dg{display:inline-block;width:.56em;text-align:center}
 #apAP{width:2.4em;text-align:left}
-#apDigi #apAP:active,#apDigi #apAP:hover{background:rgba(255,255,255,0.08)}   /* 5.74: only AM/PM is tappable */
-#apH,#apM{cursor:default;pointer-events:none}
+#apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
+#apDigi button.wOpen{visibility:hidden}
+/* 5.75: tap the hour or the minutes for a wheel: a short vertical list, current value centred, drag it and it settles */
+#apWheel{display:none;position:absolute;z-index:6;border-radius:12px;background:rgba(16,22,34,0.97);border:1px solid rgba(255,255,255,0.16);
+  box-shadow:0 8px 28px rgba(0,0,0,0.55);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#apWheel.open{display:block}
+#apWheel .wBand{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);border-radius:8px;background:rgba(255,201,60,0.12);border:1px solid rgba(255,201,60,0.35)}
+#apWheel .wIt{position:absolute;left:0;right:0;text-align:center;font-weight:300;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none;will-change:transform}
+#apWheel::before,#apWheel::after{content:'';position:absolute;left:0;right:0;height:30%;z-index:1;pointer-events:none}
+#apWheel::before{top:0;background:linear-gradient(rgba(16,22,34,0.95),rgba(16,22,34,0))}
+#apWheel::after{bottom:0;background:linear-gradient(rgba(16,22,34,0),rgba(16,22,34,0.95))}
 #apAP{font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 #apGrid{display:none;gap:4px;margin:8px auto 0}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
@@ -563,6 +572,7 @@ html.lt #tbEvents{font-size:16.5px}
       <div id="apDigi"><button id="apH">7</button><span>:</span><button id="apM">00</button><button id="apAP">AM</button></div>
       <button id="apDay" class="apDay">today</button>
       <div id="apGrid"></div>
+      <div id="apWheel" role="listbox"><div class="wBand"></div></div>
       <div class="apSound"><span>Sound</span><select id="apSnd"></select><button id="apPlay" class="apX" aria-label="Play the sound"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button></div>
       <div id="apBtns"><button id="apCancel">Cancel</button><button id="apSave">Save</button></div>
       <button id="apDel">Delete alarm</button>
@@ -629,7 +639,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.74 · 2026-12-10';
+const BUILD = '5.75 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6784,9 +6794,9 @@ const AlarmPage = (()=>{
     $('apMenu').classList.remove('open');
   }
   function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
-  function close(){ cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); grid.classList.remove('open'); AlarmBell.clear(); Render.kick(); }
+  function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); grid.classList.remove('open'); AlarmBell.clear(); Render.kick(); }
   function showEdit(i){
-    editing = i; el.classList.toggle('editing', i >= 0); grid.classList.remove('open'); cal.classList.remove('open');
+    editing = i; if(W) wClose(); el.classList.toggle('editing', i >= 0); grid.classList.remove('open'); cal.classList.remove('open');
     if(i < 0) return;
     const a = Alarms.list[i]; T = a.h*60 + a.m; draftDate = a.date || null; digital(); paint();
     $('apLbl').value = a.name || '';
@@ -6854,7 +6864,71 @@ const AlarmPage = (()=>{
     const v = +b.dataset.v, h = Math.floor(T/60), m = T % 60;
     if(pickWhat === 'h'){ const pm = h >= 12; T = TimeFmt.h24 ? v*60 + m : (((v % 12) + (pm ? 12 : 0))*60 + m); } else T = h*60 + v;
     grid.classList.remove('open'); digital(); paint(); });
-  // 5.74: tapping the digits no longer opens a grid of hours / minutes (set the time on the dial; AM/PM still flips)
+  /* 5.75: the wheel. Tap the hour or the minutes: a short vertical list opens over the digits with the current value
+     centred and its neighbours above and below. Drag it (it carries on a little after a flick) and it settles on the
+     nearest value; the dial follows as it turns. Tap a neighbour to roll to it; tap the centre, or anywhere else, to close. */
+  const wh = $('apWheel'), WI = 46, WN = 5;   // row height, rows shown
+  let W = null;                               // { what, items, pos, btn, anim }
+  const wItems = [];
+  for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; wh.appendChild(d); wItems.push(d); }
+  function wValues(what){ const h24 = TimeFmt.h24;
+    return what === 'h' ? (h24 ? Array.from({ length: 24 }, (_, i) => i) : Array.from({ length: 12 }, (_, i) => i === 0 ? 12 : i)) : Array.from({ length: 60 }, (_, i) => i); }
+  const wLabel = v => W.what === 'h' && !TimeFmt.h24 ? String(v) : String(v).padStart(2, '0');
+  const wMod = (i, n) => ((i % n) + n) % n;
+  function wApply(){                          // the value under the band becomes the time
+    const n = W.items.length, v = W.items[wMod(Math.round(W.pos), n)], h = Math.floor(T/60) % 24, m = T % 60;
+    const nt = W.what === 'h' ? (TimeFmt.h24 ? v*60 + m : ((v % 12) + (h >= 12 ? 12 : 0))*60 + m) : h*60 + v;   // 12-hour: AM/PM stays put
+    if(nt !== T){ T = nt; digital(); W.btn.classList.add('wOpen'); paint(); }
+  }
+  function wDraw(){
+    const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
+    wItems.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
+      d.textContent = wLabel(W.items[wMod(k, n)]);
+      d.style.transform = `translateY(${H/2 + off*WI - WI/2}px) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
+      d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; });
+  }
+  function wOpen(what){
+    if(W && W.what === what){ wClose(); return; }
+    wClose(); const btn = $(what === 'h' ? 'apH' : 'apM'), box = $('apBox');
+    const items = wValues(what), h = Math.floor(T/60) % 24, m = T % 60;
+    const cur = what === 'h' ? (TimeFmt.h24 ? h : ((h % 12) || 12)) : m;
+    W = { what, items, pos: items.indexOf(cur), btn, anim: 0 };
+    const r = btn.getBoundingClientRect(), b = box.getBoundingClientRect(), w = Math.max(r.width + 16, 84), H = WI*WN;
+    wh.style.fontSize = getComputedStyle(btn).fontSize;
+    wh.style.width = w + 'px'; wh.style.height = H + 'px';
+    wh.style.left = (r.left - b.left + box.scrollLeft + r.width/2 - w/2) + 'px';
+    wh.style.top = (r.top - b.top + box.scrollTop + r.height/2 - H/2) + 'px';
+    wh.querySelector('.wBand').style.height = (WI - 4) + 'px';
+    btn.classList.add('wOpen'); wh.classList.add('open'); wDraw();
+  }
+  function wClose(){ if(!W) return; cancelAnimationFrame(W.anim); W.btn.classList.remove('wOpen'); wh.classList.remove('open'); W = null; }
+  function wSettle(to, ms){                   // ease to a whole row
+    cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
+    const step = now => { if(!W) return; const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
+      W.pos = from + (to - from)*e; wDraw(); wApply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; wDraw(); wApply(); } };
+    W.anim = requestAnimationFrame(step);
+  }
+  let wd = null;
+  wh.addEventListener('pointerdown', e => { if(!W) return; e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(W.anim);
+    wd = { id: e.pointerId, y0: e.clientY, p0: W.pos, moved: false, hist: [[performance.now(), e.clientY]] }; wh.setPointerCapture(e.pointerId); });
+  wh.addEventListener('pointermove', e => { if(!wd || e.pointerId !== wd.id) return;
+    const dy = e.clientY - wd.y0; if(Math.abs(dy) > 5) wd.moved = true;
+    if(wd.moved){ W.pos = wd.p0 - dy/WI; wDraw(); wApply(); }
+    wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
+  const wUp = e => { if(!wd || e.pointerId !== wd.id) return; const d = wd; wd = null; e.preventDefault(); e.stopPropagation();
+    if(!d.moved){                             // a tap: the centre closes, a neighbour rolls into the band
+      const r = wh.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI);
+      if(off === 0) wClose(); else wSettle(Math.round(W.pos) + off); return; }
+    const now = performance.now(), hl = d.hist[d.hist.length - 1], h0 = d.hist.find(([t]) => hl[0] - t < 150) || hl;
+    const dt = hl[0] - h0[0], v = dt > 8 && now - hl[0] < 120 ? (hl[1] - h0[1])/dt : 0;   // px per ms over the finger's last moves, if it was still moving
+    const fling = Math.max(-14, Math.min(14, -v*260/WI));   // a flick carries on a few rows
+    wSettle(Math.round(W.pos + fling)); };
+  wh.addEventListener('pointerup', wUp); wh.addEventListener('pointercancel', wUp);
+  wh.addEventListener('wheel', e => { if(!W) return; e.preventDefault(); wSettle(Math.round(W.pos) + Math.sign(e.deltaY), 160); }, { passive: false });
+  $('apH').addEventListener('pointerup', e => { e.preventDefault(); e.stopPropagation(); wOpen('h'); });
+  $('apM').addEventListener('pointerup', e => { e.preventDefault(); e.stopPropagation(); wOpen('m'); });
+  // anywhere else on the page closes it
+  el.addEventListener('pointerdown', e => { if(W && !e.target.closest('#apWheel') && !e.target.closest('#apH') && !e.target.closest('#apM')) wClose(); }, true);
   $('apAP').addEventListener('pointerup', e => { e.preventDefault(); T = (T + 720) % 1440; digital(); paint(); });
   /* list: tap a row to edit; the switch turns it on/off */
   /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
