@@ -603,7 +603,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.38 · 2026-12-10';
+const BUILD = '5.39 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6022,7 +6022,7 @@ const ClockStyles = (()=>{
     ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h24s', name:'24 Hour Simple', note:'A two-hour window that turns once a day', window:true,
       markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
         const a = (w.h*60 + w.m + w.s/60)/4, a0 = ang(a - 15), a1 = ang(a + 15);
-        g.save(); g.globalAlpha = A*0.28; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;   // 5.34: the rim, along the ball's path (5.37: a hairline, one device pixel)
+        g.save(); g.globalAlpha = A*0.14; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;   /* 5.39: fainter still */   // 5.34: the rim, along the ball's path (5.37: a hairline, one device pixel)
         g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke(); g.restore();
         g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 100*k, a0, a1); g.closePath(); g.clip();
         ticks(96, 90.5, 93.5, 0.45, c, i => i % 4 === 0);
