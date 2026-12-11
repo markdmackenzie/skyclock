@@ -621,7 +621,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.58 · 2026-12-10';
+const BUILD = '5.59 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2038,7 +2038,15 @@ const UI = (()=>{
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
   window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing')) return;   // 4.38: + test bench bar (first tap on a tab was lost on iOS)
-    if(skip && skip(e)) return; UI.wake(); }, { capture:true, passive:true });
+    if(skip && skip(e)) return;
+    // 5.59: a touch on the clock wakes the labels when it lifts, and only if it didn't move — so a swipe (the rain wiper)
+    // isn't also a tap. Anything else wakes at once, as before.
+    if(e.target === canvas && e.pointerType !== 'mouse'){ pend = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+    UI.wake(); }, { capture:true, passive:true });
+  let pend = null;
+  window.addEventListener('pointermove', e=>{ if(pend && e.pointerId === pend.id && Math.hypot(e.clientX - pend.x, e.clientY - pend.y) > 12) pend = null; }, { capture:true, passive:true });
+  window.addEventListener('pointerup', e=>{ if(pend && e.pointerId === pend.id){ const p = pend; pend = null; if(Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 12) UI.wake(); } }, { capture:true, passive:true });
+  window.addEventListener('pointercancel', ()=>{ pend = null; }, { capture:true, passive:true });
   // With a mouse, simply moving it wakes the UI (hover), so a click then acts directly on
   // what it hits (e.g. the INFO tab) instead of being spent on waking. Touch has no hover:
   // there the first tap wakes, as before.
@@ -8198,13 +8206,16 @@ const HandShadow = {
 const Glass = (()=>{
   const CELL = 10;                                            // css px per wetness cell
   let on = Store.get('glassRain', true);
-  let gw = 0, gh = 0, wet = null, beads = [], lastT = 0, wiper = null, img = null, mx = null, mg = null;
+  let gw = 0, gh = 0, wet = null, beads = [], splashes = [], lastT = 0, wiper = null, img = null, mx = null, mg = null;
+  /** a bead: irregular (an ellipse, tilted), as real drops on glass are */
+  const newBead = (x, y, r) => ({ x, y, r, vy: 0, run: false, ax: 0.8 + Math.random()*0.45, rot: (Math.random() - 0.5)*1.2 });
   const mk = () => document.createElement('canvas');
   const b1 = mk(), b1g = b1.getContext('2d'), b2 = mk(), b2g = b2.getContext('2d'), lay = mk(), lg = lay.getContext('2d');
+  const shp = mk(), shg = shp.getContext('2d'), bl = mk(), blg = bl.getContext('2d'), bm = mk(), bmg = bm.getContext('2d');
   // a bead: a dark rim below (it bends the bright sky above into it), a bright cap and a glint at the top
   const sprite = (()=>{ const S = 64, c = mk(); c.width = c.height = S; const q = c.getContext('2d'), m = S/2, r = S/2 - 2;
     let g = q.createRadialGradient(m, m + r*0.25, r*0.2, m, m, r);
-    g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(0.75, 'rgba(255,255,255,0.05)'); g.addColorStop(0.92, 'rgba(10,15,25,0.28)'); g.addColorStop(1, 'rgba(10,15,25,0)');
+    g.addColorStop(0, 'rgba(255,255,255,0.04)'); g.addColorStop(0.72, 'rgba(255,255,255,0.03)'); g.addColorStop(0.9, 'rgba(10,15,25,0.22)'); g.addColorStop(1, 'rgba(10,15,25,0)');
     q.fillStyle = g; q.beginPath(); q.arc(m, m, r, 0, Math.PI*2); q.fill();
     g = q.createLinearGradient(0, m + r*0.2, 0, m + r); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0.22)');   // light gathered at the bottom
     q.save(); q.beginPath(); q.arc(m, m, r*0.86, 0, Math.PI*2); q.clip(); q.fillStyle = g; q.fillRect(0, 0, S, S); q.restore();
@@ -8234,16 +8245,24 @@ const Glass = (()=>{
     const R = rainRate();
     if(R > 0){
       // wetting: about 90 % wet after ~150 s of steady rain (more in a downpour, less in drizzle)
-      const k = 1 - Math.pow(1 - 0.0152, dt*R);
-      for(let i = 0; i < wet.length; i++) wet[i] += (1 - wet[i])*k*(0.7 + 0.6*((i*2654435761 >>> 0) % 97)/97);   // a little uneven
+      const k = 1 - Math.pow(1 - 0.024, dt*R);   // 5.59: thicker sooner (~90 % in about 95 s of steady rain)
+      for(let i = 0; i < wet.length; i++){ const x = i % gw, y = (i/gw) | 0; wet[i] += (1 - wet[i])*k*(0.8 + 0.2*Math.sin(x*0.7 + y*0.31) + 0.15*Math.sin(y*0.53 - x*0.23)); }   // a little uneven (smooth)
       // new drops: more as it rains harder, fewer once the glass is crowded
-      const want = Math.min(260, 40 + 160*R)*(L.w*L.h)/(390*700);
-      let n = dt*R*14*(L.w*L.h)/(390*700)*(beads.length < want ? 1 : 0.2);
-      const cap = want*1.15;
-      while(n > 0 && beads.length < cap){ if(Math.random() < n) beads.push({ x: Math.random()*L.w, y: Math.random()*L.h, r: 0.9 + Math.pow(Math.random(), 2.2)*3.4, vy: 0, run: false });
+      // 5.59: like a windshield — a dense crowd of drops of every size, each landing with a little splash of droplets
+      const area = (L.w*L.h)/(390*700), want = Math.min(520, 120 + 280*R)*area;
+      let n = dt*R*45*area*(beads.length < want ? 1 : 0.25);
+      const cap = want*1.1;
+      while(n > 0 && beads.length < cap){ if(Math.random() < n){ const x = Math.random()*L.w, y = Math.random()*L.h, r = 0.8 + Math.pow(Math.random(), 2.4)*6.2;
+          // landing on a bead makes one bigger bead
+          const hit = beads.find(o => !o.run && Math.abs(o.x - x) < o.r + r && Math.abs(o.y - y) < o.r + r);
+          if(hit){ hit.r = Math.min(8, Math.hypot(hit.r, r*0.8)); hit.ax = 0.8 + Math.random()*0.5; }
+          else beads.push(newBead(x, y, r));
+          for(let s2 = 0, m2 = r > 2.5 ? 2 + (Math.random()*4 | 0) : 0; s2 < m2; s2++){ const a = Math.random()*Math.PI*2, d = r*(1.6 + Math.random()*1.8);   // the splash
+            beads.push(newBead(x + Math.cos(a)*d, y + Math.sin(a)*d, 0.5 + Math.random()*0.9)); }
+          splashes.push({ x, y, r, t: 0 }); }
         n -= 1; }
       // drops landing on drops grow them; a big one now and then lets go and runs
-      for(const b of beads) if(!b.run && b.r > 3.3 && Math.random() < dt*0.05*R) { b.run = true; b.vy = 6 + Math.random()*14; }
+      for(const b of beads) if(!b.run && b.r > 4.5 && Math.random() < dt*0.04*R) { b.run = true; b.vy = 6 + Math.random()*14; }
     } else {
       const k = dt/600;                                         // drying: some ten minutes once the rain stops
       for(let i = 0; i < wet.length; i++) wet[i] = Math.max(0, wet[i] - k);
@@ -8253,7 +8272,7 @@ const Glass = (()=>{
     for(let i = beads.length - 1; i >= 0; i--){ const b = beads[i]; if(!b.run) continue;
       b.y += b.vy*dt; b.x += Math.sin(b.y*0.05 + i)*0.15;
       const j = at(b.x, b.y); if(j >= 0) wet[j] = Math.min(wet[j], 0.35);
-      if(beads.length < 320 && Math.random() < dt*1.2) beads.push({ x: b.x + (Math.random() - 0.5)*2, y: b.y - b.r*2, r: 0.7 + Math.random()*0.8, vy: 0, run: false });
+      if(beads.length < 600 && Math.random() < dt*1.2) beads.push(newBead(b.x + (Math.random() - 0.5)*2, b.y - b.r*2, 0.7 + Math.random()*0.8));
       for(let m = beads.length - 1; m >= 0; m--){ const o = beads[m]; if(o === b || o.run) continue;
         if(Math.abs(o.x - b.x) < b.r + o.r && Math.abs(o.y - b.y) < b.r + o.r){ b.r = Math.min(6.5, Math.hypot(b.r, o.r*0.7)); beads.splice(m, 1); if(m < i) i--; } }
       if(b.y > L.h + 10){ beads.splice(beads.indexOf(b), 1); }
@@ -8296,17 +8315,32 @@ const Glass = (()=>{
     const lw = Math.round(W*d/2), lh = Math.round(H*d/2);
     if(lay.width !== lw || lay.height !== lh){ lay.width = lw; lay.height = lh; }
     lg.globalCompositeOperation = 'source-over'; lg.imageSmoothingEnabled = true; lg.clearRect(0, 0, lw, lh);
-    lg.drawImage(b2, 0, 0, lw, lh); lg.globalAlpha = 0.5; lg.drawImage(b1, 0, 0, lw, lh); lg.globalAlpha = 1;   // two blurs mixed: soft but not mush
-    lg.fillStyle = 'rgba(190,205,225,0.07)'; lg.fillRect(0, 0, lw, lh);                       // the faint sheen of water
+    lg.drawImage(b2, 0, 0, lw, lh); lg.globalAlpha = 0.35; lg.drawImage(b1, 0, 0, lw, lh); lg.globalAlpha = 1;   // two blurs mixed: soft but not mush
+    lg.fillStyle = 'rgba(190,205,225,0.10)'; lg.fillRect(0, 0, lw, lh);                       // the faint sheen of water
     lg.globalCompositeOperation = 'destination-in'; lg.drawImage(mx, 0, 0, gw, gh, 0, 0, gw*CELL*d/2, gh*CELL*d/2);
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.92*dim; ctx.drawImage(lay, 0, 0, lw, lh, 0, 0, W*d, H*d); ctx.restore();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = dim; ctx.drawImage(lay, 0, 0, lw, lh, 0, 0, W*d, H*d); ctx.restore();
     // 3 · the beads: each a tiny lens showing the scene above it upside down, with a rim and a glint
     ctx.save(); ctx.globalAlpha = dim;
-    for(const b of beads){ const r = b.r*(b.run ? 1.15 : 1), ry = b.run ? r*1.25 : r;
-      if(r > 2.2){ ctx.save(); ctx.beginPath(); ctx.ellipse(b.x, b.y, r, ry, 0, 0, Math.PI*2); ctx.clip();
-        const sx = (b.x/W)*w1, sy = ((b.y - r*6)/H)*h1, sw = r*6/W*w1;          // the sky above it, flipped (a drop is a lens)
-        ctx.translate(b.x, b.y); ctx.scale(1, -1); ctx.globalAlpha = 0.55*dim; ctx.drawImage(b1, sx - sw/2, sy - sw/2, sw, sw, -r, -ry, 2*r, 2*ry); ctx.restore(); }
-      ctx.globalAlpha = dim*(b.run ? 1 : 0.9); ctx.drawImage(sprite, b.x - r, b.y - ry, 2*r, 2*ry); }
+    // each drop is a lens: a wide patch of the sharp picture behind it, shrunk and turned over. Done in two half-size
+    // layers (the patches, then the drops' shapes as a mask) — no per-drop clipping, so hundreds stay cheap
+    const hs = 0.5*d, hw = Math.round(W*hs), hh = Math.round(H*hs);
+    for(const c of [shp, bl, bm]) if(c.width !== hw || c.height !== hh){ c.width = hw; c.height = hh; }
+    shg.drawImage(canvas, 0, 0, W*d, H*d, 0, 0, hw, hh);
+    blg.setTransform(1, 0, 0, 1, 0, 0); blg.clearRect(0, 0, hw, hh); bmg.setTransform(1, 0, 0, 1, 0, 0); bmg.clearRect(0, 0, hw, hh); bmg.fillStyle = '#fff';
+    for(const b of beads){ if(b.r <= 1.4) continue;
+      const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot, span = Math.max(r, ry)*7;
+      const c = Math.cos(rot)*hs, sn = Math.sin(rot)*hs;
+      blg.setTransform(c, sn, sn, -c, b.x*hs, b.y*hs);                  // rotated, and flipped top to bottom
+      blg.drawImage(shp, (b.x - span/2)*hs, (b.y - span/2)*hs, span*hs, span*hs, -r*1.05, -ry*1.05, 2.1*r, 2.1*ry);
+      bmg.setTransform(c, sn, -sn, c, b.x*hs, b.y*hs); bmg.beginPath(); bmg.ellipse(0, 0, r, ry, 0, 0, Math.PI*2); bmg.fill(); }
+    blg.setTransform(1, 0, 0, 1, 0, 0); blg.globalCompositeOperation = 'destination-in'; blg.drawImage(bm, 0, 0); blg.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.95*dim; ctx.drawImage(bl, 0, 0, hw, hh, 0, 0, W*d, H*d); ctx.restore();
+    for(const b of beads){ const r = b.r*(b.run ? 1.15 : 1)*b.ax, ry = b.run ? b.r*1.4 : b.r/b.ax*0.95, rot = b.run ? 0 : b.rot;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(rot); ctx.globalAlpha = dim*(b.r > 1.4 ? 1 : 0.75); ctx.drawImage(sprite, -r, -ry, 2*r, 2*ry); ctx.restore(); }
+    // the splash itself: a quick bright ring where a drop lands
+    for(let i = splashes.length - 1; i >= 0; i--){ const sp = splashes[i]; sp.t += dt/0.18; if(sp.t >= 1){ splashes.splice(i, 1); continue; }
+      ctx.globalAlpha = dim*0.5*(1 - sp.t); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r*(1 + sp.t*2.2), 0, Math.PI*2); ctx.stroke(); }
     ctx.restore();
     // 4 · the wiper blade (while it sweeps)
     if(wiper && wiper.cur != null){ const { px, py, r0, r1 } = wiper, a = wiper.cur, sx = Math.sin(a), cy = -Math.cos(a);
@@ -8333,7 +8367,7 @@ const Glass = (()=>{
   window.addEventListener('pointercancel', ()=>{ sw = null; }, { capture: true });
   return { draw, wipe, get on(){ return on; }, set(v){ on = !!v; Store.set('glassRain', on); Render.kick(); },
     /** test hook: make the glass this wet (0…1) with a scatter of beads */
-    soak(v = 0.85, n = 160){ grid(); wet.fill(v); for(let i = 0; i < n; i++) beads.push({ x: Math.random()*L.w, y: Math.random()*L.h, r: 0.9 + Math.pow(Math.random(), 2.2)*3.4, vy: 0, run: false }); Render.kick(); },
+    soak(v = 0.85, n = 420){ grid(); wet.fill(v); for(let i = 0; i < n; i++) beads.push(newBead(Math.random()*L.w, Math.random()*L.h, 0.8 + Math.pow(Math.random(), 2.4)*6.2)); Render.kick(); },
     get wetness(){ return maxWet; }, get beads(){ return beads.length; }, get wiping(){ return !!wiper; },
     get mean(){ if(!wet) return 0; let t = 0; for(const v of wet) t += v; return t/wet.length; } };
 })();
