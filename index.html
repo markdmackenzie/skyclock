@@ -372,7 +372,7 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apMenu.open{display:flex}
 #alarmPage #apMenu button{height:40px;padding:0 16px;text-align:left;font-size:16px}
 #alarmPage #apMenu button.danger,#alarmPage #apDel{color:#ff7a6b}
-#apName{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:9px;font-family:inherit;font-size:17px;color:#fff;
+#apLbl{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:9px;font-family:inherit;font-size:17px;color:#fff;
   background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);outline:none;text-align:center;letter-spacing:.04em}
 #apEdit .apSound{border-top:none;padding:10px 0 0}
 #alarmPage #apDel{display:block;margin:10px auto 0;height:32px;font-size:14px;letter-spacing:.06em}
@@ -404,6 +404,23 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 #apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
 #apAP{font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 #apGrid{display:none;gap:4px;margin:8px auto 0}
+/* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
+#alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:#ffc93c;padding:2px 8px;margin-left:8px;border-radius:7px;border:1px solid rgba(255,201,60,0.35) !important;vertical-align:middle;line-height:1.3}
+#alarmPage #apDay{margin:6px auto 0;display:inline-block}
+.apTime .apDay{position:relative;top:-4px}
+#apCal{display:none;position:absolute;inset:0;z-index:5;padding:14px 12px;border-radius:16px;background:rgba(16,22,34,0.98);box-sizing:border-box}
+#apCal.open{display:block}
+#apCal .acHead{display:flex;align-items:center;gap:6px;margin:0 0 10px;min-height:32px}
+#apCal #acMonth{flex:1;text-align:center;font-size:17px;letter-spacing:.08em}
+#alarmPage #apCal .acNav{width:36px;height:32px;font-size:24px;line-height:1;border-radius:8px;color:#fff}
+#alarmPage #apCal .acNav:disabled{opacity:.2;cursor:default}
+#alarmPage #apCal #acX{position:static;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px}
+#apCal .acWk,#acGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+#apCal .acWk span{font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,0.45);padding-bottom:4px}
+#alarmPage #acGrid button{height:38px;border-radius:8px;font-size:16px;font-weight:300;border:1.5px solid transparent !important;padding:0}
+#alarmPage #acGrid button:disabled{color:rgba(255,255,255,0.22);cursor:default}
+#alarmPage #acGrid button.today{color:#ffc93c}
+#alarmPage #acGrid button.on{border-color:#ffc93c !important;background:rgba(255,201,60,0.12)}
 #apGrid.open{display:grid}
 #apGrid.g12{grid-template-columns:repeat(6,1fr)}
 #apGrid.g60{grid-template-columns:repeat(10,minmax(0,1fr))}
@@ -511,11 +528,14 @@ html.lt #tbEvents{font-size:16.5px}
   <div id="apBox">
     <div id="apHead"><span id="apTitle">ALARMS</span><button id="apDone" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     <div id="apList"></div>
+    <div id="apCal" role="dialog" aria-label="Choose a date"><div class="acHead"><button class="acNav" data-d="-1" aria-label="Previous month">‹</button><span id="acMonth"></span><button class="acNav" data-d="1" aria-label="Next month">›</button><button id="acX" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="acWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div id="acGrid"></div></div>
     <div id="apMenu"><button data-a="edit">Edit</button><button data-a="delete" class="danger">Delete</button></div>
     <div id="apEdit">
-      <input id="apName" type="text" maxlength="40" placeholder="Alarm name" autocomplete="off" enterkeyhint="done">
+      <input id="apLbl" name="sc-alarm-lbl" type="text" maxlength="40" placeholder="Morning, Gym, Pills…" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-form-type="other" aria-label="Alarm label" enterkeyhint="done">
       <canvas id="apClock"></canvas>
       <div id="apDigi"><button id="apH">7</button><span>:</span><button id="apM">00</button><button id="apAP">AM</button></div>
+      <button id="apDay" class="apDay">today</button>
       <div id="apGrid"></div>
       <div class="apSound"><span>Sound</span><select id="apSnd"></select><button id="apPlay" class="apX" aria-label="Play the sound"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button></div>
       <div id="apBtns"><button id="apCancel">Cancel</button><button id="apSave">Save</button></div>
@@ -579,7 +599,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.33 · 2026-12-10';
+const BUILD = '5.34 · 2026-12-10';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -723,6 +743,20 @@ const CITIES = [
    Intl is slow, so the zone offset is cached and refreshed every 30 s
    (fine-grained enough to catch DST transitions on the minute).
    ════════════════════════════════════════════════════════════════════ */
+/* 5.34: TIME FORMAT — 12-hour (AM/PM), 24-hour, or follow the device (System). The 24 Hour faces and the
+   alarm setter's dial ignore it (a 24-hour dial is 24-hour by nature; the setter's dial always shows AM/PM). */
+const TimeFmt = (()=>{
+  const sys = ()=>{ try{ const hc = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions().hourCycle; return hc === 'h23' || hc === 'h24'; }catch(_){ return false; } };
+  let mode = Store.get('timeFmt', 'system');
+  return {
+    get mode(){ return mode; }, set(v){ mode = v; Store.set('timeFmt', v); },
+    /** true when times should read 24-hour */
+    get h24(){ return mode === '24' || (mode === 'system' && sys()); },
+    /** h:mm in the chosen format: '7:05 AM' or '07:05' */
+    hm(h, m){ return this.h24 ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}` : `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; }
+  };
+})();
+
 const Time = (()=>{
   const fmts = {};
   function fmt(tz){
@@ -753,8 +787,8 @@ const Time = (()=>{
     return mid - offsetMs(tz, mid - off);
   }
   function fmtTime(tz, t, secs){
-    return new Date(t).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',
-      second: secs ? '2-digit' : undefined});
+    return new Date(t).toLocaleTimeString('en-US', TimeFmt.h24 ? {timeZone:tz,hourCycle:'h23',hour:'2-digit',minute:'2-digit', second: secs ? '2-digit' : undefined}
+      : {timeZone:tz,hour:'numeric',minute:'2-digit', second: secs ? '2-digit' : undefined});   // 5.34: follows the Time format setting
   }
   function fmtDate(tz, t){
     return new Date(t).toLocaleDateString('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric',year:'numeric'});
@@ -2082,10 +2116,46 @@ function drawSun(st){
     const halo = ctx.createRadialGradient(x,p.y,0,x,p.y,r*5);
     halo.addColorStop(0, Color.css(core,0.55)); halo.addColorStop(1, Color.css(core,0));
     ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x,p.y,r*5,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = Color.css(core); ctx.beginPath(); ctx.arc(x,p.y,r,0,Math.PI*2); ctx.fill();
+    SunLife.disc(x, p.y, r, core, low);                    // 5.34: a living disc (was a flat fill)
   }
   ctx.restore();
 }
+
+/* 5.34: the sun, alive. Two soft textures of warm yellows and orange-yellows turn slowly inside the disc, in
+   opposite directions, so the surface seems to churn very gently; the limb is a touch deeper in colour (as the
+   real sun's is), and the edge breathes with a faint, slow waviness. Redraws at a modest rate while it's up. */
+const SunLife = (()=>{
+  const tex = [0, 1].map(n => { const S = 96, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d');
+    let seed = 7 + n*31; const rnd = ()=> (seed = (seed*16807) % 2147483647)/2147483647;
+    const cols = [[255,236,160], [255,206,112], [255,248,214], [255,222,130], [255,190,96]];
+    for(let i = 0; i < 46; i++){ const x = rnd()*S, y = rnd()*S, r = 6 + rnd()*20, cl = cols[(rnd()*cols.length) | 0], g = q.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${cl},${(0.35 + rnd()*0.3).toFixed(2)})`); g.addColorStop(1, `rgba(${cl},0)`);
+      q.fillStyle = g; q.beginPath(); q.arc(x, y, r, 0, Math.PI*2); q.fill(); }
+    return c; });
+  function path(x, y, r, t){ const w = Math.max(0.25, r*0.014); ctx.beginPath();
+    for(let i = 0; i <= 96; i++){ const a = i/96*Math.PI*2, rr = r + w*(0.45*Math.sin(7*a + t*0.45) + 0.35*Math.sin(11*a - t*0.7 + 1.3) + 0.2*Math.sin(17*a + t*1.1 + 0.4));
+      i ? ctx.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr) : ctx.moveTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); }
+    ctx.closePath(); }
+  return {
+    disc(x, y, r, core, low){
+      const t = performance.now()/1000, still = typeof NightDim !== 'undefined' && NightDim.d > 0.5;
+      ctx.save(); path(x, y, r, still ? 0 : t);
+      ctx.fillStyle = Color.css(core); ctx.fill(); ctx.clip();
+      const a = 0.4*(1 - 0.6*low);                            // the low, orange sun: less of the yellow churn
+      [[0.05, 1.0, a], [-0.033, 1.35, a*0.7]].forEach(([w, z, al], i) => { const S = r*2.6*z;
+        ctx.save(); ctx.translate(x, y); ctx.rotate((still ? 0 : t*w) + i*1.7); ctx.globalAlpha = al; ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(tex[i], -S/2, -S/2, S, S); ctx.restore(); });
+      const lg = ctx.createRadialGradient(x, y, r*0.55, x, y, r*1.05);   // limb: a little deeper towards the edge
+      lg.addColorStop(0, 'rgba(255,170,60,0)'); lg.addColorStop(1, `rgba(255,160,50,${(0.28 + 0.1*low).toFixed(2)})`);
+      ctx.fillStyle = lg; ctx.fillRect(x - r*1.2, y - r*1.2, r*2.4, r*2.4);
+      const cg = ctx.createRadialGradient(x - r*0.15, y - r*0.15, 0, x, y, r*0.7);   // and bright at the heart
+      cg.addColorStop(0, 'rgba(255,252,235,0.55)'); cg.addColorStop(1, 'rgba(255,252,235,0)');
+      ctx.fillStyle = cg; ctx.fillRect(x - r, y - r, 2*r, 2*r);
+      ctx.restore();
+      if(!still) Render.mark(12);
+    }
+  };
+})();
 
 /* ── FACE: Walnut — dial ported from the original build (STYLES.walnut).
    Original geometry was authored for rO = 98 px; everything here scales by
@@ -3611,10 +3681,15 @@ const Ink = (()=>{
   // formulas (WCAG, APCA) put it near 0.17–0.25, which keeps cream far too long on dusky blue and
   // mauve skies — dark walnut reads better there by eye. So it's set lower, by eye: about the
   // lightness of a mid-dusk blue (L* ≈ 37). Deep twilight and night stay cream.
-  const Lx = 0.095;
+  // 5.34: raised from 0.095 — on dusky mauve overcast (Y ≈ 0.05–0.12) walnut was hard to read on the phone; cream reads
+  // better there. WCAG's equal-contrast point for these two inks is Y ≈ 0.17; this sits a little below it.
+  const Lx = 0.15;
   const mk = () => document.createElement('canvas');
   const layer = mk(), lg = layer.getContext('2d');
   const map = mk(), mg = map.getContext('2d');
+  // 5.34: a soft halo in the opposite ink, only where the sky is near the switch-over (where neither ink alone reads well)
+  const hmap = mk(), hmg = hmap.getContext('2d'), halo = mk(), hlg = halo.getContext('2d'), HQ = 4;   // halo drawn at 1/4 size = a cheap blur
+  let himg = null;
   const halves = [];                                          // successive half-size copies = a true box average
   let inkRect = null;
   let tone = null, last = 0, mw = 0, mh = 0, cellX = 1, cellY = 1, img = null, broken = false, wash = -1, gTarget = -1, gTone = 0;
@@ -3633,7 +3708,8 @@ const Ink = (()=>{
     halves.length = i;
     const last = halves[i - 1] || null;
     if(!last) return false;
-    if(mw !== last.width || mh !== last.height){ mw = last.width; mh = last.height; map.width = mw; map.height = mh; tone = null; img = mg.createImageData(mw, mh); }
+    if(mw !== last.width || mh !== last.height){ mw = last.width; mh = last.height; map.width = mw; map.height = mh; hmap.width = mw; hmap.height = mh; tone = null; img = mg.createImageData(mw, mh); himg = hmg.createImageData(mw, mh); }
+    { const hw = Math.ceil(W/HQ), hh = Math.ceil(H/HQ); if(halo.width !== hw || halo.height !== hh){ halo.width = hw; halo.height = hh; } }
     cellX = W/mw; cellY = H/mh;
     return true;
   }
@@ -3661,7 +3737,7 @@ const Ink = (()=>{
     // Point-by-point alone gave half-light, half-dark hands on skies near the switch-over.
     { let sY = 0, n = 0; const r2 = (L.R*L.dpr/cellX)**2;
       for(let i = 0, j = 0; i < mw*mh; i++, j += 4){ const cx_ = i % mw + 0.5 - L.cx*L.dpr/cellX, cy_ = Math.floor(i/mw) + 0.5 - L.cy*L.dpr/cellY;
-        if(cx_*cx_ + cy_*cy_ < r2){ let Y = (0.2126*lin[d[j]] + 0.7152*lin[d[j+1]] + 0.0722*lin[d[j+2]])*dim; if(wash > 0 && ClockStyles.hasDial) Y += wash*(1 - Y); sY += Y; n++; } }
+        if(cx_*cx_ + cy_*cy_ < r2){ const Y = (0.2126*lin[d[j]] + 0.7152*lin[d[j+1]] + 0.0722*lin[d[j+2]])*dim; sY += Y; n++; } }   // 5.34: the sky itself — not the dial's wash, which tipped dusk skies to walnut
       const mY = n ? sY/n : 0;
       if(gTarget < 0) gTarget = mY > Lx ? 1 : 0;
       else if(gTarget === 0 && mY > Lx*1.1) gTarget = 1;
@@ -3678,13 +3754,16 @@ const Ink = (()=>{
         if(inDisc && wash > 0 && ClockStyles.hasDial) Lb += wash*(1 - Lb);            // the ink sits on the wash, which is drawn after this sample
       }
       // 0 light ink … 1 dark ink: the clock's tone, overridden where the sky is clearly brighter or darker
-      const toDark = sstep(Lx*1.5, Lx*2.0, Lb), toLight = 1 - sstep(Lx*0.45, Lx*0.65, Lb);
+      const toDark = sstep(Lx*1.45, Lx*1.7, Lb), toLight = 1 - sstep(Lx*0.55, Lx*0.7, Lb);   // 5.34: narrower ramps: less half-way ink
       const t = (gTone + (1 - gTone)*toDark)*(1 - toLight);
       tone[i] = fresh ? t : tone[i] + (t - tone[i])*kT;        // eased, so drifting cloud doesn't flicker
       const u = tone[i];
       o[j] = LIGHT[0] + (DARK[0] - LIGHT[0])*u; o[j+1] = LIGHT[1] + (DARK[1] - LIGHT[1])*u; o[j+2] = LIGHT[2] + (DARK[2] - LIGHT[2])*u; o[j+3] = 255;
+      { const ho = himg.data, amb = 1 - Math.min(1, Math.abs(Lstar(Lb) - Lstar(Lx))/14);   // 0 well clear of the switch-over … 1 at it
+        ho[j] = DARK[0] + (LIGHT[0] - DARK[0])*u; ho[j+1] = DARK[1] + (LIGHT[1] - DARK[1])*u; ho[j+2] = DARK[2] + (LIGHT[2] - DARK[2])*u;
+        ho[j+3] = Math.round(255*Math.min(1, 0.25 + 0.75*amb)*(u < 0.5 ? 1 : 0.8)); }
     }
-    mg.putImageData(img, 0, 0);
+    mg.putImageData(img, 0, 0); hmg.putImageData(himg, 0, 0);
     styleHandle();
     // Wash: one steady colour (white); only its opacity follows the sky. Aim for a lift in
     // lightness that reads but doesn't shout: more on a dark sky (where a little shows a lot
@@ -3788,6 +3867,14 @@ const Ink = (()=>{
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
       for(const [x, y, w, h] of (inkRect || [[0, 0, layer.width, layer.height]])){
         if(w <= 0 || h <= 0) continue;
+        { const hx = Math.floor(x/HQ), hy = Math.floor(y/HQ), hw = Math.ceil((x + w)/HQ) - hx, hh = Math.ceil((y + h)/HQ) - hy;   // 5.34: the halo first
+          hlg.save(); hlg.setTransform(1, 0, 0, 1, 0, 0); hlg.globalCompositeOperation = 'source-over'; hlg.clearRect(hx, hy, hw, hh);
+          hlg.imageSmoothingEnabled = true; hlg.imageSmoothingQuality = 'medium';
+          hlg.drawImage(layer, hx*HQ, hy*HQ, hw*HQ, hh*HQ, hx, hy, hw, hh);
+          hlg.globalCompositeOperation = 'source-in'; hlg.drawImage(hmap, hx*HQ*sx, hy*HQ*sy, hw*HQ*sx, hh*HQ*sy, hx, hy, hw, hh); hlg.restore();
+          ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.85*(1 - (typeof NightDim !== 'undefined' ? NightDim.d : 0)*0.5);
+          ctx.drawImage(halo, hx, hy, hw, hh, hx*HQ - HQ*0.5, hy*HQ - HQ*0.5, hw*HQ + HQ, hh*HQ + HQ);
+          ctx.drawImage(halo, hx, hy, hw, hh, hx*HQ + HQ*0.5, hy*HQ + HQ*0.5, hw*HQ - HQ, hh*HQ - HQ); ctx.globalAlpha = 1; }
         lg.save(); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalAlpha = 1;
         lg.globalCompositeOperation = 'source-in'; lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'low';   // 4.89: bilinear is plenty for the coarse tone map
         lg.beginPath(); lg.rect(x, y, w, h); lg.clip();                                  // (source-in would clear the rest)
@@ -5526,10 +5613,11 @@ const ClockStyles = (()=>{
   }
   const N12 = ['12','1','2','3','4','5','6','7','8','9','10','11'];
   // ---- 4.92: digital helpers ----
-  const H24 = (()=>{ try{ const hc = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions().hourCycle; return hc === 'h23' || hc === 'h24'; }catch(_){ return false; } })();
+
   const dimmed = ()=> NightDim.d > 0.5;
   /** the wall time as display digits: 12-hour (no leading zero) unless the device uses a 24-hour clock */
   function hhmm(w){
+    const H24 = TimeFmt.h24;                                  // 5.34: the Time format setting
     let h = w.h; const pm = h >= 12; if(!H24){ h = h % 12 || 12; }
     const hT = H24 ? String(h).padStart(2, '0') : String(h), mT = String(w.m).padStart(2, '0');
     return { h24:H24, pm, hText:hT, mText:mT, text: hT + ':' + mT,
@@ -5710,7 +5798,45 @@ const ClockStyles = (()=>{
     // ---- 5.16: Bubble — no disc, no hands: the hour and the minute as numbers in clear bubbles, each sitting where
     //      its hand's tip would be, and the silver ball for the seconds. The minute number changes on the minute. ----
     { id:'bubble', name:'Bubble', note:'Hour, minute and second in bubbles, where the hands would point',   // 5.21: with the disc
-      markers(){},
+      /* 5.34: the disc is a big shallow lens — part of a sphere's surface — lit the same way as the bubbles (the sun far
+         below, or a quiet neutral glass at night and under cloud); the bubbles sit on its outer surface, tilted with it. */
+      DOME: 1.75,                                                 // the lens's sphere radius, in dial radii (bigger = flatter)
+      markers(){ const Rd = 98*k, x = cx, y = cy, Ls = this.sunLight(x, y), vis = Ls.vis, q = 1 - vis;
+        g.save();
+        // the glass: clear in the middle, brightening towards the rim where the curve turns away
+        let gr = g.createRadialGradient(x, y, Rd*0.35, x, y, Rd);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.78, `rgba(255,255,255,${(0.035*A).toFixed(3)})`); gr.addColorStop(1, `rgba(255,255,255,${(0.11*A).toFixed(3)})`);
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, Rd, 0, Math.PI*2); g.fill();
+        g.save(); g.beginPath(); g.arc(x, y, Rd, 0, Math.PI*2); g.clip();
+        // neutral (night / cloud): a soft sheen at the upper left, light picked up along the lower rim, the far side a touch shaded
+        if(q > 0.01){ g.globalAlpha = A*q;
+          g.save(); g.translate(x - Rd*0.34, y - Rd*0.4); g.rotate(-0.7); g.scale(1, 0.5);
+          const hg = g.createRadialGradient(0, 0, 0, 0, 0, Rd*0.55); hg.addColorStop(0, 'rgba(255,255,255,0.075)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = hg; g.beginPath(); g.arc(0, 0, Rd*0.55, 0, Math.PI*2); g.fill(); g.restore();
+          gr = g.createLinearGradient(x, y + Rd*0.5, x, y + Rd); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0.09)');
+          g.fillStyle = gr; g.fillRect(x - Rd, y, 2*Rd, Rd);
+          gr = g.createRadialGradient(x - Rd*0.3, y - Rd*0.35, Rd*0.7, x - Rd*0.1, y - Rd*0.1, Rd*1.4); gr.addColorStop(0, 'rgba(15,20,40,0)'); gr.addColorStop(1, 'rgba(15,20,40,0.10)');
+          g.fillStyle = gr; g.fillRect(x - Rd, y - Rd, 2*Rd, 2*Rd); }
+        // backlit: the sun beneath fills the lens on its side, and the lens gathers it into a broad soft spot on the far side
+        if(vis > 0.01){ const ddx = Ls.sx - x, ddy = Ls.sy - y, dist = Math.hypot(ddx, ddy) || 1, ux = ddx/dist, uy = ddy/dist;
+          const t = dist/Math.hypot(dist, 1.3*L.R), c = `${Ls.rgb[0] | 0},${Ls.rgb[1] | 0},${Ls.rgb[2] | 0}`, a = A*vis;
+          g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
+          const lg = g.createLinearGradient(x + ux*Rd, y + uy*Rd, x - ux*Rd, y - uy*Rd);
+          lg.addColorStop(0, `rgba(${c},${(0.10*a*(0.4 + 0.6*t)).toFixed(3)})`); lg.addColorStop(0.5, `rgba(${c},${(0.02*a).toFixed(3)})`); lg.addColorStop(1, `rgba(${c},0)`);
+          g.fillStyle = lg; g.fillRect(x - Rd, y - Rd, 2*Rd, 2*Rd);
+          const fx = x - ux*Rd*(0.32 + 0.22*t), fy = y - uy*Rd*(0.32 + 0.22*t);
+          g.save(); g.translate(fx, fy); g.rotate(Math.atan2(uy, ux)); g.scale(0.5 + 0.25*(1 - t), 1);
+          const cg = g.createRadialGradient(0, 0, 0, 0, 0, Rd*0.42);
+          cg.addColorStop(0, `rgba(${c},${(0.16*a).toFixed(3)})`); cg.addColorStop(0.4, `rgba(${c},${(0.05*a).toFixed(3)})`); cg.addColorStop(1, `rgba(${c},0)`);
+          g.fillStyle = cg; g.beginPath(); g.arc(0, 0, Rd*0.42, 0, Math.PI*2); g.fill(); g.restore();
+          g.restore(); g.save();
+          if(g.createConicGradient){ const cn = g.createConicGradient(Math.atan2(uy, ux) - Math.PI, x, y), pw = 1 + 6*t;   // the rim catching it
+            for(let i = 0; i <= 32; i++){ const f = i/32, cs = -Math.cos(f*Math.PI*2), al = a*(0.03*(1 - t) + 0.22*Math.pow(Math.max(0, cs), pw)); cn.addColorStop(f, `rgba(${c},${al.toFixed(3)})`); }
+            g.globalCompositeOperation = 'lighter'; g.strokeStyle = cn; g.lineWidth = Math.max(1, 1.3*k); g.beginPath(); g.arc(x, y, Rd - g.lineWidth/2, 0, Math.PI*2); g.stroke(); }
+        }
+        g.restore();
+        if(q > 0.01){ g.globalAlpha = A*q*0.6; g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = Math.max(0.6, 0.4*k); g.beginPath(); g.arc(x, y, Rd - 0.3*k, 0, Math.PI*2); g.stroke(); }   // a whisper of an edge
+        g.restore(); },
       /* 5.22: each bubble is a little glass dome. Its sprite — the shaded dome with the number painted on its curved
          surface — is made once per number, size and ink tone, and reused (the seconds bubble makes one a second at
          most). The number is drawn flat, then mapped onto a sphere: a point at distance s from the centre (0…1) lands
@@ -5728,6 +5854,9 @@ const ClockStyles = (()=>{
         // The two crossfade with the sun's visibility.
         const Ls = this.sunLight(x, y), q = 1 - Ls.vis;
         g.save();
+        // 5.34: on the lens's outer surface: tilted with it — squeezed along the radius by the cosine of the surface's slope there
+        { const tilt = Math.asin(Math.min(0.95, r/(this.DOME*100))), sq = Math.cos(tilt);
+          g.translate(x, y); g.rotate(t); g.scale(sq, 1); g.rotate(-t); g.translate(-x, -y); }
         if(q > 0.01){ g.globalAlpha = A*q;
           const sh = g.createRadialGradient(x + R*0.12, y + R*0.2, R*0.6, x + R*0.12, y + R*0.2, R*1.15);
           sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
@@ -5792,7 +5921,7 @@ const ClockStyles = (()=>{
           g.beginPath(); g.arc(x, y, R - g.lineWidth/2, 0, Math.PI*2); g.stroke(); }
         g.restore(); },
       dome(txt, fpx, R, d, ink){
-        const CURVE = 0.5;                                        // 5.22: 0 = flat, 1 = a full sphere — a gentler dome
+        const CURVE = 0.58;                                       // 5.22: 0 = flat, 1 = a full sphere (5.34: 0.5 → 0.58, a touch more)
         const S = Math.ceil(2*R*d) + 4, m = S/2, RR = R*d, c = document.createElement('canvas'); c.width = c.height = S;
         const q = c.getContext('2d');
         // 1 · the glass: clear in the middle, brighter towards the rim (light skims the edge), a faint cool tint
@@ -5919,6 +6048,8 @@ const ClockStyles = (()=>{
     ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h24s', name:'24 Hour Simple', note:'A two-hour window that turns once a day', window:true,
       markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
         const a = (w.h*60 + w.m + w.s/60)/4, a0 = ang(a - 15), a1 = ang(a + 15);
+        g.save(); g.globalAlpha = A*0.45; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(0.6, 0.45*k);   // 5.34: the rim, along the ball's path
+        g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke(); g.restore();
         g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 100*k, a0, a1); g.closePath(); g.clip();
         ticks(96, 90.5, 93.5, 0.45, c, i => i % 4 === 0);
         ticks(24, 87, 93.5, 1.3, c, i => i % 6 === 0);
@@ -6039,6 +6170,9 @@ const Settings = (()=>{
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
     { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name; }, act: ()=> StylePicker.open() },
+    { key:'timefmt', name:'Time format', get note(){ return this.get() === 'system' ? (TimeFmt.h24 ? 'Following this device: 24-hour' : 'Following this device: 12-hour') : ''; },
+      opts:[['12','AM/PM'], ['24','24-hour'], ['system','System']],
+      get: ()=> TimeFmt.mode, set: v => { TimeFmt.set(v); Render.kick(); } },
     { key:'second', name:'Second hand', note:'',
       opts:[['sweep','Sweep'], ['tick','Tick'], ['off','Off']],
       get: ()=> second, set: v => { second = v; Store.set('secondHand', v); } },
@@ -6217,7 +6351,32 @@ const Alarms = (()=>{
     if(d.getTime() <= from) d.setDate(d.getDate() + 1);
     return d.getTime();
   }
-  const fmt = (h, m) => `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  const fmt = (h, m) => TimeFmt.hm(h, m);                  // 5.34: the Time format setting
+  /* 5.34: an alarm can be for a chosen date (a.date = 'YYYY-MM-DD', device local); otherwise it's the next h:m */
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const onDate = (date, h, m) => { const [y, mo, d] = date.split('-').map(Number); return new Date(y, mo - 1, d, h, m, 0, 0).getTime(); };
+  /** when an alarm (or a draft {h, m, date}) would ring next, from now */
+  function when(a, from = Date.now()){ if(a.date){ const t = onDate(a.date, a.h, a.m); if(t > from) return t; } return next(a.h, a.m, from); }
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+        MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th','st','nd','rd'][n % 10] || 'th');
+  /** 'today', 'tonight' (8 PM–2 AM), 'tomorrow', a weekday for the rest of the week, then 'December 22nd' */
+  function dayLabel(t, now = Date.now()){
+    const d = new Date(t), n = new Date(now), h = d.getHours();
+    const sod = x => { const c = new Date(x); c.setHours(0, 0, 0, 0); return c; };
+    const days = Math.round((sod(d) - sod(n))/86400000);
+    if(n.getHours() < 2 ? (days === 0 && (h < 2 || h >= 20)) : ((days === 0 && h >= 20) || (days === 1 && h < 2))) return 'tonight';
+    if(days === 0) return 'today';
+    if(days === 1) return 'tomorrow';
+    if(days <= 6) return DAYS[d.getDay()];
+    return `${MONTHS[d.getMonth()]} ${ord(d.getDate())}`;
+  }
+  /** short form for the clock's alarm list: '' within a day, else 'Wed' or 'Dec 22' */
+  function dayShort(t, now = Date.now()){
+    if(t - now < 86400000) return '';
+    const d = new Date(t), sod = x => { const c = new Date(x); c.setHours(0, 0, 0, 0); return c; }, days = Math.round((sod(d) - sod(new Date(now)))/86400000);
+    return days <= 6 ? DAYS[d.getDay()].slice(0, 3) : `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
+  }
   function native(){
     try{ if(window.SkyClockNative && window.SkyClockNative.alarms)
       window.SkyClockNative.alarms(list.map((a, i) => a.on ? { id: i, at: a.at, name: a.name, label: fmt(a.h, a.m), sound: a.sound, snoozed: !!a.snoozed } : null).filter(Boolean)); }catch(_){}
@@ -6307,9 +6466,9 @@ const Alarms = (()=>{
     clearTimeout(toast.u); toast.u = setTimeout(()=> toastEl.classList.remove('open', 'fade'), 5000);
   }
   const act = {
-    dismiss(){ if(ringing < 0) return; const a = list[ringing]; a.on = false; a.snoozed = false; save(); endRing(); },
+    dismiss(){ if(ringing < 0) return; const a = list[ringing]; a.on = false; a.snoozed = false; a.date = null; save(); endRing(); },
     snooze(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.at = Date.now() + SNOOZE_MIN*60000; a.snoozed = true; save(); endRing(); },
-    reset(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.snoozed = false; a.at = next(a.h, a.m); save(); endRing();
+    reset(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.snoozed = false; a.date = null; a.at = next(a.h, a.m); save(); endRing();
       toast(`${a.name || 'Alarm'} reset for ${fmt(a.h, a.m)} tomorrow`); }
   };
   ov.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault(); act[b.dataset.a](); });
@@ -6318,22 +6477,23 @@ const Alarms = (()=>{
     const now = Date.now();
     for(let i = 0; i < list.length; i++){ const a = list[i];
       if(!a.on || !a.at || now < a.at) continue;
-      if(now - a.at > MISS_MS){ a.on = false; a.snoozed = false; save(); continue; }   // missed while asleep/closed: let it go
+      if(now - a.at > MISS_MS){ a.on = false; a.snoozed = false; a.date = null; save(); continue; }   // missed while asleep/closed: let it go
       showRing(i); return;
     }
   }
   setInterval(check, 1000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') check(); });
   return {
-    get list(){ return list; }, fmt, next,
+    get list(){ return list; }, fmt, next, when, dayLabel, dayShort, ymd,
     get ringing(){ return ringing; },
     /** enabled alarms, soonest first: [{ i, at, label }] */
-    upcoming(){ return list.map((a, i) => ({ i, a })).filter(x => x.a.on).map(x => ({ i: x.i, at: x.a.at, label: fmt(new Date(x.a.at).getHours(), new Date(x.a.at).getMinutes()), snoozed: !!x.a.snoozed }))
+    upcoming(){ return list.map((a, i) => ({ i, a })).filter(x => x.a.on).map(x => ({ i: x.i, at: x.a.at, label: fmt(new Date(x.a.at).getHours(), new Date(x.a.at).getMinutes()) + (dayShort(x.a.at) ? ' ' + dayShort(x.a.at) : ''), snoozed: !!x.a.snoozed }))
                   .sort((p, q) => p.at - q.at); },
     get any(){ return list.some(a => a.on); },
-    /** change any of name, h, m, on, sound */
+    /** change any of name, h, m, on, sound, date */
     update(i, o){ const a = list[i]; if(!a) return; Object.assign(a, o); if(o.sound) a.sound = soundOf(o.sound).id;
-      a.snoozed = false; a.at = a.on ? next(a.h, a.m) : 0; save(); Render.kick(); },
+      if(a.date && onDate(a.date, a.h, a.m) <= Date.now()) a.date = null;   // a date that's passed: back to the next h:m
+      a.snoozed = false; a.at = a.on ? when(a) : 0; save(); Render.kick(); },
     toggle(i, on){ this.update(i, { on }); },
     /** a new alarm (off, 8:00 AM, Chime); returns its index */
     add(){ list.push({ name:'Alarm', h:8, m:0, on:false, sound:'chime', at:0 }); save(); return list.length - 1; },
@@ -6389,6 +6549,7 @@ const AlarmBell = (()=>{
       ctx.save(); ctx.lineJoin = 'round';
       const now = Date.now(), lap = (d24 ? 24 : 12)*3600000;
       for(const al of Alarms.upcoming()){
+        if(al.at - now > (d24 ? 1 : 2)*lap) continue;           // 5.34: further out (a date days away): no bell on the dial
         const far = al.at - now > lap;                       // 5.33: rings on the hour hand's second pass, not the next — grey instead of gold
         ctx.globalAlpha = u*NightDim.sky;
         const w = Time.wall(st.loc.tz, al.at), deg = d24 ? (w.h*60 + w.m)/4 : ((w.h % 12) + w.m/60)*30, t = (deg - 90)*DEG;
@@ -6434,27 +6595,51 @@ const AlarmPage = (()=>{
   const el = $('alarmPage'), listEl = $('apList'), ed = $('apEdit'), cv = $('apClock'), grid = $('apGrid');
   let editing = -1, T = 0, drag = null, pickWhat = null;   // T: minutes after midnight
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-  let isNew = false;
+  let isNew = false, draftDate = null;                       // 5.34: the date being edited (null: the next time it comes round)
+  /* 5.34: the month picker — past days greyed (and today, if the time has passed); the chosen day boxed */
+  const cal = $('apCal'); let calFor = null, calY = 0, calM = 0;
+  function openCal(o){ calFor = o; const t = new Date(Alarms.when(o.get())); calY = t.getFullYear(); calM = t.getMonth(); drawCal(); cal.classList.add('open'); }
+  function drawCal(){
+    const a = calFor.get(), sel = Alarms.ymd(new Date(Alarms.when(a))), now = new Date(), today = Alarms.ymd(now);
+    const first = new Date(calY, calM, 1), n = new Date(calY, calM + 1, 0).getDate(), lead = first.getDay();
+    $('acMonth').textContent = first.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+    cal.querySelector('.acNav[data-d="-1"]').disabled = calY === now.getFullYear() && calM === now.getMonth();
+    let h = ''; for(let i = 0; i < lead; i++) h += '<span></span>';
+    for(let d = 1; d <= n; d++){ const key = Alarms.ymd(new Date(calY, calM, d)), t = new Date(calY, calM, d, a.h, a.m).getTime(), past = t <= Date.now();
+      h += `<button data-ymd="${key}" class="${key === sel ? 'on' : ''}${key === today ? ' today' : ''}"${past ? ' disabled' : ''}>${d}</button>`; }
+    $('acGrid').innerHTML = h;
+  }
+  cal.addEventListener('pointerup', e => { e.preventDefault();
+    const nav = e.target.closest('.acNav'); if(nav && !nav.disabled){ calM += +nav.dataset.d; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } drawCal(); return; }
+    if(e.target.closest('#acX')){ cal.classList.remove('open'); return; }
+    const b = e.target.closest('#acGrid button'); if(!b || b.disabled) return;
+    const a = calFor.get(), next = Alarms.next(a.h, a.m);   // the plain next h:m needs no date
+    calFor.set(Alarms.ymd(new Date(next)) === b.dataset.ymd ? null : b.dataset.ymd);
+    drawCal(); setTimeout(()=> cal.classList.remove('open'), 220); });
+  const dayText = ()=> Alarms.dayLabel(Alarms.when({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate }));
   function renderList(){
     const rows = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}</div>`
-      + `<div class="apTime">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '<small>$1</small>')}</div></div>`
+      + `<div class="apTime">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '<small>$1</small>')}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
       + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
     listEl.innerHTML = (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
     $('apMenu').classList.remove('open');
   }
   function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
-  function close(){ el.classList.remove('open'); document.body.classList.remove('ap-open'); grid.classList.remove('open'); AlarmBell.clear(); Render.kick(); }
+  function close(){ cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); grid.classList.remove('open'); AlarmBell.clear(); Render.kick(); }
   function showEdit(i){
-    editing = i; el.classList.toggle('editing', i >= 0); grid.classList.remove('open');
+    editing = i; el.classList.toggle('editing', i >= 0); grid.classList.remove('open'); cal.classList.remove('open');
     if(i < 0) return;
-    const a = Alarms.list[i]; T = a.h*60 + a.m; digital(); paint();
-    $('apName').value = a.name || '';
+    const a = Alarms.list[i]; T = a.h*60 + a.m; draftDate = a.date || null; digital(); paint();
+    $('apLbl').value = a.name || '';
     $('apSnd').innerHTML = Alarms.sounds.map(x => `<option value="${x.id}"${x.id === a.sound ? ' selected' : ''}>${x.name}</option>`).join('');
   }
   function digital(){
     const h = Math.floor(T/60) % 24, m = T % 60;
     const cells = t => [...t].map(ch => `<span class="dg">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');   // 5.05: one fixed-width cell per digit, so nothing shifts
-    $('apH').innerHTML = cells(String((h % 12) || 12).padStart(2, ' ')); $('apM').innerHTML = cells(String(m).padStart(2, '0')); $('apAP').textContent = h < 12 ? 'AM' : 'PM';
+    const h24 = TimeFmt.h24;                                  // 5.34: 24-hour digits when chosen (the dial above keeps its AM/PM)
+    $('apH').innerHTML = cells(h24 ? String(h).padStart(2, '0') : String((h % 12) || 12).padStart(2, ' ')); $('apM').innerHTML = cells(String(m).padStart(2, '0'));
+    $('apAP').textContent = h < 12 ? 'AM' : 'PM'; $('apAP').style.display = h24 ? 'none' : '';
+    $('apDay').textContent = dayText();
   }
   /* analog */
   function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); if(cv.width !== Math.round(r.width*d)){ cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); } return { w: r.width, d }; }
@@ -6500,14 +6685,15 @@ const AlarmPage = (()=>{
   /* digital: tap the hour or the minutes for a grid; tap AM/PM to flip */
   function showGrid(what){
     pickWhat = what; const h = Math.floor(T/60), m = T % 60;
-    const items = what === 'h' ? Array.from({ length: 12 }, (_, i) => i + 1) : Array.from({ length: 60 }, (_, i) => i);
-    const curv = what === 'h' ? ((h % 12) || 12) : m;
+    const h24 = TimeFmt.h24;                                  // 5.34: 24-hour: hours 00–23
+    const items = what === 'h' ? (h24 ? Array.from({ length: 24 }, (_, i) => i) : Array.from({ length: 12 }, (_, i) => i + 1)) : Array.from({ length: 60 }, (_, i) => i);
+    const curv = what === 'h' ? (h24 ? h : ((h % 12) || 12)) : m;
     grid.className = 'open ' + (what === 'h' ? 'g12' : 'g60');
-    grid.innerHTML = items.map(v => `<button data-v="${v}" class="${v === curv ? 'on' : ''}">${what === 'h' ? v : String(v).padStart(2, '0')}</button>`).join('');
+    grid.innerHTML = items.map(v => `<button data-v="${v}" class="${v === curv ? 'on' : ''}">${what === 'h' && !h24 ? v : String(v).padStart(2, '0')}</button>`).join('');
   }
   grid.addEventListener('pointerup', e => { const b = e.target.closest('button[data-v]'); if(!b) return; e.preventDefault();
     const v = +b.dataset.v, h = Math.floor(T/60), m = T % 60;
-    if(pickWhat === 'h'){ const pm = h >= 12; T = (((v % 12) + (pm ? 12 : 0))*60 + m); } else T = h*60 + v;
+    if(pickWhat === 'h'){ const pm = h >= 12; T = TimeFmt.h24 ? v*60 + m : (((v % 12) + (pm ? 12 : 0))*60 + m); } else T = h*60 + v;
     grid.classList.remove('open'); digital(); paint(); });
   $('apH').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.contains('open') && pickWhat === 'h' ? grid.classList.remove('open') : showGrid('h'); });
   $('apM').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.contains('open') && pickWhat === 'm' ? grid.classList.remove('open') : showGrid('m'); });
@@ -6516,11 +6702,13 @@ const AlarmPage = (()=>{
   /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
   listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); });
   let press = null, menuFor = -1;
-  listEl.addEventListener('pointerdown', e => { const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw')) return;
+  listEl.addEventListener('pointerdown', e => { const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw') || e.target.closest('.apDay')) return;
     press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, t: setTimeout(()=>{ press.long = true; showMenu(+r.dataset.i, r); }, 550) }; });
   listEl.addEventListener('pointermove', e => { if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10){ clearTimeout(press.t); press = null; } });   // a scroll, not a press
   listEl.addEventListener('pointerup', e => {
     if(e.target.closest('#apAdd')){ e.preventDefault(); const i = Alarms.add(); isNew = true; renderList(); showEdit(i); return; }
+    const dy = e.target.closest('.apDay'); if(dy){ e.preventDefault(); const i = +dy.dataset.i;   // 5.34: a date straight from the list (and it's switched on)
+      openCal({ get: ()=> Alarms.list[i], set: v => { Alarms.update(i, { date: v, on: true }); renderList(); } }); return; }
     if(!press) return; clearTimeout(press.t); const p = press; press = null;
     if(!p.long && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
   listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } });
@@ -6534,8 +6722,10 @@ const AlarmPage = (()=>{
     else if(b.dataset.a === 'delete'){ const n = Alarms.list[i] && Alarms.list[i].name; Alarms.remove(i); renderList(); Alarms.toast(`${n || 'Alarm'} deleted`); } });
   /* the editor */
   $('apCancel').addEventListener('click', ()=>{ if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
-  $('apSave').addEventListener('click', ()=>{ const nm = $('apName').value.trim() || 'Alarm';
-    Alarms.update(editing, { name: nm.slice(0, 40), h: Math.floor(T/60), m: T % 60, sound: $('apSnd').value, on: true }); isNew = false; renderList(); showEdit(-1); });
+  $('apDay').addEventListener('pointerup', e => { e.preventDefault(); grid.classList.remove('open');
+    openCal({ get: ()=> ({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate }), set: v => { draftDate = v; digital(); } }); });
+  $('apSave').addEventListener('click', ()=>{ const nm = $('apLbl').value.trim() || 'Alarm';
+    Alarms.update(editing, { name: nm.slice(0, 40), h: Math.floor(T/60), m: T % 60, sound: $('apSnd').value, on: true, date: draftDate }); isNew = false; renderList(); showEdit(-1); });
   $('apDel').addEventListener('click', ()=>{ const n = Alarms.list[editing] && Alarms.list[editing].name; Alarms.remove(editing); isNew = false; renderList(); showEdit(-1);
     Alarms.toast(`${n || 'Alarm'} deleted`); });
   $('apSnd').addEventListener('change', e => Alarms.preview(e.target.value));
