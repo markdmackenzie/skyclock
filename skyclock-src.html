@@ -631,7 +631,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.79 · 2026-12-11';
+const BUILD = '5.80 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3755,6 +3755,9 @@ const Ink = (()=>{
   const Lx = 0.15;
   const mk = () => document.createElement('canvas');
   const layer = mk(), lg = layer.getContext('2d');
+  // 5.80: the coloured ink is kept (out) and reused while nothing in it changes; only the moving hands (mlayer) are coloured every frame
+  const out = mk(), og = out.getContext('2d'), mlayer = mk(), mlg = mlayer.getContext('2d');
+  let inkKey = '', builtAt = 0, toneMoved = false, rebuild = true, mUsed = false, mRect = null, lastRs = null;
   const map = mk(), mg = map.getContext('2d');
   // 5.34: a soft halo in the opposite ink, only where the sky is near the switch-over (where neither ink alone reads well)
   const hmap = mk(), hmg = hmap.getContext('2d'), halo = mk(), hlg = halo.getContext('2d'), HQ = 4;   // halo drawn at 1/4 size = a cheap blur
@@ -3863,7 +3866,7 @@ const Ink = (()=>{
       ho[j] = DARK[0] + (LIGHT[0] - DARK[0])*u; ho[j+1] = DARK[1] + (LIGHT[1] - DARK[1])*u; ho[j+2] = DARK[2] + (LIGHT[2] - DARK[2])*u;
       ho[j+3] = Math.round(255*Math.min(1, 0.25 + 0.75*amb[i])*(u < 0.5 ? 1 : 0.8));
     }
-    if(moved){ mg.putImageData(img, 0, 0); hmg.putImageData(himg, 0, 0); }
+    if(moved){ mg.putImageData(img, 0, 0); hmg.putImageData(himg, 0, 0); toneMoved = true; }
     styleHandle();
   }
   /** average tone over a CSS-pixel rectangle of the canvas */
@@ -3874,6 +3877,27 @@ const Ink = (()=>{
     let s = 0, n = 0;
     for(let yy = y0; yy <= y1; yy++) for(let xx = x0; xx <= x1; xx++){ s += tone[yy*mw + xx]; n++; }
     return n ? s/n : 0;
+  }
+  /* the ink pipeline: src (white ink) → its halo and the coloured ink, onto dg */
+  function colour(src, sg, rects, dg){
+    const sx = mw/src.width, sy = mh/src.height;
+    for(const [x, y, w, h] of rects){
+      if(w <= 0 || h <= 0) continue;
+      { const hx = Math.floor(x/HQ), hy = Math.floor(y/HQ), hw = Math.ceil((x + w)/HQ) - hx, hh = Math.ceil((y + h)/HQ) - hy;   // 5.34: the halo first
+        hlg.save(); hlg.setTransform(1, 0, 0, 1, 0, 0); hlg.globalCompositeOperation = 'source-over'; hlg.clearRect(hx, hy, hw, hh);
+        hlg.imageSmoothingEnabled = true; hlg.imageSmoothingQuality = 'medium';
+        hlg.drawImage(src, hx*HQ, hy*HQ, hw*HQ, hh*HQ, hx, hy, hw, hh);
+        hlg.globalCompositeOperation = 'source-in'; hlg.drawImage(hmap, hx*HQ*sx, hy*HQ*sy, hw*HQ*sx, hh*HQ*sy, hx, hy, hw, hh); hlg.restore();
+        dg.save(); dg.setTransform(1, 0, 0, 1, 0, 0); dg.imageSmoothingEnabled = true; dg.globalAlpha = 0.85*(1 - (typeof NightDim !== 'undefined' ? NightDim.d : 0)*0.5);
+        dg.drawImage(halo, hx, hy, hw, hh, hx*HQ - HQ*0.5, hy*HQ - HQ*0.5, hw*HQ + HQ, hh*HQ + HQ);
+        dg.drawImage(halo, hx, hy, hw, hh, hx*HQ + HQ*0.5, hy*HQ + HQ*0.5, hw*HQ - HQ, hh*HQ - HQ); dg.restore(); }
+      sg.save(); sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalAlpha = 1;
+      sg.globalCompositeOperation = 'source-in'; sg.imageSmoothingEnabled = true; sg.imageSmoothingQuality = 'low';   // 4.89: bilinear is plenty for the coarse tone map
+      sg.beginPath(); sg.rect(x, y, w, h); sg.clip();                                  // (source-in would clear the rest)
+      sg.drawImage(map, x*sx, y*sy, w*sx, h*sy, x, y, w, h);
+      sg.restore();
+      dg.save(); dg.setTransform(1, 0, 0, 1, 0, 0); dg.globalAlpha = 1; dg.drawImage(src, x, y, w, h, x, y, w, h); dg.restore();
+    }
   }
   let handleTone = -1;
   /* 4.70: one line if it fits along its edge (with 12 px to spare each end), else stacked */
@@ -3946,6 +3970,15 @@ const Ink = (()=>{
       for(const q of (inkRect || [[0, 0, W, H]])) lg.clearRect(q[0], q[1], q[2], q[3]);   // what last frame drew
       inkRect = rs;
       lg.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+      // 5.80: rebuild the coloured ink only when something in it changed: the colours eased, the minute turned, the
+      // layout, dimming, the labels / INFO tab showing, the watermark fading — and at least once a second regardless
+      for(const c of [out, mlayer]) if(c.width !== W || c.height !== H){ c.width = W; c.height = H; inkKey = ''; }
+      const bc = brandCycle(Date.now(), FACE_WALNUT.brands.length), wl = State.wall;
+      const key = [JSON.stringify(rs), W, H, wl ? wl.h + ':' + wl.m : '', NightDim.d.toFixed(2), (State.tone || 0).toFixed(2), bc.index, bc.alpha.toFixed(2), ClockStyles.current, Alarms.any ? Alarms.upcoming().length : 0].join('|');
+      rebuild = key !== inkKey || toneMoved || UI.t > 0.005 || labelsAlways || now - builtAt > 1000 || (broken && tone);
+      if(rebuild){ inkKey = key; builtAt = now; toneMoved = false; }
+      mlg.setTransform(1, 0, 0, 1, 0, 0); if(mRect) mlg.clearRect(mRect[0], mRect[1], mRect[2], mRect[3]);
+      mUsed = false; mRect = rs[0]; mlg.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
       if(broken && tone){                                   // fallback: the old time-of-day choice, everywhere
         const t = State.sun && State.sun.alt > 0 ? 1 : 0; tone.fill(t);
         mg.fillStyle = this.rgb(t); mg.fillRect(0, 0, mw, mh);
@@ -3955,27 +3988,20 @@ const Ink = (()=>{
     get washAlpha(){ return wash; },
     /** colour the ink by the map and lay it on the clock */
     end(){
-      const sx = mw/layer.width, sy = mh/layer.height;
+      const W = layer.width, H = layer.height;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-      for(const [x, y, w, h] of (inkRect || [[0, 0, layer.width, layer.height]])){
-        if(w <= 0 || h <= 0) continue;
-        { const hx = Math.floor(x/HQ), hy = Math.floor(y/HQ), hw = Math.ceil((x + w)/HQ) - hx, hh = Math.ceil((y + h)/HQ) - hy;   // 5.34: the halo first
-          hlg.save(); hlg.setTransform(1, 0, 0, 1, 0, 0); hlg.globalCompositeOperation = 'source-over'; hlg.clearRect(hx, hy, hw, hh);
-          hlg.imageSmoothingEnabled = true; hlg.imageSmoothingQuality = 'medium';
-          hlg.drawImage(layer, hx*HQ, hy*HQ, hw*HQ, hh*HQ, hx, hy, hw, hh);
-          hlg.globalCompositeOperation = 'source-in'; hlg.drawImage(hmap, hx*HQ*sx, hy*HQ*sy, hw*HQ*sx, hh*HQ*sy, hx, hy, hw, hh); hlg.restore();
-          ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.85*(1 - (typeof NightDim !== 'undefined' ? NightDim.d : 0)*0.5);
-          ctx.drawImage(halo, hx, hy, hw, hh, hx*HQ - HQ*0.5, hy*HQ - HQ*0.5, hw*HQ + HQ, hh*HQ + HQ);
-          ctx.drawImage(halo, hx, hy, hw, hh, hx*HQ + HQ*0.5, hy*HQ + HQ*0.5, hw*HQ - HQ, hh*HQ - HQ); ctx.globalAlpha = 1; }
-        lg.save(); lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalAlpha = 1;
-        lg.globalCompositeOperation = 'source-in'; lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'low';   // 4.89: bilinear is plenty for the coarse tone map
-        lg.beginPath(); lg.rect(x, y, w, h); lg.clip();                                  // (source-in would clear the rest)
-        lg.drawImage(map, x*sx, y*sy, w*sx, h*sy, x, y, w, h);
-        lg.restore();
-        ctx.drawImage(layer, x, y, w, h, x, y, w, h);
+      if(rebuild){                                          // colour the still ink into out…
+        og.setTransform(1, 0, 0, 1, 0, 0); og.globalAlpha = 1; og.globalCompositeOperation = 'source-over';
+        for(const q of (lastRs || [[0, 0, W, H]])) og.clearRect(q[0], q[1], q[2], q[3]);
+        for(const q of (inkRect || [[0, 0, W, H]])) og.clearRect(q[0], q[1], q[2], q[3]);
+        colour(layer, lg, inkRect || [[0, 0, W, H]], og); lastRs = inkRect;
       }
+      for(const [x, y, w, h] of (lastRs || [])) if(w > 0 && h > 0) ctx.drawImage(out, x, y, w, h, x, y, w, h);   // …and lay it on: one pass
+      if(mUsed && mRect) colour(mlayer, mlg, [mRect], ctx);   // the moving hands: coloured fresh every frame (Meridian)
       ctx.restore();
     },
+    /** 5.80: draw here (not g) what moves every frame — the Meridian hands */
+    get gm(){ mUsed = true; return mlg; },
     /** white, keeping the opacity of an rgba() colour */
     w(css){ const m = /rgba?\(([^)]+)\)/.exec(css || ''); const v = m ? m[1].split(',') : []; return `rgba(255,255,255,${v.length > 3 ? +v[3] : 1})`; },
     /** 0 (light ink) … 1 (dark ink) at a CSS point */
@@ -4060,7 +4086,7 @@ function walnutHand(angleDeg, len, tail, w, color, isSec, alpha = 1){
   ctx.strokeStyle='#000'; ctx.lineWidth=w*k*d; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x0*d - OFF, y0*d); ctx.lineTo(x1*d - OFF, y1*d); ctx.stroke(); ctx.restore();
   // …and the hand itself is ink
-  const g = Ink.g;
+  const g = Ink.gm;                                                    // 5.80: the moving layer
   g.save(); g.strokeStyle = Ink.w(color); g.lineWidth = w*k; g.lineCap = 'round';
   g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
 }
@@ -4077,7 +4103,7 @@ function drawHands(st){
   // 4.91: night dimming hides the second hand (fading with the dimming) — and lets the clock redraw far less often
   if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99) walnutHand((sh === 'tick' ? Math.floor(sec) : sec)*6, 88, 18, 1.5, dc.m, true, 1 - NightDim.d);   // same colour as the minute hand
   // Centre cap (ink); its pin is drawn after the ink, in the opposite tone (drawHubPin)
-  const g = Ink.g;
+  const g = Ink.gm;
   g.beginPath(); g.arc(cx,cy,4*k,0,Math.PI*2); g.fillStyle = Ink.w(dc.h); g.fill();
 }
 function drawHubPin(st){
