@@ -651,7 +651,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.94 · 2026-12-11';
+const BUILD = '5.95 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6797,10 +6797,13 @@ const Alarms = (()=>{
     NightDim.hold(true); UI.sleep(); Render.kick();
     startSound(a.sound);
     // 5.91: a ring nobody answers stops after 15 minutes and is listed as missed (it used to ring on and on, holding back other alarms)
-    clearTimeout(ringLimit); ringLimit = setTimeout(()=>{ if(ringing !== i) return; const x = list[i];
-      showMissed([{ name: x.name, h: x.h, m: x.m, snoozed: x.snoozed }]); x.on = false; x.snoozed = false; x.date = null; x.at = 0; save(); endRing(); }, RING_MS);
+    // 5.95: …together with any alarm that came due while it rang: all of them go in one Missed alarms notice, none rings late
+    clearTimeout(ringLimit); ringLimit = setTimeout(()=>{ if(ringing !== i) return; const now = Date.now(), m = [];
+      list.forEach((x, j) => { if(j === i || (x.on && x.at && x.at <= now)){ m.push({ name: x.name, h: x.h, m: x.m, snoozed: x.snoozed, at: j === i ? ringFrom : x.at });
+        x.on = false; x.snoozed = false; x.date = null; x.at = 0; } });
+      m.sort((p, q) => p.at - q.at); showMissed(m); save(); endRing(); }, RING_MS);
   }
-  const RING_MS = 15*60000; let ringLimit = null, ringFrom = 0, ringTo = 0;   // ringFrom/To: alarms due during a ring wait for it, then ring
+  let RING_MS = 15*60000, ringLimit = null, ringFrom = 0, ringTo = 0;   // ringFrom/To: alarms due during a ring wait for it, then ring
   function endRing(){
     clearTimeout(ringLimit); ringTo = Date.now();
     ringing = -1; stopSound(); clearInterval(clockTimer);
@@ -6854,7 +6857,7 @@ const Alarms = (()=>{
     Render.kick(); });
   return {
     get list(){ return list; }, fmt, next, when, dayLabel, dayShort, ymd,
-    get ringing(){ return ringing; },
+    get ringing(){ return ringing; }, /** test hook */ set ringMs(v){ RING_MS = v; },
     /** enabled alarms, soonest first: [{ i, at, label }] */
     upcoming(){ return list.map((a, i) => ({ i, a })).filter(x => x.a.on).map(x => ({ i: x.i, at: x.a.at, label: fmt(new Date(x.a.at).getHours(), new Date(x.a.at).getMinutes()), snoozed: !!x.a.snoozed }))
                   .sort((p, q) => p.at - q.at); },
