@@ -650,7 +650,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.88 · 2026-12-11';
+const BUILD = '5.89 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2445,10 +2445,13 @@ function drawStars(st, mode){                                // 5.83: mode 'stil
   ctx.save(); clipAboveHorizon();
   ctx.font = `${Math.round(9*sc)}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`;
   ctx.textBaseline = 'middle';
+  // 5.88: a crescent Venus or Mercury hides the stars behind its dark side (they'd otherwise show through it)
+  const hide = st.sky.planets.filter(pl => INNER_SIZE[pl.name] && pl.alt > -1 && pl.illum < 0.97).map(pl => { const q = apparentXY(pl.alt, pl.az, st); return { x: q.x, y: q.y, r: planetR(pl)*1.1 }; });
   st.sky.stars.forEach((s, i) => {
     if(s.mag > limit + 0.5) return;
     const p = apparentXY(s.alt, s.az, st);
     if(p.x < -4 || p.x > L.w+4) return;
+    if(hide.length && hide.some(h => (p.x - h.x)**2 + (p.y - h.y)**2 < h.r*h.r)) return;
     // Scintillation: stronger near the horizon (more air), none above ~25°
     const amp = 0.5*clamp01(1 - s.alt/25);
     if(mode && (mode === 'twinkle') !== (amp > 0)) return;
@@ -2639,6 +2642,10 @@ function drawPlanetBody(pl, r, a, st){
    apparent size goes as 1/distance (Venus ×6.4, Mercury ×2.6 end to end); here the range is compressed to about
    half (exponent 0.625: Venus ×3.2, Mercury ×1.8), sized as before at a typical distance. */
 const INNER_SIZE = { venus: 0.72, mercury: 1.0 };   // AU at which each keeps its old size
+function planetR(pl, sunR = BODY_BASE_R()){
+  if(INNER_SIZE[pl.name] && pl.distAU > 0) return Math.max(2.2, PLANET_DISC[pl.name]*sunR*Math.pow(INNER_SIZE[pl.name]/pl.distAU, 0.625));
+  return Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
+}
 function drawPlanets(st){
   const sc = bodyScale(), sunR = BODY_BASE_R();          // planets keep their size
   ctx.save(); clipAboveHorizon();
@@ -2651,9 +2658,8 @@ function drawPlanets(st){
     // slightly softened against a daylight sky so they still read as "there".
     const a = 0.75 + 0.25*skyDarkness(st.sun.alt);
     const p = apparentXY(pl.alt, pl.az, st), S = PLANET_STYLE[pl.name];
-    let r = Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
+    const r = planetR(pl, sunR);
     if(INNER_SIZE[pl.name] && pl.distAU > 0){
-      r = Math.max(2.2, PLANET_DISC[pl.name]*sunR*Math.pow(INNER_SIZE[pl.name]/pl.distAU, 0.625));
       const sp = apparentXY(st.sun.alt, st.sun.az, st); pl.sunAng = Math.atan2(sp.y - p.y, sp.x - p.x);   // which way the sun is, on screen
     }
     for(const x of Proj.xs(p.x, 60*sc)){
