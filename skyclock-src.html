@@ -365,6 +365,9 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
 .apRow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
 .apRow.pressed{background:rgba(255,255,255,0.06)}
 .apEmpty{padding:18px 4px;border-top:1px solid rgba(255,255,255,0.08);font-size:16px;color:rgba(255,255,255,0.5);font-weight:300}
+/* 5.85: the keep-awake note */
+.apWarn{margin:2px 0 8px;padding:9px 11px;border-radius:10px;background:rgba(255,201,60,0.10);border:1px solid rgba(255,201,60,0.35);font-size:13px;line-height:1.35;color:rgba(255,255,255,0.85);font-weight:300}
+#alarmPage .apWarn button{display:block;margin-top:7px;height:32px;padding:0 12px;border-radius:8px;background:rgba(255,201,60,0.18);border:1px solid rgba(255,201,60,0.55);color:#ffc93c;font-size:14px}
 #alarmPage .apAdd{display:block;width:100%;height:42px;margin-top:6px;border-radius:10px;border:1px dashed rgba(255,255,255,0.28);font-size:15px;letter-spacing:.06em;color:#ffc93c}
 #apList{max-height:min(60vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #apMenu{display:none;position:absolute;right:16px;z-index:2;flex-direction:column;min-width:150px;padding:4px 0;border-radius:10px;background:rgba(28,36,52,0.98);
@@ -631,7 +634,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.84 · 2026-12-11';
+const BUILD = '5.85 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -678,6 +681,12 @@ const Store = (()=>{
       try{ localStorage.setItem('skyclock.'+k, JSON.stringify(v)); }catch(e){} }
   };
 })();
+/* 5.85: text from outside (place names from the geocoder, saved favorites) is escaped before it goes into HTML */
+const escHTML = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+/* 5.85: a time zone this browser knows (an unknown one made every frame fail, on every launch) */
+const DEVICE_TZ = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(_){ return 'UTC'; } })();
+const validTz = (()=>{ const ok = new Map(); return tz => { if(!tz || typeof tz !== 'string') return false;
+  if(!ok.has(tz)){ try{ new Intl.DateTimeFormat('en-US', { timeZone: tz }); ok.set(tz, true); }catch(_){ ok.set(tz, false); } } return ok.get(tz); }; })();
 // 4.28: Settings → "Weather on clock" (the weather test page always draws it)
 if(!CONFIG.weatherTest && Store.get('wxDraw', true) === false) CONFIG.weatherDraw = false;
 
@@ -1703,6 +1712,7 @@ const Location = (()=>{
       remembered and reused at the next launch — except a time-zone guess,
       so a launch without a fix still asks for the device location next time. */
   function set(loc){
+    if(loc && !validTz(loc.tz)) loc = Object.assign({}, loc, { tz: DEVICE_TZ });   // 5.85
     if(loc && loc.source !== 'gps') pickGen++;            // 4.94: a late device fix must not undo this
     current=loc;
     if(loc && loc.source !== 'timezone')
@@ -1789,7 +1799,7 @@ const Location = (()=>{
        browser shows its permission prompt then. GitHub Pages only: the
        Claude preview can't provide geolocation and keeps the time-zone guess. */
     const last = Store.get('lastLoc', null);
-    if(last && typeof last.lat==='number' && typeof last.lon==='number' && last.tz){
+    if(last && typeof last.lat==='number' && typeof last.lon==='number' && isFinite(last.lat) && isFinite(last.lon) && validTz(last.tz)){   // 5.85: and a zone this browser knows
       current = Object.assign({}, last);
       status = 'Location from your last session.';
       // 4.29: Settings → "When the clock opens: my current location" — start from the last
@@ -4261,7 +4271,7 @@ const AstroPanel = (()=>{
      subtitle ("Planet · in Pisces"). Formats: true minus sign, "8 h 37 min", "9 min 19 s",
      dates with the year only when it isn't this year, one unit system (Units).            */
   let cols = 4;
-  const esc = v => String(v);
+  const esc = escHTML;                                     // 5.85: was a no-op
   const nb = v => String(v).replace(/ (AM|PM)\b/g, '\u00a0$1').replace(/° (?=[A-Z])/g, '°\u00a0')
                           .replace(/\b([A-Z][a-z]{2}) (\d)/g, '$1\u00a0$2').replace(/(\d) (days?|h|min|s|mph|km\/h)\b/g, '$1\u00a0$2');
   const num = (v, d) => (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d);
@@ -4294,7 +4304,7 @@ const AstroPanel = (()=>{
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t)/60000)); return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : `${Math.floor(m/60)} h ${m % 60} min ago`; };
   function cityHTML(c, now, cur, f, sun, split){
     const tz = c.tz, ft = t => t == null ? '—' : Time.fmtTime(tz, t);
-    const sub = [ [c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '), coord(c.lat, c.lon) ].filter(Boolean).join(' · ');
+    const sub = [ esc([c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', ')), coord(c.lat, c.lon) ].filter(Boolean).join(' · ');   // 5.85: escaped
     const date = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
     const head = hdr(flagImg(c.cc), c.name, '');
     let h = (split ? `<div class="apSub" style="margin-top:0">${sub}</div>` : hdr(flagImg(c.cc), c.name, sub))
@@ -5340,10 +5350,10 @@ const LocPicker = (()=>{
       box.classList.toggle('edit', edit && a.length > 0);
       if(!a.length){ edit = false; list.innerHTML = '<div class="lpResNote">No favorites yet. Tap ♡ beside a place’s name to add it.</div>'; return; }
       list.innerHTML = a.map((c, i) => {
-        const sub = [c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', ');
+        const sub = escHTML([c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '));   // 5.85: escaped
         return `<div class="lpRes lpFav${i === dragI ? ' drag' : ''}" data-i="${i}"><div class="lpFavGrip"></div>`
-          + `<div class="lpFavTxt"><b>${c.name}</b>${sub ? `<span>${sub}</span>` : ''}</div>`
-          + `<button class="lpFavDel" data-del="${i}" aria-label="Remove ${c.name}">−</button></div>`;
+          + `<div class="lpFavTxt"><b>${escHTML(c.name)}</b>${sub ? `<span>${sub}</span>` : ''}</div>`
+          + `<button class="lpFavDel" data-del="${i}" aria-label="Remove ${escHTML(c.name)}">−</button></div>`;
       }).join('');
     }
     function show(){ Search.hide(); isOn = true; edit = false; box.classList.add('open'); render(); dirty = true; }
@@ -6535,9 +6545,25 @@ const Alarms = (()=>{
   // 5.30: any number of alarms (none is fine), each with its own name, time, switch and sound
   const DEF = [{ name:'Morning', h:7, m:0, on:false, sound:'chime' }, { name:'Noon', h:12, m:0, on:false, sound:'marimba' }, { name:'Evening', h:18, m:30, on:false, sound:'swell' }];
   const oldSound = Store.get('alarmSound', null);
-  let list = (Store.get('alarms', null) || DEF).map((a, i) => Object.assign({ name: (DEF[i] || {}).name || 'Alarm', h:7, m:0, on:false, sound: oldSound || 'chime' }, a));
+  // 5.85: whatever was saved is checked entry by entry (a malformed value used to stop the whole clock from starting)
+  const clean = (raw, fallback) => {
+    if(!Array.isArray(raw)) return fallback ? DEF.map(a => Object.assign({ at:0 }, a, { sound: oldSound || a.sound })) : null;
+    return raw.filter(a => a && typeof a === 'object').map((a, i) => {
+      const int = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
+      return { name: typeof a.name === 'string' ? a.name.slice(0, 60) : ((DEF[i] || {}).name || 'Alarm'), h: int(a.h, 0, 23, 7), m: int(a.m, 0, 59, 0),
+        on: a.on === true, sound: typeof a.sound === 'string' ? a.sound : (oldSound || 'chime'), at: typeof a.at === 'number' && isFinite(a.at) ? a.at : 0,
+        snoozed: a.snoozed === true, date: typeof a.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : null };
+    });
+  };
+  let list = clean(Store.get('alarms', null), true);
   let ringing = -1;
-  const save = ()=>{ Store.set('alarms', list); native(); };
+  const save = ()=>{ Store.set('alarms', list); Store.set('alarmZone', zoneKey()); native(); };
+  /* 5.85: alarms follow the device's time zone. Ring times are worked out in device local time; if the zone changes
+     (travel, or a daylight-saving rule change), every waiting alarm is worked out again from its hour and minute, so a
+     7:00 alarm set in Seattle still rings at 7:00 in Boston. Checked at start, on coming back, and once a minute. */
+  function zoneKey(){ let z = ''; try{ z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(_){} return z + '|' + new Date().getTimezoneOffset(); }
+  function rearm(){ for(const a of list) if(a.on && !a.snoozed) a.at = when(a); save(); if(typeof Render !== 'undefined') Render.kick(); }
+  function zoneCheck(){ if(Store.get('alarmZone', null) !== zoneKey() && ringing < 0) rearm(); }
   /** the next time h:m comes round (device local time), after `from` */
   function next(h, m, from = Date.now()){
     const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m);
@@ -6578,10 +6604,14 @@ const Alarms = (()=>{
   /* ── sound ── */
   let ac = null, sound = null;
   function unlock(){
-    try{ if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(C) ac = new C(); }
-      if(ac && ac.state === 'suspended') ac.resume(); }catch(_){}
+    try{ if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(C){ ac = new C();
+          ac.onstatechange = ()=>{ if(ringing >= 0 && ac.state !== 'running') try{ ac.resume(); }catch(_){} }; } }   // 5.85: back after a call / Siri
+      if(ac && ac.state !== 'running'){ ac.resume();                       // 5.85: 'interrupted' too, not just 'suspended'
+        const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); }   // a silent sample primes it on iOS
+    }catch(_){}
   }
-  window.addEventListener('pointerdown', unlock, { capture:true, passive:true });
+  // 5.85: iOS counts the end of a touch (not its start) as the gesture that may start sound
+  for(const ev of ['pointerdown', 'pointerup', 'touchend', 'click']) window.addEventListener(ev, unlock, { capture:true, passive:true });
   function chime(t, f, vol){                                 // one bell strike: a few inharmonic partials, fast attack, slow decay
     for(const [mul, a, dec] of [[1, 1, 2.4], [2.76, 0.45, 1.2], [5.4, 0.22, 0.6], [0.5, 0.25, 3]]){
       const o = ac.createOscillator(), gn = ac.createGain();
@@ -6692,7 +6722,15 @@ const Alarms = (()=>{
     }
   }
   setInterval(check, 1000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') check(); });
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ zoneCheck(); check(); } });
+  setInterval(zoneCheck, 60000);
+  if(Store.get('alarmZone', null) !== zoneKey()) setTimeout(rearm, 0);   // at start (after the other modules exist); also re-arms alarms saved before 5.85
+  // 5.85: another open copy of the clock (a second tab) changed the alarms: take its list, and stop ringing one it dealt with
+  window.addEventListener('storage', e => { if(e.key !== 'skyclock.alarms' || BENCH) return;
+    let raw = null; try{ raw = JSON.parse(e.newValue); }catch(_){} const fresh = clean(raw, false); if(!fresh) return;
+    const r = ringing >= 0 ? list[ringing] : null; list = fresh;
+    if(r){ const n = list[ringing]; if(!n || !n.on || n.at !== r.at) endRing(); }
+    Render.kick(); });
   return {
     get list(){ return list; }, fmt, next, when, dayLabel, dayShort, ymd,
     get ringing(){ return ringing; },
@@ -6840,8 +6878,17 @@ const AlarmPage = (()=>{
     const rows = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}</div>`
       + `<div class="apTime"><span class="apHM">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '</span><small>$1</small>')}${/ (AM|PM)/.test(Alarms.fmt(a.h, a.m)) ? '' : '</span>'}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
       + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
-    listEl.innerHTML = (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
+    listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
     $('apMenu').classList.remove('open');
+  }
+  /* 5.85: alarms ring only while the clock is open with the screen on — said plainly when an alarm is on and the
+     screen could lock, with a one-tap switch for Keep screen awake */
+  function awakeWarn(){
+    if(!Alarms.any) return '';
+    if(window.Capacitor) return '<div class="apWarn">Alarms ring only while Sky Clock is open on screen.</div>';
+    if(KeepAwake.on) return '';
+    if(!KeepAwake.supported) return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. This browser can’t keep the screen awake: turn Auto-Lock off (Settings › Display &amp; Brightness) while you rely on an alarm.</div>';
+    return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
   function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
   function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick(); }
@@ -6970,12 +7017,13 @@ const AlarmPage = (()=>{
   $('apAP').addEventListener('pointerup', e => { e.preventDefault(); T = (T + 720) % 1440; digital(); paint(); });
   /* list: tap a row to edit; the switch turns it on/off */
   /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
-  listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); });
+  listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); if(!!listEl.querySelector('.apWarn') !== !!awakeWarn()) renderList(); });   // 5.85: show/hide the keep-awake note
   let press = null, menuFor = -1;
   listEl.addEventListener('pointerdown', e => { const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw') || e.target.closest('.apDay')) return;
     press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, t: setTimeout(()=>{ press.long = true; showMenu(+r.dataset.i, r); }, 550) }; });
   listEl.addEventListener('pointermove', e => { if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10){ clearTimeout(press.t); press = null; } });   // a scroll, not a press
   listEl.addEventListener('pointerup', e => {
+    if(e.target.closest('#apAwake')){ e.preventDefault(); KeepAwake.set(true); renderList(); return; }   // 5.85
     if(e.target.closest('#apAdd')){ e.preventDefault(); const i = Alarms.add(); isNew = true; renderList(); showEdit(i); return; }
     const dy = e.target.closest('.apDay'); if(dy){ e.preventDefault(); const i = +dy.dataset.i;   // 5.34: a date straight from the list (and it's switched on)
       openCal({ get: ()=> Alarms.list[i], set: v => { Alarms.update(i, { date: v, on: true }); renderList(); } }); return; }
@@ -7846,6 +7894,10 @@ const Updater = (()=>{
       if(r.ok){
         if(!want){ const m = (await r.text()).match(/const BUILD = '([^']+)'/); want = m && ver(m[1]); }
         let tried = null; try{ tried = sessionStorage.getItem('skyclock.updTried'); }catch(e){}
+        // 5.85: never reload while an alarm is ringing or one is due within 12 hours, or at night (9 PM–7 AM): a reload
+        // can cost the sound permission and the screen-awake lock on iPhone/iPad. Tried again every half hour.
+        const h = new Date().getHours(), soon = Alarms.ringing >= 0 || Alarms.upcoming().some(x => x.at - Date.now() < 12*3600000) || h >= 21 || h < 7;
+        if(want && want !== ver(BUILD) && soon && !BENCH){ busy = false; return; }
         if(want && want !== ver(BUILD) && tried !== want){            // one attempt per new build (no reload loops)
           try{ sessionStorage.setItem('skyclock.updTried', want); }catch(e){}
           location.replace(location.pathname + '?v=' + encodeURIComponent(want.split(' ')[0]) + (BENCH ? '&bench' : ''));
