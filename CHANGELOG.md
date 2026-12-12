@@ -1,0 +1,760 @@
+# Sky Clock — change log
+
+Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
+
+## 2026-12-12
+
+*A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.*
+
+**6.09**
+- A History link beside the build number in Settings shows every update.
+
+**6.08**
+- What’s new covers every build since you last opened the clock, however many there were.
+- A Full history button lists every change since the first build.
+
+**6.07**
+- Updates no longer install on their own. When a new build is ready you’re asked, and after updating you can see what’s new.
+
+**6.06**
+- The clock sits in the true middle of the screen.
+- The alarm bell lines up with the city name.
+
+**6.05**
+- The alarm list by the bell shows two lines at most: the next alarm and “+N more”.
+
+**6.04**
+- Home Screen app: the sky and panels reach the bottom of the screen (an iOS 26 bug had left a strip). Sunrise shows on time again.
+
+**6.03**
+- Tidier Alarms title.
+
+**6.02**
+- Red Spot — if the newest observation is over two years old, the spot sits at the front, right of centre, until fresher figures arrive
+
+**6.01**
+- A new Jupiter, with the Great Red Spot turning with the real planet: it crosses the face in about five hours, then goes round the back.
+
+**6.00**
+- The city and alarm corners no longer run into the INFO tab.
+
+## 2026-12-11
+
+*Speed work; Venus and Mercury phases; alarm reliability (missed alarms, stacking); fireworks between the cloud layers; iPhone full-screen fixes.*
+
+**5.99**
+- Updates held back near alarms or at night show an 'Update ready · tap to update' chip while the controls are up; coming back to the clock updates at once unless an alarm is ringing or due within 10 min
+
+**5.98**
+- Web page — sky runs up behind the status bar (no black strip); the page behind the canvas takes the sky's bottom colour, so Safari's extra strip over the home indicator reads as sky
+
+**5.97**
+- IPhone home-screen app — fill the whole screen when innerHeight comes back short (black band over the home-indicator strip)
+
+**5.96**
+- Alarms that go off close together queue up: each rings in turn, and any you miss are listed when you come back.
+
+**5.95**
+- An unanswered ring that stops after 15 min takes every alarm that came due during it into one Missed alarms notice (none rings late)
+
+**5.94**
+- Fireworks picked from the knob menu play whatever the weather (only the hourly show is called off by rain or snow)
+
+**5.93**
+- Fireworks burst between the cloud layers (behind low cloud and fog, in front of middle and high cloud); called off in rain or snow, and not started then
+
+**5.91**
+- Ghost-click guard (add alarm no longer deletes it; long-press menu stays open; ring buttons don't click through); dial hand beats AM/PM label; hour drag rounds; ring stops after 15 min as missed, queued alarms ring after; nightstand tip by device time and never over panels; Bubble labels avoid the bubbles; Bubble/Neon Modern follow 24-hour; robustness: 15 s fetch timeout, Starlink keeps good data, location watchdog, search keeps region, bench Restore is harmless, wake-lock race, per-zone offset cache, spring-forward alarms, no 404 city tiles, reset/delete toasts, updater fallback; hand shadows retired
+
+**5.90**
+- Whole discs occlude: the Moon hides planets and stars behind it; Venus and Mercury hide stars and farther planets
+
+**5.89**
+- A crescent Venus or Mercury hides the stars behind its dark side
+
+**5.88**
+- Venus and Mercury show phases (lit part turned to the sun) and grow/shrink with distance (range compressed to about half of real)
+
+**5.87**
+- Performance — watermark and Meridian second hand drawn after the kept ink (no per-frame rebuilds); hour/minute hands kept; living sun painted with the background (no 12 fps floor); rain splashes 20 fps; 10 fps rain/glass and ~1 fps clouds while dimmed; no redundant clear; ISS time string and system time format cached
+
+**5.86**
+- Alarms ring only on time; one due while the clock wasn't running is switched off and shown in a Missed alarm notice instead of ringing late
+
+**5.85**
+- Alarm reliability and safety — no auto-update reload near alarms or at night; alarms follow time-zone changes; keep-awake note on the alarm page; second-tab alarm sync; saved alarms and place validated; place names escaped; iOS audio unlock on touch end
+
+**5.84**
+- Sky labels keep clear of the other bodies (planets, moon, sun, ISS, named stars), not just of other labels
+
+**5.83**
+- Background (sky, still stars, planets, moon, sun glow) painted ~once a second into a stored picture and copied each frame; twinkling low stars and the living sun disc drawn every frame
+
+**5.82**
+- Glass reads the stage once (small copy feeds both lenses and blur), ~5x a second; 12 Hour Simple hour hand without shadow; Keep screen awake lists On first
+
+**5.81**
+- Clouds — rebuilt 5x a second (was ~12, slower when frames run slow), scaled up once per build and copied each frame; frame rate for clouds alone matches the rebuild rate
+
+**5.80**
+- Ink — the coloured still ink (numerals, ticks, labels, place, bell) is kept and reused; rebuilt only when it changes (colours, minute, layout, dimming, labels) or once a second; only the Meridian hands are coloured each frame
+
+**5.79**
+- Ink — the sky is read back every 15 s (was twice a second), sooner on face/size/place/weather/dimming/label changes; colours ease toward the last sample every frame without reading back
+
+**5.78**
+- Perf — frame timing with a quality level (glass resolution, blur re-read rate, drop counts, wiper 30 fps when slow); rain/glass at 20 fps; bench readout of where frame time goes
+
+**5.77**
+- Publish a stripped index.html (comments and indentation removed, code unchanged) built from skyclock-src.html by strip.py; number-grid code removed
+
+**5.76**
+- Glass — the view through the wet glass keeps refreshing while the wiper sweeps (the rain behind it no longer stands still)
+
+## 2026-12-10
+
+*Battery work; twenty-plus clock faces; weather whimsy (meteors, frost, fog wiper, fireflies, green flash); alarms with eight sounds; rain and snow on the glass with a wiper; a random face each day.*
+
+**5.75**
+- Alarm editor — tap the hour or minutes for a drag wheel (current value centred, neighbours above/below, flick and settle)
+
+**5.74**
+- Alarm editor — tapping the digits no longer opens the hour/minute grid; only AM/PM is tappable
+
+**5.73**
+- Fresh weather whenever you return to the app; 'Weather updated N min ago' in the weather info
+
+**5.72**
+- IPad speed — pixel budget for big screens, drop/flake counts capped, lighter glass layers when big or slow; longer wiper; 'Random clock face' in the animation menu
+
+**5.71**
+- Wiper reaches past the top edge (a Small clock is wiped whole; only the top corners stay wet); a fresh wipe after turning the phone
+
+**5.70**
+- Style picker regrouped — face, size and 'Random style daily' toggle (mirrors Settings), divider, then Seconds
+
+**5.69**
+- Daily style change — opening or returning to the clock after 3 AM goes straight to the new face (fade only when on screen at 3 AM)
+
+**5.68**
+- Automatic daily clock style — at 3 AM the clock fades out and back as a random face and size (setting, on by default)
+
+**5.67**
+- 12 Hour Simple face — a 45° window on a 12-hour dial, a short spade hour hand
+
+**5.66**
+- Neon Modern face (neon numerals in orbit, hot-to-cool reading order); clock stays clear of the style picker while choosing
+
+**5.65**
+- Auto-wipe every 4 minutes while the glass has any water or snow; a manual wipe restarts the count; none on dry glass
+
+**5.64**
+- Snow on the glass — flakes sized by intensity melt, then linger, then stay; cover builds more low than high with a deep bottom drift; wiper clears it (ridge at the arc)
+
+**5.63**
+- Thicker, more solid wiper blade; slower sweeps with a very short beat between
+
+**5.62**
+- Smoother wiper — own clock capped per frame, slower (1.2 s across, a beat, 1.2 s back); glass blur sources cached so frames stay quick
+
+**5.61**
+- Rain on glass survives rotation — wetness and drops are stretched onto the new screen shape
+
+**5.60**
+- Wiper does a full cycle (across and back); pivot far below the screen — clears the lower part, leaves an arc at the top
+
+**5.59**
+- Rain on glass — denser windshield drops with splashes and lens refraction, thicker wetting; a swipe no longer also wakes the labels
+
+**5.58**
+- Rain on the glass — the clock face slowly wets and blurs in rain, beads and runs; swipe to wipe; off while dimmed; setting (on by default)
+
+**5.57**
+- Fireworks leave no stains — trails fade fully (8-bit floor cleared), and the layer fades out as soon as the show ends
+
+**5.56**
+- Klaxon (loud) alarm sound — full volume from the start
+
+**5.55**
+- Alarms in another year labelled 'Dec 2, 2027'
+
+**5.54**
+- Alarm day labels in white
+
+**5.53**
+- Alarm day labels as plain gold text on the baseline (no button frame), still tappable
+
+**5.52**
+- Alarm list rows — time, day pill and switch share one bottom line (the time's baseline)
+
+**5.51**
+- Second hand setting moves from Settings into the clock style picker
+
+**5.50**
+- Large/Small centred vertically in the style picker's size switch
+
+**5.49**
+- Alarm list rows — one baseline for time, AM/PM and day; switch centred on the time; name and time aligned left
+
+**5.48**
+- Small analog faces share the digital faces' top-right corner
+
+**5.47**
+- Small digital faces — corner gap doubled; wider astronaut loop
+
+**5.46**
+- 'with help from Claude' under the copyright line
+
+**5.45**
+- Restore default settings — one tap, no note
+
+**5.44**
+- Gentler Restore defaults wording
+
+**5.43**
+- Small digital faces tucked into the corner (equal top/right gap, snug astronaut loop); cleaner style picker with Large/Small; Restore defaults in Settings
+
+**5.42**
+- Small clock size shrinks the digital faces too; placement keeps the Flip astronaut's orbit on screen
+
+**5.41**
+- Portrait — location gadget and alarm corner sit above the INFO tab's row; collision logic removed
+
+**5.40**
+- 24 Hour Simple hub without the white ring
+
+**5.39**
+- 24 Hour Simple rim at half the opacity
+
+**5.38**
+- Alarm times beside the bell as 'day time', two then '+N more'; the block steps up clear of the INFO tab
+
+**5.37**
+- 24 Hour Simple rim down to a one-device-pixel hairline at low opacity
+
+**5.36**
+- Bubble face back to 5.33 (lens dome, tilt and extra curve removed)
+
+**5.35**
+- Clock size setting — Small puts the clock in the upper-right quarter (analog faces shrink, digital faces move); watermark follows
+
+**5.34**
+- Time format setting; alarm day labels and month date picker; ink legibility at dusk (threshold, halo); Bubble lens dome; living sun; 24 Hour Simple rim; no contacts autofill on alarm label
+
+**5.33**
+- Dial alarm bells gold within 12 hours, grey 12-24 hours out
+
+**5.32**
+- Dial alarm bells at half strength when the alarm is more than one hour-hand lap away
+
+**5.31**
+- Rain plinks off and snow caps on the Bubble face's bubbles
+
+**5.30**
+- Alarms — any number (or none), each with its own name, time, switch and sound; add, long-press to edit or delete; list scrolls
+
+**5.29**
+- Bubble — one lighting model (backlit by the sun, neutral glass at night and under cloud); the 5.27 reflection option removed
+
+**5.28**
+- Bubble lit from behind by the sun (glow, transmitted light, rim, caustic); Bubble is the default face
+
+**5.27**
+- Bubble — sun reflection only when the sun is up and not behind cloud; rim lit on the side nearest the sun
+
+**5.26**
+- Bubble — the sun's reflection sits on the far side from the sun
+
+**5.25**
+- Bubble — the sun's reflection fades with cloud cover
+
+**5.24**
+- Bubble — faint rim, softer glint, and the highlight reflects the real sun (direction and colour)
+
+**5.23**
+- Seven synthesized alarm sounds with a Sound menu and preview on the alarm page
+
+**5.22**
+- Bubble — glass-dome bubbles with the numbers wrapped onto the curve (light, smaller, gentle curve)
+
+**5.21**
+- Bubble — the dial disc back; no hub or threads
+
+**5.20**
+- Alarm bells round the dial where the hour hand will be when each rings (labels awake only)
+
+**5.19**
+- Bubble — a faint ring hub and thin grey threads to the bubbles
+
+**5.18**
+- Bubble — the seconds in a bubble too
+
+**5.16**
+- Bubble face — hour and minute as numbers in bubbles where the hand tips would be, silver ball seconds; numbers centred on their ink
+
+**5.15**
+- Raindrops lighter (15-45 % grey), 60 % opacity, half as long
+
+**5.14**
+- Raindrops in four plain greys (25-75 %), all at 75 % opacity
+
+**5.13**
+- 24 Hour Simple — no edge lines on the window
+
+**5.12**
+- 24 Hour Simple — thin orange hand from the centre to the tick ends, hub restored
+
+**5.11**
+- 24 Hour Simple becomes a turning two-hour window; the dial disc shows only inside it
+
+**5.10**
+- 24 Hour Simple face — only the three hour numbers nearest the hand, crossfading on the hour
+
+**5.09**
+- Copyright credit under the build line in Settings
+
+**5.08**
+- Alarm list — close box, dividers and switches share one right edge
+
+**5.07**
+- Alarm page closes with the same × box as the other overlays
+
+**5.06**
+- Alarm bell always has a grey outline; grey fill when set, gold while the labels are awake
+
+**5.05**
+- Alarm editor — no header or hint, tighter frame, dial AM/PM flips, fixed-width digits
+
+**5.04**
+- 24 Hour face shows the digital time below the dial while the labels are awake
+
+**5.03**
+- Alarms (bell, alarm page with analog/digital setting, ring overlay with snooze/reset/dismiss, native hook) and a 24-hour face
+
+**5.02**
+- Temperature back to the city's light weight, keeping the larger size
+
+**5.01**
+- Filled neon second dot, smaller fireflies, one radiant for the meteor demo, smaller tab with bullets, bolder temperature, ragged leaves
+
+**5.00**
+- New second hands — Neon's orbiting pink ring, Candy's swirl lollipop, Celestial's Apollo CSM in orbit, nose first
+
+**4.99**
+- Animation menu gains meteor shower, green flash, fireflies, leaves, petals, frost; long-press anywhere on a digital face's box
+
+**4.98**
+- Fog on the glass wiped by the sweep hand, sun-cast and lightning hand shadows, fireflies, leaves and petals, green flash
+
+**4.97**
+- Meteor showers, frost on the digital box, wind on hand/box snow and splashes; box snow builds and sloughs
+
+**4.96**
+- Rain splashes on and snow settles on top of the digital faces' box
+
+**4.95**
+- Flip's second hand is Bruce McCandless on his MMU, floating round the dial, always upright
+
+**4.94**
+- Review fixes (frame errors, GPS race, ink, hand weather per face); digital faces share one centred box, no dial disc; Flip gets a wrapper and a second hand
+
+**4.93**
+- Celestial style — stars at 12, 3, 6 and 9 only
+
+**4.92**
+- Three digital clock styles — LED (1970s red), LCD (small, with seconds and day), Flip (cards in the lower right that flip each minute)
+
+**4.91**
+- Night dimming keeps a night sky (sky 20 %, stars, planets and weather 50 %) and hides the second hand (clock then redraws about once a second)
+
+**4.90**
+- Code clean-up — dead code and CSS removed (old moon model, unused helpers, legacy labels switch, picker two-column leftovers, debug hooks), one shared smoothstep; tone/wash/facing easing by elapsed time (fixes slow ink tone changes after 4.89's pacing)
+
+**4.89**
+- Battery — paced redraws (20 fps sweep, 1/s when still, 60 only when touching/animating), ink tone sampled 2×/s and composited only where there is ink, 2× resolution cap, darker night dimming, update check every 30 min via version.json; live weather changes cross-fade over 20 s; 10-day forecast back in the picker
+
+**4.88**
+- When following the device location, poll it every 5 minutes (and on return to the app); time zone read fresh for each fix
+
+**4.87**
+- Drop Diver and Hairline (14 styles); lighter style picker: name, count, arrows, Cancel / Choose
+
+**4.86**
+- Sixteen clock styles (Meridian + 15) with a Settings row and a full-screen picker that previews each style live on the clock
+
+**4.85**
+- Night-dimming tip has a single Dismiss button; dimming by double-tap retires the tip
+
+## 2026-12-09
+
+*Ink that takes its colour from the sky; a redesigned location picker with forecast and a mini live clock; rain on the hands.*
+
+**4.84**
+- Night dimming leaves the dial's white wash at full strength
+
+**4.83**
+- Picker re-reads safe-area insets on every layout (tray no longer hidden under the status bar); redraw after a canvas resize
+
+**4.82**
+- INFO + WEATHER + SETTINGS tab keeps one size regardless of Text size
+
+**4.81**
+- Sky labels never land on the location gadget (step further out, or skip)
+
+**4.80**
+- Picker city name never runs under the heart/close buttons; in very narrow panels it sits below them and the date wraps
+
+**4.79**
+- Dimmer, smaller stars in the picker's mini clock
+
+**4.78**
+- Picker thumbnail is a live mini phone view of the clock in that city (sky, weather, sun, dial, hands at local time); tapping it returns to the clock
+
+**4.77**
+- Picker safe-area insets counted once (globe fills its zone, tray fully visible; divider keeps room for all six buttons); narrow details stack the thumbnail above the list; sunrise/sunset wrap; title clear of the buttons
+
+**4.76**
+- Picker globe 60% / details 40% in one column; draggable divider sets the globe between 40% and 80% (remembered; double-click resets)
+
+**4.75**
+- Picker details — sunrise/sunset in the time lockup; live sky thumbnail beside temperature, conditions, wind, humidity, cloud cover, precipitation
+
+**4.74**
+- Picker shows a 5-day forecast; globe zone always fits the six-button tray; panel takes the height the globe can't use; squarish windows pick panel-below or beside, whichever gives the bigger globe
+
+**4.73**
+- Some raindrops splash on the hands; snow settles on them, slides off as they turn steep, melts after
+
+**4.72**
+- Picker time and date on one line (date wraps under when it won't fit)
+
+**4.71**
+- Picker tray drawn over city dots and labels; labels keep clear of the whole tray
+
+**4.70**
+- Tab reads INFO + WEATHER + SETTINGS (stacks when it won't fit, clear of the location gadget); picker +/- zoom in place after panning
+
+**4.69**
+- Picker globe tilts ±23.5° on vertical drag with a detent at 0°; bench playback no longer holds labels up
+
+**4.68**
+- 10-day forecast in the location picker; panel sized to its content, globe gets the rest
+
+**4.67**
+- Adaptive ink — one tone for the whole clock (from the sky behind the dial, with hysteresis), flipping locally only where the sky is clearly lighter or darker; switch-over set lower so dusky skies get dark walnut
+
+**4.66**
+- Flags from flagcdn again (CORS mode, or as a page image over the globe if refused) — flag sprite removed; Saturn: no ring shadows on the globe, a soft gap where the back of the rings meets the globe, hairline edges on the front of the rings
+
+**4.65**
+- Fix adaptive ink freezing on iPhone (cross-origin flag tainted the canvas) — flags now from our own sprite (flags.png, flag-icons); time-of-day fallback if the sky can't be read; dial wash opacity follows the sky behind it; ink accounts for the wash and blends less through mid-tones
+
+**4.64**
+- Sun and Moon labels (tappable, like the planets); fix: the INFO + WEATHER tab now really takes its colour from the sky
+
+**4.63**
+- Adaptive ink — numerals, ticks, hands, hub, city and temperature, sky labels and the INFO + WEATHER tab take their colour from the sky behind them, point by point
+
+**4.62**
+- Hummingbirds only turn round after hovering still for at least half a second
+
+**4.61**
+- Hummingbirds in the hovering posture (body tilted up, tail down, wings swept up and back, level bill)
+
+**4.60**
+- With Animations off, the whimsical animations still play from the knob menu (they just don't start on their own)
+
+**4.59**
+- Daytime UFO abducts a hummingbird; Settings → Animations (on by default; off hides all but ISS and Starlink); animations menu centred vertically, at most 80% tall, scrolls
+
+**4.58**
+- UFO can appear at any time of day (at most two a day, none on ~30% of days); beam softer in daylight
+
+**4.57**
+- Raindrops in a mix of greys, dark to near-white, so rain reads against any cloud
+
+**4.56**
+- Rain a touch whiter
+
+**4.55**
+- Rain and drizzle streaks finer, fainter and shorter
+
+**4.54**
+- Rain and drizzle are grey instead of white
+
+**4.53**
+- Rain and drizzle fall faster with longer streaks (drizzle looked like snow)
+
+**4.52**
+- The info panel title reads INFO + WEATHER
+
+**4.51**
+- The INFO tab reads INFO + WEATHER
+
+**4.50**
+- Tapping another tray button in the picker closes the favorites list
+
+**4.49**
+- UFO is a saucer all the way in and settles off the dial; location-arrow icon for current location in the picker
+
+**4.48**
+- Remove the glass glare over the top of the sky
+
+## 2026-12-08
+
+*Night dimming; the native iPhone project; the UFO; Starlink trains; Jupiter's moons with eclipses and transits.*
+
+**4.47**
+- The glass glare fades out in night dimming
+
+**4.46**
+- Galilean moons — occultations behind the disc, eclipses in Jupiter's shadow, transits with their shadows on the cloud tops; true scale across the disc
+
+**4.45**
+- The ISS first appears when the countdown reaches zero (real and demo passes); Starlink demo starts in view and climbing; trains a little brighter
+
+**4.44**
+- Starlink trains (CelesTrak last-30-days launches); tap cards for the ISS and Starlink; ISS and Starlink in the animations menu (ISS with a 10 s countdown and a random pass); UFO beam fades smoothly and settles clear of planets
+
+**4.43**
+- UFO animation — rare at night (at most two a night), approaches from the distance, beams down, leaves fast; in the knob menu
+
+**4.42**
+- IOS app project (Capacitor) in native/, with icon, launch screen and Mac setup guide; location works inside the app
+
+**4.41**
+- In night dimming, a single tap brings back full brightness with the labels; it dims again as they fade
+
+**4.40**
+- The one-time night-dimming tip stays until answered
+
+**4.39**
+- Night dimming — double-tap the sky at night dims the sky to 50% and the dial to 25%; brightens gradually at dawn; setting (on by default) and a one-time tip
+
+**4.38**
+- Tapping the test bench bar no longer wakes the UI, so the first tap on a tab isn't lost on iOS
+
+**4.37**
+- Clouds drift twice as fast for a given wind speed
+
+## 2026-12-07
+
+*Device location named after the nearest town; test bench in the app; long-press animations menu; robustness sweep.*
+
+**4.36**
+- Robustness sweep — 'weather not available' instead of endless loading, guarded pointer capture, bounded icon cache
+
+**4.35**
+- Long-press the dial knob for an animations menu (plays 2 s after choosing)
+
+**4.34**
+- Test bench inside the app (Settings → Test bench); retire test.html and weather.html
+
+**4.32**
+- Name a device location after the nearest town (flag + region), not 'Current location'
+
+## 2026-12-06
+
+*One info-card layout; the Settings panel; favourites; text size.*
+
+**4.31**
+- Text size setting (Regular / Large); location picker details scroll under a pinned name, heart and close
+
+**4.28**
+- Settings panel (units, sky labels, weather, second hand, keep awake, opening location); favorites in the location picker
+
+**4.27**
+- Time zone shown as UTC offset only when the browser has no real zone name
+
+**4.26**
+- One info-card layout for the info panel, sky-object overlay and location picker
+
+## 2026-12-05
+
+*Moon corona, first-tap fixes on iPhone, ray-traced Saturn, globe atmosphere.*
+
+**4.25**
+- Touches in the location picker don't wake the clock UI (iOS first-tap fix)
+
+**4.24**
+- One tap on a search result selects it and closes search
+
+**4.20**
+- ISS alert clears the city label; ray-traced Saturn with shadows; globe atmosphere rim; tap city name opens the picker
+
+**4.19**
+- ISS alert a third smaller, no edge arrow, tighter centred box
+
+**4.18**
+- Location picker covers the open info panel too
+
+**4.17**
+- Space after the flag in the info panel; build number without 'step'
+
+**4.15**
+- INFO tab without chevron, centred; overlay body pictures 50% larger
+
+**4.14**
+- Tapping a sky body opens its info without waking the labels
+
+## 2026-12-04
+
+*Map polish and place search, then live weather — clouds, fog, rain, snow, storms and hail — on the real clock. City and temperature lockup.*
+
+**4.13**
+- Moon corona in thin mid cloud; testbed Moonlit button and corona preset
+
+**4.12**
+- A little more space under section names in the info panel
+
+**4.11**
+- Overlay × closes on the first tap and doesn't wake the labels
+
+**4.10**
+- Even divider spacing, bolder overlay title and boxed close, one 5-button tray, city name beside Close
+
+**4.06**
+- Remove the 'tap globe to select' hint
+
+**4.05**
+- Centred moon labels, layout test section removed, local time under city, brighter daytime dial fill
+
+**4.01**
+- ISS, satellites and shooting stars pass behind clouds
+
+**4.00**
+- City and temperature always shown; globe fades in with the overlay
+
+**3.99**
+- Temperature only at rest; globe and city fade in with the overlay
+
+**3.98**
+- Weather line in the location picker; hummingbirds only in daylight and fair weather
+
+**3.96**
+- Live weather drawn on the real clock
+
+**3.95**
+- Rain, hail and snow stay spread across the screen in strong wind
+
+**3.94**
+- Thunderstorms (lightning) and hail on the weather test page
+
+**3.93**
+- Snow, snow grains and snow showers on the weather test page
+
+**3.92**
+- Rain and drizzle on the weather test page
+
+**3.91**
+- Fog and haze on the weather test page
+
+**3.90**
+- Weather test page with first cloud layers
+
+**3.87**
+- Planet labels open the info overlay too
+
+**3.86**
+- Place search in the location picker
+
+**3.85**
+- No tile seams near the poles (wider overlap in coast tiles)
+
+**3.84**
+- Evenly spread cities, complete state lines, no borders over water, no coarse outlines along detailed coasts
+
+**3.82**
+- Capitals in bold in the location picker
+
+**3.81**
+- Fix stripes from outlines crossing the 180° meridian (rebuilt coast tiles)
+
+## 2026-12-03
+
+*Location picker globe with coastlines, borders and cities; app icon; ISS passes; whimsical animations; weather with a forecast.*
+
+**3.80**
+- Humidity trend arrow
+
+**3.79**
+- Seamless clock/panel edge, shorter wind line
+
+**3.77**
+- Weather section with 10-day forecast in the info panel
+
+**3.76**
+- Panel minimum width (rotation fix), ISS card on touch within the hour
+
+**3.75**
+- Centred close button, automatic new-build check
+
+**3.74**
+- Info panel header and close button pinned while scrolling
+
+**3.73**
+- Shooting stars and satellites twice as often
+
+**3.72**
+- Whimsical animations back, ISS alert polish, orbit-data line only when stale
+
+**3.69**
+- International Space Station section with the next 5 passes
+
+**3.68**
+- Streamlined icon with a thin crescent moon
+
+**3.67**
+- Close button, date line in picker, portrait clock kept below the status-bar blur
+
+**3.64**
+- State/province lines, 24 cities per view
+
+**3.63**
+- Detailed coastlines + borders from 3.5x, zoom to 36x, city and coast tiles
+
+**3.58**
+- Published.
+
+**3.56**
+- Published.
+
+## 2026-12-02
+
+*First published builds of the rebuild.*
+
+**3.54**
+- Published.
+
+**3.50**
+- Published.
+
+**3.49**
+- Published.
+
+## 2026-12-01
+
+*Location picker globe and tappable sky bodies; the build is uploaded to a new GitHub repo.*
+
+**3.41**
+- Location picker with a globe; the city and a small globe in the corner of the clock.
+- Tap the Sun, Moon or a planet for its info card.
+- The dial's colours shift between day and night; earthshine on the Moon.
+- Labels wake with a tap and fade when left alone.
+- This is the build uploaded to the new GitHub repo, where the published history begins.
+
+## 2026-11-29
+
+*The rebuild begins from a blank page: layout first, then the real Sun and sky, the dial, and the night sky with the Moon and planets. (Builds before 3.49 are known only from three saved snapshots; these entries describe what each one could do.)*
+
+**3.13**
+- The night sky: bright stars and constellations, the planets as small discs (Saturn's rings, Jupiter's belts), even Ceres.
+- The Moon in its real phase, with its seas.
+- Sky labels that keep out of each other's way.
+- An astronomy section in the info panel (rise and set times, planet events), and a test bar for playing time forward.
+
+**1.8**
+- The foundations, from a blank page: the clock and an info panel side by side in landscape and stacked in portrait, with a draggable divider.
+- The real Sun crossing a sky whose colours follow the time of day.
+- The walnut-and-cream dial with hour, minute and sweep second hands under a glass glare.
+- Time zones and a list of cities (the location pinned to Venice Beach while testing).

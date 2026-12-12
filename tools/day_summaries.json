@@ -1,5 +1,6 @@
 {
- "2026-12-01": "The starting point: the earlier Sky Clock uploaded to a new GitHub repo.",
+ "2026-11-29": "The rebuild begins from a blank page: layout first, then the real Sun and sky, the dial, and the night sky with the Moon and planets. (Builds before 3.49 are known only from three saved snapshots; these entries describe what each one could do.)",
+ "2026-12-01": "Location picker globe and tappable sky bodies; the build is uploaded to a new GitHub repo.",
  "2026-12-02": "First published builds of the rebuild.",
  "2026-12-03": "Location picker globe with coastlines, borders and cities; app icon; ISS passes; whimsical animations; weather with a forecast.",
  "2026-12-04": "Map polish and place search, then live weather — clouds, fog, rain, snow, storms and hail — on the real clock. City and temperature lockup.",

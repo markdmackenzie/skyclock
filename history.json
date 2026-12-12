@@ -1434,5 +1434,45 @@
 ]
 }
 ]
+},
+{
+"date": "2026-12-01",
+"summary": "Location picker globe and tappable sky bodies; the build is uploaded to a new GitHub repo.",
+"builds": [
+{
+"build": "3.41",
+"items": [
+"Location picker with a globe; the city and a small globe in the corner of the clock.",
+"Tap the Sun, Moon or a planet for its info card.",
+"The dial's colours shift between day and night; earthshine on the Moon.",
+"Labels wake with a tap and fade when left alone.",
+"This is the build uploaded to the new GitHub repo, where the published history begins."
+]
+}
+]
+},
+{
+"date": "2026-11-29",
+"summary": "The rebuild begins from a blank page: layout first, then the real Sun and sky, the dial, and the night sky with the Moon and planets. (Builds before 3.49 are known only from three saved snapshots; these entries describe what each one could do.)",
+"builds": [
+{
+"build": "3.13",
+"items": [
+"The night sky: bright stars and constellations, the planets as small discs (Saturn's rings, Jupiter's belts), even Ceres.",
+"The Moon in its real phase, with its seas.",
+"Sky labels that keep out of each other's way.",
+"An astronomy section in the info panel (rise and set times, planet events), and a test bar for playing time forward."
+]
+},
+{
+"build": "1.8",
+"items": [
+"The foundations, from a blank page: the clock and an info panel side by side in landscape and stacked in portrait, with a draggable divider.",
+"The real Sun crossing a sky whose colours follow the time of day.",
+"The walnut-and-cream dial with hour, minute and sweep second hands under a glass glare.",
+"Time zones and a list of cities (the location pinned to Venice Beach while testing)."
+]
+}
+]
 }
 ]

@@ -26,6 +26,9 @@ for line in log:
     b, text = m.group(1), m.group(2).strip()
     if b in friendly: add(day, b, friendly[b])
     else: add(day, b, [text[0].upper() + text[1:]] if text else ['Published.'])
+# builds before 3.49 (before the repo): summaries of the saved snapshots, oldest last
+for e in json.load(open(os.path.join(ROOT, 'tools', 'early_history.json'), encoding='utf-8')):
+    add(e['date'], e['build'], e['items'])
 days = json.load(open(os.path.join(ROOT, 'tools', 'day_summaries.json'), encoding='utf-8'))
 out, cur = [], None
 for day, b, items in entries:
@@ -33,4 +36,11 @@ for day, b, items in entries:
         cur = {'date': day, 'summary': days.get(day, ''), 'builds': []}; out.append(cur)
     cur['builds'].append({'build': b, 'items': items})
 json.dump(out, open(os.path.join(ROOT, 'history.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+# the same list as a readable document
+md = ['# Sky Clock — change log', '', 'Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.', '']
+for d in out:
+    md += [f"## {d['date']}", ''] + ([f"*{d['summary']}*", ''] if d['summary'] else [])
+    for b in d['builds']:
+        md += [f"**{b['build']}**"] + [f"- {t}" for t in b['items']] + ['']
+open(os.path.join(ROOT, 'CHANGELOG.md'), 'w', encoding='utf-8').write('\n'.join(md))
 print('history.json:', sum(len(d['builds']) for d in out), 'builds over', len(out), 'days')
