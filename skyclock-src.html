@@ -651,7 +651,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.95 · 2026-12-11';
+const BUILD = '5.96 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6785,32 +6785,31 @@ const Alarms = (()=>{
     const S = soundOf(id); S.play(ac.currentTime + 0.05, S.loud ? 0.45 : 0.3); }   // (a taste of the loud one, not the full blast)
   function stopSound(){ if(sound){ clearInterval(sound); sound = null; } try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_){} }
   /* ── ringing ── */
+  /* 5.96: alarms stack. Each alarm fires at its own time, even while another is ringing; the one that fired first keeps
+     the screen and its sound, and the next waits behind it. Acting on the one shown (Dismiss, Snooze, Reset) brings up
+     the next. Each has its own 15 minutes: one nobody answers drops out as missed (listed in the Missed alarms notice),
+     and the next one, if its own 15 minutes aren't up, takes over with its own sound for the time it has left. */
   const ov = $('alarmRing'), toastEl = $('alarmToast');
-  let clockTimer = null;
-  function showRing(i){
-    ringing = i; ringFrom = Date.now(); ringTo = Infinity; const a = list[i];
-    $('arLabel').textContent = (a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m);
+  let clockTimer = null, queue = [], shown = null;          // queue: [{ a, firedAt }], oldest first; shown: the alarm on screen
+  let RING_MS = 15*60000;
+  const syncRinging = ()=>{ ringing = queue.length ? list.indexOf(queue[0].a) : -1; };
+  function present(){                                       // put the front of the queue on screen (or close it)
+    syncRinging();
+    if(!queue.length){ if(shown){ shown = null; stopSound(); clearInterval(clockTimer);
+        ov.classList.remove('open'); document.body.classList.remove('alarm-ringing'); NightDim.hold(false); Render.kick(); } return; }
+    const a = queue[0].a; if(shown === a) return; shown = a;
+    $('arLabel').textContent = (a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : '');
     { const rb = ov.querySelector('button[data-a="reset"] small'); if(rb) rb.textContent = dayLabel(next(a.h, a.m)); }   // 5.92: 'tomorrow', or 'today' when it rang early
-    const upd = ()=>{ const d = new Date(); $('arTime').textContent = fmt(d.getHours(), d.getMinutes()); };
+    const upd = ()=>{ const d = new Date(); $('arTime').textContent = fmt(d.getHours(), d.getMinutes());
+      if(queue.length && queue[0].a === shown) $('arLabel').textContent = (shown.snoozed ? 'Snoozed · ' : '') + (shown.name || 'Alarm') + ' · ' + fmt(shown.h, shown.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : ''); };
     upd(); clearInterval(clockTimer); clockTimer = setInterval(upd, 1000);
     ov.classList.add('open'); document.body.classList.add('alarm-ringing');
     NightDim.hold(true); UI.sleep(); Render.kick();
     startSound(a.sound);
-    // 5.91: a ring nobody answers stops after 15 minutes and is listed as missed (it used to ring on and on, holding back other alarms)
-    // 5.95: …together with any alarm that came due while it rang: all of them go in one Missed alarms notice, none rings late
-    clearTimeout(ringLimit); ringLimit = setTimeout(()=>{ if(ringing !== i) return; const now = Date.now(), m = [];
-      list.forEach((x, j) => { if(j === i || (x.on && x.at && x.at <= now)){ m.push({ name: x.name, h: x.h, m: x.m, snoozed: x.snoozed, at: j === i ? ringFrom : x.at });
-        x.on = false; x.snoozed = false; x.date = null; x.at = 0; } });
-      m.sort((p, q) => p.at - q.at); showMissed(m); save(); endRing(); }, RING_MS);
   }
-  let RING_MS = 15*60000, ringLimit = null, ringFrom = 0, ringTo = 0;   // ringFrom/To: alarms due during a ring wait for it, then ring
-  function endRing(){
-    clearTimeout(ringLimit); ringTo = Date.now();
-    ringing = -1; stopSound(); clearInterval(clockTimer);
-    ov.classList.remove('open'); document.body.classList.remove('alarm-ringing');
-    NightDim.hold(false); Render.kick();
-    setTimeout(check, 0);                                   // 5.91: any alarm that came due during the ring, at once
-  }
+  function showRing(i){ const a = list[i]; if(!a) return; if(!queue.some(q => q.a === a)) queue.push({ a, firedAt: Date.now() }); present(); }
+  /** the alarm on screen has been dealt with: next one up */
+  function endRing(){ queue.shift(); present(); }
   function toast(msg){
     toastEl.textContent = msg; toastEl.classList.remove('fade'); toastEl.classList.add('open');
     clearTimeout(toast.t); toast.t = setTimeout(()=> toastEl.classList.add('fade'), 4200);
@@ -6828,22 +6827,26 @@ const Alarms = (()=>{
   const GRACE_MS = 90000;                                  // a little slack for a busy or briefly hidden page
   const missEl = $('alarmMissed'); let missedNow = [];
   function showMissed(m){
-    missedNow = missedNow.concat(m);
+    missedNow = missedNow.concat(m).sort((p, q) => (p.at || 0) - (q.at || 0));
     $('amList').innerHTML = missedNow.map(x => `<div>${escHTML(fmt(x.h, x.m))}<small>${escHTML(x.name || 'Alarm')}${x.snoozed ? ' · snoozed' : ''}</small></div>`).join('');
     $('amTitle').textContent = missedNow.length > 1 ? 'MISSED ALARMS' : 'MISSED ALARM';
     missEl.classList.add('open'); Render.kick();
   }
   $('amOk').addEventListener('click', ()=>{ missedNow = []; missEl.classList.remove('open'); Render.kick(); });
+  const miss = (a, at) => { const r = { name: a.name, h: a.h, m: a.m, snoozed: a.snoozed, at }; a.on = false; a.snoozed = false; a.date = null; a.at = 0; return r; };
   function check(){
-    if(ringing >= 0) return;
     const now = Date.now(), missed = [];
-    for(let i = 0; i < list.length; i++){ const a = list[i];
-      if(!a.on || !a.at || now < a.at) continue;
-      if(now - a.at > GRACE_MS && !(a.at >= ringFrom - GRACE_MS && a.at <= ringTo)){ missed.push({ name: a.name, h: a.h, m: a.m, snoozed: a.snoozed }); a.on = false; a.snoozed = false; a.date = null; a.at = 0; continue; }
-      if(missed.length){ save(); showMissed(missed); }
-      showRing(i); return;
+    // rings that have had their 15 minutes
+    for(const q of queue.slice()) if(now - q.firedAt > RING_MS){ missed.push(miss(q.a, q.firedAt)); queue.splice(queue.indexOf(q), 1); }
+    // alarms coming due: fire (join the stack) if on time — or due while the clock was ringing, so it was running — else missed
+    for(const a of list){
+      if(!a.on || !a.at || now < a.at || queue.some(q => q.a === a)) continue;
+      if(now - a.at <= GRACE_MS || (queue.length && now - a.at <= RING_MS)) queue.push({ a, firedAt: queue.length ? a.at : now });
+      else missed.push(miss(a, a.at));
     }
+    queue.sort((p, q) => p.firedAt - q.firedAt);
     if(missed.length){ save(); showMissed(missed); }
+    present();
   }
   setInterval(check, 1000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ zoneCheck(); check(); } });
@@ -6852,8 +6855,10 @@ const Alarms = (()=>{
   // 5.85: another open copy of the clock (a second tab) changed the alarms: take its list, and stop ringing one it dealt with
   window.addEventListener('storage', e => { if(e.key !== 'skyclock.alarms' || BENCH) return;
     let raw = null; try{ raw = JSON.parse(e.newValue); }catch(_){} const fresh = clean(raw, false); if(!fresh) return;
-    const r = ringing >= 0 ? list[ringing] : null; list = fresh;
-    if(r){ const n = list[ringing]; if(!n || !n.on || n.at !== r.at) endRing(); }
+    const old = list; list = fresh;
+    // 5.96: keep ringing only the alarms the other copy left as they were (same place, still on, same time)
+    queue = queue.map(q => { const j = old.indexOf(q.a), n = list[j]; return n && n.on && n.at === q.a.at ? { a: n, firedAt: q.firedAt } : null; }).filter(Boolean);
+    shown = null; present();
     Render.kick(); });
   return {
     get list(){ return list; }, fmt, next, when, dayLabel, dayShort, ymd,
@@ -6869,7 +6874,7 @@ const Alarms = (()=>{
     toggle(i, on){ this.update(i, { on }); },
     /** a new alarm (off, 8:00 AM, Chime); returns its index */
     add(){ list.push({ name:'Alarm', h:8, m:0, on:false, sound:'chime', at:0 }); save(); return list.length - 1; },
-    remove(i){ if(i === ringing || !list[i]) return false; list.splice(i, 1); if(ringing > i) ringing--; save(); Render.kick(); return true; },   // 5.92: false when it wasn't removed
+    remove(i){ if(i === ringing || !list[i]) return false; const a = list[i]; queue = queue.filter(q => q.a !== a); list.splice(i, 1); syncRinging(); save(); Render.kick(); return true; },   // 5.92: false when it wasn't removed
     ringNow(i = 0){ if(list[i]) showRing(i); }, dismiss: act.dismiss, snooze: act.snooze, reset: act.reset, toast,
     sounds: SOUNDS.map(x => ({ id: x.id, name: x.name })), preview
   };
