@@ -1,0 +1,20 @@
+# Monthly: refresh grs.json (the Great Red Spot's position on Jupiter) from Project Pluto's table.
+# The clock reads grs.json about once a month; no app rebuild is needed.
+name: Red Spot position
+on:
+  schedule:
+    - cron: '17 9 3 * *'      # the 3rd of each month, 09:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/grs_update.py
+      - run: |
+          if ! git diff --quiet grs.json; then
+            git config user.name 'grs-bot'; git config user.email 'grs-bot@users.noreply.github.com'
+            git add grs.json && git commit -m 'grs.json: newer Red Spot observation' && git push
+          fi

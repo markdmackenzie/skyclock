@@ -13,6 +13,9 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 | `skyclock-src.html` | The clock's source, fully commented. All changes are made here. |
 | `strip.py` | Publish step: builds `index.html` and `version.json` from the source. Run `python3 strip.py`. |
 | `version.json` | The current build number. Open clocks check it to know a new build is out, so it must change with every publish (`strip.py` does this). |
+| `grs.json` | Where Jupiter's Great Red Spot is (its latest observed longitude and drift rate). Open clocks read it about once a month so the spot turns with the real planet. Rewritten automatically each month; don't edit by hand. |
+| `tools/grs_update.py` | Builds `grs.json` from Project Pluto's table of observed Red Spot longitudes. |
+| `.github/workflows/grs.yml` | Runs `tools/grs_update.py` on the 3rd of each month and commits `grs.json` if there's a newer observation. Can also be run by hand from the repo's Actions tab. |
 | `apple-touch-icon.png` | The icon used when the clock is added to a home screen. |
 | `_config.yml` | GitHub Pages setting that keeps `native/` out of the website. |
 | `cities/` | City names for the location picker's zoomed-in map, one small file per map tile, loaded only when needed. |

@@ -1,0 +1,8 @@
+{
+ "l2": 79.0,
+ "date": "2025-12-01",
+ "rate": 0.0415,
+ "note": "Great Red Spot System II longitude (deg) on date; rate in deg/day",
+ "source": "https://www.projectpluto.com/grs_lon.txt",
+ "checked": "2026-12-12"
+}

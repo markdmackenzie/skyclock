@@ -656,7 +656,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.00 · 2026-12-12';
+const BUILD = '6.01 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2632,18 +2632,71 @@ const SaturnArt = (()=>{
   }
   return { get, frame };
 })();
+/* ── 6.01: JUPITER'S GREAT RED SPOT — where it faces ───────────────────
+   Jupiter's System II central meridian (Meeus ch. 43, low accuracy; checked against Meeus's worked example) minus
+   the spot's System II longitude gives how far round the planet the spot is. The spot is a storm and drifts, so its
+   longitude comes from observations: a reference point (longitude, date) and a drift rate. Built in: Sky & Telescope's
+   (91° on 2026 June 1, +1.75° a month, from JUPOS). Newer figures come from grs.json on our own site, which a monthly
+   GitHub job rewrites from Project Pluto's table of observed GRS longitudes; the app reads it about once a month and
+   keeps it. Whichever reference point is newest wins. Network: our GitHub Pages site only (blocked in the Claude
+   preview, where the built-in figure is used).                                                                    */
+const GRS = (()=>{
+  const D = Math.PI/180, sd = x => Math.sin(x*D), cd = x => Math.cos(x*D);
+  let ref = { l2: 91, t: Date.UTC(2026, 5, 1), rate: 1.75/30.4375 };          // degrees, ms, degrees per day
+  function use(j){
+    if(!j) return false; const t = Date.parse(j.date), l2 = +j.l2, rate = +j.rate;
+    if(!isFinite(t) || !isFinite(l2) || !isFinite(rate) || Math.abs(rate) > 0.2 || t <= ref.t || t > Date.now() + 864e5) return false;
+    ref = { l2, t, rate }; return true; }
+  try{ use(JSON.parse(localStorage.getItem('skyclock.grs') || 'null')); }catch(_){}
+  async function refresh(){
+    const net = location.protocol === 'https:' || !!window.Capacitor; if(!net) return;
+    let last = 0; try{ last = +localStorage.getItem('skyclock.grsAt') || 0; }catch(_){}
+    if(Date.now() - last < 30*864e5) return;                                     // about once a month
+    try{ const r = await fetch((window.Capacitor ? 'https://markdmackenzie.github.io/skyclock/' : '') + 'grs.json?m=' + Math.floor(Date.now()/864e5), { cache:'no-store' });
+      if(!r.ok) return; const j = await r.json();
+      try{ localStorage.setItem('skyclock.grsAt', String(Date.now())); if(use(j)) localStorage.setItem('skyclock.grs', JSON.stringify(j)); }catch(_){} }catch(_){}
+  }
+  setTimeout(refresh, 20000); setInterval(refresh, 6*3600e3);
+  /** Jupiter's System II central-meridian longitude at time t (ms), degrees */
+  function cm2(t){
+    const d = t/864e5 + 2440587.5 - 2451545.0;
+    const V = 172.74 + 0.00111588*d, M = 357.529 + 0.9856003*d;
+    const N = 20.020 + 0.0830853*d + 0.329*sd(V), J = 66.115 + 0.9025179*d - 0.329*sd(V);
+    const A = 1.915*sd(M) + 0.020*sd(2*M), B = 5.555*sd(N) + 0.168*sd(2*N), K = J + A - B;
+    const R = 1.00014 - 0.01671*cd(M) - 0.00014*cd(2*M), r = 5.20872 - 0.25208*cd(N) - 0.00611*cd(2*N);
+    const Del = Math.sqrt(r*r + R*R - 2*r*R*cd(K)), psi = Math.asin(Math.max(-1, Math.min(1, R*sd(K)/Del)))/D;
+    return ((187.23 + 870.1869088*(d - Del/173) + psi - B) % 360 + 360) % 360;
+  }
+  let memo = { k: NaN, v: null };
+  return {
+    cm2, get ref(){ return { ...ref }; },
+    lon(t){ return ref.l2 + ref.rate*(t - ref.t)/864e5; },
+    /** where the spot is on the visible face at t: s = sin, c = cos of its angle from the central meridian
+        (c > 0: our side; s > 0: towards the east limb, where it comes into view). Worked out once a minute. */
+    at(t){ const k = Math.floor(t/60000); if(k !== memo.k){ const a = (this.lon(t) - cm2(t))*D; memo = { k, v: { s: Math.sin(a), c: Math.cos(a) } }; } return memo.v; }
+  };
+})();
+window.SkyClockGRS = GRS;
 const PLANET_DISC = { mercury:0.30, venus:0.42, mars:0.36, jupiter:0.58, saturn:0.46, uranus:0.30, neptune:0.28, ceres:0.20, pluto:0.18 };  // × sun disc radius
 function drawPlanetBody(pl, r, a, st){
   const north = (pl.name === 'jupiter' || pl.name === 'saturn' || pl.name === 'mars') ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
   const S = PLANET_STYLE[pl.name];
   if(pl.name === 'jupiter'){
+    /* 6.01: the first version's Jupiter (Dec 4) — warm tan, three belts, the Red Spot — drawn flat, as the eye sees the
+       sky rather than a telescope; kept from later builds: slightly flattened, turned so its north is the real north.
+       The Red Spot turns with the planet (GRS): it comes in at the east limb (left, north up), crosses in about five
+       hours, narrowing towards each limb, and spends about five hours round the far side. */
     ctx.save(); rotatePoleUp(north, pl.polePA);
-    ctx.beginPath(); ctx.ellipse(0,0,r,r*0.935,0,0,Math.PI*2);
-    ctx.fillStyle = `rgba(236,222,196,${a})`; ctx.fill(); ctx.clip();
-    ctx.fillStyle = `rgba(176,128,88,${0.75*a})`;
-    for(const [y,h] of [[-0.30,0.16],[0.18,0.17]]) ctx.fillRect(-r, y*r, 2*r, h*r);       // NEB / SEB
-    ctx.fillStyle = `rgba(150,120,95,${0.45*a})`;
-    ctx.fillRect(-r, -r, 2*r, 0.28*r); ctx.fillRect(-r, 0.72*r, 2*r, 0.3*r);               // polar regions
+    const ry = r*0.935;
+    ctx.beginPath(); ctx.ellipse(0,0,r,ry,0,0,Math.PI*2);
+    ctx.fillStyle = `rgba(222,186,134,${a})`; ctx.fill(); ctx.clip();
+    for(const [y, h, c, o] of [[-0.417,0.25,'160,90,50',0.5],[0.167,0.2,'180,110,60',0.4],[0.5,0.167,'140,80,40',0.35]]){
+      ctx.fillStyle = `rgba(${c},${o*a})`; ctx.fillRect(-r, y*r, 2*r, h*r); }
+    const g = GRS.at(st.now);
+    if(g.c > 0){
+      ctx.fillStyle = `rgba(200,80,50,${0.55*a*Math.min(1, g.c/0.25)})`;
+      ctx.beginPath(); ctx.ellipse(-g.s*0.95*r, 0.167*r, Math.max(0.04*r, 0.333*r*g.c), 0.2*r, 0, 0, Math.PI*2); ctx.fill();
+    }
     ctx.restore();
   } else if(pl.name === 'saturn'){
     ctx.save(); rotatePoleUp(north, pl.polePA);                    // 4.21: ray-traced (SaturnArt)
