@@ -661,7 +661,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.04 · 2026-12-12';
+const BUILD = '6.05 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6995,11 +6995,12 @@ const AlarmBell = (()=>{
     const { s, gBot, cityFont, lockX } = geo, h = 12*s*(geo.T || 1), right = L.w - lockX, x = right - h*0.46;
     const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
-    // then '+N more' below them. Measured first, so the block can step up clear of the INFO tab when they'd overlap.
+    // then '+N more' below them (6.05: two lines at most, see below). Measured first, so the block can step up clear of the INFO tab when they'd overlap.
     let lines = [], wmax = 0; const gap = h*0.35, tx = x - h*0.75, lh = 12*s*(geo.T || 1);
     if(any && u > 0.01){ const all = Alarms.upcoming();
-      lines = all.slice(0, 2).map(a => ({ day: a.snoozed ? 'snoozed' : Alarms.dayLabel(a.at), time: a.label }));
-      if(all.length > 2) lines.push({ more: `+${all.length - 2} more` });
+      // 6.05: two lines at most — both alarms when there are two, otherwise the next one and '+N more'
+      lines = all.slice(0, all.length > 2 ? 1 : 2).map(a => ({ day: a.snoozed ? 'snoozed' : Alarms.dayLabel(a.at), time: a.label }));
+      if(all.length > 2) lines.push({ more: `+${all.length - 1} more` });
       ink.save(); ink.font = cityFont;
       for(const l of lines){ l.tw = ink.measureText(l.more || l.time).width; l.dw = l.day ? ink.measureText(l.day).width : 0; wmax = Math.max(wmax, l.tw + (l.day ? gap + l.dw : 0)); }
       ink.restore(); }
