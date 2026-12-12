@@ -651,7 +651,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.93 · 2026-12-11';
+const BUILD = '5.94 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7930,7 +7930,7 @@ const Whimsy = (()=>{
   }
 
   /* ── Triggers that follow the clock (hour, solar noon) ─────────── */
-  let prevT = 0, prevHour = -1;
+  let prevT = 0, prevHour = -1, fwManual = false;
   /** 5.93: rain, drizzle, snow, showers or a thunderstorm on the clock (WMO code 51 and up) */
   function wetSky(){ if(!CONFIG.weatherDraw) return false; const w = Wx.current(); return !!(w && w.code != null && w.code >= 51); }
   function clockTriggers(st){
@@ -7973,7 +7973,8 @@ const Whimsy = (()=>{
     if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
     if(on) clockTriggers(st);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
-    if(FW.active && wetSky()){ FW.stop(); Render.kick(); }   // 5.93: rain or snow calls the show off
+    if(!FW.active) fwManual = false;
+    if(FW.active && !fwManual && wetSky()){ FW.stop(); Render.kick(); }   // 5.93: rain or snow calls the hourly show off (5.94: not one picked from the menu)
     FW.draw();
     Clouds.drawFront();                                     // 5.93: shells burst below the middle cloud, above the low cloud
     stepHummingbird(st);
@@ -7991,7 +7992,7 @@ const Whimsy = (()=>{
     else if(name === 'satellite') triggerSatellite();
     else if(name === 'sunburst') sunburst = wallNow();
     else if(name === 'noonburst') noonburst = wallNow();
-    else if(name === 'fireworks'){ if(wetSky()){ Alarms.toast('No fireworks in the rain or snow'); return; } FW.start(State.wall ? State.wall.h : 12); }   // 5.93
+    else if(name === 'fireworks'){ FW.start(State.wall ? State.wall.h : 12); fwManual = true; }   // 5.94: the knob menu plays it whatever the weather
     else if(name === 'ufo'){ ufo = null; triggerUfo(); }
     else if(name === 'iss') ISS.demo();
     else if(name === 'starlink') Starlink.demo();
