@@ -651,7 +651,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.96 · 2026-12-11';
+const BUILD = '5.97 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1888,7 +1888,14 @@ let needLayout = false;
 function requestLayout(){ needLayout = true; }
 
 function layout(){
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const vw = window.innerWidth; let vh = window.innerHeight;
+  // 5.97: on an iPhone home-screen web app innerHeight can come back short of the screen (seen after returning to the
+  // app), which left a black band over the home-indicator strip. There the page always fills the screen, so use it.
+  if(navigator.standalone && screen.width && screen.height){
+    const land = vw > vh, sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    if(Math.abs(sw - vw) < 2 && sh > vh && sh - vh < 140) vh = sh;
+  }
+  vh = Math.max(vh, document.documentElement.clientHeight || 0);
   L.landscape = vw > vh;
   document.body.classList.toggle('landscape', L.landscape);
   document.body.classList.toggle('portrait', !L.landscape);
