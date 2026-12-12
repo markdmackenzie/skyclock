@@ -650,7 +650,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.86 · 2026-12-11';
+const BUILD = '5.87 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -803,7 +803,7 @@ const CITIES = [
 /* 5.34: TIME FORMAT — 12-hour (AM/PM), 24-hour, or follow the device (System). The 24 Hour faces and the
    alarm setter's dial ignore it (a 24-hour dial is 24-hour by nature; the setter's dial always shows AM/PM). */
 const TimeFmt = (()=>{
-  const sys = ()=>{ try{ const hc = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions().hourCycle; return hc === 'h23' || hc === 'h24'; }catch(_){ return false; } };
+  let sysV = null, sysAt = 0; const sys = ()=>{ const n = Date.now(); if(sysV !== null && n - sysAt < 60000) return sysV; sysAt = n; return sysV = sys0(); }; const sys0 = ()=>{ try{ const hc = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions().hourCycle; return hc === 'h23' || hc === 'h24'; }catch(_){ return false; } };
   let mode = Store.get('timeFmt', 'system');
   return {
     get mode(){ return mode; }, set(v){ mode = v; Store.set('timeFmt', v); },
@@ -2205,7 +2205,7 @@ function drawSun(st, mode){                                // 5.83: mode 'halo' 
     if(mode !== 'disc'){ const halo = ctx.createRadialGradient(x,p.y,0,x,p.y,r*5);
       halo.addColorStop(0, Color.css(core,0.55)); halo.addColorStop(1, Color.css(core,0));
       ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x,p.y,r*5,0,Math.PI*2); ctx.fill(); }
-    if(mode !== 'halo') SunLife.disc(x, p.y, r, core, low);   // 5.34: a living disc (was a flat fill)
+    if(mode !== 'disc') SunLife.disc(x, p.y, r, core, low);   // 5.34: a living disc; 5.87: painted with the background, so it moves about once a second and costs nothing per frame (it asked for 12 frames a second)
   }
   ctx.restore();
 }
@@ -2241,7 +2241,6 @@ const SunLife = (()=>{
       cg.addColorStop(0, 'rgba(255,252,235,0.55)'); cg.addColorStop(1, 'rgba(255,252,235,0)');
       ctx.fillStyle = cg; ctx.fillRect(x - r, y - r, 2*r, 2*r);
       ctx.restore();
-      if(!still) Render.mark(12);
     }
   };
 })();
@@ -3534,7 +3533,7 @@ const ISS = (()=>{
     const dt = (p.start - t)/1000;                     // seconds until it appears
     if(dt <= 125 && dt > -2) Render.mark(dt <= 6 ? 30 : 4);
     let a = 0, text = '';
-    const clock = Time.fmtTime(st.loc.tz, p.start);
+    let clock_; const CLK = ()=> clock_ || (clock_ = Time.fmtTime(st.loc.tz, p.start));
     if(dt <= 120 && dt > 3){                           // live countdown, fading out 5 s → 3 s
       a = Math.min(1, (120 - dt)/0.6)*Math.max(0, Math.min(1, (dt - 3)/2));
       const s = Math.ceil(dt); text = `ISS in ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;
@@ -3542,7 +3541,7 @@ const ISS = (()=>{
       for(const m of OFFSETS){
         const since = m*60 - dt;                       // seconds since this alert began
         if(since >= 0 && since < 15){ a = Math.min(1, since/0.6)*Math.min(1, (15 - since)/2);
-          text = `ISS in ${m === 60 ? '1 h' : m + ' min'} · ${clock}`; break; }
+          text = `ISS in ${m === 60 ? '1 h' : m + ' min'} · ${CLK()}`; break; }
       }
     }
     // 3.76: within the hour before a pass, a touch (which wakes the labels and
@@ -3550,7 +3549,7 @@ const ISS = (()=>{
     if(dt <= 3600 && dt > 120 && UI.t > a){
       a = UI.t;
       const mins = Math.ceil(dt/60);
-      text = `ISS in ${mins === 60 ? '1 h' : mins + ' min'} · ${clock}`;
+      text = `ISS in ${mins === 60 ? '1 h' : mins + ' min'} · ${CLK()}`;
     }
     if(a <= 0.01) return;
     const e = entryPoint(p, st), s = (4/3)*Math.max(1, Math.min(1.4, L.skyR/150))*TextSize.canvas();   // 3.49: doubled; 4.19: a third smaller (×2 → ×4/3)
@@ -4007,8 +4006,10 @@ const Ink = (()=>{
       // layout, dimming, the labels / INFO tab showing, the watermark fading — and at least once a second regardless
       for(const c of [out, mlayer]) if(c.width !== W || c.height !== H){ c.width = W; c.height = H; inkKey = ''; }
       const bc = brandCycle(Date.now(), FACE_WALNUT.brands.length), wl = State.wall;
-      const key = [JSON.stringify(rs), W, H, wl ? wl.h + ':' + wl.m : '', NightDim.d.toFixed(2), (State.tone || 0).toFixed(2), bc.index, bc.alpha.toFixed(2), ClockStyles.current, Alarms.any ? Alarms.upcoming().length : 0].join('|');
-      rebuild = key !== inkKey || toneMoved || UI.t > 0.005 || labelsAlways || now - builtAt > 1000 || (broken && tone);
+      // 5.87: the watermark and the Meridian second hand are drawn after the ink (one colour each), so neither forces a
+      // rebuild; the Meridian hour and minute hands are in the kept ink, rebuilt when the minute hand moves (every 2 s)
+      const key = [JSON.stringify(rs), W, H, wl ? wl.h + ':' + wl.m : '', NightDim.d.toFixed(2), (State.tone || 0).toFixed(2), bc.index, ClockStyles.current, ClockStyles.isMeridian && wl ? Math.round((wl.m + (wl.s || 0)/60)*30) : 0, Alarms.any ? Alarms.upcoming().length : 0].join('|');
+      rebuild = key !== inkKey || toneMoved || UI.t > 0.005 || labelsAlways || now - builtAt > 15000 || (broken && tone);
       if(rebuild){ inkKey = key; builtAt = now; toneMoved = false; }
       mlg.setTransform(1, 0, 0, 1, 0, 0); if(mRect) mlg.clearRect(mRect[0], mRect[1], mRect[2], mRect[3]);
       mUsed = false; mRect = rs[0]; mlg.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
@@ -4031,6 +4032,11 @@ const Ink = (()=>{
       }
       for(const [x, y, w, h] of (lastRs || [])) if(w > 0 && h > 0) ctx.drawImage(out, x, y, w, h, x, y, w, h);   // …and lay it on: one pass
       if(mUsed && mRect) colour(mlayer, mlg, [mRect], ctx);   // the moving hands: coloured fresh every frame (Meridian)
+      ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+      const B = this.brandReq; this.brandReq = null;
+      if(B && B.a > 0.003){ ctx.globalAlpha = B.a; ctx.font = B.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = this.rgb(toneIn(B.x - 40, B.y - 6, 80, 12)); ctx.fillText(B.text, B.x, B.y); ctx.globalAlpha = 1; }
+      const S = this.secReq; this.secReq = null;
+      if(S){ const t = toneIn(Math.min(S.x0, S.x1), Math.min(S.y0, S.y1), Math.abs(S.x1 - S.x0), Math.abs(S.y1 - S.y0)); ctx.strokeStyle = this.rgb(t, S.a); ctx.lineWidth = S.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(S.x0, S.y0); ctx.lineTo(S.x1, S.y1); ctx.stroke(); }
       ctx.restore();
     },
     /** 5.80: draw here (not g) what moves every frame — the Meridian hands */
@@ -4093,8 +4099,7 @@ function drawDial(st){
   // Brand — alternates between watermarks (see brandCycle)
   const bc = brandCycle(Date.now(), F.brands.length);
   if(bc.alpha > 0 && ClockStyles.windowAt == null){                    // 5.11: not on 24 Hour Simple — only its window shows
-    ctx.globalAlpha = F.brandAlpha * bc.alpha * nk; ctx.font = `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`;
-    ctx.fillText(F.brands[bc.index], cx, cy + (ClockStyles.digitalBox ? 32 : 22)*k);   // 4.94: below the digital box
+    Ink.brandReq = { a: F.brandAlpha * bc.alpha * nk, font: `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, text: F.brands[bc.index], x: cx, y: cy + (ClockStyles.digitalBox ? 32 : 22)*k };
   }
   ctx.restore();
   }
@@ -4119,7 +4124,8 @@ function walnutHand(angleDeg, len, tail, w, color, isSec, alpha = 1){
   ctx.strokeStyle='#000'; ctx.lineWidth=w*k*d; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x0*d - OFF, y0*d); ctx.lineTo(x1*d - OFF, y1*d); ctx.stroke(); ctx.restore();
   // …and the hand itself is ink
-  const g = Ink.gm;                                                    // 5.80: the moving layer
+  if(isSec){ const m = /rgba?\(([^)]+)\)/.exec(color), v = m ? m[1].split(',') : []; Ink.secReq = { x0, y0, x1, y1, w: w*k, a: v.length > 3 ? +v[3] : 1 }; return; }
+  const g = Ink.g;
   g.save(); g.strokeStyle = Ink.w(color); g.lineWidth = w*k; g.lineCap = 'round';
   g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
 }
@@ -4136,7 +4142,7 @@ function drawHands(st){
   // 4.91: night dimming hides the second hand (fading with the dimming) — and lets the clock redraw far less often
   if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99) walnutHand((sh === 'tick' ? Math.floor(sec) : sec)*6, 88, 18, 1.5, dc.m, true, 1 - NightDim.d);   // same colour as the minute hand
   // Centre cap (ink); its pin is drawn after the ink, in the opposite tone (drawHubPin)
-  const g = Ink.gm;
+  const g = Ink.g;
   g.beginPath(); g.arc(cx,cy,4*k,0,Math.PI*2); g.fillStyle = Ink.w(dc.h); g.fill();
 }
 function drawHubPin(st){
@@ -8175,7 +8181,7 @@ const Clouds = (()=>{
     if(now - lastBuild > [200, 300, 450][Perf.level]){ lastBuild = now; has = build(st, W, hy); ccFresh = false; }
     const cdt = Math.min(0.5, (now - coronaWall)/1000); coronaWall = now;
     if(!has){ corona = 0; return; }
-    Render.mark(1000/[200, 300, 450][Perf.level]);       // 4.89: drifting clouds (5.81: as often as they're rebuilt — redrawing in between showed the same picture)
+    Render.mark(NightDim.d > 0.5 ? 1.5 : 1000/[200, 300, 450][Perf.level]);   // 5.87: about once a second when dimmed       // 4.89: drifting clouds (5.81: as often as they're rebuilt — redrawing in between showed the same picture)
     corona += (coronaSrc - corona)*Math.min(1, cdt*1.5);           // ease in and out as patches pass
     ctx.save();
     { const d = L.dpr, dw = Math.ceil(((gw - 1)*step + step)*d), dh = Math.ceil(((gh - 1)*step + step)*d);
@@ -8319,7 +8325,7 @@ const Rain = (()=>{
     const w = Wx.current(); const k = w && kind(w.code);
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
     if(!k){ drops.length = 0; hail.length = 0; return; }
-    Render.mark(20);                                    // 5.78: 20 a second, with the second hand (was 24)
+    Render.mark(dimFps(20));                            // 5.78: 20 a second, with the second hand (was 24); 5.87: 10 when dimmed
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const mm = Math.max(0.1, w.precip || (k === 'drizzle' ? 0.5 : 3));
     // how many drops on screen (scaled by sky area)
@@ -8433,7 +8439,7 @@ const Snow = (()=>{
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
     active = !!k;
     if(!k){ flakes.length = 0; return; }
-    Render.mark(20);
+    Render.mark(dimFps(20));                            // 5.87: 10 when dimmed
     const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
     const mm = Math.max(0.1, w.precip || 1);
     const big = sstep(0.5, 4, mm);                                            // heavy snow: bigger, faster flakes
@@ -8705,7 +8711,7 @@ const Glass = (()=>{
     else if(!lastWipe) lastWipe = now;
     else if(!wiper && now - lastWipe >= AUTO_MS){ autoDir = -autoDir; wipe(autoDir); }
     if(maxWet < 0.005 && maxSnow < 0.005 && !beads.length && !flakes.length && !wiper) return;
-    if(R > 0 || wiper || flakes.length || beads.some(b => b.run)) Render.mark(wiper ? (Perf.level ? 30 : 60) : 20);   // 5.78: 20 a second; the wiper 60 (30 when frames run slow)
+    if(R > 0 || wiper || flakes.length || beads.some(b => b.run)) Render.mark(wiper ? (Perf.level ? 30 : 60) : dimFps(20));   // 5.78: 20 a second; the wiper 60 (30 when frames run slow)
     const d = L.dpr, W = L.w, H = L.h, dim = Math.max(0, 1 - 2*nd);
     // 1 · the stage, blurred: drawn at 1/6 and then 1/18 size, stretched back up
     const w1 = Math.max(2, Math.round(W/6)), h1 = Math.max(2, Math.round(H/6)), w2 = Math.max(2, Math.round(W/18)), h2 = Math.max(2, Math.round(H/18));
@@ -9408,7 +9414,7 @@ const HandWx = (()=>{
       const f = 1 - p.t/p.life; ctx.fillStyle = sc.replace(/[\d.]+\)$/, (0.9*f*dim).toFixed(3) + ')');
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r*(1 + 0.6*(1 - f)), 0, Math.PI*2); ctx.fill();
     }
-    if(splashes.length || clumps.length || puffs.length) Render.mark(30);
+    if(splashes.length || clumps.length || puffs.length) Render.mark(dimFps(20));   // 5.87: 20, like the rain (was 30)
     const bright = 0.6 + 0.4*day;                             // rain splashes: a quick crown and a few droplets
     for(let i = splashes.length - 1; i >= 0; i--){
       const p = splashes[i]; p.t += dt;
@@ -9461,7 +9467,7 @@ const Bg = (()=>{
       return false;
     },
     save(){ g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1; g.drawImage(canvas, 0, 0); g.globalCompositeOperation = 'source-over'; },
-    blit(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(c, 0, 0); ctx.restore(); }
+    blit(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'copy'; ctx.drawImage(c, 0, 0); ctx.restore(); }
   };
 })();
 
@@ -9490,6 +9496,9 @@ const Perf = (()=>{
     }
   };
 })();
+
+/** 5.87: a frame rate, capped at 10 a second while the clock is dimmed for the night */
+const dimFps = f => (typeof NightDim !== 'undefined' && NightDim.d > 0.5) ? Math.min(f, 10) : f;
 
 const Render = (()=>{
   let pending = false, timer = null, want = 0, hotUntil = 0, t0 = 0, errLogged = false;
@@ -9536,7 +9545,6 @@ function frame(ts){
   if(needSide){ needSide = false; Side.apply(); }
   Side.step(performance.now());
   UI.step(performance.now());
-  ctx.clearRect(0, 0, L.fullW, L.fullH);                // area under the panel stays clean
   State.now  = nowMs();
   State.wall = Time.wall(State.loc.tz, State.now);
   State.sun  = Astro.sunAltAz(State.now, State.loc.lat, State.loc.lon);
@@ -9555,6 +9563,7 @@ function frame(ts){
   // the sun's living disc are drawn every frame on top.
   const bgNew = Bg.need(State);
   if(bgNew){
+    ctx.clearRect(0, 0, L.fullW, L.fullH);              // area under the panel stays clean (5.87: only when the background is repainted; the copy replaces everything otherwise)
     drawSky(State);
     // 4.91: night dimming, stage 1 — the sky's colour alone (before the stars and planets): with stage 2
     // (in drawDial) the sky ends at 20 %, while stars, planets and weather keep 50 % — still a night sky
