@@ -651,7 +651,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.92 · 2026-12-11';
+const BUILD = '5.93 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7931,12 +7931,14 @@ const Whimsy = (()=>{
 
   /* ── Triggers that follow the clock (hour, solar noon) ─────────── */
   let prevT = 0, prevHour = -1;
+  /** 5.93: rain, drizzle, snow, showers or a thunderstorm on the clock (WMO code 51 and up) */
+  function wetSky(){ if(!CONFIG.weatherDraw) return false; const w = Wx.current(); return !!(w && w.code != null && w.code >= 51); }
   function clockTriggers(st){
     const t = st.now, dt = t - prevT, h = st.wall.h;
     const smooth = prevT && dt > 0 && dt < 2000;            // a normal frame, not a jump or fast play
     if(prevT && !smooth && Math.abs(dt) > 60000){ FW.stop(); sunburst = noonburst = null; }   // time jumped: drop clock-tied shows
     if(smooth && h !== prevHour && st.wall.m === 0){
-      if(st.sun.alt < NIGHT_SUN){ if(!FW.active) FW.start(h); }
+      if(st.sun.alt < NIGHT_SUN){ if(!FW.active && !wetSky()) FW.start(h); }   // 5.93: not in rain or snow
       else if(!sunburst) sunburst = wallNow();
     }
     const noon = st.day && st.day.noon;
@@ -7971,10 +7973,12 @@ const Whimsy = (()=>{
     if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
     if(on) clockTriggers(st);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
+    if(FW.active && wetSky()){ FW.stop(); Render.kick(); }   // 5.93: rain or snow calls the show off
+    FW.draw();
+    Clouds.drawFront();                                     // 5.93: shells burst below the middle cloud, above the low cloud
     stepHummingbird(st);
     if(on) ufoSchedule(st);
     drawUfo();
-    FW.draw();
     drawSunburst(st); drawNoonburst();
     ctx.restore();
     if(bird || ufo || FW.active || sunburst || noonburst) Render.mark(60);   // 4.89
@@ -7987,7 +7991,7 @@ const Whimsy = (()=>{
     else if(name === 'satellite') triggerSatellite();
     else if(name === 'sunburst') sunburst = wallNow();
     else if(name === 'noonburst') noonburst = wallNow();
-    else if(name === 'fireworks') FW.start(State.wall ? State.wall.h : 12);
+    else if(name === 'fireworks'){ if(wetSky()){ Alarms.toast('No fireworks in the rain or snow'); return; } FW.start(State.wall ? State.wall.h : 12); }   // 5.93
     else if(name === 'ufo'){ ufo = null; triggerUfo(); }
     else if(name === 'iss') ISS.demo();
     else if(name === 'starlink') Starlink.demo();
@@ -7997,7 +8001,7 @@ const Whimsy = (()=>{
     else if(name === 'leaves' || name === 'petals') Drifters.demo(name === 'leaves' ? 'leaf' : 'petal');
     else if(name === 'frost') Frost.demo();
   }
-  return { draw, drawBehind, trigger, get on(){ return on; }, setOn };
+  return { draw, drawBehind, trigger, get on(){ return on; }, setOn, /** 5.93 */ get fireworks(){ return FW.active; } };
 })();
 
 
@@ -8111,6 +8115,9 @@ const Clouds = (()=>{
 
   const cc = document.createElement('canvas'), ccg = cc.getContext('2d');   // 5.81: the clouds, scaled up to full size once per build
   let ccFresh = false;
+  // 5.93: during fireworks the clouds are built in two layers — high and middle behind the shells, low cloud and fog in front
+  const ccF = document.createElement('canvas'), ccgF = ccF.getContext('2d');
+  let split = false, built = false, cvF = null, cxF = null, imgF = null;
   let cv = null, cx = null, img = null, gw = 0, gh = 0, step = 4, lastBuild = 0, sunCover = 0, fogF = 0, colCover = null, coronaSrc = 0, corona = 0, coronaWall = 0;
   const off = { low:[0, 0], mid:[40, 13], high:[90, 57], fog:[7, 3] };
   /** fog/haze strength 0..1 from visibility (km) and humidity (%) */
@@ -8130,7 +8137,10 @@ const Clouds = (()=>{
     // grid ~18k cells
     step = Math.max(2, Math.ceil(Math.sqrt(W*hy/18000)));
     const nw = Math.ceil(W/step) + 1, nh = Math.ceil(hy/step) + 1;
-    if(!cv || nw !== gw || nh !== gh){ gw = nw; gh = nh; cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; cx = cv.getContext('2d'); img = cx.createImageData(gw, gh); }
+    if(!cv || nw !== gw || nh !== gh){ gw = nw; gh = nh; cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; cx = cv.getContext('2d'); img = cx.createImageData(gw, gh);
+      cvF = document.createElement('canvas'); cvF.width = gw; cvF.height = gh; cxF = cvF.getContext('2d'); imgF = cxF.createImageData(gw, gh); }
+    split = typeof Whimsy !== 'undefined' && Whimsy.fireworks;
+    const dF = imgF.data;
     // drift (wall-clock, so it stays calm whatever the test bar does)
     const now = performance.now(), dt = Math.min(0.5, (now - lastWall)/1000); lastWall = now;
     const moveAz = ((w.dir ?? 270) + 180)*DEG, th = moveAz - (st.face ?? 180)*DEG, sp = (w.wind ?? 6)*0.0018;   // 4.37: doubled
@@ -8203,6 +8213,9 @@ const Clouds = (()=>{
             R0 = lit[0]*a + R0*(1 - a); G0 = lit[1]*a + G0*(1 - a); B0 = lit[2]*a + B0*(1 - a); A0 = a + A0*(1 - a);
           }
         }
+        // 5.93: fireworks — what's been built so far (high + middle) is the back layer; low cloud and fog go in front
+        let Rb = 0, Gb = 0, Bb = 0, Ab = 0;
+        if(split){ Rb = R0; Gb = G0; Bb = B0; Ab = A0; R0 = G0 = B0 = A0 = 0; }
         // low: big soft masses / overcast deck
         if(cl > 0.01){
           const n = fbm(X + off.low[0], Y*1.7 + off.low[1], 5);
@@ -8228,6 +8241,15 @@ const Clouds = (()=>{
         if(A0 > 0){ R0 /= A0; G0 /= A0; B0 /= A0; }                 // un-premultiply (no dark fringes)
         if(warm > 0 && A0 > 0){ const g = warm*sunF*0.35; R0 += (255 - R0)*g; G0 += (175 - G0)*g*0.8; B0 += (120 - B0)*g*0.5; }
         const k = (j*gw + i)*4;
+        if(split){                                                   // front layer here; the back layer goes in the main image
+          dF[k] = R0; dF[k + 1] = G0; dF[k + 2] = B0; dF[k + 3] = A0*255;
+          if(Ab > 0){ Rb /= Ab; Gb /= Ab; Bb /= Ab; }
+          if(warm > 0 && Ab > 0){ const g = warm*sunF*0.35; Rb += (255 - Rb)*g; Gb += (175 - Gb)*g*0.8; Bb += (120 - Bb)*g*0.5; }
+          A0 = A0 + Ab*(1 - A0);                                     // (the cover figures below still see both)
+          d[k] = Rb; d[k + 1] = Gb; d[k + 2] = Bb; d[k + 3] = Ab*255;
+          if(sp2 && Math.abs(x - sp2.x) < step && Math.abs(y - sp2.y) < step) coverAtSun = A0;
+          continue;
+        }
         d[k] = R0; d[k + 1] = G0; d[k + 2] = B0; d[k + 3] = A0*255;
         if(sp2 && Math.abs(x - sp2.x) < step && Math.abs(y - sp2.y) < step) coverAtSun = A0;
       }
@@ -8235,7 +8257,7 @@ const Clouds = (()=>{
     // per-column cloud cover, sampled a third of the way down (rain shafts for showers)
     const jr = Math.min(gh - 1, Math.floor(gh*0.35)); colCover = new Float32Array(gw);
     for(let i = 0; i < gw; i++){ let m = 0; for(const jj of [jr - 2, jr, jr + 2]){ const q = Math.max(0, Math.min(gh - 1, jj)); m = Math.max(m, d[(q*gw + i)*4 + 3]/255); } colCover[i] = m; }
-    cx.putImageData(img, 0, 0);
+    cx.putImageData(img, 0, 0); if(split) cxF.putImageData(imgF, 0, 0); built = split;
     sunCover = coverAtSun;
     // Corona: diffraction by small droplets in a THIN cloud across the moon (altocumulus /
     // thin altostratus). Mid cloud makes it, thin edges best; thin cirrus a little; low cloud
@@ -8272,7 +8294,8 @@ const Clouds = (()=>{
     const now = performance.now();
     // 5.81: rebuilt 5 times a second (was ~12; slower still when frames run slow) — clouds drift a pixel or so in that time —
     // and scaled up to full size once per build, so each frame just copies it (the smooth scale-up was the costly part)
-    if(now - lastBuild > [200, 300, 450][Perf.level]){ lastBuild = now; has = build(st, W, hy); ccFresh = false; }
+    const wantSplit = typeof Whimsy !== 'undefined' && Whimsy.fireworks;
+    if(now - lastBuild > [200, 300, 450][Perf.level] || wantSplit !== built){ lastBuild = now; has = build(st, W, hy); ccFresh = false; }
     const cdt = Math.min(0.5, (now - coronaWall)/1000); coronaWall = now;
     if(!has){ corona = 0; return; }
     Render.mark(NightDim.d > 0.5 ? 1.5 : 1000/[200, 300, 450][Perf.level]);   // 5.87: about once a second when dimmed       // 4.89: drifting clouds (5.81: as often as they're rebuilt — redrawing in between showed the same picture)
@@ -8281,7 +8304,9 @@ const Clouds = (()=>{
     { const d = L.dpr, dw = Math.ceil(((gw - 1)*step + step)*d), dh = Math.ceil(((gh - 1)*step + step)*d);
       if(cc.width !== dw || cc.height !== dh){ cc.width = dw; cc.height = dh; ccFresh = false; }
       if(!ccFresh){ ccFresh = true; ccg.setTransform(1, 0, 0, 1, 0, 0); ccg.clearRect(0, 0, dw, dh);
-        ccg.imageSmoothingEnabled = true; ccg.imageSmoothingQuality = 'high'; ccg.drawImage(cv, 0, 0, gw, gh, 0, 0, dw, dh); }
+        ccg.imageSmoothingEnabled = true; ccg.imageSmoothingQuality = 'high'; ccg.drawImage(cv, 0, 0, gw, gh, 0, 0, dw, dh);
+        if(built){ if(ccF.width !== dw || ccF.height !== dh){ ccF.width = dw; ccF.height = dh; }
+          ccgF.setTransform(1, 0, 0, 1, 0, 0); ccgF.clearRect(0, 0, dw, dh); ccgF.imageSmoothingEnabled = true; ccgF.imageSmoothingQuality = 'high'; ccgF.drawImage(cvF, 0, 0, gw, gh, 0, 0, dw, dh); } }
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cc, 0, 0); ctx.restore(); }
     // sun glow through cloud: a soft bright patch where the sun is hidden
     const sa = st.sun.alt;
@@ -8308,7 +8333,10 @@ const Clouds = (()=>{
     drawCorona(st, hy);
     ctx.restore();
   }
-  return { draw, columnCover: x => colCover ? colCover[Math.max(0, Math.min(colCover.length - 1, Math.round(x/step)))] : 1,
+  /** 5.93: the low cloud and fog, in front of the fireworks (drawn only while a show is on) */
+  function drawFront(){ if(!CONFIG.weatherDraw || !has || !built || !ccF.width) return;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(ccF, 0, 0); ctx.restore(); }
+  return { draw, drawFront, columnCover: x => colCover ? colCover[Math.max(0, Math.min(colCover.length - 1, Math.round(x/step)))] : 1,
            /** 5.27: how much cloud is in front of the sun (0 clear … 1 hidden), where the sun is on screen */
            get sunCover(){ return sunCover; } };
 })();
