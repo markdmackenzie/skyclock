@@ -48,6 +48,11 @@ body.panning,body.panning #stage{cursor:grabbing;user-select:none;-webkit-user-s
       Positions/sizes are set by JS (Side.apply) every frame while the
       panel animates or is dragged.                                      ── */
 body{overflow:hidden;position:fixed;inset:0}
+/* 6.04: iOS 26 home-screen apps (WebKit bug 301108) lay out fixed elements in a box one status bar short of the screen,
+   and don't draw fixed content below it — the sky, the INFO tab and the panel all stopped ~59 pt above the bottom. A page
+   as tall as the whole screen gets the whole screen. Home-screen mode only (html.standalone is set at startup). */
+html.standalone,html.standalone body{height:100vh;height:100lvh}
+html.standalone body{bottom:auto}
 #stageWrap{position:fixed;inset:0;top:var(--topCut,0px);z-index:2}
 #stage{touch-action:none}
 #panel{position:fixed;z-index:10;background:#070c18;
@@ -656,7 +661,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.03 · 2026-12-12';
+const BUILD = '6.04 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1889,6 +1894,7 @@ function readSafe(){
    resize is always followed by a full redraw before the browser paints.
    Resizing a canvas clears it; doing that in an event handler and drawing
    later is what caused the flashing while dragging.                       */
+if(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('standalone');   // 6.04
 let needLayout = false;
 function requestLayout(){ needLayout = true; }
 
@@ -1900,7 +1906,9 @@ function layout(){
     const land = vw > vh, sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
     if(Math.abs(sw - vw) < 2 && sh > vh && sh - vh < 140) vh = sh;
   }
-  vh = Math.max(vh, document.documentElement.clientHeight || 0);
+  // 6.04: home-screen only. In a Safari tab clientHeight can be taller than what Safari shows (the toolbar's room), which
+  // put the horizon and the bottom of the sky out of sight.
+  if(navigator.standalone) vh = Math.max(vh, document.documentElement.clientHeight || 0);
   L.landscape = vw > vh;
   document.body.classList.toggle('landscape', L.landscape);
   document.body.classList.toggle('portrait', !L.landscape);
@@ -9672,7 +9680,12 @@ const HandWx = (()=>{
      level, and where the time goes (sky · clouds · rain/snow · clock and ink · glass).            */
 const Bg = (()=>{
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  let at = 0, key = '', simAt = 0, pageCol = '';
+  let at = 0, key = '', simAt = 0, pageCol = '', skyCol = '';
+  /* 6.04: any strip the browser shows below the page matches what sits above it: the info panel's colour while the panel is up
+     (portrait), otherwise the bottom of the sky */
+  function pageBg(){ const col = (L.landscape || document.body.classList.contains('side-closed')) ? skyCol : '#070c18';
+    if(col && col !== pageCol){ pageCol = col; document.documentElement.style.backgroundColor = col; document.body.style.backgroundColor = col; } }
+  setInterval(pageBg, 200);
   return {
     need(st){
       const now = performance.now();
@@ -9688,7 +9701,7 @@ const Bg = (()=>{
       // reports (the strip over the home indicator in Safari), it reads as more sky, not a black band. Five samples, the median.
       try{ const y = c.height - 2, px = [0.1, 0.3, 0.5, 0.7, 0.9].map(f => { const d = g.getImageData(Math.floor(c.width*f), y, 1, 1).data; return [d[0], d[1], d[2]]; })
           .sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]))[2], col = `rgb(${px[0]},${px[1]},${px[2]})`;
-        if(col !== pageCol){ pageCol = col; document.documentElement.style.backgroundColor = col; document.body.style.backgroundColor = col; } }catch(_){} },
+        skyCol = col; pageBg(); }catch(_){} },
     blit(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'copy'; ctx.drawImage(c, 0, 0); ctx.restore(); }
   };
 })();
