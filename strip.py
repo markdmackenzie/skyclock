@@ -37,3 +37,6 @@ s2 = re.sub(r'\n{2,}', '\n', s2)
 open(out, 'w', encoding='utf-8').write(s2)
 json.dump({'build': build}, open(os.path.join(os.path.dirname(out) or '.', 'version.json'), 'w'), ensure_ascii=False)
 print(f'{build}: {len(s.encode()):,} -> {len(s2.encode()):,} bytes')
+# 6.08: the Full history list (history.json) is rebuilt with every publish
+import subprocess, sys
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'history.py')], check=False)

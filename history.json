@@ -1,0 +1,1432 @@
+[
+{
+"date": "2026-12-12",
+"summary": "A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.",
+"builds": [
+{
+"build": "6.08",
+"items": [
+"What’s new covers every build since you last opened the clock, however many there were.",
+"A Full history button lists every change since the first build."
+]
+},
+{
+"build": "6.07",
+"items": [
+"Updates no longer install on their own. When a new build is ready you’re asked, and after updating you can see what’s new."
+]
+},
+{
+"build": "6.06",
+"items": [
+"The clock sits in the true middle of the screen.",
+"The alarm bell lines up with the city name."
+]
+},
+{
+"build": "6.05",
+"items": [
+"The alarm list by the bell shows two lines at most: the next alarm and “+N more”."
+]
+},
+{
+"build": "6.04",
+"items": [
+"Home Screen app: the sky and panels reach the bottom of the screen (an iOS 26 bug had left a strip). Sunrise shows on time again."
+]
+},
+{
+"build": "6.03",
+"items": [
+"Tidier Alarms title."
+]
+},
+{
+"build": "6.02",
+"items": [
+"Red Spot — if the newest observation is over two years old, the spot sits at the front, right of centre, until fresher figures arrive"
+]
+},
+{
+"build": "6.01",
+"items": [
+"A new Jupiter, with the Great Red Spot turning with the real planet: it crosses the face in about five hours, then goes round the back."
+]
+},
+{
+"build": "6.00",
+"items": [
+"The city and alarm corners no longer run into the INFO tab."
+]
+}
+]
+},
+{
+"date": "2026-12-11",
+"summary": "Speed work; Venus and Mercury phases; alarm reliability (missed alarms, stacking); fireworks between the cloud layers; iPhone full-screen fixes.",
+"builds": [
+{
+"build": "5.99",
+"items": [
+"Updates held back near alarms or at night show an 'Update ready · tap to update' chip while the controls are up; coming back to the clock updates at once unless an alarm is ringing or due within 10 min"
+]
+},
+{
+"build": "5.98",
+"items": [
+"Web page — sky runs up behind the status bar (no black strip); the page behind the canvas takes the sky's bottom colour, so Safari's extra strip over the home indicator reads as sky"
+]
+},
+{
+"build": "5.97",
+"items": [
+"IPhone home-screen app — fill the whole screen when innerHeight comes back short (black band over the home-indicator strip)"
+]
+},
+{
+"build": "5.96",
+"items": [
+"Alarms that go off close together queue up: each rings in turn, and any you miss are listed when you come back."
+]
+},
+{
+"build": "5.95",
+"items": [
+"An unanswered ring that stops after 15 min takes every alarm that came due during it into one Missed alarms notice (none rings late)"
+]
+},
+{
+"build": "5.94",
+"items": [
+"Fireworks picked from the knob menu play whatever the weather (only the hourly show is called off by rain or snow)"
+]
+},
+{
+"build": "5.93",
+"items": [
+"Fireworks burst between the cloud layers (behind low cloud and fog, in front of middle and high cloud); called off in rain or snow, and not started then"
+]
+},
+{
+"build": "5.91",
+"items": [
+"Ghost-click guard (add alarm no longer deletes it; long-press menu stays open; ring buttons don't click through); dial hand beats AM/PM label; hour drag rounds; ring stops after 15 min as missed, queued alarms ring after; nightstand tip by device time and never over panels; Bubble labels avoid the bubbles; Bubble/Neon Modern follow 24-hour; robustness: 15 s fetch timeout, Starlink keeps good data, location watchdog, search keeps region, bench Restore is harmless, wake-lock race, per-zone offset cache, spring-forward alarms, no 404 city tiles, reset/delete toasts, updater fallback; hand shadows retired"
+]
+},
+{
+"build": "5.90",
+"items": [
+"Whole discs occlude: the Moon hides planets and stars behind it; Venus and Mercury hide stars and farther planets"
+]
+},
+{
+"build": "5.89",
+"items": [
+"A crescent Venus or Mercury hides the stars behind its dark side"
+]
+},
+{
+"build": "5.88",
+"items": [
+"Venus and Mercury show phases (lit part turned to the sun) and grow/shrink with distance (range compressed to about half of real)"
+]
+},
+{
+"build": "5.87",
+"items": [
+"Performance — watermark and Meridian second hand drawn after the kept ink (no per-frame rebuilds); hour/minute hands kept; living sun painted with the background (no 12 fps floor); rain splashes 20 fps; 10 fps rain/glass and ~1 fps clouds while dimmed; no redundant clear; ISS time string and system time format cached"
+]
+},
+{
+"build": "5.86",
+"items": [
+"Alarms ring only on time; one due while the clock wasn't running is switched off and shown in a Missed alarm notice instead of ringing late"
+]
+},
+{
+"build": "5.85",
+"items": [
+"Alarm reliability and safety — no auto-update reload near alarms or at night; alarms follow time-zone changes; keep-awake note on the alarm page; second-tab alarm sync; saved alarms and place validated; place names escaped; iOS audio unlock on touch end"
+]
+},
+{
+"build": "5.84",
+"items": [
+"Sky labels keep clear of the other bodies (planets, moon, sun, ISS, named stars), not just of other labels"
+]
+},
+{
+"build": "5.83",
+"items": [
+"Background (sky, still stars, planets, moon, sun glow) painted ~once a second into a stored picture and copied each frame; twinkling low stars and the living sun disc drawn every frame"
+]
+},
+{
+"build": "5.82",
+"items": [
+"Glass reads the stage once (small copy feeds both lenses and blur), ~5x a second; 12 Hour Simple hour hand without shadow; Keep screen awake lists On first"
+]
+},
+{
+"build": "5.81",
+"items": [
+"Clouds — rebuilt 5x a second (was ~12, slower when frames run slow), scaled up once per build and copied each frame; frame rate for clouds alone matches the rebuild rate"
+]
+},
+{
+"build": "5.80",
+"items": [
+"Ink — the coloured still ink (numerals, ticks, labels, place, bell) is kept and reused; rebuilt only when it changes (colours, minute, layout, dimming, labels) or once a second; only the Meridian hands are coloured each frame"
+]
+},
+{
+"build": "5.79",
+"items": [
+"Ink — the sky is read back every 15 s (was twice a second), sooner on face/size/place/weather/dimming/label changes; colours ease toward the last sample every frame without reading back"
+]
+},
+{
+"build": "5.78",
+"items": [
+"Perf — frame timing with a quality level (glass resolution, blur re-read rate, drop counts, wiper 30 fps when slow); rain/glass at 20 fps; bench readout of where frame time goes"
+]
+},
+{
+"build": "5.77",
+"items": [
+"Publish a stripped index.html (comments and indentation removed, code unchanged) built from skyclock-src.html by strip.py; number-grid code removed"
+]
+},
+{
+"build": "5.76",
+"items": [
+"Glass — the view through the wet glass keeps refreshing while the wiper sweeps (the rain behind it no longer stands still)"
+]
+}
+]
+},
+{
+"date": "2026-12-10",
+"summary": "Battery work; twenty-plus clock faces; weather whimsy (meteors, frost, fog wiper, fireflies, green flash); alarms with eight sounds; rain and snow on the glass with a wiper; a random face each day.",
+"builds": [
+{
+"build": "5.75",
+"items": [
+"Alarm editor — tap the hour or minutes for a drag wheel (current value centred, neighbours above/below, flick and settle)"
+]
+},
+{
+"build": "5.74",
+"items": [
+"Alarm editor — tapping the digits no longer opens the hour/minute grid; only AM/PM is tappable"
+]
+},
+{
+"build": "5.73",
+"items": [
+"Fresh weather whenever you return to the app; 'Weather updated N min ago' in the weather info"
+]
+},
+{
+"build": "5.72",
+"items": [
+"IPad speed — pixel budget for big screens, drop/flake counts capped, lighter glass layers when big or slow; longer wiper; 'Random clock face' in the animation menu"
+]
+},
+{
+"build": "5.71",
+"items": [
+"Wiper reaches past the top edge (a Small clock is wiped whole; only the top corners stay wet); a fresh wipe after turning the phone"
+]
+},
+{
+"build": "5.70",
+"items": [
+"Style picker regrouped — face, size and 'Random style daily' toggle (mirrors Settings), divider, then Seconds"
+]
+},
+{
+"build": "5.69",
+"items": [
+"Daily style change — opening or returning to the clock after 3 AM goes straight to the new face (fade only when on screen at 3 AM)"
+]
+},
+{
+"build": "5.68",
+"items": [
+"Automatic daily clock style — at 3 AM the clock fades out and back as a random face and size (setting, on by default)"
+]
+},
+{
+"build": "5.67",
+"items": [
+"12 Hour Simple face — a 45° window on a 12-hour dial, a short spade hour hand"
+]
+},
+{
+"build": "5.66",
+"items": [
+"Neon Modern face (neon numerals in orbit, hot-to-cool reading order); clock stays clear of the style picker while choosing"
+]
+},
+{
+"build": "5.65",
+"items": [
+"Auto-wipe every 4 minutes while the glass has any water or snow; a manual wipe restarts the count; none on dry glass"
+]
+},
+{
+"build": "5.64",
+"items": [
+"Snow on the glass — flakes sized by intensity melt, then linger, then stay; cover builds more low than high with a deep bottom drift; wiper clears it (ridge at the arc)"
+]
+},
+{
+"build": "5.63",
+"items": [
+"Thicker, more solid wiper blade; slower sweeps with a very short beat between"
+]
+},
+{
+"build": "5.62",
+"items": [
+"Smoother wiper — own clock capped per frame, slower (1.2 s across, a beat, 1.2 s back); glass blur sources cached so frames stay quick"
+]
+},
+{
+"build": "5.61",
+"items": [
+"Rain on glass survives rotation — wetness and drops are stretched onto the new screen shape"
+]
+},
+{
+"build": "5.60",
+"items": [
+"Wiper does a full cycle (across and back); pivot far below the screen — clears the lower part, leaves an arc at the top"
+]
+},
+{
+"build": "5.59",
+"items": [
+"Rain on glass — denser windshield drops with splashes and lens refraction, thicker wetting; a swipe no longer also wakes the labels"
+]
+},
+{
+"build": "5.58",
+"items": [
+"Rain on the glass — the clock face slowly wets and blurs in rain, beads and runs; swipe to wipe; off while dimmed; setting (on by default)"
+]
+},
+{
+"build": "5.57",
+"items": [
+"Fireworks leave no stains — trails fade fully (8-bit floor cleared), and the layer fades out as soon as the show ends"
+]
+},
+{
+"build": "5.56",
+"items": [
+"Klaxon (loud) alarm sound — full volume from the start"
+]
+},
+{
+"build": "5.55",
+"items": [
+"Alarms in another year labelled 'Dec 2, 2027'"
+]
+},
+{
+"build": "5.54",
+"items": [
+"Alarm day labels in white"
+]
+},
+{
+"build": "5.53",
+"items": [
+"Alarm day labels as plain gold text on the baseline (no button frame), still tappable"
+]
+},
+{
+"build": "5.52",
+"items": [
+"Alarm list rows — time, day pill and switch share one bottom line (the time's baseline)"
+]
+},
+{
+"build": "5.51",
+"items": [
+"Second hand setting moves from Settings into the clock style picker"
+]
+},
+{
+"build": "5.50",
+"items": [
+"Large/Small centred vertically in the style picker's size switch"
+]
+},
+{
+"build": "5.49",
+"items": [
+"Alarm list rows — one baseline for time, AM/PM and day; switch centred on the time; name and time aligned left"
+]
+},
+{
+"build": "5.48",
+"items": [
+"Small analog faces share the digital faces' top-right corner"
+]
+},
+{
+"build": "5.47",
+"items": [
+"Small digital faces — corner gap doubled; wider astronaut loop"
+]
+},
+{
+"build": "5.46",
+"items": [
+"'with help from Claude' under the copyright line"
+]
+},
+{
+"build": "5.45",
+"items": [
+"Restore default settings — one tap, no note"
+]
+},
+{
+"build": "5.44",
+"items": [
+"Gentler Restore defaults wording"
+]
+},
+{
+"build": "5.43",
+"items": [
+"Small digital faces tucked into the corner (equal top/right gap, snug astronaut loop); cleaner style picker with Large/Small; Restore defaults in Settings"
+]
+},
+{
+"build": "5.42",
+"items": [
+"Small clock size shrinks the digital faces too; placement keeps the Flip astronaut's orbit on screen"
+]
+},
+{
+"build": "5.41",
+"items": [
+"Portrait — location gadget and alarm corner sit above the INFO tab's row; collision logic removed"
+]
+},
+{
+"build": "5.40",
+"items": [
+"24 Hour Simple hub without the white ring"
+]
+},
+{
+"build": "5.39",
+"items": [
+"24 Hour Simple rim at half the opacity"
+]
+},
+{
+"build": "5.38",
+"items": [
+"Alarm times beside the bell as 'day time', two then '+N more'; the block steps up clear of the INFO tab"
+]
+},
+{
+"build": "5.37",
+"items": [
+"24 Hour Simple rim down to a one-device-pixel hairline at low opacity"
+]
+},
+{
+"build": "5.36",
+"items": [
+"Bubble face back to 5.33 (lens dome, tilt and extra curve removed)"
+]
+},
+{
+"build": "5.35",
+"items": [
+"Clock size setting — Small puts the clock in the upper-right quarter (analog faces shrink, digital faces move); watermark follows"
+]
+},
+{
+"build": "5.34",
+"items": [
+"Time format setting; alarm day labels and month date picker; ink legibility at dusk (threshold, halo); Bubble lens dome; living sun; 24 Hour Simple rim; no contacts autofill on alarm label"
+]
+},
+{
+"build": "5.33",
+"items": [
+"Dial alarm bells gold within 12 hours, grey 12-24 hours out"
+]
+},
+{
+"build": "5.32",
+"items": [
+"Dial alarm bells at half strength when the alarm is more than one hour-hand lap away"
+]
+},
+{
+"build": "5.31",
+"items": [
+"Rain plinks off and snow caps on the Bubble face's bubbles"
+]
+},
+{
+"build": "5.30",
+"items": [
+"Alarms — any number (or none), each with its own name, time, switch and sound; add, long-press to edit or delete; list scrolls"
+]
+},
+{
+"build": "5.29",
+"items": [
+"Bubble — one lighting model (backlit by the sun, neutral glass at night and under cloud); the 5.27 reflection option removed"
+]
+},
+{
+"build": "5.28",
+"items": [
+"Bubble lit from behind by the sun (glow, transmitted light, rim, caustic); Bubble is the default face"
+]
+},
+{
+"build": "5.27",
+"items": [
+"Bubble — sun reflection only when the sun is up and not behind cloud; rim lit on the side nearest the sun"
+]
+},
+{
+"build": "5.26",
+"items": [
+"Bubble — the sun's reflection sits on the far side from the sun"
+]
+},
+{
+"build": "5.25",
+"items": [
+"Bubble — the sun's reflection fades with cloud cover"
+]
+},
+{
+"build": "5.24",
+"items": [
+"Bubble — faint rim, softer glint, and the highlight reflects the real sun (direction and colour)"
+]
+},
+{
+"build": "5.23",
+"items": [
+"Seven synthesized alarm sounds with a Sound menu and preview on the alarm page"
+]
+},
+{
+"build": "5.22",
+"items": [
+"Bubble — glass-dome bubbles with the numbers wrapped onto the curve (light, smaller, gentle curve)"
+]
+},
+{
+"build": "5.21",
+"items": [
+"Bubble — the dial disc back; no hub or threads"
+]
+},
+{
+"build": "5.20",
+"items": [
+"Alarm bells round the dial where the hour hand will be when each rings (labels awake only)"
+]
+},
+{
+"build": "5.19",
+"items": [
+"Bubble — a faint ring hub and thin grey threads to the bubbles"
+]
+},
+{
+"build": "5.18",
+"items": [
+"Bubble — the seconds in a bubble too"
+]
+},
+{
+"build": "5.16",
+"items": [
+"Bubble face — hour and minute as numbers in bubbles where the hand tips would be, silver ball seconds; numbers centred on their ink"
+]
+},
+{
+"build": "5.15",
+"items": [
+"Raindrops lighter (15-45 % grey), 60 % opacity, half as long"
+]
+},
+{
+"build": "5.14",
+"items": [
+"Raindrops in four plain greys (25-75 %), all at 75 % opacity"
+]
+},
+{
+"build": "5.13",
+"items": [
+"24 Hour Simple — no edge lines on the window"
+]
+},
+{
+"build": "5.12",
+"items": [
+"24 Hour Simple — thin orange hand from the centre to the tick ends, hub restored"
+]
+},
+{
+"build": "5.11",
+"items": [
+"24 Hour Simple becomes a turning two-hour window; the dial disc shows only inside it"
+]
+},
+{
+"build": "5.10",
+"items": [
+"24 Hour Simple face — only the three hour numbers nearest the hand, crossfading on the hour"
+]
+},
+{
+"build": "5.09",
+"items": [
+"Copyright credit under the build line in Settings"
+]
+},
+{
+"build": "5.08",
+"items": [
+"Alarm list — close box, dividers and switches share one right edge"
+]
+},
+{
+"build": "5.07",
+"items": [
+"Alarm page closes with the same × box as the other overlays"
+]
+},
+{
+"build": "5.06",
+"items": [
+"Alarm bell always has a grey outline; grey fill when set, gold while the labels are awake"
+]
+},
+{
+"build": "5.05",
+"items": [
+"Alarm editor — no header or hint, tighter frame, dial AM/PM flips, fixed-width digits"
+]
+},
+{
+"build": "5.04",
+"items": [
+"24 Hour face shows the digital time below the dial while the labels are awake"
+]
+},
+{
+"build": "5.03",
+"items": [
+"Alarms (bell, alarm page with analog/digital setting, ring overlay with snooze/reset/dismiss, native hook) and a 24-hour face"
+]
+},
+{
+"build": "5.02",
+"items": [
+"Temperature back to the city's light weight, keeping the larger size"
+]
+},
+{
+"build": "5.01",
+"items": [
+"Filled neon second dot, smaller fireflies, one radiant for the meteor demo, smaller tab with bullets, bolder temperature, ragged leaves"
+]
+},
+{
+"build": "5.00",
+"items": [
+"New second hands — Neon's orbiting pink ring, Candy's swirl lollipop, Celestial's Apollo CSM in orbit, nose first"
+]
+},
+{
+"build": "4.99",
+"items": [
+"Animation menu gains meteor shower, green flash, fireflies, leaves, petals, frost; long-press anywhere on a digital face's box"
+]
+},
+{
+"build": "4.98",
+"items": [
+"Fog on the glass wiped by the sweep hand, sun-cast and lightning hand shadows, fireflies, leaves and petals, green flash"
+]
+},
+{
+"build": "4.97",
+"items": [
+"Meteor showers, frost on the digital box, wind on hand/box snow and splashes; box snow builds and sloughs"
+]
+},
+{
+"build": "4.96",
+"items": [
+"Rain splashes on and snow settles on top of the digital faces' box"
+]
+},
+{
+"build": "4.95",
+"items": [
+"Flip's second hand is Bruce McCandless on his MMU, floating round the dial, always upright"
+]
+},
+{
+"build": "4.94",
+"items": [
+"Review fixes (frame errors, GPS race, ink, hand weather per face); digital faces share one centred box, no dial disc; Flip gets a wrapper and a second hand"
+]
+},
+{
+"build": "4.93",
+"items": [
+"Celestial style — stars at 12, 3, 6 and 9 only"
+]
+},
+{
+"build": "4.92",
+"items": [
+"Three digital clock styles — LED (1970s red), LCD (small, with seconds and day), Flip (cards in the lower right that flip each minute)"
+]
+},
+{
+"build": "4.91",
+"items": [
+"Night dimming keeps a night sky (sky 20 %, stars, planets and weather 50 %) and hides the second hand (clock then redraws about once a second)"
+]
+},
+{
+"build": "4.90",
+"items": [
+"Code clean-up — dead code and CSS removed (old moon model, unused helpers, legacy labels switch, picker two-column leftovers, debug hooks), one shared smoothstep; tone/wash/facing easing by elapsed time (fixes slow ink tone changes after 4.89's pacing)"
+]
+},
+{
+"build": "4.89",
+"items": [
+"Battery — paced redraws (20 fps sweep, 1/s when still, 60 only when touching/animating), ink tone sampled 2×/s and composited only where there is ink, 2× resolution cap, darker night dimming, update check every 30 min via version.json; live weather changes cross-fade over 20 s; 10-day forecast back in the picker"
+]
+},
+{
+"build": "4.88",
+"items": [
+"When following the device location, poll it every 5 minutes (and on return to the app); time zone read fresh for each fix"
+]
+},
+{
+"build": "4.87",
+"items": [
+"Drop Diver and Hairline (14 styles); lighter style picker: name, count, arrows, Cancel / Choose"
+]
+},
+{
+"build": "4.86",
+"items": [
+"Sixteen clock styles (Meridian + 15) with a Settings row and a full-screen picker that previews each style live on the clock"
+]
+},
+{
+"build": "4.85",
+"items": [
+"Night-dimming tip has a single Dismiss button; dimming by double-tap retires the tip"
+]
+}
+]
+},
+{
+"date": "2026-12-09",
+"summary": "Ink that takes its colour from the sky; a redesigned location picker with forecast and a mini live clock; rain on the hands.",
+"builds": [
+{
+"build": "4.84",
+"items": [
+"Night dimming leaves the dial's white wash at full strength"
+]
+},
+{
+"build": "4.83",
+"items": [
+"Picker re-reads safe-area insets on every layout (tray no longer hidden under the status bar); redraw after a canvas resize"
+]
+},
+{
+"build": "4.82",
+"items": [
+"INFO + WEATHER + SETTINGS tab keeps one size regardless of Text size"
+]
+},
+{
+"build": "4.81",
+"items": [
+"Sky labels never land on the location gadget (step further out, or skip)"
+]
+},
+{
+"build": "4.80",
+"items": [
+"Picker city name never runs under the heart/close buttons; in very narrow panels it sits below them and the date wraps"
+]
+},
+{
+"build": "4.79",
+"items": [
+"Dimmer, smaller stars in the picker's mini clock"
+]
+},
+{
+"build": "4.78",
+"items": [
+"Picker thumbnail is a live mini phone view of the clock in that city (sky, weather, sun, dial, hands at local time); tapping it returns to the clock"
+]
+},
+{
+"build": "4.77",
+"items": [
+"Picker safe-area insets counted once (globe fills its zone, tray fully visible; divider keeps room for all six buttons); narrow details stack the thumbnail above the list; sunrise/sunset wrap; title clear of the buttons"
+]
+},
+{
+"build": "4.76",
+"items": [
+"Picker globe 60% / details 40% in one column; draggable divider sets the globe between 40% and 80% (remembered; double-click resets)"
+]
+},
+{
+"build": "4.75",
+"items": [
+"Picker details — sunrise/sunset in the time lockup; live sky thumbnail beside temperature, conditions, wind, humidity, cloud cover, precipitation"
+]
+},
+{
+"build": "4.74",
+"items": [
+"Picker shows a 5-day forecast; globe zone always fits the six-button tray; panel takes the height the globe can't use; squarish windows pick panel-below or beside, whichever gives the bigger globe"
+]
+},
+{
+"build": "4.73",
+"items": [
+"Some raindrops splash on the hands; snow settles on them, slides off as they turn steep, melts after"
+]
+},
+{
+"build": "4.72",
+"items": [
+"Picker time and date on one line (date wraps under when it won't fit)"
+]
+},
+{
+"build": "4.71",
+"items": [
+"Picker tray drawn over city dots and labels; labels keep clear of the whole tray"
+]
+},
+{
+"build": "4.70",
+"items": [
+"Tab reads INFO + WEATHER + SETTINGS (stacks when it won't fit, clear of the location gadget); picker +/- zoom in place after panning"
+]
+},
+{
+"build": "4.69",
+"items": [
+"Picker globe tilts ±23.5° on vertical drag with a detent at 0°; bench playback no longer holds labels up"
+]
+},
+{
+"build": "4.68",
+"items": [
+"10-day forecast in the location picker; panel sized to its content, globe gets the rest"
+]
+},
+{
+"build": "4.67",
+"items": [
+"Adaptive ink — one tone for the whole clock (from the sky behind the dial, with hysteresis), flipping locally only where the sky is clearly lighter or darker; switch-over set lower so dusky skies get dark walnut"
+]
+},
+{
+"build": "4.66",
+"items": [
+"Flags from flagcdn again (CORS mode, or as a page image over the globe if refused) — flag sprite removed; Saturn: no ring shadows on the globe, a soft gap where the back of the rings meets the globe, hairline edges on the front of the rings"
+]
+},
+{
+"build": "4.65",
+"items": [
+"Fix adaptive ink freezing on iPhone (cross-origin flag tainted the canvas) — flags now from our own sprite (flags.png, flag-icons); time-of-day fallback if the sky can't be read; dial wash opacity follows the sky behind it; ink accounts for the wash and blends less through mid-tones"
+]
+},
+{
+"build": "4.64",
+"items": [
+"Sun and Moon labels (tappable, like the planets); fix: the INFO + WEATHER tab now really takes its colour from the sky"
+]
+},
+{
+"build": "4.63",
+"items": [
+"Adaptive ink — numerals, ticks, hands, hub, city and temperature, sky labels and the INFO + WEATHER tab take their colour from the sky behind them, point by point"
+]
+},
+{
+"build": "4.62",
+"items": [
+"Hummingbirds only turn round after hovering still for at least half a second"
+]
+},
+{
+"build": "4.61",
+"items": [
+"Hummingbirds in the hovering posture (body tilted up, tail down, wings swept up and back, level bill)"
+]
+},
+{
+"build": "4.60",
+"items": [
+"With Animations off, the whimsical animations still play from the knob menu (they just don't start on their own)"
+]
+},
+{
+"build": "4.59",
+"items": [
+"Daytime UFO abducts a hummingbird; Settings → Animations (on by default; off hides all but ISS and Starlink); animations menu centred vertically, at most 80% tall, scrolls"
+]
+},
+{
+"build": "4.58",
+"items": [
+"UFO can appear at any time of day (at most two a day, none on ~30% of days); beam softer in daylight"
+]
+},
+{
+"build": "4.57",
+"items": [
+"Raindrops in a mix of greys, dark to near-white, so rain reads against any cloud"
+]
+},
+{
+"build": "4.56",
+"items": [
+"Rain a touch whiter"
+]
+},
+{
+"build": "4.55",
+"items": [
+"Rain and drizzle streaks finer, fainter and shorter"
+]
+},
+{
+"build": "4.54",
+"items": [
+"Rain and drizzle are grey instead of white"
+]
+},
+{
+"build": "4.53",
+"items": [
+"Rain and drizzle fall faster with longer streaks (drizzle looked like snow)"
+]
+},
+{
+"build": "4.52",
+"items": [
+"The info panel title reads INFO + WEATHER"
+]
+},
+{
+"build": "4.51",
+"items": [
+"The INFO tab reads INFO + WEATHER"
+]
+},
+{
+"build": "4.50",
+"items": [
+"Tapping another tray button in the picker closes the favorites list"
+]
+},
+{
+"build": "4.49",
+"items": [
+"UFO is a saucer all the way in and settles off the dial; location-arrow icon for current location in the picker"
+]
+},
+{
+"build": "4.48",
+"items": [
+"Remove the glass glare over the top of the sky"
+]
+}
+]
+},
+{
+"date": "2026-12-08",
+"summary": "Night dimming; the native iPhone project; the UFO; Starlink trains; Jupiter's moons with eclipses and transits.",
+"builds": [
+{
+"build": "4.47",
+"items": [
+"The glass glare fades out in night dimming"
+]
+},
+{
+"build": "4.46",
+"items": [
+"Galilean moons — occultations behind the disc, eclipses in Jupiter's shadow, transits with their shadows on the cloud tops; true scale across the disc"
+]
+},
+{
+"build": "4.45",
+"items": [
+"The ISS first appears when the countdown reaches zero (real and demo passes); Starlink demo starts in view and climbing; trains a little brighter"
+]
+},
+{
+"build": "4.44",
+"items": [
+"Starlink trains (CelesTrak last-30-days launches); tap cards for the ISS and Starlink; ISS and Starlink in the animations menu (ISS with a 10 s countdown and a random pass); UFO beam fades smoothly and settles clear of planets"
+]
+},
+{
+"build": "4.43",
+"items": [
+"UFO animation — rare at night (at most two a night), approaches from the distance, beams down, leaves fast; in the knob menu"
+]
+},
+{
+"build": "4.42",
+"items": [
+"IOS app project (Capacitor) in native/, with icon, launch screen and Mac setup guide; location works inside the app"
+]
+},
+{
+"build": "4.41",
+"items": [
+"In night dimming, a single tap brings back full brightness with the labels; it dims again as they fade"
+]
+},
+{
+"build": "4.40",
+"items": [
+"The one-time night-dimming tip stays until answered"
+]
+},
+{
+"build": "4.39",
+"items": [
+"Night dimming — double-tap the sky at night dims the sky to 50% and the dial to 25%; brightens gradually at dawn; setting (on by default) and a one-time tip"
+]
+},
+{
+"build": "4.38",
+"items": [
+"Tapping the test bench bar no longer wakes the UI, so the first tap on a tab isn't lost on iOS"
+]
+},
+{
+"build": "4.37",
+"items": [
+"Clouds drift twice as fast for a given wind speed"
+]
+}
+]
+},
+{
+"date": "2026-12-07",
+"summary": "Device location named after the nearest town; test bench in the app; long-press animations menu; robustness sweep.",
+"builds": [
+{
+"build": "4.36",
+"items": [
+"Robustness sweep — 'weather not available' instead of endless loading, guarded pointer capture, bounded icon cache"
+]
+},
+{
+"build": "4.35",
+"items": [
+"Long-press the dial knob for an animations menu (plays 2 s after choosing)"
+]
+},
+{
+"build": "4.34",
+"items": [
+"Test bench inside the app (Settings → Test bench); retire test.html and weather.html"
+]
+},
+{
+"build": "4.32",
+"items": [
+"Name a device location after the nearest town (flag + region), not 'Current location'"
+]
+}
+]
+},
+{
+"date": "2026-12-06",
+"summary": "One info-card layout; the Settings panel; favourites; text size.",
+"builds": [
+{
+"build": "4.31",
+"items": [
+"Text size setting (Regular / Large); location picker details scroll under a pinned name, heart and close"
+]
+},
+{
+"build": "4.28",
+"items": [
+"Settings panel (units, sky labels, weather, second hand, keep awake, opening location); favorites in the location picker"
+]
+},
+{
+"build": "4.27",
+"items": [
+"Time zone shown as UTC offset only when the browser has no real zone name"
+]
+},
+{
+"build": "4.26",
+"items": [
+"One info-card layout for the info panel, sky-object overlay and location picker"
+]
+}
+]
+},
+{
+"date": "2026-12-05",
+"summary": "Moon corona, first-tap fixes on iPhone, ray-traced Saturn, globe atmosphere.",
+"builds": [
+{
+"build": "4.25",
+"items": [
+"Touches in the location picker don't wake the clock UI (iOS first-tap fix)"
+]
+},
+{
+"build": "4.24",
+"items": [
+"One tap on a search result selects it and closes search"
+]
+},
+{
+"build": "4.20",
+"items": [
+"ISS alert clears the city label; ray-traced Saturn with shadows; globe atmosphere rim; tap city name opens the picker"
+]
+},
+{
+"build": "4.19",
+"items": [
+"ISS alert a third smaller, no edge arrow, tighter centred box"
+]
+},
+{
+"build": "4.18",
+"items": [
+"Location picker covers the open info panel too"
+]
+},
+{
+"build": "4.17",
+"items": [
+"Space after the flag in the info panel; build number without 'step'"
+]
+},
+{
+"build": "4.15",
+"items": [
+"INFO tab without chevron, centred; overlay body pictures 50% larger"
+]
+},
+{
+"build": "4.14",
+"items": [
+"Tapping a sky body opens its info without waking the labels"
+]
+}
+]
+},
+{
+"date": "2026-12-04",
+"summary": "Map polish and place search, then live weather — clouds, fog, rain, snow, storms and hail — on the real clock. City and temperature lockup.",
+"builds": [
+{
+"build": "4.13",
+"items": [
+"Moon corona in thin mid cloud; testbed Moonlit button and corona preset"
+]
+},
+{
+"build": "4.12",
+"items": [
+"A little more space under section names in the info panel"
+]
+},
+{
+"build": "4.11",
+"items": [
+"Overlay × closes on the first tap and doesn't wake the labels"
+]
+},
+{
+"build": "4.10",
+"items": [
+"Even divider spacing, bolder overlay title and boxed close, one 5-button tray, city name beside Close"
+]
+},
+{
+"build": "4.06",
+"items": [
+"Remove the 'tap globe to select' hint"
+]
+},
+{
+"build": "4.05",
+"items": [
+"Centred moon labels, layout test section removed, local time under city, brighter daytime dial fill"
+]
+},
+{
+"build": "4.01",
+"items": [
+"ISS, satellites and shooting stars pass behind clouds"
+]
+},
+{
+"build": "4.00",
+"items": [
+"City and temperature always shown; globe fades in with the overlay"
+]
+},
+{
+"build": "3.99",
+"items": [
+"Temperature only at rest; globe and city fade in with the overlay"
+]
+},
+{
+"build": "3.98",
+"items": [
+"Weather line in the location picker; hummingbirds only in daylight and fair weather"
+]
+},
+{
+"build": "3.96",
+"items": [
+"Live weather drawn on the real clock"
+]
+},
+{
+"build": "3.95",
+"items": [
+"Rain, hail and snow stay spread across the screen in strong wind"
+]
+},
+{
+"build": "3.94",
+"items": [
+"Thunderstorms (lightning) and hail on the weather test page"
+]
+},
+{
+"build": "3.93",
+"items": [
+"Snow, snow grains and snow showers on the weather test page"
+]
+},
+{
+"build": "3.92",
+"items": [
+"Rain and drizzle on the weather test page"
+]
+},
+{
+"build": "3.91",
+"items": [
+"Fog and haze on the weather test page"
+]
+},
+{
+"build": "3.90",
+"items": [
+"Weather test page with first cloud layers"
+]
+},
+{
+"build": "3.87",
+"items": [
+"Planet labels open the info overlay too"
+]
+},
+{
+"build": "3.86",
+"items": [
+"Place search in the location picker"
+]
+},
+{
+"build": "3.85",
+"items": [
+"No tile seams near the poles (wider overlap in coast tiles)"
+]
+},
+{
+"build": "3.84",
+"items": [
+"Evenly spread cities, complete state lines, no borders over water, no coarse outlines along detailed coasts"
+]
+},
+{
+"build": "3.82",
+"items": [
+"Capitals in bold in the location picker"
+]
+},
+{
+"build": "3.81",
+"items": [
+"Fix stripes from outlines crossing the 180° meridian (rebuilt coast tiles)"
+]
+}
+]
+},
+{
+"date": "2026-12-03",
+"summary": "Location picker globe with coastlines, borders and cities; app icon; ISS passes; whimsical animations; weather with a forecast.",
+"builds": [
+{
+"build": "3.80",
+"items": [
+"Humidity trend arrow"
+]
+},
+{
+"build": "3.79",
+"items": [
+"Seamless clock/panel edge, shorter wind line"
+]
+},
+{
+"build": "3.77",
+"items": [
+"Weather section with 10-day forecast in the info panel"
+]
+},
+{
+"build": "3.76",
+"items": [
+"Panel minimum width (rotation fix), ISS card on touch within the hour"
+]
+},
+{
+"build": "3.75",
+"items": [
+"Centred close button, automatic new-build check"
+]
+},
+{
+"build": "3.74",
+"items": [
+"Info panel header and close button pinned while scrolling"
+]
+},
+{
+"build": "3.73",
+"items": [
+"Shooting stars and satellites twice as often"
+]
+},
+{
+"build": "3.72",
+"items": [
+"Whimsical animations back, ISS alert polish, orbit-data line only when stale"
+]
+},
+{
+"build": "3.69",
+"items": [
+"International Space Station section with the next 5 passes"
+]
+},
+{
+"build": "3.68",
+"items": [
+"Streamlined icon with a thin crescent moon"
+]
+},
+{
+"build": "3.67",
+"items": [
+"Close button, date line in picker, portrait clock kept below the status-bar blur"
+]
+},
+{
+"build": "3.64",
+"items": [
+"State/province lines, 24 cities per view"
+]
+},
+{
+"build": "3.63",
+"items": [
+"Detailed coastlines + borders from 3.5x, zoom to 36x, city and coast tiles"
+]
+},
+{
+"build": "3.58",
+"items": [
+"Published."
+]
+},
+{
+"build": "3.56",
+"items": [
+"Published."
+]
+}
+]
+},
+{
+"date": "2026-12-02",
+"summary": "First published builds of the rebuild.",
+"builds": [
+{
+"build": "3.54",
+"items": [
+"Published."
+]
+},
+{
+"build": "3.50",
+"items": [
+"Published."
+]
+},
+{
+"build": "3.49",
+"items": [
+"Published."
+]
+}
+]
+}
+]

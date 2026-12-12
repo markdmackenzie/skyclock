@@ -426,6 +426,10 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #unList li + li{margin-top:7px}
 #unList .unB{list-style:none;margin-left:-18px;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,0.5)}
 #unList .unB:not(:first-child){margin-top:14px}
+#unList .unD{list-style:none;margin:16px 0 0 -18px;font-size:13px;letter-spacing:.12em;color:#ffc93c}
+#unList .unD:first-child{margin-top:0}
+#unList .unS{list-style:none;margin:3px 0 4px -18px;font-size:13px;color:rgba(255,255,255,0.6);font-style:italic}
+#unList .unNote{list-style:none;margin-left:-18px;color:rgba(255,255,255,0.6)}
 #unBtns{display:flex;gap:10px}
 #unBtns button{flex:1;height:50px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer;color:#fff;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.22)}
 #unBtns button.go{background:#e0a91c;border-color:#e0a91c;color:#111}
@@ -675,7 +679,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.07 · 2026-12-12';
+const BUILD = '6.08 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8131,6 +8135,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.08', ['What’s new covers every build since you last opened the clock, however many there were.', 'A Full history button lists every change since the first build.']],
   ['6.07', ['Updates no longer install on their own. When a new build is ready you’re asked, and after updating you can see what’s new.']],
   ['6.06', ['The clock sits in the true middle of the screen.', 'The alarm bell lines up with the city name.']],
   ['6.05', ['The alarm list by the bell shows two lines at most: the next alarm and “+N more”.']],
@@ -8149,8 +8154,9 @@ const Updater = (()=>{
   function show(m){ mode = m; list.style.display = 'none'; main.style.display = '';
     if(m === 'ready'){ $u('unTitle').textContent = 'UPDATE READY'; main.textContent = 'Sky Clock ' + pending; b1.textContent = 'Update'; b2.textContent = 'Later'; }
     if(m === 'done'){ $u('unTitle').textContent = 'UPDATED'; main.textContent = 'Sky Clock ' + ver(BUILD).split(' ')[0]; b1.textContent = 'OK'; b2.textContent = 'What’s new'; }
-    if(m === 'news'){ $u('unTitle').textContent = 'WHAT’S NEW'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; b2.style.display = 'none'; }
-    b2.style.display = m === 'news' ? 'none' : ''; note.classList.add('open'); }
+    if(m === 'news'){ $u('unTitle').textContent = 'WHAT’S NEW'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; b2.textContent = 'Full history'; }
+    if(m === 'history'){ $u('unTitle').textContent = 'FULL HISTORY'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; }
+    b2.style.display = m === 'history' ? 'none' : ''; list.scrollTop = 0; note.classList.add('open'); }
   function hide(){ note.classList.remove('open'); mode = ''; }
   let from = null;
   b1.addEventListener('click', ()=>{ if(mode === 'ready') go(pending); else hide(); });
@@ -8158,12 +8164,26 @@ const Updater = (()=>{
     if(mode === 'ready'){ ls('skyclock.updLater', JSON.stringify({ build: pending, at: Date.now(), sid: SID })); hide(); }
     else if(mode === 'done'){ const since = num(from), upto = num(BUILD);
       const rows = CHANGES.filter(([b]) => num(b) > since && num(b) <= upto), many = rows.length > 1;
-      list.innerHTML = (rows.length ? rows : CHANGES.slice(0, 1)).map(([b, items]) => (many ? `<li class="unB">${b}</li>` : '') + items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('');
-      show('news'); } });
+      // 6.08: older than the notes kept here — say there's more, under Full history
+      const older = since && since < num(CHANGES[CHANGES.length - 1][0]) - 0.001;
+      list.innerHTML = (rows.length ? rows : CHANGES.slice(0, 1)).map(([b, items]) => (many ? `<li class="unB">${b}</li>` : '') + items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')
+        + (older ? `<li class="unNote">…and earlier changes since ${escHTML(ver(from).split(' ')[0])} — see Full history.</li>` : '');
+      show('news'); }
+    else if(mode === 'news') history(); });
+  /** 6.08: every build since the first, from history.json on our site (rebuilt with each publish). Network: GitHub Pages
+      only — blocked in the Claude preview, where it says it can't load. */
+  async function history(){
+    list.innerHTML = '<li class="unNote">Loading…</li>'; show('history');
+    try{ const r = await fetch('history.json?b=' + encodeURIComponent(ver(BUILD).split(' ')[0]), { cache:'no-cache' }); if(!r.ok) throw 0;
+      const days = await r.json(), fmtD = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month:'long', day:'numeric', year:'numeric' });
+      list.innerHTML = days.map(d => `<li class="unD">${escHTML(fmtD(d.date))}</li>` + (d.summary ? `<li class="unS">${escHTML(d.summary)}</li>` : '')
+        + d.builds.map(b => `<li class="unB">${escHTML(b.build)}</li>` + b.items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')).join('');
+    }catch(_){ if(mode === 'history') list.innerHTML = '<li class="unNote">The history couldn’t be loaded. Check the connection and try again.</li>'; } }
   function go(want){ ls('skyclock.updFrom', ver(BUILD)); ls('skyclock.updLater', null);
     location.replace(location.pathname + '?v=' + encodeURIComponent(want.split(' ')[0]) + (BENCH ? '&bench' : '')); }
   // just updated? say so
-  from = ls('skyclock.updFrom'); ls('skyclock.updFrom', null);
+  // 6.08: the build last opened on this device, however it changed (the notice, or the page simply reloading onto a new one)
+  from = ls('skyclock.lastBuild') || ls('skyclock.updFrom'); ls('skyclock.updFrom', null); ls('skyclock.lastBuild', ver(BUILD));
   if(from && from !== ver(BUILD)) setTimeout(()=> show('done'), 1200);
   /** offer the waiting build — unless an alarm is ringing, another notice is up, or the person said Later to this same
       build during this launch less than a day ago */
