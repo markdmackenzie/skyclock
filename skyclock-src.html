@@ -315,6 +315,7 @@ button.on{background:rgba(120,170,255,0.3);border-color:rgba(150,190,255,0.6)}
 select{max-width:100%}
 select option{color:#000}
 .build{font-size:10px;color:rgba(255,255,255,0.3);text-align:center;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#buildHist{color:rgba(255,201,60,0.75);text-decoration:underline;text-underline-offset:2px;padding:6px 2px}
 /* ── Test bar (time scrubber) — only built when CONFIG.testBar ── */
 #testBar{position:fixed;z-index:20;left:0;bottom:0;width:var(--stageW,100%);
   padding:6px calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));
@@ -679,7 +680,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.08 · 2026-12-12';
+const BUILD = '6.09 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7372,7 +7373,9 @@ const Panel = (()=>{
   function initControls(){
     // (Location and Time sections removed from the panel in 3.51 — location is chosen with the globe)
     // (4.03: the "Layout (test)" section was removed; the build line stays at the bottom)
-    $('build').textContent = 'build ' + BUILD;
+    // 6.09: a History link beside the build opens the full list of updates
+    $('build').innerHTML = 'build ' + escHTML(BUILD) + ' · <a href="#" id="buildHist">History</a>';
+    $('buildHist').addEventListener('click', e => { e.preventDefault(); Updater.history(); });
     { const y = new Date().getFullYear(); $('credit').textContent = `© ${y > 2026 ? '2026–' + y : '2026'} Mark MacKenzie`; }   // 5.09: the years run on by themselves
     Settings.init();
   }
@@ -8135,6 +8138,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.09', ['A History link beside the build number in Settings shows every update.']],
   ['6.08', ['What’s new covers every build since you last opened the clock, however many there were.', 'A Full history button lists every change since the first build.']],
   ['6.07', ['Updates no longer install on their own. When a new build is ready you’re asked, and after updating you can see what’s new.']],
   ['6.06', ['The clock sits in the true middle of the screen.', 'The alarm bell lines up with the city name.']],
@@ -8210,7 +8214,7 @@ const Updater = (()=>{
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ last = 0; check(); } });   // on return, check now
   setInterval(check, 10*60000);                                     // and every 10 min while left open
   setTimeout(check, 3000);
-  return { check, /** test hooks */ set _pending(v){ pending = v; offer(); }, _show: show, set _from(v){ from = v; } };
+  return { check, history, /** test hooks */ set _pending(v){ pending = v; offer(); }, _show: show, set _from(v){ from = v; } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
