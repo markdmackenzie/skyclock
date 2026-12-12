@@ -656,7 +656,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.99 · 2026-12-11';
+const BUILD = '6.00 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3169,7 +3169,7 @@ const LocGadget = (()=>{
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
       ctx.restore();
-      const gBot = hy - padB - desc, gY = gBot - (11*T + 3)*s - gR + 4*s;
+      const gBot = Math.min(hy - padB, tabTop() - 6) - desc, gY = gBot - (11*T + 3)*s - gR + 4*s;
       const flagH = 10*s, flagW = flagH*1.33, flagTop = gY - gR - 2*s - flagH*1.1;
       const live = Math.abs(nowMs() - Date.now()) < 30*60000;
       let temp = '', unit = '';
@@ -3842,6 +3842,15 @@ const Starlink = (()=>{
 /** 5.41: the portrait INFO tab's height (0 when it isn't shown), so the bottom corners can sit above it */
 function tabH(){ const hd = document.getElementById('handle'); if(!hd || L.landscape || !document.body.classList.contains('side-closed')) return 0;
   if(!tabH.v || performance.now() - tabH.t > 1000){ tabH.t = performance.now(); tabH.v = hd.offsetHeight || 0; } return tabH.v ? tabH.v + 6 : 0; }
+/** 6.00: the INFO tab's top edge on the stage (portrait), from where it really is on screen — in Safari the canvas can run
+    below the window's reported bottom, where the tab is pinned, so the canvas bottom is no guide. Infinity when there's no tab. */
+function tabTop(){ const hd = document.getElementById('handle'); if(!hd || L.landscape || !document.body.classList.contains('side-closed')) return Infinity;
+  if(tabTop.v == null || performance.now() - tabTop.t > 1000){ tabTop.t = performance.now();
+    const r = hd.getBoundingClientRect(), cs = getComputedStyle(hd), m = /matrix\(([^)]+)\)/.exec(cs.transform);
+    // the tab pops in with a translate/scale; undo it so the resting position counts, awake or not
+    let top = r.top; if(m){ const v = m[1].split(',').map(Number), sy = v[3] || 1; top = r.top - v[5] + r.height*(1 - 1/sy)/2; }
+    tabTop.v = r.height ? top - L.top : Infinity; }
+  return tabTop.v; }
 const Ink = (()=>{
   const LIGHT = [232, 223, 200], DARK = [36, 22, 10];
   const lin = new Float32Array(256).map((_, i) => { const c = i/255; return c <= 0.04045 ? c/12.92 : Math.pow((c + 0.055)/1.055, 2.4); });
