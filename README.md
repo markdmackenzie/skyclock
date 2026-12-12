@@ -28,8 +28,9 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 ## Publishing a build
 
 1. Edit `skyclock-src.html` and bump `const BUILD = '…'`.
+   Add a line for the build at the top of `CHANGES` (just above the updater) — testers see it under “What’s new” after updating.
 2. `python3 strip.py` (writes `index.html` and `version.json`).
-3. Commit `skyclock-src.html`, `index.html` and `version.json`, then push.
+3. Commit `skyclock-src.html`, `index.html` and `version.json`, then push. Open clocks find the new build within 10 minutes (or on coming back to the app) and ask before updating; they never update on their own.
 
 ## Test bench
 

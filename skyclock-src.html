@@ -414,11 +414,21 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apDigi button.wOpen{visibility:hidden}
 /* 5.75: tap the hour or the minutes for a wheel: a short vertical list, current value centred, drag it and it settles */
 #perfHud{position:fixed;left:calc(var(--sal,0px) + 6px);top:calc(var(--sat,0px) + 4px);z-index:60;pointer-events:none;white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,0.55);padding:3px 6px;border-radius:5px}
-/* 5.99: update ready */
-#updChip{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat,0px) + 10px);z-index:30;display:none;height:30px;padding:0 14px;border-radius:15px;
-  background:rgba(16,22,34,0.85);border:1px solid rgba(255,201,60,0.55);color:#ffc93c;font:13px/28px Oswald,sans-serif;letter-spacing:.06em;cursor:pointer;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#updChip.show{display:block}
+/* 6.07: update notices — centred, never automatic */
+#updNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
+#updNote.open{display:flex;animation:ntIn .3s ease-out}
+#unBox{width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 80px);display:flex;flex-direction:column;padding:20px 18px 16px;border-radius:18px;text-align:center;
+  background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+#unTitle{font-size:13px;letter-spacing:.35em;color:#ffc93c}
+#unMain{margin:10px 0 14px;font-size:26px;font-weight:300;line-height:1.25}
+#unList{display:none;margin:12px 0 14px;padding:0 2px 0 18px;text-align:left;font-size:15px;font-weight:300;line-height:1.4;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#unList li + li{margin-top:7px}
+#unList .unB{list-style:none;margin-left:-18px;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,0.5)}
+#unList .unB:not(:first-child){margin-top:14px}
+#unBtns{display:flex;gap:10px}
+#unBtns button{flex:1;height:50px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer;color:#fff;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.22)}
+#unBtns button.go{background:#e0a91c;border-color:#e0a91c;color:#111}
 #apWheel{display:none;position:absolute;z-index:6;border-radius:12px;background:rgba(16,22,34,0.97);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 28px rgba(0,0,0,0.55);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #apWheel.open{display:block}
@@ -601,6 +611,10 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="arBtns"><button data-a="snooze">Snooze<small>9 min</small></button><button data-a="reset">Reset<small>tomorrow</small></button><button data-a="dismiss">Dismiss</button></div></div>
 </div>
 <div id="alarmToast" role="status"></div>
+<div id="updNote" role="alertdialog" aria-label="Update">
+  <div id="unBox"><div id="unTitle">UPDATE</div><div id="unMain"></div><ul id="unList"></ul>
+    <div id="unBtns"><button id="unB2"></button><button id="unB1" class="go"></button></div></div>
+</div>
 <div id="alarmMissed" role="alertdialog" aria-label="Missed alarm">
   <div id="amBox"><div id="amTitle">MISSED ALARM</div><div id="amList"></div>
     <div id="amNote">Sky Clock wasn’t open on screen when it was due, so it didn’t ring.</div>
@@ -661,7 +675,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.06 · 2026-12-12';
+const BUILD = '6.07 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8110,48 +8124,73 @@ const Whimsy = (()=>{
    UPDATE CHECK (3.75) — GitHub Pages and the phone both cache the page
    (up to ~10 min, longer for a home-screen app), so a new build could
    show up half-applied or late. When the app comes to the front, and
-   every 30 minutes (4.89), fetch version.json past every cache; if its BUILD
-   differs, reload onto the new one. Network: GitHub Pages only (in the
+   every 10 minutes, fetch version.json past every cache; if its BUILD
+   differs, ask (6.07: never automatic) — Update or Later; after an update,
+   say so and offer what's new. Network: GitHub Pages only (in the
    Claude preview the fetch is blocked and nothing happens).            */
+/* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
+   testers; a handful of recent builds is enough. */
+const CHANGES = [
+  ['6.07', ['Updates no longer install on their own. When a new build is ready you’re asked, and after updating you can see what’s new.']],
+  ['6.06', ['The clock sits in the true middle of the screen.', 'The alarm bell lines up with the city name.']],
+  ['6.05', ['The alarm list by the bell shows two lines at most: the next alarm and “+N more”.']],
+  ['6.04', ['Home Screen app: the sky and panels reach the bottom of the screen (an iOS 26 bug had left a strip). Sunrise shows on time again.']],
+  ['6.03', ['Tidier Alarms title.']],
+  ['6.01', ['A new Jupiter, with the Great Red Spot turning with the real planet: it crosses the face in about five hours, then goes round the back.']],
+  ['6.00', ['The city and alarm corners no longer run into the INFO tab.']],
+  ['5.96', ['Alarms that go off close together queue up: each rings in turn, and any you miss are listed when you come back.']],
+];
 const Updater = (()=>{
-  const ver = b => (b || '').replace(' TEST', '');
-  let busy = false, last = 0;
-  /* 5.99: an update held back (alarm due, night) shows a small "Update ready" line while the controls are up; tapping it
-     updates (the tap also re-enables sound). Coming back to the clock updates at once, unless an alarm is ringing or due
-     within 10 minutes. */
-  let pending = null, back = false;
-  const chip = document.createElement('button'); chip.id = 'updChip'; chip.type = 'button'; chip.textContent = 'Update ready · tap to update'; document.body.appendChild(chip);
-  chip.addEventListener('click', ()=>{ if(pending) go(pending); });
-  setInterval(()=>{ chip.classList.toggle('show', !!pending && UI.t > 0.5 && Alarms.ringing < 0); }, 400);
-  function go(want){ try{ sessionStorage.setItem('skyclock.updTried', want); }catch(e){}
+  const ver = b => (b || '').replace(' TEST', ''), num = b => parseFloat(ver(b)) || 0;
+  const SID = Math.random().toString(36).slice(2);                    // this launch (a later launch shows a held-back update again)
+  let busy = false, last = 0, pending = null, mode = '';
+  const $u = id => document.getElementById(id), note = $u('updNote'), main = $u('unMain'), list = $u('unList'), b1 = $u('unB1'), b2 = $u('unB2');
+  const ls = (k, v) => { try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(_){ return null; } };
+  function show(m){ mode = m; list.style.display = 'none'; main.style.display = '';
+    if(m === 'ready'){ $u('unTitle').textContent = 'UPDATE READY'; main.textContent = 'Sky Clock ' + pending; b1.textContent = 'Update'; b2.textContent = 'Later'; }
+    if(m === 'done'){ $u('unTitle').textContent = 'UPDATED'; main.textContent = 'Sky Clock ' + ver(BUILD).split(' ')[0]; b1.textContent = 'OK'; b2.textContent = 'What’s new'; }
+    if(m === 'news'){ $u('unTitle').textContent = 'WHAT’S NEW'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; b2.style.display = 'none'; }
+    b2.style.display = m === 'news' ? 'none' : ''; note.classList.add('open'); }
+  function hide(){ note.classList.remove('open'); mode = ''; }
+  let from = null;
+  b1.addEventListener('click', ()=>{ if(mode === 'ready') go(pending); else hide(); });
+  b2.addEventListener('click', ()=>{
+    if(mode === 'ready'){ ls('skyclock.updLater', JSON.stringify({ build: pending, at: Date.now(), sid: SID })); hide(); }
+    else if(mode === 'done'){ const since = num(from), upto = num(BUILD);
+      const rows = CHANGES.filter(([b]) => num(b) > since && num(b) <= upto), many = rows.length > 1;
+      list.innerHTML = (rows.length ? rows : CHANGES.slice(0, 1)).map(([b, items]) => (many ? `<li class="unB">${b}</li>` : '') + items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('');
+      show('news'); } });
+  function go(want){ ls('skyclock.updFrom', ver(BUILD)); ls('skyclock.updLater', null);
     location.replace(location.pathname + '?v=' + encodeURIComponent(want.split(' ')[0]) + (BENCH ? '&bench' : '')); }
+  // just updated? say so
+  from = ls('skyclock.updFrom'); ls('skyclock.updFrom', null);
+  if(from && from !== ver(BUILD)) setTimeout(()=> show('done'), 1200);
+  /** offer the waiting build — unless an alarm is ringing, another notice is up, or the person said Later to this same
+      build during this launch less than a day ago */
+  function offer(){
+    if(!pending || pending === ver(BUILD) || mode || Alarms.ringing >= 0 || document.hidden) return;
+    if(document.querySelector('#alarmMissed.open')) return;
+    let later = null; try{ later = JSON.parse(ls('skyclock.updLater') || 'null'); }catch(_){}
+    if(later && later.build === pending && later.sid === SID && Date.now() - later.at < 864e5) return;
+    show('ready'); }
+  setInterval(offer, 2000);
   async function check(){
-    if(busy || location.protocol !== 'https:' || Date.now() - last < 30000) return;
+    if(busy || location.protocol !== 'https:' || BENCH || Date.now() - last < 30000) return;
     busy = true; last = Date.now();
     try{
-      // 4.89: a few bytes (version.json, published with each build) instead of the whole page;
-      // the page itself only if that file isn't there
+      // 4.89: a few bytes (version.json, published with each build); the page itself only if that file isn't there
       let want = null;
       try{ const v = await fetch('version.json?check=' + Date.now(), { cache:'no-store' }); if(v.ok){ const j = await v.json(); if(j && j.build) want = ver(j.build); } }catch(_){}
-      const r = want ? { ok:true } : await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
-      if(r.ok){
-        if(!want){ const m = (await r.text()).match(/const BUILD ?= ?['"]([^'"]+)['"]/); /* 5.92: the published copy is stripped (double quotes, no spaces) */ want = m && ver(m[1]); }
-        let tried = null; try{ tried = sessionStorage.getItem('skyclock.updTried'); }catch(e){}
-        // 5.85: never reload while an alarm is ringing or one is due within 12 hours, or at night (9 PM–7 AM): a reload
-        // can cost the sound permission and the screen-awake lock on iPhone/iPad. Tried again every half hour.
-        const h = new Date().getHours(), soon = Alarms.ringing >= 0 || Alarms.upcoming().some(x => x.at - Date.now() < 12*3600000) || h >= 21 || h < 7;
-        const returning = back; back = false;
-        const urgent = Alarms.ringing >= 0 || Alarms.upcoming().some(x => x.at - Date.now() < 10*60000);
-        if(want && want !== ver(BUILD) && !BENCH && (returning ? urgent : soon)){ pending = want; busy = false; return; }   // held: offered on the chip
-        if(want && want !== ver(BUILD) && tried !== want) go(want);   // one attempt per new build (no reload loops)
-      }
+      if(!want){ const r = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
+        if(r.ok){ const m = (await r.text()).match(/const BUILD ?= ?['"]([^'"]+)['"]/); /* 5.92: the published copy is stripped */ want = m && ver(m[1]); } }
+      if(want && want !== ver(BUILD)){ pending = want.split(' ')[0]; offer(); }
     }catch(e){ /* offline or blocked: try again later */ }
     busy = false;
   }
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ back = true; last = 0; check(); } });   // 5.99: on return, check now (not throttled)
-  setInterval(check, 30*60000);                                     // 4.89: every 30 min while left open (was 5); and on coming back
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ last = 0; check(); } });   // on return, check now
+  setInterval(check, 10*60000);                                     // and every 10 min while left open
   setTimeout(check, 3000);
-  return { check, /** test hook */ set _pending(v){ pending = v; } };
+  return { check, /** test hooks */ set _pending(v){ pending = v; offer(); }, _show: show, set _from(v){ from = v; } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
