@@ -350,6 +350,7 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
   font-family:Oswald,sans-serif;color:rgba(255,255,255,0.92);touch-action:none}
 #alarmPage.open{display:flex;align-items:center;justify-content:center}
 body.ap-open #handle,body.ap-open #nightTip{display:none !important}
+body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,body:has(#astroPopup.open) #nightTip{display:none !important}   /* 5.91: never over the picker, the panel or a ring */
 #apBox{width:min(360px,calc(100vw - 28px));max-height:calc(100vh - var(--sat) - var(--sab) - 24px);overflow:auto;padding:14px 16px 16px;border-radius:16px;
   background:rgba(14,20,32,0.85);border:1px solid rgba(255,255,255,0.12);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #apHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -650,7 +651,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.90 · 2026-12-11';
+const BUILD = '5.92 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -703,6 +704,19 @@ const escHTML = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<
 const DEVICE_TZ = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(_){ return 'UTC'; } })();
 const validTz = (()=>{ const ok = new Map(); return tz => { if(!tz || typeof tz !== 'string') return false;
   if(!ok.has(tz)){ try{ new Intl.DateTimeFormat('en-US', { timeZone: tz }); ok.set(tz, true); }catch(_){ ok.set(tz, false); } } return ok.get(tz); }; })();
+/* 5.91: after a tap that changes what's on screen (handled on pointerup), the browser still sends a 'click' for that
+   tap a moment later, at the same spot, and it landed on whatever had just appeared there (the editor's Delete button,
+   a menu item, a setting). Those handlers call Ghost.arm(e); the next click near that spot within half a second is
+   swallowed. */
+const Ghost = (()=>{
+  let until = 0, gx = 0, gy = 0;
+  window.addEventListener('click', e => { if(performance.now() < until && Math.hypot(e.clientX - gx, e.clientY - gy) < 48){ until = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+  return { arm(e){ until = performance.now() + 500; gx = e ? e.clientX : 0; gy = e ? e.clientY : 0; } };
+})();
+/* 5.92: every network request gives up after 15 s (a hung request left weather or satellites waiting until reload) */
+{ const f0 = window.fetch && window.fetch.bind(window);
+  if(f0) window.fetch = (u, o = {}) => { if(o.signal || typeof AbortController === 'undefined') return f0(u, o);
+    const c = new AbortController(); setTimeout(()=> c.abort(), 15000); return f0(u, Object.assign({}, o, { signal: c.signal })); }; }
 // 4.28: Settings → "Weather on clock" (the weather test page always draws it)
 if(!CONFIG.weatherTest && Store.get('wxDraw', true) === false) CONFIG.weatherDraw = false;
 
@@ -827,9 +841,14 @@ const Time = (()=>{
     return asUTC - (t - ((t%1000)+1000)%1000);
   }
   let cTz=null, cOff=0, cAt=-1e15;
+  // 5.92: kept per zone and per quarter hour — clock changes fall on those boundaries, so a cached value is never stale
+  // (it could be for 30 s after a daylight-saving change), and two zones asked in one frame no longer evict each other
+  const offCache = new Map();
   function offset(tz, t){
-    if(tz!==cTz || Math.abs(t-cAt) > 30000){ cTz=tz; cOff=offsetMs(tz,t); cAt=t; }
-    return cOff;
+    const q = Math.floor(t/900000), c = offCache.get(tz);
+    if(c && c.q === q) return c.off;
+    const off = offsetMs(tz, t); offCache.set(tz, { q, off }); if(offCache.size > 32) offCache.delete(offCache.keys().next().value);
+    return off;
   }
   /** wall-clock fields for tz at instant t (fractional seconds included) */
   function wall(tz, t){
@@ -1755,6 +1774,7 @@ const Location = (()=>{
     if(!window.isSecureContext && !window.Capacitor){ setStatus('Location needs HTTPS (open from GitHub Pages, not a local file).'); return; }
     if(inFrame){ perm = 'preview'; setStatus('Location isn’t available in this preview (it runs in a sandboxed frame). Open the build from GitHub Pages to use it.'); return; }
     pending = true;
+    clearTimeout(request.wd); request.wd = setTimeout(()=>{ pending = false; }, 60000);   // 5.92: a permission prompt never answered no longer blocks later requests
     if(!quiet) setStatus('Requesting location…');
     const gen = pickGen;
     navigator.geolocation.getCurrentPosition(
@@ -2392,7 +2412,9 @@ const LabelLayer = (()=>{
       const b = hitBoxes.find(o => x >= o.x - 6 && x <= o.x + o.w + 6 && y >= o.y - 6 && y <= o.y + o.h + 6);
       return b ? b.body : null;
     },
-    obstacle(box){ placed.push(Object.assign({ hard:true }, box)); },   // 4.81: hard = never drawn over, even as a last resort
+    obstacle(box){ placed.push(Object.assign({ hard:true }, box)); },
+    /** 5.91: something labels keep clear of when they can (not a hard stop) */
+    block(box){ placed.push(Object.assign({}, box)); },   // 4.81: hard = never drawn over, even as a last resort
     add(l){ queue.push(l); },
     draw(){
       hitBoxes = [];
@@ -3678,7 +3700,8 @@ const Starlink = (()=>{
     const c = Store.get('starlink', null);
     if(c && Date.now() - c.at < 6*3600e3) return;
     try{
-      const txt = await (await fetch(URL_LAST30, { cache:'no-store' })).text();
+      const rs = await fetch(URL_LAST30, { cache:'no-store' }); if(!rs.ok) return;
+      const txt = await rs.text(); if(!/^1 \d/m.test(txt)) return;   // 5.92: an error page or rate-limit text: keep what we have (it used to wipe it for 6 h)
       const lines = txt.split(/\r?\n/).map(x => x.trimEnd()), by = {};
       for(let i = 0; i + 2 < lines.length + 1; i++){
         if(!/^STARLINK/i.test(lines[i]) || !/^1 /.test(lines[i + 1] || '') || !/^2 /.test(lines[i + 2] || '')) continue;
@@ -4150,12 +4173,15 @@ function walnutHand(angleDeg, len, tail, w, color, isSec, alpha = 1){
   if(alpha < 1) color = withAlpha(color, alpha);
   const x0 = cx-Math.cos(r)*tail*k, y0 = cy-Math.sin(r)*tail*k, x1 = cx+Math.cos(r)*len*k, y1 = cy+Math.sin(r)*len*k;
   // 4.63: its soft shadow stays on the sky (the stroke is drawn far off to one side; only the shadow lands here)…
+  // 5.92: retired with the other hand shadows (kept below, unused, in case they come back)
+  if(false){
   const OFF = 20000;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   const S = HandShadow;   // 4.98: cast away from the real sun by day, sharp under lightning
   ctx.shadowColor=`rgba(0,0,0,${Math.min(0.85, 0.4*alpha*alpha*S.mix(1, S.a)).toFixed(3)})`; ctx.shadowBlur=S.mix(isSec?3:4, S.blur)*k; ctx.shadowOffsetX=S.mix(-1, S.dx)*k + OFF; ctx.shadowOffsetY=S.mix(1.5, S.dy)*k;
   ctx.strokeStyle='#000'; ctx.lineWidth=w*k*d; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x0*d - OFF, y0*d); ctx.lineTo(x1*d - OFF, y1*d); ctx.stroke(); ctx.restore();
+  }
   // …and the hand itself is ink
   if(isSec){ const m = /rgba?\(([^)]+)\)/.exec(color), v = m ? m[1].split(',') : []; Ink.secReq = { x0, y0, x1, y1, w: w*k, a: v.length > 3 ? +v[3] : 1 }; return; }
   const g = Ink.g;
@@ -4918,12 +4944,17 @@ const LocPicker = (()=>{
     const cache = new Map();                          // key → array | 'loading' | 'failed'
     let anyFailed = false;
     const key = (i, j) => `${i}_${j}`;
+    // 5.92: the tiles that exist (the rest are open ocean: asking for them only produced 404s); a failed tile is retried after a minute
+    const HAVE = new Set('10_10 10_11 10_12 10_13 10_14 10_15 10_16 10_17 10_19 10_2 10_20 10_23 10_4 10_8 11_13 2_16 2_23 2_7 2_8 2_9 3_13 3_14 3_19 3_20 3_21 3_22 3_23 3_7 3_8 4_0 4_1 4_11 4_12 4_13 4_14 4_15 4_19 4_2 4_20 4_21 4_22 4_23 4_3 4_6 4_7 4_8 4_9 5_0 5_12 5_13 5_14 5_15 5_18 5_19 5_20 5_21 5_22 5_23 5_6 5_7 5_8 5_9 6_10 6_11 6_12 6_13 6_14 6_15 6_16 6_17 6_18 6_19 6_20 6_21 6_22 6_23 6_5 6_6 6_7 6_8 7_1 7_10 7_11 7_12 7_13 7_14 7_15 7_16 7_17 7_18 7_19 7_20 7_21 7_4 7_5 7_6 7_7 8_10 8_11 8_12 8_13 8_14 8_15 8_16 8_17 8_18 8_19 8_20 8_21 8_3 8_4 8_5 8_6 8_7 9_11 9_12 9_13 9_14 9_15 9_16 9_17 9_18 9_19 9_20 9_21 9_22 9_3 9_4 9_5 9_6 9_7 9_8'.split(' ')), failedAt = new Map();
     function want(i, j){
-      const k = key(i, j); if(cache.has(k)) return;
+      const k = key(i, j);
+      if(!HAVE.has(k)){ if(!cache.has(k)) cache.set(k, []); return; }
+      if(cache.get(k) === 'failed' && Date.now() - (failedAt.get(k) || 0) > 60000) cache.delete(k);
+      if(cache.has(k)) return;
       cache.set(k, 'loading');
       fetch(`cities/t${k}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
         .then(rows => { cache.set(k, rows.map(([name, cc, lat, lon, pop, tz, cap]) => ({ name, cc, lat, lon, pop, tz, cap: cap || 0 }))); dirty = true; })   // cap: 2 national, 1 state capital (3.82)
-        .catch(() => { cache.set(k, 'failed'); anyFailed = true; dirty = true; });
+        .catch(() => { cache.set(k, 'failed'); failedAt.set(k, Date.now()); anyFailed = true; dirty = true; });
     }
     return {
       /** cities of the tiles covering the given points; starts fetches for missing tiles */
@@ -5349,7 +5380,7 @@ const LocPicker = (()=>{
     function pick(c){
       hide(); inp.value = ''; items = []; render(); clr.classList.remove('show');
       homeMsg = '';
-      choose({ name:c.name, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz });   // selects and centres it, zoom unchanged
+      choose({ name:c.name, region:c.admin1 || '', cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz });   // selects and centres it, zoom unchanged (5.92: with its state/region)
     }
     /* 4.24: pick on the finger lifting (not 'click'), so one tap selects and closes even with
        the keyboard up; a drag that scrolls the list doesn't count as a tap. */
@@ -5714,9 +5745,13 @@ const LocPicker = (()=>{
 const KeepAwake = (()=>{
   let want = Store.get('keepAwake', false) === true, lock = null;
   const supported = 'wakeLock' in navigator;
+  let asking = false;
   async function acquire(){
-    if(!want || lock || !supported || document.visibilityState !== 'visible') return;
-    try{ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', ()=>{ lock = null; }); }catch(_){ lock = null; }
+    if(!want || lock || asking || !supported || document.visibilityState !== 'visible') return;
+    asking = true;                                                    // 5.92: one request at a time (two could leave an orphan lock on)
+    try{ const l = await navigator.wakeLock.request('screen');
+      if(!want || lock){ l.release().catch(()=>{}); } else { lock = l; l.addEventListener('release', ()=>{ if(lock === l) lock = null; }); } }catch(_){}
+    asking = false;
   }
   document.addEventListener('visibilitychange', acquire);             // the lock is dropped whenever the page is hidden
   window.addEventListener('pointerdown', acquire, { passive:true });  // and some browsers want a user gesture first
@@ -5780,7 +5815,9 @@ const ClockStyles = (()=>{
     for(let i = 0; i < n; i++){ const a = ang(i*360/n), rr = big && i % (n/4) === 0 ? big : rad;
       g.beginPath(); g.arc(cx + Math.cos(a)*r*k, cy + Math.sin(a)*r*k, rr*k, 0, Math.PI*2); g.fill(); }
   }
-  const shadowOn = (s = 1)=>{ const S = HandShadow;   // 4.98: from HandShadow (sun, lightning); default as before
+  // 5.92: hand shadows retired (a blurred shadow on every hand, every frame, is one of Safari's slow canvas paths)
+  const shadowOn = ()=>{};
+  const shadowOn_retired = (s = 1)=>{ const S = HandShadow;   // 4.98: from HandShadow (sun, lightning); default as before
     g.shadowColor = `rgba(0,0,0,${Math.min(0.85, 0.35*A*A*s*S.mix(1, S.a)).toFixed(3)})`; g.shadowBlur = S.mix(3, 0.8*S.blur)*k; g.shadowOffsetX = S.mix(0.9, S.dx)*k; g.shadowOffsetY = S.mix(1.3, S.dy)*k; };
   const shadowOff = ()=>{ g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = g.shadowOffsetY = 0; };
   function at(deg){ g.save(); g.translate(cx, cy); g.rotate(deg*DEG2); }
@@ -5968,7 +6005,7 @@ const ClockStyles = (()=>{
         for(const [m, a] of [[9, 0.05*glow], [5, 0.11*glow], [2.6, 0.30*glow], [1.4, 0.75]]){ g.strokeStyle = col(c, a); g.lineWidth = lw*m; g.strokeText(txt, x, y + size*0.04*k); }
         g.strokeStyle = `rgba(255,240,250,${(0.85*A).toFixed(3)})`; g.lineWidth = lw*0.45; g.strokeText(txt, x, y + size*0.04*k);   // the hot core of the tube
         g.restore(); },
-      hour(a){ const w = State.wall; this.tube(a, 46, 34, String((w.h % 12) || 12), this.NC.h, 1.3); },
+      hour(a){ const w = State.wall; this.tube(a, 46, 34, TimeFmt.h24 ? String(w.h).padStart(2, '0') : String((w.h % 12) || 12), this.NC.h, 1.3); },   // 5.91: the 24-hour setting
       minute(a){ const w = State.wall; this.tube(a, 76, 19, String(w.m).padStart(2, '0'), this.NC.m, 0.9); },
       second(a){ const w = State.wall; this.tube(a, 92, 10.5, String(Math.floor(w.s) % 60).padStart(2, '0'), this.NC.s, 0.6); },
       cap(){} },
@@ -6130,7 +6167,7 @@ const ClockStyles = (()=>{
         q.strokeStyle = 'rgba(255,255,255,0.18)'; q.lineWidth = Math.max(1, 0.5*d);   // 5.24: a whisper of a rim q.beginPath(); q.arc(m, m, RR - q.lineWidth/2, 0, Math.PI*2); q.stroke();
         return c;
       },
-      hour(a){ const w = State.wall; this.bub(a, 50, 22, String((w.h % 12) || 12)); },
+      hour(a){ const w = State.wall; this.bub(a, 50, 22, TimeFmt.h24 ? String(w.h).padStart(2, '0') : String((w.h % 12) || 12)); },   // 5.91: the 24-hour setting
       minute(a){ const w = State.wall; this.bub(a, 80, 16, String(w.m).padStart(2, '0')); },
       second(a){ const w = State.wall; this.bub(a, 93, 11, String(Math.floor(w.s) % 60).padStart(2, '0')); },   // 5.18: the seconds in a bubble too
       cap(){} },                                                  // 5.21: the disc gives the structure — no hub, no threads
@@ -6439,7 +6476,8 @@ const Settings = (()=>{
       get: ()=> Store.get('startLoc', 'last'), set: v => Store.set('startLoc', v) },
     // 5.43: back to a first launch — every setting, the place, alarms, favourites, caches: all of it
     { key:'reset', name:'Restore default settings', button:true, danger:true, note:'', label:'Confirm',   // 5.45: one tap
-      act(){ try{ window.SkyClockNative && window.SkyClockNative.alarms && window.SkyClockNative.alarms([]); }catch(_){}   // a native wrapper: drop its alarms too
+      act(){ if(BENCH){ location.reload(); return; }        // 5.92: in the test bench nothing real is touched (its changes live in memory)
+        try{ window.SkyClockNative && window.SkyClockNative.alarms && window.SkyClockNative.alarms([]); }catch(_){}   // a native wrapper: drop its alarms too
         for(const st of [localStorage, sessionStorage]) try{ Object.keys(st).filter(k => k.startsWith('skyclock.')).forEach(k => st.removeItem(k)); }catch(_){}
         location.reload(); } },
   ];
@@ -6537,8 +6575,14 @@ const NightDim = (()=>{
       + '<div class="ntBtns"><button data-a="ok">Dismiss</button></div>';   // 4.85: one button: the user learns the gesture by doing it
     function place(){
       const r = canvas.getBoundingClientRect();
-      const below = L.cy + L.R*1.08, room = r.height - el.offsetHeight - 60;   // under the dial when it fits, else over its lower half
-      el.style.top = Math.round(r.top + (below <= room ? below : Math.min(room, L.cy + L.R*0.62))) + 'px';
+      const below = L.cy + L.R*1.08, room = r.height - el.offsetHeight - 60;   // under the dial when it fits…
+      el.style.left = ''; el.style.transform = '';
+      if(below <= room){ el.style.top = Math.round(r.top + below) + 'px'; return; }
+      // 5.91: …else beside it (landscape), so it doesn't cover the dial; only over its lower part when there's no room at all
+      const w = el.offsetWidth, side = r.width - (L.cx + L.R) - 16;
+      if(side >= w){ el.style.left = Math.round(r.left + L.cx + L.R + 8 + (side - w)/2) + 'px'; el.style.transform = 'none';
+        el.style.top = Math.round(r.top + L.cy - el.offsetHeight/2) + 'px'; return; }
+      el.style.top = Math.round(r.top + Math.min(room, L.cy + L.R*0.62)) + 'px';
     }
     function hide(done){ if(done){ shown = true; Store.set('nightTip', true); } el.classList.remove('open'); }   // 4.85: done even if it hadn't shown yet
     // pointerup, not click: the first tap on iOS must act (see 4.11)
@@ -6550,7 +6594,7 @@ const NightDim = (()=>{
       hide,
       check(now){
         if(shown || !enabled || el.classList.contains('open')) return;
-        const w = State.wall, late = w && (w.h >= 21 || w.h < 4);
+        const dh = new Date().getHours(), late = dh >= 21 || dh < 4;   // 5.91: late where the phone is (it went by the shown place's clock)
         if(!late || !night() || document.visibilityState !== 'visible' || LocPicker.isOpen || KnobMenu.isOpen || StylePicker.isOpen){ since = 0; return; }
         if(!since){ since = now; return; }
         if(now - since < 4000) return;                                   // let the clock settle first
@@ -6623,12 +6667,14 @@ const Alarms = (()=>{
   function next(h, m, from = Date.now()){
     const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m);
     if(d.getTime() <= from) d.setDate(d.getDate() + 1);
+    if(d.getHours() !== h){ d.setHours(d.getHours(), 0); }   // 5.92: a time skipped by the spring-forward change rings at the change (3:00), not an hour late
     return d.getTime();
   }
   const fmt = (h, m) => TimeFmt.hm(h, m);                  // 5.34: the Time format setting
   /* 5.34: an alarm can be for a chosen date (a.date = 'YYYY-MM-DD', device local); otherwise it's the next h:m */
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const onDate = (date, h, m) => { const [y, mo, d] = date.split('-').map(Number); return new Date(y, mo - 1, d, h, m, 0, 0).getTime(); };
+  const onDate = (date, h, m) => { const [y, mo, d] = date.split('-').map(Number); const t = new Date(y, mo - 1, d, h, m, 0, 0);
+    if(t.getHours() !== h) t.setHours(t.getHours(), 0); return t.getTime(); };   // 5.92: spring-forward, as above
   /** when an alarm (or a draft {h, m, date}) would ring next, from now */
   function when(a, from = Date.now()){ if(a.date){ const t = onDate(a.date, a.h, a.m); if(t > from) return t; } return next(a.h, a.m, from); }
   const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
@@ -6742,18 +6788,25 @@ const Alarms = (()=>{
   const ov = $('alarmRing'), toastEl = $('alarmToast');
   let clockTimer = null;
   function showRing(i){
-    ringing = i; const a = list[i];
+    ringing = i; ringFrom = Date.now(); ringTo = Infinity; const a = list[i];
     $('arLabel').textContent = (a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m);
+    { const rb = ov.querySelector('button[data-a="reset"] small'); if(rb) rb.textContent = dayLabel(next(a.h, a.m)); }   // 5.92: 'tomorrow', or 'today' when it rang early
     const upd = ()=>{ const d = new Date(); $('arTime').textContent = fmt(d.getHours(), d.getMinutes()); };
     upd(); clearInterval(clockTimer); clockTimer = setInterval(upd, 1000);
     ov.classList.add('open'); document.body.classList.add('alarm-ringing');
     NightDim.hold(true); UI.sleep(); Render.kick();
     startSound(a.sound);
+    // 5.91: a ring nobody answers stops after 15 minutes and is listed as missed (it used to ring on and on, holding back other alarms)
+    clearTimeout(ringLimit); ringLimit = setTimeout(()=>{ if(ringing !== i) return; const x = list[i];
+      showMissed([{ name: x.name, h: x.h, m: x.m, snoozed: x.snoozed }]); x.on = false; x.snoozed = false; x.date = null; x.at = 0; save(); endRing(); }, RING_MS);
   }
+  const RING_MS = 15*60000; let ringLimit = null, ringFrom = 0, ringTo = 0;   // ringFrom/To: alarms due during a ring wait for it, then ring
   function endRing(){
+    clearTimeout(ringLimit); ringTo = Date.now();
     ringing = -1; stopSound(); clearInterval(clockTimer);
     ov.classList.remove('open'); document.body.classList.remove('alarm-ringing');
     NightDim.hold(false); Render.kick();
+    setTimeout(check, 0);                                   // 5.91: any alarm that came due during the ring, at once
   }
   function toast(msg){
     toastEl.textContent = msg; toastEl.classList.remove('fade'); toastEl.classList.add('open');
@@ -6764,9 +6817,9 @@ const Alarms = (()=>{
     dismiss(){ if(ringing < 0) return; const a = list[ringing]; a.on = false; a.snoozed = false; a.date = null; save(); endRing(); },
     snooze(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.at = Date.now() + SNOOZE_MIN*60000; a.snoozed = true; save(); endRing(); },
     reset(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.snoozed = false; a.date = null; a.at = next(a.h, a.m); save(); endRing();
-      toast(`${a.name || 'Alarm'} reset for ${fmt(a.h, a.m)} tomorrow`); }
+      toast(`${a.name || 'Alarm'} reset for ${fmt(a.h, a.m)} ${dayLabel(a.at)}`); }   // 5.92: the real day (was always 'tomorrow')
   };
-  ov.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault(); act[b.dataset.a](); });
+  ov.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault(); Ghost.arm(e); act[b.dataset.a](); });
   /* 5.86: an alarm rings only on time. If the clock wasn't running then (screen locked, app in the background, page
      closed), it doesn't ring late when you come back: it's switched off and a "Missed alarm" notice says so. */
   const GRACE_MS = 90000;                                  // a little slack for a busy or briefly hidden page
@@ -6783,7 +6836,7 @@ const Alarms = (()=>{
     const now = Date.now(), missed = [];
     for(let i = 0; i < list.length; i++){ const a = list[i];
       if(!a.on || !a.at || now < a.at) continue;
-      if(now - a.at > GRACE_MS){ missed.push({ name: a.name, h: a.h, m: a.m, snoozed: a.snoozed }); a.on = false; a.snoozed = false; a.date = null; a.at = 0; continue; }
+      if(now - a.at > GRACE_MS && !(a.at >= ringFrom - GRACE_MS && a.at <= ringTo)){ missed.push({ name: a.name, h: a.h, m: a.m, snoozed: a.snoozed }); a.on = false; a.snoozed = false; a.date = null; a.at = 0; continue; }
       if(missed.length){ save(); showMissed(missed); }
       showRing(i); return;
     }
@@ -6813,7 +6866,7 @@ const Alarms = (()=>{
     toggle(i, on){ this.update(i, { on }); },
     /** a new alarm (off, 8:00 AM, Chime); returns its index */
     add(){ list.push({ name:'Alarm', h:8, m:0, on:false, sound:'chime', at:0 }); save(); return list.length - 1; },
-    remove(i){ if(i === ringing) return; list.splice(i, 1); if(ringing > i) ringing--; save(); Render.kick(); },
+    remove(i){ if(i === ringing || !list[i]) return false; list.splice(i, 1); if(ringing > i) ringing--; save(); Render.kick(); return true; },   // 5.92: false when it wasn't removed
     ringNow(i = 0){ if(list[i]) showRing(i); }, dismiss: act.dismiss, snooze: act.snooze, reset: act.reset, toast,
     sounds: SOUNDS.map(x => ({ id: x.id, name: x.name })), preview
   };
@@ -6999,9 +7052,10 @@ const AlarmPage = (()=>{
     return { deg: (Math.atan2(y, x)/DEG + 90 + 360) % 360, rr: Math.hypot(x, y)/(r.width/2) }; };
   const wrap = d => ((d + 540) % 360) - 180;
   cv.addEventListener('pointerdown', e => {
-    { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5, R = 0.5 - 6/r.width;
-      if(Math.abs(x) < 0.1 && Math.abs(y - R*0.36) < 0.07){ T = (T + 720) % 1440; digital(); paint(); e.preventDefault(); return; } }   // 5.05: the dial's AM/PM flips too
     const p = angleAt(e), hA = (T % 720)/2, mA = (T % 60)*6, dh = Math.abs(wrap(p.deg - hA)), dm = Math.abs(wrap(p.deg - mA));
+    { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5, R = 0.5 - 6/r.width;
+      const onHand = (dh < 30 && p.rr < 0.7) || (dm < 20 && p.rr < 0.95);   // 5.91: a hand over the AM/PM label wins (it pointed down at 5–7 and flipped AM/PM instead of dragging)
+      if(!onHand && Math.abs(x) < 0.1 && Math.abs(y - R*0.36) < 0.07){ T = (T + 720) % 1440; digital(); paint(); e.preventDefault(); return; } }   // 5.05: the dial's AM/PM flips too
     const which = (dh < 28 && p.rr < 0.7) || (dh <= dm && p.rr < 0.62) ? 'h' : 'm';
     drag = { which, last: p.deg, acc: 0, id: e.pointerId };
     if(which === 'm'){ T = (T - (T % 60) + Math.round(p.deg/6)) % 1440; if(T < 0) T += 1440; }   // the minute hand jumps to the touch
@@ -7014,7 +7068,9 @@ const AlarmPage = (()=>{
     const step = Math.trunc(drag.acc); if(step){ drag.acc -= step; T = ((T + step) % 1440 + 1440) % 1440; digital(); }
     paint();
   });
-  const up = e => { if(drag && e.pointerId === drag.id){ drag = null; paint(); } };
+  const up = e => { if(drag && e.pointerId === drag.id){
+      if(Math.abs(drag.acc) >= 0.5){ const st = Math.sign(drag.acc); T = ((T + st) % 1440 + 1440) % 1440; digital(); }   // 5.91: round the last part-minute (a one-hour drag landed on :59)
+      drag = null; paint(); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   /* digital: tap AM/PM to flip (the hour and minutes: the wheel, below) */
   /* 5.75: the wheel. Tap the hour or the minutes: a short vertical list opens over the digits with the current value
@@ -7091,6 +7147,7 @@ const AlarmPage = (()=>{
     press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, t: setTimeout(()=>{ press.long = true; showMenu(+r.dataset.i, r); }, 550) }; });
   listEl.addEventListener('pointermove', e => { if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10){ clearTimeout(press.t); press = null; } });   // a scroll, not a press
   listEl.addEventListener('pointerup', e => {
+    Ghost.arm(e);                                            // 5.91: this tap changes the view; its late click mustn't hit what appears
     if(e.target.closest('#apAwake')){ e.preventDefault(); KeepAwake.set(true); renderList(); return; }   // 5.85
     if(e.target.closest('#apAdd')){ e.preventDefault(); const i = Alarms.add(); isNew = true; renderList(); showEdit(i); return; }
     const dy = e.target.closest('.apDay'); if(dy){ e.preventDefault(); const i = +dy.dataset.i;   // 5.34: a date straight from the list (and it's switched on)
@@ -7105,15 +7162,15 @@ const AlarmPage = (()=>{
   $('apMenu').addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
     const i = menuFor; $('apMenu').classList.remove('open'); listEl.querySelectorAll('.pressed').forEach(r => r.classList.remove('pressed'));
     if(b.dataset.a === 'edit') showEdit(i);
-    else if(b.dataset.a === 'delete'){ const n = Alarms.list[i] && Alarms.list[i].name; Alarms.remove(i); renderList(); Alarms.toast(`${n || 'Alarm'} deleted`); } });
+    else if(b.dataset.a === 'delete'){ const n = Alarms.list[i] && Alarms.list[i].name; const ok = Alarms.remove(i); renderList(); Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); } });
   /* the editor */
   $('apCancel').addEventListener('click', ()=>{ if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
   $('apDay').addEventListener('pointerup', e => { e.preventDefault(); if(W) wClose();
     openCal({ get: ()=> ({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate }), set: v => { draftDate = v; digital(); } }); });
   $('apSave').addEventListener('click', ()=>{ const nm = $('apLbl').value.trim() || 'Alarm';
     Alarms.update(editing, { name: nm.slice(0, 40), h: Math.floor(T/60), m: T % 60, sound: $('apSnd').value, on: true, date: draftDate }); isNew = false; renderList(); showEdit(-1); });
-  $('apDel').addEventListener('click', ()=>{ const n = Alarms.list[editing] && Alarms.list[editing].name; Alarms.remove(editing); isNew = false; renderList(); showEdit(-1);
-    Alarms.toast(`${n || 'Alarm'} deleted`); });
+  $('apDel').addEventListener('click', ()=>{ const n = Alarms.list[editing] && Alarms.list[editing].name; const ok = Alarms.remove(editing); isNew = false; renderList(); showEdit(-1);
+    Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); });   // 5.92
   $('apSnd').addEventListener('change', e => Alarms.preview(e.target.value));
   $('apPlay').addEventListener('pointerup', e => { e.preventDefault(); Alarms.preview($('apSnd').value); });
   $('apDone').addEventListener('click', close);
@@ -7149,7 +7206,7 @@ const KnobMenu = (()=>{
     menu.style.top = Math.max(8, Math.round((innerHeight - h)/2)) + 'px';   // 4.59: centred vertically
     if(navigator.vibrate) navigator.vibrate(10);
   }
-  function close(){ menu.classList.remove('open'); opened = false; }
+  function close(){ menu.classList.remove('open'); opened = false; armed = false; }
   canvas.addEventListener('pointerdown', e => {
     if(e.button > 0 || !onKnob(e)) return;
     press = { id:e.pointerId, x:e.clientX, y:e.clientY, timer: setTimeout(()=>{ if(press){ swallowId = press.id; press = null; open(); } }, HOLD_MS) };
@@ -7158,8 +7215,12 @@ const KnobMenu = (()=>{
   const cancel = e => { if(press && e.pointerId === press.id){ clearTimeout(press.timer); press = null; if(e.type === 'pointerup') UI.wake(); } };
   canvas.addEventListener('pointerup', cancel); canvas.addEventListener('pointercancel', cancel);
   canvas.addEventListener('contextmenu', e => { if(onKnob(e)) e.preventDefault(); });
+  // 5.91: the finger that opened the menu (long press) lifts over it, and its click must not pick an item: only a
+  // tap that starts on the menu counts
+  let armed = false;
+  menu.addEventListener('pointerdown', ()=>{ armed = true; });
   menu.addEventListener('click', e => {
-    const b = e.target.closest('button[data-a]'); if(!b) return;
+    const b = e.target.closest('button[data-a]'); if(!b || !armed) return; armed = false;
     close(); const name = b.dataset.a; if(name === 'randomface'){ AutoStyle.now(); return; }   // 5.72: fade out, a new face and size, fade in
     setTimeout(()=> Whimsy.trigger(name), 2000);
   });
@@ -7960,7 +8021,7 @@ const Updater = (()=>{
       try{ const v = await fetch('version.json?check=' + Date.now(), { cache:'no-store' }); if(v.ok){ const j = await v.json(); if(j && j.build) want = ver(j.build); } }catch(_){}
       const r = want ? { ok:true } : await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
       if(r.ok){
-        if(!want){ const m = (await r.text()).match(/const BUILD = '([^']+)'/); want = m && ver(m[1]); }
+        if(!want){ const m = (await r.text()).match(/const BUILD ?= ?['"]([^'"]+)['"]/); /* 5.92: the published copy is stripped (double quotes, no spaces) */ want = m && ver(m[1]); }
         let tried = null; try{ tried = sessionStorage.getItem('skyclock.updTried'); }catch(e){}
         // 5.85: never reload while an alarm is ringing or one is due within 12 hours, or at night (9 PM–7 AM): a reload
         // can cost the sound permission and the screen-awake lock on iPhone/iPad. Tried again every half hour.
@@ -9633,6 +9694,7 @@ function frame(ts){
   Whimsy.draw(State);
   Ink.begin();
   AlarmBell.reserve();
+  { const bb = ClockStyles.bubbles; if(bb) for(const b of bb) LabelLayer.block({ x: b.x - b.R, y: b.y - b.R, w: 2*b.R, h: 2*b.R }); }   // 5.91: Bubble's time bubbles
   LabelLayer.draw();
   drawDial(State);
   drawHands(State);
