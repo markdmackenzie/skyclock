@@ -650,7 +650,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.87 · 2026-12-11';
+const BUILD = '5.88 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2621,10 +2621,24 @@ function drawPlanetBody(pl, r, a, st){
     ctx.clip(); ctx.fillStyle = `rgba(255,255,255,${0.7*a})`;
     ctx.beginPath(); ctx.ellipse(0,-r*0.92,r*0.45,r*0.22,0,0,Math.PI*2); ctx.fill();         // north polar cap
     ctx.restore();
+  } else if((pl.name === 'venus' || pl.name === 'mercury') && pl.illum != null && pl.sunAng != null){
+    /* 5.88: Venus and Mercury show phases, like the Moon: the sunlit part only (no earthshine on a planet), its bright
+       limb turned towards the sun on screen, the terminator an ellipse. k = lit fraction: crescent < 0.5 < gibbous. */
+    const k = Math.min(1, Math.max(0, pl.illum)), e = r*(2*k - 1);
+    ctx.save(); ctx.rotate(pl.sunAng);
+    ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI/2, Math.PI/2);                     // the lit limb, on the sun's side
+    if(e >= 0) ctx.ellipse(0, 0, Math.max(0.01, e), r, 0, Math.PI/2, Math.PI*1.5);   // gibbous: the terminator bulges away from the sun
+    else ctx.ellipse(0, 0, Math.max(0.01, -e), r, 0, Math.PI/2, -Math.PI/2, true);    // crescent: it bows towards the sun
+    ctx.closePath(); ctx.fillStyle = Color.css(S.col, a); ctx.fill();
+    ctx.restore();
   } else {
     ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fillStyle = Color.css(S.col, a); ctx.fill();
   }
 }
+/* 5.88: Venus and Mercury grow as they come round towards us and shrink on the far side of the sun — real
+   apparent size goes as 1/distance (Venus ×6.4, Mercury ×2.6 end to end); here the range is compressed to about
+   half (exponent 0.625: Venus ×3.2, Mercury ×1.8), sized as before at a typical distance. */
+const INNER_SIZE = { venus: 0.72, mercury: 1.0 };   // AU at which each keeps its old size
 function drawPlanets(st){
   const sc = bodyScale(), sunR = BODY_BASE_R();          // planets keep their size
   ctx.save(); clipAboveHorizon();
@@ -2637,7 +2651,11 @@ function drawPlanets(st){
     // slightly softened against a daylight sky so they still read as "there".
     const a = 0.75 + 0.25*skyDarkness(st.sun.alt);
     const p = apparentXY(pl.alt, pl.az, st), S = PLANET_STYLE[pl.name];
-    const r = Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
+    let r = Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
+    if(INNER_SIZE[pl.name] && pl.distAU > 0){
+      r = Math.max(2.2, PLANET_DISC[pl.name]*sunR*Math.pow(INNER_SIZE[pl.name]/pl.distAU, 0.625));
+      const sp = apparentXY(st.sun.alt, st.sun.az, st); pl.sunAng = Math.atan2(sp.y - p.y, sp.x - p.x);   // which way the sun is, on screen
+    }
     for(const x of Proj.xs(p.x, 60*sc)){
       // (no glow halo around planets — removed in 3.41)
       ctx.save(); ctx.translate(x, p.y); drawPlanetBody(pl, r, a, st); ctx.restore();
