@@ -650,7 +650,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.89 · 2026-12-11';
+const BUILD = '5.90 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2445,17 +2445,15 @@ function drawStars(st, mode){                                // 5.83: mode 'stil
   ctx.save(); clipAboveHorizon();
   ctx.font = `${Math.round(9*sc)}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`;
   ctx.textBaseline = 'middle';
-  // 5.88: a crescent Venus or Mercury hides the stars behind its dark side (they'd otherwise show through it)
-  const hide = st.sky.planets.filter(pl => INNER_SIZE[pl.name] && pl.alt > -1 && pl.illum < 0.97).map(pl => { const q = apparentXY(pl.alt, pl.az, st); return { x: q.x, y: q.y, r: planetR(pl)*1.1 }; });
+  const occ = occluders(st);                                  // 5.90: stars behind the Moon, Venus or Mercury are hidden
   st.sky.stars.forEach((s, i) => {
     if(s.mag > limit + 0.5) return;
     const p = apparentXY(s.alt, s.az, st);
     if(p.x < -4 || p.x > L.w+4) return;
-    if(hide.length && hide.some(h => (p.x - h.x)**2 + (p.y - h.y)**2 < h.r*h.r)) return;
+    if(occ.length && hiddenBy(occ, p.x, p.y)) return;
     // Scintillation: stronger near the horizon (more air), none above ~25°
     const amp = 0.5*clamp01(1 - s.alt/25);
     if(mode && (mode === 'twinkle') !== (amp > 0)) return;
-    if(amp > 0 && mode === 'twinkle' && drawMoon.disc){ const m = drawMoon.disc; if((p.x - m.x)**2 + (p.y - m.y)**2 < (m.r*1.15)**2) return; }   // hidden by the moon
     const flick = amp ? 1 - amp*(0.5 + 0.5*Math.sin(tw*(5 + (i % 7)) + i*2.1)*Math.sin(tw*(3.1 + (i % 5)) + i)) : 1;
     const a = dark * clamp01(limit - s.mag + 0.5) * clamp01((s.alt + 1)/4) * flick;   // fade near horizon
     const r = Math.max(0.45, (4.6 - s.mag)*0.42) * sc;
@@ -2642,6 +2640,15 @@ function drawPlanetBody(pl, r, a, st){
    apparent size goes as 1/distance (Venus ×6.4, Mercury ×2.6 end to end); here the range is compressed to about
    half (exponent 0.625: Venus ×3.2, Mercury ×1.8), sized as before at a typical distance. */
 const INNER_SIZE = { venus: 0.72, mercury: 1.0 };   // AU at which each keeps its old size
+/* 5.90: what's in front hides what's behind — the whole disc, lit or not, like the Moon. The Moon hides planets and
+   stars; Venus and Mercury hide stars and any planet farther away. [{x, y, r, dist}] (dist in AU; the Moon ≈ 0) */
+function occluders(st){
+  const out = [], m = st.sky.moon;
+  if(m && m.alt > -1){ const q = apparentXY(m.alt, m.az, st); out.push({ x: q.x, y: q.y, r: sunRadiusPx()*m.semiDiam/SUN_SEMI_DIAM, dist: 0 }); }
+  for(const pl of st.sky.planets) if(INNER_SIZE[pl.name] && pl.alt > -1){ const q = apparentXY(pl.alt, pl.az, st); out.push({ x: q.x, y: q.y, r: planetR(pl), dist: pl.distAU, name: pl.name }); }
+  return out;
+}
+const hiddenBy = (occ, x, y, dist = Infinity, self) => occ.some(o => o.name !== self && o.dist < dist && (x - o.x)**2 + (y - o.y)**2 < (o.r + 1)**2);
 function planetR(pl, sunR = BODY_BASE_R()){
   if(INNER_SIZE[pl.name] && pl.distAU > 0) return Math.max(2.2, PLANET_DISC[pl.name]*sunR*Math.pow(INNER_SIZE[pl.name]/pl.distAU, 0.625));
   return Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
@@ -2652,8 +2659,10 @@ function drawPlanets(st){
   ctx.font = `${Math.round(10*sc)}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`;
   ctx.textBaseline = 'middle';
   // brighter planets get first pick of label positions
+  const occ = occluders(st);
   for(const pl of [...st.sky.planets].sort((a,b) => a.mag - b.mag)){
     if(pl.alt < -1) continue;
+    { const q = apparentXY(pl.alt, pl.az, st); if(hiddenBy(occ, q.x, q.y, pl.distAU, pl.name)) continue; }   // 5.90: behind the Moon, or a farther planet behind Venus/Mercury
     // Planets are shown day and night (design decision): full strength in the dark,
     // slightly softened against a daylight sky so they still read as "there".
     const a = 0.75 + 0.25*skyDarkness(st.sun.alt);
