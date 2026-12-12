@@ -661,7 +661,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.05 · 2026-12-12';
+const BUILD = '6.06 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1952,6 +1952,9 @@ function stageGeometry(){
   const shR = sh - Math.max(0, L.reserve - botInset);
   L.cx = sx + sw/2; L.cy = sy + shR/2;
   L.R = Math.min(sw, shR) * CONFIG.dialFill / 2;
+  // 6.06: the dial centred on the screen itself, not on the space between the status bar and the home-indicator strip
+  // (that put it ~12 pt low in portrait) — as long as it still clears both
+  L.cy = Math.max(sy + L.R, Math.min(sy + shR - L.R, (L.h - Math.max(0, L.reserve - botInset))/2));
   L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
   // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
   // (5.42: digital faces shrink too — everything scales from L.R, and the dial-sized circle also holds the Flip astronaut's orbit)
@@ -7007,8 +7010,10 @@ const AlarmBell = (()=>{
     const y = gBot;                                           // 5.41: the corner sits above the INFO tab (LocGadget), so no stepping up
     // 5.06: always a grey outline (readable on white cloud); no alarm: outline only (with the labels awake);
     // alarm set: filled grey, turning gold while the labels are awake
-    const shape = c => { bellPath(c, x, y, h); c.moveTo(x + h*0.1, y - h*0.06); c.arc(x, y - h*0.06, h*0.1, 0, Math.PI*2);
-      c.moveTo(x + h*0.06, y - h*0.94); c.arc(x, y - h*0.94, h*0.06, 0, Math.PI*2); };
+    // 6.06: the bell's rim sits on the baseline (the city's and the times'); the clapper hangs below it like a descender
+    const yb = y + h*0.16;
+    const shape = c => { bellPath(c, x, yb, h); c.moveTo(x + h*0.1, yb - h*0.06); c.arc(x, yb - h*0.06, h*0.1, 0, Math.PI*2);
+      c.moveTo(x + h*0.06, yb - h*0.94); c.arc(x, yb - h*0.94, h*0.06, 0, Math.PI*2); };
     ctx.save(); ctx.globalAlpha = (any ? 1 : u)*NightDim.sky; ctx.lineJoin = 'round';
     if(any){
       ctx.fillStyle = 'rgba(118,123,133,0.92)'; shape(ctx); ctx.fill();
@@ -7035,7 +7040,7 @@ const AlarmBell = (()=>{
       }
       ctx.restore();
     }
-    let left = x - h*0.5, top = y - h;
+    let left = x - h*0.5, top = yb - h;
     // the times, with the labels awake
     if(lines.length){
       ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = tone;
@@ -7045,7 +7050,7 @@ const AlarmBell = (()=>{
       ink.restore();
       left = tx - wmax; top = Math.min(top, y - (lines.length - 1)*lh - lh*0.8);
     }
-    box = { x: left - 4, y: top - 4, w: right - left + 8, h: y - top + 8 };   // (reserved for the sky labels before they're placed: reserve())
+    box = { x: left - 4, y: top - 4, w: right - left + 8, h: yb + h*0.04 - top + 8 };   // (reserved for the sky labels before they're placed: reserve())
   }
   const hit = (x, y) => !!box && x >= box.x - 8 && x <= box.x + box.w + 8 && y >= box.y - 8 && y <= box.y + box.h + 10;
   // a touch on the bell (when it's showing) doesn't wake the labels: it opens the alarm page on release
