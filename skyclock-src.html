@@ -459,6 +459,17 @@ body.ap-open #handle,body.ap-open #nightTip{display:none !important}
   background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #arBtns button small{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.5);margin-top:1px}
 #arBtns button[data-a="dismiss"]{background:#e0a91c;border-color:#e0a91c;color:#111}
+/* 5.86: the missed-alarm notice */
+#alarmMissed{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
+#alarmMissed.open{display:flex;animation:ntIn .3s ease-out}
+#amBox{width:min(320px,calc(100vw - 28px));padding:20px 18px 16px;border-radius:18px;text-align:center;background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+#amTitle{font-size:13px;letter-spacing:.35em;color:#ffc93c}
+#amList{margin:10px 0 6px;font-size:26px;font-weight:300;line-height:1.25}
+#amList small{display:block;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,0.55)}
+#amList div + div{margin-top:8px}
+#amNote{font-size:12px;line-height:1.4;color:rgba(255,255,255,0.55);font-weight:300;margin:6px 4px 14px}
+#amOk{width:100%;height:50px;border-radius:12px;background:#e0a91c;border:1px solid #e0a91c;color:#111;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer}
 #alarmToast{position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 70px);display:none;padding:9px 16px;border-radius:10px;
   background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);font-family:Oswald,sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;
   color:rgba(255,255,255,0.9);transition:opacity .8s;opacity:1;white-space:nowrap}
@@ -579,6 +590,11 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="arBtns"><button data-a="snooze">Snooze<small>9 min</small></button><button data-a="reset">Reset<small>tomorrow</small></button><button data-a="dismiss">Dismiss</button></div></div>
 </div>
 <div id="alarmToast" role="status"></div>
+<div id="alarmMissed" role="alertdialog" aria-label="Missed alarm">
+  <div id="amBox"><div id="amTitle">MISSED ALARM</div><div id="amList"></div>
+    <div id="amNote">Sky Clock wasn’t open on screen when it was due, so it didn’t ring.</div>
+    <button id="amOk">OK</button></div>
+</div>
 <div id="stylePick" role="dialog" aria-label="Clock style">
   <div id="spBar">
     <div id="spRow"><button id="spPrev" aria-label="Previous style">‹</button>
@@ -634,7 +650,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.85 · 2026-12-11';
+const BUILD = '5.86 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6541,7 +6557,7 @@ const NightDim = (()=>{
    the first touch anywhere unlocks it; on iOS it also asks to play even
    with the ring/silent switch on (navigator.audioSession).            */
 const Alarms = (()=>{
-  const SNOOZE_MIN = 9, MISS_MS = 30*60000;
+  const SNOOZE_MIN = 9;
   // 5.30: any number of alarms (none is fine), each with its own name, time, switch and sound
   const DEF = [{ name:'Morning', h:7, m:0, on:false, sound:'chime' }, { name:'Noon', h:12, m:0, on:false, sound:'marimba' }, { name:'Evening', h:18, m:30, on:false, sound:'swell' }];
   const oldSound = Store.get('alarmSound', null);
@@ -6712,14 +6728,27 @@ const Alarms = (()=>{
       toast(`${a.name || 'Alarm'} reset for ${fmt(a.h, a.m)} tomorrow`); }
   };
   ov.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault(); act[b.dataset.a](); });
+  /* 5.86: an alarm rings only on time. If the clock wasn't running then (screen locked, app in the background, page
+     closed), it doesn't ring late when you come back: it's switched off and a "Missed alarm" notice says so. */
+  const GRACE_MS = 90000;                                  // a little slack for a busy or briefly hidden page
+  const missEl = $('alarmMissed'); let missedNow = [];
+  function showMissed(m){
+    missedNow = missedNow.concat(m);
+    $('amList').innerHTML = missedNow.map(x => `<div>${escHTML(fmt(x.h, x.m))}<small>${escHTML(x.name || 'Alarm')}${x.snoozed ? ' · snoozed' : ''}</small></div>`).join('');
+    $('amTitle').textContent = missedNow.length > 1 ? 'MISSED ALARMS' : 'MISSED ALARM';
+    missEl.classList.add('open'); Render.kick();
+  }
+  $('amOk').addEventListener('click', ()=>{ missedNow = []; missEl.classList.remove('open'); Render.kick(); });
   function check(){
     if(ringing >= 0) return;
-    const now = Date.now();
+    const now = Date.now(), missed = [];
     for(let i = 0; i < list.length; i++){ const a = list[i];
       if(!a.on || !a.at || now < a.at) continue;
-      if(now - a.at > MISS_MS){ a.on = false; a.snoozed = false; a.date = null; save(); continue; }   // missed while asleep/closed: let it go
+      if(now - a.at > GRACE_MS){ missed.push({ name: a.name, h: a.h, m: a.m, snoozed: a.snoozed }); a.on = false; a.snoozed = false; a.date = null; a.at = 0; continue; }
+      if(missed.length){ save(); showMissed(missed); }
       showRing(i); return;
     }
+    if(missed.length){ save(); showMissed(missed); }
   }
   setInterval(check, 1000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ zoneCheck(); check(); } });
