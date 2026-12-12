@@ -409,6 +409,11 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apDigi button.wOpen{visibility:hidden}
 /* 5.75: tap the hour or the minutes for a wheel: a short vertical list, current value centred, drag it and it settles */
 #perfHud{position:fixed;left:calc(var(--sal,0px) + 6px);top:calc(var(--sat,0px) + 4px);z-index:60;pointer-events:none;white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,0.55);padding:3px 6px;border-radius:5px}
+/* 5.99: update ready */
+#updChip{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat,0px) + 10px);z-index:30;display:none;height:30px;padding:0 14px;border-radius:15px;
+  background:rgba(16,22,34,0.85);border:1px solid rgba(255,201,60,0.55);color:#ffc93c;font:13px/28px Oswald,sans-serif;letter-spacing:.06em;cursor:pointer;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#updChip.show{display:block}
 #apWheel{display:none;position:absolute;z-index:6;border-radius:12px;background:rgba(16,22,34,0.97);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 28px rgba(0,0,0,0.55);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #apWheel.open{display:block}
@@ -651,7 +656,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.98 · 2026-12-11';
+const BUILD = '5.99 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8031,6 +8036,15 @@ const Whimsy = (()=>{
 const Updater = (()=>{
   const ver = b => (b || '').replace(' TEST', '');
   let busy = false, last = 0;
+  /* 5.99: an update held back (alarm due, night) shows a small "Update ready" line while the controls are up; tapping it
+     updates (the tap also re-enables sound). Coming back to the clock updates at once, unless an alarm is ringing or due
+     within 10 minutes. */
+  let pending = null, back = false;
+  const chip = document.createElement('button'); chip.id = 'updChip'; chip.type = 'button'; chip.textContent = 'Update ready · tap to update'; document.body.appendChild(chip);
+  chip.addEventListener('click', ()=>{ if(pending) go(pending); });
+  setInterval(()=>{ chip.classList.toggle('show', !!pending && UI.t > 0.5 && Alarms.ringing < 0); }, 400);
+  function go(want){ try{ sessionStorage.setItem('skyclock.updTried', want); }catch(e){}
+    location.replace(location.pathname + '?v=' + encodeURIComponent(want.split(' ')[0]) + (BENCH ? '&bench' : '')); }
   async function check(){
     if(busy || location.protocol !== 'https:' || Date.now() - last < 30000) return;
     busy = true; last = Date.now();
@@ -8046,19 +8060,18 @@ const Updater = (()=>{
         // 5.85: never reload while an alarm is ringing or one is due within 12 hours, or at night (9 PM–7 AM): a reload
         // can cost the sound permission and the screen-awake lock on iPhone/iPad. Tried again every half hour.
         const h = new Date().getHours(), soon = Alarms.ringing >= 0 || Alarms.upcoming().some(x => x.at - Date.now() < 12*3600000) || h >= 21 || h < 7;
-        if(want && want !== ver(BUILD) && soon && !BENCH){ busy = false; return; }
-        if(want && want !== ver(BUILD) && tried !== want){            // one attempt per new build (no reload loops)
-          try{ sessionStorage.setItem('skyclock.updTried', want); }catch(e){}
-          location.replace(location.pathname + '?v=' + encodeURIComponent(want.split(' ')[0]) + (BENCH ? '&bench' : ''));
-        }
+        const returning = back; back = false;
+        const urgent = Alarms.ringing >= 0 || Alarms.upcoming().some(x => x.at - Date.now() < 10*60000);
+        if(want && want !== ver(BUILD) && !BENCH && (returning ? urgent : soon)){ pending = want; busy = false; return; }   // held: offered on the chip
+        if(want && want !== ver(BUILD) && tried !== want) go(want);   // one attempt per new build (no reload loops)
       }
     }catch(e){ /* offline or blocked: try again later */ }
     busy = false;
   }
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(); });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ back = true; last = 0; check(); } });   // 5.99: on return, check now (not throttled)
   setInterval(check, 30*60000);                                     // 4.89: every 30 min while left open (was 5); and on coming back
   setTimeout(check, 3000);
-  return { check };
+  return { check, /** test hook */ set _pending(v){ pending = v; } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
