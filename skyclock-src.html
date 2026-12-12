@@ -354,7 +354,7 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apBox{width:min(360px,calc(100vw - 28px));max-height:calc(100vh - var(--sat) - var(--sab) - 24px);overflow:auto;padding:14px 16px 16px;border-radius:16px;
   background:rgba(14,20,32,0.85);border:1px solid rgba(255,255,255,0.12);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #apHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-#apTitle{font-size:13px;letter-spacing:.2em;color:rgba(255,255,255,0.6)}
+#apTitle{font-size:13px;letter-spacing:.2em;color:rgba(255,255,255,0.6);padding-left:4px}   /* 6.03: on the alarm names' edge (the rows are inset 4px) */
 #alarmPage button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #apBox{position:relative}
 #apHead{min-height:30px}
@@ -656,7 +656,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.02 · 2026-12-12';
+const BUILD = '6.03 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
