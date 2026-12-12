@@ -651,7 +651,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '5.97 · 2026-12-11';
+const BUILD = '5.98 · 2026-12-11';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1903,7 +1903,7 @@ function layout(){
   // Portrait web page: keep the clock out of the status bar and its blur
   // gradient (3.67). The canvas starts L.top px down; the strip above is
   // left plain black. Native app and landscape: whole window.
-  const cut = (!L.landscape && !window.Capacitor && L.safe.t > 0) ? Math.round(L.safe.t + CONFIG.webTopExtra) : 0;
+  const cut = 0;   // 5.98: the sky now runs up behind the status bar on the web page too (the black strip above it looked empty)
   L.top = cut;
   L.stageSafe = { ...L.safe, t: cut ? 0 : L.safe.t };
   document.documentElement.style.setProperty('--topCut', cut+'px');
@@ -9593,7 +9593,7 @@ const HandWx = (()=>{
      level, and where the time goes (sky · clouds · rain/snow · clock and ink · glass).            */
 const Bg = (()=>{
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  let at = 0, key = '', simAt = 0;
+  let at = 0, key = '', simAt = 0, pageCol = '';
   return {
     need(st){
       const now = performance.now();
@@ -9604,7 +9604,12 @@ const Bg = (()=>{
       if(live || jump || k !== key || now - at > 1000){ key = k; at = now; simAt = st.now; return true; }
       return false;
     },
-    save(){ g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1; g.drawImage(canvas, 0, 0); g.globalCompositeOperation = 'source-over'; },
+    save(){ g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1; g.drawImage(canvas, 0, 0); g.globalCompositeOperation = 'source-over';
+      // 5.98: the page behind the canvas takes the colour of the bottom of the sky, so wherever the browser shows more than it
+      // reports (the strip over the home indicator in Safari), it reads as more sky, not a black band. Five samples, the median.
+      try{ const y = c.height - 2, px = [0.1, 0.3, 0.5, 0.7, 0.9].map(f => { const d = g.getImageData(Math.floor(c.width*f), y, 1, 1).data; return [d[0], d[1], d[2]]; })
+          .sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]))[2], col = `rgb(${px[0]},${px[1]},${px[2]})`;
+        if(col !== pageCol){ pageCol = col; document.documentElement.style.backgroundColor = col; document.body.style.backgroundColor = col; } }catch(_){} },
     blit(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'copy'; ctx.drawImage(c, 0, 0); ctx.restore(); }
   };
 })();
