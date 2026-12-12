@@ -656,7 +656,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.01 · 2026-12-12';
+const BUILD = '6.02 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -2673,7 +2673,11 @@ const GRS = (()=>{
     lon(t){ return ref.l2 + ref.rate*(t - ref.t)/864e5; },
     /** where the spot is on the visible face at t: s = sin, c = cos of its angle from the central meridian
         (c > 0: our side; s > 0: towards the east limb, where it comes into view). Worked out once a minute. */
-    at(t){ const k = Math.floor(t/60000); if(k !== memo.k){ const a = (this.lon(t) - cm2(t))*D; memo = { k, v: { s: Math.sin(a), c: Math.cos(a) } }; } return memo.v; }
+    at(t){ const k = Math.floor(t/60000); if(k !== memo.k){
+      // 6.02: a reference point over two years old can be an hour or more out — then the spot just sits at the front,
+      // right of centre (where the first version had it), until fresher figures arrive (still checked monthly)
+      if(Math.abs(t - ref.t) > 730*864e5) memo = { k, v: { s: -0.35, c: 0.94, stale: true } };
+      else { const a = (this.lon(t) - cm2(t))*D; memo = { k, v: { s: Math.sin(a), c: Math.cos(a) } }; } } return memo.v; }
   };
 })();
 window.SkyClockGRS = GRS;
