@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.*
 
+**6.13**
+- The Repeat panel drops the Once tab: one date picked under Dates is a one-off alarm.
+
 **6.12**
 - The ▶ button beside an alarm sound plays it, even with the phone on silent; alarms ring through the silent switch more reliably.
 

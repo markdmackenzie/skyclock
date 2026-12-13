@@ -641,7 +641,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="apList"></div>
     <div id="apRep" role="dialog" aria-label="Repeat">
       <div class="rpHead"><button id="rpCancel">Cancel</button><span>REPEAT</span><button id="rpDone">Done</button></div>
-      <div class="rpTabs"><button data-k="none">Once</button><button data-k="dates">Dates</button><button data-k="daily">Daily</button><button data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button></div>
+      <div class="rpTabs"><button data-k="dates">Dates</button><button data-k="daily">Daily</button><button data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button></div>
       <div id="rpBody"></div>
       <div id="rpSum"></div>
     </div>
@@ -730,7 +730,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.12 · 2026-12-12';
+const BUILD = '6.13 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7498,13 +7498,18 @@ const AlarmPage = (()=>{
       sum.innerHTML = `<b>${escHTML(Repeat.summary(r))}</b> at ${escHTML(Alarms.fmt(H(), M()))}<br>`
         + (nx ? `Next: ${escHTML(new Date(nx).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }))}` + (left < 1000 ? ` · ${left} to go` : '') : 'No dates left in this series.');
     }
-    function open(){ R = draftRep ? JSON.parse(JSON.stringify(draftRep)) : null;
+    // 6.13: no Once tab — a one-off alarm opens as Dates with its one date picked
+    function open(){ R = draftRep ? JSON.parse(JSON.stringify(draftRep)) : null; if(!R) R = fresh('dates');
       const t = new Date(Alarms.when({ h: H(), m: M(), date: draftDate })); calY2 = t.getFullYear(); calM2 = t.getMonth();
       render(); sheet.classList.add('open'); }
     sheet.addEventListener('click', e => {
       const b = e.target.closest('button'); if(!b) return;
       if(b.id === 'rpCancel'){ sheet.classList.remove('open'); return; }
-      if(b.id === 'rpDone'){ const r = R ? Repeat.clean(R) : null; if(R && !r) return; draftRep = r; if(r) draftDate = null; sheet.classList.remove('open'); digital(); return; }
+      if(b.id === 'rpDone'){ const r = R ? Repeat.clean(R) : null; if(R && !r) return;
+        // 6.13: a single date is simply a one-off alarm on that date (no repeat)
+        if(r && r.kind === 'dates' && r.dates.length === 1){ draftRep = null; draftDate = r.dates[0]; }
+        else { draftRep = r; if(r) draftDate = null; }
+        sheet.classList.remove('open'); digital(); return; }
       if(b.dataset.k){ R = fresh(b.dataset.k); if(R && R.kind === 'dates'){ const d = Repeat.parse(R.dates[0]); calY2 = d.getFullYear(); calM2 = d.getMonth(); } render(); return; }
       if(b.dataset.mon){ calM2 += +b.dataset.mon; if(calM2 < 0){ calM2 = 11; calY2--; } if(calM2 > 11){ calM2 = 0; calY2++; } render(); return; }
       if(b.dataset.pick){ const k = b.dataset.pick, i = R.dates.indexOf(k); if(i >= 0) R.dates.splice(i, 1); else R.dates.push(k); render(); return; }
@@ -8381,6 +8386,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.13', ['The Repeat panel drops the Once tab: one date picked under Dates is a one-off alarm.']],
   ['6.12', ['The ▶ button beside an alarm sound plays it, even with the phone on silent; alarms ring through the silent switch more reliably.']],
   ['6.11', ['Buttons on the update and missed-alarm notices work on the first tap.']],
   ['6.10', ['Repeating alarms: pick any dates on a calendar, or repeat daily, weekly (any days) or monthly (a date, or e.g. the 3rd Thursday), ending never, after a number of times, or on a day.']],
