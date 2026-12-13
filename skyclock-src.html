@@ -469,6 +469,49 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #alarmPage #acGrid button.today{color:#ffc93c}
 #alarmPage #acGrid button.on{border-color:#ffc93c !important;background:rgba(255,201,60,0.12)}
 #apBtns{display:flex;gap:10px;margin-top:12px}
+/* 5.97: repeat */
+#alarmPage .apRepBtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 4px 2px;border:none !important;border-top:1px solid rgba(255,255,255,0.08) !important;border-radius:0;text-align:left;font-family:inherit}
+.apRepBtn span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.6)}
+.apRepBtn b{flex:1;font-weight:300;font-size:15px;color:#fff;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apRepBtn b::after{content:' ›';color:rgba(255,255,255,0.5)}
+.apRepTag{font-size:12px;letter-spacing:.06em;color:#ffc93c;font-weight:300;margin-left:6px;text-transform:none}
+#apRep{display:none;position:absolute;inset:0;z-index:5;padding:12px 12px 14px;border-radius:16px;background:rgba(16,22,34,0.985);box-sizing:border-box;overflow:auto;font-family:Oswald,sans-serif}
+#apRep.open{display:block}
+#apCal{z-index:6}
+.rpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rpHead span{font-size:13px;letter-spacing:.3em;color:rgba(255,255,255,0.6)}
+#alarmPage .rpHead button{height:32px;padding:0 12px;border-radius:8px;font-size:15px;color:#fff}
+#alarmPage #rpDone{background:#e0a91c;border-color:#e0a91c;color:#111}
+.rpTabs{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:12px}
+#alarmPage .rpTabs button{flex:1;height:30px;border-radius:7px;border:none !important;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,0.75);padding:0}
+#alarmPage .rpTabs button.on{background:rgba(255,201,60,0.22);color:#ffc93c}
+.rpRow{display:flex;align-items:center;gap:8px;min-height:38px;font-size:15px;color:rgba(255,255,255,0.9);font-weight:300}
+.rpRow > label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);min-width:58px}
+.rpStep{display:flex;align-items:center;gap:6px}
+#alarmPage .rpStep button{width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1;padding:0;color:#fff}
+.rpStep b{min-width:26px;text-align:center;font-weight:400;font-size:17px}
+.rpDays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px}
+#alarmPage .rpDays button{height:36px;border-radius:50%;font-size:14px;padding:0;color:rgba(255,255,255,0.8)}
+#alarmPage .rpDays button.on,#alarmPage .rpOpt.on{background:rgba(255,201,60,0.22);border-color:rgba(255,201,60,0.7) !important;color:#ffc93c}
+.rpQuick{display:flex;gap:6px;margin-bottom:6px}
+#alarmPage .rpQuick button,#alarmPage .rpOpt,#alarmPage .rpDate{height:30px;padding:0 10px;border-radius:8px;font-size:13px;color:rgba(255,255,255,0.85)}
+#alarmPage .rpDate{color:#fff;font-size:14px}
+.rpRow select{height:30px;border-radius:8px;padding:0 6px;font-family:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2)}
+.rpRow select option{color:#000}
+.rpHint{font-size:12px;color:rgba(255,255,255,0.5);font-weight:300;line-height:1.35;margin:2px 0 8px}
+.rpCal .rcHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rpCal .rcHead span{font-size:15px;letter-spacing:.08em}
+#alarmPage .rpCal .rcNav{width:34px;height:30px;font-size:22px;line-height:1;border-radius:8px;padding:0;color:#fff}
+.rpCal .rcWk,.rpCal .rcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.rpCal .rcWk span{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.45)}
+#alarmPage .rpCal .rcGrid button{height:34px;border-radius:8px;font-size:15px;font-weight:300;padding:0;border:1.5px solid transparent !important}
+#alarmPage .rpCal .rcGrid button.on{background:rgba(255,201,60,0.25);border-color:rgba(255,201,60,0.8) !important;color:#ffc93c}
+#alarmPage .rpCal .rcGrid button.today{text-decoration:underline;text-underline-offset:3px}
+#alarmPage .rpCal .rcGrid button:disabled{color:rgba(255,255,255,0.2)}
+.rpChips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
+#alarmPage .rpChips button{height:26px;padding:0 8px;border-radius:13px;font-size:12px;color:#fff;background:rgba(255,255,255,0.07)}
+#rpSum{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;line-height:1.4;color:rgba(255,255,255,0.7);font-weight:300}
+#rpSum b{color:#ffc93c;font-weight:400}
 #apBtns button{flex:1;height:40px;border-radius:10px;font-size:15px;letter-spacing:.08em;border:1px solid rgba(255,255,255,0.18) !important}
 #apSave{background:#e0a91c !important;color:#111 !important;border-color:#e0a91c !important}
 #alarmRing{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);
@@ -596,6 +639,12 @@ html.lt #tbEvents{font-size:16.5px}
   <div id="apBox">
     <div id="apHead"><span id="apTitle">ALARMS</span><button id="apDone" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     <div id="apList"></div>
+    <div id="apRep" role="dialog" aria-label="Repeat">
+      <div class="rpHead"><button id="rpCancel">Cancel</button><span>REPEAT</span><button id="rpDone">Done</button></div>
+      <div class="rpTabs"><button data-k="none">Once</button><button data-k="dates">Dates</button><button data-k="daily">Daily</button><button data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button></div>
+      <div id="rpBody"></div>
+      <div id="rpSum"></div>
+    </div>
     <div id="apCal" role="dialog" aria-label="Choose a date"><div class="acHead"><button class="acNav" data-d="-1" aria-label="Previous month">‹</button><span id="acMonth"></span><button class="acNav" data-d="1" aria-label="Next month">›</button><button id="acX" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <div class="acWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div id="acGrid"></div></div>
     <div id="apMenu"><button data-a="edit">Edit</button><button data-a="delete" class="danger">Delete</button></div>
@@ -604,6 +653,7 @@ html.lt #tbEvents{font-size:16.5px}
       <canvas id="apClock"></canvas>
       <div id="apDigi"><button id="apH">7</button><span>:</span><button id="apM">00</button><button id="apAP">AM</button></div>
       <button id="apDay" class="apDay">today</button>
+      <button id="apRepBtn" class="apRepBtn"><span>Repeat</span><b id="apRepTxt">Never</b></button>
       <div id="apWheel" role="listbox"><div class="wBand"></div></div>
       <div class="apSound"><span>Sound</span><select id="apSnd"></select><button id="apPlay" class="apX" aria-label="Play the sound"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button></div>
       <div id="apBtns"><button id="apCancel">Cancel</button><button id="apSave">Save</button></div>
@@ -680,7 +730,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.09 · 2026-12-12';
+const BUILD = '6.10 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6747,6 +6797,83 @@ const NightDim = (()=>{
    volume over half a minute. Browsers only allow sound after a touch, so
    the first touch anywhere unlocks it; on iOS it also asks to play even
    with the ring/silent switch on (navigator.audioSession).            */
+/* ═══════════════════════════════════════════════════════════════════
+   REPEAT (5.97) — when an alarm rings more than once.
+   rep = { kind:'dates', dates:['YYYY-MM-DD', …] }                                   any dates, picked on a calendar
+       | { kind:'daily',   every:n, start, end }                                       every n days
+       | { kind:'weekly',  every:n, days:[0–6], start, end }                           every n weeks on these weekdays
+       | { kind:'monthly', every:n, mode:'day', day:1–31, start, end }                 every n months on a date (the last day if shorter)
+       | { kind:'monthly', every:n, mode:'nth', nth:1–4 | -1, dow:0–6, start, end }     …or on the 3rd Thursday / the last Friday
+   end = { type:'never' } | { type:'count', count:n } | { type:'until', until:'YYYY-MM-DD' }   (until: that day included)
+   All in device local time, like the alarms themselves.                                                         */
+const Repeat = (()=>{
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], SH = DAYS.map(d => d.slice(0, 3));
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const dayN = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000);
+  const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th','st','nd','rd'][n % 10] || 'th');
+  const NTH = { 1:'1st', 2:'2nd', 3:'3rd', 4:'4th', '-1':'last' };
+  function matches(r, d, s){
+    const dd = dayN(d) - dayN(s); if(dd < 0) return false;
+    if(r.kind === 'daily') return dd % r.every === 0;
+    if(r.kind === 'weekly'){ if(!r.days.includes(d.getDay())) return false;
+      return (Math.round(((dayN(d) - d.getDay()) - (dayN(s) - s.getDay()))/7)) % r.every === 0; }
+    if(r.kind === 'monthly'){ const md = (d.getFullYear() - s.getFullYear())*12 + d.getMonth() - s.getMonth(); if(md % r.every) return false;
+      const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      if(r.mode === 'nth'){ if(d.getDay() !== r.dow) return false; return r.nth === -1 ? d.getDate() + 7 > dim : Math.ceil(d.getDate()/7) === r.nth; }
+      return d.getDate() === Math.min(r.day, dim); }
+    return false;
+  }
+  function at(d, h, m){ const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m, 0, 0); if(t.getHours() !== h) t.setHours(t.getHours(), 0); return t.getTime(); }
+  /** every ring time in order (up to `limit`), from the start */
+  function* times(r, h, m){
+    if(r.kind === 'dates'){ for(const t of [...new Set(r.dates)].sort().map(x => at(parse(x), h, m))) yield t; return; }
+    const s = parse(r.start), e = r.end || { type:'never' };
+    const until = e.type === 'until' ? at(parse(e.until), 23, 59) : Infinity, max = e.type === 'count' ? Math.max(1, e.count) : Infinity;
+    const d = new Date(s); let n = 0;
+    for(let i = 0; i < 4500; i++){                         // about 12 years of days
+      if(matches(r, d, s)){ const t = at(d, h, m); if(t > until || ++n > max) return; yield t; }
+      d.setDate(d.getDate() + 1); if(d.getTime() > until) return;
+    }
+  }
+  return {
+    ymd, parse, DAYS, SH, NTH, ord,
+    /** the next ring after `from`, or 0 when the series is over */
+    next(r, h, m, from = Date.now()){ for(const t of times(r, h, m)) if(t > from) return t; return 0; },
+    /** how many rings are left after `from` (capped) */
+    left(r, h, m, from = Date.now(), cap = 999){ let n = 0; for(const t of times(r, h, m)) if(t > from && ++n >= cap) break; return n; },
+    /** a short description: 'Weekdays', 'Every 2 weeks on Mon, Wed', 'Monthly on the 3rd Thursday · 17 times' */
+    summary(r){
+      if(!r) return 'Never';
+      if(r.kind === 'dates'){ const n = new Set(r.dates).size; return n === 1 ? '1 date' : `${n} dates`; }
+      const ev = (n, u) => n === 1 ? u : `Every ${n} ${u === 'Daily' ? 'days' : u === 'Weekly' ? 'weeks' : 'months'}`;
+      let t = '';
+      if(r.kind === 'daily') t = r.every === 1 ? 'Every day' : `Every ${r.every} days`;
+      if(r.kind === 'weekly'){ const ds = [...r.days].sort(), key = ds.join('');
+        const which = key === '0123456' ? 'every day' : key === '12345' ? 'weekdays' : key === '06' ? 'weekends' : ds.length === 1 ? DAYS[ds[0]] : ds.map(d => SH[d]).join(', ');
+        t = r.every === 1 ? (key === '0123456' ? 'Every day' : key === '12345' ? 'Weekdays' : key === '06' ? 'Weekends' : 'Every ' + which) : `Every ${r.every} weeks on ${which}`; }
+      if(r.kind === 'monthly'){ const on = r.mode === 'nth' ? `the ${NTH[r.nth]} ${DAYS[r.dow]}` : `the ${ord(r.day)}`;
+        t = (r.every === 1 ? 'Monthly' : `Every ${r.every} months`) + ' on ' + on; }
+      const e = r.end || { type:'never' };
+      if(e.type === 'count') t += ` · ${e.count} time${e.count === 1 ? '' : 's'}`;
+      if(e.type === 'until'){ const d = parse(e.until); t += ` · until ${d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}`; }
+      return t;
+    },
+    /** a saved value checked over (anything odd → no repeat) */
+    clean(r){
+      if(!r || typeof r !== 'object') return null;
+      const D = /^\d{4}-\d{2}-\d{2}$/, int = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
+      if(r.kind === 'dates'){ const ds = Array.isArray(r.dates) ? r.dates.filter(x => D.test(x)).slice(0, 400) : []; return ds.length ? { kind:'dates', dates: ds } : null; }
+      if(!['daily','weekly','monthly'].includes(r.kind) || !D.test(r.start)) return null;
+      const e = r.end && r.end.type === 'count' ? { type:'count', count: int(r.end.count, 1, 999, 10) } : r.end && r.end.type === 'until' && D.test(r.end.until) ? { type:'until', until: r.end.until } : { type:'never' };
+      const o = { kind: r.kind, every: int(r.every, 1, 99, 1), start: r.start, end: e };
+      if(r.kind === 'weekly'){ o.days = Array.isArray(r.days) ? [...new Set(r.days.filter(d => int(d, 0, 6, -1) >= 0))] : []; if(!o.days.length) return null; }
+      if(r.kind === 'monthly'){ o.mode = r.mode === 'nth' ? 'nth' : 'day'; o.day = int(r.day, 1, 31, 1); o.nth = [1, 2, 3, 4, -1].includes(r.nth) ? r.nth : 1; o.dow = int(r.dow, 0, 6, 1); }
+      return o;
+    }
+  };
+})();
+
 const Alarms = (()=>{
   const SNOOZE_MIN = 9;
   // 5.30: any number of alarms (none is fine), each with its own name, time, switch and sound
@@ -6759,7 +6886,7 @@ const Alarms = (()=>{
       const int = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
       return { name: typeof a.name === 'string' ? a.name.slice(0, 60) : ((DEF[i] || {}).name || 'Alarm'), h: int(a.h, 0, 23, 7), m: int(a.m, 0, 59, 0),
         on: a.on === true, sound: typeof a.sound === 'string' ? a.sound : (oldSound || 'chime'), at: typeof a.at === 'number' && isFinite(a.at) ? a.at : 0,
-        snoozed: a.snoozed === true, date: typeof a.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : null };
+        snoozed: a.snoozed === true, date: typeof a.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : null, rep: Repeat.clean(a.rep) };
     });
   };
   let list = clean(Store.get('alarms', null), true);
@@ -6769,7 +6896,7 @@ const Alarms = (()=>{
      (travel, or a daylight-saving rule change), every waiting alarm is worked out again from its hour and minute, so a
      7:00 alarm set in Seattle still rings at 7:00 in Boston. Checked at start, on coming back, and once a minute. */
   function zoneKey(){ let z = ''; try{ z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(_){} return z + '|' + new Date().getTimezoneOffset(); }
-  function rearm(){ for(const a of list) if(a.on && !a.snoozed) a.at = when(a); save(); if(typeof Render !== 'undefined') Render.kick(); }
+  function rearm(){ for(const a of list) if(a.on && !a.snoozed){ a.at = when(a); if(!a.at) a.on = false; } save(); if(typeof Render !== 'undefined') Render.kick(); }
   function zoneCheck(){ if(Store.get('alarmZone', null) !== zoneKey() && ringing < 0) rearm(); }
   /** the next time h:m comes round (device local time), after `from` */
   function next(h, m, from = Date.now()){
@@ -6784,7 +6911,8 @@ const Alarms = (()=>{
   const onDate = (date, h, m) => { const [y, mo, d] = date.split('-').map(Number); const t = new Date(y, mo - 1, d, h, m, 0, 0);
     if(t.getHours() !== h) t.setHours(t.getHours(), 0); return t.getTime(); };   // 5.92: spring-forward, as above
   /** when an alarm (or a draft {h, m, date}) would ring next, from now */
-  function when(a, from = Date.now()){ if(a.date){ const t = onDate(a.date, a.h, a.m); if(t > from) return t; } return next(a.h, a.m, from); }
+  function when(a, from = Date.now()){ if(a.rep) return Repeat.next(a.rep, a.h, a.m, from);   // 5.97: a series (0 when it's over)
+    if(a.date){ const t = onDate(a.date, a.h, a.m); if(t > from) return t; } return next(a.h, a.m, from); }
   const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
         MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th','st','nd','rd'][n % 10] || 'th');
@@ -6907,7 +7035,7 @@ const Alarms = (()=>{
         ov.classList.remove('open'); document.body.classList.remove('alarm-ringing'); NightDim.hold(false); Render.kick(); } return; }
     const a = queue[0].a; if(shown === a) return; shown = a;
     $('arLabel').textContent = (a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : '');
-    { const rb = ov.querySelector('button[data-a="reset"] small'); if(rb) rb.textContent = dayLabel(next(a.h, a.m)); }   // 5.92: 'tomorrow', or 'today' when it rang early
+    { const rb = ov.querySelector('button[data-a="reset"] small'); if(rb) rb.textContent = a.rep ? 'next one' : dayLabel(next(a.h, a.m)); }   // 5.92: 'tomorrow', or 'today' when it rang early; 5.97: a series goes on to its next time
     const upd = ()=>{ const d = new Date(); $('arTime').textContent = fmt(d.getHours(), d.getMinutes());
       if(queue.length && queue[0].a === shown) $('arLabel').textContent = (shown.snoozed ? 'Snoozed · ' : '') + (shown.name || 'Alarm') + ' · ' + fmt(shown.h, shown.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : ''); };
     upd(); clearInterval(clockTimer); clockTimer = setInterval(upd, 1000);
@@ -6924,9 +7052,11 @@ const Alarms = (()=>{
     clearTimeout(toast.u); toast.u = setTimeout(()=> toastEl.classList.remove('open', 'fade'), 5000);
   }
   const act = {
-    dismiss(){ if(ringing < 0) return; const a = list[ringing]; a.on = false; a.snoozed = false; a.date = null; save(); endRing(); },
+    dismiss(){ if(ringing < 0) return; const a = list[ringing]; afterRing(a); save(); endRing(); },
     snooze(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.at = Date.now() + SNOOZE_MIN*60000; a.snoozed = true; save(); endRing(); },
-    reset(){ if(ringing < 0) return; const a = list[ringing]; a.on = true; a.snoozed = false; a.date = null; a.at = next(a.h, a.m); save(); endRing();
+    reset(){ if(ringing < 0) return; const a = list[ringing];
+      if(a.rep){ afterRing(a); save(); endRing(); toast(a.on ? `${a.name || 'Alarm'}: next ${dayLabel(a.at)} at ${fmt(a.h, a.m)}` : `${a.name || 'Alarm'}: that was the last one`); return; }   // 5.97
+      a.on = true; a.snoozed = false; a.date = null; a.at = next(a.h, a.m); save(); endRing();
       toast(`${a.name || 'Alarm'} reset for ${fmt(a.h, a.m)} ${dayLabel(a.at)}`); }   // 5.92: the real day (was always 'tomorrow')
   };
   ov.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault(); Ghost.arm(e); act[b.dataset.a](); });
@@ -6941,7 +7071,10 @@ const Alarms = (()=>{
     missEl.classList.add('open'); Render.kick();
   }
   $('amOk').addEventListener('click', ()=>{ missedNow = []; missEl.classList.remove('open'); Render.kick(); });
-  const miss = (a, at) => { const r = { name: a.name, h: a.h, m: a.m, snoozed: a.snoozed, at }; a.on = false; a.snoozed = false; a.date = null; a.at = 0; return r; };
+  const miss = (a, at) => { const r = { name: a.name, h: a.h, m: a.m, snoozed: a.snoozed, at }; afterRing(a); return r; };
+  /** 5.97: done with this ring — a one-off switches off; a series moves on to its next time (off when it's over) */
+  function afterRing(a){ a.snoozed = false;
+    if(a.rep){ a.at = when(a); a.on = !!a.at; } else { a.on = false; a.date = null; a.at = 0; } }
   function check(){
     const now = Date.now(), missed = [];
     // rings that have had their 15 minutes
@@ -6977,8 +7110,10 @@ const Alarms = (()=>{
     get any(){ return list.some(a => a.on); },
     /** change any of name, h, m, on, sound, date */
     update(i, o){ const a = list[i]; if(!a) return; Object.assign(a, o); if(o.sound) a.sound = soundOf(o.sound).id;
+      if('rep' in o) a.rep = Repeat.clean(o.rep);
+      if(a.rep) a.date = null;
       if(a.date && onDate(a.date, a.h, a.m) <= Date.now()) a.date = null;   // a date that's passed: back to the next h:m
-      a.snoozed = false; a.at = a.on ? when(a) : 0; save(); Render.kick(); },
+      a.snoozed = false; a.at = a.on ? when(a) : 0; if(a.on && !a.at) a.on = false; save(); Render.kick(); },   // 5.97: a finished series can't be on
     toggle(i, on){ this.update(i, { on }); },
     /** a new alarm (off, 8:00 AM, Chime); returns its index */
     add(){ list.push({ name:'Alarm', h:8, m:0, on:false, sound:'chime', at:0 }); save(); return list.length - 1; },
@@ -7092,17 +7227,17 @@ const AlarmPage = (()=>{
   const el = $('alarmPage'), listEl = $('apList'), ed = $('apEdit'), cv = $('apClock');
   let editing = -1, T = 0, drag = null;   // T: minutes after midnight
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-  let isNew = false, draftDate = null;                       // 5.34: the date being edited (null: the next time it comes round)
+  let isNew = false, draftDate = null, draftRep = null;      // 5.97: draftRep: the repeat being edited (null: rings once)                       // 5.34: the date being edited (null: the next time it comes round)
   /* 5.34: the month picker — past days greyed (and today, if the time has passed); the chosen day boxed */
   const cal = $('apCal'); let calFor = null, calY = 0, calM = 0;
-  function openCal(o){ calFor = o; const t = new Date(Alarms.when(o.get())); calY = t.getFullYear(); calM = t.getMonth(); drawCal(); cal.classList.add('open'); }
+  function openCal(o){ calFor = o; const t = o.raw ? (o.get().date ? Repeat.parse(o.get().date) : new Date()) : new Date(Alarms.when(o.get())); calY = t.getFullYear(); calM = t.getMonth(); drawCal(); cal.classList.add('open'); }
   function drawCal(){
-    const a = calFor.get(), sel = Alarms.ymd(new Date(Alarms.when(a))), now = new Date(), today = Alarms.ymd(now);
+    const a = calFor.get(), sel = calFor.raw ? a.date : Alarms.ymd(new Date(Alarms.when(a))), now = new Date(), today = Alarms.ymd(now);
     const first = new Date(calY, calM, 1), n = new Date(calY, calM + 1, 0).getDate(), lead = first.getDay();
     $('acMonth').textContent = first.toLocaleDateString('en-US', { month:'long', year:'numeric' });
     cal.querySelector('.acNav[data-d="-1"]').disabled = calY === now.getFullYear() && calM === now.getMonth();
     let h = ''; for(let i = 0; i < lead; i++) h += '<span></span>';
-    for(let d = 1; d <= n; d++){ const key = Alarms.ymd(new Date(calY, calM, d)), t = new Date(calY, calM, d, a.h, a.m).getTime(), past = t <= Date.now();
+    for(let d = 1; d <= n; d++){ const key = Alarms.ymd(new Date(calY, calM, d)), t = new Date(calY, calM, d, a.h, a.m).getTime(), past = calFor.raw ? key < today : t <= Date.now();   // 5.97: raw: any day from today (series start / end)
       h += `<button data-ymd="${key}" class="${key === sel ? 'on' : ''}${key === today ? ' today' : ''}"${past ? ' disabled' : ''}>${d}</button>`; }
     $('acGrid').innerHTML = h;
   }
@@ -7111,11 +7246,11 @@ const AlarmPage = (()=>{
     if(e.target.closest('#acX')){ cal.classList.remove('open'); return; }
     const b = e.target.closest('#acGrid button'); if(!b || b.disabled) return;
     const a = calFor.get(), next = Alarms.next(a.h, a.m);   // the plain next h:m needs no date
-    calFor.set(Alarms.ymd(new Date(next)) === b.dataset.ymd ? null : b.dataset.ymd);
+    calFor.set(calFor.raw ? b.dataset.ymd : Alarms.ymd(new Date(next)) === b.dataset.ymd ? null : b.dataset.ymd);
     drawCal(); setTimeout(()=> cal.classList.remove('open'), 220); });
-  const dayText = ()=> Alarms.dayLabel(Alarms.when({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate }));
+  const dayText = ()=>{ const t = Alarms.when({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate, rep: draftRep }); return t ? Alarms.dayLabel(t) : 'no more dates'; };
   function renderList(){
-    const rows = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}</div>`
+    const rows = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}${a.rep ? `<span class="apRepTag">${esc(Repeat.summary(a.rep))}</span>` : ''}</div>`
       + `<div class="apTime"><span class="apHM">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '</span><small>$1</small>')}${/ (AM|PM)/.test(Alarms.fmt(a.h, a.m)) ? '' : '</span>'}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
       + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
     listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
@@ -7133,9 +7268,9 @@ const AlarmPage = (()=>{
   function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
   function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick(); }
   function showEdit(i){
-    editing = i; if(W) wClose(); el.classList.toggle('editing', i >= 0); cal.classList.remove('open');
+    editing = i; if(W) wClose(); el.classList.toggle('editing', i >= 0); cal.classList.remove('open'); $('apRep').classList.remove('open');
     if(i < 0) return;
-    const a = Alarms.list[i]; T = a.h*60 + a.m; draftDate = a.date || null; digital(); paint();
+    const a = Alarms.list[i]; T = a.h*60 + a.m; draftDate = a.date || null; draftRep = a.rep ? JSON.parse(JSON.stringify(a.rep)) : null; digital(); paint();
     $('apLbl').value = a.name || '';
     $('apSnd').innerHTML = Alarms.sounds.map(x => `<option value="${x.id}"${x.id === a.sound ? ' selected' : ''}>${x.name}</option>`).join('');
   }
@@ -7146,6 +7281,7 @@ const AlarmPage = (()=>{
     $('apH').innerHTML = cells(h24 ? String(h).padStart(2, '0') : String((h % 12) || 12).padStart(2, ' ')); $('apM').innerHTML = cells(String(m).padStart(2, '0'));
     $('apAP').textContent = h < 12 ? 'AM' : 'PM'; $('apAP').style.display = h24 ? 'none' : '';
     $('apDay').textContent = dayText();
+    $('apRepTxt').textContent = Repeat.summary(draftRep);
   }
   /* analog */
   function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); if(cv.width !== Math.round(r.width*d)){ cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); } return { w: r.width, d }; }
@@ -7285,9 +7421,105 @@ const AlarmPage = (()=>{
   /* the editor */
   $('apCancel').addEventListener('click', ()=>{ if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
   $('apDay').addEventListener('pointerup', e => { e.preventDefault(); if(W) wClose();
+    if(draftRep){ Ghost.arm(e); RepUI.open(); return; }      // 5.97: a series is changed on the Repeat sheet
     openCal({ get: ()=> ({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate }), set: v => { draftDate = v; digital(); } }); });
+  /* ── 5.97: the Repeat sheet ───────────────────────────────────────
+     Once · Dates (any days, tapped on a calendar) · Daily · Weekly (which weekdays) · Monthly (a date, or the 3rd
+     Thursday / last Friday), every 1–99, starting on a day, ending never / after so many times / on a day. */
+  const RepUI = (()=>{
+    const sheet = $('apRep'), body = $('rpBody'), sum = $('rpSum');
+    let R = null, calY2 = 0, calM2 = 0;
+    const H = ()=> Math.floor(T/60) % 24, M = ()=> T % 60;
+    const startDay = ()=>{ const t = Alarms.when({ h: H(), m: M(), date: draftDate }); return Repeat.ymd(new Date(t)); };
+    function fresh(kind){
+      const s0 = (R && R.start) || startDay(), d0 = Repeat.parse(s0), end = (R && R.end) || { type:'never' };
+      if(kind === 'none') return null;
+      if(kind === 'dates') return { kind, dates: R && R.kind === 'dates' ? R.dates : [s0] };
+      if(kind === 'daily') return { kind, every: 1, start: s0, end };
+      if(kind === 'weekly') return { kind, every: 1, days: [d0.getDay()], start: s0, end };
+      return { kind:'monthly', every: 1, mode:'day', day: d0.getDate(), nth: Math.min(4, Math.ceil(d0.getDate()/7)), dow: d0.getDay(), start: s0, end };
+    }
+    const fmtD = s => Repeat.parse(s).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year: Repeat.parse(s).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
+    const step = (key, v, unit) => `<div class="rpStep"><button data-step="${key}" data-d="-1">−</button><b>${v}</b><button data-step="${key}" data-d="1">+</button></div><span>${unit}</span>`;
+    function cal(){
+      const first = new Date(calY2, calM2, 1), n = new Date(calY2, calM2 + 1, 0).getDate(), today = Repeat.ymd(new Date()), sel = new Set(R.dates);
+      let g = ''; for(let i = 0; i < first.getDay(); i++) g += '<span></span>';
+      for(let d = 1; d <= n; d++){ const k = Repeat.ymd(new Date(calY2, calM2, d)), past = new Date(calY2, calM2, d, H(), M()).getTime() <= Date.now();
+        g += `<button data-pick="${k}" class="${sel.has(k) ? 'on' : ''}${k === today ? ' today' : ''}"${past ? ' disabled' : ''}>${d}</button>`; }
+      return `<div class="rpCal"><div class="rcHead"><button class="rcNav" data-mon="-1">‹</button><span>${first.toLocaleDateString('en-US', { month:'long', year:'numeric' })}</span><button class="rcNav" data-mon="1">›</button></div>`
+        + `<div class="rcWk">${'SMTWTFS'.split('').map(c => `<span>${c}</span>`).join('')}</div><div class="rcGrid">${g}</div></div>`;
+    }
+    function ends(){
+      const e = R.end || { type:'never' };
+      return `<div class="rpRow"><label>Starts</label><button class="rpDate" data-date="start">${fmtD(R.start)}</button></div>`
+        + `<div class="rpRow"><label>Ends</label><button class="rpOpt${e.type === 'never' ? ' on' : ''}" data-end="never">Never</button>`
+        + `<button class="rpOpt${e.type === 'count' ? ' on' : ''}" data-end="count">After…</button><button class="rpOpt${e.type === 'until' ? ' on' : ''}" data-end="until">On a day</button></div>`
+        + (e.type === 'count' ? `<div class="rpRow"><label></label>${step('count', e.count, e.count === 1 ? 'time' : 'times')}</div>` : '')
+        + (e.type === 'until' ? `<div class="rpRow"><label></label><span>until</span><button class="rpDate" data-date="until">${fmtD(e.until)}</button></div>` : '');
+    }
+    function render(){
+      sheet.querySelectorAll('.rpTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === (R ? R.kind : 'none')));
+      let h = '';
+      if(!R) h = '<div class="rpHint">Rings once: on the day shown under the time (tap it to pick a date).</div>';
+      else if(R.kind === 'dates'){
+        h = '<div class="rpHint">Tap any days — as many as you like, in any months.</div>' + cal()
+          + `<div class="rpChips">${[...R.dates].sort().map(k => `<button data-unpick="${k}">${fmtD(k)} ✕</button>`).join('')}</div>`;
+      } else {
+        const unit = { daily: ['day', 'days'], weekly: ['week', 'weeks'], monthly: ['month', 'months'] }[R.kind];
+        h = `<div class="rpRow"><label>Every</label>${step('every', R.every, R.every === 1 ? unit[0] : unit[1])}</div>`;
+        if(R.kind === 'weekly'){
+          h += `<div class="rpDays">${'SMTWTFS'.split('').map((c, d) => `<button data-day="${d}" class="${R.days.includes(d) ? 'on' : ''}" aria-label="${Repeat.DAYS[d]}">${c}</button>`).join('')}</div>`
+            + '<div class="rpQuick"><button data-days="1,2,3,4,5">Weekdays</button><button data-days="0,6">Weekends</button><button data-days="0,1,2,3,4,5,6">Every day</button></div>';
+        }
+        if(R.kind === 'monthly'){
+          h += `<div class="rpRow"><label>On</label><button class="rpOpt${R.mode === 'day' ? ' on' : ''}" data-mode="day">A date</button><button class="rpOpt${R.mode === 'nth' ? ' on' : ''}" data-mode="nth">A weekday</button></div>`;
+          h += R.mode === 'day' ? `<div class="rpRow"><label></label><span>the</span>${step('day', Repeat.ord(R.day), '')}</div>`
+            : `<div class="rpRow"><label></label><span>the</span><select data-sel="nth">${[1, 2, 3, 4, -1].map(n => `<option value="${n}"${n === R.nth ? ' selected' : ''}>${Repeat.NTH[n]}</option>`).join('')}</select>`
+              + `<select data-sel="dow">${Repeat.DAYS.map((d, i) => `<option value="${i}"${i === R.dow ? ' selected' : ''}>${d}</option>`).join('')}</select></div>`;
+        }
+        h += ends();
+      }
+      body.innerHTML = h;
+      // what it adds up to
+      if(!R){ sum.innerHTML = ''; return; }
+      const r = Repeat.clean(R);
+      if(!r){ sum.innerHTML = R.kind === 'weekly' ? 'Pick at least one day.' : 'Pick at least one date.'; return; }
+      const nx = Repeat.next(r, H(), M()), left = Repeat.left(r, H(), M(), Date.now(), 1000);
+      sum.innerHTML = `<b>${escHTML(Repeat.summary(r))}</b> at ${escHTML(Alarms.fmt(H(), M()))}<br>`
+        + (nx ? `Next: ${escHTML(new Date(nx).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }))}` + (left < 1000 ? ` · ${left} to go` : '') : 'No dates left in this series.');
+    }
+    function open(){ R = draftRep ? JSON.parse(JSON.stringify(draftRep)) : null;
+      const t = new Date(Alarms.when({ h: H(), m: M(), date: draftDate })); calY2 = t.getFullYear(); calM2 = t.getMonth();
+      render(); sheet.classList.add('open'); }
+    sheet.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      if(b.id === 'rpCancel'){ sheet.classList.remove('open'); return; }
+      if(b.id === 'rpDone'){ const r = R ? Repeat.clean(R) : null; if(R && !r) return; draftRep = r; if(r) draftDate = null; sheet.classList.remove('open'); digital(); return; }
+      if(b.dataset.k){ R = fresh(b.dataset.k); if(R && R.kind === 'dates'){ const d = Repeat.parse(R.dates[0]); calY2 = d.getFullYear(); calM2 = d.getMonth(); } render(); return; }
+      if(b.dataset.mon){ calM2 += +b.dataset.mon; if(calM2 < 0){ calM2 = 11; calY2--; } if(calM2 > 11){ calM2 = 0; calY2++; } render(); return; }
+      if(b.dataset.pick){ const k = b.dataset.pick, i = R.dates.indexOf(k); if(i >= 0) R.dates.splice(i, 1); else R.dates.push(k); render(); return; }
+      if(b.dataset.unpick){ R.dates = R.dates.filter(k => k !== b.dataset.unpick); render(); return; }
+      if(b.dataset.step){ const d = +b.dataset.d, k = b.dataset.step;
+        if(k === 'every') R.every = Math.max(1, Math.min(99, R.every + d));
+        if(k === 'count') R.end.count = Math.max(1, Math.min(999, R.end.count + d));
+        if(k === 'day') R.day = ((R.day - 1 + d + 31) % 31) + 1;
+        render(); return; }
+      if(b.dataset.day){ const d = +b.dataset.day, i = R.days.indexOf(d); if(i >= 0) R.days.splice(i, 1); else R.days.push(d); render(); return; }
+      if(b.dataset.days){ R.days = b.dataset.days.split(',').map(Number); render(); return; }
+      if(b.dataset.mode){ R.mode = b.dataset.mode; render(); return; }
+      if(b.dataset.end){ const t = b.dataset.end; const s0 = Repeat.parse(R.start);
+        R.end = t === 'count' ? { type:'count', count: (R.end && R.end.count) || 10 } : t === 'until' ? { type:'until', until: (R.end && R.end.until) || Repeat.ymd(new Date(s0.getFullYear(), s0.getMonth() + 3, s0.getDate())) } : { type:'never' };
+        render(); return; }
+      if(b.dataset.date){ const which = b.dataset.date;
+        openCal({ raw: true, get: ()=> ({ h: H(), m: M(), date: which === 'start' ? R.start : R.end.until }),
+          set: v => { if(which === 'start') R.start = v; else R.end.until = v; render(); } }); return; }
+    });
+    sheet.addEventListener('change', e => { const sl = e.target.closest('select[data-sel]'); if(!sl) return; R[sl.dataset.sel] = +sl.value; render(); });
+    return { open, close(){ sheet.classList.remove('open'); } };
+  })();
+  $('apRepBtn').addEventListener('click', e => { if(W) wClose(); RepUI.open(); });
   $('apSave').addEventListener('click', ()=>{ const nm = $('apLbl').value.trim() || 'Alarm';
-    Alarms.update(editing, { name: nm.slice(0, 40), h: Math.floor(T/60), m: T % 60, sound: $('apSnd').value, on: true, date: draftDate }); isNew = false; renderList(); showEdit(-1); });
+    Alarms.update(editing, { name: nm.slice(0, 40), h: Math.floor(T/60), m: T % 60, sound: $('apSnd').value, on: true, date: draftRep ? null : draftDate, rep: draftRep }); isNew = false; renderList(); showEdit(-1); });
   $('apDel').addEventListener('click', ()=>{ const n = Alarms.list[editing] && Alarms.list[editing].name; const ok = Alarms.remove(editing); isNew = false; renderList(); showEdit(-1);
     Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); });   // 5.92
   $('apSnd').addEventListener('change', e => Alarms.preview(e.target.value));
@@ -8138,6 +8370,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.10', ['Repeating alarms: pick any dates on a calendar, or repeat daily, weekly (any days) or monthly (a date, or e.g. the 3rd Thursday), ending never, after a number of times, or on a day.']],
   ['6.09', ['A History link beside the build number in Settings shows every update.']],
   ['6.08', ['What’s new covers every build since you last opened the clock, however many there were.', 'A Full history button lists every change since the first build.']],
   ['6.07', ['Updates no longer install on their own. When a new build is ready you’re asked, and after updating you can see what’s new.']],
