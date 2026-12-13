@@ -732,7 +732,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.19 · 2026-12-13';
+const BUILD = '6.20 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6245,7 +6245,7 @@ const ClockStyles = (()=>{
     { id:'candy', name:'Candy', note:'Playful pastels, rounded hands', face:'SCCandy',
       markers(){ numerals(N12, 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'] }); },
       hour(a){ stick(a, 46, 0, 7, '#ff6b8b'); }, minute(a){ stick(a, 72, 0, 5, '#5ec8f2'); },
-      second(a){ stick(a, 74, 0, 1.5, '#f4f1ea'); lolly(a, 80, 7.2); }, cap(){ hub(5, '#ffffff'); hub(2.4, '#a78bfa'); } },   // 5.00: a swirl lollipop
+      second(a){ stick(a, 92, 0, 1.5, '#f4f1ea'); lolly(a, 98, 7.2); }, cap(){ hub(5, '#ffffff'); hub(2.4, '#a78bfa'); } },   // 5.00: a swirl lollipop (6.20: its centre rides the dial's edge)
     { id:'celestial', name:'Celestial', note:'Stars, a crescent moon, Apollo in orbit',
       markers(){ const c = ['#f0cf7f','#6b4a10'];
         for(let i = 0; i < 12; i++){ const a = ang(i*30), x = cx + Math.cos(a)*86*k, y = cy + Math.sin(a)*86*k;
@@ -6421,7 +6421,8 @@ const ClockStyles = (()=>{
         g.save(); g.globalAlpha = A;
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(x0 + 0.5*k, y0 + 0.7*k, r*1.05, 0, Math.PI*2); g.fill();
         const gr = g.createRadialGradient(x0 - r*0.4, y0 - r*0.45, r*0.1, x0, y0, r);
-        gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#dfe3e8'); gr.addColorStop(0.8, '#8a929c'); gr.addColorStop(1, '#5c636c');
+        const bc = this.ballCols || ['#ffffff', '#dfe3e8', '#8a929c', '#5c636c'];   // 6.20: silver, unless the face says otherwise
+        gr.addColorStop(0, bc[0]); gr.addColorStop(0.35, bc[1]); gr.addColorStop(0.8, bc[2]); gr.addColorStop(1, bc[3]);
         g.fillStyle = gr; g.beginPath(); g.arc(x0, y0, r, 0, Math.PI*2); g.fill(); g.restore(); },
       cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); },
       // 5.04: with the labels awake, the time in digits just below the dial, in the numerals' colour
@@ -6504,6 +6505,7 @@ const ClockStyles = (()=>{
   { const base = ST.find(x => x.id === 'h24s');
     ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h12s', name:'12 Hour Simple', note:'A window on the dial that turns with the hour hand',
       day24: false, window: true, winHalf: 22.5,
+      ballCols: ['#fff1e4', '#ffb57a', '#ff8a3d', '#b4541a'],      // 6.20: an orange ball, the hour hand's colour
       markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
         g.save(); g.globalAlpha = A*0.14; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;       // the rim, a hairline, as on 24 Hour Simple
         g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke(); g.restore();
@@ -8461,6 +8463,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.20', ['12 Hour Simple’s second ball is orange, like its hour hand.', 'Candy’s lollipop second hand reaches out so the lollipop rides the edge of the dial.']],
   ['6.19', ['Folio has no numerals now; Station’s second hand is just its red disc.']],
   ['6.18', ['Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets.']],
   ['6.17', ['The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear.']],

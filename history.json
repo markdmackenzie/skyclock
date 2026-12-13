@@ -4,6 +4,13 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.20",
+"items": [
+"12 Hour Simple’s second ball is orange, like its hour hand.",
+"Candy’s lollipop second hand reaches out so the lollipop rides the edge of the dial."
+]
+},
+{
 "build": "6.19",
 "items": [
 "Folio has no numerals now; Station’s second hand is just its red disc."

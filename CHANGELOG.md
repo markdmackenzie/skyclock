@@ -6,6 +6,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.20**
+- 12 Hour Simple’s second ball is orange, like its hour hand.
+- Candy’s lollipop second hand reaches out so the lollipop rides the edge of the dial.
+
 **6.19**
 - Folio has no numerals now; Station’s second hand is just its red disc.
 
