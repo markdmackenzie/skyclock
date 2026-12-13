@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.26**
+- Aviator’s jet flies just outside the dial.
+
 **6.25**
 - Aviator’s second hand is a jet flying round the dial; the LED face gets a second hand — the Space Shuttle in orbit.
 

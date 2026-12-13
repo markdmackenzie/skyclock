@@ -737,7 +737,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.25 · 2026-12-13';
+const BUILD = '6.26 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6214,7 +6214,7 @@ const ClockStyles = (()=>{
       minute(a){ poly(a, [[-3, 8], [3, 8], [3, -66], [0, -84], [-3, -66]], ['#f6f6f2','#161616']); poly(a, [[-1.6, -8], [1.6, -8], [1.6, -64], [0, -76], [-1.6, -64]], '#bfe8b0', false); },
       // 6.25: the second hand is a jet, flying round the dial nose first where the hand's tip would be
       second(a){ if(!JET.complete || !JET.naturalWidth) return;
-        at(a); g.translate(0, -92*k); g.rotate(Math.PI/2); g.globalAlpha = A;     // on the minute ring, clear of the numerals
+        at(a); g.translate(0, -108*k); g.rotate(Math.PI/2); g.globalAlpha = A;    // 6.26: just outside the dial (edge 98; half its wingspan ≈ 8)
         const hh = 14*k, ww = hh*JET.naturalWidth/JET.naturalHeight; g.imageSmoothingQuality = 'high';
         g.shadowColor = 'rgba(0,0,0,0.3)'; g.shadowBlur = 2.5*k; g.shadowOffsetX = 0.8*k; g.shadowOffsetY = 1.2*k;
         g.drawImage(JET, -ww/2, -hh/2, ww, hh); g.restore(); },
@@ -8490,6 +8490,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.26', ['Aviator’s jet flies just outside the dial.']],
   ['6.25', ['Aviator’s second hand is a jet flying round the dial; the LED face gets a second hand — the Space Shuttle in orbit.']],
   ['6.24', ['Regent: the second hand is now a blue arc, one minute long, travelling round the minute ring.']],
   ['6.23', ['The icon’s Moon without seas, and its hands at a quarter to one.']],

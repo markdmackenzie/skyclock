@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.26",
+"items": [
+"Aviator’s jet flies just outside the dial."
+]
+},
+{
 "build": "6.25",
 "items": [
 "Aviator’s second hand is a jet flying round the dial; the LED face gets a second hand — the Space Shuttle in orbit."
