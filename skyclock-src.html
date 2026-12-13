@@ -737,7 +737,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.28 · 2026-12-13';
+const BUILD = '6.29 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6189,8 +6189,8 @@ const ClockStyles = (()=>{
       markers(){ numerals(['12','3','6','9'], 80, ['#f2efe6','#141414'], 'SCBauhaus', 20, { face:'SCBauhaus', weight:500 }); dots(12, 92, 1.1, ['#f2efe6','#141414']); },
       hour(a){ poly(a, [[-3.4, 0], [3.4, 0], [3.4, -52], [-3.4, -52]], '#e23b2e'); },
       minute(a){ poly(a, [[-2.2, 0], [2.2, 0], [2.2, -84], [-2.2, -84]], '#2f6fd8'); },
-      second(a){ stick(a, 86, 14, 1, ['#f5c518','#c99a00'], 'butt'); },
-      cap(){ hub(4.6, '#111111'); hub(2.2, ['#f5c518','#c99a00']); } },
+      second(a){ disc(a, -92, 3.6, ['#f5c518','#d9a800']); },   // 6.29: a filled yellow circle riding the ring of dots, no hand
+      cap(){ hub(4.6, '#111111'); } },
     { id:'kanji', name:'Kanji', note:'Japanese numerals, brush hands, vermilion seal', face:'SCKanji',
       markers(){ numerals(['十二','一','二','三','四','五','六','七','八','九','十','十一'], 82, ['#f3ece0','#2a1d12'], 'SCKanji', 13, { face:'SCKanji' }); },
       brush(a, Ln, w){ poly(a, [[-w*0.5, 8], [w*0.5, 8], [w*0.35, -Ln*0.7], [0, -Ln], [-w*0.35, -Ln*0.7]], ['#f3ece0','#2a1d12']); },
@@ -8491,6 +8491,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.29', ['Bauhaus: the second hand is a yellow circle travelling round the edge.']],
   ['6.28', ['Aurora’s numbers and hands turn dark in daylight, so they read against the sky.']],
   ['6.27', ['Aurora is more see-through: a 7 % backdrop and the colours at half strength.']],
   ['6.26', ['Aviator’s jet flies just outside the dial.']],

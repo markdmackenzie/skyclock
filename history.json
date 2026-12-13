@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.29",
+"items": [
+"Bauhaus: the second hand is a yellow circle travelling round the edge."
+]
+},
+{
 "build": "6.28",
 "items": [
 "Aurora’s numbers and hands turn dark in daylight, so they read against the sky."

@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.29**
+- Bauhaus: the second hand is a yellow circle travelling round the edge.
+
 **6.28**
 - Aurora’s numbers and hands turn dark in daylight, so they read against the sky.
 
