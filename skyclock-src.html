@@ -730,7 +730,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.15 · 2026-12-12';
+const BUILD = '6.16 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -4264,6 +4264,56 @@ const Ink = (()=>{
   };
 })();
 
+/* ── 6.16: AURORA — the dial filled with the northern lights ─────────────
+   A small picture (96 px square) of a dark night sky with three aurora curtains, worked out about 12 times a second
+   and scaled up into the dial. Each curtain is a wavy band with a bright lower edge and rays fading upward, green
+   low and violet-pink higher up, the three drifting and folding slowly at different speeds. Everything that depends
+   only on the column (the curtain lines, the rays) is worked out once per column; per pixel there are three
+   exponentials. About 9,000 pixels × 12 a second: well under a millisecond each time on a phone. */
+const Aurora = (()=>{
+  const N = 96, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d'), img = g.createImageData(N, N), px = img.data;
+  const CUR = [   // base height, two waves (amplitude, frequency, speed), ray density, colour low → high, strength
+    { b:  0.10, a1: 0.22, f1: 2.1, s1: 0.050, a2: 0.08, f2: 5.3, s2: -0.11, ray: 31, lo: [60, 255, 150], hi: [150, 80, 255], k: 1.00 },
+    { b: -0.22, a1: 0.18, f1: 1.6, s1: -0.037, a2: 0.07, f2: 4.1, s2: 0.09, ray: 23, lo: [40, 230, 200], hi: [60, 120, 255], k: 0.70 },
+    { b:  0.38, a1: 0.14, f1: 2.7, s1: 0.029, a2: 0.06, f2: 6.2, s2: 0.07, ray: 37, lo: [120, 255, 120], hi: [255, 70, 170], k: 0.70 },
+    { b: -0.55, a1: 0.12, f1: 1.3, s1: 0.022, a2: 0.05, f2: 3.7, s2: -0.06, ray: 19, lo: [190, 70, 220], hi: [255, 60, 120], k: 0.50 },   // a high violet-red veil
+  ];
+  const yl = CUR.map(()=> new Float32Array(N)), rays = CUR.map(()=> new Float32Array(N));
+  let last = 0;
+  function paint(t){
+    for(let c = 0; c < CUR.length; c++){ const C = CUR[c];
+      for(let i = 0; i < N; i++){ const x = i/(N - 1)*2 - 1;
+        yl[c][i] = C.b + C.a1*Math.sin(x*C.f1 + t*C.s1*6.283 + c*2) + C.a2*Math.sin(x*C.f2 + t*C.s2*6.283 + c);
+        const r = Math.sin(x*C.ray + t*0.35 + Math.sin(x*7 + t*0.2)*2); rays[c][i] = 0.55 + 0.45*r*r; } }
+    let o = 0;
+    for(let j = 0; j < N; j++){ const y = j/(N - 1)*2 - 1;
+      for(let i = 0; i < N; i++, o += 4){ const x = i/(N - 1)*2 - 1, rr = x*x + y*y;
+        if(rr > 1.02){ px[o + 3] = 0; continue; }
+        let R = 4, G = 10, B = 26;                                        // the night sky behind
+        for(let c = 0; c < CUR.length; c++){ const C = CUR[c], d = yl[c][i] - y;   // d > 0: above the curtain's lower edge
+          const I = (d < 0 ? Math.exp(-d*d*260) : Math.exp(-d*2.2)*(0.45 + 0.55*Math.exp(-d*d*40))) * rays[c][i] * C.k;
+          if(I < 0.01) continue;
+          const h = Math.min(1, Math.max(0, d*3.0));                          // colour by height above the edge
+          R += I*(C.lo[0] + (C.hi[0] - C.lo[0])*h); G += I*(C.lo[1] + (C.hi[1] - C.lo[1])*h); B += I*(C.lo[2] + (C.hi[2] - C.lo[2])*h); }
+        px[o] = R > 255 ? 255 : R; px[o + 1] = G > 255 ? 255 : G; px[o + 2] = B > 255 ? 255 : B;
+        px[o + 3] = 235;
+      } }
+    g.putImageData(img, 0, 0);
+  }
+  return {
+    /** fill the dial (centre x, y, radius r) — the face's background in place of the white wash */
+    draw(c, x, y, r, a){
+      const now = performance.now();
+      if(!last || now - last > 80){ last = now; paint(now/1000); }
+      Render.mark(NightDim.d > 0.5 ? 6 : 12);
+      c.save(); c.globalAlpha = a; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.clip();            // a crisp edge (the small picture would blur it)
+      c.drawImage(cv, x - r*1.02, y - r*1.02, 2.04*r, 2.04*r); c.restore();
+    }
+  };
+})();
+
 function drawDial(st){
   const F = FACE_WALNUT, { cx, cy, R } = L, k = R/100;
   const x = DialTone.step(st), dc = F.dialColors(x), nk = NightDim.dial;   // 4.39: night dimming fades the dial to 25 %
@@ -4272,7 +4322,8 @@ function drawDial(st){
   if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.5*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }   // …stage 2: stars, planets and weather to 50 % (sky 20 %, with stage 1)
   ctx.save();
   // Dial disc: a faint white wash so the clock reads as a face over busy skies
-  if(F.faceFill && ClockStyles.hasDial){                              // 4.94: digital faces have no disc
+  if(ClockStyles.shownId === 'aurora') Aurora.draw(ctx, cx, cy, F.tickOut*k, Math.max(0.35, NightDim.dial));   // 6.16
+  else if(F.faceFill && ClockStyles.hasDial){                              // 4.94: digital faces have no disc
     // 2 % at night → 4 % by day, following the same hour-long dawn/dusk blend as the ink (DialTone)
     const fa = (Ink.washAlpha >= 0 ? Ink.washAlpha : F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x);   // 4.65: from the sky behind it (4.84: not dimmed with the dial)
     ctx.fillStyle = `rgba(255,255,255,${fa.toFixed(4)})`; ctx.beginPath();
@@ -6201,6 +6252,14 @@ const ClockStyles = (()=>{
         at(a); g.translate(0, -84*k); g.rotate(Math.PI/2); shadowOn(0.8); g.globalAlpha = A;
         const hh = 20*k, ww = hh*CSM.naturalWidth/CSM.naturalHeight; g.imageSmoothingQuality = 'high'; g.drawImage(CSM, -ww/2, -hh/2, ww, hh); g.restore(); },
       cap(){ hub(2.2, ['#f0cf7f','#6b4a10']); } },
+    // 6.16: Aurora — the northern lights fill the dial; quiet numerals at the quarters and quiet hands
+    { id:'aurora', name:'Aurora', note:'The northern lights swirling in the dial',
+      markers(){ g.fillStyle = col('#eafff4', 0.42); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
+        [['12', 0], ['3', 3], ['6', 6], ['9', 9]].forEach(([t, h]) => { const a = ang(h*30); text(t, cx + Math.cos(a)*82*k, cy + Math.sin(a)*82*k); }); },
+      hour(a){ at(a); g.strokeStyle = col('#eafff4', 0.5); g.lineWidth = 1.6*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
+      minute(a){ at(a); g.strokeStyle = col('#eafff4', 0.45); g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
+      second(a){ at(a); g.strokeStyle = col('#b8ffd8', 0.35); g.lineWidth = 0.5*k; g.beginPath(); g.moveTo(0, 12*k); g.lineTo(0, -84*k); g.stroke(); g.restore(); },
+      cap(){ g.fillStyle = col('#eafff4', 0.5); g.beginPath(); g.arc(cx, cy, 1.8*k, 0, Math.PI*2); g.fill(); } },
     { id:'statement', name:'Statement', note:'One big 12, bold batons, red tip', face:'SCStatement',
       markers(){ numerals(['12'], 70, ['#ffffff','#141414'], 'SCStatement', 46, { face:'SCStatement' }); ticks(12, 90, 97, 2.6, ['#ffffff','#141414'], i => i === 0); },
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
@@ -6489,6 +6548,7 @@ const ClockStyles = (()=>{
   return {
     list: ST, draw,
     get isMeridian(){ return active().id === 'meridian'; },
+    get shownId(){ return active().id; },                     // 6.16: the face on screen (the picker's preview included)
     /** 4.94: [len, tail, width] of the hour and minute hands, for rain and snow landing on them */
     get handGeo(){ return HAND_GEO[active().id] || HAND_GEO.meridian; },
     get hasHands(){ return !active().digital; },
@@ -8396,6 +8456,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.16', ['New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands.']],
   ['6.15', ['Alarm on/off switches work again.', 'The Jupiter beside its moons (in the info panel and Jupiter’s card) matches the new Jupiter, Red Spot included.']],
   ['6.14', ['Repeat has two tabs: Dates, and Series — every N days, weeks or months.']],
   ['6.13', ['The Repeat panel drops the Once tab: one date picked under Dates is a one-off alarm.']],
@@ -9777,7 +9838,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];

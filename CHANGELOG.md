@@ -2,13 +2,20 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
-## 2026-12-12
+## 2026-12-13
 
-*A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.*
+*Alarm switches fixed; the Aurora face.*
+
+**6.16**
+- New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands.
 
 **6.15**
 - Alarm on/off switches work again.
 - The Jupiter beside its moons (in the info panel and Jupiter’s card) matches the new Jupiter, Red Spot included.
+
+## 2026-12-12
+
+*A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.*
 
 **6.14**
 - Repeat has two tabs: Dates, and Series — every N days, weeks or months.

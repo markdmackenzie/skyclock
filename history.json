@@ -1,15 +1,27 @@
 [
 {
-"date": "2026-12-12",
-"summary": "A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.",
+"date": "2026-12-13",
+"summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
+{
+"build": "6.16",
+"items": [
+"New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands."
+]
+},
 {
 "build": "6.15",
 "items": [
 "Alarm on/off switches work again.",
 "The Jupiter beside its moons (in the info panel and Jupiter’s card) matches the new Jupiter, Red Spot included."
 ]
+}
+]
 },
+{
+"date": "2026-12-12",
+"summary": "A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.",
+"builds": [
 {
 "build": "6.14",
 "items": [
