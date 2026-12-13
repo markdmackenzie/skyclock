@@ -742,7 +742,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.32 · 2026-12-13';
+const BUILD = '6.33 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -833,23 +833,12 @@ const Confirm = (()=>{
     $c('cfNo').style.display = o.single ? 'none' : '';   // 6.32: an FYI has just its OK
     $c('cfNote').classList.add('open'); }); } };
 })();
-/* 6.30: a light haptic bump. The native app: Capacitor's Haptics plugin (when it's installed); Android browsers: the
-   vibration API; iPhone browsers have neither, but Safari (iOS 18+) gives a light tick when a switch control is
-   toggled — so a hidden switch is toggled. Silent where none of these exist. */
-const Haptic = (()=>{
-  let lbl = null;
-  function iosTick(){
-    if(!lbl){ const id = 'hapticSw', inp = document.createElement('input'); inp.type = 'checkbox'; inp.setAttribute('switch', ''); inp.id = id;
-      lbl = document.createElement('label'); lbl.htmlFor = id;
-      for(const el of [inp, lbl]){ el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; el.style.cssText = 'position:fixed;left:-60px;top:0;width:1px;height:1px;opacity:0;pointer-events:none'; }
-      document.body.append(inp, lbl); }
-    lbl.click(); }
-  return { bump(){ try{
-    const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-    if(H && H.impact){ H.impact({ style:'LIGHT' }); return; }
-    if(navigator.vibrate && navigator.vibrate(8)) return;
-    iosTick(); }catch(_){} } };
-})();
+/* 6.30: a light haptic bump — the native app (Capacitor's Haptics plugin, once it's installed) and Android browsers
+   (the vibration API). 6.33: the iPhone-browser switch trick is gone: Safari only ticks on a tap, never mid-drag. */
+const Haptic = { bump(){ try{
+  const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+  if(H && H.impact){ H.impact({ style:'LIGHT' }); return; }
+  if(navigator.vibrate) navigator.vibrate(8); }catch(_){} } };
 /* 5.92: every network request gives up after 15 s (a hung request left weather or satellites waiting until reload) */
 { const f0 = window.fetch && window.fetch.bind(window);
   if(f0) window.fetch = (u, o = {}) => { if(o.signal || typeof AbortController === 'undefined') return f0(u, o);
@@ -8563,6 +8552,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.33', ['The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag).']],
   ['6.32', ['All the text on the clock uses one colour at a time — dark or light, whichever suits the sky behind it — so twilight text no longer turns pale over a passing cloud.', 'A notice tells you when live weather isn’t available, and why.', 'The location picker covers the top of the screen (no grey band).']],
   ['6.31', ['Night dimming brings every clock face to the same soft level (Aviator was far too bright).', 'Restore default settings asks before it acts.', 'Test bench: closes with a × in its corner; the Weather tab’s dot is gone.']],
   ['6.30', ['Deco’s second hand is a bronze swallow flying round just outside the dial.', 'A little haptic bump when the location globe’s tilt clicks into level (iPhone with iOS 18 or later, and Android).']],

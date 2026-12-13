@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.33",
+"items": [
+"The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag)."
+]
+},
+{
 "build": "6.32",
 "items": [
 "All the text on the clock uses one colour at a time — dark or light, whichever suits the sky behind it — so twilight text no longer turns pale over a passing cloud.",

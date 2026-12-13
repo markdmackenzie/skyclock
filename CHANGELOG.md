@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.33**
+- The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag).
+
 **6.32**
 - All the text on the clock uses one colour at a time — dark or light, whichever suits the sky behind it — so twilight text no longer turns pale over a passing cloud.
 - A notice tells you when live weather isn’t available, and why.
