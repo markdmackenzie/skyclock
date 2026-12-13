@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.*
 
+**6.11**
+- Buttons on the update and missed-alarm notices work on the first tap.
+
 **6.10**
 - Repeating alarms: pick any dates on a calendar, or repeat daily, weekly (any days) or monthly (a date, or e.g. the 3rd Thursday), ending never, after a number of times, or on a day.
 
