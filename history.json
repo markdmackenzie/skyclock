@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.34",
+"items": [
+"Scrolling the info panel no longer jumps back (to Saturn, in landscape)."
+]
+},
+{
 "build": "6.33",
 "items": [
 "The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag)."

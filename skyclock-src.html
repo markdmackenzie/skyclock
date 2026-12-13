@@ -742,7 +742,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.33 · 2026-12-13';
+const BUILD = '6.34 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -4822,10 +4822,18 @@ const AstroPanel = (()=>{
     // Overlay: always two pairs per row, sized to its content.
     if(target){ cols = 4; box.innerHTML = build(); return; }
     // Panel: two pairs per row; one pair per row only if a value or label doesn't fit.
-    cols = 4; box.innerHTML = build();
-    const over = [...box.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].filter(el => el.scrollWidth > el.clientWidth + 1);
-    if(over.length){ cols = 2; box.innerHTML = build(); }
+    // 6.34: the once-a-second rebuild used to try four columns first, then two: the shorter four-column version pulled
+    // the scroll position up (to Saturn, in a narrow landscape panel) and the two-column one left it there. Now the
+    // layout that fits is remembered for the panel's width, the scroll position is kept, and an unchanged panel isn't
+    // rebuilt at all.
+    const pn = $('panel'), keep = pn.scrollTop, w = box.clientWidth;
+    if(w !== colsW){ colsW = w; cols = 4; box.innerHTML = build();
+      const over = [...box.querySelectorAll('.apGrid .apV:not(.w), .apGrid .apL')].filter(el => el.scrollWidth > el.clientWidth + 1);
+      colsFit = over.length ? 2 : 4; if(colsFit === 2){ cols = 2; box.innerHTML = build(); } lastHTML = box.innerHTML; }
+    else { cols = colsFit; const h = build(); if(h !== lastHTML){ box.innerHTML = h; lastHTML = h; } }
+    if(pn.scrollTop !== keep) pn.scrollTop = keep;
   }
+  let colsW = -1, colsFit = 4, lastHTML = '';
   // Re-layout right away when the panel's width changes (splitter drag, rotation)
   if(window.ResizeObserver){
     let lastW = 0;
@@ -8552,6 +8560,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.34', ['Scrolling the info panel no longer jumps back (to Saturn, in landscape).']],
   ['6.33', ['The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag).']],
   ['6.32', ['All the text on the clock uses one colour at a time — dark or light, whichever suits the sky behind it — so twilight text no longer turns pale over a passing cloud.', 'A notice tells you when live weather isn’t available, and why.', 'The location picker covers the top of the screen (no grey band).']],
   ['6.31', ['Night dimming brings every clock face to the same soft level (Aviator was far too bright).', 'Restore default settings asks before it acts.', 'Test bench: closes with a × in its corner; the Weather tab’s dot is gone.']],

@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.34**
+- Scrolling the info panel no longer jumps back (to Saturn, in landscape).
+
 **6.33**
 - The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag).
 
