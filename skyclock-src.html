@@ -737,7 +737,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.26 · 2026-12-13';
+const BUILD = '6.27 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -4305,8 +4305,9 @@ const Aurora = (()=>{
           R += I*(C.lo[0] + (C.hi[0] - C.lo[0])*h); G += I*(C.lo[1] + (C.hi[1] - C.lo[1])*h); B += I*(C.lo[2] + (C.hi[2] - C.lo[2])*h); }
         // 6.18: a dark veil at 15 % (the day sky shows through; at night, the stars and planets) plus the aurora's
         // light, which is as opaque as it is bright
-        const m = Math.max(R, G, B)/255, al = Math.min(0.95, 0.15 + 0.85*Math.min(1, m*1.15));
-        R = (4*0.15 + R)/al; G = (10*0.15 + G)/al; B = (26*0.15 + B)/al;
+        // 6.27: lighter still — the veil at 7 %, the aurora's light at half strength
+        const m = Math.max(R, G, B)/255, al = Math.min(0.95, 0.07 + 0.425*Math.min(1, m*1.15));
+        R = (4*0.07 + R*0.5)/al; G = (10*0.07 + G*0.5)/al; B = (26*0.07 + B*0.5)/al;
         px[o] = R > 255 ? 255 : R; px[o + 1] = G > 255 ? 255 : G; px[o + 2] = B > 255 ? 255 : B;
         px[o + 3] = al*255;
       } }
@@ -8490,6 +8491,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.27', ['Aurora is more see-through: a 7 % backdrop and the colours at half strength.']],
   ['6.26', ['Aviator’s jet flies just outside the dial.']],
   ['6.25', ['Aviator’s second hand is a jet flying round the dial; the LED face gets a second hand — the Space Shuttle in orbit.']],
   ['6.24', ['Regent: the second hand is now a blue arc, one minute long, travelling round the minute ring.']],

@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.27",
+"items": [
+"Aurora is more see-through: a 7 % backdrop and the colours at half strength."
+]
+},
+{
 "build": "6.26",
 "items": [
 "Aviator’s jet flies just outside the dial."
