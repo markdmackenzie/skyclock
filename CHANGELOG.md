@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.24**
+- Regent: the second hand is now a blue arc, one minute long, travelling round the minute ring.
+
 **6.23**
 - The icon’s Moon without seas, and its hands at a quarter to one.
 

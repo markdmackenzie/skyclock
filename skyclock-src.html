@@ -737,7 +737,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.23 · 2026-12-13';
+const BUILD = '6.24 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6172,8 +6172,11 @@ const ClockStyles = (()=>{
         g.beginPath(); g.arc(0, -(Ln - ring)*k, ring*0.62*k, 0, Math.PI*2); g.stroke();
         g.beginPath(); g.moveTo(-1.1*k, -(Ln - ring*0.38)*k); g.lineTo(0, -(Ln + 6)*k); g.lineTo(1.1*k, -(Ln - ring*0.38)*k); g.fill(); g.restore(); },
       hour(a){ this.ringHand(a, 54, 8); }, minute(a){ this.ringHand(a, 82, 6); },
-      second(a){ stick(a, 86, 18, 0.7, ['#6f9be8','#1f4fa8']); },
-      cap(){ hub(2.6, ['#e6c27a','#6e4c14']); hub(1.2, ['#6f9be8','#1f4fa8']); } },
+      // 6.24: no second hand — a blue arc one minute long riding the minute ring, as thick as the minute marks are long
+      // (94–97), centred on the second: half-way between two marks it just meets both
+      second(a){ g.save(); g.strokeStyle = col(['#6f9be8','#1f4fa8']); g.lineWidth = 3*k; g.lineCap = 'butt';
+        g.beginPath(); g.arc(cx, cy, 95.5*k, ang(a - 3), ang(a + 3)); g.stroke(); g.restore(); },
+      cap(){ hub(2.6, ['#e6c27a','#6e4c14']); } },
     { id:'pebble', name:'Pebble', note:'Dots only, slim hands, orange second',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c'], 3); },
       hour(a){ stick(a, 50, 0, 4.2, ['#ffffff','#1c1c1c']); }, minute(a){ stick(a, 78, 0, 2.6, ['#ffffff','#1c1c1c']); },
@@ -8468,6 +8471,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.24', ['Regent: the second hand is now a blue arc, one minute long, travelling round the minute ring.']],
   ['6.23', ['The icon’s Moon without seas, and its hands at a quarter to one.']],
   ['6.22', ['A new icon: a young crescent Moon with earthshine, and a clock’s two hands at twenty to eleven in the dark part.']],
   ['6.21', ['Test bench: the performance readout stays hidden until you tap the chart button on the bench, and has its own close button.']],
