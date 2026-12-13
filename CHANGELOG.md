@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.18**
+- Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets.
+
 **6.17**
 - The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear.
 

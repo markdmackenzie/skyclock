@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.18",
+"items": [
+"Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets."
+]
+},
+{
 "build": "6.17",
 "items": [
 "The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear."
