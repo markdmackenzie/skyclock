@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.23**
+- The icon’s Moon without seas, and its hands at a quarter to one.
+
 **6.22**
 - A new icon: a young crescent Moon with earthshine, and a clock’s two hands at twenty to eleven in the dark part.
 

@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.23",
+"items": [
+"The icon’s Moon without seas, and its hands at a quarter to one."
+]
+},
+{
 "build": "6.22",
 "items": [
 "A new icon: a young crescent Moon with earthshine, and a clock’s two hands at twenty to eleven in the dark part."
