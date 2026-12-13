@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.19**
+- Folio has no numerals now; Station’s second hand is just its red disc.
+
 **6.18**
 - Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets.
 

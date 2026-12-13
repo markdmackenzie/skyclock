@@ -732,7 +732,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.18 · 2026-12-13';
+const BUILD = '6.19 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6156,7 +6156,7 @@ const ClockStyles = (()=>{
       markers(){ ticks(60, 91, 96, 1, ['#f4f1ea','#151515'], i => i % 5 === 0); ticks(12, 80, 96, 3.6, ['#f4f1ea','#151515']); },
       hour(a){ poly(a, [[-3.2, 14], [3.2, 14], [2.6, -62], [-2.6, -62]], ['#f4f1ea','#151515']); },
       minute(a){ poly(a, [[-2.4, 16], [2.4, 16], [1.8, -88], [-1.8, -88]], ['#f4f1ea','#151515']); },
-      second(a){ stick(a, 62, 22, 0.9, '#e2312b', 'butt'); disc(a, -62, 5.2, '#e2312b'); },
+      second(a){ disc(a, -62, 5.2, '#e2312b'); },   // 6.19: the red disc alone, no stem
       cap(){ hub(2.2, '#e2312b'); } },
     { id:'regent', name:'Regent', note:'Gold Roman numerals, ringed hands', face:'SCRegent',
       markers(){ numerals(['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map(s => s.replace(/I{4}/, 'IIII')), 82, ['#e6c27a','#6e4c14'], 'SCRegent', 15, { radial:true, face:'SCRegent' });
@@ -6229,8 +6229,8 @@ const ClockStyles = (()=>{
       minute(a){ const w = State.wall; this.tube(a, 76, 19, String(w.m).padStart(2, '0'), this.NC.m, 0.9); },
       second(a){ const w = State.wall; this.tube(a, 92, 10.5, String(Math.floor(w.s) % 60).padStart(2, '0'), this.NC.s, 0.6); },
       cap(){} },
-    { id:'folio', name:'Folio', note:'Italic serif, spade hands', face:'SCFolio',
-      markers(){ numerals(['12','3','6','9'], 80, ['#f3e6c8','#3a2a14'], 'SCFolio', 22, { face:'SCFolio', italic:true }); dots(60, 94, 0.45, ['#f3e6c8','#3a2a14']); },
+    { id:'folio', name:'Folio', note:'Spade hands, a ring of fine dots',
+      markers(){ dots(60, 94, 0.45, ['#f3e6c8','#3a2a14']); },   // 6.19: no numerals
       spade(a, Ln, w){ const c = ['#f3e6c8','#3a2a14']; stick(a, Ln*0.62, 10, w*0.4, c);
         poly(a, [[0, -Ln*0.56], [w, -Ln*0.7], [w*0.7, -Ln*0.84], [0, -Ln], [-w*0.7, -Ln*0.84], [-w, -Ln*0.7]], c); },
       hour(a){ this.spade(a, 56, 5.5); }, minute(a){ this.spade(a, 84, 3.8); },
@@ -8461,6 +8461,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.19', ['Folio has no numerals now; Station’s second hand is just its red disc.']],
   ['6.18', ['Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets.']],
   ['6.17', ['The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear.']],
   ['6.16', ['New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands.']],

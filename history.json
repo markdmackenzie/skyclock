@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.19",
+"items": [
+"Folio has no numerals now; Station’s second hand is just its red disc."
+]
+},
+{
 "build": "6.18",
 "items": [
 "Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets."
