@@ -641,7 +641,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="apList"></div>
     <div id="apRep" role="dialog" aria-label="Repeat">
       <div class="rpHead"><button id="rpCancel">Cancel</button><span>REPEAT</span><button id="rpDone">Done</button></div>
-      <div class="rpTabs"><button data-k="dates">Dates</button><button data-k="daily">Daily</button><button data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button></div>
+      <div class="rpTabs"><button data-k="dates">Dates</button><button data-k="series">Series</button></div>
       <div id="rpBody"></div>
       <div id="rpSum"></div>
     </div>
@@ -730,7 +730,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.13 · 2026-12-12';
+const BUILD = '6.14 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7438,7 +7438,7 @@ const AlarmPage = (()=>{
      Thursday / last Friday), every 1–99, starting on a day, ending never / after so many times / on a day. */
   const RepUI = (()=>{
     const sheet = $('apRep'), body = $('rpBody'), sum = $('rpSum');
-    let R = null, calY2 = 0, calM2 = 0;
+    let R = null, calY2 = 0, calM2 = 0, lastUnit = 'daily';   // 6.14: the Series unit last chosen
     const H = ()=> Math.floor(T/60) % 24, M = ()=> T % 60;
     const startDay = ()=>{ const t = Alarms.when({ h: H(), m: M(), date: draftDate }); return Repeat.ymd(new Date(t)); };
     function fresh(kind){
@@ -7468,7 +7468,8 @@ const AlarmPage = (()=>{
         + (e.type === 'until' ? `<div class="rpRow"><label></label><span>until</span><button class="rpDate" data-date="until">${fmtD(e.until)}</button></div>` : '');
     }
     function render(){
-      sheet.querySelectorAll('.rpTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === (R ? R.kind : 'none')));
+      // 6.14: two tabs — Dates, and Series (every N days, weeks or months)
+      sheet.querySelectorAll('.rpTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === (R && R.kind !== 'dates' ? 'series' : 'dates')));
       let h = '';
       if(!R) h = '<div class="rpHint">Rings once: on the day shown under the time (tap it to pick a date).</div>';
       else if(R.kind === 'dates'){
@@ -7476,7 +7477,9 @@ const AlarmPage = (()=>{
           + `<div class="rpChips">${[...R.dates].sort().map(k => `<button data-unpick="${k}">${fmtD(k)} ✕</button>`).join('')}</div>`;
       } else {
         const unit = { daily: ['day', 'days'], weekly: ['week', 'weeks'], monthly: ['month', 'months'] }[R.kind];
-        h = `<div class="rpRow"><label>Every</label>${step('every', R.every, R.every === 1 ? unit[0] : unit[1])}</div>`;
+        h = `<div class="rpRow"><label>Every</label>${[['daily', 'Day'], ['weekly', 'Week'], ['monthly', 'Month']].map(([k, t]) =>
+              `<button class="rpOpt${R.kind === k ? ' on' : ''}" data-unit="${k}">${t}</button>`).join('')}</div>`
+          + `<div class="rpRow"><label></label>${step('every', R.every, R.every === 1 ? unit[0] : unit[1])}</div>`;
         if(R.kind === 'weekly'){
           h += `<div class="rpDays">${'SMTWTFS'.split('').map((c, d) => `<button data-day="${d}" class="${R.days.includes(d) ? 'on' : ''}" aria-label="${Repeat.DAYS[d]}">${c}</button>`).join('')}</div>`
             + '<div class="rpQuick"><button data-days="1,2,3,4,5">Weekdays</button><button data-days="0,6">Weekends</button><button data-days="0,1,2,3,4,5,6">Every day</button></div>';
@@ -7510,6 +7513,8 @@ const AlarmPage = (()=>{
         if(r && r.kind === 'dates' && r.dates.length === 1){ draftRep = null; draftDate = r.dates[0]; }
         else { draftRep = r; if(r) draftDate = null; }
         sheet.classList.remove('open'); digital(); return; }
+      if(b.dataset.unit){ if(R.kind !== b.dataset.unit){ const ev = R.every; R = fresh(b.dataset.unit); R.every = ev; lastUnit = R.kind; } render(); return; }
+      if(b.dataset.k === 'series'){ if(R.kind === 'dates') R = fresh(lastUnit); render(); return; }
       if(b.dataset.k){ R = fresh(b.dataset.k); if(R && R.kind === 'dates'){ const d = Repeat.parse(R.dates[0]); calY2 = d.getFullYear(); calM2 = d.getMonth(); } render(); return; }
       if(b.dataset.mon){ calM2 += +b.dataset.mon; if(calM2 < 0){ calM2 = 11; calY2--; } if(calM2 > 11){ calM2 = 0; calY2++; } render(); return; }
       if(b.dataset.pick){ const k = b.dataset.pick, i = R.dates.indexOf(k); if(i >= 0) R.dates.splice(i, 1); else R.dates.push(k); render(); return; }
@@ -8386,6 +8391,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.14', ['Repeat has two tabs: Dates, and Series — every N days, weeks or months.']],
   ['6.13', ['The Repeat panel drops the Once tab: one date picked under Dates is a one-off alarm.']],
   ['6.12', ['The ▶ button beside an alarm sound plays it, even with the phone on silent; alarms ring through the silent switch more reliably.']],
   ['6.11', ['Buttons on the update and missed-alarm notices work on the first tap.']],

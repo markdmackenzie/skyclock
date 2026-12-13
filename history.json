@@ -4,6 +4,12 @@
 "summary": "A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.",
 "builds": [
 {
+"build": "6.14",
+"items": [
+"Repeat has two tabs: Dates, and Series — every N days, weeks or months."
+]
+},
+{
 "build": "6.13",
 "items": [
 "The Repeat panel drops the Once tab: one date picked under Dates is a one-off alarm."
