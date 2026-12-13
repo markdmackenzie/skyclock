@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.28",
+"items": [
+"Aurora’s numbers and hands turn dark in daylight, so they read against the sky."
+]
+},
+{
 "build": "6.27",
 "items": [
 "Aurora is more see-through: a 7 % backdrop and the colours at half strength."

@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.28**
+- Aurora’s numbers and hands turn dark in daylight, so they read against the sky.
+
 **6.27**
 - Aurora is more see-through: a 7 % backdrop and the colours at half strength.
 

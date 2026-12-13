@@ -737,7 +737,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.27 · 2026-12-13';
+const BUILD = '6.28 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6275,14 +6275,14 @@ const ClockStyles = (()=>{
         at(a); g.translate(0, -84*k); g.rotate(Math.PI/2); shadowOn(0.8); g.globalAlpha = A;
         const hh = 20*k, ww = hh*CSM.naturalWidth/CSM.naturalHeight; g.imageSmoothingQuality = 'high'; g.drawImage(CSM, -ww/2, -hh/2, ww, hh); g.restore(); },
       cap(){ hub(2.2, ['#f0cf7f','#6b4a10']); } },
-    // 6.16: Aurora — the northern lights fill the dial; quiet numerals at the quarters and quiet hands
+    // 6.16: Aurora — the northern lights fill the dial; quiet numerals at the quarters and quiet hands (6.28: dark by day, light by night, like the other faces)
     { id:'aurora', name:'Aurora', note:'The northern lights swirling in the dial',
-      markers(){ g.fillStyle = col('#eafff4', 0.42); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
+      markers(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.42 + 0.2*T); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
         [['12', 0], ['3', 3], ['6', 6], ['9', 9]].forEach(([t, h]) => { const a = ang(h*30); text(t, cx + Math.cos(a)*82*k, cy + Math.sin(a)*82*k); }); },
-      hour(a){ at(a); g.strokeStyle = col('#eafff4', 0.5); g.lineWidth = 1.6*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
-      minute(a){ at(a); g.strokeStyle = col('#eafff4', 0.45); g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
-      second(a){ at(a); g.strokeStyle = col('#b8ffd8', 0.35); g.lineWidth = 0.5*k; g.beginPath(); g.moveTo(0, 12*k); g.lineTo(0, -84*k); g.stroke(); g.restore(); },
-      cap(){ g.fillStyle = col('#eafff4', 0.5); g.beginPath(); g.arc(cx, cy, 1.8*k, 0, Math.PI*2); g.fill(); } },
+      hour(a){ at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T); g.lineWidth = 1.6*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
+      minute(a){ at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T); g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
+      second(a){ at(a); g.strokeStyle = col(['#b8ffd8','#14533a'], 0.35 + 0.2*T); g.lineWidth = 0.5*k; g.beginPath(); g.moveTo(0, 12*k); g.lineTo(0, -84*k); g.stroke(); g.restore(); },
+      cap(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T); g.beginPath(); g.arc(cx, cy, 1.8*k, 0, Math.PI*2); g.fill(); } },
     { id:'statement', name:'Statement', note:'One big 12, bold batons, red tip', face:'SCStatement',
       markers(){ numerals(['12'], 70, ['#ffffff','#141414'], 'SCStatement', 46, { face:'SCStatement' }); ticks(12, 90, 97, 2.6, ['#ffffff','#141414'], i => i === 0); },
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
@@ -8491,6 +8491,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.28', ['Aurora’s numbers and hands turn dark in daylight, so they read against the sky.']],
   ['6.27', ['Aurora is more see-through: a 7 % backdrop and the colours at half strength.']],
   ['6.26', ['Aviator’s jet flies just outside the dial.']],
   ['6.25', ['Aviator’s second hand is a jet flying round the dial; the LED face gets a second hand — the Space Shuttle in orbit.']],
