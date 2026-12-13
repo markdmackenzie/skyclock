@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.21**
+- Test bench: the performance readout stays hidden until you tap the chart button on the bench, and has its own close button.
+
 **6.20**
 - 12 Hour Simple’s second ball is orange, like its hour hand.
 - Candy’s lollipop second hand reaches out so the lollipop rides the edge of the dial.

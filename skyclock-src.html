@@ -416,7 +416,12 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
 #apDigi button.wOpen{visibility:hidden}
 /* 5.75: tap the hour or the minutes for a wheel: a short vertical list, current value centred, drag it and it settles */
-#perfHud{position:fixed;left:calc(var(--sal,0px) + 6px);top:calc(var(--sat,0px) + 4px);z-index:60;pointer-events:none;white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,0.55);padding:3px 6px;border-radius:5px}
+#perfHud{position:fixed;left:calc(var(--sal,0px) + 6px);top:calc(var(--sat,0px) + 4px);z-index:60;white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,0.72);padding:6px 30px 6px 8px;border-radius:7px;display:none}
+#perfHud.open{display:block}
+/* 6.21: hidden until opened from the test bench; its own × */
+#perfHud button{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;font:13px/1 sans-serif}
+#tbPerf{display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+#tbPerf.on{background:rgba(255,200,120,0.3)}
 /* 6.07: update notices — centred, never automatic */
 #updNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
@@ -732,7 +737,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.20 · 2026-12-13';
+const BUILD = '6.21 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8463,6 +8468,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.21', ['Test bench: the performance readout stays hidden until you tap the chart button on the bench, and has its own close button.']],
   ['6.20', ['12 Hour Simple’s second ball is orange, like its hour hand.', 'Candy’s lollipop second hand reaches out so the lollipop rides the edge of the dial.']],
   ['6.19', ['Folio has no numerals now; Station’s second hand is just its red disc.']],
   ['6.18', ['Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets.']],
@@ -10116,6 +10122,10 @@ const Perf = (()=>{
   const acc = {}, sec = {};
   return {
     get level(){ return level; },
+    /** 6.21: the readout — opened from the test bench's chart button, closed there or by its own × */
+    show(on){ if(!hud) return; hud.classList.toggle('open', on); const b = document.getElementById('tbPerf'); if(b) b.classList.toggle('on', on);
+      for(const k in acc) acc[k] = 0; frames = 0; last = shown = performance.now(); },
+    get shown(){ return !!hud && hud.classList.contains('open'); },
     /** time one part of the frame */
     t(name, t0){ const d = performance.now() - t0; acc[name] = (acc[name] || 0) + d; return performance.now(); },
     frame(dur){
@@ -10126,11 +10136,13 @@ const Perf = (()=>{
       if(zone > 0 && level < 2 && now - since > 2000){ level++; since = now; }
       else if(zone < 0 && level > 0 && now - since > 6000){ level--; since = now; }
       if(!BENCH) return;
-      if(!hud){ hud = document.createElement('div'); hud.id = 'perfHud'; document.body.appendChild(hud); }
+      if(!hud){ hud = document.createElement('div'); hud.id = 'perfHud'; hud.innerHTML = '<span></span><button aria-label="Close readout">✕</button>'; document.body.appendChild(hud);
+        hud.querySelector('button').addEventListener('click', e => { e.stopPropagation(); Perf.show(false); }); }
+      if(!hud.classList.contains('open')) return;                      // 6.21: worked out only while it's open
       if(now - shown > 500){ const span = (now - last)/1000; last = now; shown = now;
         const f = v => (v/Math.max(1, frames)).toFixed(1), E = Object.entries(acc);
         const main = E.filter(([k]) => !k.startsWith('g.')).map(([k, v]) => `${k} ${f(v)}`), gl = E.filter(([k]) => k.startsWith('g.')).map(([k, v]) => `${k.slice(2)} ${f(v)}`);
-        hud.textContent = `${(frames/span).toFixed(0)} fps · ${ms.toFixed(1)} ms · level ${level}\n` + main.slice(0, 3).join(' · ') + '\n' + main.slice(3).join(' · ')
+        hud.firstChild.textContent = `${(frames/span).toFixed(0)} fps · ${ms.toFixed(1)} ms · level ${level}\n` + main.slice(0, 3).join(' · ') + '\n' + main.slice(3).join(' · ')
           + (gl.length ? '\nglass: ' + gl.slice(0, 4).join(' · ') + '\n       ' + gl.slice(4).join(' · ') : '');
         frames = 0; for(const k in acc) acc[k] = 0; }
     }
@@ -10290,7 +10302,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   const bar = document.createElement('div'); bar.id = 'testBar';
   const HR = 3600e3, SPEEDS = [['30 min/s',HR/2],['1 h/s',HR],['3 h/s',3*HR],['6 h/s',6*HR],['24 h/s',24*HR]];
   bar.innerHTML = `<div class="tbRow tbHead"><span class="tbTitle">TEST BENCH</span><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
-      <span id="tbTime">—</span><span id="tbBuild" style="opacity:.4;font-size:10px">${BUILD}</span>${BENCH ? '<button id="tbExit">Exit</button>' : ''}</div>
+      <span id="tbTime">—</span><span id="tbBuild" style="opacity:.4;font-size:10px">${BUILD}</span>${BENCH ? '<button id="tbPerf" aria-label="Performance readout"><svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="5.5" y="3" width="3" height="9" rx=".6"/><rect x="11" y="0" width="3" height="12" rx=".6"/></svg></button><button id="tbExit">Exit</button>' : ''}</div>
     <div id="tbPaneTime">
       <div class="tbRow"><button id="tbLive">Live</button><button id="tbToday">Today</button>
         <button id="tbPlay" title="Run time forward">▶</button><button id="tbSpeed" title="Playback speed">24 h/s</button>
@@ -10315,6 +10327,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   if(window.ResizeObserver) new ResizeObserver(()=>requestLayout()).observe(bar);
   const $b = q => bar.querySelector(q);
   if(BENCH) $b('#tbExit').addEventListener('click', ()=> Bench.exit());
+  if(BENCH) $b('#tbPerf').addEventListener('click', ()=> Perf.show(!Perf.shown));   // 6.21
 
   // ── tabs
   let tab = Store.get('benchTab', CONFIG.testBar ? 'time' : 'wx');

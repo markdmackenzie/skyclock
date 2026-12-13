@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.21",
+"items": [
+"Test bench: the performance readout stays hidden until you tap the chart button on the bench, and has its own close button."
+]
+},
+{
 "build": "6.20",
 "items": [
 "12 Hour Simple’s second ball is orange, like its hour hand.",
