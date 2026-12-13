@@ -4,6 +4,13 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.30",
+"items": [
+"Deco’s second hand is a bronze swallow flying round just outside the dial.",
+"A little haptic bump when the location globe’s tilt clicks into level (iPhone with iOS 18 or later, and Android)."
+]
+},
+{
 "build": "6.29",
 "items": [
 "Bauhaus: the second hand is a yellow circle travelling round the edge."

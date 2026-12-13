@@ -6,6 +6,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.30**
+- Deco’s second hand is a bronze swallow flying round just outside the dial.
+- A little haptic bump when the location globe’s tilt clicks into level (iPhone with iOS 18 or later, and Android).
+
 **6.29**
 - Bauhaus: the second hand is a yellow circle travelling round the edge.
 
