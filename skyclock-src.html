@@ -730,7 +730,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.11 · 2026-12-12';
+const BUILD = '6.12 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -7009,18 +7009,27 @@ const Alarms = (()=>{
         o.connect(g).connect(clip); o.start(t2); o.stop(t2 + 0.25); } },
   ];
   const soundOf = id => SOUNDS.find(x => x.id === id) || SOUNDS[0];
+  /* 6.12: iOS plays page audio through the silent switch only in 'playback' mode, and the mode has to be set before the
+     audio engine starts — switching it while the engine runs left it muted (no preview, quiet alarms on a silenced
+     phone). So: set the mode first, then (re)start the engine. 'playback' also pauses other apps' audio, so the page
+     goes back to 'auto' when its sound stops, and your music isn't cut off by merely touching the clock. */
+  function playMode(on){ try{ if(navigator.audioSession && navigator.audioSession.type !== (on ? 'playback' : 'auto')){
+    navigator.audioSession.type = on ? 'playback' : 'auto';
+    if(on && ac && ac.state === 'running') ac.suspend().then(()=> ac.resume()).catch(()=>{}); } }catch(_){} }
   function startSound(soundId){
-    stopSound(); unlock(); if(!ac) return;
-    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(_){}
+    stopSound(); playMode(true); unlock(); if(!ac) return;
     const S = soundOf(soundId), t0 = ac.currentTime;
     const tick = ()=>{ if(!ac) return; const el = ac.currentTime - t0; S.play(ac.currentTime + 0.05, S.loud ? 0.9 : 0.08 + 0.32*Math.min(1, el/30)); };   // louder over 30 s (5.56: the loud one starts loud)
     tick(); sound = setInterval(tick, S.every*1000);
     try{ if(navigator.vibrate) navigator.vibrate([400, 200, 400]); }catch(_){}
   }
   /** one round of a sound at a comfortable volume (the alarm page's preview) */
-  function preview(id){ unlock(); if(!ac || ringing >= 0) return; try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(_){}
-    const S = soundOf(id); S.play(ac.currentTime + 0.05, S.loud ? 0.45 : 0.3); }   // (a taste of the loud one, not the full blast)
-  function stopSound(){ if(sound){ clearInterval(sound); sound = null; } try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_){} }
+  let prevT = null;
+  function preview(id){ if(ringing >= 0) return; playMode(true); unlock(); if(!ac) return;
+    const go = ()=>{ const S = soundOf(id); S.play(ac.currentTime + 0.05, S.loud ? 0.45 : 0.3); };   // (a taste of the loud one, not the full blast)
+    if(ac.state === 'running') go(); else ac.resume().then(go).catch(go);                            // 6.12: wait for the engine to wake
+    clearTimeout(prevT); prevT = setTimeout(()=>{ if(ringing < 0 && !sound) playMode(false); }, 5000); }
+  function stopSound(){ if(sound){ clearInterval(sound); sound = null; } playMode(false); try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_){} }
   /* ── ringing ── */
   /* 5.96: alarms stack. Each alarm fires at its own time, even while another is ringing; the one that fired first keeps
      the screen and its sound, and the next waits behind it. Acting on the one shown (Dismiss, Snooze, Reset) brings up
@@ -7524,7 +7533,8 @@ const AlarmPage = (()=>{
   $('apDel').addEventListener('click', ()=>{ const n = Alarms.list[editing] && Alarms.list[editing].name; const ok = Alarms.remove(editing); isNew = false; renderList(); showEdit(-1);
     Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); });   // 5.92
   $('apSnd').addEventListener('change', e => Alarms.preview(e.target.value));
-  $('apPlay').addEventListener('pointerup', e => { e.preventDefault(); Alarms.preview($('apSnd').value); });
+  // 6.12: on click — the one event iOS always treats as a tap allowed to start sound (the lifting finger alone isn't always)
+  $('apPlay').addEventListener('click', e => { e.preventDefault(); Alarms.preview($('apSnd').value); });
   $('apDone').addEventListener('click', close);
   ['pointerdown','pointermove','pointerup','wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
   return { open, close, get isOpen(){ return el.classList.contains('open'); } };
@@ -8371,6 +8381,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.12', ['The ▶ button beside an alarm sound plays it, even with the phone on silent; alarms ring through the silent switch more reliably.']],
   ['6.11', ['Buttons on the update and missed-alarm notices work on the first tap.']],
   ['6.10', ['Repeating alarms: pick any dates on a calendar, or repeat daily, weekly (any days) or monthly (a date, or e.g. the 3rd Thursday), ending never, after a number of times, or on a day.']],
   ['6.09', ['A History link beside the build number in Settings shows every update.']],

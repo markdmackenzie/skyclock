@@ -4,6 +4,12 @@
 "summary": "A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.",
 "builds": [
 {
+"build": "6.12",
+"items": [
+"The ▶ button beside an alarm sound plays it, even with the phone on silent; alarms ring through the silent switch more reliably."
+]
+},
+{
 "build": "6.11",
 "items": [
 "Buttons on the update and missed-alarm notices work on the first tap."
