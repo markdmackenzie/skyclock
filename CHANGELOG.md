@@ -6,6 +6,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.31**
+- Night dimming brings every clock face to the same soft level (Aviator was far too bright).
+- Restore default settings asks before it acts.
+- Test bench: closes with a × in its corner; the Weather tab’s dot is gone.
+
 **6.30**
 - Deco’s second hand is a bronze swallow flying round just outside the dial.
 - A little haptic bump when the location globe’s tilt clicks into level (iPhone with iOS 18 or later, and Android).

@@ -4,6 +4,14 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.31",
+"items": [
+"Night dimming brings every clock face to the same soft level (Aviator was far too bright).",
+"Restore default settings asks before it acts.",
+"Test bench: closes with a × in its corner; the Weather tab’s dot is gone."
+]
+},
+{
 "build": "6.30",
 "items": [
 "Deco’s second hand is a bronze swallow flying round just outside the dial.",
