@@ -261,12 +261,14 @@ body.landscape #panelHead{padding-top:calc(10px + var(--sat))}
 #btnClose{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;
   color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22)}
 #btnClose svg{display:block}
-/* 4.28: Settings — gear beside the ×, same rounded box; the panel switches between INFO and SETTINGS */
+/* 4.28: the panel switches between INFO and SETTINGS (6.17: by tabs; the gear is gone) */
 #panelBtns{display:flex;gap:8px}
-#btnSettings{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;
-  color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22)}
-#btnSettings svg{display:block}
-#btnSettings.on{color:#fff;background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.4)}
+/* 6.17: two tabs at the top of the panel in place of the title and the gear */
+#panelTabs{display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.06);flex:0 1 auto;min-width:0}
+#panelTabs button{height:28px;padding:0 12px;border:none;border-radius:7px;background:transparent;margin:0;white-space:nowrap;
+  font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.55)}
+#panelTabs button.on{background:rgba(255,255,255,0.16);color:#fff}
+#panelTabs button:active{transform:none}
 #settingsSec{display:none}
 body.show-settings #settingsSec{display:block}
 body.show-settings #astroSec{display:none}
@@ -715,7 +717,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="splitGrip" role="separator" aria-label="Drag to resize panel"></div>
 
 <div id="panel" aria-label="Info">
-  <div id="panelHead"><span id="panelTitle">INFO + WEATHER</span><div id="panelBtns"><button id="btnSettings" aria-label="Settings" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="btnClose" aria-label="Close info panel"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+  <div id="panelHead"><div id="panelTabs" role="tablist"><button data-tab="info" class="on" role="tab" aria-selected="true">INFO + WEATHER</button><button data-tab="settings" role="tab" aria-selected="false">SETTINGS</button></div><div id="panelBtns"><button id="btnClose" aria-label="Close info panel"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 
   <div class="sec" id="astroSec"><div id="astro"></div></div>
   <div class="sec" id="settingsSec"><div id="settings"></div></div>
@@ -730,7 +732,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.16 · 2026-12-13';
+const BUILD = '6.17 · 2026-12-13';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6731,15 +6733,14 @@ const Settings = (()=>{
       it.set(b.dataset.v);
       render(); lastPanel = 0;                                          // re-render the info cards with the new choice
     });
-    $('btnSettings').addEventListener('click', ()=> show(!document.body.classList.contains('show-settings')));
+    $('panelTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if(b) show(b.dataset.tab === 'settings'); });   // 6.17
     setInterval(()=>{ if(!document.body.classList.contains('show-settings')) return;   // wake-lock status: just that note (4.94: a full re-render could eat a tap)
       const b = $('settings').querySelector('button[data-k="awake"]'), row = b && b.closest('.setRow'), n = row && row.querySelector('.setNote');
       const t = awakeNote(); if(n){ if(n.textContent !== t) n.textContent = t; } else render(); }, 2000);
   }
   function show(on){
     document.body.classList.toggle('show-settings', on);
-    $('btnSettings').classList.toggle('on', on); $('btnSettings').setAttribute('aria-pressed', on);
-    $('panelTitle').textContent = on ? 'SETTINGS' : 'INFO + WEATHER';   // 4.52
+    $('panelTabs').querySelectorAll('button').forEach(b => { const me = (b.dataset.tab === 'settings') === on; b.classList.toggle('on', me); b.setAttribute('aria-selected', me); });   // 6.17
     if(on) render();
     $('panel').scrollTop = 0;
   }
@@ -8456,6 +8457,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.17', ['The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear.']],
   ['6.16', ['New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands.']],
   ['6.15', ['Alarm on/off switches work again.', 'The Jupiter beside its moons (in the info panel and Jupiter’s card) matches the new Jupiter, Red Spot included.']],
   ['6.14', ['Repeat has two tabs: Dates, and Series — every N days, weeks or months.']],

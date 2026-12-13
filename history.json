@@ -4,6 +4,12 @@
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [
 {
+"build": "6.17",
+"items": [
+"The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear."
+]
+},
+{
 "build": "6.16",
 "items": [
 "New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands."

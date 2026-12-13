@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.17**
+- The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear.
+
 **6.16**
 - New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands.
 
