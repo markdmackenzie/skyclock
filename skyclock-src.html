@@ -730,7 +730,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.14 · 2026-12-12';
+const BUILD = '6.15 · 2026-12-12';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -4472,8 +4472,12 @@ const AstroPanel = (()=>{
     // far side first (the disc then hides any that are behind it, even partly at the limb), then Jupiter, its shadows, the near side
     moons.filter(m => m.behind).forEach(drawMoon);
     parts.push(`<defs><clipPath id="${cid}"><ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${ry.toFixed(2)}"/></clipPath></defs>`,
-      `<ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${ry.toFixed(2)}" fill="#ecdcc0"/>`,
-      `<g clip-path="url(#${cid})" fill="rgba(176,128,88,.85)"><rect x="${(CX-jr).toFixed(1)}" y="${(jupY-3.6).toFixed(1)}" width="${2*jr}" height="2.2"/><rect x="${(CX-jr).toFixed(1)}" y="${(jupY+1.6).toFixed(1)}" width="${2*jr}" height="2.2"/></g>`);
+      // 6.15: the same Jupiter as in the sky (6.01): warm tan, three belts, and the Red Spot where it really is
+      `<ellipse cx="${CX.toFixed(1)}" cy="${jupY}" rx="${jr}" ry="${ry.toFixed(2)}" fill="rgb(222,186,134)"/>`,
+      `<g clip-path="url(#${cid})">${[[-0.417,0.25,'160,90,50',0.5],[0.167,0.2,'180,110,60',0.4],[0.5,0.167,'140,80,40',0.35]].map(([y, hh, c, o]) =>
+        `<rect x="${(CX-jr).toFixed(1)}" y="${(jupY + y*jr).toFixed(2)}" width="${2*jr}" height="${(hh*jr).toFixed(2)}" fill="rgba(${c},${o})"/>`).join('')}${(()=>{
+        const g = GRS.at(t); if(g.c <= 0) return '';
+        return `<ellipse cx="${(CX - g.s*0.95*jr).toFixed(2)}" cy="${(jupY + 0.167*jr).toFixed(2)}" rx="${(Math.max(0.04, 0.333*g.c)*jr).toFixed(2)}" ry="${(0.2*jr).toFixed(2)}" fill="rgba(200,80,50,${(0.55*Math.min(1, g.c/0.25)).toFixed(2)})"/>`; })()}</g>`);
     const shadows = moons.filter(m => m.shadow).map(m =>
       `<circle cx="${(CX + m.shadow.x*jr).toFixed(1)}" cy="${(CY - m.shadow.y*jr).toFixed(1)}" r="${MR*0.9}" fill="#0b0b0e" opacity="0.9"/>`).join('');
     if(shadows) parts.push(`<g clip-path="url(#${cid})">${shadows}</g>`);
@@ -7412,6 +7416,7 @@ const AlarmPage = (()=>{
     press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, t: setTimeout(()=>{ press.long = true; showMenu(+r.dataset.i, r); }, 550) }; });
   listEl.addEventListener('pointermove', e => { if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10){ clearTimeout(press.t); press = null; } });   // a scroll, not a press
   listEl.addEventListener('pointerup', e => {
+    if(e.target.closest('.apSw')) return;                    // 6.15: a switch works by its click — don't arm the guard against it (switches were dead since 5.91)
     Ghost.arm(e);                                            // 5.91: this tap changes the view; its late click mustn't hit what appears
     if(e.target.closest('#apAwake')){ e.preventDefault(); KeepAwake.set(true); renderList(); return; }   // 5.85
     if(e.target.closest('#apAdd')){ e.preventDefault(); const i = Alarms.add(); isNew = true; renderList(); showEdit(i); return; }
@@ -8391,6 +8396,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.15', ['Alarm on/off switches work again.', 'The Jupiter beside its moons (in the info panel and Jupiter’s card) matches the new Jupiter, Red Spot included.']],
   ['6.14', ['Repeat has two tabs: Dates, and Series — every N days, weeks or months.']],
   ['6.13', ['The Repeat panel drops the Once tab: one date picked under Dates is a one-off alarm.']],
   ['6.12', ['The ▶ button beside an alarm sound plays it, even with the phone on silent; alarms ring through the silent switch more reliably.']],
