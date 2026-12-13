@@ -6,6 +6,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm switches fixed; the Aurora face.*
 
+**6.32**
+- All the text on the clock uses one colour at a time — dark or light, whichever suits the sky behind it — so twilight text no longer turns pale over a passing cloud.
+- A notice tells you when live weather isn’t available, and why.
+- The location picker covers the top of the screen (no grey band).
+
 **6.31**
 - Night dimming brings every clock face to the same soft level (Aviator was far too bright).
 - Restore default settings asks before it acts.
