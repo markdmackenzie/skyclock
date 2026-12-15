@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.93**
+- The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger.
+
 **6.92**
 - Aviator’s wingtip lights: a size between the first and the last.
 

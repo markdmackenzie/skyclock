@@ -970,7 +970,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.92 · 2026-12-15';
+const BUILD = '6.93 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3603,7 +3603,7 @@ const LocGadget = (()=>{
         + (L.landscape ? 0 : tabH());                          // 5.41: portrait: sit above the INFO tab's row, clear of it
       const gR = 16*s, glowR = (gR + 1)*19/18;
       const x0 = padL, gX = x0 + glowR;
-      const T = TextSize.canvas(), cityFont0 = `300 ${10*s*T}px Oswald, sans-serif`;
+      const T = TextSize.canvas()*1.6, cityFont0 = `300 ${10*s*T}px Oswald, sans-serif`;   // 6.93: the corner text (and the bell, which copies it) 60 % larger
       ctx.save(); ctx.font = cityFont0;
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
@@ -8210,7 +8210,7 @@ const AlarmBell = (()=>{
     ctx.restore();
     // 5.20: with the labels awake, a small gold bell just outside the dial where the hour hand will be when each alarm rings
     if(any && u > 0.01 && !ClockStyles.digitalBox && st.loc){
-      const bh = h*0.85, k = L.R/100, d24 = ClockStyles.is24;
+      const bh = h*0.85/1.6, k = L.R/100, d24 = ClockStyles.is24;   // (6.93: the dial's little bells keep their size)
       ctx.save(); ctx.lineJoin = 'round';
       const now = Date.now(), lap = (d24 ? 24 : 12)*3600000;
       for(const al of Alarms.upcoming()){
@@ -9416,6 +9416,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.93', ['The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger.']],
   ['6.92', ['Aviator’s wingtip lights: a size between the first and the last.']],
   ['6.91', ['Aviator’s red and green wingtip lights are smaller.']],
   ['6.90', ['ISS tracker: the blue halo round the globe is gone; just a thin line of atmosphere at its edge.']],
