@@ -4,9 +4,15 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
-"build": "6.84",
+"build": "6.85",
 "items": [
-"ISS tracker: switching between keeping the Earth or the ISS still glides both views to their new place and eases them in to land."
+"Fixed: the Missed alarm notice’s OK button could ignore a tap on the iPhone; a tap outside the box closes it too."
+]
+},
+{
+"build": "6.83",
+"items": [
+"New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and the way to Earth, and below it the view from Earth, larger."
 ]
 },
 {

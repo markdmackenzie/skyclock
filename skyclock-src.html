@@ -969,7 +969,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.84 · 2026-12-15';
+const BUILD = '6.85 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8053,12 +8053,17 @@ const Alarms = (()=>{
   const GRACE_MS = 90000;                                  // a little slack for a busy or briefly hidden page
   const missEl = $('alarmMissed'); let missedNow = [];
   function showMissed(m){
-    missedNow = missedNow.concat(m).sort((p, q) => (p.at || 0) - (q.at || 0));
+    missedNow = missedNow.concat(m.filter(x => !missedNow.some(y => y.at === x.at && y.name === x.name && y.h === x.h && y.m === x.m)))   // 6.85: no repeats
+      .sort((p, q) => (p.at || 0) - (q.at || 0));
     $('amList').innerHTML = missedNow.map(x => `<div>${escHTML(fmt(x.h, x.m))}<small>${escHTML(x.name || 'Alarm')}${x.snoozed ? ' · snoozed' : ''}</small></div>`).join('');
     $('amTitle').textContent = missedNow.length > 1 ? 'MISSED ALARMS' : 'MISSED ALARM';
     missEl.classList.add('open'); Render.kick();
   }
-  $('amOk').addEventListener('click', ()=>{ missedNow = []; missEl.classList.remove('open'); Render.kick(); });
+  // 6.85: OK acts on the finger lifting (pointerup), as the app's other iPhone-sensitive buttons do (4.11) — on an iPhone
+  // the click from the first tap can be dropped, and the notice wouldn't close; a tap on the dimmed background closes it too
+  const missOk = e => { if(e && e.button > 0) return; if(e) e.preventDefault(); missedNow = []; missEl.classList.remove('open'); Render.kick(); };
+  $('amOk').addEventListener('pointerup', missOk); $('amOk').addEventListener('click', missOk);
+  missEl.addEventListener('pointerup', e => { if(e.target === missEl) missOk(e); });
   const miss = (a, at) => { const r = { name: a.name, h: a.h, m: a.m, snoozed: a.snoozed, at }; afterRing(a); return r; };
   /** 5.97: done with this ring — a one-off switches off; a series moves on to its next time (off when it's over) */
   function afterRing(a){ a.snoozed = false;
@@ -9372,6 +9377,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.85', ['Fixed: the Missed alarm notice’s OK button could ignore a tap on the iPhone; a tap outside the box closes it too.']],
   ['6.84', ['ISS tracker: switching between keeping the Earth or the ISS still glides both views to their new place and eases them in to land.']],
   ['6.83', ['New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and the way to Earth, and below it the view from Earth, larger.']],
   ['6.82', ['ISS tracker: the globe and the map now always agree (one centre for both); the globe shows one orbit from now, solid on the near side and dotted behind; tick marks at each hour of your time, bigger every three hours; a third tab, the hand, lets you drag the globe or the map and both turn together; the tab icons are a little globe with your red dot and the station itself; the numbers below hold still and say “miles”.', 'Full history fills 80% of the screen and closes with × at the top.']],

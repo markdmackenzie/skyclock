@@ -6,8 +6,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
-**6.84**
-- ISS tracker: switching between keeping the Earth or the ISS still glides both views to their new place and eases them in to land.
+**6.85**
+- Fixed: the Missed alarm notice’s OK button could ignore a tap on the iPhone; a tap outside the box closes it too.
+
+**6.83**
+- New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and the way to Earth, and below it the view from Earth, larger.
 
 **6.82**
 - ISS tracker: the globe and the map now always agree (one centre for both); the globe shows one orbit from now, solid on the near side and dotted behind; tick marks at each hour of your time, bigger every three hours; a third tab, the hand, lets you drag the globe or the map and both turn together; the tab icons are a little globe with your red dot and the station itself; the numbers below hold still and say “miles”.
