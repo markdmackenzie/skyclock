@@ -958,7 +958,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>One web page.</b> The whole app is a single HTML file drawn on a canvas, with no frameworks; it runs on a phone, tablet, computer or wall display, in portrait or landscape.</li>
       <li><b>Home Screen app.</b> Add it to your iPhone Home Screen to run it like an app, with a status bar that matches the sky.</li>
       <li><b>Updates on your terms.</b> When a new build is out, the clock asks before updating, then shows what’s new.</li>
-      <li><b>Test bench.</b> Set any date, time, place and weather, or play time forward, to see the sky at any moment.</li>
+      <li><b>Test bench</b> (Settings, or press and hold the centre of the clock): weather simulation, time travel and time-lapse — set any date, time, place and weather, or play time forward, to see the sky at any moment.</li>
     </ul>
     <p class="abFoot">Built by Mark MacKenzie, with help from Claude.</p>
   </div>
@@ -970,7 +970,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.94 · 2026-12-15';
+const BUILD = '6.95 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7617,7 +7617,7 @@ const Settings = (()=>{
       opts:[['12','AM/PM'], ['24','24-hour'], ['system','System']],
       get: ()=> TimeFmt.mode, set: v => { TimeFmt.set(v); Render.kick(); } },
     { key:'bench', name:'Test bench', button:true,
-      note: BENCH ? 'You’re in the test bench — nothing you change here is kept' : 'Time and weather test tools. Nothing you change there is kept',
+      note: 'Weather simulation, time travel and time-lapse' + (BENCH ? ' · you’re in it now; nothing you change here is kept' : ''),   // 6.95
       label: BENCH ? 'Exit' : 'Open', act: ()=> BENCH ? Bench.exit() : Bench.enter() },
     // 6.62: the double-tap always works; this is automatic dimming (minutes in its own dialog, kept in step with this switch)
     { key:'autoDim', name:'Auto-dim clock at night', get note(){ return (NightDim.auto ? `After ${NightDim.autoMin} min without a touch` : 'Double-tap the clock at night to dim it') + ' · <a href="#" data-opt="dim">Auto-dim settings</a>'; }, opts:[['on','On'], ['off','Off']],
@@ -8592,7 +8592,8 @@ const KnobMenu = (()=>{
     return `<img src="${c.toDataURL()}" style="width:22px;height:18px;vertical-align:middle" alt="">`; })();
   menu.innerHTML = '<div class="wmHead">Animations</div>' + ITEMS.map(([k, ic, t]) =>
     `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('')
-    + '<div class="wmDiv"></div><button role="menuitem" data-a="randomface"><span>🎲</span>Random clock face</button>';   // 5.72: its own group
+    + '<div class="wmDiv"></div><button role="menuitem" data-a="randomface"><span>🎲</span>Random clock face</button>'   // 5.72: its own group
+    + `<button role="menuitem" data-a="bench"><span>🧪</span>${BENCH ? 'Exit test bench' : 'Test bench'}</button>`;   // 6.95: also in Settings
   let press = null, opened = false, swallowId = null;
   const onKnob = e => { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, b = ClockStyles.digitalBox;
     if(b) return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;   // 4.99: digital faces — anywhere on the box
@@ -8622,6 +8623,7 @@ const KnobMenu = (()=>{
   menu.addEventListener('click', e => {
     const b = e.target.closest('button[data-a]'); if(!b || !armed) return; armed = false;
     close(); const name = b.dataset.a; if(name === 'randomface'){ AutoStyle.now(); return; }   // 5.72: fade out, a new face and size, fade in
+    if(name === 'bench'){ BENCH ? Bench.exit() : Bench.enter(); return; }   // 6.95
     setTimeout(()=> Whimsy.trigger(name), 2000);
   });
   // anything outside the menu closes it (that touch does nothing else)
@@ -9421,6 +9423,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.95', ['Test bench is now at the bottom of the Animations menu (press and hold the centre of the clock), and its Settings row reads “Weather simulation, time travel and time-lapse”.']],
   ['6.94', ['The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name.']],
   ['6.93', ['The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger.']],
   ['6.92', ['Aviator’s wingtip lights: a size between the first and the last.']],

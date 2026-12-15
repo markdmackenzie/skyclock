@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.95**
+- Test bench is now at the bottom of the Animations menu (press and hold the centre of the clock), and its Settings row reads “Weather simulation, time travel and time-lapse”.
+
 **6.94**
 - The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name.
 

@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.95",
+"items": [
+"Test bench is now at the bottom of the Animations menu (press and hold the centre of the clock), and its Settings row reads “Weather simulation, time travel and time-lapse”."
+]
+},
+{
 "build": "6.94",
 "items": [
 "The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name."
