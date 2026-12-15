@@ -914,7 +914,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.66 · 2026-12-15';
+const BUILD = '6.67 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6481,10 +6481,10 @@ const ClockStyles = (()=>{
         g.save(); g.lineCap = 'butt';
         for(let i = 0; i < N; i++){ const f0 = i/N, f1 = (i + 1)/N, fa = 1 - (f0 + f1)/2;
           g.strokeStyle = `rgba(255,255,255,${(0.55*A*fa*fa).toFixed(3)})`; g.lineWidth = (1.6 + 4.5*(1 - fa))*k;
-          g.beginPath(); g.arc(cx, cy, R*k, ang(a - 13 - f0*TR), ang(a - 13 - f1*TR), true); g.stroke(); }   // 6.52: starts a little gap behind the tail (≈ 8.5° back)
+          g.beginPath(); g.arc(cx, cy, R*k, ang(a - 10 - f0*TR), ang(a - 10 - f1*TR), true); g.stroke(); }   // 6.52: starts a little gap behind the tail (6.67: ≈ 6.5° back)
         g.restore();
         at(a); g.translate(0, -R*k); g.rotate(Math.PI/2); g.globalAlpha = A;
-        const hh = 28*k, ww = hh*JET.naturalWidth/JET.naturalHeight; g.imageSmoothingQuality = 'high';
+        const hh = 21*k,   /* 6.67: a quarter smaller */ ww = hh*JET.naturalWidth/JET.naturalHeight; g.imageSmoothingQuality = 'high';
         g.shadowColor = 'rgba(0,0,0,0.3)'; g.shadowBlur = 2.5*k; g.shadowOffsetX = 0.8*k; g.shadowOffsetY = 1.2*k;
         g.drawImage(JET, -ww/2, -hh/2, ww, hh); g.restore(); },
       cap(){ hub(3, ['#f6f6f2','#161616']); } },
@@ -8898,6 +8898,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.67', ['Aviator’s jet is a quarter smaller.']],
   ['6.66', ['Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p).']],
   ['6.65', ['Arc: just a faint hint of a rim, and an a or p after the time in 12-hour mode.']],
   ['6.64', ['Aurora’s second hand is a shooting star: an outlined star with three arced trails streaming behind it.']],

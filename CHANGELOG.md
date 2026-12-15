@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.67**
+- Aviator’s jet is a quarter smaller.
+
 **6.66**
 - Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p).
 

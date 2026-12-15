@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.67",
+"items": [
+"Aviator’s jet is a quarter smaller."
+]
+},
+{
 "build": "6.66",
 "items": [
 "Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p)."
