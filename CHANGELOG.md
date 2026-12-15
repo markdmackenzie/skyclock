@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.72**
+- LCD has a second hand: Sputnik, drawn in 3D, orbiting the display with its ball always facing the clock and its antennas streaming out behind.
+
 **6.71**
 - Aurora’s star spins four times per lap, with a finer outline.
 
