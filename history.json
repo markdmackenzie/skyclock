@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.74",
+"items": [
+"New: View all, in the clock style picker, shows every clock style at once as live tiles over today’s sky. Tap one to go back to the picker with it chosen."
+]
+},
+{
 "build": "6.73",
 "items": [
 "LCD keeps its seconds digits when the second hand is set to Off; only Sputnik goes."

@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.74**
+- New: View all, in the clock style picker, shows every clock style at once as live tiles over today’s sky. Tap one to go back to the picker with it chosen.
+
 **6.73**
 - LCD keeps its seconds digits when the second hand is set to Off; only Sputnik goes.
 
