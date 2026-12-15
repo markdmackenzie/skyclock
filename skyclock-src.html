@@ -268,6 +268,11 @@ body.landscape #panelHead{padding-top:calc(10px + var(--sat))}
 #panelTabs button{height:28px;padding:0 12px;border:none;border-radius:7px;background:transparent;margin:0;white-space:nowrap;
   font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.55)}
 #panelTabs button.on{background:rgba(255,255,255,0.16);color:#fff}
+/* 6.37: never under the × — when both tabs and the × don't fit on one line, the tabs stack */
+#panelHead{gap:10px}
+#panelBtns{flex-shrink:0}
+#panelTabs.stack{flex-direction:column;align-items:stretch}
+#panelTabs.stack button{text-align:left}
 #panelTabs button:active{transform:none}
 #settingsSec{display:none}
 body.show-settings #settingsSec{display:block}
@@ -698,7 +703,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
-<div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • SETTINGS</span><span class="h3">INFO<br>WEATHER<br>SETTINGS</span></div>
+<div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
@@ -742,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.36 · 2026-12-15';
+const BUILD = '6.37 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6837,6 +6842,11 @@ const Settings = (()=>{
       render(); lastPanel = 0;                                          // re-render the info cards with the new choice
     });
     $('panelTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if(b) show(b.dataset.tab === 'settings'); });   // 6.17
+    // 6.37: stack the tabs when they'd run into the × (a narrow panel, large text)
+    { const tabs = $('panelTabs'), head = $('panelHead'), btns = $('panelBtns');
+      const fit = ()=>{ tabs.classList.remove('stack'); const need = tabs.scrollWidth, room = head.clientWidth - btns.offsetWidth - 10;
+        if(need > room) tabs.classList.add('stack'); };
+      if(window.ResizeObserver) new ResizeObserver(fit).observe(head); addEventListener('resize', fit); setTimeout(fit, 0); }
     setInterval(()=>{ if(!document.body.classList.contains('show-settings')) return;   // wake-lock status: just that note (4.94: a full re-render could eat a tap)
       const b = $('settings').querySelector('button[data-k="awake"]'), row = b && b.closest('.setRow'), n = row && row.querySelector('.setNote');
       const t = awakeNote(); if(n){ if(n.textContent !== t) n.textContent = t; } else render(); }, 2000);
@@ -7790,7 +7800,8 @@ const Panel = (()=>{
   const toggle= ()=> Side.toggle();
 
   function initGestures(){
-    $('handle').addEventListener('click', open);
+    // 6.37: tapping the word SETTINGS opens the panel on Settings; anywhere else on the tab, on Info + Weather
+    $('handle').addEventListener('click', e => { Settings.show(!!(e.target.closest && e.target.closest('[data-s]'))); open(); });
     $('btnClose').addEventListener('click', close);
     window.addEventListener('keydown', e=>{
       if(e.target.tagName==='SELECT' || e.target.tagName==='INPUT') return;   // (3.86: typing in the place search)
@@ -8566,6 +8577,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.37', ['Tapping SETTINGS on the tab under the clock opens the panel on Settings.', 'The panel’s tabs never run under the close button: they stack when there isn’t room.']],
   ['6.36', ['In the location picker, Current location is named after the nearest town (with its state), not the nearest big city.']],
   ['6.35', ['On faces with a line at the rim (Deco, Neon Modern, the 24 and 12 Hour faces), rain plinks off the rim and a thin line of snow settles along its top.']],
   ['6.34', ['Scrolling the info panel no longer jumps back (to Saturn, in landscape).']],

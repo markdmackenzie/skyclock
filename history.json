@@ -4,6 +4,13 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.37",
+"items": [
+"Tapping SETTINGS on the tab under the clock opens the panel on Settings.",
+"The panel’s tabs never run under the close button: they stack when there isn’t room."
+]
+},
+{
 "build": "6.36",
 "items": [
 "In the location picker, Current location is named after the nearest town (with its state), not the nearest big city."

@@ -6,6 +6,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.37**
+- Tapping SETTINGS on the tab under the clock opens the panel on Settings.
+- The panel’s tabs never run under the close button: they stack when there isn’t room.
+
 **6.36**
 - In the location picker, Current location is named after the nearest town (with its state), not the nearest big city.
 
