@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.64",
+"items": [
+"Aurora’s second hand is a shooting star: an outlined star with three arced trails streaming behind it."
+]
+},
+{
 "build": "6.63",
 "items": [
 "Wiper settings mention that the wiper only comes out when there’s rain or snow on the glass."

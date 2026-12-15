@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.64**
+- Aurora’s second hand is a shooting star: an outlined star with three arced trails streaming behind it.
+
 **6.63**
 - Wiper settings mention that the wiper only comes out when there’s rain or snow on the glass.
 
