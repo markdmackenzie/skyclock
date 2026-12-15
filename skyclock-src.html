@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.47 · 2026-12-15';
+const BUILD = '6.48 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6311,8 +6311,8 @@ const ClockStyles = (()=>{
       neon(a, Ln, w, c){ const r = ang(a); glowLine(cx, cy, cx + Math.cos(r)*Ln*k, cy + Math.sin(r)*Ln*k, w, c); },
       hour(a){ this.neon(a, 50, 1, ['#ff4fd8','#b3007f']); }, minute(a){ this.neon(a, 80, 1, ['#ff4fd8','#b3007f']); },
       second(a){ at(a); const c = ['#ff4fd8','#b3007f'];          // 5.00: no hand — a small neon ring orbiting at the tip
-        for(const [m, al] of GLOW){ g.fillStyle = col(c, al); g.beginPath(); g.arc(0, -86*k, 4.8*k + 0.9*(m - 1)*k, 0, Math.PI*2); g.fill(); }   // 6.47: twice the size, a smooth glow
-        g.fillStyle = col(c); g.beginPath(); g.arc(0, -86*k, 4.8*k, 0, Math.PI*2); g.fill();
+        for(const [m, al] of GLOW){ g.fillStyle = col(c, al); g.beginPath(); g.arc(0, -98*k, 4.8*k + 0.9*(m - 1)*k, 0, Math.PI*2); g.fill(); }   // 6.47: twice the size, a smooth glow (6.48: centred on the dial's edge, 98)
+        g.fillStyle = col(c); g.beginPath(); g.arc(0, -98*k, 4.8*k, 0, Math.PI*2); g.fill();
         g.restore(); }, cap(){ hub(2.2, ['#ffffff','#222222']); } },
     /* 5.66: Neon Modern — no hands: the hour, minute and second are neon numerals riding round the dial, inside a neon
        ring. The colours run hot to cool in reading order, so the eye lands on the hour first: hot pink (biggest, brightest
@@ -8648,6 +8648,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.48', ['Neon’s second dot rides the edge of the dial, centred on it.']],
   ['6.47', ['Face tweaks: a new swallow on Deco; Aviator has a smaller dial and a jet twice the size, lume green with a dark outline, trailing a vapour trail; Neon’s second dot is twice the size and the neon glows are smooth instead of stepped; 12 Hour Simple’s numerals all match; the Space Shuttle (LED) and Apollo (Celestial) are bigger; Regent’s second arc is gold; Folio’s second is a red dot on the ring of dots; Pebble’s hour dots all match; Bauhaus’s yellow dot is twice the size.']],
   ['6.46', ['On Flip, the astronaut now orbits in 3D: small and far off at 12, swinging out toward you to about three and a half times his size at 6, in front of the flip cards on the near half and behind them on the far half.']],
   ['6.45', ['The wiper pushes the water and snow it clears along its leading edge, and throws it off at the end of each stroke.']],
