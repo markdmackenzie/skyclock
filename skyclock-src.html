@@ -926,7 +926,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.75 · 2026-12-15';
+const BUILD = '6.76 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6404,7 +6404,11 @@ const ClockStyles = (()=>{
     const ox = cx + Math.cos(a)*rx, oy = cy + Math.sin(a)*ry, r = 3.4*k*sc;
     const T20 = 20*DEG, sT = Math.sin(T20), cT = Math.cos(T20);
     // world axes: x right, d toward the viewer (in the orbit's plane), u up out of the plane
-    const F = [-Math.cos(a), -Math.sin(a), 0], S = [-Math.sin(a), Math.cos(a), 0], U = [0, 0, 1];
+    // 6.76: face the clock's centre as seen on screen (the drawn orbit is a flattened oval, so the true orbit angle
+    // turned the antennas too sharply near the front): pick the heading in the orbit's plane whose projection points
+    // straight out from the centre, so every antenna's axis runs back to a vanishing point at the clock's centre
+    const phi = Math.atan2((oy - cy)/sT, ox - cx);
+    const F = [-Math.cos(phi), -Math.sin(phi), 0], S = [-Math.sin(phi), Math.cos(phi), 0], U = [0, 0, 1];
     const P = v => [v[0], v[1]*sT - v[2]*cT], depth = v => v[1]*cT + v[2]*sT;      // screen offset; nearness
     const comb = (f, s2, u) => [F[0]*f + S[0]*s2 + U[0]*u, F[1]*f + S[1]*s2 + U[1]*u, F[2]*f + S[2]*s2 + U[2]*u];
     const rods = [[45, 6.2], [135, 5.2], [225, 6.2], [315, 5.2]].map(([ph, len]) => { const q = ph*DEG, c = Math.cos(q), s2 = Math.sin(q);
@@ -9036,6 +9040,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.76', ['Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front.']],
   ['6.75', ['About this app: the title and close button stay at the top while you scroll.']],
   ['6.74', ['New: View all, in the clock style picker, shows every clock style at once as live tiles over today’s sky. Tap one to go back to the picker with it chosen.']],
   ['6.73', ['LCD keeps its seconds digits when the second hand is set to Off; only Sputnik goes.']],

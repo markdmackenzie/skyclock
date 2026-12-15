@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.76**
+- Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front.
+
 **6.75**
 - About this app: the title and close button stay at the top while you scroll.
 

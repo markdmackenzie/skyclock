@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.76",
+"items": [
+"Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front."
+]
+},
+{
 "build": "6.75",
 "items": [
 "About this app: the title and close button stay at the top while you scroll."
