@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.60",
+"items": [
+"The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it)."
+]
+},
+{
 "build": "6.59",
 "items": [
 "Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app."

@@ -890,7 +890,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.59 · 2026-12-15';
+const BUILD = '6.60 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2443,7 +2443,9 @@ function skyXY(alt, az, facing){
   // so the path stays continuous through the top of the sky.
   if(alt > 60) rel *= Math.cos(alt*DEG) / Math.cos(60*DEG);
   const horizonY = (L.h - L.reserve)*CONFIG.horizonFrac;
-  return { x: L.w/2 + rel/Proj.fov()*L.w, y: horizonY - altToPx(alt, horizonY*0.95), horizonY };
+  // 6.60: the zenith lands right at the top edge (was 95 % of the way up, which left a starless band above it — the sky
+  // past the zenith, where there is nothing to draw)
+  return { x: L.w/2 + rel/Proj.fov()*L.w, y: horizonY - altToPx(alt, horizonY), horizonY };
 }
 
 /* Drawn sun radius (px). The real sun is only 0.53° across; we draw it much
@@ -8813,6 +8815,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.60', ['The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it).']],
   ['6.59', ['Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app.']],
   ['6.58', ['New: About this app, a link at the bottom of the panel, opens a page describing the clock and all its features.']],
   ['6.57', ['You can scroll to the very bottom of the Settings panel again (the page was a status bar taller than the screen since 6.55).']],

@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.60**
+- The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it).
+
 **6.59**
 - Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app.
 
