@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.45**
+- The wiper pushes the water and snow it clears along its leading edge, and throws it off at the end of each stroke.
+
 **6.44**
 - A new icon: Jupiter, from a Hubble photograph, with cream hands at ten past ten.
 

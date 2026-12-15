@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.45",
+"items": [
+"The wiper pushes the water and snow it clears along its leading edge, and throws it off at the end of each stroke."
+]
+},
+{
 "build": "6.44",
 "items": [
 "A new icon: Jupiter, from a Hubble photograph, with cream hands at ten past ten."

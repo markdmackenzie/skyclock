@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.44 · 2026-12-15';
+const BUILD = '6.45 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8617,6 +8617,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.45', ['The wiper pushes the water and snow it clears along its leading edge, and throws it off at the end of each stroke.']],
   ['6.44', ['A new icon: Jupiter, from a Hubble photograph, with cream hands at ten past ten.']],
   ['6.43', ['The location globe opens the picker on the first tap, even as the labels fade.', 'A random clock face no longer flashes a full-size dial before the new one appears.']],
   ['6.42', ['Alarm editor: Repeat and Sound line up on the left.']],
@@ -9332,6 +9333,7 @@ const HandShadow = {
    Settings → "Rain accumulates on clock face" (on by default).
    ════════════════════════════════════════════════════════════════════ */
 const Glass = (()=>{
+  const LB = 28, spill = [];   // 6.45: bins along the wiper blade for what it pushes; what it throws off
   const CELL = 10;                                            // css px per wetness cell
   let on = Store.get('glassRain', true);
   let AUTO_MS = 4*60000, lastWipe = 0, autoDir = 1, slow = 0, R0 = 0;
@@ -9485,18 +9487,30 @@ const Glass = (()=>{
       const ease = x => x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2;
       const ph = el < SW ? el/SW : el < SW + BEAT ? 1 : Math.max(0, 1 - (el - SW - BEAT)/SW);
       const a = wiper.a0 + (wiper.a1 - wiper.a0)*ease(Math.min(1, ph));
-      const lo = Math.min(wiper.prev, a), hi = Math.max(wiper.prev, a); wiper.prev = a; wiper.cur = a;
+      const lo = Math.min(wiper.prev, a), hi = Math.max(wiper.prev, a);
+      if(a !== wiper.prev) wiper.dir = a > wiper.prev ? 1 : -1;
+      wiper.prev = a; wiper.cur = a;
       const { px, py, r0, r1 } = wiper;
+      // 6.45: what the blade clears gathers along its leading edge (by distance along the blade), then is thrown off at
+      // the end of each stroke — water as spray, snow as clumps. A little smears off as it goes.
+      const lw = wiper.lw || (wiper.lw = new Float32Array(LB)), ls = wiper.ls || (wiper.ls = new Float32Array(LB));
+      const bin = d => Math.max(0, Math.min(LB - 1, ((d - r0)/(r1 - r0)*LB) | 0));
       for(let y = 0; y < gh; y++) for(let x = 0; x < gw; x++){ const cx = (x + 0.5)*CELL - px, cy = (y + 0.5)*CELL - py, d = Math.hypot(cx, cy);
         const an = Math.atan2(cx, -cy); if(an < lo - 0.02 || an > hi + 0.02) continue;
         const i = y*gw + x;
         if(d > r1 && d < r1 + CELL*1.6 && sn[i] > 0.05) sn[i] = Math.min(1, sn[i] + 0.12);   // snow pushed up against the edge of the swept arc
         if(d < r0 || d > r1) continue;
-        wet[i] = d > r1 - CELL*1.5 ? Math.min(wet[i], 0.25) : 0.015; sn[i] = d > r1 - CELL*1.5 ? Math.min(sn[i], 0.3) : 0; }
+        const w0 = wet[i], s0 = sn[i];
+        wet[i] = d > r1 - CELL*1.5 ? Math.min(wet[i], 0.25) : 0.015; sn[i] = d > r1 - CELL*1.5 ? Math.min(sn[i], 0.3) : 0;
+        if(w0 > wet[i] || s0 > sn[i]){ const k = bin(d); lw[k] += (w0 - wet[i])*0.03; ls[k] += (s0 - sn[i])*0.05; } }
       for(let i = flakes.length - 1; i >= 0; i--){ const f = flakes[i], cx = f.x - px, cy = f.y - py, dd = Math.hypot(cx, cy), an = Math.atan2(cx, -cy);
-        if(dd >= r0 && dd <= r1 - 4 && an >= lo - 0.03 && an <= hi + 0.03) flakes.splice(i, 1); }
+        if(dd >= r0 && dd <= r1 - 4 && an >= lo - 0.03 && an <= hi + 0.03){ ls[bin(dd)] += 0.02; flakes.splice(i, 1); } }
       for(let i = beads.length - 1; i >= 0; i--){ const b = beads[i], cx = b.x - px, cy = b.y - py, d = Math.hypot(cx, cy), an = Math.atan2(cx, -cy);
-        if(d >= r0 && d <= r1 - 4 && an >= lo - 0.03 && an <= hi + 0.03) beads.splice(i, 1); }
+        if(d >= r0 && d <= r1 - 4 && an >= lo - 0.03 && an <= hi + 0.03){ lw[bin(d)] += 0.006*b.r*b.r; beads.splice(i, 1); } }
+      { const keep = Math.exp(-dt*0.35); for(let k = 0; k < LB; k++){ lw[k] = Math.min(1, lw[k]*keep); ls[k] = Math.min(1, ls[k]*Math.exp(-dt*0.12)); } }
+      // the end of a stroke: throw the load off
+      const atEnd = (el >= SW && !wiper.thrown1) || t >= 1;
+      if(atEnd){ if(el >= SW) wiper.thrown1 = true; throwOff(wiper, a); }
       if(t >= 1) wiper = null;
     }
     const Sn = stepSnow(dt);
@@ -9594,6 +9608,15 @@ const Glass = (()=>{
       const P = f => [px + sx*(r0 + (r1 - r0)*f), py + cy*(r0 + (r1 - r0)*f)], nx = -cy, ny = sx;   // along the blade; nx,ny across it
       const line = (f0, f1, w, col, off = 0) => { const [x0, y0] = P(f0), [x1, y1] = P(f1); ctx.strokeStyle = col; ctx.lineWidth = w;
         ctx.beginPath(); ctx.moveTo(x0 + nx*off, y0 + ny*off); ctx.lineTo(x1 + nx*off, y1 + ny*off); ctx.stroke(); };
+      // 6.45: the water and snow it's pushing, pressed against its leading edge
+      if(wiper.lw){ const dir = wiper.dir || 1, band = (load, maxT, wob) => { const pts = [];
+          for(let k = 0; k <= LB; k++){ const f = k/LB, v = load[Math.min(LB - 1, k)], th = Math.min(1, v*2.2)*maxT*(1 + wob*Math.sin(k*1.7 + f*9)), [x, y] = P(f);
+            pts.push([x + nx*dir*6, y + ny*dir*6, x + nx*dir*(6 + th), y + ny*dir*(6 + th)]); }
+          ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[2], q[3]) : ctx.moveTo(q[2], q[3])); for(let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
+        let sw2 = 0, ss = 0; for(let k = 0; k < LB; k++){ sw2 += wiper.lw[k]; ss += wiper.ls[k]; }
+        if(ss > 0.05){ band(wiper.ls, 14, 0.25); ctx.fillStyle = 'rgba(246,248,252,0.96)'; ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 4; ctx.fill(); ctx.shadowColor = 'transparent'; }
+        if(sw2 > 0.05){ band(wiper.lw, 9, 0.1); ctx.fillStyle = 'rgba(190,212,235,0.45)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5; ctx.stroke(); } }
       ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
       ctx.strokeStyle = 'rgba(28,30,34,0.95)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(px, py); { const [x, y] = P(0.5); ctx.lineTo(x, y); } ctx.stroke();   // the arm
       line(0, 1, 12, 'rgba(16,17,20,0.97)');                                   // the blade's frame
@@ -9602,8 +9625,28 @@ const Glass = (()=>{
       line(0, 1, 2.5, 'rgba(6,6,8,1)', 5);                                     // the rubber edge on the glass
       line(0.02, 0.98, 1, 'rgba(255,255,255,0.14)', -5);                       // a fine highlight
       ctx.restore(); }
+    // 6.45: what was thrown off the blade — spray and clumps, falling away
+    if(spill.length){ const now2 = performance.now(), dt2 = Math.min(0.05, (now2 - (spill.t || now2))/1000); spill.t = now2;
+      ctx.save();
+      for(let i = spill.length - 1; i >= 0; i--){ const p = spill[i]; p.t += dt2; if(p.t > p.life){ spill.splice(i, 1); continue; }
+        p.vy += (p.snow ? 260 : 520)*dt2; p.vx *= p.snow ? 0.98 : 0.995; p.x += p.vx*dt2; p.y += p.vy*dt2;
+        const fa = 1 - p.t/p.life;
+        if(p.snow){ ctx.fillStyle = `rgba(246,248,252,${(0.95*fa).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); }
+        else { ctx.fillStyle = `rgba(215,230,245,${(0.6*fa).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); } }
+      ctx.restore(); if(spill.length) Render.kick(); }
   }
   /** one sweep of the wiper, left→right or right→left */
+  /** 6.45: the load leaves the blade at a stroke's end: water flung on in its direction of travel, snow dropping away */
+  function throwOff(w, a){
+    const sx = Math.sin(a), cy = -Math.cos(a), nx = -cy, ny = sx, dir = w.dir || 1;
+    for(let k = 0; k < LB; k++){ const f = (k + 0.5)/LB, x = w.px + sx*(w.r0 + (w.r1 - w.r0)*f) + nx*dir*8, y = w.py + cy*(w.r0 + (w.r1 - w.r0)*f) + ny*dir*8;
+      const nw = Math.round(w.lw[k]*14), ns = Math.round(w.ls[k]*6);
+      for(let m = 0; m < nw; m++){ const sp = 120 + Math.random()*240;
+        spill.push({ x, y, vx: nx*dir*sp + (Math.random() - 0.5)*60, vy: ny*dir*sp - 40 - Math.random()*80, t: 0, life: 0.5 + Math.random()*0.4, r: 0.8 + Math.random()*1.6, snow: false }); }
+      for(let m = 0; m < ns; m++) spill.push({ x: x + nx*dir*Math.random()*6, y, vx: nx*dir*(20 + Math.random()*50), vy: -10 + Math.random()*20, t: 0, life: 1.4, r: 1.8 + Math.random()*2.6, snow: true });
+      w.lw[k] = 0; w.ls[k] = 0; }
+    if(spill.length > 900) spill.splice(0, spill.length - 900);
+  }
   function wipe(dir){
     if(!on || wiper || (maxWet < 0.02 && maxSnow < 0.02 && !beads.length && !flakes.length)) return false;
     // 5.60: the pivot is far below the screen, so the blade crosses almost straight: it clears the whole lower part
@@ -9623,7 +9666,8 @@ const Glass = (()=>{
   window.addEventListener('pointerup', e => { if(!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = performance.now() - sw.t; sw = null;
     if(Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.7 && dt < 1500) wipe(dx > 0 ? 1 : -1); }, { passive: true, capture: true });
   window.addEventListener('pointercancel', ()=>{ sw = null; }, { capture: true });
-  return { draw, wipe, get on(){ return on; }, set(v){ on = !!v; Store.set('glassRain', on); Render.kick(); },
+  return { draw, wipe, /** test hook: coat the glass (0–1 water, 0–1 snow) */ _coat(w, sv){ grid(); if(wet) wet.fill(w); if(sn) sn.fill(sv); maxWet = w; maxSnow = sv; },
+    get on(){ return on; }, set(v){ on = !!v; Store.set('glassRain', on); Render.kick(); },
     /** test hook: make the glass this wet (0…1) with a scatter of beads */
     soak(v = 0.85, n = 420){ grid(); wet.fill(v); for(let i = 0; i < n; i++) beads.push(newBead(Math.random()*L.w, Math.random()*L.h, 0.8 + Math.pow(Math.random(), 2.4)*6.2)); Render.kick(); },
     /** test hook: a snow cover (top v·0.3 … bottom v) */
