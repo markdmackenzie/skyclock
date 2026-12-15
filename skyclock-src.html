@@ -218,6 +218,18 @@ html.lt .lpSun .apV{font-size:18px}
 .issMap{display:block;width:100%;aspect-ratio:2/1;margin-top:10px;border-radius:8px;background:#10203a;cursor:pointer;touch-action:manipulation}
 .issMapHint{font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,0.45);text-align:center;margin-top:4px;text-transform:uppercase}
 html.lt .issMapHint{font-size:14px}
+/* 6.83: Jupiter's moons tracker */
+.galStrip{cursor:pointer}
+#galPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
+#galPage.open{display:block}
+#gpHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;z-index:1;
+  padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
+#gpHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
+#gpCv{position:absolute;display:block}
+#gpFace{position:absolute;display:flex;align-items:center;justify-content:center}
+#gpFace svg{max-width:none !important;width:100%;margin:0 !important}
+.gpCap{position:absolute;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.45)}
+html.lt .gpCap{font-size:15px}
 #issPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
 #issPage.open{display:block}
 #ipHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;
@@ -794,6 +806,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
+<div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="gpCv"></canvas><div class="gpCap" id="gpCap1">From below the orbits · Sun at the top</div><div id="gpFace"></div><div class="gpCap" id="gpCap2">As seen from Earth · west to the right</div></div>
 <div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
@@ -866,6 +879,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Sun.</b> At its true position, with a slowly moving surface and rays at solar noon.</li>
       <li><b>Moon.</b> True position, phase and tilt, with earthshine on a crescent, a halo near full and coloured rings in thin cloud.</li>
       <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
+      <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for a view of the four large moons from above Jupiter, with their orbits and the Sun’s direction, beside the larger view from Earth.</li>
       <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
       <li><b>Stars.</b> The 518 brightest, in their true colours, fading in as the sky darkens and twinkling near the horizon.</li>
       <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
@@ -955,7 +969,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.82 · 2026-12-15';
+const BUILD = '6.84 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1836,7 +1850,7 @@ const Sky = (()=>{
         const rho = Math.hypot(xs, zs), ph = Math.atan2(xs, zs) + psi*Math.PI/180;   // …turned from the Sun's view to ours
         if(rho*Math.cos(ph) > 0) shadow = { x: rho*Math.sin(ph), y: ys };
       }
-      return { name, x, y, behind, occulted, eclipsed, shadow };
+      return { name, x, y, behind, occulted, eclipsed, shadow, r: ri, u: ui, us, psi };   // 6.83: + orbit radius, angles (for the overhead view)
     });
   }
 
@@ -2468,7 +2482,7 @@ const UI = (()=>{
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles, #issPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles, #issPage, #galPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
       // 4.38: + test bench bar (first tap on a tab was lost on iOS)
     if(skip && skip(e)) return;
     // 5.59: a touch on the clock wakes the labels when it lifts, and only if it didn't move — so a swipe (the rain wiper)
@@ -5003,7 +5017,7 @@ const AstroPanel = (()=>{
       if(nx) rows.push(['Next', `${nx.event} on ${fdate(nx.t)}`]);
       rows.push(['Distance', fmtDistance(pl.distAU*AU)]);
       let h = hdr(ICONS[pl.name](pl), S.label, sub(pl.name, pl.ra, pl.dec)) + grid(rows);
-      if(pl.name === 'jupiter') h += `<div style="padding-top:10px;text-align:center">${galileanSVG(now)}</div>`;
+      if(pl.name === 'jupiter') h += `<div class="galStrip" style="padding-top:10px;text-align:center">${galileanSVG(now)}</div><div class="issMapHint">Tap the moons for the tracker</div>`;   // 6.83
       parts.push(sec(h));
     }
     // ── 4.44: tap cards for the ISS and a Starlink train
@@ -7233,12 +7247,20 @@ const IssPage = (()=>{
   // 6.82: 'free' — drag the globe or the map; both turn together (one centre longitude for both views, in every mode)
   let mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home', freeLon = null;
   const tabUI = ()=> tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  function centre(t){ const loc = State.loc, s0 = ISS.sub(t);
+  function target(t){ const loc = State.loc, s0 = ISS.sub(t);
     if(mode === 'iss' && s0) return s0[1];
     if(mode === 'free') return freeLon != null ? freeLon : (freeLon = loc ? loc.lon : 0);
     return loc ? loc.lon : 0; }
+  // 6.84: switching what stays still glides both views to the new centre, easing in to land (0.9 s, ease-out)
+  const wrap = v => ((v + 540) % 360) - 180;
+  let shown = null, glide = null;
+  function centre(t){ const to = target(t);
+    if(glide){ const p = Math.min(1, (performance.now() - glide.t0)/900), e = 1 - Math.pow(1 - p, 3);
+      shown = wrap(glide.from + wrap(to - glide.from)*e); if(p >= 1) glide = null; return shown; }
+    return shown = to; }
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
-    if(b.dataset.m === 'free' && mode !== 'free') freeLon = centre(nowMs());              // start from where the views are now
+    if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(nowMs());   // start from where the views are now
+    else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
     mode = b.dataset.m; Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free'); draw(); });
   // 6.82: the tab icons look like what they lock — a little sunlit globe with your red dot, the station as drawn here, a hand
   function icons(){
@@ -7276,7 +7298,7 @@ const IssPage = (()=>{
     const t = nowMs(), loc = State.loc, L_ = lay; if(!loc || !L_) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     // one centre longitude for both views (the globe's picture is redrawn in 0.2° steps, so both use the stepped value)
-    const cLon = Math.round(centre(t)/0.2)*0.2;
+    const cLon = glide ? Math.round(centre(t)) : Math.round(centre(t)/0.2)*0.2;   // (whole degrees while gliding: fewer fresh globe pictures)
     const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: cLon }, S, t), R = L_.gr, cx = L_.gx, cy = L_.gy;
     const halo = g.createRadialGradient(cx, cy, R*0.98, cx, cy, R*1.12); halo.addColorStop(0, 'rgba(120,170,255,0.35)'); halo.addColorStop(1, 'rgba(120,170,255,0)');
     g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, R*1.12, 0, Math.PI*2); g.fill();
@@ -7339,6 +7361,76 @@ const IssPage = (()=>{
   $('ipClose').addEventListener('click', close);
   addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
   addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  return { open, close, get isOpen(){ return isOpen; }, /** test hook */ get shown(){ return shown; } };
+})();
+
+/* 6.83: JUPITER'S MOONS — a full page from tapping the moon strip (the Jupiter card or the panel): above, the system
+   seen from below the orbit plane (so left and right match the view from Earth) — the four orbits drawn faintly, the moons where they are, Jupiter with its
+   lit side and its shadow, the Sun's glow coming from the top and a mark toward the Earth; below, the strip as seen
+   from Earth, larger. Positions from Meeus ch. 44 (the same as the strip). Time controls come next. */
+const GalPage = (()=>{
+  const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d'), face = $('gpFace');
+  const COL = { Io:'#e8c97a', Europa:'#a8c8e0', Ganymede:'#c8b898', Callisto:'#b4c0ce' };
+  let isOpen = false, timer = 0, lay = null, dpr = 1;
+  function layout(){
+    dpr = Math.min(2, devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, pad = 14, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad, x0 = sf.l + pad;
+    const land = W >= H*1.15, cap = 22;
+    let o, f;
+    if(land){ const side = Math.min(ah - cap, aw*0.5); o = { x: x0, y: top + (ah - cap - side)/2, s: side }; f = { x: x0 + side + pad, y: top, w: aw - side - pad, h: ah - cap }; }
+    else { const fh = Math.min(aw*0.32, 150), side = Math.min(aw, ah - fh - 2*cap - pad); o = { x: x0 + (aw - side)/2, y: top + Math.max(0, (ah - side - fh - 2*cap - pad)/2), s: side };
+      f = { x: x0, y: o.y + side + cap + pad, w: aw, h: fh }; }
+    lay = { o, f };
+    Object.assign(cv.style, { left: o.x + 'px', top: o.y + 'px', width: o.s + 'px', height: o.s + 'px' }); cv.width = cv.height = Math.round(o.s*dpr);
+    // the Sun, off the top of the overhead view: a warm glow on the page itself
+    el.style.background = `radial-gradient(${Math.round(o.s*1.1)}px ${Math.round(o.s*0.75)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(o.y - o.s*0.25)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
+    const c1 = $('gpCap1'), c2 = $('gpCap2');
+    Object.assign(c1.style, { top: (o.y + o.s + 2) + 'px', left: o.x + 'px', right: 'auto', width: o.s + 'px' });
+    Object.assign(c2.style, { top: (f.y + f.h + 2) + 'px', left: f.x + 'px', right: 'auto', width: f.w + 'px' });
+  }
+  function overhead(t){
+    const S = lay.o.s, C = S/2, moons = Sky.galilean(t), psi = moons[0].psi, K = S*0.45/27.5;   // 27.5 Jupiter radii to the edge
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
+    // (the Sun's glow is the page's background, above this view: no canvas edge)
+    // Jupiter's shadow, straight away from the Sun
+    const jr = Math.max(4, K);
+    g.fillStyle = 'rgba(0,0,0,0.38)'; g.fillRect(C - jr, C, 2*jr, S);
+    // the orbits, faint
+    g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
+    for(const m of moons){ g.beginPath(); g.arc(C, C, m.r*K, 0, Math.PI*2); g.stroke(); }
+    // toward the Earth (ψ from the Sun's direction): a small mark at the rim
+    { const a = (-psi)*DEG, r0 = 26.9*K + 8, ex = C + Math.sin(a)*r0, ey = C - Math.cos(a)*r0;
+      g.fillStyle = 'rgba(120,180,255,0.85)'; g.beginPath(); g.arc(ex, ey, 3, 0, Math.PI*2); g.fill();
+      g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(150,195,255,0.8)'; g.fillText('EARTH', ex + 6, ey); }
+    // Jupiter: lit on the Sun's side
+    const jg = g.createLinearGradient(C, C - jr, C, C + jr); jg.addColorStop(0, '#e6c296'); jg.addColorStop(0.55, '#b48a5c'); jg.addColorStop(1, '#3a2a1c');
+    g.fillStyle = jg; g.beginPath(); g.arc(C, C, jr, 0, Math.PI*2); g.fill();
+    // the moons: x = r·sin(u_sun), y = −r·cos(u_sun) — the Sun up, and seen from below the orbit plane so that left and
+    // right match the view from Earth (west to the right); from above, with the Sun up, they'd come out mirrored
+    const mr = Math.max(3.5, S/90);
+    for(const m of moons){ const a = m.us*DEG, x = C + Math.sin(a)*m.r*K, y = C - Math.cos(a)*m.r*K;
+      g.globalAlpha = m.eclipsed ? 0.3 : 1;
+      const lit = g.createRadialGradient(x, y - mr*0.5, 0, x, y, mr); lit.addColorStop(0, '#fff'); lit.addColorStop(0.35, COL[m.name]); lit.addColorStop(1, 'rgba(40,40,50,1)');
+      g.fillStyle = lit; g.beginPath(); g.arc(x, y, mr, 0, Math.PI*2); g.fill();
+      g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 11 : 13}px Oswald, sans-serif`; g.textBaseline = 'middle';
+      const nm = m.name.toUpperCase(), tw = g.measureText(nm).width; let right = x > C;          // on the outer side, unless it would run off
+      if(right && x + mr + 5 + tw > S - 2) right = false; else if(!right && x - mr - 5 - tw < 2) right = true;
+      g.textAlign = right ? 'left' : 'right'; g.fillText(nm, x + (right ? 1 : -1)*(mr + 5), y); g.globalAlpha = 1; }
+  }
+  function draw(){ if(!lay) return; const t = nowMs(); overhead(t);
+    const svg = AstroPanel.galileanSVG(t); if(face.innerHTML !== svg) face.innerHTML = svg; }
+  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); layout(); draw(); timer = setInterval(draw, 2000);
+    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
+  function close(){ isOpen = false; el.classList.remove('open'); clearInterval(timer); StatusBarTone.dark(false); }
+  $('gpClose').addEventListener('click', close);
+  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
+  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  // a tap on the moon strip (the Jupiter card, the panel) opens it
+  let down = null;
+  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('.galStrip') ? { x:e.clientX, y:e.clientY } : null; }, true);
+  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
+    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('.galStrip') && !el.contains(e.target)){ e.preventDefault(); open(); } }, true);
   return { open, close, get isOpen(){ return isOpen; } };
 })();
 
@@ -9280,6 +9372,8 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.84', ['ISS tracker: switching between keeping the Earth or the ISS still glides both views to their new place and eases them in to land.']],
+  ['6.83', ['New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and the way to Earth, and below it the view from Earth, larger.']],
   ['6.82', ['ISS tracker: the globe and the map now always agree (one centre for both); the globe shows one orbit from now, solid on the near side and dotted behind; tick marks at each hour of your time, bigger every three hours; a third tab, the hand, lets you drag the globe or the map and both turn together; the tab icons are a little globe with your red dot and the station itself; the numbers below hold still and say “miles”.', 'Full history fills 80% of the screen and closes with × at the top.']],
   ['6.81', ['ISS tracker: your location isn’t drawn on the globe when it’s on the far side.']],
   ['6.80', ['ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it.']],
