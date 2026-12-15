@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.47**
+- Face tweaks: a new swallow on Deco; Aviator has a smaller dial and a jet twice the size, lume green with a dark outline, trailing a vapour trail; Neon’s second dot is twice the size and the neon glows are smooth instead of stepped; 12 Hour Simple’s numerals all match; the Space Shuttle (LED) and Apollo (Celestial) are bigger; Regent’s second arc is gold; Folio’s second is a red dot on the ring of dots; Pebble’s hour dots all match; Bauhaus’s yellow dot is twice the size.
+
 **6.45**
 - The wiper pushes the water and snow it clears along its leading edge, and throws it off at the end of each stroke.
 
