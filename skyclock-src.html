@@ -218,6 +218,37 @@ html.lt .lpSun .apV{font-size:18px}
 .issMap{display:block;width:100%;aspect-ratio:2/1;margin-top:10px;border-radius:8px;background:#10203a;cursor:pointer;touch-action:manipulation}
 .issMapHint{font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,0.45);text-align:center;margin-top:4px;text-transform:uppercase}
 html.lt .issMapHint{font-size:14px}
+/* 6.96: Earth and Moon tracker */
+.emStrip{cursor:pointer;padding-top:10px;text-align:center}
+.emStrip svg{display:inline-block}
+#emPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
+#emPage.open{display:block}
+#emHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;z-index:1;
+  padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
+#emHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
+#emCv{position:absolute;left:0;top:0;display:block}
+/* 6.96: the time control shared by the trackers — one tap from "now" to any date and a time-lapse */
+.tc{position:absolute;left:50%;transform:translateX(-50%);z-index:2;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85);width:min(460px, calc(100% - 24px))}
+.tcChip{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;height:38px;padding:0 16px;border-radius:19px;cursor:pointer;
+  background:rgba(10,16,28,0.92);border:1px solid rgba(255,255,255,0.22);color:rgba(255,225,140,0.95);font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.tcChip svg{flex:none}
+.tcPanel{display:none;background:rgba(10,16,28,0.94);border:1px solid rgba(255,255,255,0.22);border-radius:16px;padding:10px 12px 8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
+.tc.open .tcChip{display:none}
+.tc.open .tcPanel{display:block}
+.tcRow{display:flex;align-items:center;gap:8px}
+.tcDate{flex:1;min-width:0;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);color:#fff;
+  font:inherit;font-size:14px;padding:0 8px;color-scheme:dark}
+.tcBtn{flex:none;height:34px;min-width:40px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);
+  color:rgba(255,255,255,0.9);font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tcBtn.on{background:rgba(255,201,60,0.92);color:#1a1204;border-color:transparent}
+.tcSpeed{margin-top:8px;position:relative}
+.tcRange{width:100%;margin:0;accent-color:#ffc93c;height:26px}
+.tcTicks{position:relative;height:26px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.45)}
+.tcTicks span{position:absolute;top:0;transform:translateX(-50%);width:19%;text-align:center;line-height:1.15}
+.tcTicks span:first-child{transform:none;text-align:left}
+.tcTicks span:last-child{transform:translateX(-100%);text-align:right}
+.tcRate{text-align:center;font-size:12px;letter-spacing:.06em;color:rgba(255,225,140,0.9);margin-top:3px}
+html.lt .tcChip{font-size:16px} html.lt .tcTicks{font-size:13px;height:32px} html.lt .tcRate{font-size:15px}
 /* 6.83: Jupiter's moons tracker */
 .galStrip{cursor:pointer}
 #galPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
@@ -807,6 +838,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
+<div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
 <div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
@@ -880,7 +912,9 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Sun.</b> At its true position, with a slowly moving surface and rays at solar noon.</li>
       <li><b>Moon.</b> True position, phase and tilt, with earthshine on a crescent, a halo near full and coloured rings in thin cloud.</li>
       <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
-      <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for a view of the four large moons from above Jupiter, with their orbits and the Sun’s direction, beside the larger view from Earth.</li>
+      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon as you see it from where you are, in its true phase and tilt, and the Earth and Moon from above with the Sun off to the side.</li>
+      <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow and the direction of Earth, beside the larger view from Earth.</li>
+      <li><b>Time travel in the trackers.</b> On the ISS, Earth and Moon and Jupiter pages, one tap on Time travel picks any date or plays a time-lapse at the speed you choose.</li>
       <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
       <li><b>Stars.</b> The 518 brightest, in their true colours, fading in as the sky darkens and twinkling near the horizon.</li>
       <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
@@ -970,7 +1004,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.95 · 2026-12-15';
+const BUILD = '6.97 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1914,7 +1948,16 @@ const Sky = (()=>{
     return { ra:eq.ra, dec:eq.dec, distKm:s.dist }; }
   const planetGeoLon = (name, t) => planetEcl(name, dayNum(t)).lon;   // for elongation events
   const sunGeoLon = t => sunEcl(dayNum(t)).lon;
-  return { PLANETS, planet, moon, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum,
+  /** 6.96: the Moon seen from the Earth's centre: RA/Dec, distance, age, lit fraction, and the point on the Earth
+      it stands over (sub-lunar latitude = Dec; longitude from Greenwich time) */
+  function moonGeoEq(t){
+    const T = julCent(t), m = moonGeo(T), eq = eclToEqEps(m.lon, m.lat, m.eps), s = sunGeo(T), sEq = eclToEqEps(s.lon, 0, m.eps);
+    const cpsi = sind(sEq.dec)*sind(eq.dec) + cosd(sEq.dec)*cosd(eq.dec)*cosd(sEq.ra - eq.ra);
+    const psi = Math.acos(Math.max(-1, Math.min(1, cpsi)))*R2D, i = atan2d(s.dist*sind(psi), m.dist - s.dist*cosd(psi));
+    const subLon = ((eq.ra - gmst(t)) % 360 + 540) % 360 - 180;
+    return { ra: eq.ra, dec: eq.dec, dist: m.dist, age: rev(m.lon - s.lon), illum: (1 + cosd(i))/2, subLat: eq.dec, subLon };
+  }
+  return { PLANETS, planet, moon, moonGeoEq, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum,
            sunEquatorial, planetGeoLon, sunGeoLon, setCeresLive, ceresSource };
 })();
 
@@ -2483,7 +2526,7 @@ const UI = (()=>{
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles, #issPage, #galPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles, #issPage, #galPage, #emPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
       // 4.38: + test bench bar (first tap on a tab was lost on iOS)
     if(skip && skip(e)) return;
     // 5.59: a touch on the clock wakes the labels when it lifts, and only if it didn't move — so a swipe (the rain wiper)
@@ -3196,42 +3239,75 @@ function drawMoon(st){
   ctx.rotate(limb);
   const low = clamp01(1 - m.alt/10);                         // warmer near the horizon
   const lit = Color.mix([246,244,236],[255,214,160],low), alpha = dark > 0 ? 1 : 0.9;
-  const rx = r*Math.abs(2*k - 1);
-  ctx.beginPath();
-  ctx.arc(0, 0, r, -Math.PI/2, Math.PI/2, false);            // bright half (through +x)
-  ctx.ellipse(0, 0, rx, r, 0, Math.PI/2, -Math.PI/2, k < 0.5); // terminator back to the top
-  ctx.fillStyle = Color.css(lit, alpha); ctx.fill();
-  ctx.clip();                                                // maria only on the lit part
-  ctx.rotate(-limb + lunarUp);                               // switch to the Moon's own frame
-  drawMaria(r, m.libL, m.libB, Color.css(Color.mix(lit,[80,82,90],0.38), 0.7*alpha));
+  // 6.97: the Moon's real face (NASA's map), lit where the Sun lights it
+  ctx.rotate(-limb); ctx.globalAlpha *= alpha;
+  const face = MoonPaint(drawMoon, 2*r*L.dpr + 2, { limb, k, up: lunarUp, libL: m.libL, libB: m.libB, tint: lit });
+  ctx.drawImage(face, -r - 1/L.dpr, -r - 1/L.dpr, 2*r + 2/L.dpr, 2*r + 2/L.dpr);
   ctx.restore();
   }
 }
 
-/* Lunar maria as ellipses in selenographic coordinates [lon, lat, rLon, rLat] (deg).
-   Drawn by orthographic projection centred on the sub-Earth point (libration
-   l′, b′), so they shift and tilt through the month as on the real Moon.
-   +lon (toward Mare Crisium) is local +x = sky west.                       */
-const MARIA = [   // radii from each mare's real diameter (km → degrees of arc; rLon widened by 1/cos lat)
-  [-56,15,24,30],[-16,33,23,19],[17.5,28,12.5,11],[31.4,8.5,14.5,14],[59,17,10,8],[51,-8,13,15],
-  [35,-15,6,5.5],[-17,-21,13,12],[-39.6,-24.4,7,6.5],[-31,7.5,9,8.5],[-23,-10,6,6],[4,13,4,4],
-  [-5,56,45,5],[87,-1,6,6],[86,13,5,5],[85,-46,10,8],[2,2,3,3],[-31,45,6,4]
-]
-function drawMaria(r, l0, b0, color){
-  ctx.fillStyle = color;
-  const sb = Math.sin(b0*DEG), cb = Math.cos(b0*DEG);
-  for(const [lon, lat, rl, rb] of MARIA){
-    ctx.beginPath(); let any = false;
-    for(let i=0;i<=24;i++){
-      const t = i/24*Math.PI*2, la = (lat + rb*Math.sin(t))*DEG, lo = (lon + rl*Math.cos(t) - l0)*DEG;
-      let x = Math.cos(la)*Math.sin(lo), y = cb*Math.sin(la) - sb*Math.cos(la)*Math.cos(lo);
-      const vis = sb*Math.sin(la) + cb*Math.cos(la)*Math.cos(lo);
-      if(vis > 0) any = true; else { const n = Math.hypot(x,y) || 1; x /= n; y /= n; }   // pin hidden points to the limb
-      i ? ctx.lineTo(x*r, -y*r) : ctx.moveTo(x*r, -y*r);
+/* 6.97: THE MOON'S FACE — NASA's map of the Moon's brightness (LRO camera, the CGI Moon Kit's colour map; public
+   domain), the side that faces us plus a margin for the wobble (longitude −105° … +105°, 420 × 360, grey, ~20 KB).
+   MoonPaint wraps it onto a ball lit by the Sun: the bright limb at canvas angle `limb`, lit fraction `k`, lunar north
+   turned to `up` (radians, canvas), centred on the libration point (libL, libB) — so the seas, the ray craters and
+   the terminator sit where they really are, at any phase, from anywhere. The dark side is left clear (the sky shows
+   through), with a faint earthshine `es` (0–1). One Moon everywhere: the sky, the Moon's card, the Earth and Moon page. */
+/** 6.97: the orbits in every tracker view: just enough to read the path, not a thing in space */
+const ORBIT_INK = 'rgba(255,255,255,0.14)';
+const MOON_MAP_B64 = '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';
+const MoonMap = (()=>{
+  let px = null, W = 0, H = 0;
+  const img = new Image();
+  img.onload = ()=>{ const c = document.createElement('canvas'); W = c.width = img.width; H = c.height = img.height;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
+    px = new Float32Array(W*H); for(let i = 0; i < W*H; i++) px[i] = 0.2 + d[i*4]/255;
+    try{ Render.kick(); }catch(_){} };
+  img.src = 'data:image/jpeg;base64,' + MOON_MAP_B64;
+  return {
+    get ready(){ return !!px; },
+    /** brightness (≈0.2–1.2) at selenographic lat/lon (deg) */
+    at(lat, lon){
+      if(!px) return 0.95;
+      const fx = Math.max(0, Math.min(W - 1.001, (lon + 105)/210*W - 0.5)), fy = Math.max(0, Math.min(H - 1.001, (90 - lat)/180*H - 0.5));
+      const x0 = fx | 0, y0 = fy | 0, ax = fx - x0, ay = fy - y0, i = y0*W + x0;
+      return (px[i]*(1 - ax) + px[i+1]*ax)*(1 - ay) + (px[i+W]*(1 - ax) + px[i+W+1]*ax)*ay;
     }
-    if(any) ctx.fill();
-  }
-}
+  };
+})();
+const MoonPaint = (()=>{
+  const cache = new WeakMap();
+  return function(key, S, o, step = 1){
+    S = Math.max(8, Math.round(S));
+    let st = cache.get(key); if(!st){ st = { cv: document.createElement('canvas'), k: '' }; cache.set(key, st); }
+    const { limb, k, up = 0, libL = 0, libB = 0, tint = [246,244,236], es = 0 } = o;
+    const kk = `${S}|${limb.toFixed(2)}|${k.toFixed(3)}|${up.toFixed(2)}|${libL.toFixed(1)}|${libB.toFixed(1)}|${tint.map(Math.round)}|${es.toFixed(2)}|${step}|${MoonMap.ready}`;
+    if(kk === st.k) return st.cv; st.k = kk;
+    const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
+    const g = cv.getContext('2d'), im = g.createImageData(S, S), d = im.data, R = S/2;
+    const ci = Math.max(-1, Math.min(1, 2*k - 1)), si = Math.sqrt(1 - ci*ci);
+    const sx = Math.cos(limb)*si, sy = -Math.sin(limb)*si, sz = ci;              // the Sun, in view coordinates (y up)
+    const cu = Math.cos(-up), su = Math.sin(-up), sb = Math.sin(libB*DEG), cb = Math.cos(libB*DEG);
+    for(let y = 0; y < S; y += step) for(let x = 0; x < S; x += step){
+      const dx = x + 0.5 - R, dy = y + 0.5 - R, r2 = (dx*dx + dy*dy)/(R*R); if(r2 >= 1) continue;
+      const X = dx/R, Y = -dy/R, Z = Math.sqrt(1 - r2), mu0 = X*sx + Y*sy + Z*sz;
+      // to the Moon's own frame (north up), then selenographic lat/lon about the libration point
+      const xm = (dx*cu - dy*su)/R, ym = -(dx*su + dy*cu)/R;
+      const la = Math.asin(Math.max(-1, Math.min(1, cb*ym + sb*Z))), lo = libL + Math.atan2(xm, -sb*ym + cb*Z)/DEG;
+      const a = MoonMap.at(la/DEG, lo);
+      const lit = mu0 > 0 ? Math.min(1.25, 2*mu0/(mu0 + Z)) : 0, f = Math.max(0, Math.min(1, (mu0 + 0.02)/0.06));
+      const edge = Math.min(1, (1 - Math.sqrt(r2))*R/1.2);
+      const v = a*lit*0.86, e = es*a*0.28;
+      for(let yy = 0; yy < step && y + yy < S; yy++) for(let xx = 0; xx < step && x + xx < S; xx++){
+        const i = ((y + yy)*S + x + xx)*4;
+        d[i]   = Math.min(255, tint[0]*v*f + 150*e*(1 - f)); d[i+1] = Math.min(255, tint[1]*v*f + 156*e*(1 - f)); d[i+2] = Math.min(255, tint[2]*v*f + 170*e*(1 - f));
+        d[i+3] = 255*edge*Math.max(f, es > 0 ? Math.min(1, e*2.2) : 0);
+      }
+    }
+    g.clearRect(0, 0, S, S); g.putImageData(im, 0, 0);
+    return cv;
+  };
+})();
 
 
 /* ── Location gadget (from the original project): a small sunlit globe
@@ -3306,63 +3382,62 @@ const GeoData = (()=>{
 })();
 /* 6.77: a factory, so the ISS tracker's big globe has its own cache (one shared cache made the corner globe and the
    tracker rebuild each other every frame) */
-function makeGlobe(){
-  let base = null, baseKey = '', cv = null, cvKey = '';
-  const landFrac = (lat, lon)=> GeoData.landFrac(lat, lon), sunVec = t => GeoData.sunVec(t);
-  const landRGB  = lat => { const a = Math.abs(lat); return a > 78 ? [215,225,235] : a > 68 ? [140,135,118] : [55,72,38]; };
-  const oceanRGB = lat => { const a = Math.abs(lat); return a > 72 ? [195,218,238] : a < 20 ? [147,200,243] : [155,195,235]; };
-  /* Per-location geometry (pixel → lat/lon, land, colour) is cached; only
-     the day/night shading is redone, every 2 simulated minutes.          */
-  function buildBase(lonC, S, R, C, latC = 0){
-    const px = [], s0 = Math.sin(latC), c0 = Math.cos(latC);
-    for(let y = 0; y < S; y++) for(let x = 0; x < S; x++){
-      const dx = x + 0.5 - C, dy = y + 0.5 - C, d2 = dx*dx + dy*dy;
-      if(d2 >= R*R) continue;
-      let lat, dLon;
-      if(!latC){ lat = Math.asin(Math.max(-1, Math.min(1, -dy/R)));
-        dLon = Math.asin(Math.max(-1, Math.min(1, dx/(R*Math.max(Math.cos(lat), 0.01))))); }
-      else {                                                   // 6.87: tilted (centred on latitude latC): inverse orthographic
-        const X = dx/R, Y = -dy/R, rho = Math.hypot(X, Y), c = Math.asin(Math.min(1, rho)), sc = Math.sin(c), cc = Math.cos(c);
-        lat = rho < 1e-9 ? latC : Math.asin(Math.max(-1, Math.min(1, cc*s0 + Y*sc*c0/rho)));
-        dLon = Math.atan2(X*sc, rho*c0*cc - Y*s0*sc); }
-      const lon = lonC + dLon, latD = lat/DEG, lonD = ((lon/DEG) % 360 + 540) % 360 - 180;
-      const lf = landFrac(latD, lonD), L1 = landRGB(latD), O1 = oceanRGB(latD);
-      const dist = Math.sqrt(d2), ed = R - dist;
-      px.push({ i:(y*S + x)*4, lf,
-        lim: 0.45*Math.max(0, Math.min(1, (dist - 0.6*R)/(0.4*R))),   // limb darkening (as the old gradient)
-        rgb:[O1[0] + (L1[0]-O1[0])*lf, O1[1] + (L1[1]-O1[1])*lf, O1[2] + (L1[2]-O1[2])*lf],
-        v:[Math.cos(lat)*Math.cos(lon), Math.cos(lat)*Math.sin(lon), Math.sin(lat)],
-        a: ed < 1.5 ? 255*ed/1.5 : 255 });
-    }
-    return px;
+/* 6.96: EARTH PAINTER — the location picker's globe (same ocean and land colours, the same soft night with its warm
+   glow over land, the same white rim), drawn into an offscreen canvas. The one globe in the app: the picker (its pixels, via shade), the corner
+   globe, the ISS tracker and the Earth and Moon views. Centred on lonC (deg) and
+   tilted to latC (deg; 90 looks down on the North Pole). step 2 draws every other pixel (while time runs fast). */
+const EarthPaint = (()=>{
+  const cache = new WeakMap(), C3 = [0, 0, 0];
+  /** one pixel's colour: ocean → land, then the soft night (land keeps a faint warm glow). out = [r, g, b] */
+  function shade(la, lo, cl, lf, sv, out, nk = 0.45){
+    let r = 100 + (58 - 100)*lf, gg = 155 + (76 - 155)*lf, b = 245 + (48 - 245)*lf;
+    const il = cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + Math.sin(la)*sv[2];
+    const night = il <= -0.14 ? 1 : il < 0.14 ? (u => u*u*(3 - 2*u))((0.14 - il)/0.28) : 0;
+    if(night > 0){ const gw = lf > 0.5 ? night*nk*5 : 0;
+      r = r*(1 - night*nk*0.83) + gw; gg = gg*(1 - night*nk*0.84) + gw*0.55; b = b*(1 - night*nk*0.87); }
+    out[0] = r; out[1] = gg; out[2] = b; return out;
   }
+  function paint(key, S, lonC, latC, t, step = 1, nk = 0.45){   // nk: how deep the night is (the picker's 0.45)
+    S = Math.max(8, Math.round(S));
+    let st = cache.get(key); if(!st){ st = { cv: document.createElement('canvas'), k: '' }; cache.set(key, st); }
+    const k = `${S}|${lonC.toFixed(2)}|${latC.toFixed(2)}|${Math.floor(t/60000)}|${step}|${nk}|${!!GeoData.land}`;
+    if(k === st.k) return st.cv; st.k = k;
+    const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
+    const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S/2, R2 = (R + 1)*(R + 1), sv = GeoData.sunVec(t);
+    const lon0 = lonC*DEG, ct = Math.cos(latC*DEG), sn = Math.sin(latC*DEG);
+    for(let py = 0; py < S; py += step) for(let px = 0; px < S; px += step){
+      const dx = px + 0.5 - R, dy = py + 0.5 - R, d2 = dx*dx + dy*dy; if(d2 >= R2) continue;
+      const X = dx/R, Yp = -dy/R, Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*sn, Z = -Yp*sn + Zp*ct;
+      const la = Math.asin(Math.max(-1, Math.min(1, Y))), lo = lon0 + Math.atan2(X, Z), cl = Math.cos(la);
+      const lf = GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
+      shade(la, lo, cl, lf, sv, C3, nk); const r = C3[0], gg = C3[1], b = C3[2];
+      const dist = Math.sqrt(d2), a = dist > R - 1 ? Math.max(0, R - dist)*255 : 255;
+      for(let sy = 0; sy < step && py + sy < S; sy++) for(let sx = 0; sx < step && px + sx < S; sx++){
+        const i = ((py + sy)*S + px + sx)*4; d[i] = r; d[i+1] = gg; d[i+2] = b; d[i+3] = a; }
+    }
+    g.clearRect(0, 0, S, S); g.putImageData(img, 0, 0);
+    const gr = g.createRadialGradient(R, R, 0, R, R, R);                 // the picker's rim
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.8, 'rgba(235,245,255,0.05)'); gr.addColorStop(0.94, 'rgba(225,240,255,0.13)'); gr.addColorStop(1, 'rgba(220,238,255,0.22)');
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'source-over';
+    return cv;
+  }
+  paint.shade = shade;
+  return paint;
+})();
+
+/** 6.96: the corner globe and the ISS tracker's views: a square S px with the globe (radius S·18/38) in the middle and a
+    thin blue atmosphere just outside it — painted by EarthPaint (the old separate renderer is gone) */
+function makeGlobe(){
+  const key = {}; let cv = null, ck = '';
   return {
-    /** offscreen canvas `S` device px square; globe radius = S·18/38 */
-    canvas(loc, S, t, latC = 0){                               // 6.87: latC — tilt the globe to centre on this latitude (degrees)
-      S = Math.max(16, Math.round(S));
-      const R = S*18/38, C = S/2, bk = `${loc.lon.toFixed(2)}|${latC.toFixed(1)}|${S}|${!!GeoData.land}`;
-      if(bk !== baseKey){ base = buildBase(loc.lon*DEG, S, R, C, latC*DEG); baseKey = bk; cvKey = ''; }
-      const key = bk + '|' + Math.floor(t/120000);
-      if(key === cvKey) return cv;
-      cvKey = key;
+    canvas(loc, S, t, latC = 0){
+      S = Math.max(16, Math.round(S)); const R = S*18/38, C = S/2, D = Math.round(2*R);
+      const img = EarthPaint(key, D, loc.lon, latC, t), k = `${S}|${img.width}|${loc.lon.toFixed(2)}|${latC}|${Math.floor(t/60000)}`;
+      if(k === ck) return cv; ck = k;
       if(!cv || cv.width !== S){ cv = document.createElement('canvas'); cv.width = cv.height = S; }
-      const g = cv.getContext('2d'), id = g.createImageData(S, S), d = id.data, sv = sunVec(t), f = 0.14;
-      for(const p of base){
-        const il = p.v[0]*sv[0] + p.v[1]*sv[1] + p.v[2]*sv[2];
-        let night = il > f ? 0 : il < -f ? 1 : (u => u*u*(3-2*u))((f - il)/(2*f));
-        let [r, gg, b] = p.rgb;
-        if(night > 0){ r *= 1 - night*0.83; gg *= 1 - night*0.84; b *= 1 - night*0.87; }
-        r *= 1 - p.lim; gg *= 1 - p.lim; b *= 1 - p.lim;
-        /* The thin-atmosphere blue wash (40 %) used to be painted over the whole
-           disc, which lifted the night side to a blue-grey and hid the continents.
-           It is now applied per pixel: unchanged for oceans and for land by day,
-           withdrawn from land at night so continents read as dark shapes (3.42). */
-        const w = 0.4*(1 - 0.65*night*p.lf);                            // night land keeps 35 % of the wash (tuned 3.42–3.44)
-        r += (100 - r)*w; gg += (165 - gg)*w; b += (255 - b)*w;
-        d[p.i] = Math.min(255, r); d[p.i+1] = Math.min(255, gg); d[p.i+2] = Math.min(255, b); d[p.i+3] = p.a;
-      }
-      g.clearRect(0, 0, S, S); g.putImageData(id, 0, 0);
-      const atm = g.createRadialGradient(C, C, R - S/76, C, C, R + S/19);   // thin blue atmosphere: the ring at the edge only
+      const g = cv.getContext('2d'); g.clearRect(0, 0, S, S); g.drawImage(img, C - D/2, C - D/2, D, D);
+      const atm = g.createRadialGradient(C, C, R - S/76, C, C, R + S/19);
       atm.addColorStop(0, 'rgba(100,165,255,0.4)'); atm.addColorStop(1, 'rgba(50,90,200,0)');
       g.fillStyle = atm; g.beginPath(); g.arc(C, C, R + S/19, 0, Math.PI*2); g.arc(C, C, R - S/76, 0, Math.PI*2, true); g.fill();
       return cv;
@@ -4784,13 +4859,10 @@ const AstroPanel = (()=>{
     sun: ()=> icon('sun', '', g=>{
       const gr = g.createRadialGradient(0,0,0,0,0,15); gr.addColorStop(0,'rgba(255,240,150,.55)'); gr.addColorStop(1,'rgba(255,200,80,0)');
       disc(g, 15, gr); disc(g, 8, '#fff3b0'); }),
-    moon: (m)=> icon('moon', Math.round(m.illum*40) + (m.age < 180 ? 'w' : 'n'), g=>{
-      const r = 11, k = m.illum, wax = m.age < 180;
-      disc(g, r, 'rgba(40,48,70,.9)');
-      g.save(); if(!wax) g.scale(-1, 1);                    // lit side right when waxing (N. hemisphere view)
-      g.beginPath(); g.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
-      g.ellipse(0,0,r*Math.abs(2*k-1),r,0,Math.PI/2,-Math.PI/2,k<0.5); g.fillStyle = '#eef0f4'; g.fill();
-      g.restore(); }),
+    moon: (m)=> icon('moon', Math.round(m.illum*40) + (m.age < 180 ? 'w' : 'n') + (MoonMap.ready ? 'f' : ''), g=>{
+      const r = 11, k = m.illum, wax = m.age < 180, d = Math.min(3, devicePixelRatio || 1);
+      disc(g, r, 'rgba(40,48,70,.9)');                        // lit side right when waxing (N. hemisphere view); 6.97: its real face
+      const f = MoonPaint(ICONS, 2*r*d, { limb: wax ? 0 : Math.PI, k, tint: [240,240,236] }); g.drawImage(f, -r, -r, 2*r, 2*r); }),
     mercury: ()=> icon('mercury','',g=> disc(g, 6, '#b9b2a6')),
     venus:   ()=> icon('venus','',  g=> disc(g, 8, '#fff6d8')),
     mars:    ()=> icon('mars','',   g=>{ disc(g, 7, '#d9734a'); g.fillStyle='rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(0,-6,3,1.4,0,0,Math.PI*2); g.fill(); }),
@@ -5003,7 +5075,7 @@ const AstroPanel = (()=>{
         ['Magnitude', num(mag, 1), 'Illumination', (mo.illum*100).toFixed(0)+'%'],
         ['Phase', Sky.moonPhaseName(mo.age), 'Age', (mo.age/360*29.53).toFixed(1)+' days'],
         ['Next new', nextNew ? fdate(nextNew.t) : '—', 'Next full', nextFull ? fdate(nextFull.t) : '—'],
-        ['Distance', fmtDistance(mo.distKm)] ])));
+        ['Distance', fmtDistance(mo.distKm)] ]) + `<div class="emStrip">${EmPage.svg(now)}</div><div class="issMapHint">Tap for the Earth and Moon tracker</div>`));   // 6.96
     }
     // ── Planets
     for(const pl of st.sky.planets){
@@ -5666,7 +5738,7 @@ const LocPicker = (()=>{
     const y0 = Math.max(0, Math.floor(cy - Rd - 1)), y1 = Math.min(cv.height, Math.ceil(cy + Rd + 1));
     if(x1 > x0 && y1 > y0){
       const bw = x1 - x0, bh = y1 - y0, img = g.createImageData(bw, bh), d = img.data;
-      const sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1, R2 = (Rd + 1)*(Rd + 1), tct = Math.cos(tilt), tst = Math.sin(tilt);
+      const px3 = [0, 0, 0], sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1, R2 = (Rd + 1)*(Rd + 1), tct = Math.cos(tilt), tst = Math.sin(tilt);
       const MK = coastMasks();                             // detailed outlines in view (3.5× and closer)
       coastLines = MK ? MK.lines : null; stateLines = MK ? MK.states : null;
       for(let py = y0; py < y1; py += ST){
@@ -5677,11 +5749,7 @@ const LocPicker = (()=>{
           let lf;
           if(MK){ const mi = (py*MK.w + px)*4 + 3; lf = MK.cover[mi] > 127 ? MK.land[mi]/255 : GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180); }
           else lf = GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
-          let r = 100 + (58 - 100)*lf, gg = 155 + (76 - 155)*lf, b = 245 + (48 - 245)*lf;   // ocean → land
-          const il = cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + Math.sin(la)*sv[2];
-          const night = il <= -0.14 ? 1 : il < 0.14 ? (u => u*u*(3 - 2*u))((0.14 - il)/0.28) : 0;
-          if(night > 0){ const gw = lf > 0.5 ? night*0.45*5 : 0;
-            r = r*(1 - night*0.45*0.83) + gw; gg = gg*(1 - night*0.45*0.84) + gw*0.55; b = b*(1 - night*0.45*0.87); }
+          EarthPaint.shade(la, lo, cl, lf, sv, px3); const r = px3[0], gg = px3[1], b = px3[2];   // 6.96: the one globe's colours
           const dist = Math.sqrt(d2), a = dist > Rd - 1 ? Math.max(0, Rd - dist)*255 : 255;
           for(let sy = 0; sy < ST && py + sy < y1; sy++) for(let sx = 0; sx < ST && px + sx < x1; sx++){
             const i = ((py + sy - y0)*bw + (px + sx - x0))*4;
@@ -7260,11 +7328,69 @@ const IssMap = (()=>{
   return { draw, paint, hours, tick, track, ORBIT, html: '<canvas class="issMap" aria-label="ISS ground track — tap for the full tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
 })();
 
+/* 6.96: TIME CONTROL — shared by the trackers. Collapsed it is one chip ("Now · Time travel", or the date being shown);
+   one tap opens it: a date-and-time field (any date, in the place's own time), play/pause, Now, and a speed slider with
+   five stops (Slow … Super fast, 1 minute to 1 month of sky per second) that settles onto a stop with a bump when near
+   one but can be left anywhere between. Time only runs forward. */
+const TimeCtl = (()=>{
+  const STOPS = [60, 3600, 86400, 604800, 2629800], NAMES = ['Slow', 'Medium', 'Fast', 'Very fast', 'Super fast'];
+  const rateOf = v => { const i = Math.min(3, Math.floor(v)), f = v - i; return Math.exp(Math.log(STOPS[i]) + f*(Math.log(STOPS[i+1]) - Math.log(STOPS[i]))); };
+  function rateText(r, exact){
+    const U = [['month', 2629800], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+    const [u, s] = U.find(([, s]) => r >= s*0.995) || U[4], n = r/s, v = n < 9.95 ? Math.round(n*10)/10 : Math.round(n);
+    return `${exact ? '' : '≈ '}${v} ${u}${v === 1 ? '' : 's'} per second`;
+  }
+  const CLOCK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.6 1.6"/></svg>';
+  return {
+    make(host, onChange){
+      const el = document.createElement('div'); el.className = 'tc';
+      el.innerHTML = `<button class="tcChip" aria-label="Pick a date or play a time-lapse">${CLOCK}<span class="tcLbl"></span></button>
+        <div class="tcPanel"><div class="tcRow"><input class="tcDate" type="datetime-local" min="1600-01-01T00:00" max="2500-12-31T23:59" aria-label="Date and time">
+          <button class="tcBtn tcPlay" aria-label="Play">▶</button><button class="tcBtn tcNow">NOW</button>
+          <button class="tcBtn tcHide" aria-label="Hide"><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg></button></div>
+          <div class="tcSpeed"><input class="tcRange" type="range" min="0" max="4" step="0.001" aria-label="Speed">
+            <div class="tcTicks">${NAMES.map((n, i) => `<span style="left:${i*25}%">${n}</span>`).join('')}</div><div class="tcRate"></div></div></div>`;
+      host.appendChild(el);
+      const $q = q => el.querySelector(q), date = $q('.tcDate'), play = $q('.tcPlay'), range = $q('.tcRange'), lbl = $q('.tcLbl'), rateEl = $q('.tcRate');
+      let live = true, playing = false, base = 0, wall = 0, sv = +Store.get('tcSpeed', 2), snapped = Math.round(sv) === sv ? sv : -1;
+      if(!(sv >= 0 && sv <= 4)) sv = 2;
+      range.value = sv;
+      const tz = ()=> (Location.get() || {}).tz || 'UTC', rate = ()=> rateOf(sv);
+      const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*rate() : 0);
+      const toInput = t => new Date(t + Time.offsetMs(tz(), t)).toISOString().slice(0, 16);
+      const fromInput = v => { const a = Date.parse(v + ':00Z'); if(isNaN(a)) return null; let t = a - Time.offsetMs(tz(), a); return a - Time.offsetMs(tz(), t); };
+      const rebase = ()=>{ base = now(); wall = Date.now(); };
+      function paint(){
+        const t = now();
+        lbl.textContent = live ? 'Now · Time travel' : `${Time.fmtDate(tz(), t).replace(/^\w+, /, '')} · ${Time.fmtTime(tz(), t)}${playing ? '  ▶' : ''}`;
+        if(document.activeElement !== date) date.value = toInput(t);
+        play.textContent = playing ? '❚❚' : '▶'; play.classList.toggle('on', playing); play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+        $q('.tcNow').classList.toggle('on', live);
+        rateEl.textContent = rateText(rate(), Math.round(sv) === sv);
+      }
+      const changed = ()=>{ paint(); onChange && onChange(); };
+      $q('.tcChip').addEventListener('click', ()=>{ el.classList.add('open'); changed(); });
+      $q('.tcHide').addEventListener('click', ()=>{ el.classList.remove('open'); changed(); });
+      play.addEventListener('click', ()=>{ if(live){ base = Date.now(); live = false; } else rebase(); playing = !playing; wall = Date.now(); changed(); });
+      $q('.tcNow').addEventListener('click', ()=>{ live = true; playing = false; changed(); });
+      date.addEventListener('change', ()=>{ const t = fromInput(date.value); if(t == null) return; live = false; base = t; wall = Date.now(); changed(); });
+      range.addEventListener('input', ()=>{
+        if(playing) rebase();
+        let v = +range.value; const n = Math.round(v);
+        if(Math.abs(v - n) < 0.07){ v = n; range.value = n; if(snapped !== n) Haptic.bump(); snapped = n; } else snapped = -1;
+        sv = v; Store.set('tcSpeed', sv); changed(); });
+      return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return el.classList.contains('open'); },
+        get height(){ return el.offsetHeight || 38; }, reset(){ live = true; playing = false; el.classList.remove('open'); paint(); } };
+    }
+  };
+})();
+
 /* 6.77: ISS TRACKER — a full page: the globe on top (like the old ISS tracker: sunlit, the station's track over it,
    where it is now and where you are), the ground-track map below (side by side in landscape). For now both views
    are fixed (the globe faces your longitude) and the station moves across them; view locks come next. */
 const IssPage = (()=>{
-  const el = $('issPage'), cv = $('ipCv'), g = cv.getContext('2d'), globe = makeGlobe(), iconGlobe = makeGlobe(), tabs = $('ipTabs');
+  const el = $('issPage'), cv = $('ipCv'), g = cv.getContext('2d'), tc = TimeCtl.make(el, ()=>{ layout(); draw(); }),   // 6.97: any date, or a time-lapse
+    globe = makeGlobe(), iconGlobe = makeGlobe(), tabs = $('ipTabs');
   let isOpen = false, timer = 0, W = 0, H = 0, dpr = 1, lay = null, raf = 0;
   // 6.78: 'home' — the Earth stays still, centred on your longitude, and the ISS moves round it (both views);
   //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it.
@@ -7288,12 +7414,12 @@ const IssPage = (()=>{
       shown = wrap(glide.from + wrap(to - glide.from)*e); if(p >= 1) glide = null; return shown; }
     return shown = to; }
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
-    if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(nowMs());   // start from where the views are now
+    if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(tc.now());   // start from where the views are now
     else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
     mode = b.dataset.m; Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free'); draw(); });
   // 6.82: the tab icons look like what they lock — a little sunlit globe with your red dot, the station as drawn here, a hand
   function icons(){
-    const t = nowMs(), loc = State.loc, d = Math.min(3, devicePixelRatio || 1);
+    const t = tc.now(), loc = State.loc, d = Math.min(3, devicePixelRatio || 1);
     const gcv = tabs.querySelector('canvas[data-i="home"]'), icv = tabs.querySelector('canvas[data-i="iss"]');
     if(gcv && loc){ const S = Math.round(30*d); gcv.width = gcv.height = S; const q = gcv.getContext('2d'), gi = iconGlobe.canvas({ lat: 0, lon: loc.lon }, S*38/36, t), R = S/2*0.94;
       q.clearRect(0, 0, S, S); q.save(); q.beginPath(); q.arc(S/2, S/2, R, 0, Math.PI*2); q.clip(); q.drawImage(gi, S/2 - gi.width/2, S/2 - gi.height/2); q.restore();
@@ -7305,7 +7431,8 @@ const IssPage = (()=>{
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
-    const sf = readSafe(), top = 48 + sf.t, pad = 12, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad, x0 = sf.l + pad, info = 40;
+    const sf = readSafe(), top = 48 + sf.t, pad = 12, tcH = tc.height + 16, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad - tcH, x0 = sf.l + pad, info = 40;
+    tc.el.style.top = (H - sf.b - 10 - tc.height) + 'px';
     const gap = 34;                                            // room for the tabs between the views
     if(W >= H*1.15){                                           // landscape: globe left, map right; tabs on the line between
       const gs = Math.min(ah - info, aw*0.42), mw = Math.min(aw - gs - gap - 30, (ah - info)*2), mh = mw/2, gy = top + (ah - info)/2;
@@ -7324,7 +7451,7 @@ const IssPage = (()=>{
     let px = x - ws.reduce((a, b) => a + b, 0)/2; g.textAlign = 'center';
     [...str].forEach((c, i) => { g.fillText(c, px + ws[i]/2, y); px += ws[i]; }); }
   function draw(){
-    const t = nowMs(), loc = State.loc, L_ = lay; if(!loc || !L_) return;
+    const t = tc.now(), loc = State.loc, L_ = lay; if(!loc || !L_) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     // one centre longitude for both views (the globe's picture is redrawn in 0.2° steps, so both use the stepped value)
     const cLon = glide ? Math.round(centre(t)) : Math.round(centre(t)/0.2)*0.2;   // (whole degrees while gliding: fewer fresh globe pictures)
@@ -7363,7 +7490,8 @@ const IssPage = (()=>{
     if(s){ const i = ISS.info(t, loc), ns = (v, p, n) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? p : n}`;
       const hkm = i ? i.height : 420, kmh = Math.sqrt(398600.4418/(6378.137 + hkm))*3600, met = Units.metric();
       const behind = P(s[0], s[1])[2] < 0;
-      const txt = `${behind ? 'Far side · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${met ? Math.round(hkm) + ' km' : Math.round(hkm/1.609344) + ' miles'} up  ·  ${met ? (Math.round(kmh/100)*100).toLocaleString('en-US') + ' km/h' : (Math.round(kmh/1.609344/100)*100).toLocaleString('en-US') + ' mph'}`;
+      const far = Math.abs(t - Date.now()) > 3*86400e3;   // 6.97: the orbit is only known for days ahead; further out it's a guess
+      const txt = `${far ? 'Estimated · ' : ''}${behind ? 'Far side · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${met ? Math.round(hkm) + ' km' : Math.round(hkm/1.609344) + ' miles'} up  ·  ${met ? (Math.round(kmh/100)*100).toLocaleString('en-US') + ' km/h' : (Math.round(kmh/1.609344/100)*100).toLocaleString('en-US') + ' mph'}`;
       g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `300 ${W < 400 ? 13 : 15}px Oswald, sans-serif`; g.textBaseline = 'top';
       fixedText(txt, L_.vert ? W/2 : L_.gx, L_.iy); }
     // 6.80: the divider between the views (the tabs sit on it)
@@ -7391,7 +7519,8 @@ const IssPage = (()=>{
   const end = e => { if(drag && e.pointerId === drag.id) drag = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tabUI(); cv.classList.toggle('drag', mode === 'free');
-    layout(); icons(); draw(); timer = setInterval(draw, 500);
+    tc.reset(); layout(); icons(); draw(); timer = setInterval(()=>{ if(!tc.playing){ draw(); tc.paint(); } }, 500);
+    const run = ()=>{ if(!isOpen) return; requestAnimationFrame(run); if(tc.playing){ draw(); tc.paint(); } }; run();
     try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
   function close(){ isOpen = false; el.classList.remove('open'); clearInterval(timer); StatusBarTone.dark(false); }
   $('ipClose').addEventListener('click', close);
@@ -7407,10 +7536,12 @@ const IssPage = (()=>{
 const GalPage = (()=>{
   const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d'), face = $('gpFace');
   const COL = { Io:'#e8c97a', Europa:'#a8c8e0', Ganymede:'#c8b898', Callisto:'#b4c0ce' };
-  let isOpen = false, timer = 0, lay = null, dpr = 1;
+  let isOpen = false, raf = 0, lastDraw = 0, lay = null, dpr = 1;
+  const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });   // 6.97: any date, or a time-lapse
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
-    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, pad = 14, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad, x0 = sf.l + pad;
+    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, pad = 14, tcH = tc.height + 18, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad - tcH, x0 = sf.l + pad;
+    tc.el.style.top = (H - sf.b - 10 - tc.height) + 'px';
     const land = W >= H*1.15, cap = 22;
     let o, f;
     if(land){ const side = Math.min(ah - cap, aw*0.5); o = { x: x0, y: top + (ah - cap - side)/2, s: side }; f = { x: x0 + side + pad, y: top, w: aw - side - pad, h: ah - cap }; }
@@ -7418,8 +7549,8 @@ const GalPage = (()=>{
       f = { x: x0, y: o.y + side + cap + pad, w: aw, h: fh }; }
     lay = { o, f };
     Object.assign(cv.style, { left: o.x + 'px', top: o.y + 'px', width: o.s + 'px', height: o.s + 'px' }); cv.width = cv.height = Math.round(o.s*dpr);
-    // the Sun, off the top of the overhead view: a warm glow on the page itself
-    el.style.background = `radial-gradient(${Math.round(o.s*1.1)}px ${Math.round(o.s*0.75)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(o.y - o.s*0.25)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    // 6.97: the Sun, off the bottom of the overhead view (on Earth's side): a warm glow on the page itself
+    el.style.background = `radial-gradient(${Math.round(o.s*1.0)}px ${Math.round(o.s*0.6)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(o.y + o.s*1.18)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
     Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
     // (6.86: no captions under the views)
   }
@@ -7427,41 +7558,44 @@ const GalPage = (()=>{
     const S = lay.o.s, C = S/2, moons = Sky.galilean(t), psi = moons[0].psi, K = S*0.45/27.5;   // 27.5 Jupiter radii to the edge
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
     // (the Sun's glow is the page's background, above this view: no canvas edge)
-    // Jupiter's shadow, straight away from the Sun
+    /* 6.97: seen from ABOVE (north), turned so the Earth is toward the bottom — so, as from Earth, a moon on the right
+       here is on the right in the sky (west). The Sun is on Earth's side too (never more than 12° apart from Jupiter). */
+    // Jupiter's shadow, straight away from the Sun (up)
     const jr = Math.max(4, K);
-    g.fillStyle = 'rgba(0,0,0,0.38)'; g.fillRect(C - jr, C, 2*jr, S);
+    g.fillStyle = 'rgba(0,0,0,0.38)'; g.fillRect(C - jr, 0, 2*jr, C);
     // the orbits, faint
-    g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
+    g.strokeStyle = ORBIT_INK; g.lineWidth = 1;
     for(const m of moons){ g.beginPath(); g.arc(C, C, m.r*K, 0, Math.PI*2); g.stroke(); }
     // 6.86: toward the Earth (ψ from the Sun's direction): a slim arrow just outside Callisto's orbit (the Earth itself is
     // far too far away to draw at this scale)
-    { const a = (-psi)*DEG, ux = Math.sin(a), uy = -Math.cos(a), r0 = 26.9*K + 4, r1 = Math.min(C - 3, r0 + Math.max(16, S*0.06));
+    { const a = (-psi)*DEG, ux = Math.sin(a), uy = Math.cos(a), r0 = 26.9*K + 4, r1 = Math.min(C - 3, r0 + Math.max(16, S*0.06));
       const x0 = C + ux*r0, y0 = C + uy*r0, x1 = C + ux*r1, y1 = C + uy*r1, hl = 6, hw = 3;
       g.strokeStyle = 'rgba(140,190,255,0.85)'; g.fillStyle = 'rgba(140,190,255,0.85)'; g.lineWidth = 1.2; g.lineCap = 'round';
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux*hl*0.6, y1 - uy*hl*0.6); g.stroke();
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux*hl - uy*hw, y1 - uy*hl + ux*hw); g.lineTo(x1 - ux*hl + uy*hw, y1 - uy*hl - ux*hw); g.closePath(); g.fill();
       g.font = '300 10px Oswald, sans-serif'; g.textBaseline = 'middle'; g.textAlign = ux >= 0 ? 'left' : 'right'; g.fillStyle = 'rgba(150,195,255,0.8)';
       g.fillText('TO EARTH', (x0 + x1)/2 + (ux >= 0 ? 7 : -7), (y0 + y1)/2); }
-    // Jupiter: lit on the Sun's side
-    const jg = g.createLinearGradient(C, C - jr, C, C + jr); jg.addColorStop(0, '#e6c296'); jg.addColorStop(0.55, '#b48a5c'); jg.addColorStop(1, '#3a2a1c');
+    // Jupiter: lit on the Sun's side (below)
+    const jg = g.createLinearGradient(C, C + jr, C, C - jr); jg.addColorStop(0, '#e6c296'); jg.addColorStop(0.55, '#b48a5c'); jg.addColorStop(1, '#3a2a1c');
     g.fillStyle = jg; g.beginPath(); g.arc(C, C, jr, 0, Math.PI*2); g.fill();
-    // the moons: x = r·sin(u_sun), y = −r·cos(u_sun) — the Sun up, and seen from below the orbit plane so that left and
-    // right match the view from Earth (west to the right); from above, with the Sun up, they'd come out mirrored
+    // the moons: x = r·sin(u_sun), y = +r·cos(u_sun) — from above with the Sun down (6.83–6.96: from below, Sun up)
     const mr = Math.max(3.5, S/90);
-    for(const m of moons){ const a = m.us*DEG, x = C + Math.sin(a)*m.r*K, y = C - Math.cos(a)*m.r*K;
+    for(const m of moons){ const a = m.us*DEG, x = C + Math.sin(a)*m.r*K, y = C + Math.cos(a)*m.r*K;
       g.globalAlpha = m.eclipsed ? 0.3 : 1;
-      const lit = g.createRadialGradient(x, y - mr*0.5, 0, x, y, mr); lit.addColorStop(0, '#fff'); lit.addColorStop(0.35, COL[m.name]); lit.addColorStop(1, 'rgba(40,40,50,1)');
+      const lit = g.createRadialGradient(x, y + mr*0.5, 0, x, y, mr); lit.addColorStop(0, '#fff'); lit.addColorStop(0.35, COL[m.name]); lit.addColorStop(1, 'rgba(40,40,50,1)');
       g.fillStyle = lit; g.beginPath(); g.arc(x, y, mr, 0, Math.PI*2); g.fill();
       g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 11 : 13}px Oswald, sans-serif`; g.textBaseline = 'middle';
       const nm = m.name.toUpperCase(), tw = g.measureText(nm).width; let right = x > C;          // on the outer side, unless it would run off
       if(right && x + mr + 5 + tw > S - 2) right = false; else if(!right && x - mr - 5 - tw < 2) right = true;
       g.textAlign = right ? 'left' : 'right'; g.fillText(nm, x + (right ? 1 : -1)*(mr + 5), y); g.globalAlpha = 1; }
   }
-  function draw(){ if(!lay) return; const t = nowMs(); overhead(t);
-    const svg = AstroPanel.galileanSVG(t); if(face.innerHTML !== svg) face.innerHTML = svg; }
-  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); layout(); draw(); timer = setInterval(draw, 2000);
+  function draw(){ if(!lay) return; const t = tc.now(); overhead(t);
+    const svg = AstroPanel.galileanSVG(t); if(face.innerHTML !== svg) face.innerHTML = svg;
+    if(tc.playing || Date.now() - lastDraw > 900) tc.paint(); lastDraw = Date.now(); }
+  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop); if(tc.playing || Date.now() - lastDraw > 2000) draw(); }
+  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tc.reset(); layout(); draw(); loop();
     try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
-  function close(){ isOpen = false; el.classList.remove('open'); clearInterval(timer); StatusBarTone.dark(false); }
+  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
   $('gpClose').addEventListener('click', close);
   addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
   addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
@@ -7471,6 +7605,113 @@ const GalPage = (()=>{
   document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
     if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('.galStrip') && !el.contains(e.target)){ e.preventDefault(); open(); } }, true);
   return { open, close, get isOpen(){ return isOpen; } };
+})();
+
+/* 6.96: EARTH AND MOON — from the Moon's card (the info panel, or a tap on the Moon). Two views:
+   • 6.97: the Moon as you see it from where you are — NASA's map of its face, lit by the Sun, tilted as it stands in
+     your sky, with earthshine on a crescent's dark side;
+   • the pair from above the North Pole, the Sun's glow off to the left: the Earth turning (night side away from the
+     Sun), the Moon going round with its sunlit half bright and the other half dim. Both turn counter-clockwise, as
+     they do. Not to scale: the Moon's orbit is drawn ~5× closer than it is (its distance still swells and shrinks).
+   A red dot marks you (south of the equator: a hollow marker at the Earth's edge). The time control under the views: any date, or a time-lapse. */
+const EmPage = (()=>{
+  const el = $('emPage'), cv = $('emCv'), g = cv.getContext('2d');
+  let isOpen = false, lay = null, dpr = 1, raf = 0, lastDraw = 0, stars = null;
+  const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); });
+  function layout(){
+    dpr = Math.min(2, devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, pad = 14, factsH = 26;
+    const bot = sf.b + 10 + tc.height + 8 + factsH;
+    const aw = W - sf.l - sf.r - 2*pad, ah = H - top - bot - pad, x0 = sf.l + pad, land = W >= H*1.15;
+    let A, B;
+    if(land){ const s = Math.min(ah, (aw - pad)/2); const y = top + (ah - s)/2; A = { x: x0 + (aw - 2*s - pad)/2, y, s }; B = { x: A.x + s + pad, y, s }; }
+    else { const sa = Math.min(aw, ah*0.42), sb = Math.min(aw, ah - sa - pad), y0 = top + Math.max(0, (ah - sa - sb - pad)/2);
+      A = { x: x0 + (aw - sa)/2, y: y0, s: sa }; B = { x: x0 + (aw - sb)/2, y: y0 + sa + pad, s: sb }; }
+    lay = { W, H, A, B, factsY: H - bot + 6, tcY: H - sf.b - 10 - tc.height };
+    tc.el.style.top = lay.tcY + 'px';
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    // the Sun, off to the left of the view from above: a warm glow on the page itself
+    el.style.background = `radial-gradient(${Math.round(B.s*0.8)}px ${Math.round(B.s*0.9)}px at ${Math.round(B.x - B.s*0.12)}px ${Math.round(B.y + B.s/2)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    stars = null;
+  }
+  const home = ()=> Location.get();
+  function dot(x, y){ g.fillStyle = '#ff4b3e'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI*2); g.fill(); g.stroke(); }
+  /** the Moon as you'd see it from where you are: its real face, the lit side toward the Sun, tilted as it stands in your
+      sky (above the horizon or not), with earthshine on the dark side while it's a crescent */
+  function moonView(t, fast){
+    const { x, y, s } = lay.A, R = s*0.42, cx = x + s/2, cy = y + s/2, h = home();
+    if(!stars){ stars = []; let q = 7; const rnd = ()=> (q = (q*16807) % 2147483647)/2147483647;
+      for(let i = 0; i < 70; i++) stars.push([rnd(), rnd(), 0.15 + rnd()*0.45, 0.4 + rnd()*0.7]); }
+    for(const [u, v, a, r] of stars){ const sx = x + u*s, sy = y + v*s; if(Math.hypot(sx - cx, sy - cy) < R + 3) continue;
+      g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(sx, sy, r, 0, Math.PI*2); g.fill(); }
+    const m = Sky.moon(t, h.lat, h.lon), th = m.limbFromZenith*DEG, limb = Math.atan2(-Math.cos(th), -Math.sin(th));
+    const q = parallacticAt(m.ra, m.dec, { loc: h, now: t }), up = -(m.axisPA - q)*DEG;
+    const c = Math.max(0, Math.min(1, 1 - m.illum/0.5)), es = c*c*(3 - 2*c);
+    g.fillStyle = 'rgb(14,16,24)'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();   // the unlit disc hides the stars
+    const img = MoonPaint(moonView, 2*R*dpr, { limb, k: m.illum, up, libL: m.libL, libB: m.libB, es }, fast ? 2 : 1);
+    g.drawImage(img, cx - R, cy - R, 2*R, 2*R);
+    return m;
+  }
+  function above(t, mo, fast){
+    const { x, y, s } = lay.B, cx = x + s/2, cy = y + s/2, Re = s*0.11, Ro = s*0.40*(mo.dist/384400), mr = Math.max(4, Re*0.273);
+    // the Earth's shadow, straight away from the Sun
+    { const sg = g.createLinearGradient(cx, 0, cx + Ro*1.15, 0); sg.addColorStop(0, 'rgba(0,0,0,0.34)'); sg.addColorStop(0.75, 'rgba(0,0,0,0.22)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(cx, cy - Re*0.98, Ro*1.15, Re*1.96); }
+    g.strokeStyle = ORBIT_INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, Ro, 0, Math.PI*2); g.stroke();
+    // the Moon: angle from the Sun's side = its age; counter-clockwise seen from the north
+    const a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - Math.sin(a)*Ro;
+    g.fillStyle = 'rgb(62,64,72)'; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI*2); g.fill();
+    const lg = g.createLinearGradient(mx - mr, my, mx, my); lg.addColorStop(0, '#f4f2ea'); lg.addColorStop(1, '#bdbab2');
+    g.fillStyle = lg; g.beginPath(); g.arc(mx, my, mr, Math.PI/2, Math.PI*1.5); g.closePath(); g.fill();
+    // the Earth from above the North Pole, the Sun to the left (sub-solar longitude turned to the left edge)
+    const sv = GeoData.sunVec(t), ls = Math.atan2(sv[1], sv[0])/DEG, lonC = ls + 90;
+    const img = EarthPaint(above, 2*Re*dpr, lonC, 90, t, fast ? 2 : 1, 0.85);
+    g.drawImage(img, cx - Re, cy - Re, 2*Re, 2*Re);
+    // you: a red dot when you're in the Northern Hemisphere (in view from above); south of the equator, a hollow red
+    // marker just off the Earth's edge at your longitude — which side of the Earth you're on, and whether it's day there
+    const h = home(), an = (90 - (h.lon - lonC))*DEG;
+    if(h.lat > 0){ const r = Re*Math.cos(h.lat*DEG); dot(cx + r*Math.cos(an), cy + r*Math.sin(an)); }
+    else { const r = Re + 6; g.strokeStyle = '#ff4b3e'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx + r*Math.cos(an), cy + r*Math.sin(an), 3.4, 0, Math.PI*2); g.stroke(); }
+  }
+  function facts(mo, m){
+    const met = Units.metric(), km = Math.round(mo.dist/100)*100;
+    const txt = `${Sky.moonPhaseName(mo.age)}  ·  ${Math.round(mo.illum*100)}% lit  ·  ${m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon'}  ·  ${met ? km.toLocaleString('en-US') + ' km' : (Math.round(mo.dist/1.609344/100)*100).toLocaleString('en-US') + ' miles'} away`;
+    let fs = lay.W < 400 ? 13 : 15; g.font = `300 ${fs}px Oswald, sans-serif`;
+    const w = g.measureText(txt).width; if(w > lay.W - 24){ fs *= (lay.W - 24)/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit)
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top'; g.textAlign = 'center';
+    g.fillText(txt, lay.W/2, lay.factsY);
+  }
+  function draw(force){
+    if(!lay) return;
+    const t = tc.now(), fast = tc.playing, mo = Sky.moonGeoEq(t);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, lay.W, lay.H);
+    const m = moonView(t, fast); above(t, mo, fast); facts(mo, m);
+    if(tc.playing || Date.now() - lastDraw > 900 || force){ tc.paint(); }
+    lastDraw = Date.now();
+  }
+  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop);
+    if(tc.playing || Date.now() - lastDraw > 1000) draw(); }
+  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tc.reset(); layout(); draw(true); loop();
+    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
+  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
+  $('emClose').addEventListener('click', close);
+  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(true); } });
+  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  let down = null;
+  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('.emStrip') ? { x:e.clientX, y:e.clientY } : null; }, true);
+  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
+    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('.emStrip') && !el.contains(e.target)){ e.preventDefault(); open(); } }, true);
+  /** the little picture in the Moon's card: the pair from above, the Sun to the left */
+  let sid = 0;
+  function svg(t){
+    const mo = Sky.moonGeoEq(t), W = 220, H = 86, cx = W/2, cy = H/2, Ro = 32, a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - Math.sin(a)*Ro, id = 'emg' + (++sid);
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The Earth and Moon from above"><defs><radialGradient id="${id}" cx="0" cy="0.5" r="0.6"><stop offset="0" stop-color="rgba(255,205,130,0.35)"/><stop offset="1" stop-color="rgba(255,190,110,0)"/></radialGradient></defs>`
+      + `<rect width="${W}" height="${H}" rx="8" fill="#0a1222"/><rect width="${W}" height="${H}" rx="8" fill="url(#${id})"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="rgba(255,255,255,0.14)"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="9" fill="#2c4a7a"/><path d="M${cx} ${cy - 9}A9 9 0 0 0 ${cx} ${cy + 9}Z" fill="#6c9ff0"/>`
+      + `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.6" fill="#45474f"/><path d="M${mx.toFixed(1)} ${(my - 3.6).toFixed(1)}A3.6 3.6 0 0 0 ${mx.toFixed(1)} ${(my + 3.6).toFixed(1)}Z" fill="#eeece4"/></svg>`;
+  }
+  return { open, close, svg, get isOpen(){ return isOpen; }, get tc(){ return tc; } };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
@@ -9423,6 +9664,13 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.97', ['The Earth and Moon page now shows the Moon as you see it from where you are — its real face (NASA’s map), lit by the Sun, tilted as in your sky, with earthshine on a crescent — above the view of the two from above.',
+    'The Moon in the sky and in its card wear the same real face, at the right phase.',
+    'South of the equator, a hollow red marker at the Earth’s edge shows your side of the Earth in the view from above.',
+    'Jupiter’s moons: seen from above like the other views, turned so the Earth is toward the bottom — left and right match the sky; the Sun’s glow comes from below.',
+    'Time travel on every tracker: Jupiter’s moons and the ISS tracker have the same one-tap date picker and time-lapse.',
+    'Orbit lines are the same faint line in every view.']],
+  ['6.96', ['New: the Earth and Moon tracker. Tap the picture in the Moon’s card to see the Earth as it looks from the Moon, in its true phase, and the two from above, with the Sun off to the side. One tap on “Time travel” picks any date or plays a time-lapse.', 'One globe throughout: the corner globe and the ISS tracker now use the location picker’s globe.']],
   ['6.95', ['Test bench is now at the bottom of the Animations menu (press and hold the centre of the clock), and its Settings row reads “Weather simulation, time travel and time-lapse”.']],
   ['6.94', ['The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name.']],
   ['6.93', ['The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger.']],
