@@ -97,7 +97,7 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   transform:translateY(-50%) translateX(0) scale(1);transition:opacity .18s ease, transform .3s cubic-bezier(.3,1.6,.5,1)}
 /* Location picker (styling from the original project) */
 #locPicker{display:none;position:fixed;z-index:12;overflow:hidden;touch-action:none;
-  font-family:Oswald,sans-serif;background:rgba(8,12,20,0.85)}
+  font-family:Oswald,sans-serif;background:#080c14}   /* 6.53: opaque — iOS 26 lays its own light gradient behind the status bar over anything see-through at the top edge */
 #locPicker.open{display:block}
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
 /* 3.86: place search */
@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.52 · 2026-12-15';
+const BUILD = '6.53 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8655,6 +8655,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.53', ['The location picker’s background is solid, so iOS no longer lays a grey fade behind the status bar at the top.']],
   ['6.52', ['More face tweaks: a smaller Shuttle (LED) and Apollo (Celestial); Regent’s second arc runs from the minute marks to the dial’s edge; Aviator’s vapour trail starts a little behind the jet; Folio’s red dot is twice the size; Arc’s digits stay put as they change; the 24 Hour faces’ ball is orange.']],
   ['6.51', ['The browser-tab icon is a JPEG now, a quarter of the size.']],
   ['6.50', ['The app icon’s hands are walnut, like the clock’s.']],
