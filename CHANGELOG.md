@@ -6,8 +6,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
-**6.89**
-- Aviator’s jet has its lights: red on the left wingtip, green on the right, and a flashing white strobe on the tail.
+**6.90**
+- ISS tracker: the blue halo round the globe is gone; just a thin line of atmosphere at its edge.
+
+**6.88**
+- Frost on the digital clocks stays in the corners and is lighter, so the time always shows.
+- LCD, dimmed at night, turns to soft green digits on a dark display (the digits used to disappear).
 
 **6.87**
 - ISS tracker: pull the globe down or push it up to tilt it, with the same pause at level as the location picker.

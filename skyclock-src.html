@@ -970,7 +970,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.89 · 2026-12-15';
+const BUILD = '6.90 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7330,10 +7330,11 @@ const IssPage = (()=>{
     const cLon = glide ? Math.round(centre(t)) : Math.round(centre(t)/0.2)*0.2;   // (whole degrees while gliding: fewer fresh globe pictures)
     const tq = Math.round(tilt*2)/2;                                                   // (half-degree steps: each is a fresh picture)
     const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: cLon }, S, t, tq), R = L_.gr, cx = L_.gx, cy = L_.gy;
-    const halo = g.createRadialGradient(cx, cy, R*0.98, cx, cy, R*1.12); halo.addColorStop(0, 'rgba(120,170,255,0.35)'); halo.addColorStop(1, 'rgba(120,170,255,0)');
-    g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, R*1.12, 0, Math.PI*2); g.fill();
-    g.save(); g.beginPath(); g.arc(cx, cy, R*1.04, 0, Math.PI*2); g.clip();   // 6.81: round, so the picture's own glow has no square edge
+    // 6.90: no halo — the globe clipped at its edge, with a thin atmosphere line (a hairline, a touch of glow just outside it)
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.clip();
     g.drawImage(gc, cx - S/dpr/2, cy - S/dpr/2, S/dpr, S/dpr); g.restore();
+    { const at = g.createRadialGradient(cx, cy, R*0.995, cx, cy, R*1.018); at.addColorStop(0, 'rgba(150,190,255,0.55)'); at.addColorStop(1, 'rgba(150,190,255,0)');
+      g.fillStyle = at; g.beginPath(); g.arc(cx, cy, R*1.018, 0, Math.PI*2); g.arc(cx, cy, R*0.995, 0, Math.PI*2, true); g.fill(); }
     const l0 = cLon*DEG, f0 = tq*DEG, sf0 = Math.sin(f0), cf0 = Math.cos(f0);       // orthographic, centred on (tilt, cLon)
     const P = (la, lo) => { const a = la*DEG, b = lo*DEG - l0, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b);
       return [cx + R*ca*Math.sin(b), cy - R*(cf0*sa - sf0*ca*cb), sf0*sa + cf0*ca*cb]; };
@@ -9415,6 +9416,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.90', ['ISS tracker: the blue halo round the globe is gone; just a thin line of atmosphere at its edge.']],
   ['6.89', ['Aviator’s jet has its lights: red on the left wingtip, green on the right, and a flashing white strobe on the tail.']],
   ['6.88', ['Frost on the digital clocks stays in the corners and is lighter, so the time always shows.', 'LCD, dimmed at night, turns to soft green digits on a dark display (the digits used to disappear).']],
   ['6.87', ['ISS tracker: pull the globe down or push it up to tilt it, with the same pause at level as the location picker.']],
