@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.51 · 2026-12-15';
+const BUILD = '6.52 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6250,8 +6250,8 @@ const ClockStyles = (()=>{
       hour(a){ this.ringHand(a, 54, 8); }, minute(a){ this.ringHand(a, 82, 6); },
       // 6.24: no second hand — a blue arc one minute long riding the minute ring, as thick as the minute marks are long
       // (94–97), centred on the second: half-way between two marks it just meets both
-      second(a){ g.save(); g.strokeStyle = col(['#e6c27a','#6e4c14']); g.lineWidth = 3*k;   // 6.47: gold, like the rest of the face g.lineCap = 'butt';
-        g.beginPath(); g.arc(cx, cy, 95.5*k, ang(a - 3), ang(a + 3)); g.stroke(); g.restore(); },
+      second(a){ g.save(); g.strokeStyle = col(['#e6c27a','#6e4c14']); g.lineWidth = 4*k;   // 6.47: gold, like the rest of the face (6.52: from the minute marks' inner end, 94, to the dial's edge, 98) g.lineCap = 'butt';
+        g.beginPath(); g.arc(cx, cy, 96*k, ang(a - 3), ang(a + 3)); g.stroke(); g.restore(); },
       cap(){ hub(2.6, ['#e6c27a','#6e4c14']); } },
     { id:'pebble', name:'Pebble', note:'Dots only, slim hands, orange second',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
@@ -6298,7 +6298,7 @@ const ClockStyles = (()=>{
         g.save(); g.lineCap = 'butt';
         for(let i = 0; i < N; i++){ const f0 = i/N, f1 = (i + 1)/N, fa = 1 - (f0 + f1)/2;
           g.strokeStyle = `rgba(255,255,255,${(0.55*A*fa*fa).toFixed(3)})`; g.lineWidth = (1.6 + 4.5*(1 - fa))*k;
-          g.beginPath(); g.arc(cx, cy, R*k, ang(a - 6 - f0*TR), ang(a - 6 - f1*TR), true); g.stroke(); }
+          g.beginPath(); g.arc(cx, cy, R*k, ang(a - 13 - f0*TR), ang(a - 13 - f1*TR), true); g.stroke(); }   // 6.52: starts a little gap behind the tail (≈ 8.5° back)
         g.restore();
         at(a); g.translate(0, -R*k); g.rotate(Math.PI/2); g.globalAlpha = A;
         const hh = 28*k, ww = hh*JET.naturalWidth/JET.naturalHeight; g.imageSmoothingQuality = 'high';
@@ -6339,7 +6339,7 @@ const ClockStyles = (()=>{
       spade(a, Ln, w){ const c = ['#f3e6c8','#3a2a14']; stick(a, Ln*0.62, 10, w*0.4, c);
         poly(a, [[0, -Ln*0.56], [w, -Ln*0.7], [w*0.7, -Ln*0.84], [0, -Ln], [-w*0.7, -Ln*0.84], [-w, -Ln*0.7]], c); },
       hour(a){ this.spade(a, 56, 5.5); }, minute(a){ this.spade(a, 84, 3.8); },
-      second(a){ disc(a, -94, 0.9, '#c9302c', false); }, cap(){ hub(2.4, ['#f3e6c8','#3a2a14']); } },   // 6.47: a red dot riding the ring of dots, twice their size
+      second(a){ disc(a, -94, 1.8, '#c9302c', false); }, cap(){ hub(2.4, ['#f3e6c8','#3a2a14']); } },   // 6.47: a red dot riding the ring of dots, twice their size
     { id:'minutes', name:'Minutes', note:'Minute numbers, instrument feel', face:'SCMinutes',
       markers(){ const c = ['#d8f3dc','#103018'];
         numerals(['00','05','10','15','20','25','30','35','40','45','50','55'], 88, c, 'SCMinutes', 9, { face:'SCMinutes' });
@@ -6361,7 +6361,7 @@ const ClockStyles = (()=>{
       minute(a){ const c = ['#f0cf7f','#6b4a10']; stick(a, 84, 6, 1.4, c); poly(a, [[0, -92], [2.2, -84], [0, -80], [-2.2, -84]], c); },
       second(a){ if(!CSM.complete || !CSM.naturalWidth) return;     // 5.00: the Apollo command & service module, nose first, in orbit
         at(a); g.translate(0, -84*k); g.rotate(Math.PI/2); shadowOn(0.8); g.globalAlpha = A;
-        const hh = 35*k, ww = hh*CSM.naturalWidth/CSM.naturalHeight; g.imageSmoothingQuality = 'high'; g.drawImage(CSM, -ww/2, -hh/2, ww, hh); g.restore(); },
+        const hh = 26*k, ww = hh*CSM.naturalWidth/CSM.naturalHeight; g.imageSmoothingQuality = 'high'; g.drawImage(CSM, -ww/2, -hh/2, ww, hh); g.restore(); },
       cap(){ hub(2.2, ['#f0cf7f','#6b4a10']); } },
     // 6.16: Aurora — the northern lights fill the dial; quiet numerals at the quarters and quiet hands (6.28: dark by day, light by night, like the other faces)
     { id:'aurora', name:'Aurora', note:'The northern lights swirling in the dial',
@@ -6384,7 +6384,10 @@ const ClockStyles = (()=>{
         const deg = ((w.h % 12) + w.m/60 + w.s/3600)*30, a = ang(deg);    // 6.40: the box's centre follows the hour hand: once round every 12 hours
         const fs = 13*k, pad = 3.2*k, Ro = 99*k, Ri = Ro - fs - 2*pad, Rm = (Ro + Ri)/2;
         g.save(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const ws = [...t].map(ch => g.measureText(ch).width), tw = ws.reduce((x, y) => x + y, 0);
+        // 6.52: every digit gets the same slot (the widest digit's) and sits centred in it, so the digits never shift as
+        // they change and the box only resizes when the hour goes between one digit and two
+        const dw = Math.max(...'0123456789'.split('').map(d => g.measureText(d).width));
+        const ws = [...t].map(ch => ch === ':' ? g.measureText(ch).width : dw), tw = ws.reduce((x, y) => x + y, 0);
         const half = (tw/2 + pad*1.6)/Rm;                                  // the box's half-width, as an angle
         // the box: an arc-shaped band from the rim inward, just big enough for the time
         g.beginPath(); g.arc(cx, cy, Ro, a - half, a + half); g.arc(cx, cy, Ri, a + half, a - half, true); g.closePath();
@@ -6543,7 +6546,8 @@ const ClockStyles = (()=>{
       cap(){} },                                                  // 5.21: the disc gives the structure — no hub, no threads
     // ---- 5.03: a 24-hour face — midnight at the top, noon at the bottom, one hand a day; the seconds are a
     //      silver ball rolling round a groove at the rim ----
-    { id:'h24', rim: 98, name:'24 Hour', note:'One hand a day, a silver ball for the seconds', day24:true,
+    { id:'h24', rim: 98, name:'24 Hour', note:'One hand a day, an orange ball for the seconds', day24:true,
+      ballCols: ['#fff1e4', '#ffb57a', '#ff8a3d', '#b4541a'],      // 6.52: orange, as on 12 Hour Simple (24 Hour Simple inherits it)
       markers(){ const c = ['#f4f1ea','#1c1c1c'];
         // the groove the ball runs in
         g.strokeStyle = `rgba(0,0,0,${(0.22*A).toFixed(3)})`; g.lineWidth = 3.4*k; g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke();
@@ -6578,7 +6582,7 @@ const ClockStyles = (()=>{
         const sh = Settings.secondHand;
         if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99 && SHUTTLE.complete && SHUTTLE.naturalWidth){
           const a = ((sh === 'tick' ? Math.floor(w.s) : w.s)*6 - 90)*DEG, sm = ClockSize.small, rx = (sm ? 70 : 84)*k, ry = (sm ? 42 : 84)*k;
-          const ww = (sm ? 39 : 48)*k, hh = ww*SHUTTLE.naturalHeight/SHUTTLE.naturalWidth;
+          const ww = (sm ? 29 : 36)*k, hh = ww*SHUTTLE.naturalHeight/SHUTTLE.naturalWidth;
           // facing along the path (for an oval path, the true tangent)
           const tx = -Math.sin(a)*rx, ty = Math.cos(a)*ry, dir = Math.atan2(ty, tx);
           g.save(); g.globalAlpha = A*(1 - NightDim.d); g.translate(cx + Math.cos(a)*rx, cy + Math.sin(a)*ry); g.rotate(dir);
@@ -8651,6 +8655,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.52', ['More face tweaks: a smaller Shuttle (LED) and Apollo (Celestial); Regent’s second arc runs from the minute marks to the dial’s edge; Aviator’s vapour trail starts a little behind the jet; Folio’s red dot is twice the size; Arc’s digits stay put as they change; the 24 Hour faces’ ball is orange.']],
   ['6.51', ['The browser-tab icon is a JPEG now, a quarter of the size.']],
   ['6.50', ['The app icon’s hands are walnut, like the clock’s.']],
   ['6.49', ['On Flip, the astronaut’s orbit is flatter, like a plane seen from 20° above: at 12 he skims just above the cards instead of riding high over them.']],
