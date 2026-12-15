@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.40 · 2026-12-15';
+const BUILD = '6.41 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6374,6 +6374,10 @@ const ClockStyles = (()=>{
         this._box = { o0: P(Ro, a - half), o1: P(Ro, a + half), i0: P(Ri, a - half), i1: P(Ri, a + half), k, at: performance.now() };
         g.fillStyle = col(['#ffffff','#ffffff'], 0.14); g.fill();
         g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.55); g.lineWidth = Math.max(1/L.dpr, 0.5*k); g.stroke();
+        // 6.41: a small point at the middle of the outer edge, just past the rim: exactly where the box is on the dial
+        { const bw = 2.2*k/Ro, tip = Ro + 3.4*k;
+          g.beginPath(); g.moveTo(cx + Math.cos(a - bw)*Ro, cy + Math.sin(a - bw)*Ro); g.lineTo(cx + Math.cos(a)*tip, cy + Math.sin(a)*tip);
+          g.lineTo(cx + Math.cos(a + bw)*Ro, cy + Math.sin(a + bw)*Ro); g.closePath(); g.fillStyle = col(['#ffffff','#1a1a1a'], 0.8); g.fill(); }
         // the time along the arc: clockwise with tops out on the top half; anticlockwise with feet out on the bottom half
         const top = Math.cos(deg*DEG) >= 0;                                // 9 → 12 → 3
         g.fillStyle = col(['#f4f1ea','#151515']);
@@ -8612,6 +8616,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.41', ['Arc: a small point on the time box’s outer edge marks exactly where it is.']],
   ['6.40', ['Arc: the time box follows the hour hand, once round every 12 hours.']],
   ['6.39', ['Arc: rain splashes off its time box and snow collects on top of it.']],
   ['6.38', ['New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand.']],

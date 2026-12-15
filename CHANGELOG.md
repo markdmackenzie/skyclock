@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.41**
+- Arc: a small point on the time box’s outer edge marks exactly where it is.
+
 **6.40**
 - Arc: the time box follows the hour hand, once round every 12 hours.
 
