@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.59**
+- Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app.
+
 **6.58**
 - New: About this app, a link at the bottom of the panel, opens a page describing the clock and all its features.
 

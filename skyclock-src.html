@@ -890,7 +890,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.58 · 2026-12-15';
+const BUILD = '6.59 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2183,10 +2183,8 @@ function layout(){
   const vw = window.innerWidth; let vh = window.innerHeight;
   // 5.97: on an iPhone home-screen web app innerHeight can come back short of the screen (seen after returning to the
   // app), which left a black band over the home-indicator strip. There the page always fills the screen, so use it.
-  if(navigator.standalone && screen.width && screen.height){
-    const land = vw > vh, sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    if(Math.abs(sw - vw) < 2 && sh > vh && sh - vh < 140) vh = sh;
-  }
+  // 6.59: retired — with the solid status bar (6.55) the page is the screen less the status bar, and taking the whole
+  // screen's height made the sky and the panel a status bar too tall (the bottom of Settings out of reach).
   // 6.04: home-screen only. In a Safari tab clientHeight can be taller than what Safari shows (the toolbar's room), which
   // put the horizon and the bottom of the sky out of sight.
   if(navigator.standalone) vh = Math.max(vh, document.documentElement.clientHeight || 0);
@@ -8815,6 +8813,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.59', ['Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app.']],
   ['6.58', ['New: About this app, a link at the bottom of the panel, opens a page describing the clock and all its features.']],
   ['6.57', ['You can scroll to the very bottom of the Settings panel again (the page was a status bar taller than the screen since 6.55).']],
   ['6.56', ['The status bar now follows the colour of the sky as it changes, and turns navy in the location picker (it was set once, at launch).']],

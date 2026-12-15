@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.59",
+"items": [
+"Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app."
+]
+},
+{
 "build": "6.58",
 "items": [
 "New: About this app, a link at the bottom of the panel, opens a page describing the clock and all its features."
