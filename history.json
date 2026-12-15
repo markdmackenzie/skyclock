@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.69",
+"items": [
+"Aurora’s shooting-star second hand is half as opaque."
+]
+},
+{
 "build": "6.68",
 "items": [
 "Celestial’s Apollo spacecraft orbits just outside the dial."
