@@ -806,7 +806,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
-<div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="gpCv"></canvas><div class="gpCap" id="gpCap1">From below the orbits · Sun at the top</div><div id="gpFace"></div><div class="gpCap" id="gpCap2">As seen from Earth · west to the right</div></div>
+<div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
 <div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
@@ -969,7 +969,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.85 · 2026-12-15';
+const BUILD = '6.86 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7385,9 +7385,7 @@ const GalPage = (()=>{
     // the Sun, off the top of the overhead view: a warm glow on the page itself
     el.style.background = `radial-gradient(${Math.round(o.s*1.1)}px ${Math.round(o.s*0.75)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(o.y - o.s*0.25)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
     Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
-    const c1 = $('gpCap1'), c2 = $('gpCap2');
-    Object.assign(c1.style, { top: (o.y + o.s + 2) + 'px', left: o.x + 'px', right: 'auto', width: o.s + 'px' });
-    Object.assign(c2.style, { top: (f.y + f.h + 2) + 'px', left: f.x + 'px', right: 'auto', width: f.w + 'px' });
+    // (6.86: no captions under the views)
   }
   function overhead(t){
     const S = lay.o.s, C = S/2, moons = Sky.galilean(t), psi = moons[0].psi, K = S*0.45/27.5;   // 27.5 Jupiter radii to the edge
@@ -7399,10 +7397,15 @@ const GalPage = (()=>{
     // the orbits, faint
     g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
     for(const m of moons){ g.beginPath(); g.arc(C, C, m.r*K, 0, Math.PI*2); g.stroke(); }
-    // toward the Earth (ψ from the Sun's direction): a small mark at the rim
-    { const a = (-psi)*DEG, r0 = 26.9*K + 8, ex = C + Math.sin(a)*r0, ey = C - Math.cos(a)*r0;
-      g.fillStyle = 'rgba(120,180,255,0.85)'; g.beginPath(); g.arc(ex, ey, 3, 0, Math.PI*2); g.fill();
-      g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(150,195,255,0.8)'; g.fillText('EARTH', ex + 6, ey); }
+    // 6.86: toward the Earth (ψ from the Sun's direction): a slim arrow just outside Callisto's orbit (the Earth itself is
+    // far too far away to draw at this scale)
+    { const a = (-psi)*DEG, ux = Math.sin(a), uy = -Math.cos(a), r0 = 26.9*K + 4, r1 = Math.min(C - 3, r0 + Math.max(16, S*0.06));
+      const x0 = C + ux*r0, y0 = C + uy*r0, x1 = C + ux*r1, y1 = C + uy*r1, hl = 6, hw = 3;
+      g.strokeStyle = 'rgba(140,190,255,0.85)'; g.fillStyle = 'rgba(140,190,255,0.85)'; g.lineWidth = 1.2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux*hl*0.6, y1 - uy*hl*0.6); g.stroke();
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux*hl - uy*hw, y1 - uy*hl + ux*hw); g.lineTo(x1 - ux*hl + uy*hw, y1 - uy*hl - ux*hw); g.closePath(); g.fill();
+      g.font = '300 10px Oswald, sans-serif'; g.textBaseline = 'middle'; g.textAlign = ux >= 0 ? 'left' : 'right'; g.fillStyle = 'rgba(150,195,255,0.8)';
+      g.fillText('TO EARTH', (x0 + x1)/2 + (ux >= 0 ? 7 : -7), (y0 + y1)/2); }
     // Jupiter: lit on the Sun's side
     const jg = g.createLinearGradient(C, C - jr, C, C + jr); jg.addColorStop(0, '#e6c296'); jg.addColorStop(0.55, '#b48a5c'); jg.addColorStop(1, '#3a2a1c');
     g.fillStyle = jg; g.beginPath(); g.arc(C, C, jr, 0, Math.PI*2); g.fill();
@@ -9377,9 +9380,10 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.86', ['Jupiter’s moons: a slim arrow shows the direction of Earth (instead of a dot that looked far too close); no captions under the views.']],
   ['6.85', ['Fixed: the Missed alarm notice’s OK button could ignore a tap on the iPhone; a tap outside the box closes it too.']],
   ['6.84', ['ISS tracker: switching between keeping the Earth or the ISS still glides both views to their new place and eases them in to land.']],
-  ['6.83', ['New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and the way to Earth, and below it the view from Earth, larger.']],
+  ['6.83', ['New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and an arrow toward Earth, and below it the view from Earth, larger.']],
   ['6.82', ['ISS tracker: the globe and the map now always agree (one centre for both); the globe shows one orbit from now, solid on the near side and dotted behind; tick marks at each hour of your time, bigger every three hours; a third tab, the hand, lets you drag the globe or the map and both turn together; the tab icons are a little globe with your red dot and the station itself; the numbers below hold still and say “miles”.', 'Full history fills 80% of the screen and closes with × at the top.']],
   ['6.81', ['ISS tracker: your location isn’t drawn on the globe when it’s on the far side.']],
   ['6.80', ['ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it.']],

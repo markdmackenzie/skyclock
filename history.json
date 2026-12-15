@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.86",
+"items": [
+"Jupiter’s moons: a slim arrow shows the direction of Earth (instead of a dot that looked far too close); no captions under the views."
+]
+},
+{
 "build": "6.85",
 "items": [
 "Fixed: the Missed alarm notice’s OK button could ignore a tap on the iPhone; a tap outside the box closes it too."
@@ -12,7 +18,7 @@
 {
 "build": "6.83",
 "items": [
-"New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and the way to Earth, and below it the view from Earth, larger."
+"New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and an arrow toward Earth, and below it the view from Earth, larger."
 ]
 },
 {
