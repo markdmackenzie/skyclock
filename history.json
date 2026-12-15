@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.89",
+"items": [
+"Aviator’s jet has its lights: red on the left wingtip, green on the right, and a flashing white strobe on the tail."
+]
+},
+{
 "build": "6.87",
 "items": [
 "ISS tracker: pull the globe down or push it up to tilt it, with the same pause at level as the location picker."

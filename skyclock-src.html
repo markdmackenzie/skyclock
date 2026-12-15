@@ -866,7 +866,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>24-hour faces.</b> 24 Hour turns its one hand once a day, matching the sky’s day and night; 24 Hour Simple shows only a turning two-hour window of the dial.</li>
       <li><b>12 Hour Simple.</b> A window on a 12-hour dial turns with a short spade hour hand; an orange ball keeps the seconds.</li>
       <li><b>Digital faces.</b> LED, LCD (with seconds and the day) and Flip, whose cards flip over each minute.</li>
-      <li><b>Second hands with character.</b> A jet trailing a vapour trail on Aviator, a shooting star on Aurora, a swallow on Deco, the Space Shuttle on LED, Sputnik in 3D on LCD, Apollo on Celestial, and astronaut Bruce McCandless on Flip, orbiting in 3D: small and far off at 12, swinging close at 6.</li>
+      <li><b>Second hands with character.</b> A jet with navigation lights and a strobe, trailing a vapour trail, on Aviator, a shooting star on Aurora, a swallow on Deco, the Space Shuttle on LED, Sputnik in 3D on LCD, Apollo on Celestial, and astronaut Bruce McCandless on Flip, orbiting in 3D: small and far off at 12, swinging close at 6.</li>
       <li><b>Ink that reads on any sky.</b> Numerals, hands and labels take one light or dark tone chosen from the sky behind them, so the clock stays readable from noon through twilight to midnight.</li>
       <li><b>Style picker.</b> Step through the faces live on the clock itself, or tap View all to see every face at once as live tiles; choose Large or Small and how the second hand moves: sweep, tick or off.</li>
       <li><b>Random face daily.</b> At 3 AM the clock fades to a new face and size, so it stays fresh.</li>
@@ -970,7 +970,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.87 · 2026-12-15';
+const BUILD = '6.89 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6324,6 +6324,8 @@ const ClockStyles = (()=>{
     return false;
   }
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  /** 6.88: '#rrggbb' between a and b (f 0..1) */
+  const mixHex = (a, b, f) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v)*Math.max(0, Math.min(1, f))).toString(16).padStart(2, '0')).join(''); };
   // ---- drawing kit (set up per frame by draw) ----
   let g, cx, cy, k, T = 0, A = 1;
   const DEG2 = Math.PI/180, ang = d => (d - 90)*DEG2;
@@ -6600,7 +6602,20 @@ const ClockStyles = (()=>{
         at(a); g.translate(0, -R*k); g.rotate(Math.PI/2); g.globalAlpha = A;
         const hh = 21*k,   /* 6.67: a quarter smaller */ ww = hh*JET.naturalWidth/JET.naturalHeight; g.imageSmoothingQuality = 'high';
         g.shadowColor = 'rgba(0,0,0,0.3)'; g.shadowBlur = 2.5*k; g.shadowOffsetX = 0.8*k; g.shadowOffsetY = 1.2*k;
-        g.drawImage(JET, -ww/2, -hh/2, ww, hh); g.restore(); },
+        g.drawImage(JET, -ww/2, -hh/2, ww, hh);
+        // 6.89: its lights — red on the left wingtip, green on the right, and a white strobe on the tail (a double flash
+        // every 1.2 s), each with a small glow (image coordinates: nose up, wingtips ±0.46 of the width, 0.155 back)
+        g.shadowColor = 'transparent'; g.globalAlpha = A;
+        const lamp = (x, y, r, c, glow) => { const gr = g.createRadialGradient(x, y, 0, x, y, r*glow);
+          gr.addColorStop(0, c.replace('A', '0.85')); gr.addColorStop(1, c.replace('A', '0'));
+          g.fillStyle = gr; g.beginPath(); g.arc(x, y, r*glow, 0, Math.PI*2); g.fill();
+          g.fillStyle = c.replace('A', '1'); g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); };
+        const lr = Math.max(0.7, 0.75*k);
+        lamp(-0.455*ww, 0.155*hh, lr, 'rgba(255,40,30,A)', 3.2);
+        lamp(0.455*ww, 0.155*hh, lr, 'rgba(40,255,90,A)', 3.2);
+        { const ph = (performance.now() % 1200)/1200, on = ph < 0.05 || (ph > 0.12 && ph < 0.17);
+          if(on) lamp(0, 0.40*hh, lr*1.1, 'rgba(255,255,255,A)', 5); Render.mark(30); }
+        g.restore(); },
       cap(){ hub(3, ['#f6f6f2','#161616']); } },
     { id:'neon', name:'Neon', note:'Glowing bars, no numerals',
       markers(){ for(let i = 0; i < 12; i++){ const a = ang(i*30), r0 = i % 3 ? 86 : 78;
@@ -6914,18 +6929,21 @@ const ClockStyles = (()=>{
         if(!hm.h24){ g.fillStyle = col(on, 0.9); g.beginPath(); g.arc(x0 + W + 2*k, y0 + (hm.pm ? dh - 2*k : 2*k), 1.5*k, 0, Math.PI*2); g.fill(); }   // AM/PM dot, like the old ones
         if(!dimmed()) Render.mark(2); } },
     { id:'lcd', name:'LCD', note:'Modern LCD, with Sputnik in orbit', digital:true, seconds:true,
-      draw(w){ const hm = hhmm(w), ink = '#1b2219', ghost = 'rgba(27,34,25,0.07)';
+      draw(w){ const hm = hhmm(w), nd = NightDim.d, ink = mixHex('#1b2219', '#b9dcaa', nd), ghost = nd > 0.5 ? 'rgba(185,220,170,0.018)' : 'rgba(27,34,25,0.07)';
+        const ia = 1 + 1.8*nd;                                             // (the face's dimming was set for the bright display: lift the lit digits)
+        // 6.88: dimmed at night, a backlit look — soft green digits on a dark display (dark digits on a dimmed light-green
+        // display had no contrast left: the time vanished)
         sputnik(w, false);                                                 // 6.72: the far half of its orbit, behind the box
         const dw = 12*k, dh = 21*k, th = 2.3*k, gap = 3.2*k, colW = 5*k, sw = 7*k, sh = 12*k, showS = !dimmed();   // 6.73: the seconds digits stay with the second hand Off (that turns off Sputnik only)
         const W = 4*dw + 3*gap + colW + gap + (showS ? 3*k + 2*sw + 1.6*k : 0), x0 = cx - W/2, y0 = cy - dh/2 + 3*k;
         const b = box(), px = b.x, py = b.y, pw = b.w, ph = b.h;
-        const gr = g.createLinearGradient(0, py, 0, py + ph); gr.addColorStop(0, col('#c9d2bd', 0.95)); gr.addColorStop(1, col('#a9b59c', 0.95));
-        rrect(px, py, pw, ph, 3*k, gr, col('#5d6656', 0.8));
+        const gr = g.createLinearGradient(0, py, 0, py + ph); gr.addColorStop(0, col(mixHex('#c9d2bd', '#121812', nd), 0.95)); gr.addColorStop(1, col(mixHex('#a9b59c', '#0c110c', nd), 0.95));
+        rrect(px, py, pw, ph, 3*k, gr, col(mixHex('#5d6656', '#3c4a3a', nd), 0.8));
         let x = x0;
-        hm.d.forEach((dg, i) => { seg7(x, y0, dw, dh, th, dg, col(ink), ghost, 0.09); x += dw + gap; if(i === 1){ colon(x + colW/2 - gap/2, y0, dh, 1*k, col(ink)); x += colW; } });
+        hm.d.forEach((dg, i) => { seg7(x, y0, dw, dh, th, dg, col(ink, ia), ghost, 0.09); x += dw + gap; if(i === 1){ colon(x + colW/2 - gap/2, y0, dh, 1*k, col(ink, ia)); x += colW; } });
         if(showS){ const s2 = String(Math.floor(w.s)).padStart(2, '0'); x += 3*k - gap;
-          for(const c of s2){ seg7(x, y0 + dh - sh, sw, sh, 1.2*k, +c, col(ink), ghost, 0.09); x += sw + 1.6*k; } }
-        g.fillStyle = col(ink); g.font = `600 ${3.6*k}px Oswald, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top';
+          for(const c of s2){ seg7(x, y0 + dh - sh, sw, sh, 1.2*k, +c, col(ink, ia), ghost, 0.09); x += sw + 1.6*k; } }
+        g.fillStyle = col(ink, ia); g.font = `600 ${3.6*k}px Oswald, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top';
         if(!hm.h24) g.fillText(hm.pm ? 'PM' : 'AM', px + 5*k, py + 3*k);
         g.textAlign = 'right'; g.fillText(['SUN','MON','TUE','WED','THU','FRI','SAT'][w.dow], px + pw - 5*k, py + 3*k);
         sputnik(w, true); } },                                             // 6.72: the near half, in front
@@ -9397,6 +9415,8 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.89', ['Aviator’s jet has its lights: red on the left wingtip, green on the right, and a flashing white strobe on the tail.']],
+  ['6.88', ['Frost on the digital clocks stays in the corners and is lighter, so the time always shows.', 'LCD, dimmed at night, turns to soft green digits on a dark display (the digits used to disappear).']],
   ['6.87', ['ISS tracker: pull the globe down or push it up to tilt it, with the same pause at level as the location picker.']],
   ['6.86', ['Jupiter’s moons: a slim arrow shows the direction of Earth (instead of a dot that looked far too close); no captions under the views.']],
   ['6.85', ['Fixed: the Missed alarm notice’s OK button could ignore a tap on the iPhone; a tap outside the box closes it too.']],
@@ -10868,7 +10888,7 @@ const Frost = (()=>{
     g.save(); g.beginPath(); g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, r); g.arcTo(0, h, 0, 0, r); g.arcTo(0, 0, w, 0, r); g.closePath(); g.clip();
     for(const [px, py] of [[0, 0], [w, 0], [0, h], [w, h]]){   // the pale haze
       const R = Math.max(1, a*0.55*w), gr = g.createRadialGradient(px, py, 0, px, py, R);
-      gr.addColorStop(0, `rgba(235,242,250,${(0.42*Math.min(1, a*1.6)).toFixed(3)})`); gr.addColorStop(1, 'rgba(235,242,250,0)');
+      gr.addColorStop(0, `rgba(235,242,250,${(0.26*Math.min(1, a*1.6)).toFixed(3)})`); gr.addColorStop(1, 'rgba(235,242,250,0)');   // 6.88: lighter (was 0.42)
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
     const sx = w, sy = w;                                      // pattern units → px (box is 1 wide)
@@ -10887,9 +10907,9 @@ const Frost = (()=>{
     draw(g, b, A){
       const now = performance.now(), dt = last ? Math.min(5, (now - last)/1000) : 0; last = now;
       const wx = LocGadget.liveWeather, f = this.testF != null ? this.testF : (wx && wx.f != null ? wx.f : 50);
-      let target = Math.max(0, Math.min(1, (32 - f)/18)), rate = 1/90;
+      let target = Math.max(0, Math.min(0.62, (32 - f)/18)), rate = 1/90;   // 6.88: at most 0.62 — frost stays in the corners, the time always shows
       const de = (now - demoAt)/1000;                          // 4.99: menu demo — creeps in over ~8 s, holds, melts
-      if(demoAt && de < 30){ if(de < 22){ target = Math.max(target, 1); rate = 1/8; } else rate = 1/6; } else demoAt = 0;
+      if(demoAt && de < 30){ if(de < 22){ target = Math.max(target, 0.62); rate = 1/8; } else rate = 1/6; } else demoAt = 0;
       if(Math.abs(target - amt) > 0.002){ amt += Math.sign(target - amt)*Math.min(Math.abs(target - amt), dt*rate); if(Math.abs(target - amt) > 0.002) Render.mark(demoAt ? 15 : 2); }
       else if(demoAt) Render.mark(2);
       if(amt < 0.01) return;
