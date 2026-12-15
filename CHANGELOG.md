@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.79**
+- The ISS flat map shows one orbit: from where the station is now, round the next orbit.
+
 **6.78**
 - ISS tracker: two tabs between the views choose what stays still: the Earth (centred on you, with the ISS moving round it) or the ISS (kept in the centre while the globe and map turn beneath it).
 
