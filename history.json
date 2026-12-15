@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.49",
+"items": [
+"On Flip, the astronaut’s orbit is flatter, like a plane seen from 20° above: at 12 he skims just above the cards instead of riding high over them."
+]
+},
+{
 "build": "6.48",
 "items": [
 "Neon’s second dot rides the edge of the dial, centred on it."

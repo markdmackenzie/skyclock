@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.48 · 2026-12-15';
+const BUILD = '6.49 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6623,7 +6623,10 @@ const ClockStyles = (()=>{
           if((z > 0) !== front) return;
           const lo = Math.log(1/3), hi = Math.log(sm ? 3 : 3.5), sc = Math.exp(lo + (hi - lo)*(z + 1)/2);
           const r = 84*k, hh = (sm ? 16 : 20)*k*sc, ww = hh*MMU.naturalWidth/MMU.naturalHeight;
-          const rx = sm ? 70*k : r, ry = sm ? 42*k : r;   /* 5.47: a wider loop */            // 5.43: Small: a snug loop round the box, so he stays on screen in the corner
+          // 6.49: a flat orbit, as seen from 20° above its plane: the far half only rises sin 20° ≈ 0.34 of the way (so at
+          // 12 he skims just above the cards); the near half, closer to us, opens out further, as perspective does, and
+          // keeps him (at his biggest) clear below the cards. Small keeps a snug loop round the box.
+          const rx = sm ? 70*k : r, ry = (z < 0 ? (sm ? 26 : 29) : (sm ? 50 : 58))*k;
           g.save(); g.globalAlpha = A*(1 - NightDim.d)*(0.72 + 0.28*(z + 1)/2);
           g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 3*k*sc; g.shadowOffsetX = 0.8*k*sc; g.shadowOffsetY = 1.2*k*sc;
           g.imageSmoothingQuality = 'high';
@@ -8648,6 +8651,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.49', ['On Flip, the astronaut’s orbit is flatter, like a plane seen from 20° above: at 12 he skims just above the cards instead of riding high over them.']],
   ['6.48', ['Neon’s second dot rides the edge of the dial, centred on it.']],
   ['6.47', ['Face tweaks: a new swallow on Deco; Aviator has a smaller dial and a jet twice the size, lume green with a dark outline, trailing a vapour trail; Neon’s second dot is twice the size and the neon glows are smooth instead of stepped; 12 Hour Simple’s numerals all match; the Space Shuttle (LED) and Apollo (Celestial) are bigger; Regent’s second arc is gold; Folio’s second is a red dot on the ring of dots; Pebble’s hour dots all match; Bauhaus’s yellow dot is twice the size.']],
   ['6.46', ['On Flip, the astronaut now orbits in 3D: small and far off at 12, swinging out toward you to about three and a half times his size at 6, in front of the flip cards on the near half and behind them on the far half.']],
