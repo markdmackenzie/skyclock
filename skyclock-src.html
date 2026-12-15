@@ -945,7 +945,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.79 · 2026-12-15';
+const BUILD = '6.80 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7225,6 +7225,8 @@ const IssPage = (()=>{
       const mw = aw, mh = mw/2, gs = Math.min(aw, ah - mh - info - gap), y0 = top + Math.max(0, (ah - (gs + gap + mh + info))/2);   // centred
       lay = { gx: x0 + aw/2, gy: y0 + gs/2, gr: gs/2*0.92, mx: x0, my: y0 + gs + gap, mw, mh, iy: y0 + gs + gap + mh + 10, tx: x0 + aw/2, ty: y0 + gs + gap/2, vert: false };
     }
+    // 6.80: a divider midway between the globe's edge and the map, with the tabs centred on it
+    if(lay.vert) lay.tx = (lay.gx + lay.gr + lay.mx)/2; else lay.ty = (lay.gy + lay.gr + lay.my)/2;
     tabs.style.left = lay.tx + 'px'; tabs.style.top = lay.ty + 'px'; tabs.classList.toggle('vert', lay.vert);
   }
   function draw(){
@@ -7257,6 +7259,10 @@ const IssPage = (()=>{
       const txt = `${behind ? 'Behind the globe · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${met ? Math.round(hkm) + ' km' : Math.round(hkm/1.609344) + ' mi'} up  ·  ${met ? (Math.round(kmh/100)*100).toLocaleString('en-US') + ' km/h' : (Math.round(kmh/1.609344/100)*100).toLocaleString('en-US') + ' mph'}`;
       g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `300 ${W < 400 ? 13 : 15}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
       g.fillText(txt, L_.vert ? W/2 : L_.gx, L_.iy); }
+    // 6.80: the divider between the views (the tabs sit on it)
+    g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.beginPath();
+    if(L_.vert){ g.moveTo(L_.tx, L_.my - 10); g.lineTo(L_.tx, L_.my + L_.mh + 10); } else { g.moveTo(L_.mx, L_.ty); g.lineTo(L_.mx + L_.mw, L_.ty); }
+    g.stroke();
     // the map
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(L_.mx, L_.my, L_.mw, L_.mh, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.clip();
     IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, mode === 'iss' && s0 ? s0[1] : 0); g.restore();
@@ -9209,6 +9215,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.80', ['ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it.']],
   ['6.79', ['The ISS flat map shows one orbit: from where the station is now, round the next orbit.']],
   ['6.78', ['ISS tracker: two tabs between the views choose what stays still: the Earth (centred on you, with the ISS moving round it) or the ISS (kept in the centre while the globe and map turn beneath it).']],
   ['6.77', ['New: an ISS ground-track map in the ISS card and the panel’s ISS section, showing the last orbit, the next one, where the station is now and where you are. Tap it for the full tracker: the globe above, the map below.']],

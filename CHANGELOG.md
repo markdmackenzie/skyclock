@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.80**
+- ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it.
+
 **6.79**
 - The ISS flat map shows one orbit: from where the station is now, round the next orbit.
 
