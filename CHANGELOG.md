@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.39**
+- Arc: rain splashes off its time box and snow collects on top of it.
+
 **6.38**
 - New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand.
 

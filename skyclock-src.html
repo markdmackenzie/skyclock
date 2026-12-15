@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.38 · 2026-12-15';
+const BUILD = '6.39 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6369,6 +6369,9 @@ const ClockStyles = (()=>{
         const half = (tw/2 + pad*1.6)/Rm;                                  // the box's half-width, as an angle
         // the box: an arc-shaped band from the rim inward, just big enough for the time
         g.beginPath(); g.arc(cx, cy, Ro, a - half, a + half); g.arc(cx, cy, Ri, a + half, a - half, true); g.closePath();
+        // 6.39: its corners, for rain and snow (HandWx uses whichever edge faces up)
+        const P = (r, t) => [cx + Math.cos(t)*r, cy + Math.sin(t)*r];
+        this._box = { o0: P(Ro, a - half), o1: P(Ro, a + half), i0: P(Ri, a - half), i1: P(Ri, a + half), k, at: performance.now() };
         g.fillStyle = col(['#ffffff','#ffffff'], 0.14); g.fill();
         g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.55); g.lineWidth = Math.max(1/L.dpr, 0.5*k); g.stroke();
         // the time along the arc: clockwise with tops out on the top half; anticlockwise with feet out on the bottom half
@@ -6690,6 +6693,8 @@ const ClockStyles = (()=>{
     get is24(){ return !!active().day24; },
     /** 6.35: the radius (dial units) of a line drawn at the rim — only faces that draw one (Deco, Neon Modern, the 24 and 12 Hour faces); 0 otherwise */
     get rim(){ const s = active(); return (!s.digital && s.rim) || 0; },
+    /** 6.39: Arc's time box as drawn last frame ({o0, o1, i0, i1} corners), or null */
+    get arcBox(){ const s = active(); return s.id === 'arc' && s._box && performance.now() - s._box.at < 500 ? s._box : null; },
     /** 5.31: Bubble's bubbles as drawn last frame ({key, x, y, R}), or null on other faces */
     get bubbles(){ const s = active(); if(s.id !== 'bubble' || !s._geo) return null; const now = performance.now();
       return Object.entries(s._geo).filter(([, b]) => now - b.at < 600).map(([key, b]) => ({ key, x: b.x, y: b.y, R: b.R })); },
@@ -8607,6 +8612,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.39', ['Arc: rain splashes off its time box and snow collects on top of it.']],
   ['6.38', ['New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand.']],
   ['6.37', ['Tapping SETTINGS on the tab under the clock opens the panel on Settings.', 'The panel’s tabs never run under the close button: they stack when there isn’t room.']],
   ['6.36', ['In the location picker, Current location is named after the nearest town (with its state), not the nearest big city.']],
@@ -10016,9 +10022,9 @@ const HAND_GEO = {
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
   let wind = { f:0, side:0 }, sloughT = 0;               // 4.97: wind strength 0–1 and which way it blows across the screen (−1 left … +1 right)
-  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB), bh: new Float32Array(NB), bm: new Float32Array(NB), bs: new Float32Array(NB), rim: new Float32Array(NB) };   // (4.96: b = the digital box's top; 5.31: bh/bm/bs = Bubble's bubbles)
+  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB), bh: new Float32Array(NB), bm: new Float32Array(NB), bs: new Float32Array(NB), rim: new Float32Array(NB), ab: new Float32Array(NB) };   // (4.96: b = the digital box's top; 5.31: bh/bm/bs = Bubble's bubbles)
   const ARC = 78*DEG;                                        // 5.31: a bubble's snow cap spans ±78° from its top
-  let geo = [], last = performance.now(), slideT = { h:0, m:0 };
+  let geo = [], last = performance.now(), slideT = { h:0, m:0, ab:0 };
   /** hour and minute hands this frame (same geometry as walnutHand) */
   function update(st){
     const { cx, cy, R } = L, k = R/100, w = st.wall, sec = w.s, min = w.m + sec/60, hr = (w.h%12) + min/60;
@@ -10029,6 +10035,14 @@ const HandWx = (()=>{
       wind.side = Math.sin(to) >= 0 ? 1 : -1; }
     // 6.35: a face that draws a line at its rim: rain plinks off its top, and a thin line of snow settles there
     if(ClockStyles.rim && !Sim.hideSec) geo.push({ key:'rim', circle: true, rim: true, cx, cy, R: ClockStyles.rim*k, k, slope: 0, c: 1, sn: 0, capMax: 1.4 });
+    // 6.39: Arc's time box — rain splashes off, and snow collects on, whichever of its edges faces up
+    { const ab = ClockStyles.arcBox;
+      if(ab){ const E = [['o', ab.o0, ab.o1], ['i', ab.i0, ab.i1], ['s0', ab.o0, ab.i0], ['s1', ab.o1, ab.i1]];
+        let best = null; for(const e of E){ const my = (e[1][1] + e[2][1])/2; if(!best || my < best.my) best = { e, my }; }
+        const [id, p0, p1] = best.e, [x0, y0, x1, y1] = p0[0] <= p1[0] ? [...p0, ...p1] : [...p1, ...p0];
+        if(abEdge !== id){ abEdge = id; const b = snow.ab; for(let i = 0; i < NB; i++){ if(b[i] > 0.3) clumps.push({ x: x0 + (x1 - x0)*i/(NB - 1), y: y0 + (y1 - y0)*i/(NB - 1), vx: 0, vy: 4*k, r: Math.min(2, 0.4 + b[i]*0.4)*k }); b[i] = 0; } }   // the box turned: what sat on the old edge falls
+        const len = Math.hypot(x1 - x0, y1 - y0) || 1, c = (x1 - x0)/len, sn = (y1 - y0)/len;
+        geo.push({ key:'ab', c, sn, x0, y0, x1, y1, hw: 0.4*k, k, slope: Math.abs(sn) }); } }
     const bb = ClockStyles.bubbles;
     if(bb){ for(const b of bb) geo.push({ key: b.key, circle: true, cx: b.x, cy: b.y, R: b.R, k, slope: 0, c: 1, sn: 0 }); return; }   // 5.31
     const bx = ClockStyles.digitalBox;
@@ -10047,7 +10061,7 @@ const HandWx = (()=>{
     }
   }
   /** where a point falling from ya to yb at x meets a hand's upper edge, or null */
-  let asFlake = false;
+  let asFlake = false, abEdge = '';
   function cross(x, ya, yb){
     for(const g of geo){
       if(g.circle){ const dx = x - g.cx; if(Math.abs(dx) > g.R*0.97) continue;   // 5.31: the bubble's upper surface (plus any snow on it)

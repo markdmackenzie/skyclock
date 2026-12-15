@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.39",
+"items": [
+"Arc: rain splashes off its time box and snow collects on top of it."
+]
+},
+{
 "build": "6.38",
 "items": [
 "New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand."
