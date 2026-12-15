@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.63",
+"items": [
+"Wiper settings mention that the wiper only comes out when there’s rain or snow on the glass."
+]
+},
+{
 "build": "6.62",
 "items": [
 "Night dimming: the double-tap always works, and the clock now dims by itself at night after 4 minutes untouched. The Auto-dim settings link in Settings turns this off or sets the minutes.",

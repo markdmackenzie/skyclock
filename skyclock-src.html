@@ -914,7 +914,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.62 · 2026-12-15';
+const BUILD = '6.63 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7038,7 +7038,7 @@ const OptDialog = (()=>{
       blurb:'You can always dim the clock yourself: just double-tap it any time after dark. Double-tap again, or wait for dawn, to bring it back.',
       get: ()=> NightDim.auto, set: v => NightDim.setAuto(v), getMin: ()=> NightDim.autoMin, setMin: m => NightDim.setAutoMin(m) },
     wipe: { title:'WIPER', on:'Wipe the glass automatically', min:'Every',
-      blurb:'You can wipe the glass whenever you like: just swipe across the clock.',
+      blurb:'You can wipe the glass whenever you like: just swipe across the clock. The wiper only comes out when there’s rain or snow on the glass to clear.',
       get: ()=> Glass.autoWipe, set: v => Glass.setAutoWipe(v), getMin: ()=> Glass.wipeMin, setMin: m => Glass.setWipeMin(m) } };
   let k = null;
   const $o = id => document.getElementById(id);
@@ -8879,6 +8879,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.63', ['Wiper settings mention that the wiper only comes out when there’s rain or snow on the glass.']],
   ['6.62', ['Night dimming: the double-tap always works, and the clock now dims by itself at night after 4 minutes untouched. The Auto-dim settings link in Settings turns this off or sets the minutes.', 'Wiper settings (a link under Rain and snow): turn the automatic wipe off, or choose how often it wipes.']],
   ['6.61', ['About this app: the compass (not shown at present) is no longer listed.']],
   ['6.60', ['The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it).']],
