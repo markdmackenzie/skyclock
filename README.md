@@ -40,3 +40,11 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 ## Test bench
 
 Add `?bench` to the address (or Settings → Test bench) for time, place and weather controls and a live performance readout in the top-left corner. Nothing changed there is saved.
+
+## iPhone status bar (6.55)
+
+Sky Clock no longer uses `apple-mobile-web-app-status-bar-style: black-translucent`. Since iOS 26.1, Home Screen web apps
+drawn under the status bar get a grey scrim from iOS that no page code can remove (WebKit bug 317153; Apple has
+deprecated the key). The status bar is now solid and takes `theme-color`, which `StatusBarTone` keeps matched to the top
+row of the sky (every 4 s) or to the location picker's navy while it is open. iOS reads the status-bar style when the
+app is added to the Home Screen, so an existing install must be removed and added again to pick up the change.

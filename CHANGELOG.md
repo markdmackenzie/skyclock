@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.55**
+- The grey fade at the top of the screen is gone: the status bar is now solid, matched to the colour of the sky (or the location picker). Remove Sky Clock from your Home Screen and add it again for this to take effect.
+
 **6.54**
 - Another try at the grey fade at the top of the location picker: a solid strip behind the status bar, and the picker tells iOS it is dark.
 

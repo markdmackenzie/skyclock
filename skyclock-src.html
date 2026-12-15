@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#050a18">
+<!-- 6.55: no black-translucent status bar — since iOS 26.1 iOS lays its own grey scrim over a page drawn under the
+     status bar, and nothing in the page can turn it off (WebKit 317153: Apple deprecates the key). The status bar is
+     now solid, in theme-color, which StatusBarTone keeps matched to the top of the sky. -->
+<meta name="theme-color" content="#050a18" id="tcMeta">
 <meta name="color-scheme" content="normal" id="csMeta">   <!-- 6.54: switched to dark while the location picker is open (light status-bar text, no light fade) -->
 <!-- Favicon from the original Sky Clock project; the home-screen icon is the same art as a 180 px PNG next to this file -->
 <!-- 6.44: Jupiter (NASA/STScI Hubble, OPAL) with hands at 10:10 (6.50: walnut, like the clock's day hands; 6.51: a JPEG, a quarter of the size) --><link rel="icon" type="image/jpeg" sizes="64x64" href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABAAEADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAABggABQcEAwn/xAAzEAABAwQABAMHAwQDAAAAAAABAgMEAAUGEQcSIUEiMWETFFFScYGxMpGhCBUWQjPB0f/EABgBAAMBAQAAAAAAAAAAAAAAAAECBAMA/8QAIxEAAgICAQQCAwAAAAAAAAAAAAECEQMSIQQiQVETMWGB8P/aAAwDAQACEQMRAD8ATKpUq7xPHJ2QTQ1HQQ0D4168vQUG0lbCk26RTIQpaglCSpR8gBsmraHi+QS0hTFqkqB7lPL+a37CuHEG3MIX7uhTnTmUodT960GFjbTbY0zoD4Cop9bFPtRusHsUOViWSRkFbtnlco7pTzfiqZxtbSyhxCkLHmlQ0RTxjHGlp5SlsnW6Esw4bWm+MKTJhJ5gPC6kaWn6GhHrlfcgvp34FHqUW8RMFumITAXkqeguK00/y9/lV8D+aEqtjJSVonaadM6bZEcnz2YbI8bqwkenrTW8K8GiwrYy0lABIGz60u3CmJ73lKPihGx9aafHYFz91QllbyQOyDqkzNKPKsfGufujqwnIcMu+XzcRTPkwbvEkKYSzMSGxJUk6PsyfP0B0SOoBrXY2IqOgl0DQ7pBNY5mHCn/OIwXMi+7XNAAYnt+FxOvIL+cfXqOxFUNq4jcSOE9zj2PiO3IuFqKuSLdQC9zAeQUr/fQ7HSwPmqJfG1zB2UuMr4kMX/h5I0qRseiUg0N563j2IWZV1yS9sW6IOiVOqHM4R/qhI6rPoAaEhxezXNHl27hVjqbgvfK9eZDSm4Mcn5QrqtQ+H8Guuy8JrjFvacmy99/LcmIB98uPKtmOfgy3vlQAfTp6U2uBRvRi1kutkZzLhXXiKl4Ixhy34i42sGTcyUypJ14VtNj9AB0dndKxlFnk2DIJtnlf8sV0tk/MOyvuNH719DMgZvahyyR01sFojQ+tJv8A1O273PPmZB1zSYiSojuUqKd/tr9qrwuOvaqJ8l7csGeEkxETLG+fyWnQ+xpwsLuEVxlALS1jQ2EqFIrbZTkGezLb/U0sK+vpTX8K8ng3C0MuobQ7tI2kLAP8mtGrQowVok29aAosv63r9QPWre8W3GcjsMix3q0yZ8CWnlWw4Byq7gjRBBB6gjqKA7LdoRKCq1Pb1raFAf8AdEkW4wFBQXargB+kBBGx37Gp5cfTX9+jSK9l/jTGOYlj8ey2e3qg26GPZtMgjSN7PxJUSSTvvXnOy218ykt7JQdEFYGj3B9aHJ/9xdbSIDj7LvMSXHGxvl7DoemvSvCQzbHI6TcoYkykjxvcnKpX1IPWpvlzSnqlS98UUKGFQ2k7/CJkOTwXUKCByjW+qwaS3+p+6s3DiA0yyQUxoiUq0fJSlFWv2IpmeIF/x+wWSZcZEZuOywgk76qV8APUnQH1pH8jur97vsy7Sejsp0uEdkjskegGh9qvxbKPcyOejl22V9EOGZVOxuaHGSXI6j42j+R60PVKcA0mDcTLPcWEJ9sltfTmQoaUDWj27KLapKVJeJ6aPQUiyFrbUFoUpKh5EHRFW8PKchiJCWLtJSB2Kub81hLE/BopryPArJ4AT0krAHoP/aEs04oWKxRlLlXHawPA0hKStX0FKfKy7JZKCh28yuU9kq5fxqqV1xbqytxalrPmpR2TXRxO+WByXgMeJvEC65rOHtipi3tKJZj82+vzK+J/gUGVKlbiH//Z">
@@ -753,10 +755,22 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.54 · 2026-12-15';
+const BUILD = '6.55 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
-const StatusBarTone = { dark(on){ const m = document.getElementById('csMeta'); if(m) m.content = on ? 'dark' : 'normal';
-  document.documentElement.style.colorScheme = on ? 'dark' : ''; } };
+const StatusBarTone = (()=>{ let picker = false, last = '';
+  const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c; };
+  /** 6.55: the solid status bar takes theme-color: keep it the colour of the top of the sky (every few seconds), or the picker's */
+  function tick(){ try{
+      if(picker) return set('#080c14');
+      const cv = document.getElementById('stage'); if(!cv || !cv.width) return;
+      const d = cv.getContext('2d').getImageData(0, 0, cv.width, 1).data; let r = 0, g = 0, b = 0, n = 0;
+      for(let i = 0; i < d.length; i += 16){ r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      if(n) set('#' + [r, g, b].map(v => Math.round(v/n).toString(16).padStart(2, '0')).join(''));
+    }catch(_){} }
+  setInterval(tick, 4000); setTimeout(tick, 600);
+  return { dark(on){ picker = on; const m = document.getElementById('csMeta'); if(m) m.content = on ? 'dark' : 'normal';
+    document.documentElement.style.colorScheme = on ? 'dark' : ''; tick(); } };
+})();
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8664,6 +8678,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.55', ['The grey fade at the top of the screen is gone: the status bar is now solid, matched to the colour of the sky (or the location picker). Remove Sky Clock from your Home Screen and add it again for this to take effect.']],
   ['6.54', ['Another try at the grey fade at the top of the location picker: a solid strip behind the status bar, and the picker tells iOS it is dark.']],
   ['6.53', ['The location picker’s background is solid, so iOS no longer lays a grey fade behind the status bar at the top.']],
   ['6.52', ['More face tweaks: a smaller Shuttle (LED) and Apollo (Celestial); Regent’s second arc runs from the minute marks to the dial’s edge; Aviator’s vapour trail starts a little behind the jet; Folio’s red dot is twice the size; Arc’s digits stay put as they change; the 24 Hour faces’ ball is orange.']],
