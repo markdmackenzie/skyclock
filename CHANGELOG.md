@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.44**
+- A new icon: Jupiter, from a Hubble photograph, with cream hands at ten past ten.
+
 **6.43**
 - The location globe opens the picker on the first tap, even as the labels fade.
 - A random clock face no longer flashes a full-size dial before the new one appears.

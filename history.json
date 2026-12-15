@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.44",
+"items": [
+"A new icon: Jupiter, from a Hubble photograph, with cream hands at ten past ten."
+]
+},
+{
 "build": "6.43",
 "items": [
 "The location globe opens the picker on the first tap, even as the labels fade.",
