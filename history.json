@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.87",
+"items": [
+"ISS tracker: pull the globe down or push it up to tilt it, with the same pause at level as the location picker."
+]
+},
+{
 "build": "6.86",
 "items": [
 "Jupiter’s moons: a slim arrow shows the direction of Earth (instead of a dot that looked far too close); no captions under the views."

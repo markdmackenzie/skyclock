@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.87**
+- ISS tracker: pull the globe down or push it up to tilt it, with the same pause at level as the location picker.
+
 **6.86**
 - Jupiter’s moons: a slim arrow shows the direction of Earth (instead of a dot that looked far too close); no captions under the views.
 
