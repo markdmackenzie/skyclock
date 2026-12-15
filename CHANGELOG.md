@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.56**
+- The status bar now follows the colour of the sky as it changes, and turns navy in the location picker (it was set once, at launch).
+
 **6.55**
 - The grey fade at the top of the screen is gone: the status bar is now solid, matched to the colour of the sky (or the location picker). Remove Sky Clock from your Home Screen and add it again for this to take effect.
 

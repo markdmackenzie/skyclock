@@ -45,6 +45,8 @@ Add `?bench` to the address (or Settings → Test bench) for time, place and wea
 
 Sky Clock no longer uses `apple-mobile-web-app-status-bar-style: black-translucent`. Since iOS 26.1, Home Screen web apps
 drawn under the status bar get a grey scrim from iOS that no page code can remove (WebKit bug 317153; Apple has
-deprecated the key). The status bar is now solid and takes `theme-color`, which `StatusBarTone` keeps matched to the top
-row of the sky (every 4 s) or to the location picker's navy while it is open. iOS reads the status-bar style when the
+deprecated the key). The status bar is now solid. WebKit colours it from a fixed bar at the top edge (it does not read
+`theme-color` there), so 6.56 adds `#sbTint`: an 11px full-width fixed strip that declares a background colour but paints
+nothing (`background-clip: text`). `StatusBarTone` sets that colour to the top row of the sky every 2 s, or to the
+location picker's navy while it is open. iOS reads the status-bar style when the
 app is added to the Home Screen, so an existing install must be removed and added again to pick up the change.

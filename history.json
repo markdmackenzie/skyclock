@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.56",
+"items": [
+"The status bar now follows the colour of the sky as it changes, and turns navy in the location picker (it was set once, at launch)."
+]
+},
+{
 "build": "6.55",
 "items": [
 "The grey fade at the top of the screen is gone: the status bar is now solid, matched to the colour of the sky (or the location picker). Remove Sky Clock from your Home Screen and add it again for this to take effect."
