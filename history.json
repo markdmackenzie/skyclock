@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.42",
+"items": [
+"Alarm editor: Repeat and Sound line up on the left."
+]
+},
+{
 "build": "6.41",
 "items": [
 "Arc: a small point on the time box’s outer edge marks exactly where it is."

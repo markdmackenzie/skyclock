@@ -486,7 +486,7 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #alarmPage #acGrid button.on{border-color:#ffc93c !important;background:rgba(255,201,60,0.12)}
 #apBtns{display:flex;gap:10px;margin-top:12px}
 /* 5.97: repeat */
-#alarmPage .apRepBtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 4px 2px;border:none !important;border-top:1px solid rgba(255,255,255,0.08) !important;border-radius:0;text-align:left;font-family:inherit}
+#alarmPage .apRepBtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 0 2px;   /* 6.42: no side padding — REPEAT lines up with SOUND */border:none !important;border-top:1px solid rgba(255,255,255,0.08) !important;border-radius:0;text-align:left;font-family:inherit}
 .apRepBtn span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.6)}
 .apRepBtn b{flex:1;font-weight:300;font-size:15px;color:#fff;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .apRepBtn b::after{content:' ›';color:rgba(255,255,255,0.5)}
@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.41 · 2026-12-15';
+const BUILD = '6.42 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -8616,6 +8616,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.42', ['Alarm editor: Repeat and Sound line up on the left.']],
   ['6.41', ['Arc: a small point on the time box’s outer edge marks exactly where it is.']],
   ['6.40', ['Arc: the time box follows the hour hand, once round every 12 hours.']],
   ['6.39', ['Arc: rain splashes off its time box and snow collects on top of it.']],

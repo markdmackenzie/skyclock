@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.42**
+- Alarm editor: Repeat and Sound line up on the left.
+
 **6.41**
 - Arc: a small point on the time box’s outer edge marks exactly where it is.
 
