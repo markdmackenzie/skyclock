@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.77",
+"items": [
+"New: an ISS ground-track map in the ISS card and the panel’s ISS section, showing the last orbit, the next one, where the station is now and where you are. Tap it for the full tracker: the globe above, the map below."
+]
+},
+{
 "build": "6.76",
 "items": [
 "Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front."

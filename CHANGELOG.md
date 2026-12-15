@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.77**
+- New: an ISS ground-track map in the ISS card and the panel’s ISS section, showing the last orbit, the next one, where the station is now and where you are. Tap it for the full tracker: the globe above, the map below.
+
 **6.76**
 - Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front.
 

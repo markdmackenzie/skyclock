@@ -214,6 +214,16 @@ html.lt .lpSun .apV{font-size:18px}
 #lpWx{font-size:12px;color:rgba(255,255,255,0.7);margin-top:1px;line-height:1.35}
 #lpHint{font-size:9px;color:rgba(255,255,255,0.25);margin-top:10px;letter-spacing:.06em;line-height:1.5}
 /* Tap a body → info overlay (styling from the original project's popup) */
+/* 6.77: the ISS ground-track map (in the ISS card and panel section) and the full tracker page */
+.issMap{display:block;width:100%;aspect-ratio:2/1;margin-top:10px;border-radius:8px;background:#10203a;cursor:pointer;touch-action:manipulation}
+.issMapHint{font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,0.45);text-align:center;margin-top:4px;text-transform:uppercase}
+html.lt .issMapHint{font-size:14px}
+#issPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
+#issPage.open{display:block}
+#ipHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;
+  padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
+#ipHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
+#ipCv{position:absolute;left:0;top:0;display:block}
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
   background:rgba(12,18,28,0.80);border:1px solid rgba(255,255,255,0.12);border-radius:8px;
   padding:10px 12px;min-width:160px;width:max-content;max-width:min(360px, calc(100vw - 16px));
@@ -767,6 +777,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
@@ -843,6 +854,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
       <li><b>Tap for details.</b> Tap a planet, the moon, the sun, the Space Station or a Starlink train for rise and set times, distance, phase, constellation and its next notable event.</li>
       <li><b>Space Station passes.</b> Visible passes are predicted from the station’s current orbit, with alerts at 60, 30, 10 and 5 minutes and the station crossing the sky in real time.</li>
+      <li><b>ISS tracker.</b> The ISS card and panel show its ground track on a world map: the last orbit, the next one, where it is now and where you are. Tap the map for a full tracker with a globe above and the map below.</li>
       <li><b>Starlink trains.</b> Newly launched satellites glide across as a line of dots.</li>
       <li><b>Accuracy.</b> Checked against professional data: the moon within about an arcminute, planets within two, rise and set times within about 30 seconds.</li>
     </ul>
@@ -926,7 +938,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.76 · 2026-12-15';
+const BUILD = '6.77 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2439,7 +2451,7 @@ const UI = (()=>{
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles, #issPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
       // 4.38: + test bench bar (first tap on a tab was lost on iOS)
     if(skip && skip(e)) return;
     // 5.59: a touch on the clock wakes the labels when it lifts, and only if it didn't move — so a swipe (the rain wiper)
@@ -3260,7 +3272,9 @@ const GeoData = (()=>{
     }
   };
 })();
-const Globe = (()=>{
+/* 6.77: a factory, so the ISS tracker's big globe has its own cache (one shared cache made the corner globe and the
+   tracker rebuild each other every frame) */
+function makeGlobe(){
   let base = null, baseKey = '', cv = null, cvKey = '';
   const landFrac = (lat, lon)=> GeoData.landFrac(lat, lon), sunVec = t => GeoData.sunVec(t);
   const landRGB  = lat => { const a = Math.abs(lat); return a > 78 ? [215,225,235] : a > 68 ? [140,135,118] : [55,72,38]; };
@@ -3317,7 +3331,8 @@ const Globe = (()=>{
       return cv;
     }
   };
-})();
+}
+const Globe = makeGlobe();
 
 /* WMO weather codes (Open-Meteo) → label and emoji (3.77) */
 const Weather = {
@@ -4044,8 +4059,13 @@ const ISS = (()=>{
     if(!e.off){ ctx.beginPath(); ctx.arc(e.x, e.y, 3.5*s, 0, Math.PI*2); ctx.stroke(); }
     ctx.restore();
   }
+  /** 6.77: the point on the Earth under the station at time t: [lat°, lon°] (geodetic) */
+  function sub(t){ if(!sat) return null;
+    const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
+    const x = cg*r[0] + sg*r[1], y = -sg*r[0] + cg*r[1], z = r[2], e2 = F84*(2 - F84);
+    return [Math.atan2(z, Math.hypot(x, y)*(1 - e2))/DEG, Math.atan2(y, x)/DEG]; }
   return {
-    draw,
+    draw, sub,
     drawAlert: st => { if(sat && st.loc){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
     get passes(){ return demo ? [] : passes; },
     /** 4.44: the animations menu — a random pass that rises 10 s from now, alert and all */
@@ -4985,7 +5005,7 @@ const AstroPanel = (()=>{
                   ['Speed', speed(i.height), 'Orbit', `${period(i.height)} min`]);
         if(!i.demo) rows.push(['Next', i.next ? `Visible pass ${when(i.next.start)}` : 'No visible pass in the next 10 days']);
         rows.push(['Distance', fmtDistance(i.range)]);
-        parts.push(sec(hdr(ICONS.iss(), 'International Space Station', i.demo ? 'Space station · demo pass' : 'Space station · crewed') + grid(rows)));
+        parts.push(sec(hdr(ICONS.iss(), 'International Space Station', i.demo ? 'Space station · demo pass' : 'Space station · crewed') + grid(rows) + IssMap.html));   // 6.77: + the ground track
       }
     }
     if(only && /^starlink:/.test(only)){
@@ -5016,7 +5036,7 @@ const AstroPanel = (()=>{
       }
       const ageD = (now - ISS.tleEpoch)/86400000;
       if(ageD >= 1.5) h += grid([['Orbit data', `${Math.round(ageD)} days old${ageD > 7 ? ' — times may be off' : ''}`]]);   // only when not current (3.70)
-      parts.push(sec(h));
+      h += IssMap.html; parts.push(sec(h));   // 6.77: + the ground track
     }
     return `<div class="ap${cols === 2 ? ' c2' : ''}">${parts.join(SEP)}</div>` + (only ? '' : SEP);
     };
@@ -7102,6 +7122,139 @@ const StylePicker = (()=>{
   return { open, close, goTo, get isOpen(){ return isOpen; } };
 })();
 
+/* ════════════════════════════════════════════════════════════════════
+   6.77: ISS GROUND TRACK — an equirectangular world map (latitude and longitude as a plain grid) with night shaded
+   for now, the station's track over the last orbit (solid) and the next (dashed), where it is now, and where you
+   are. Drawn into any canvas with class "issMap" (the ISS card and the panel's ISS section): repainted every
+   second while one is on screen. Tapping one opens the full tracker (IssPage). Position from the app's own orbit
+   (SGP4 on the ISS TLE), so it works offline and agrees with the pass predictions.
+   NETWORK: fresh TLEs come from celestrak etc. (GitHub Pages only; the built-in TLE elsewhere).
+   ════════════════════════════════════════════════════════════════════ */
+const IssMap = (()=>{
+  const ORBIT = 92.9*60000;
+  let land = null, night = null, nightAt = 0;
+  /** the land mask as a 1440×720 picture (ocean / land), built once */
+  function landPic(){
+    if(land || !GeoData.land) return land;
+    const W = 1440, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), id = g.createImageData(W, H), d = id.data, m = GeoData.land;
+    for(let i = 0; i < W*H; i++){ const on = (m[i >> 3] >> (7 - (i & 7))) & 1, o = i*4;
+      if(on){ d[o] = 62; d[o + 1] = 82; d[o + 2] = 64; } else { d[o] = 18; d[o + 1] = 36; d[o + 2] = 62; } d[o + 3] = 255; }
+    g.putImageData(id, 0, 0); return land = c; }
+  /** night: a soft dark overlay where the sun is down (recomputed once a minute) */
+  function nightPic(t){
+    if(night && Math.abs(t - nightAt) < 60000) return night;
+    const W = 180, H = 90; if(!night){ night = document.createElement('canvas'); night.width = W; night.height = H; }
+    const g = night.getContext('2d'), id = g.createImageData(W, H), d = id.data, sv = GeoData.sunVec(t);
+    for(let y = 0; y < H; y++){ const la = (90 - (y + 0.5)*180/H)*DEG, cl = Math.cos(la), sl = Math.sin(la);
+      for(let x = 0; x < W; x++){ const lo = (-180 + (x + 0.5)*360/W)*DEG, cz = cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + sl*sv[2];
+        const o = (y*W + x)*4; d[o] = 2; d[o + 1] = 4; d[o + 2] = 12; d[o + 3] = Math.round(150*Math.max(0, Math.min(1, (0.06 - cz)/0.16))); } }
+    g.putImageData(id, 0, 0); nightAt = t; return night; }
+  /** the track as screen polylines, broken where it crosses the date line */
+  function track(t0, t1, P){
+    const out = []; let cur = [], px = null;
+    for(let t = t0; t <= t1; t += 30000){ const s = ISS.sub(t); if(!s) break; const p = P(s[0], s[1]);
+      if(px != null && Math.abs(p[0] - px) > 0.5*P.W){ if(cur.length > 1) out.push(cur); cur = []; }
+      cur.push(p); px = p[0]; }
+    if(cur.length > 1) out.push(cur); return out; }
+  function line(g, segs){ for(const s of segs){ g.beginPath(); s.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); } }
+  /** the map into canvas context g at x, y, w × h (CSS px) */
+  function draw(g, x, y, w, h, t){
+    const P = (la, lo) => [x + (lo + 180)/360*w, y + (90 - la)/180*h]; P.W = w;
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    const lp = landPic(); if(lp){ g.imageSmoothingEnabled = true; g.drawImage(lp, x, y, w, h); } else { g.fillStyle = '#12243e'; g.fillRect(x, y, w, h); }
+    g.drawImage(nightPic(t), x, y, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.09)'; g.lineWidth = 1;                       // graticule every 30°
+    for(let lo = -150; lo < 180; lo += 30){ const a = P(0, lo)[0]; g.beginPath(); g.moveTo(a, y); g.lineTo(a, y + h); g.stroke(); }
+    for(let la = -60; la <= 60; la += 30){ const b = P(la, 0)[1]; g.strokeStyle = la ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(x, b); g.lineTo(x + w, b); g.stroke(); }
+    const lw = Math.max(1.2, w/320); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(255,201,60,0.92)'; g.lineWidth = lw; line(g, track(t - ORBIT, t, P));
+    g.setLineDash([lw*3, lw*3]); g.strokeStyle = 'rgba(255,201,60,0.55)'; line(g, track(t, t + ORBIT, P)); g.setLineDash([]);
+    const loc = State.loc; if(loc){ const [hx, hy] = P(loc.lat, loc.lon), r = Math.max(3, w/150);   // you
+      g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = Math.max(1, r*0.35); g.beginPath(); g.arc(hx, hy, r, 0, Math.PI*2); g.fill(); g.stroke(); }
+    const s = ISS.sub(t); if(s){ const [ix, iy] = P(s[0], s[1]), r = Math.max(6, w/42);                    // the station now
+      const gl = g.createRadialGradient(ix, iy, 0, ix, iy, r*1.8); gl.addColorStop(0, 'rgba(255,225,140,0.45)'); gl.addColorStop(1, 'rgba(255,225,140,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(ix, iy, r*1.8, 0, Math.PI*2); g.fill();
+      g.save(); g.translate(ix, iy); ISS.icon(g, r*0.8, 'rgba(255,225,140,0.98)'); g.restore(); }
+    g.restore(); }
+  function paint(cv){
+    const r = cv.getBoundingClientRect(); if(r.width < 20) return;
+    const d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
+    if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); draw(g, 0, 0, r.width, r.height, nowMs()); }
+  const all = ()=> document.querySelectorAll('canvas.issMap');
+  setInterval(()=>{ for(const cv of all()) if(cv.offsetParent) paint(cv); }, 1000);
+  new MutationObserver(()=>{ for(const cv of all()) if(!cv.dataset.p && cv.offsetParent){ cv.dataset.p = 1; paint(cv); } })
+    .observe(document.body, { childList:true, subtree:true });
+  // a tap on the map opens the full tracker (pointerup: the first tap on iOS must act)
+  let down = null;
+  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('canvas.issMap') ? { x:e.clientX, y:e.clientY } : null; }, true);
+  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
+    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('canvas.issMap')){ e.preventDefault(); IssPage.open(); } }, true);
+  return { draw, paint, html: '<canvas class="issMap" aria-label="ISS ground track — tap for the full tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
+})();
+
+/* 6.77: ISS TRACKER — a full page: the globe on top (like the old ISS tracker: sunlit, the station's track over it,
+   where it is now and where you are), the ground-track map below (side by side in landscape). For now both views
+   are fixed (the globe faces your longitude) and the station moves across them; view locks come next. */
+const IssPage = (()=>{
+  const el = $('issPage'), cv = $('ipCv'), g = cv.getContext('2d'), globe = makeGlobe();
+  let isOpen = false, timer = 0, W = 0, H = 0, dpr = 1, lay = null;
+  function layout(){
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    const sf = readSafe(), top = 48 + sf.t, pad = 12, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad, x0 = sf.l + pad, info = 40;
+    if(W >= H*1.15){                                           // landscape: globe left, map right
+      const gs = Math.min(ah - info, aw*0.42), mw = aw - gs - pad, mh = Math.min(mw/2, ah - info);
+      lay = { gx: x0 + gs/2, gy: top + (ah - info)/2, gr: gs/2*0.92, mx: x0 + gs + pad, my: top + (ah - info - mh)/2, mw: mh*2, mh, iy: top + ah - info + 10 };
+    } else {                                                   // portrait: globe on top, map below
+      const mw = aw, mh = mw/2, gs = Math.min(aw, ah - mh - info - pad), y0 = top + Math.max(0, (ah - (gs + info + pad + mh))/2);   // centred
+      lay = { gx: x0 + aw/2, gy: y0 + gs/2, gr: gs/2*0.92, mx: x0, my: y0 + gs + info + pad, mw, mh, iy: y0 + gs + 8 };
+    }
+  }
+  function draw(){
+    const t = nowMs(), loc = State.loc, L_ = lay; if(!loc || !L_) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    // the globe: centred on your longitude, equator level (the corner globe's renderer, bigger)
+    const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: loc.lon }, S, t), R = L_.gr, cx = L_.gx, cy = L_.gy;
+    const halo = g.createRadialGradient(cx, cy, R*0.98, cx, cy, R*1.12); halo.addColorStop(0, 'rgba(120,170,255,0.35)'); halo.addColorStop(1, 'rgba(120,170,255,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, R*1.12, 0, Math.PI*2); g.fill();
+    g.drawImage(gc, cx - S/dpr/2, cy - S/dpr/2, S/dpr, S/dpr);
+    const l0 = loc.lon*DEG, P = (la, lo) => { const a = la*DEG, b = lo*DEG - l0; return [cx + R*Math.cos(a)*Math.sin(b), cy - R*Math.sin(a), Math.cos(a)*Math.cos(b)]; };
+    const seg = (t0, t1, col, dash) => { g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = Math.max(1.5, R/110); g.lineCap = 'round'; g.beginPath(); let pen = false;
+      for(let tt = t0; tt <= t1; tt += 30000){ const s = ISS.sub(tt); if(!s) break; const p = P(s[0], s[1]);
+        if(p[2] < 0){ pen = false; continue; } pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = true; }
+      g.stroke(); g.setLineDash([]); };
+    seg(t - 92.9*60000, t, 'rgba(255,201,60,0.92)'); seg(t, t + 92.9*60000, 'rgba(255,201,60,0.55)', [5, 5]);
+    { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
+      g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(h[0], h[1], r, 0, Math.PI*2); g.fill(); g.stroke(); }
+    const s = ISS.sub(t);
+    if(s && P(s[0], s[1])[2] >= 0){ const p = P(s[0], s[1]), r = Math.max(9, R/14), far = false;   // (behind the Earth: not drawn — the facts line says so)
+      g.save();
+      const gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r*1.9); gl.addColorStop(0, 'rgba(255,225,140,0.45)'); gl.addColorStop(1, 'rgba(255,225,140,0)');
+      if(!far){ g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r*1.9, 0, Math.PI*2); g.fill(); }
+      g.translate(p[0], p[1]); ISS.icon(g, r*0.8, 'rgba(255,225,140,0.98)'); g.restore(); }
+    // a line of facts between the views
+    if(s){ const i = ISS.info(t, loc), ns = (v, p, n) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? p : n}`;
+      const hkm = i ? i.height : 420, kmh = Math.sqrt(398600.4418/(6378.137 + hkm))*3600, met = Units.metric();
+      const behind = P(s[0], s[1])[2] < 0;
+      const txt = `${behind ? 'Behind the globe · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${met ? Math.round(hkm) + ' km' : Math.round(hkm/1.609344) + ' mi'} up  ·  ${met ? (Math.round(kmh/100)*100).toLocaleString('en-US') + ' km/h' : (Math.round(kmh/1.609344/100)*100).toLocaleString('en-US') + ' mph'}`;
+      g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `300 ${W < 400 ? 13 : 15}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillText(txt, W >= H*1.15 ? W/2 : L_.gx, L_.iy); }
+    // the map
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(L_.mx, L_.my, L_.mw, L_.mh, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.clip();
+    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(L_.mx + 0.5, L_.my + 0.5, L_.mw - 1, L_.mh - 1, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.stroke();
+  }
+  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); layout(); draw(); timer = setInterval(draw, 500);
+    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
+  function close(){ isOpen = false; el.classList.remove('open'); clearInterval(timer); StatusBarTone.dark(false); }
+  $('ipClose').addEventListener('click', close);
+  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
+  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  return { open, close, get isOpen(){ return isOpen; } };
+})();
+
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
    the window (portrait, landscape or any desktop size). Each tile is the face drawn over the sky behind the clock as it
    is now (the stored sky: colour, stars, planets, Moon; no weather), with its second hand moving as set. The three
@@ -9040,6 +9193,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.77', ['New: an ISS ground-track map in the ISS card and the panel’s ISS section, showing the last orbit, the next one, where the station is now and where you are. Tap it for the full tracker: the globe above, the map below.']],
   ['6.76', ['Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front.']],
   ['6.75', ['About this app: the title and close button stay at the top while you scroll.']],
   ['6.74', ['New: View all, in the clock style picker, shows every clock style at once as live tiles over today’s sky. Tap one to go back to the picker with it chosen.']],
