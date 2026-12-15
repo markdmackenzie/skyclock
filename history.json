@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.58",
+"items": [
+"New: About this app, a link at the bottom of the panel, opens a page describing the clock and all its features."
+]
+},
+{
 "build": "6.57",
 "items": [
 "You can scroll to the very bottom of the Settings panel again (the page was a status bar taller than the screen since 6.55)."
