@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.66**
+- Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p).
+
 **6.65**
 - Arc: just a faint hint of a rim, and an a or p after the time in 12-hour mode.
 

@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.66",
+"items": [
+"Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p)."
+]
+},
+{
 "build": "6.65",
 "items": [
 "Arc: just a faint hint of a rim, and an a or p after the time in 12-hour mode."

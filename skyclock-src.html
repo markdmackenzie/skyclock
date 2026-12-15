@@ -914,7 +914,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.65 · 2026-12-15';
+const BUILD = '6.66 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6575,14 +6575,18 @@ const ClockStyles = (()=>{
         g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); g.restore(); },
       hour(){}, 
       minute(){ const w = State.wall, t = TimeFmt.h24 ? `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`
-                                                     : `${(w.h % 12) || 12}:${String(w.m).padStart(2, '0')}${w.h < 12 ? 'a' : 'p'}`;   // 6.65: a or p in 12-hour time
+                                                     : `${(w.h % 12) || 12}:${String(w.m).padStart(2, '0')}`;
+        const suf = TimeFmt.h24 ? '' : (w.h < 12 ? 'AM' : 'PM');          // 6.66: a small, lighter AM/PM after the time in 12-hour mode
         const deg = ((w.h % 12) + w.m/60 + w.s/3600)*30, a = ang(deg);    // 6.40: the box's centre follows the hour hand: once round every 12 hours
         const fs = 13*k, pad = 3.2*k, Ro = 99*k, Ri = Ro - fs - 2*pad, Rm = (Ro + Ri)/2;
         g.save(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
         // 6.52: every digit gets the same slot (the widest digit's) and sits centred in it, so the digits never shift as
         // they change and the box only resizes when the hour goes between one digit and two
         const dw = Math.max(...'0123456789'.split('').map(d => g.measureText(d).width));
-        const ws = [...t].map(ch => /\d/.test(ch) ? dw : g.measureText(ch).width), tw = ws.reduce((x, y) => x + y, 0);
+        const ws = [...t].map(ch => /\d/.test(ch) ? dw : g.measureText(ch).width);
+        const sfs = 6.2*k, sgap = 1.8*k, sw = suf ? (g.font = `400 ${sfs}px Oswald, sans-serif`, g.measureText(suf).width) : 0;
+        g.font = `300 ${fs}px Oswald, sans-serif`;
+        const tw = ws.reduce((x, y) => x + y, 0) + (suf ? sgap + sw : 0);
         const half = (tw/2 + pad*1.6)/Rm;                                  // the box's half-width, as an angle
         // the box: an arc-shaped band from the rim inward, just big enough for the time
         g.beginPath(); g.arc(cx, cy, Ro, a - half, a + half); g.arc(cx, cy, Ri, a + half, a - half, true); g.closePath();
@@ -6603,6 +6607,9 @@ const ClockStyles = (()=>{
           g.save(); g.translate(cx + Math.cos(mid)*Rm, cy + Math.sin(mid)*Rm); g.rotate(top ? mid + Math.PI/2 : mid - Math.PI/2);
           g.fillText(t[i], 0, 0.5*k); g.restore();
           p += (top ? 1 : -1)*ws[i]/Rm; }
+        if(suf){ p += (top ? 1 : -1)*sgap/Rm; const mid = p + (top ? 1 : -1)*sw/2/Rm;   // sitting on the digits' baseline
+          g.save(); g.translate(cx + Math.cos(mid)*Rm, cy + Math.sin(mid)*Rm); g.rotate(top ? mid + Math.PI/2 : mid - Math.PI/2);
+          g.font = `400 ${sfs}px Oswald, sans-serif`; g.fillStyle = col(['#f4f1ea','#151515'], 0.6); g.fillText(suf, 0, 0.5*k + 0.36*(fs - sfs)); g.restore(); }
         g.restore(); },
       second(a){ stick(a, 66, 0, 0.6, ['#ffffff','#1e1e1e'], 'round'); },
       cap(){ hub(1.6, ['#ffffff','#1e1e1e']); } },
@@ -8891,6 +8898,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.66', ['Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p).']],
   ['6.65', ['Arc: just a faint hint of a rim, and an a or p after the time in 12-hour mode.']],
   ['6.64', ['Aurora’s second hand is a shooting star: an outlined star with three arced trails streaming behind it.']],
   ['6.63', ['Wiper settings mention that the wiper only comes out when there’s rain or snow on the glass.']],
