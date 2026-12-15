@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.54",
+"items": [
+"Another try at the grey fade at the top of the location picker: a solid strip behind the status bar, and the picker tells iOS it is dark."
+]
+},
+{
 "build": "6.53",
 "items": [
 "The location picker’s background is solid, so iOS no longer lays a grey fade behind the status bar at the top."

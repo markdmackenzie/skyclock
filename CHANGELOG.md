@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.54**
+- Another try at the grey fade at the top of the location picker: a solid strip behind the status bar, and the picker tells iOS it is dark.
+
 **6.53**
 - The location picker’s background is solid, so iOS no longer lays a grey fade behind the status bar at the top.
 
