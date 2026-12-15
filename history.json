@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.68",
+"items": [
+"Celestial’s Apollo spacecraft orbits just outside the dial."
+]
+},
+{
 "build": "6.67",
 "items": [
 "Aviator’s jet is a quarter smaller."

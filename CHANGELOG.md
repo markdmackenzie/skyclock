@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.68**
+- Celestial’s Apollo spacecraft orbits just outside the dial.
+
 **6.67**
 - Aviator’s jet is a quarter smaller.
 

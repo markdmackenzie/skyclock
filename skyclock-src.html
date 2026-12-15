@@ -914,7 +914,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.67 · 2026-12-15';
+const BUILD = '6.68 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6543,7 +6543,7 @@ const ClockStyles = (()=>{
         g.beginPath(); g.rect(-8*k, -58*k, 16*k, 16*k); g.arc(2.8*k, -52*k, 5.6*k, 0, Math.PI*2); g.fill('evenodd'); g.restore(); },
       minute(a){ const c = ['#f0cf7f','#6b4a10']; stick(a, 84, 6, 1.4, c); poly(a, [[0, -92], [2.2, -84], [0, -80], [-2.2, -84]], c); },
       second(a){ if(!CSM.complete || !CSM.naturalWidth) return;     // 5.00: the Apollo command & service module, nose first, in orbit
-        at(a); g.translate(0, -84*k); g.rotate(Math.PI/2); shadowOn(0.8); g.globalAlpha = A;
+        at(a); g.translate(0, -106*k); g.rotate(Math.PI/2); shadowOn(0.8); g.globalAlpha = A;   // 6.68: just outside the dial (edge 98; half its width ≈ 6)
         const hh = 26*k, ww = hh*CSM.naturalWidth/CSM.naturalHeight; g.imageSmoothingQuality = 'high'; g.drawImage(CSM, -ww/2, -hh/2, ww, hh); g.restore(); },
       cap(){ hub(2.2, ['#f0cf7f','#6b4a10']); } },
     // 6.16: Aurora — the northern lights fill the dial; quiet numerals at the quarters and quiet hands (6.28: dark by day, light by night, like the other faces)
@@ -8898,6 +8898,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.68', ['Celestial’s Apollo spacecraft orbits just outside the dial.']],
   ['6.67', ['Aviator’s jet is a quarter smaller.']],
   ['6.66', ['Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p).']],
   ['6.65', ['Arc: just a faint hint of a rim, and an a or p after the time in 12-hour mode.']],
