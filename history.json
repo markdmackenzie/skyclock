@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.81",
+"items": [
+"ISS tracker: your location isn’t drawn on the globe when it’s on the far side."
+]
+},
+{
 "build": "6.80",
 "items": [
 "ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it."

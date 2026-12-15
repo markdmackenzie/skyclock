@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.81**
+- ISS tracker: your location isn’t drawn on the globe when it’s on the far side.
+
 **6.80**
 - ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it.
 

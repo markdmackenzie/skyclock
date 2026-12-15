@@ -945,7 +945,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.80 · 2026-12-15';
+const BUILD = '6.81 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7237,7 +7237,8 @@ const IssPage = (()=>{
     const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: cLon }, S, t), R = L_.gr, cx = L_.gx, cy = L_.gy;
     const halo = g.createRadialGradient(cx, cy, R*0.98, cx, cy, R*1.12); halo.addColorStop(0, 'rgba(120,170,255,0.35)'); halo.addColorStop(1, 'rgba(120,170,255,0)');
     g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, R*1.12, 0, Math.PI*2); g.fill();
-    g.drawImage(gc, cx - S/dpr/2, cy - S/dpr/2, S/dpr, S/dpr);
+    g.save(); g.beginPath(); g.arc(cx, cy, R*1.04, 0, Math.PI*2); g.clip();   // 6.81: round, so the picture's own glow has no square edge
+    g.drawImage(gc, cx - S/dpr/2, cy - S/dpr/2, S/dpr, S/dpr); g.restore();
     const l0 = cLon*DEG, P = (la, lo) => { const a = la*DEG, b = lo*DEG - l0; return [cx + R*Math.cos(a)*Math.sin(b), cy - R*Math.sin(a), Math.cos(a)*Math.cos(b)]; };
     const seg = (t0, t1, col, dash) => { g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = Math.max(1.5, R/110); g.lineCap = 'round'; g.beginPath(); let pen = false;
       for(let tt = t0; tt <= t1; tt += 30000){ const s = ISS.sub(tt); if(!s) break; const p = P(s[0], s[1]);
@@ -7245,7 +7246,8 @@ const IssPage = (()=>{
       g.stroke(); g.setLineDash([]); };
     seg(t - 92.9*60000, t, 'rgba(255,201,60,0.92)'); seg(t, t + 92.9*60000, 'rgba(255,201,60,0.55)', [5, 5]);
     { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
-      g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(h[0], h[1], r, 0, Math.PI*2); g.fill(); g.stroke(); }
+      if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
+      g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(h[0], h[1], r, 0, Math.PI*2); g.fill(); g.stroke(); } }
     const s = ISS.sub(t);
     if(s && P(s[0], s[1])[2] >= 0){ const p = P(s[0], s[1]), r = Math.max(9, R/14), far = false;   // (behind the Earth: not drawn — the facts line says so)
       g.save();
@@ -9215,6 +9217,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.81', ['ISS tracker: your location isn’t drawn on the globe when it’s on the far side.']],
   ['6.80', ['ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it.']],
   ['6.79', ['The ISS flat map shows one orbit: from where the station is now, round the next orbit.']],
   ['6.78', ['ISS tracker: two tabs between the views choose what stays still: the Earth (centred on you, with the ISS moving round it) or the ISS (kept in the centre while the globe and map turn beneath it).']],
