@@ -460,6 +460,26 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #updNote,#cfNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
 #updNote.open,#cfNote.open{display:flex;animation:ntIn .3s ease-out}
+/* 6.62: the auto-dim and wiper options (from links in Settings) — the confirm dialog's look */
+#optNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
+#optNote.open{display:flex;animation:ntIn .3s ease-out}
+#opBox{width:min(330px,calc(100vw - 28px));display:flex;flex-direction:column;gap:14px;padding:20px 18px 16px;border-radius:18px;
+  background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+#opTitle{font-size:13px;letter-spacing:.35em;color:#ffc93c;text-align:center}
+.opRow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:300}
+.opRow select{height:34px;border-radius:8px;padding:0 28px 0 10px;font-family:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.22);-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-opacity='.7' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.opRow select option{color:#000}
+.opRow.off{opacity:.4;pointer-events:none}
+#opBlurb{font-family:-apple-system,system-ui,sans-serif;font-size:14px;line-height:1.45;font-weight:300;color:rgba(255,255,255,0.72);
+  padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.06)}
+#opDone{align-self:center;min-width:110px;height:38px;border-radius:10px;font-family:inherit;font-size:16px;letter-spacing:.08em;color:#1a1204;
+  background:#ffc93c;border:none;cursor:pointer}
+.setNote a{color:rgba(255,201,60,0.85);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px} html.lt #opBlurb{font-size:18px}
 #unBox,#cfBox{width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 80px);display:flex;flex-direction:column;padding:20px 18px 16px;border-radius:18px;text-align:center;
   background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #unTitle,#cfTitle{font-size:13px;letter-spacing:.35em;color:#ffc93c}
@@ -710,6 +730,11 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="arBtns"><button data-a="snooze">Snooze<small>9 min</small></button><button data-a="reset">Reset<small>tomorrow</small></button><button data-a="dismiss">Dismiss</button></div></div>
 </div>
 <div id="alarmToast" role="status"></div>
+<!-- 6.62: auto-dim / wiper options -->
+<div id="optNote" role="dialog" aria-label="Options"><div id="opBox"><div id="opTitle"></div>
+  <div class="opRow"><span id="opOnLbl"></span><label class="apSw"><input type="checkbox" id="opOn"><span></span></label></div>
+  <div class="opRow" id="opMinRow"><span id="opMinLbl"></span><select id="opMin"></select></div>
+  <div id="opBlurb"></div><button id="opDone">Done</button></div></div>
 <div id="cfNote" role="alertdialog" aria-label="Confirm"><div id="cfBox"><div id="cfTitle"></div><div id="cfMain"></div><div id="cfBtns"><button id="cfNo"></button><button id="cfYes" class="go"></button></div></div></div>
 <div id="updNote" role="alertdialog" aria-label="Update">
   <div id="unBox"><div id="unTitle">UPDATE</div><div id="unMain"></div><ul id="unList"></ul>
@@ -818,7 +843,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Rain, snow, hail and storms.</b> Falling at three depths, slanted by the wind, with lightning flickering in the clouds.</li>
       <li><b>Weather on the clock.</b> Raindrops splash off the hands, the digital boxes and the rims of faces that have one; snow settles there, slides off steep hands and blows away in the wind.</li>
       <li><b>Wet and snowy glass.</b> The glass over the clock fogs, beads and runs in rain and drifts with snow.</li>
-      <li><b>Wiper.</b> Swipe across the clock and a wiper sweeps the glass, pushing the water and snow along its edge and flinging it off at the end of each stroke; it also wipes on its own every few minutes.</li>
+      <li><b>Wiper.</b> Swipe across the clock and a wiper sweeps the glass, pushing the water and snow along its edge and flinging it off at the end of each stroke; it also wipes on its own as often as you choose.</li>
       <li><b>Fog and frost.</b> Mist forms on the dial and the second hand clears a path; frost forms on the digital faces in freezing weather.</li>
     </ul>
 
@@ -860,7 +885,7 @@ html.lt #tbEvents{font-size:16.5px}
 
     <h3>Night and battery</h3>
     <ul>
-      <li><b>Night dimming.</b> Double-tap at night for a faint sky that is easy on the eyes beside a bed; it brightens again at dawn.</li>
+      <li><b>Night dimming.</b> At night the clock dims itself to a faint sky after a few minutes untouched (you choose how many), easy on the eyes beside a bed. Double-tap to dim or brighten it any time after dark; it brightens again at dawn.</li>
       <li><b>Keep screen awake</b> while the clock is showing.</li>
       <li><b>Battery-aware drawing.</b> The clock redraws only as often as it needs to, and lightens the heaviest effects on slower devices.</li>
       <li><b>Works offline.</b> The clock and the sky never need a connection; weather and maps fall back gracefully.</li>
@@ -868,7 +893,7 @@ html.lt #tbEvents{font-size:16.5px}
 
     <h3>Settings</h3>
     <ul>
-      <li><b>Make it yours:</b> clock style, random face daily, units, 12- or 24-hour time, text size, sky labels, weather on the clock, wet glass, animations, night dimming, keeping the screen awake and where the clock opens.</li>
+      <li><b>Make it yours:</b> clock style, random face daily, units, 12- or 24-hour time, text size, sky labels, weather on the clock, wet glass and how often the wiper runs, animations, auto-dim at night and after how long, keeping the screen awake and where the clock opens.</li>
       <li><b>Restore defaults</b> resets everything after a confirmation.</li>
     </ul>
 
@@ -889,7 +914,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.61 · 2026-12-15';
+const BUILD = '6.62 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2402,7 +2427,7 @@ const UI = (()=>{
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
       // 4.38: + test bench bar (first tap on a tab was lost on iOS)
     if(skip && skip(e)) return;
     // 5.59: a touch on the clock wakes the labels when it lifts, and only if it didn't move — so a swipe (the rain wiper)
@@ -7004,6 +7029,35 @@ const AutoStyle = (()=>{
   };
 })();
 
+/* 6.62: the options behind the "Auto-dim settings" and "Wiper settings" links: an on/off switch (the same setting as
+   the switch in Settings, kept in step) and how many minutes, with a kind note on doing it by hand. */
+const OptDialog = (()=>{
+  const MINS = [1, 2, 3, 4, 5, 10, 15, 20, 30, 45, 60];
+  const KINDS = {
+    dim: { title:'AUTO-DIM', on:'Auto-dim the clock at night', min:'After this long untouched',
+      blurb:'You can always dim the clock yourself: just double-tap it any time after dark. Double-tap again, or wait for dawn, to bring it back.',
+      get: ()=> NightDim.auto, set: v => NightDim.setAuto(v), getMin: ()=> NightDim.autoMin, setMin: m => NightDim.setAutoMin(m) },
+    wipe: { title:'WIPER', on:'Wipe the glass automatically', min:'Every',
+      blurb:'You can wipe the glass whenever you like: just swipe across the clock.',
+      get: ()=> Glass.autoWipe, set: v => Glass.setAutoWipe(v), getMin: ()=> Glass.wipeMin, setMin: m => Glass.setWipeMin(m) } };
+  let k = null;
+  const $o = id => document.getElementById(id);
+  function sync(){ const K = KINDS[k]; $o('opOn').checked = K.get(); $o('opMinRow').classList.toggle('off', !K.get()); }
+  function open(kind){ k = kind; const K = KINDS[k];
+    $o('opTitle').textContent = K.title; $o('opOnLbl').textContent = K.on; $o('opMinLbl').textContent = K.min; $o('opBlurb').textContent = K.blurb;
+    const cur = K.getMin(), list = MINS.includes(cur) ? MINS : [...MINS, cur].sort((a, b) => a - b);
+    $o('opMin').innerHTML = list.map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${m} min</option>`).join('');
+    sync(); $o('optNote').classList.add('open'); }
+  function close(){ $o('optNote').classList.remove('open'); k = null; Settings.refresh(); }
+  setTimeout(()=>{
+    $o('opOn').addEventListener('change', e => { KINDS[k].set(e.target.checked); sync(); Settings.refresh(); });
+    $o('opMin').addEventListener('change', e => { KINDS[k].setMin(+e.target.value); Settings.refresh(); });
+    $o('opDone').addEventListener('click', close);
+    $o('optNote').addEventListener('click', e => { if(e.target.id === 'optNote') close(); });
+    addEventListener('keydown', e => { if(e.key === 'Escape' && k) close(); });
+  }, 0);
+  return { open, close, get isOpen(){ return !!k; } };
+})();
 const Settings = (()=>{
   let second = Store.get('secondHand', 'sweep');
   const ITEMS = [
@@ -7020,7 +7074,7 @@ const Settings = (()=>{
     { key:'weather', name:'Weather on clock', note:'Clouds, rain, snow and fog drawn on the sky',
       opts:[['on','On'], ['off','Off']],
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
-    { key:'glass', name:'Rain and snow accumulate on clock face', note:'Swipe across the clock to wipe it', opts:[['on','On'], ['off','Off']],
+    { key:'glass', name:'Rain and snow accumulate on clock face', get note(){ return 'Swipe across the clock to wipe it · <a href="#" data-opt="wipe">Wiper settings</a>'; }, opts:[['on','On'], ['off','Off']],
       get: ()=> Glass.on ? 'on' : 'off', set: v => Glass.set(v === 'on') },
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
@@ -7033,8 +7087,9 @@ const Settings = (()=>{
     { key:'bench', name:'Test bench', button:true,
       note: BENCH ? 'You’re in the test bench — nothing you change here is kept' : 'Time and weather test tools. Nothing you change there is kept',
       label: BENCH ? 'Exit' : 'Open', act: ()=> BENCH ? Bench.exit() : Bench.enter() },
-    { key:'nightDim', name:'Night dimming', note:'Double-tap the clock at night to dim it', opts:[['on','On'], ['off','Off']],
-      get: ()=> NightDim.enabled ? 'on' : 'off', set: v => NightDim.setEnabled(v === 'on') },
+    // 6.62: the double-tap always works; this is automatic dimming (minutes in its own dialog, kept in step with this switch)
+    { key:'autoDim', name:'Auto-dim clock at night', get note(){ return (NightDim.auto ? `After ${NightDim.autoMin} min without a touch` : 'Double-tap the clock at night to dim it') + ' · <a href="#" data-opt="dim">Auto-dim settings</a>'; }, opts:[['on','On'], ['off','Off']],
+      get: ()=> NightDim.auto ? 'on' : 'off', set: v => NightDim.setAuto(v === 'on') },
     { key:'awake', name:'Keep screen awake', note:'', opts:[['on','On'], ['off','Off']],   // 5.82: On first, like the others
       get: ()=> KeepAwake.on ? 'on' : 'off', set: v => KeepAwake.set(v === 'on') },
     { key:'start', name:'When the clock opens', radio:true,
@@ -7071,6 +7126,7 @@ const Settings = (()=>{
   }
   function init(){
     $('settings').addEventListener('click', e => {
+      const o = e.target.closest('a[data-opt]'); if(o){ e.preventDefault(); OptDialog.open(o.dataset.opt); return; }   // 6.62
       const b = e.target.closest('button[data-k]'); if(!b) return;
       const it = ITEMS.find(i => i.key === b.dataset.k);
       if(it.button){ it.act(); return; }
@@ -7108,8 +7164,8 @@ const Settings = (()=>{
    after sunset: the sky and weather drop to 50 % and the dial to 25 %.
    A single tap shows the labels at full brightness; it dims again as they fade.
    Double-tap again to undo. At dawn it brightens gradually (sun −10° → −2°)
-   and switches itself off. Never automatic; each night starts normal.
-   Setting 'nightDim' (on by default) turns the gesture off entirely.
+   and switches itself off. The double-tap always works (6.62); setting 'autoDim' (on by default) also dims it by
+   itself at night after 'autoDimMin' (4) minutes without a touch.
    A one-time tip offers it the first evening the clock is open after 9 pm;
    it stays until answered (or the gesture is used).
    ════════════════════════════════════════════════════════════════════ */
@@ -7117,7 +7173,8 @@ const Settings = (()=>{
 const DIM_GAIN = {meridian: 0.53, station: 0.5, regent: 0.63, pebble: 0.53, bauhaus: 0.72, kanji: 0.53, deco: 0.65, aviator: 0.36, neon: 0.89, neonmod: 0.68, folio: 0.62, minutes: 0.57, candy: 0.59, celestial: 0.93, aurora: 0.74, statement: 0.46, bubble: 0.98, h24: 0.53, h24s: 1.73, h12s: 1.34, led: 1.55, lcd: 0.68, flip: 0.56};
 const NightDim = (()=>{
   const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;            // SKY: sky labels' share when dimmed (the sky itself goes to 20 %, see frame)
-  let enabled = Store.get('nightDim', true) !== false, on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
+  // 6.62: the double-tap always works; the setting is now automatic dimming after a few minutes untouched at night
+  let enabled = true, auto = Store.get('autoDim', true) !== false, autoMin = +Store.get('autoDimMin', 4) || 4, lastTouch = performance.now(), on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
   const night = ()=> State.sun && State.sun.alt < 0;
   function set(v){ on = !!v; if(on){ UI.sleep(); Tip.hide(true); } }   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
   function tap(e){
@@ -7131,9 +7188,13 @@ const NightDim = (()=>{
     }
     last = { t, x:e.clientX, y:e.clientY };
   }
+  addEventListener('pointerdown', ()=>{ lastTouch = performance.now(); }, { capture:true, passive:true });
+  document.addEventListener('visibilitychange', ()=>{ lastTouch = performance.now(); });
   function step(now){
     const dt = lastStep ? Math.max(0, Math.min(100, now - lastStep)) : 16; lastStep = now;   // 4.89: never negative
     const sun = State.sun;
+    // 6.62: auto-dim — at night, after autoMin minutes without a touch (a touch restarts the wait; a double-tap brightens)
+    if(auto && !on && night() && now - lastTouch > autoMin*60000 && !(sun && sun.az < 180 && sun.alt >= -2)) set(true);
     // dawn: in the morning (sun in the east) brighten over −10° → −2°, then switch off
     dawn = (sun && sun.az < 180) ? 1 - sstep(-10, -2, sun.alt) : 1;
     if(on && sun && sun.az < 180 && sun.alt >= -2) on = false;
@@ -7180,7 +7241,11 @@ const NightDim = (()=>{
   return {
     tap, step,
     get enabled(){ return enabled; },
-    setEnabled(v){ enabled = !!v; Store.set('nightDim', enabled); if(!enabled){ on = false; Tip.hide(false); } },
+    setEnabled(v){ enabled = !!v; },
+    /** 6.62: automatic dimming at night after a few minutes untouched */
+    get auto(){ return auto; }, setAuto(v){ auto = !!v; Store.set('autoDim', auto); lastTouch = performance.now(); },
+    /** test hook: as if untouched for ms */ _idle(ms){ lastTouch = performance.now() - ms; },
+    get autoMin(){ return autoMin; }, setAutoMin(m){ autoMin = Math.max(1, +m || 4); Store.set('autoDimMin', autoMin); lastTouch = performance.now(); },
     get on(){ return on; },
     /** test hook: dim now, whatever the hour */ _force(v){ on = !!v; dawn = 1; },
     /** 0 = normal … 1 = fully dimmed */
@@ -8814,6 +8879,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.62', ['Night dimming: the double-tap always works, and the clock now dims by itself at night after 4 minutes untouched. The Auto-dim settings link in Settings turns this off or sets the minutes.', 'Wiper settings (a link under Rain and snow): turn the automatic wipe off, or choose how often it wipes.']],
   ['6.61', ['About this app: the compass (not shown at present) is no longer listed.']],
   ['6.60', ['The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it).']],
   ['6.59', ['Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app.']],
@@ -9561,7 +9627,8 @@ const Glass = (()=>{
   const LB = 28, spill = [];   // 6.45: bins along the wiper blade for what it pushes; what it throws off
   const CELL = 10;                                            // css px per wetness cell
   let on = Store.get('glassRain', true);
-  let AUTO_MS = 4*60000, lastWipe = 0, autoDir = 1, slow = 0, R0 = 0;
+  let AUTO_MS = (+Store.get('wipeMin', 4) || 4)*60000, autoOn = Store.get('autoWipe', true) !== false, lastWipe = 0,   // 6.62: settable
+      autoDir = 1, slow = 0, R0 = 0;
   let sn = null, flakes = [], cold = 0, smx = null, smg = null, simg = null;   // 5.64: snow on the glass
   let gW = 0, gH = 0, gw = 0, gh = 0, wet = null, beads = [], splashes = [], lastT = 0, wiper = null, img = null, mx = null, mg = null;
   /** a bead: irregular (an ellipse, tilted), as real drops on glass are */
@@ -9756,7 +9823,7 @@ const Glass = (()=>{
     // 4 minutes (counted from the last wipe, manual or automatic, or from when the glass first got wet). Dry glass: none.
     if(!anyWater) lastWipe = 0;
     else if(!lastWipe) lastWipe = now;
-    else if(!wiper && now - lastWipe >= AUTO_MS){ autoDir = -autoDir; wipe(autoDir); }
+    else if(autoOn && !wiper && now - lastWipe >= AUTO_MS){ autoDir = -autoDir; wipe(autoDir); }
     if(maxWet < 0.005 && maxSnow < 0.005 && !beads.length && !flakes.length && !wiper) return;
     if(R > 0 || wiper || flakes.length || beads.some(b => b.run)) Render.mark(wiper ? (Perf.level ? 30 : 60) : dimFps(20));   // 5.78: 20 a second; the wiper 60 (30 when frames run slow)
     const d = L.dpr, W = L.w, H = L.h, dim = Math.max(0, 1 - 2*nd);
@@ -9899,6 +9966,9 @@ const Glass = (()=>{
     snowSoak(v = 1){ grid(); cold = 1; for(let y = 0; y < gh; y++){ const fy = (y + 0.5)/gh; for(let x = 0; x < gw; x++) sn[y*gw + x] = Math.min(1, v*(0.3 + 0.75*Math.pow(fy, 1.4)) + (fy > 0.93 ? 1 : 0)); } Render.kick(); },
     get snow(){ return maxSnow; }, get cold(){ return cold; },
     /** test hook: the auto-wipe interval */ set autoMs(v){ AUTO_MS = v; },
+    /** 6.62: automatic wiping, and every how many minutes */
+    get autoWipe(){ return autoOn; }, setAutoWipe(v){ autoOn = !!v; Store.set('autoWipe', autoOn); lastWipe = 0; },
+    get wipeMin(){ return AUTO_MS/60000; }, setWipeMin(m){ AUTO_MS = Math.max(1, +m || 4)*60000; Store.set('wipeMin', AUTO_MS/60000); lastWipe = 0; },
     get wetness(){ return maxWet; }, get beads(){ return beads.length; }, get wiping(){ return !!wiper; }, get wiperAngle(){ return wiper ? wiper.cur : null; },
     get mean(){ if(!wet) return 0; let t = 0; for(const v of wet) t += v; return t/wet.length; } };
 })();

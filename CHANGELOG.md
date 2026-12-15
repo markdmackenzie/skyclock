@@ -6,6 +6,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.62**
+- Night dimming: the double-tap always works, and the clock now dims by itself at night after 4 minutes untouched. The Auto-dim settings link in Settings turns this off or sets the minutes.
+- Wiper settings (a link under Rain and snow): turn the automatic wipe off, or choose how often it wipes.
+
 **6.61**
 - About this app: the compass (not shown at present) is no longer listed.
 
