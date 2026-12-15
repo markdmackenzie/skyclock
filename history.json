@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.38",
+"items": [
+"New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand."
+]
+},
+{
 "build": "6.37",
 "items": [
 "Tapping SETTINGS on the tab under the clock opens the panel on Settings.",

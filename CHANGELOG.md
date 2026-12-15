@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.38**
+- New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand.
+
 **6.37**
 - Tapping SETTINGS on the tab under the clock opens the panel on Settings.
 - The panel’s tabs never run under the close button: they stack when there isn’t room.

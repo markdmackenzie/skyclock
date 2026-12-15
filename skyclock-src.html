@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.37 · 2026-12-15';
+const BUILD = '6.38 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6352,6 +6352,36 @@ const ClockStyles = (()=>{
       minute(a){ at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T); g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
       second(a){ at(a); g.strokeStyle = col(['#b8ffd8','#14533a'], 0.35 + 0.2*T); g.lineWidth = 0.5*k; g.beginPath(); g.moveTo(0, 12*k); g.lineTo(0, -84*k); g.stroke(); g.restore(); },
       cap(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T); g.beginPath(); g.arc(cx, cy, 1.8*k, 0, Math.PI*2); g.fill(); } },
+    /* 6.38: Arc — no disc, only a thin white rim. The time, digital, rides round the rim in a curved box (its outer edge
+       is the rim) that moves steadily with the minutes, once an hour; the time in it changes each minute. On the top
+       half the digits' tops face the rim, on the bottom half their feet do, so it always reads upright. The second
+       hand is a thin white line two-thirds of the way out. */
+    { id:'arc', name:'Arc', note:'The time in a curved box riding the rim', noDial: true, rim: 99,
+      markers(){ g.save(); g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.55); g.lineWidth = Math.max(1/L.dpr, 0.5*k);
+        g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); g.restore(); },
+      hour(){}, 
+      minute(){ const w = State.wall, t = TimeFmt.h24 ? `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`
+                                                     : `${(w.h % 12) || 12}:${String(w.m).padStart(2, '0')}`;
+        const deg = (w.m + w.s/60)*6, a = ang(deg);                        // the box's centre: moves steadily, once an hour
+        const fs = 13*k, pad = 3.2*k, Ro = 99*k, Ri = Ro - fs - 2*pad, Rm = (Ro + Ri)/2;
+        g.save(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const ws = [...t].map(ch => g.measureText(ch).width), tw = ws.reduce((x, y) => x + y, 0);
+        const half = (tw/2 + pad*1.6)/Rm;                                  // the box's half-width, as an angle
+        // the box: an arc-shaped band from the rim inward, just big enough for the time
+        g.beginPath(); g.arc(cx, cy, Ro, a - half, a + half); g.arc(cx, cy, Ri, a + half, a - half, true); g.closePath();
+        g.fillStyle = col(['#ffffff','#ffffff'], 0.14); g.fill();
+        g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.55); g.lineWidth = Math.max(1/L.dpr, 0.5*k); g.stroke();
+        // the time along the arc: clockwise with tops out on the top half; anticlockwise with feet out on the bottom half
+        const top = Math.cos(deg*DEG) >= 0;                                // 9 → 12 → 3
+        g.fillStyle = col(['#f4f1ea','#151515']);
+        let p = top ? a - tw/2/Rm : a + tw/2/Rm;
+        for(let i = 0; i < ws.length; i++){ const mid = p + (top ? 1 : -1)*ws[i]/2/Rm;
+          g.save(); g.translate(cx + Math.cos(mid)*Rm, cy + Math.sin(mid)*Rm); g.rotate(top ? mid + Math.PI/2 : mid - Math.PI/2);
+          g.fillText(t[i], 0, 0.5*k); g.restore();
+          p += (top ? 1 : -1)*ws[i]/Rm; }
+        g.restore(); },
+      second(a){ stick(a, 66, 0, 0.6, ['#ffffff','#1e1e1e'], 'round'); },
+      cap(){ hub(1.6, ['#ffffff','#1e1e1e']); } },
     { id:'statement', name:'Statement', note:'One big 12, bold batons, red tip', face:'SCStatement',
       markers(){ numerals(['12'], 70, ['#ffffff','#141414'], 'SCStatement', 46, { face:'SCStatement' }); ticks(12, 90, 97, 2.6, ['#ffffff','#141414'], i => i === 0); },
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
@@ -8577,6 +8607,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.38', ['New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand.']],
   ['6.37', ['Tapping SETTINGS on the tab under the clock opens the panel on Settings.', 'The panel’s tabs never run under the close button: they stack when there isn’t room.']],
   ['6.36', ['In the location picker, Current location is named after the nearest town (with its state), not the nearest big city.']],
   ['6.35', ['On faces with a line at the rim (Deco, Neon Modern, the 24 and 12 Hour faces), rain plinks off the rim and a thin line of snow settles along its top.']],
@@ -9980,7 +10011,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], arc:[[0,0,0],[0,0,0]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
