@@ -914,7 +914,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.69 · 2026-12-15';
+const BUILD = '6.70 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6561,7 +6561,7 @@ const ClockStyles = (()=>{
             g.strokeStyle = col(c, 0.5*(0.6 + 0.2*T)*fa*fa);   // 6.69: the whole shooting star at half opacity g.lineWidth = w*k*(0.5 + 0.5*fa);
             g.beginPath(); g.arc(cx, cy, (R + dr*(0.4 + 0.6*fa))*k, ang(a - 4.5 - f0*len), ang(a - 4.5 - f1*len), true); g.stroke(); } }
         g.restore();
-        at(a); g.translate(0, -R*k); g.rotate(0.35);                     // tilted a little, as if tumbling along
+        at(a); g.translate(0, -R*k); g.rotate(0.35 + 2*a*DEG);           // 6.70: spinning clockwise — three turns per lap (one from the orbit, two of its own)
         g.beginPath(); for(let i = 0; i < 10; i++){ const r = (i % 2 ? 2.1 : 5.2)*k, t = i*Math.PI/5 - Math.PI/2; i ? g.lineTo(Math.cos(t)*r, Math.sin(t)*r) : g.moveTo(Math.cos(t)*r, Math.sin(t)*r); }
         g.closePath(); g.lineJoin = 'round'; g.strokeStyle = col(c, 0.5*(0.85 + 0.15*T)); g.lineWidth = 1*k; g.stroke(); g.restore(); },
       cap(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T); g.beginPath(); g.arc(cx, cy, 1.8*k, 0, Math.PI*2); g.fill(); } },
@@ -8898,6 +8898,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.70', ['Aurora’s shooting star spins slowly as it goes round: three turns per lap.']],
   ['6.69', ['Aurora’s shooting-star second hand is half as opaque.']],
   ['6.68', ['Celestial’s Apollo spacecraft orbits just outside the dial.']],
   ['6.67', ['Aviator’s jet is a quarter smaller.']],

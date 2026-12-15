@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.70**
+- Aurora’s shooting star spins slowly as it goes round: three turns per lap.
+
 **6.69**
 - Aurora’s shooting-star second hand is half as opaque.
 

@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.70",
+"items": [
+"Aurora’s shooting star spins slowly as it goes round: three turns per lap."
+]
+},
+{
 "build": "6.69",
 "items": [
 "Aurora’s shooting-star second hand is half as opaque."
