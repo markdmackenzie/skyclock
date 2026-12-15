@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.61**
+- About this app: the compass (not shown at present) is no longer listed.
+
 **6.60**
 - The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it).
 

@@ -845,7 +845,6 @@ html.lt #tbEvents{font-size:16.5px}
     <h3>Info panel</h3>
     <ul>
       <li><b>Two tabs.</b> Touch the clock, then tap INFO + WEATHER or SETTINGS; the panel slides in beside or below the clock, and can be resized.</li>
-      <li><b>Compass.</b> A strip along the horizon shows the compass points, to line the drawn sky up with the real one.</li>
       <li><b>What’s up.</b> Place and time, current weather and a 10-day forecast, the sun and moon, every planet’s position and next event, and the next Space Station passes.</li>
     </ul>
 
@@ -876,7 +875,7 @@ html.lt #tbEvents{font-size:16.5px}
     <h3>The app</h3>
     <ul>
       <li><b>One web page.</b> The whole app is a single HTML file drawn on a canvas, with no frameworks; it runs on a phone, tablet, computer or wall display, in portrait or landscape.</li>
-      <li><b>Home Screen app.</b> Add it to your iPhone Home Screen for a full-screen clock with a status bar that matches the sky.</li>
+      <li><b>Home Screen app.</b> Add it to your iPhone Home Screen to run it like an app, with a status bar that matches the sky.</li>
       <li><b>Updates on your terms.</b> When a new build is out, the clock asks before updating, then shows what’s new.</li>
       <li><b>Test bench.</b> Set any date, time, place and weather, or play time forward, to see the sky at any moment.</li>
     </ul>
@@ -890,7 +889,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.60 · 2026-12-15';
+const BUILD = '6.61 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8815,6 +8814,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.61', ['About this app: the compass (not shown at present) is no longer listed.']],
   ['6.60', ['The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it).']],
   ['6.59', ['Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app.']],
   ['6.58', ['New: About this app, a link at the bottom of the panel, opens a page describing the clock and all its features.']],
