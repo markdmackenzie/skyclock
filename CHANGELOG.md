@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.78**
+- ISS tracker: two tabs between the views choose what stays still: the Earth (centred on you, with the ISS moving round it) or the ISS (kept in the centre while the globe and map turn beneath it).
+
 **6.77**
 - New: an ISS ground-track map in the ISS card and the panel’s ISS section, showing the last orbit, the next one, where the station is now and where you are. Tap it for the full tracker: the globe above, the map below.
 

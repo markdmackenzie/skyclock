@@ -224,6 +224,13 @@ html.lt .issMapHint{font-size:14px}
   padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
 #ipHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
 #ipCv{position:absolute;left:0;top:0;display:block}
+/* 6.78: what stays still — the Earth (centred on you) or the ISS — two tabs straddling the line between the views */
+#ipTabs{position:absolute;z-index:2;display:flex;gap:0;transform:translate(-50%,-50%);border-radius:22px;padding:3px;
+  background:rgba(10,16,28,0.92);border:1px solid rgba(255,255,255,0.22);box-shadow:0 4px 18px rgba(0,0,0,0.5)}
+#ipTabs.vert{flex-direction:column}
+#ipTabs button{width:48px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:19px;
+  background:transparent;color:rgba(255,255,255,0.6);cursor:pointer}
+#ipTabs button.on{background:rgba(255,201,60,0.92);color:#1a1204}
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
   background:rgba(12,18,28,0.80);border:1px solid rgba(255,255,255,0.12);border-radius:8px;
   padding:10px 12px;min-width:160px;width:max-content;max-width:min(360px, calc(100vw - 16px));
@@ -777,7 +784,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
-<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="Keep in the centre"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="11" cy="11" r="8.5"/><ellipse cx="11" cy="11" rx="3.6" ry="8.5"/><path d="M2.7 8.2h16.6M2.7 13.8h16.6"/></svg></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 11h22"/><rect x="3.5" y="5" width="4" height="12" rx="0.6"/><rect x="18.5" y="5" width="4" height="12" rx="0.6"/><rect x="10.5" y="8.5" width="5" height="5" rx="1"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
@@ -854,7 +861,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
       <li><b>Tap for details.</b> Tap a planet, the moon, the sun, the Space Station or a Starlink train for rise and set times, distance, phase, constellation and its next notable event.</li>
       <li><b>Space Station passes.</b> Visible passes are predicted from the station’s current orbit, with alerts at 60, 30, 10 and 5 minutes and the station crossing the sky in real time.</li>
-      <li><b>ISS tracker.</b> The ISS card and panel show its ground track on a world map: the last orbit, the next one, where it is now and where you are. Tap the map for a full tracker with a globe above and the map below.</li>
+      <li><b>ISS tracker.</b> The ISS card and panel show its ground track on a world map: the last orbit, the next one, where it is now and where you are. Tap the map for a full tracker with a globe above and the map below, kept still on you or following the ISS.</li>
       <li><b>Starlink trains.</b> Newly launched satellites glide across as a line of dots.</li>
       <li><b>Accuracy.</b> Checked against professional data: the moon within about an arcminute, planets within two, rise and set times within about 30 seconds.</li>
     </ul>
@@ -938,7 +945,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.77 · 2026-12-15';
+const BUILD = '6.78 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7159,13 +7166,15 @@ const IssMap = (()=>{
     if(cur.length > 1) out.push(cur); return out; }
   function line(g, segs){ for(const s of segs){ g.beginPath(); s.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); } }
   /** the map into canvas context g at x, y, w × h (CSS px) */
-  function draw(g, x, y, w, h, t){
-    const P = (la, lo) => [x + (lo + 180)/360*w, y + (90 - la)/180*h]; P.W = w;
+  /** c: the longitude at the map's centre (0: the usual Greenwich-centred map; 6.78: the tracker can follow the ISS) */
+  function draw(g, x, y, w, h, t, c = 0){
+    const wrap = v => ((v + 540) % 360) - 180, P = (la, lo) => [x + w/2 + wrap(lo - c)/360*w, y + (90 - la)/180*h]; P.W = w;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-    const lp = landPic(); if(lp){ g.imageSmoothingEnabled = true; g.drawImage(lp, x, y, w, h); } else { g.fillStyle = '#12243e'; g.fillRect(x, y, w, h); }
-    g.drawImage(nightPic(t), x, y, w, h);
+    const sh = x + w/2 + wrap(-180 - c)/360*w;                                       // where longitude −180 falls; the pictures repeat
+    const lp = landPic(); g.imageSmoothingEnabled = true;
+    for(const ox of [sh - w, sh]){ if(lp) g.drawImage(lp, ox, y, w, h); else { g.fillStyle = '#12243e'; g.fillRect(ox, y, w, h); } g.drawImage(nightPic(t), ox, y, w, h); }
     g.strokeStyle = 'rgba(255,255,255,0.09)'; g.lineWidth = 1;                       // graticule every 30°
-    for(let lo = -150; lo < 180; lo += 30){ const a = P(0, lo)[0]; g.beginPath(); g.moveTo(a, y); g.lineTo(a, y + h); g.stroke(); }
+    for(let lo = -180; lo < 180; lo += 30){ const a = P(0, lo)[0]; g.beginPath(); g.moveTo(a, y); g.lineTo(a, y + h); g.stroke(); }
     for(let la = -60; la <= 60; la += 30){ const b = P(la, 0)[1]; g.strokeStyle = la ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(x, b); g.lineTo(x + w, b); g.stroke(); }
     const lw = Math.max(1.2, w/320); g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = 'rgba(255,201,60,0.92)'; g.lineWidth = lw; line(g, track(t - ORBIT, t, P));
@@ -7198,29 +7207,37 @@ const IssMap = (()=>{
    where it is now and where you are), the ground-track map below (side by side in landscape). For now both views
    are fixed (the globe faces your longitude) and the station moves across them; view locks come next. */
 const IssPage = (()=>{
-  const el = $('issPage'), cv = $('ipCv'), g = cv.getContext('2d'), globe = makeGlobe();
+  const el = $('issPage'), cv = $('ipCv'), g = cv.getContext('2d'), globe = makeGlobe(), tabs = $('ipTabs');
   let isOpen = false, timer = 0, W = 0, H = 0, dpr = 1, lay = null;
+  // 6.78: 'home' — the Earth stays still, centred on your longitude, and the ISS moves round it (both views);
+  //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it
+  let mode = Store.get('issLock', 'home') === 'iss' ? 'iss' : 'home';
+  const tabUI = ()=> tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return; mode = b.dataset.m; Store.set('issLock', mode); tabUI(); draw(); });
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
     const sf = readSafe(), top = 48 + sf.t, pad = 12, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad, x0 = sf.l + pad, info = 40;
-    if(W >= H*1.15){                                           // landscape: globe left, map right
-      const gs = Math.min(ah - info, aw*0.42), mw = aw - gs - pad, mh = Math.min(mw/2, ah - info);
-      lay = { gx: x0 + gs/2, gy: top + (ah - info)/2, gr: gs/2*0.92, mx: x0 + gs + pad, my: top + (ah - info - mh)/2, mw: mh*2, mh, iy: top + ah - info + 10 };
-    } else {                                                   // portrait: globe on top, map below
-      const mw = aw, mh = mw/2, gs = Math.min(aw, ah - mh - info - pad), y0 = top + Math.max(0, (ah - (gs + info + pad + mh))/2);   // centred
-      lay = { gx: x0 + aw/2, gy: y0 + gs/2, gr: gs/2*0.92, mx: x0, my: y0 + gs + info + pad, mw, mh, iy: y0 + gs + 8 };
+    const gap = 34;                                            // room for the tabs between the views
+    if(W >= H*1.15){                                           // landscape: globe left, map right; tabs on the line between
+      const gs = Math.min(ah - info, aw*0.42), mw = Math.min(aw - gs - gap - 30, (ah - info)*2), mh = mw/2, gy = top + (ah - info)/2;
+      lay = { gx: x0 + gs/2, gy, gr: gs/2*0.92, mx: x0 + gs + gap + 30, my: gy - mh/2, mw, mh, iy: top + ah - info + 10, tx: x0 + gs + (gap + 30)/2, ty: gy, vert: true };
+    } else {                                                   // portrait: globe on top, map below; tabs on the line between
+      const mw = aw, mh = mw/2, gs = Math.min(aw, ah - mh - info - gap), y0 = top + Math.max(0, (ah - (gs + gap + mh + info))/2);   // centred
+      lay = { gx: x0 + aw/2, gy: y0 + gs/2, gr: gs/2*0.92, mx: x0, my: y0 + gs + gap, mw, mh, iy: y0 + gs + gap + mh + 10, tx: x0 + aw/2, ty: y0 + gs + gap/2, vert: false };
     }
+    tabs.style.left = lay.tx + 'px'; tabs.style.top = lay.ty + 'px'; tabs.classList.toggle('vert', lay.vert);
   }
   function draw(){
     const t = nowMs(), loc = State.loc, L_ = lay; if(!loc || !L_) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     // the globe: centred on your longitude, equator level (the corner globe's renderer, bigger)
-    const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: loc.lon }, S, t), R = L_.gr, cx = L_.gx, cy = L_.gy;
+    const s0 = ISS.sub(t), cLon = mode === 'iss' && s0 ? Math.round(s0[1]/0.2)*0.2 : loc.lon;   // (the ISS view turns the globe in 0.2° steps: each is a fresh picture)
+    const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: cLon }, S, t), R = L_.gr, cx = L_.gx, cy = L_.gy;
     const halo = g.createRadialGradient(cx, cy, R*0.98, cx, cy, R*1.12); halo.addColorStop(0, 'rgba(120,170,255,0.35)'); halo.addColorStop(1, 'rgba(120,170,255,0)');
     g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, R*1.12, 0, Math.PI*2); g.fill();
     g.drawImage(gc, cx - S/dpr/2, cy - S/dpr/2, S/dpr, S/dpr);
-    const l0 = loc.lon*DEG, P = (la, lo) => { const a = la*DEG, b = lo*DEG - l0; return [cx + R*Math.cos(a)*Math.sin(b), cy - R*Math.sin(a), Math.cos(a)*Math.cos(b)]; };
+    const l0 = cLon*DEG, P = (la, lo) => { const a = la*DEG, b = lo*DEG - l0; return [cx + R*Math.cos(a)*Math.sin(b), cy - R*Math.sin(a), Math.cos(a)*Math.cos(b)]; };
     const seg = (t0, t1, col, dash) => { g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = Math.max(1.5, R/110); g.lineCap = 'round'; g.beginPath(); let pen = false;
       for(let tt = t0; tt <= t1; tt += 30000){ const s = ISS.sub(tt); if(!s) break; const p = P(s[0], s[1]);
         if(p[2] < 0){ pen = false; continue; } pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = true; }
@@ -7240,13 +7257,13 @@ const IssPage = (()=>{
       const behind = P(s[0], s[1])[2] < 0;
       const txt = `${behind ? 'Behind the globe · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${met ? Math.round(hkm) + ' km' : Math.round(hkm/1.609344) + ' mi'} up  ·  ${met ? (Math.round(kmh/100)*100).toLocaleString('en-US') + ' km/h' : (Math.round(kmh/1.609344/100)*100).toLocaleString('en-US') + ' mph'}`;
       g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `300 ${W < 400 ? 13 : 15}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
-      g.fillText(txt, W >= H*1.15 ? W/2 : L_.gx, L_.iy); }
+      g.fillText(txt, L_.vert ? W/2 : L_.gx, L_.iy); }
     // the map
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(L_.mx, L_.my, L_.mw, L_.mh, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.clip();
-    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t); g.restore();
+    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, mode === 'iss' && s0 ? s0[1] : 0); g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(L_.mx + 0.5, L_.my + 0.5, L_.mw - 1, L_.mh - 1, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.stroke();
   }
-  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); layout(); draw(); timer = setInterval(draw, 500);
+  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tabUI(); layout(); draw(); timer = setInterval(draw, 500);
     try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
   function close(){ isOpen = false; el.classList.remove('open'); clearInterval(timer); StatusBarTone.dark(false); }
   $('ipClose').addEventListener('click', close);
@@ -9193,6 +9210,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.78', ['ISS tracker: two tabs between the views choose what stays still: the Earth (centred on you, with the ISS moving round it) or the ISS (kept in the centre while the globe and map turn beneath it).']],
   ['6.77', ['New: an ISS ground-track map in the ISS card and the panel’s ISS section, showing the last orbit, the next one, where the station is now and where you are. Tap it for the full tracker: the globe above, the map below.']],
   ['6.76', ['Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front.']],
   ['6.75', ['About this app: the title and close button stay at the top while you scroll.']],
