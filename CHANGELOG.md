@@ -6,6 +6,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.43**
+- The location globe opens the picker on the first tap, even as the labels fade.
+- A random clock face no longer flashes a full-size dial before the new one appears.
+
 **6.42**
 - Alarm editor: Repeat and Sound line up on the left.
 

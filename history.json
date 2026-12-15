@@ -4,6 +4,13 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.43",
+"items": [
+"The location globe opens the picker on the first tap, even as the labels fade.",
+"A random clock face no longer flashes a full-size dial before the new one appears."
+]
+},
+{
 "build": "6.42",
 "items": [
 "Alarm editor: Repeat and Sound line up on the left."

@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.42 · 2026-12-15';
+const BUILD = '6.43 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -3339,7 +3339,7 @@ const LocGadget = (()=>{
     get box(){ return UI.t > 0.02 ? box : tbox; },
     /** 4.23: a tap on the city name / temperature (always shown) — a generous 10 px margin for fingers */
     hitLabel(x, y){ return !!tbox && x > tbox.x - 10 && x < tbox.x + tbox.w + 10 && y > tbox.y - 10 && y < tbox.y + tbox.h + 10; },
-    hit(x, y){ return !!geo && UI.t > 0.5 && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // only once it's showing (3.99)
+    hit(x, y){ return !!geo && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // 6.43: always — like the city name beside it, the first tap opens the picker (it used to need the labels awake, so a first tap only woke them)
     /** compute geometry and reserve the area (before labels are placed) */
     layout(st){
       const loc = st.loc; if(!loc){ box = null; return; }
@@ -4388,7 +4388,7 @@ function drawDial(st){
   else if(F.faceFill && ClockStyles.hasDial){                              // 4.94: digital faces have no disc
     // 2 % at night → 4 % by day, following the same hour-long dawn/dusk blend as the ink (DialTone)
     const fa = (Ink.washAlpha >= 0 ? Ink.washAlpha : F.faceFill.night + (F.faceFill.day - F.faceFill.night)*x);   // 4.65: from the sky behind it (4.84: not dimmed with the dial)
-    ctx.fillStyle = `rgba(255,255,255,${fa.toFixed(4)})`; ctx.beginPath();
+    ctx.fillStyle = `rgba(255,255,255,${(fa*AutoStyle.fade).toFixed(4)})`; ctx.beginPath();   // 6.43: fades with a style change (it stayed, full size, then vanished: a flash)
     const wa = ClockStyles.windowAt;                                   // 5.11: 24 Hour Simple — only its two-hour window
     if(wa != null){ const hw = ClockStyles.windowHalf; ctx.moveTo(cx, cy); ctx.arc(cx, cy, F.tickOut*k, (wa - 90 - hw)*DEG, (wa - 90 + hw)*DEG); ctx.closePath(); } else ctx.arc(cx, cy, F.tickOut*k, 0, Math.PI*2);
     ctx.fill();
@@ -4932,7 +4932,8 @@ const BodyPopup = (()=>{
   // 4.14: tapping a body opens its overlay without bringing up the labels, INFO tab or globe
   // 4.23: nor does tapping the city name, which goes straight to the location picker
   UI.skipWhen(e => { if(e.target !== canvas || e.button > 0) return false;
-    const r = canvas.getBoundingClientRect(); return !!hit(e) || LocGadget.hitLabel(e.clientX - r.left, e.clientY - r.top); });
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    return !!hit(e) || LocGadget.hitLabel(x, y) || LocGadget.hit(x, y); });   // 6.43: the globe too
   // Mouse: pointer cursor over a tappable body or the location globe
   canvas.addEventListener('pointermove', e=>{
     if(e.pointerType !== 'mouse' || e.buttons) return;
@@ -8616,6 +8617,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.43', ['The location globe opens the picker on the first tap, even as the labels fade.', 'A random clock face no longer flashes a full-size dial before the new one appears.']],
   ['6.42', ['Alarm editor: Repeat and Sound line up on the left.']],
   ['6.41', ['Arc: a small point on the time box’s outer edge marks exactly where it is.']],
   ['6.40', ['Arc: the time box follows the hour hand, once round every 12 hours.']],
