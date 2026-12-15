@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.91**
+- Aviator’s red and green wingtip lights are smaller.
+
 **6.90**
 - ISS tracker: the blue halo round the globe is gone; just a thin line of atmosphere at its edge.
 

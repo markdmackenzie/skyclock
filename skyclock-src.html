@@ -970,7 +970,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.90 · 2026-12-15';
+const BUILD = '6.91 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6611,8 +6611,8 @@ const ClockStyles = (()=>{
           g.fillStyle = gr; g.beginPath(); g.arc(x, y, r*glow, 0, Math.PI*2); g.fill();
           g.fillStyle = c.replace('A', '1'); g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); };
         const lr = Math.max(0.7, 0.75*k);
-        lamp(-0.455*ww, 0.155*hh, lr, 'rgba(255,40,30,A)', 3.2);
-        lamp(0.455*ww, 0.155*hh, lr, 'rgba(40,255,90,A)', 3.2);
+        lamp(-0.455*ww, 0.155*hh, lr*0.6, 'rgba(255,40,30,A)', 2.6);       // 6.91: smaller
+        lamp(0.455*ww, 0.155*hh, lr*0.6, 'rgba(40,255,90,A)', 2.6);
         { const ph = (performance.now() % 1200)/1200, on = ph < 0.05 || (ph > 0.12 && ph < 0.17);
           if(on) lamp(0, 0.40*hh, lr*1.1, 'rgba(255,255,255,A)', 5); Render.mark(30); }
         g.restore(); },
@@ -9416,6 +9416,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.91', ['Aviator’s red and green wingtip lights are smaller.']],
   ['6.90', ['ISS tracker: the blue halo round the globe is gone; just a thin line of atmosphere at its edge.']],
   ['6.89', ['Aviator’s jet has its lights: red on the left wingtip, green on the right, and a flashing white strobe on the tail.']],
   ['6.88', ['Frost on the digital clocks stays in the corners and is lighter, so the time always shows.', 'LCD, dimmed at night, turns to soft green digits on a dark display (the digits used to disappear).']],
