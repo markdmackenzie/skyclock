@@ -747,7 +747,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.39 · 2026-12-15';
+const BUILD = '6.40 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6356,13 +6356,13 @@ const ClockStyles = (()=>{
        is the rim) that moves steadily with the minutes, once an hour; the time in it changes each minute. On the top
        half the digits' tops face the rim, on the bottom half their feet do, so it always reads upright. The second
        hand is a thin white line two-thirds of the way out. */
-    { id:'arc', name:'Arc', note:'The time in a curved box riding the rim', noDial: true, rim: 99,
+    { id:'arc', name:'Arc', note:'The time in a curved box riding the rim with the hour', noDial: true, rim: 99,
       markers(){ g.save(); g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.55); g.lineWidth = Math.max(1/L.dpr, 0.5*k);
         g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); g.restore(); },
       hour(){}, 
       minute(){ const w = State.wall, t = TimeFmt.h24 ? `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`
                                                      : `${(w.h % 12) || 12}:${String(w.m).padStart(2, '0')}`;
-        const deg = (w.m + w.s/60)*6, a = ang(deg);                        // the box's centre: moves steadily, once an hour
+        const deg = ((w.h % 12) + w.m/60 + w.s/3600)*30, a = ang(deg);    // 6.40: the box's centre follows the hour hand: once round every 12 hours
         const fs = 13*k, pad = 3.2*k, Ro = 99*k, Ri = Ro - fs - 2*pad, Rm = (Ro + Ri)/2;
         g.save(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
         const ws = [...t].map(ch => g.measureText(ch).width), tw = ws.reduce((x, y) => x + y, 0);
@@ -8612,6 +8612,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.40', ['Arc: the time box follows the hour hand, once round every 12 hours.']],
   ['6.39', ['Arc: rain splashes off its time box and snow collects on top of it.']],
   ['6.38', ['New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand.']],
   ['6.37', ['Tapping SETTINGS on the tab under the clock opens the panel on Settings.', 'The panel’s tabs never run under the close button: they stack when there isn’t room.']],

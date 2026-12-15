@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.40",
+"items": [
+"Arc: the time box follows the hour hand, once round every 12 hours."
+]
+},
+{
 "build": "6.39",
 "items": [
 "Arc: rain splashes off its time box and snow collects on top of it."
