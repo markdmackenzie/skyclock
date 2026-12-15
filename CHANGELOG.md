@@ -2,6 +2,13 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-15
+
+*Rain and snow on the rims of faces that draw one.*
+
+**6.35**
+- On faces with a line at the rim (Deco, Neon Modern, the 24 and 12 Hour faces), rain plinks off the rim and a thin line of snow settles along its top.
+
 ## 2026-12-13
 
 *Alarm switches fixed; the Aurora face.*

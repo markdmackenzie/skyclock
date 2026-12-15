@@ -1,5 +1,17 @@
 [
 {
+"date": "2026-12-15",
+"summary": "Rain and snow on the rims of faces that draw one.",
+"builds": [
+{
+"build": "6.35",
+"items": [
+"On faces with a line at the rim (Deco, Neon Modern, the 24 and 12 Hour faces), rain plinks off the rim and a thin line of snow settles along its top."
+]
+}
+]
+},
+{
 "date": "2026-12-13",
 "summary": "Alarm switches fixed; the Aurora face.",
 "builds": [

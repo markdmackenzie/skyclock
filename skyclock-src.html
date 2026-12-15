@@ -742,7 +742,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.34 · 2026-12-13';
+const BUILD = '6.35 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -6252,7 +6252,7 @@ const ClockStyles = (()=>{
       hour(a){ this.brush(a, 56, 6); }, minute(a){ this.brush(a, 84, 4); },
       second(a){ stick(a, 80, 16, 0.8, '#d9442b', 'butt'); poly(a, [[-3, -80], [3, -80], [3, -86], [-3, -86]], '#d9442b'); },
       cap(){ hub(2.6, '#d9442b'); } },
-    { id:'deco', name:'Deco', note:'Tall numerals, stepped gold swords', face:'SCDeco',
+    { id:'deco', rim: 99, name:'Deco', note:'Tall numerals, stepped gold swords', face:'SCDeco',
       markers(){ numerals(['12','3','6','9'], 78, ['#d9b26a','#5c3f10'], 'SCDeco', 24, { face:'SCDeco' });
         ticks(12, 88, 96, 1.4, ['#d9b26a','#5c3f10'], i => i % 3 === 0);
         g.strokeStyle = col(['#d9b26a','#5c3f10'], 0.6); g.lineWidth = 0.6*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); },
@@ -6291,7 +6291,7 @@ const ClockStyles = (()=>{
     /* 5.66: Neon Modern — no hands: the hour, minute and second are neon numerals riding round the dial, inside a neon
        ring. The colours run hot to cool in reading order, so the eye lands on the hour first: hot pink (biggest, brightest
        glow), then violet, then cyan (smallest, quietest); the ring is a faint deep blue — just a frame. */
-    { id:'neonmod', name:'Neon Modern', note:'Neon numerals in orbit — hour, minute, second',
+    { id:'neonmod', rim: 99, name:'Neon Modern', note:'Neon numerals in orbit — hour, minute, second',
       NC: { h: ['#ff3d9a', '#c4006a'], m: ['#b57bff', '#6a2fd0'], s: ['#38e1ff', '#0090b8'], ring: ['#3d5cff', '#1d2f9e'] },
       markers(){ const c = this.NC.ring;                                 // the ring: thin, faint, steady
         for(const [m, a] of [[7, 0.05], [3.5, 0.10], [1.8, 0.28], [1, 0.75]]){ g.strokeStyle = col(c, a); g.lineWidth = 0.55*m*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); } },
@@ -6478,7 +6478,7 @@ const ClockStyles = (()=>{
       cap(){} },                                                  // 5.21: the disc gives the structure — no hub, no threads
     // ---- 5.03: a 24-hour face — midnight at the top, noon at the bottom, one hand a day; the seconds are a
     //      silver ball rolling round a groove at the rim ----
-    { id:'h24', name:'24 Hour', note:'One hand a day, a silver ball for the seconds', day24:true,
+    { id:'h24', rim: 98, name:'24 Hour', note:'One hand a day, a silver ball for the seconds', day24:true,
       markers(){ const c = ['#f4f1ea','#1c1c1c'];
         // the groove the ball runs in
         g.strokeStyle = `rgba(0,0,0,${(0.22*A).toFixed(3)})`; g.lineWidth = 3.4*k; g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke();
@@ -6649,6 +6649,8 @@ const ClockStyles = (()=>{
     get handGeo(){ return HAND_GEO[active().id] || HAND_GEO.meridian; },
     get hasHands(){ return !active().digital; },
     get is24(){ return !!active().day24; },
+    /** 6.35: the radius (dial units) of a line drawn at the rim — only faces that draw one (Deco, Neon Modern, the 24 and 12 Hour faces); 0 otherwise */
+    get rim(){ const s = active(); return (!s.digital && s.rim) || 0; },
     /** 5.31: Bubble's bubbles as drawn last frame ({key, x, y, R}), or null on other faces */
     get bubbles(){ const s = active(); if(s.id !== 'bubble' || !s._geo) return null; const now = performance.now();
       return Object.entries(s._geo).filter(([, b]) => now - b.at < 600).map(([key, b]) => ({ key, x: b.x, y: b.y, R: b.R })); },
@@ -8560,6 +8562,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.35', ['On faces with a line at the rim (Deco, Neon Modern, the 24 and 12 Hour faces), rain plinks off the rim and a thin line of snow settles along its top.']],
   ['6.34', ['Scrolling the info panel no longer jumps back (to Saturn, in landscape).']],
   ['6.33', ['The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag).']],
   ['6.32', ['All the text on the clock uses one colour at a time — dark or light, whichever suits the sky behind it — so twilight text no longer turns pale over a passing cloud.', 'A notice tells you when live weather isn’t available, and why.', 'The location picker covers the top of the screen (no grey band).']],
@@ -9965,7 +9968,7 @@ const HAND_GEO = {
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
   let wind = { f:0, side:0 }, sloughT = 0;               // 4.97: wind strength 0–1 and which way it blows across the screen (−1 left … +1 right)
-  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB), bh: new Float32Array(NB), bm: new Float32Array(NB), bs: new Float32Array(NB) };   // (4.96: b = the digital box's top; 5.31: bh/bm/bs = Bubble's bubbles)
+  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB), bh: new Float32Array(NB), bm: new Float32Array(NB), bs: new Float32Array(NB), rim: new Float32Array(NB) };   // (4.96: b = the digital box's top; 5.31: bh/bm/bs = Bubble's bubbles)
   const ARC = 78*DEG;                                        // 5.31: a bubble's snow cap spans ±78° from its top
   let geo = [], last = performance.now(), slideT = { h:0, m:0 };
   /** hour and minute hands this frame (same geometry as walnutHand) */
@@ -9976,6 +9979,8 @@ const HandWx = (()=>{
       wind.f = Math.max(0, Math.min(1, (mph - 12)/23));          // 4.97: from ~12 mph, full by ~35
       const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG;   // blowing towards (screen right = facing + 90°)
       wind.side = Math.sin(to) >= 0 ? 1 : -1; }
+    // 6.35: a face that draws a line at its rim: rain plinks off its top, and a thin line of snow settles there
+    if(ClockStyles.rim && !Sim.hideSec) geo.push({ key:'rim', circle: true, rim: true, cx, cy, R: ClockStyles.rim*k, k, slope: 0, c: 1, sn: 0, capMax: 1.4 });
     const bb = ClockStyles.bubbles;
     if(bb){ for(const b of bb) geo.push({ key: b.key, circle: true, cx: b.x, cy: b.y, R: b.R, k, slope: 0, c: 1, sn: 0 }); return; }   // 5.31
     const bx = ClockStyles.digitalBox;
@@ -9994,11 +9999,14 @@ const HandWx = (()=>{
     }
   }
   /** where a point falling from ya to yb at x meets a hand's upper edge, or null */
+  let asFlake = false;
   function cross(x, ya, yb){
     for(const g of geo){
       if(g.circle){ const dx = x - g.cx; if(Math.abs(dx) > g.R*0.97) continue;   // 5.31: the bubble's upper surface (plus any snow on it)
         const th = Math.asin(dx/g.R), top = g.cy - Math.sqrt(g.R*g.R - dx*dx);
-        if(ya <= top && yb > top) return { g, t: th, x, y: top }; continue; }
+        if(ya <= top && yb > top){
+          if(g.rim && Math.random() > (asFlake ? 0.3 : 0.14)) continue;   // 6.35: the rim is a thin line, not an umbrella: most fall past it
+          return { g, t: th, x, y: top }; } continue; }
       if(Math.abs(g.c) < 0.2) continue;                       // near vertical: almost nothing to land on
       const t = (x - g.x0)/(g.x1 - g.x0); if(t < 0.02 || t > 0.98) continue;
       const top = g.y0 + t*(g.y1 - g.y0) - g.hw/Math.abs(g.c);
@@ -10008,7 +10016,7 @@ const HandWx = (()=>{
   }
   /** Rain: true if this drop ends on a hand (and splashes) */
   function rain(x, ya, yb, a){
-    const h = cross(x, ya, yb); if(!h) return false;
+    asFlake = false; const h = cross(x, ya, yb); if(!h) return false;
     if(h.g.circle){                                           // 5.31: a plink off the glass — a bright tick and droplets thrown off the curve
       const k = h.g.k, nx = Math.sin(h.t), ny = -Math.cos(h.t), n = 2 + (Math.random()*3 | 0);
       for(let i = 0; i < n; i++){ const sp = (45 + Math.random()*55)*k;
@@ -10028,9 +10036,9 @@ const HandWx = (()=>{
   const capacity = g => g.key === 'b' ? 5.5 : 2.4*Math.max(0, Math.min(1, (0.72 - g.slope)/0.4));   // 4.97: the box's flat top holds a deeper bank
   /** Snow: true if this flake settles on a hand */
   /** 5.31: how much snow a bubble holds at angle th from its top: a cap that thins to nothing where the curve steepens */
-  const bubbleCap = (g, th) => (g.R/g.k)*0.26*Math.pow(Math.max(0, 1 - Math.abs(th)/ARC), 0.8);
+  const bubbleCap = (g, th) => (g.capMax != null ? g.capMax : (g.R/g.k)*0.26)*Math.pow(Math.max(0, 1 - Math.abs(th)/ARC), 0.8);   // (6.35: the rim holds only a thin line)
   function flake(x, ya, yb, r){
-    const h = cross(x, ya, yb); if(!h) return false;
+    asFlake = true; const h = cross(x, ya, yb); if(!h) return false;
     if(h.g.circle){ const g = h.g, b = snow[g.key], i = Math.max(0, Math.min(NB - 1, Math.round((h.t/ARC*0.5 + 0.5)*(NB - 1))));
       if(Math.abs(h.t) > ARC) return false;
       const add = 0.4*(r/2.5);                               // small target: each flake counts for more than on a hand
