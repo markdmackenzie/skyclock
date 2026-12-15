@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.92**
+- Aviator’s wingtip lights: a size between the first and the last.
+
 **6.91**
 - Aviator’s red and green wingtip lights are smaller.
 

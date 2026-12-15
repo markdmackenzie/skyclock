@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.92",
+"items": [
+"Aviator’s wingtip lights: a size between the first and the last."
+]
+},
+{
 "build": "6.91",
 "items": [
 "Aviator’s red and green wingtip lights are smaller."
