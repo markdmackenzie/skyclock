@@ -337,11 +337,14 @@ select option{color:#000}
 /* 6.58: About this app */
 #aboutPage{position:fixed;inset:0;z-index:33;display:none;background:#080c14;color:rgba(255,255,255,0.88);font-family:Oswald,sans-serif}
 #aboutPage.open{display:block}
-#abScroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
-  padding:calc(var(--sat, 0px) + 14px) calc(var(--sar, 0px) + 18px) calc(var(--sab, 0px) + 28px) calc(var(--sal, 0px) + 18px)}
+/* 6.75: the title and × stay put at the top; only the text below scrolls */
+#abHead{position:absolute;left:0;right:0;top:0;z-index:1;background:#080c14;border-bottom:1px solid rgba(255,255,255,0.08);
+  padding:calc(var(--sat, 0px) + 10px) calc(var(--sar, 0px) + 18px) 10px calc(var(--sal, 0px) + 18px)}
+#abHead .abHi{position:relative;display:flex;align-items:center;min-height:30px;max-width:640px;margin:0 auto;letter-spacing:2px;font-size:15px;color:rgba(255,255,255,0.75)}
+#abHead .apX{top:1px;right:0}
+#abScroll{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat, 0px) + 51px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
+  padding:14px calc(var(--sar, 0px) + 18px) calc(var(--sab, 0px) + 28px) calc(var(--sal, 0px) + 18px)}
 #abScroll > *{max-width:640px;margin-left:auto;margin-right:auto}
-#abHead{position:relative;display:flex;align-items:center;min-height:30px;margin-bottom:10px;letter-spacing:2px;font-size:15px;color:rgba(255,255,255,0.75)}
-#abHead .apX{top:0;right:0}
 #aboutPage .abLead{font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:400;color:rgba(255,255,255,0.86);margin:0 0 6px}
 #aboutPage h3{font-weight:400;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,201,60,0.8);margin:22px auto 6px;
   padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1)}
@@ -807,8 +810,8 @@ html.lt #tbEvents{font-size:16.5px}
 
 <!-- 6.58: About this app — a full-screen page: what the clock is, then every feature by category -->
 <div id="aboutPage" role="dialog" aria-label="About this app">
+  <div id="abHead"><div class="abHi"><span>ABOUT SKY CLOCK</span><button id="abClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
   <div id="abScroll">
-    <div id="abHead"><span>ABOUT SKY CLOCK</span><button id="abClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     <p class="abLead">Sky Clock is a clock whose face is a live window on the sky above any place on Earth. Behind the hands, the sun, moon, planets and stars sit exactly where they are at that moment, the sky takes its colour from the real sun, and the current weather is drawn over it all: clouds drifting with the wind, rain and snow falling, and even landing on the clock. Choose from two dozen clock faces, set alarms, and tap anything in the sky to learn what it is. Everything is calculated on your device, so the clock and the sky keep working without a connection.</p>
 
     <h3>Clock faces</h3>
@@ -923,7 +926,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.74 · 2026-12-15';
+const BUILD = '6.75 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9033,6 +9036,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.75', ['About this app: the title and close button stay at the top while you scroll.']],
   ['6.74', ['New: View all, in the clock style picker, shows every clock style at once as live tiles over today’s sky. Tap one to go back to the picker with it chosen.']],
   ['6.73', ['LCD keeps its seconds digits when the second hand is set to Off; only Sputnik goes.']],
   ['6.72', ['LCD has a second hand: Sputnik, drawn in 3D, orbiting the display with its ball always facing the clock and its antennas streaming out behind.']],
