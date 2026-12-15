@@ -6,13 +6,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
-**6.97**
-- The Earth and Moon page now shows the Moon as you see it from where you are — its real face (NASA’s map), lit by the Sun, tilted as in your sky, with earthshine on a crescent — above the view of the two from above.
-- The Moon in the sky and in its card wear the same real face, at the right phase.
-- South of the equator, a hollow red marker at the Earth’s edge shows your side of the Earth in the view from above.
-- Jupiter’s moons: seen from above like the other views, turned so the Earth is toward the bottom — left and right match the sky; the Sun’s glow comes from below.
-- Time travel on every tracker: Jupiter’s moons and the ISS tracker have the same one-tap date picker and time-lapse.
-- Orbit lines are the same faint line in every view.
+**6.98**
+- New: the solar system. Tap the Sun’s card for the view from above: the Sun, the eight planets, Ceres and Pluto where they are, on faint lines for their orbits. Inner shows Mercury, Venus, the Earth and its Moon; All reaches out to Pluto. Aa turns the names on or off, and Time travel picks any date or plays a time-lapse.
+
+**6.96**
+- New: the Earth and Moon tracker. Tap the picture in the Moon’s card to see the Earth as it looks from the Moon, in its true phase, and the two from above, with the Sun off to the side. One tap on “Time travel” picks any date or plays a time-lapse.
+- One globe throughout: the corner globe and the ISS tracker now use the location picker’s globe.
 
 **6.95**
 - Test bench is now at the bottom of the Animations menu (press and hold the centre of the clock), and its Settings row reads “Weather simulation, time travel and time-lapse”.

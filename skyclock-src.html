@@ -221,12 +221,23 @@ html.lt .issMapHint{font-size:14px}
 /* 6.96: Earth and Moon tracker */
 .emStrip{cursor:pointer;padding-top:10px;text-align:center}
 .emStrip svg{display:inline-block}
-#emPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
-#emPage.open{display:block}
-#emHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;z-index:1;
+#emPage,#ssPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
+#emPage.open,#ssPage.open{display:block}
+#emHead,#ssHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;z-index:1;
   padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
-#emHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
-#emCv{position:absolute;left:0;top:0;display:block}
+#emHead .apX,#ssHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
+#emCv,#ssCv{position:absolute;left:0;top:0;display:block}
+/* 6.98: the solar system page — Inner / All, and labels on or off */
+.ssTap{cursor:pointer}
+#ssBar{position:absolute;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:8px;align-items:center}
+.ssSeg{display:flex;border-radius:19px;padding:3px;background:rgba(10,16,28,0.92);border:1px solid rgba(255,255,255,0.22)}
+.ssSeg button,.ssLbl{height:30px;padding:0 14px;border:none;border-radius:15px;background:transparent;color:rgba(255,255,255,0.7);
+  font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.ssSeg button.on{background:rgba(255,201,60,0.92);color:#1a1204}
+.ssLbl{height:38px;border-radius:19px;background:rgba(10,16,28,0.92);border:1px solid rgba(255,255,255,0.22);display:flex;align-items:center;gap:6px}
+.ssLbl{text-transform:none;letter-spacing:.04em;font-size:14px}
+.ssLbl.on{color:rgba(255,225,140,0.95)}
+html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
 /* 6.96: the time control shared by the trackers — one tap from "now" to any date and a time-lapse */
 .tc{position:absolute;left:50%;transform:translateX(-50%);z-index:2;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85);width:min(460px, calc(100% - 24px))}
 .tcChip{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;height:38px;padding:0 16px;border-radius:19px;cursor:pointer;
@@ -838,6 +849,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
+<div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="ssCv"></canvas><div id="ssBar"><div class="ssSeg" role="tablist" aria-label="How far out"><button data-z="inner" role="tab">Inner</button><button data-z="all" role="tab">All</button></div><button class="ssLbl" aria-pressed="true" aria-label="Labels">Aa</button></div></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
 <div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
@@ -914,7 +926,8 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
       <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon as you see it from where you are, in its true phase and tilt, and the Earth and Moon from above with the Sun off to the side.</li>
       <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow and the direction of Earth, beside the larger view from Earth.</li>
-      <li><b>Time travel in the trackers.</b> On the ISS, Earth and Moon and Jupiter pages, one tap on Time travel picks any date or plays a time-lapse at the speed you choose.</li>
+      <li><b>Solar system.</b> Tap the Sun’s card for the Sun, the eight planets, Ceres and Pluto from above, on faint orbit lines: Inner (out to the Earth) or All (out to Pluto), names on or off.</li>
+      <li><b>Time travel in the trackers.</b> On the ISS, Earth and Moon, Jupiter and solar system pages, one tap on Time travel picks any date or plays a time-lapse at the speed you choose.</li>
       <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
       <li><b>Stars.</b> The 518 brightest, in their true colours, fading in as the sky darkens and twinkling near the horizon.</li>
       <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
@@ -1004,7 +1017,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.97 · 2026-12-15';
+const BUILD = '6.98 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1957,7 +1970,11 @@ const Sky = (()=>{
     const subLon = ((eq.ra - gmst(t)) % 360 + 540) % 360 - 180;
     return { ra: eq.ra, dec: eq.dec, dist: m.dist, age: rev(m.lon - s.lon), illum: (1 + cosd(i))/2, subLat: eq.dec, subLon };
   }
-  return { PLANETS, planet, moon, moonGeoEq, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum,
+  /** 6.98: heliocentric ecliptic position (lon/lat deg, r AU) of a planet, Ceres, Pluto — or the Earth */
+  function helio(name, t){ const d = dayNum(t);
+    if(name === 'earth'){ const s = sunEcl(d); return { lon: rev(s.lon + 180), lat: 0, r: s.r }; }
+    return heliocentric(name, d); }
+  return { PLANETS, planet, moon, moonGeoEq, helio, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum,
            sunEquatorial, planetGeoLon, sunGeoLon, setCeresLive, ceresSource };
 })();
 
@@ -2526,7 +2543,7 @@ const UI = (()=>{
   // 4.14: nor does a touch on the sun, moon or a planet itself (BodyPopup registers that test)
   // 4.25: same for anything in the location picker. Waking changes what's on screen during the
   // touch, and iOS then treats that first tap as a hover and drops its click (search button, results).
-  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles, #issPage, #galPage, #emPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
+  window.addEventListener('pointerdown', e=>{ if(e.target && e.target.closest && e.target.closest('#astroPopup, #locPicker, #whimMenu, #testBar, #nightTip, #stylePick, #alarmPage, #alarmRing, #alarmMissed, #updNote, #cfNote, #aboutPage, #optNote, #allStyles, #issPage, #galPage, #emPage, #ssPage')) return;   // 6.11: + missed-alarm and update notices (their first tap was lost on iOS)
       // 4.38: + test bench bar (first tap on a tab was lost on iOS)
     if(skip && skip(e)) return;
     // 5.59: a touch on the clock wakes the labels when it lifts, and only if it didn't move — so a swipe (the rain wiper)
@@ -5054,13 +5071,13 @@ const AstroPanel = (()=>{
       let len = '—';
       if(d.polar==='day') len = '24 h'; else if(d.polar==='night') len = '0 h';
       else if(d.rise!=null && d.set!=null){ const m = Math.round(((d.set-d.rise+86400000)%86400000)/60000); len = `${Math.floor(m/60)} h ${m%60} min`; }
-      parts.push(sec(hdr(ICONS.sun(), 'Sun', sub('sun', sunEq.ra, sunEq.dec)) + grid([
+      parts.push(sec(`<div class="ssTap">${hdr(ICONS.sun(), 'Sun', sub('sun', sunEq.ra, sunEq.dec))}</div>` + grid([
         ['Rise', d.polar==='day' ? 'Up all day' : d.polar==='night' ? 'Down all day' : f(d.rise), 'Set', d.polar ? '—' : f(d.set)],
         ['Transit', f(d.noon), 'Max altitude', deg(d.noonAlt)],
         ['Altitude', alt(st.sun.alt), 'Azimuth', azs(st.sun.az)],
         ['Day length', len, 'Sky', Astro.phaseName(st.sun.alt)],
         ['Civil dawn', f(d.dawn), 'Civil dusk', f(d.dusk)],
-        ['Distance', fmtDistance(sunEq.distKm)] ])));
+        ['Distance', fmtDistance(sunEq.distKm)] ]) + '<div class="issMapHint ssTap" style="padding:6px 0 2px">Tap for the solar system</div>'));   // 6.98
     }
     // ── Moon
     if(!only || only === 'moon'){
@@ -7714,6 +7731,119 @@ const EmPage = (()=>{
   return { open, close, svg, get isOpen(){ return isOpen; }, get tc(){ return tc; } };
 })();
 
+/* 6.98: SOLAR SYSTEM — from the Sun's card (tap the Sun or the line under it). The view from the north, looking down:
+   the Sun, the eight planets and the two dwarf planets the app follows (Ceres, Pluto), where they are on the chosen
+   date, on faint lines for their orbits; the vernal equinox to the right, everything going round counter-clockwise.
+   Two scales — INNER (out a little past the Earth's orbit: Mercury, Venus, the Earth and its Moon) and ALL (out to
+   Pluto) — with a soft zoom between them; labels on or off (Aa). Distances are to scale within each view; the
+   bodies are drawn larger than life (they'd be invisible), and the Moon sits far closer to the Earth than it is. */
+const SolPage = (()=>{
+  const el = $('ssPage'), cv = $('ssCv'), g = cv.getContext('2d'), bar = $('ssBar');
+  const BODIES = ['mercury','venus','earth','mars','ceres','jupiter','saturn','uranus','neptune','pluto'];
+  const PERIOD = { mercury:87.97, venus:224.7, earth:365.256, mars:686.98, ceres:1681.6, jupiter:4332.6, saturn:10759, uranus:30687, neptune:60190, pluto:90560 };
+  const SIZE = { mercury:2.6, venus:3.6, earth:3.8, mars:3.2, ceres:2.2, jupiter:6.2, saturn:5.4, uranus:4.4, neptune:4.4, pluto:2.2 };
+  const COL = n => n === 'earth' ? [110,165,255] : PLANET_STYLE[n].col;
+  const NAME = n => n === 'earth' ? 'Earth' : PLANET_STYLE[n].label;
+  const REACH = { inner: 1.12, all: 50 };                              // AU from the Sun to the view's edge
+  let isOpen = false, lay = null, dpr = 1, raf = 0, lastDraw = 0, orbits = null, orbitsAt = 0;
+  let zoom = Store.get('ssZoom', 'inner') === 'all' ? 'all' : 'inner', labels = Store.get('ssLabels', true) !== false, glide = null;
+  const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });
+  function layout(){
+    dpr = Math.min(2, devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, barH = 46, pad = 12;
+    const land = W >= H*1.15, aw = W - sf.l - sf.r - 2*pad;
+    if(land){                                                  // landscape: the view takes the full height; the buttons sit at the left
+      const ah = H - top - sf.b - pad, side = Math.min(aw, ah);
+      lay = { W, H, cx: sf.l + pad + aw/2, cy: top + ah/2, R: side/2, yTop: top, yBot: H - sf.b, sbx: sf.l + 18, sby: H - sf.b - 14 };
+      Object.assign(bar.style, { top: (top + 2) + 'px', left: (sf.l + 14) + 'px', transform: 'none' });
+    } else {
+      const bot = sf.b + 10 + tc.height + 10, ah = H - top - barH - bot - pad, side = Math.min(aw, ah);
+      lay = { W, H, cx: sf.l + pad + aw/2, cy: top + barH + ah/2, R: side/2, yTop: top + barH, yBot: H - bot };   // (bodies outside yTop…yBot: hidden under the controls)
+      Object.assign(bar.style, { top: (top + 2) + 'px', left: '', transform: '' });
+    }
+    tc.el.style.top = (H - sf.b - 10 - tc.height) + 'px';
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+  const xy = (o, k) => [lay.cx + Math.cos(o.lon*DEG)*Math.cos(o.lat*DEG)*o.r*k, lay.cy - Math.sin(o.lon*DEG)*Math.cos(o.lat*DEG)*o.r*k];
+  function buildOrbits(t){                                     // one lap of each, from the chosen date (kept until it moves a year)
+    orbits = {}; orbitsAt = t;
+    for(const n of BODIES){ const P = PERIOD[n]*86400000, N = n === 'pluto' || n === 'neptune' ? 240 : 160, pts = [];
+      for(let i = 0; i <= N; i++) pts.push(Sky.helio(n, t + P*i/N)); orbits[n] = pts; }
+  }
+  function scale(){                                            // px per AU, gliding between the two views (log-eased)
+    const target = (lay.R - 16)/REACH[zoom];
+    if(!glide) return target;
+    const f = Math.min(1, (performance.now() - glide.t0)/900), e = 1 - Math.pow(1 - f, 3);
+    if(f >= 1){ glide = null; return target; }
+    return Math.exp(Math.log(glide.from) + (Math.log(target) - Math.log(glide.from))*e);
+  }
+  function draw(){
+    if(!lay) return;
+    const t = tc.now(), k = scale(), { W, H, cx, cy } = lay;
+    if(!orbits || Math.abs(t - orbitsAt) > 365*86400000) buildOrbits(t);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    // the Sun
+    const sg = g.createRadialGradient(cx, cy, 0, cx, cy, 34); sg.addColorStop(0, 'rgba(255,236,170,0.95)'); sg.addColorStop(0.2, 'rgba(255,205,120,0.55)'); sg.addColorStop(1, 'rgba(255,190,100,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, 34, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI*2); g.fill();
+    // the orbits, faint
+    g.strokeStyle = ORBIT_INK; g.lineWidth = 1;
+    for(const n of BODIES){ const pts = orbits[n]; if(pts[0].r*k < 7) continue;
+      g.beginPath(); pts.forEach((o, i) => { const [x, y] = xy(o, k); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    // the bodies, then their names (kept apart; the Sun's glow kept clear)
+    const placed = [{ x: cx - 9, y: cy - 9, w: 18, h: 18 }], hit = r => placed.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+    const pos = {};
+    for(const n of BODIES){ const o = Sky.helio(n, t), [x, y] = xy(o, k); pos[n] = [x, y, o];
+      if(o.r*k < 6 || x < -20 || x > W + 20 || y < lay.yTop || y > lay.yBot) continue;
+      const c = COL(n), r = SIZE[n];
+      if(n === 'saturn'){ g.strokeStyle = 'rgba(235,212,150,0.75)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, r*2, r*0.7, -0.35, 0, Math.PI*2); g.stroke(); }
+      const bg = g.createRadialGradient(x - r*0.35, y - r*0.35, 0, x, y, r); bg.addColorStop(0, `rgb(${c.map(v => Math.min(255, v + 40))})`); bg.addColorStop(1, `rgb(${c.map(v => v*0.55|0)})`);
+      g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
+      placed.push({ x: x - r, y: y - r, w: 2*r, h: 2*r });
+    }
+    // the Moon, by the Earth (inner view only): in the direction it really is, much closer than it is
+    if(pos.earth && zoom === 'inner' && !glide){ const [ex, ey] = pos.earth, mo = Sky.moonGeoEq(t), lon = (Sky.sunGeoLon(t) + mo.age)*DEG, d = 11;
+      const mx = ex + Math.cos(lon)*d, my = ey - Math.sin(lon)*d;
+      g.fillStyle = 'rgba(225,225,220,0.95)'; g.beginPath(); g.arc(mx, my, 1.7, 0, Math.PI*2); g.fill(); placed.push({ x: mx - 2, y: my - 2, w: 4, h: 4 }); }
+    if(labels){
+      const fs = lay.W < 400 ? 11 : 12; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle';
+      for(const n of BODIES){ const p = pos[n]; if(!p) continue; const [x, y, o] = p; if(o.r*k < 6 || x < 0 || x > W || y < lay.yTop + 6 || y > lay.yBot - 6) continue;
+        const tx = NAME(n).toUpperCase(), w = g.measureText(tx).width, r = SIZE[n] + (n === 'saturn' ? 6 : 0) + 5;
+        // outward from the Sun first, then the other side, above, below
+        const out = x >= cx;
+        const tries = [[out ? x + r : x - r - w, y], [out ? x - r - w : x + r, y], [x - w/2, y - r - fs*0.6], [x - w/2, y + r + fs*0.6]];
+        for(const [lx, ly] of tries){ const rc = { x: lx - 2, y: ly - fs*0.6, w: w + 4, h: fs*1.2 };
+          if(lx < 2 || lx + w > W - 2 || hit(rc)) continue;
+          const c = COL(n); g.fillStyle = `rgba(${c.map(v => Math.min(255, v + 30))},0.85)`; g.textAlign = 'left'; g.fillText(tx, lx, ly); placed.push(rc); break; }
+      }
+    }
+    // a scale bar: what a distance means here
+    { const au = zoom === 'inner' ? 0.5 : 10, len = au*k, x0 = lay.sbx || lay.cx - lay.R + 16, y0 = lay.sby || lay.cy + lay.R - 8;   // (landscape: bottom left, clear of Time travel)
+      if(!glide){ g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0 - 3); g.lineTo(x0, y0); g.lineTo(x0 + len, y0); g.lineTo(x0 + len, y0 - 3); g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.5)'; g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom';
+        g.fillText(zoom === 'inner' ? '½ the Earth–Sun distance' : '10 × the Earth–Sun distance', x0, y0 - 5); } }
+    if(tc.playing || Date.now() - lastDraw > 900) tc.paint();
+    lastDraw = Date.now();
+  }
+  function setZoom(z){ if(z === zoom) return; glide = { from: (lay.R - 16)/REACH[zoom], t0: performance.now() }; zoom = z; Store.set('ssZoom', z); tabs(); }
+  function tabs(){ bar.querySelectorAll('[data-z]').forEach(b => { const on = b.dataset.z === zoom; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    const lb = bar.querySelector('.ssLbl'); lb.classList.toggle('on', labels); lb.setAttribute('aria-pressed', labels); }
+  bar.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', ()=> setZoom(b.dataset.z)));
+  bar.querySelector('.ssLbl').addEventListener('click', ()=>{ labels = !labels; Store.set('ssLabels', labels); tabs(); draw(); });
+  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop); if(tc.playing || glide || Date.now() - lastDraw > 2000) draw(); }
+  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tc.reset(); orbits = null; tabs(); layout(); draw(); loop();
+    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
+  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
+  $('ssClose').addEventListener('click', close);
+  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
+  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  let down = null;
+  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('.ssTap') ? { x:e.clientX, y:e.clientY } : null; }, true);
+  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
+    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('.ssTap') && !el.contains(e.target)){ e.preventDefault(); open(); } }, true);
+  return { open, close, get isOpen(){ return isOpen; } };
+})();
+
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
    the window (portrait, landscape or any desktop size). Each tile is the face drawn over the sky behind the clock as it
    is now (the stored sky: colour, stars, planets, Moon; no weather), with its second hand moving as set. The three
@@ -9664,6 +9794,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.98', ['New: the solar system. Tap the Sun’s card for the view from above: the Sun, the eight planets, Ceres and Pluto where they are, on faint lines for their orbits. Inner shows Mercury, Venus, the Earth and its Moon; All reaches out to Pluto. Aa turns the names on or off, and Time travel picks any date or plays a time-lapse.']],
   ['6.97', ['The Earth and Moon page now shows the Moon as you see it from where you are — its real face (NASA’s map), lit by the Sun, tilted as in your sky, with earthshine on a crescent — above the view of the two from above.',
     'The Moon in the sky and in its card wear the same real face, at the right phase.',
     'South of the equator, a hollow red marker at the Earth’s edge shows your side of the Earth in the view from above.',
