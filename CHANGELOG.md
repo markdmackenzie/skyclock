@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.94**
+- The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name.
+
 **6.93**
 - The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger.
 

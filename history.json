@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.94",
+"items": [
+"The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name."
+]
+},
+{
 "build": "6.93",
 "items": [
 "The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger."

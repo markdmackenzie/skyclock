@@ -970,7 +970,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.93 · 2026-12-15';
+const BUILD = '6.94 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3623,7 +3623,7 @@ const LocGadget = (()=>{
       ctx.restore();
       const totalW = cityW + tempW + unitW;
       const lockX = temp ? Math.max(x0, gX - gR) : Math.max(x0, gX - totalW/2);
-      geo = { s, T, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, tempFont, unitFont, cityW, tempW, temp, unit, lockX };
+      geo = { s, T, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, tempFont, unitFont, cityW, tempW, temp, unit, lockX, textR: lockX + totalW };
       box = { x: x0 - 2, y: flagTop - 2, w: Math.max(gX + flagW, lockX + totalW) - x0 + 6, h: gBot + desc - flagTop + 4 };
       tbox = { x: lockX - 2, y: gBot - 9.5*s*T - 2, w: totalW + 4, h: 9.5*s*T + desc + 4 };   // just the city + temperature text
       LabelLayer.obstacle(box);
@@ -8181,7 +8181,9 @@ const AlarmBell = (()=>{
     const geo = LocGadget.lock; if(!geo) return;
     const any = Alarms.any, u = UI.t;
     if(!any && u < 0.01) return;
-    const { s, gBot, cityFont, lockX } = geo, h = 12*s*(geo.T || 1), right = L.w - lockX, x = right - h*0.46;
+    // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
+    const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.T || 1),
+      rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset, x = right - h*0.46;
     const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
     // then '+N more' below them (6.05: two lines at most, see below). Measured first, so the block can step up clear of the INFO tab when they'd overlap.
@@ -8192,7 +8194,10 @@ const AlarmBell = (()=>{
       if(all.length > 2) lines.push({ more: `+${all.length - 1} more` });
       ink.save(); ink.font = cityFont;
       for(const l of lines){ l.tw = ink.measureText(l.more || l.time).width; l.dw = l.day ? ink.measureText(l.day).width : 0; wmax = Math.max(wmax, l.tw + (l.day ? gap + l.dw : 0)); }
-      ink.restore(); }
+      ink.restore();
+      // 6.94: if the times would run into the place and temperature, drop the 'today'/'Wed' words first, then lift the times above the bell's row
+      if(tx - wmax < (textR || 0) + 8*s){ for(const l of lines) l.day = null; wmax = Math.max(...lines.map(l => l.tw)); }
+    }
     const y = gBot;                                           // 5.41: the corner sits above the INFO tab (LocGadget), so no stepping up
     // 5.06: always a grey outline (readable on white cloud); no alarm: outline only (with the labels awake);
     // alarm set: filled grey, turning gold while the labels are awake
@@ -9416,6 +9421,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.94', ['The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name.']],
   ['6.93', ['The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger.']],
   ['6.92', ['Aviator’s wingtip lights: a size between the first and the last.']],
   ['6.91', ['Aviator’s red and green wingtip lights are smaller.']],
