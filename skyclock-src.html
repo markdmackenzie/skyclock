@@ -914,7 +914,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.72 · 2026-12-15';
+const BUILD = '6.73 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6843,7 +6843,7 @@ const ClockStyles = (()=>{
     { id:'lcd', name:'LCD', note:'Modern LCD, with Sputnik in orbit', digital:true, seconds:true,
       draw(w){ const hm = hhmm(w), ink = '#1b2219', ghost = 'rgba(27,34,25,0.07)';
         sputnik(w, false);                                                 // 6.72: the far half of its orbit, behind the box
-        const dw = 12*k, dh = 21*k, th = 2.3*k, gap = 3.2*k, colW = 5*k, sw = 7*k, sh = 12*k, showS = Settings.secondHand !== 'off' && !dimmed();
+        const dw = 12*k, dh = 21*k, th = 2.3*k, gap = 3.2*k, colW = 5*k, sw = 7*k, sh = 12*k, showS = !dimmed();   // 6.73: the seconds digits stay with the second hand Off (that turns off Sputnik only)
         const W = 4*dw + 3*gap + colW + gap + (showS ? 3*k + 2*sw + 1.6*k : 0), x0 = cx - W/2, y0 = cy - dh/2 + 3*k;
         const b = box(), px = b.x, py = b.y, pw = b.w, ph = b.h;
         const gr = g.createLinearGradient(0, py, 0, py + ph); gr.addColorStop(0, col('#c9d2bd', 0.95)); gr.addColorStop(1, col('#a9b59c', 0.95));
@@ -8941,6 +8941,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.73', ['LCD keeps its seconds digits when the second hand is set to Off; only Sputnik goes.']],
   ['6.72', ['LCD has a second hand: Sputnik, drawn in 3D, orbiting the display with its ball always facing the clock and its antennas streaming out behind.']],
   ['6.71', ['Aurora’s star spins four times per lap, with a finer outline.']],
   ['6.70', ['Aurora’s shooting star spins slowly as it goes round: three turns per lap.']],

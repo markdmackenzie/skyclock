@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.73",
+"items": [
+"LCD keeps its seconds digits when the second hand is set to Off; only Sputnik goes."
+]
+},
+{
 "build": "6.72",
 "items": [
 "LCD has a second hand: Sputnik, drawn in 3D, orbiting the display with its ball always facing the clock and its antennas streaming out behind."
