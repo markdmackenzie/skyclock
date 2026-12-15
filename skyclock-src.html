@@ -742,7 +742,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.35 · 2026-12-15';
+const BUILD = '6.36 · 2026-12-15';
 const CONFIG = {
   dialFill: 0.88,          // dial diameter as a fraction of the safe stage's short side
   maxDpr: 2,                                   // 4.89: 2× even on 3× phones — under half the pixels, hard to tell apart
@@ -1859,7 +1859,8 @@ const Location = (()=>{
         if(m) region = m.admin1 || '';
       }catch(_){}
       if(seq !== refineSeq || current !== loc) return;
-      set(Object.assign({}, loc, { name:best.name, cc:best.cc, region, tz:best.tz || loc.tz, near: bd >= 25 ? `${Math.round(bd)} km from ${best.name}` : '' }));
+      const named = Object.assign({}, loc, { name:best.name, cc:best.cc, region, tz:best.tz || loc.tz, near: bd >= 25 ? `${Math.round(bd)} km from ${best.name}` : '' });
+      set(named); return named;                                // 6.36: returned, for the location picker
     }catch(_){}
   }
   function fromFix(lat,lon){
@@ -1974,7 +1975,7 @@ const Location = (()=>{
     watchPermission();
     request();
   }
-  return { init, request, set, get:()=>current, status:()=>status, pending:()=>pending, perm:()=>perm,
+  return { init, request, set, get:()=>current, refine: loc => refineName(loc),   /* 6.36 */ status:()=>status, pending:()=>pending, perm:()=>perm,
            onChange:f=>listeners.push(f), deviceTz };
 })();
 
@@ -5855,6 +5856,9 @@ const LocPicker = (()=>{
       const la = +pos.coords.latitude.toFixed(4), lo = +pos.coords.longitude.toFixed(4);
       Store.set('lastFix', { lat: la, lon: lo, at: Date.now() });
       pick(Object.assign(named(la, lo), { source:'gps' }));
+      // 6.36: the name above is only the nearest place loaded on the globe (zoomed out: a big city). Name it after the
+      // nearest real town (15,000+), with its state, as the clock does for a device fix — and show that here too.
+      Location.refine(Location.get()).then(n => { if(n && sel && sel.lat === la && sel.lon === lo){ sel = Object.assign({}, sel, n); dirty = true; panel(); } });
     }, err => {
       homeBusy = false; dirty = true;
       fallback(err && err.code === 1 ? 'Location access is off for this site' : 'Couldn’t get your location');
@@ -8562,6 +8566,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['6.36', ['In the location picker, Current location is named after the nearest town (with its state), not the nearest big city.']],
   ['6.35', ['On faces with a line at the rim (Deco, Neon Modern, the 24 and 12 Hour faces), rain plinks off the rim and a thin line of snow settles along its top.']],
   ['6.34', ['Scrolling the info panel no longer jumps back (to Saturn, in landscape).']],
   ['6.33', ['The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag).']],
