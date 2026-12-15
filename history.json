@@ -4,6 +4,12 @@
 "summary": "Rain and snow on the rims of faces that draw one.",
 "builds": [
 {
+"build": "6.51",
+"items": [
+"The browser-tab icon is a JPEG now, a quarter of the size."
+]
+},
+{
 "build": "6.50",
 "items": [
 "The app icon’s hands are walnut, like the clock’s."

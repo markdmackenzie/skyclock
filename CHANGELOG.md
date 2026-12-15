@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.51**
+- The browser-tab icon is a JPEG now, a quarter of the size.
+
 **6.50**
 - The app icon’s hands are walnut, like the clock’s.
 
