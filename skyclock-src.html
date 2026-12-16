@@ -1019,7 +1019,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.91 · 2026-12-16';
+const BUILD = '7.92 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8568,6 +8568,7 @@ const SolPage = (()=>{
 
   /** a small view tapped: it swaps into the main spot, and the time-lapse takes up that view's own speed */
   function swap(i){ mainKind = slots()[i]; Store.set('ssMainView', mainKind); anim = null; FX.clear();
+    if(mainKind !== 'main'){ zoom = 0; pan = [0, 0]; }                // 7.92: leaving the zoomable view puts it back to the whole system
     tc.useSpeed(speedKey(mainKind)); layout(); draw(true); }
 
   /* ── touch: tap a small view to swap; in the main spot (from above, zoomable) drag to pan, pinch or wheel to zoom,
@@ -8602,7 +8603,7 @@ const SolPage = (()=>{
     zoomAbout(zoom - e.deltaY*0.004, e.clientX, e.clientY); kick(); }, { passive: false });
 
   const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing || !!anim || fxBusy,   // 7.05
-    onOpen: ()=>{ solo = false; anim = null; FX.clear(); tc.useSpeed(speedKey(mainKind)); tc.reset(); orbits = null; } });
+    onOpen: ()=>{ solo = false; anim = null; FX.clear(); zoom = 0; pan = [0, 0]; scaleLog = 0; scaleV = 0; /* 7.92: always opens on the whole system, at its own speed */ tc.useSpeed(speedKey(mainKind)); tc.reset(); orbits = null; } });
   Tap.on('.ssTap', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
 
   /** 7.89: the little picture in the Sun's card — the inner planets from above (tap it for the tracker) */

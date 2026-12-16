@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.*
 
+**7.92**
+- Solar system: leaving the zoomed-in view — closing the page or swapping another view into the main spot — puts it back to the whole system, so it comes back at full width and its own speed.
+
 **7.91**
 - Solar system: the zoom buttons are now the location picker’s own tray (+, −, reset), upper left of the main view.
 - The reset arrow’s head points the way it turns (it looked like a tail).

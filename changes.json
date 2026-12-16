@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.92",
+  "items": [
+   "Solar system: leaving the zoomed-in view — closing the page or swapping another view into the main spot — puts it back to the whole system, so it comes back at full width and its own speed."
+  ]
+ },
+ {
   "build": "7.91",
   "items": [
    "Solar system: the zoom buttons are now the location picker’s own tray (+, −, reset), upper left of the main view.",
