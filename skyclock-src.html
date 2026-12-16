@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.07 · 2026-12-15';
+const BUILD = '7.08 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3431,6 +3431,22 @@ const EarthPaint = (()=>{
       r = r*(1 - night*nk*0.83) + gw; gg = gg*(1 - night*nk*0.84) + gw*0.55; b = b*(1 - night*nk*0.87); }
     out[0] = r; out[1] = gg; out[2] = b; return out;
   }
+  /** 7.08: the globe's pixels — one loop for every globe (the picker passes its sub-rectangle and its detailed-coast
+      lookup). Fills ImageData d (bw px wide, covering x0…x1 × y0…y1) with the disc centred (cx, cy), radius R px,
+      centred on longitude lon0 (rad), tilted by ct/st (cos/sin of the centre latitude); every `step` px. */
+  function fill(d, bw, x0, y0, x1, y1, cx, cy, R, lon0, ct, sn, sv, step = 1, nk = 0.45, landAt = null){
+    const R2 = (R + 1)*(R + 1);
+    for(let py = y0; py < y1; py += step) for(let px = x0; px < x1; px += step){
+      const dx = px + 0.5 - cx, dy = py + 0.5 - cy, d2 = dx*dx + dy*dy; if(d2 >= R2) continue;
+      const X = dx/R, Yp = -dy/R, Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*sn, Z = -Yp*sn + Zp*ct;
+      const la = Math.asin(Math.max(-1, Math.min(1, Y))), lo = lon0 + Math.atan2(X, Z), cl = Math.cos(la);
+      const lf = (landAt && landAt(px, py)) ?? GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
+      shade(la, lo, cl, lf, sv, C3, nk); const r = C3[0], gg = C3[1], b = C3[2];
+      const dist = Math.sqrt(d2), a = dist > R - 1 ? Math.max(0, R - dist)*255 : 255;
+      for(let sy = 0; sy < step && py + sy < y1; sy++) for(let sx = 0; sx < step && px + sx < x1; sx++){
+        const i = ((py + sy - y0)*bw + px + sx - x0)*4; d[i] = r; d[i+1] = gg; d[i+2] = b; d[i+3] = a; }
+    }
+  }
   function paint(key, S, lonC, latC, t, step = 1, nk = 0.45){   // nk: how deep the night is (the picker's 0.45)
     S = Math.max(8, Math.round(S));
     let st = cache.get(key); if(!st){ st = { cv: document.createElement('canvas'), k: '' }; cache.set(key, st); }
@@ -3438,17 +3454,7 @@ const EarthPaint = (()=>{
     if(k === st.k) return st.cv; st.k = k;
     const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
     const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S/2, R2 = (R + 1)*(R + 1), sv = GeoData.sunVec(t);
-    const lon0 = lonC*DEG, ct = Math.cos(latC*DEG), sn = Math.sin(latC*DEG);
-    for(let py = 0; py < S; py += step) for(let px = 0; px < S; px += step){
-      const dx = px + 0.5 - R, dy = py + 0.5 - R, d2 = dx*dx + dy*dy; if(d2 >= R2) continue;
-      const X = dx/R, Yp = -dy/R, Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*sn, Z = -Yp*sn + Zp*ct;
-      const la = Math.asin(Math.max(-1, Math.min(1, Y))), lo = lon0 + Math.atan2(X, Z), cl = Math.cos(la);
-      const lf = GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
-      shade(la, lo, cl, lf, sv, C3, nk); const r = C3[0], gg = C3[1], b = C3[2];
-      const dist = Math.sqrt(d2), a = dist > R - 1 ? Math.max(0, R - dist)*255 : 255;
-      for(let sy = 0; sy < step && py + sy < S; sy++) for(let sx = 0; sx < step && px + sx < S; sx++){
-        const i = ((py + sy)*S + px + sx)*4; d[i] = r; d[i+1] = gg; d[i+2] = b; d[i+3] = a; }
-    }
+    fill(d, S, 0, 0, S, S, R, R, R, lonC*DEG, Math.cos(latC*DEG), Math.sin(latC*DEG), sv, step, nk);
     g.clearRect(0, 0, S, S); g.putImageData(img, 0, 0);
     const gr = g.createRadialGradient(R, R, 0, R, R, R);                 // the picker's rim
     gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)');
@@ -3456,7 +3462,7 @@ const EarthPaint = (()=>{
     g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'source-over';
     return cv;
   }
-  paint.shade = shade; paint.night = nightOf;
+  paint.shade = shade; paint.night = nightOf; paint.fill = fill;
   return paint;
 })();
 
@@ -5764,25 +5770,12 @@ const LocPicker = (()=>{
     const y0 = Math.max(0, Math.floor(cy - Rd - 1)), y1 = Math.min(cv.height, Math.ceil(cy + Rd + 1));
     if(x1 > x0 && y1 > y0){
       const bw = x1 - x0, bh = y1 - y0, img = g.createImageData(bw, bh), d = img.data;
-      const px3 = [0, 0, 0], sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1, R2 = (Rd + 1)*(Rd + 1), tct = Math.cos(tilt), tst = Math.sin(tilt);
+      const sv = GeoData.sunVec(nowMs()), ST = interacting ? 2 : 1;
       const MK = coastMasks();                             // detailed outlines in view (3.5× and closer)
       coastLines = MK ? MK.lines : null; stateLines = MK ? MK.states : null;
-      for(let py = y0; py < y1; py += ST){
-        for(let px = x0; px < x1; px += ST){
-          const dx = px + 0.5 - cx, dy = py + 0.5 - cy, d2 = dx*dx + dy*dy;
-          if(d2 >= R2) continue;
-          const ll = inv(dx/Rd, -dy/Rd, tct, tst), la = ll[0], lo = ll[1], cl = Math.cos(la);
-          let lf;
-          if(MK){ const mi = (py*MK.w + px)*4 + 3; lf = MK.cover[mi] > 127 ? MK.land[mi]/255 : GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180); }
-          else lf = GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
-          EarthPaint.shade(la, lo, cl, lf, sv, px3); const r = px3[0], gg = px3[1], b = px3[2];   // 6.96: the one globe's colours
-          const dist = Math.sqrt(d2), a = dist > Rd - 1 ? Math.max(0, Rd - dist)*255 : 255;
-          for(let sy = 0; sy < ST && py + sy < y1; sy++) for(let sx = 0; sx < ST && px + sx < x1; sx++){
-            const i = ((py + sy - y0)*bw + (px + sx - x0))*4;
-            d[i] = r; d[i+1] = gg; d[i+2] = b; d[i+3] = a;
-          }
-        }
-      }
+      // 7.08: the one globe loop (EarthPaint), with the detailed coasts where they cover
+      const landAt = MK ? (px, py) => { const mi = (py*MK.w + px)*4 + 3; return MK.cover[mi] > 127 ? MK.land[mi]/255 : null; } : null;
+      EarthPaint.fill(d, bw, x0, y0, x1, y1, cx, cy, Rd, lon, Math.cos(tilt), Math.sin(tilt), sv, ST, 0.45, landAt);
       g.putImageData(img, x0, y0);
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -9777,6 +9770,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.08', ['Behind the scenes: the location picker now draws its globe with the same code as every other globe (it had its own copy); the picture is identical, pixel for pixel.']],
   ['7.07', ['Full history: each day’s summary now says what got done that day, across all its kinds of work, instead of naming one thing.']],
   ['7.06', ['Fix: the day/night line on every globe was about 1.5° (six minutes) off — the globes now use the app’s one precise Sun, checked against an independent ephemeris to 0.01°. The ISS map’s twilight matches the globe’s; the small Meridian copies (style picker, weather thumbnails) use the clock’s own hand sizes; All clock styles darkens the status bar like the other pages.']],
   ['7.05', ['Behind the scenes: the four tracker pages share one page shell (open, close, Escape, redraw), and one tap helper opens them from the info cards.']],
