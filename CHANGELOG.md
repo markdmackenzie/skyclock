@@ -2,6 +2,12 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-16
+
+**7.43**
+- Test bench: the date and time strips are now plain wheels to turn — no marks or labels, and slimmer.
+- The test bench carries an UNDER DEVELOPMENT banner while it’s being reworked.
+
 ## 2026-12-15
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
