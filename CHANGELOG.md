@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.*
 
+**7.96**
+- Solar system: the time-lapse speed in Settings now shows the speed actually running — it changes as you zoom — and a speed you choose while zoomed in runs at exactly that speed (10 years per second sends the Earth round 10 times a second). It was showing the speed for the whole-system view.
+
 **7.95**
 - Solar system: zoomed in during a time-lapse, things no longer seem to stop — the speed now eases down in step with the zoom (about 100× slower at Mercury’s orbit instead of 1,000×), so the small views keep moving and a change of speed shows.
 - Pressing play while zoomed in no longer zooms back out.

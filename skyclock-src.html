@@ -1019,7 +1019,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.95 · 2026-12-16';
+const BUILD = '7.96 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7654,7 +7654,10 @@ const SpeedCtl = (()=>{
     wheel.addEventListener('pointerup', up); wheel.addEventListener('pointercancel', up); wheel.addEventListener('lostpointercapture', up);
     requestAnimationFrame(paint); if(window.ResizeObserver) new ResizeObserver(paint).observe(wheel);
     return { el, get rate(){ return rate(); }, get label(){ return `${n} ${plural(n, u)} per second`; }, paint,
-      get nu(){ return { n, u }; }, set(n2, u2, quiet){ n = n2; u = u2; paint(); if(!quiet) onChange && onChange(); } };   // 7.69
+      get nu(){ return { n, u }; }, set(n2, u2, quiet){ n = n2; u = u2; paint(); if(!quiet) onChange && onChange(); },   // 7.69
+      /** 7.96: the speed the words can say nearest to r (sky s per s), and the fastest */
+      nearest(r){ let b = steps[1]; for(const x of steps) if(x.r > 0 && Math.abs(Math.log(x.r/r)) < Math.abs(Math.log(b.r/r))) b = x; return { n: b.n, u: b.u }; },
+      get max(){ return steps[steps.length - 1].r; } };
   }
   return { make, UNITS, LONG_UNITS, LADDER };
 })();
@@ -7886,7 +7889,10 @@ const TimeCtl = (()=>{
       const full = el.querySelector('.tcFull'), state = el.querySelector('.tcState');
       let live = true, playing = false, base = 0, wall = 0, rate = 60, scale = 1;   // 7.91: scale — a page's own multiplier on the speed (the solar system's zoom)
       const tz = ()=> (Location.get() || {}).tz || 'UTC';
-      const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*rate*scale : 0);
+      // 7.96: rate is the speed as set for scale 1 (what's remembered); what runs — and what the speed control shows — is
+      // rate × scale, never past the control's fastest
+      const eff = ()=> Math.min(rate*scale, lapse ? lapse.spd.max : Infinity);
+      const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*eff() : 0);
       const rebase = ()=>{ base = now(); wall = Date.now(); };
       const changed = ()=>{ paint(); onChange && onChange(); };
       function togglePlay(){ if(live){ base = Date.now(); live = false; } else rebase(); playing = !playing; wall = Date.now();
@@ -7899,9 +7905,15 @@ const TimeCtl = (()=>{
       const dt = DTRow.make({ tz, now: true, get: now, relayout: ()=>{ lift(); onChange && onChange(); },
         grab: ()=>{ if(live){ base = Date.now(); live = false; wall = Date.now(); } stop(); },
         set: (t, how) => { const was = playing && how !== 'drag'; stop(); live = false; base = t; wall = Date.now(); if(was) playing = true; changed(); } });
-      const lapse = LapseRow.make({ start: savedSpeed(SPD, UN), units: UN,
+      let lapse = null;
+      /** 7.96: the speed control shows the speed actually running (it changes as the solar system zooms) */
+      const showSpeed = ()=>{ if(!lapse) return; const e = eff(); if(Math.abs(lapse.spd.rate - e) <= e*1e-9) return;   // (already says it: keep its words)
+        const v = lapse.spd.nearest(e), c = lapse.spd.nu;
+        if(v.n !== c.n || v.u !== c.u){ lapse.spd.set(v.n, v.u, true); fit(); } };
+      lapse = LapseRow.make({ start: savedSpeed(SPD, UN), units: UN,
         onPlay: ()=> togglePlay(),
-        onSpeed: ()=>{ if(playing) rebase(); rate = lapse.spd.rate; Store.set(SPD, lapse.spd.nu); changed(); } });
+        // a speed chosen is the speed that runs, now; what's remembered is that speed at scale 1 (7.96)
+        onSpeed: ()=>{ if(playing) rebase(); rate = lapse.spd.rate/scale; Store.set(SPD, scale === 1 ? lapse.spd.nu : lapse.spd.nearest(rate)); changed(); } });
       rate = lapse.spd.rate;
       full.append(dt.row, dt.cal, dt.timeG, lapse.el);
       const setOpen = on => { if(!on) dt.close(false); el.classList.toggle('open', on); changed(); if(on) requestAnimationFrame(fit); };
@@ -7925,14 +7937,15 @@ const TimeCtl = (()=>{
         get edges(){ const r = el.getBoundingClientRect(); return [r.left + 9, r.right - 9]; },   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
         reset(){ live = true; playing = false; dt.close(false); el.classList.remove('open');
           if(BENCH && Sim.t != null){ live = false; base = nowMs(); wall = Date.now(); }   // 7.38: in the test bench, the tracker starts at the bench's time
-          const v = savedSpeed(SPD, UN); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate;   // 7.71: this tracker's own last speed
+          const v = savedSpeed(SPD, UN); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate; showSpeed();   // 7.71: this tracker's own last speed
           requestAnimationFrame(fit); paint(); },
         /** 7.89: switch to another remembered speed (the solar system: the whole system or the inner planets) — the
             time keeps running from where it is, at the new speed */
         /** 7.91: run the time-lapse at m × the chosen speed (the time carries on from where it is) */
-        setScale(m){ if(m === scale) return; if(playing) rebase(); scale = m; },
+        setScale(m){ if(m === scale) return; if(playing) rebase(); scale = m; showSpeed(); },
         useSpeed(key){ const k = 'tcSpd.' + key; if(k === SPD) return; if(playing) rebase(); SPD = k;
-          const v = savedSpeed(SPD, UN); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate; requestAnimationFrame(fit); paint(); } };
+          const v = savedSpeed(SPD, UN); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate; showSpeed(); requestAnimationFrame(fit); paint(); },
+        /** test hook: the speed running now (sky s per s) */ get effRate(){ return eff(); } };
     }
   };
 })();
@@ -8666,7 +8679,7 @@ const SolPage = (()=>{
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The inner planets from above">${parts.join('')}</svg>`;
   }
   return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; },
-    /** test hooks */ get state(){ return { t: tc.now(), playing: tc.playing, scale: Math.exp(scaleLog), slots: slots(), zoom, pan: pan.slice(), solo, rects: lay && lay.R, inset, fx: FX.size, fxBusy }; }, swap, easeTo };
+    /** test hooks */ get state(){ return { eff: tc.effRate, t: tc.now(), playing: tc.playing, scale: Math.exp(scaleLog), slots: slots(), zoom, pan: pan.slice(), solo, rects: lay && lay.R, inset, fx: FX.size, fxBusy }; }, swap, easeTo };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
