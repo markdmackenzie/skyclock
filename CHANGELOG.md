@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.79**
+- Jupiter’s moons, view from above: each moon’s name sits centred just under it, instead of jumping from side to side as it crosses the middle.
+
 **7.78**
 - Settings: a Check for updates link by the build number — it looks right away and answers in the update notice: the update, or “Up to date” with the build number.
 

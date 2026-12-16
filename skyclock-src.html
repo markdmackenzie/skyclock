@@ -1132,7 +1132,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.78 · 2026-12-16';
+const BUILD = '7.79 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8240,10 +8240,10 @@ const GalPage = (()=>{
     for(const m of moons){ const a = m.us*DEG, x = C + Math.sin(a)*m.r*K, y = C + Math.cos(a)*m.r*K;
       g.globalAlpha = m.eclipsed ? 0.3 : 1;
       flatBody(g, x, y, mr, Color.hex(COL[m.name]), Math.PI/2);
-      g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 11 : 13}px Oswald, sans-serif`; g.textBaseline = 'middle';
-      const nm = m.name.toUpperCase(), tw = g.measureText(nm).width; let right = x > C;          // on the outer side, unless it would run off
-      if(right && x + mr + 5 + tw > S - 2) right = false; else if(!right && x - mr - 5 - tw < 2) right = true;
-      g.textAlign = right ? 'left' : 'right'; g.fillText(nm, x + (right ? 1 : -1)*(mr + 5), y); g.globalAlpha = 1; }
+      // 7.79: the name centred just under its moon, always (it used to jump from side to side as the moon crossed the
+      // middle); no collision avoidance for now — Marco wants to see it run first
+      g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 11 : 13}px Oswald, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';
+      g.fillText(m.name.toUpperCase(), x, y + mr + 3); g.globalAlpha = 1; }
   }
   function draw(){ if(!lay) return; const t = tc.now(); overhead(t);
     const svg = AstroPanel.galileanSVG(t, true); if(face.innerHTML !== svg) face.innerHTML = svg;   // 7.16: Jupiter stays put
