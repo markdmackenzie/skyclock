@@ -1,5 +1,12 @@
 [
  {
+  "build": "7.80",
+  "items": [
+   "About this app now loads only when you open it (it travels with Full history), so the page is smaller; its Diagnostics section is gone.",
+   "Settings: the credits and About this app are on one line."
+  ]
+ },
+ {
   "build": "7.79",
   "items": [
    "Jupiter’s moons, view from above: each moon’s name sits centred just under it, instead of jumping from side to side as it crosses the middle."

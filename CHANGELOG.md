@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.80**
+- About this app now loads only when you open it (it travels with Full history), so the page is smaller; its Diagnostics section is gone.
+- Settings: the credits and About this app are on one line.
+
 **7.79**
 - Jupiter’s moons, view from above: each moon’s name sits centred just under it, instead of jumping from side to side as it crosses the middle.
 

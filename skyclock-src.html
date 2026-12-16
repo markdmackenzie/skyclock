@@ -408,6 +408,8 @@ button.on{background:rgba(120,170,255,0.3);border-color:rgba(150,190,255,0.6)}
 select{max-width:100%}
 select option{color:#000}
 .build{font-size:10px;color:rgba(255,255,255,0.3);text-align:center;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#aboutLink{white-space:nowrap}
+#credit.two .crSep{display:none} #credit.two #aboutLink{display:table;margin:0 auto}   /* 7.80: its own line, centred, only as wide as the words */
 #buildHist,#buildCheck,#aboutLink{color:rgba(255,201,60,0.75);text-decoration:underline;text-underline-offset:2px;padding:6px 2px}
 /* 6.58: About this app */
 #aboutPage{position:fixed;inset:0;z-index:33;display:none;background:#080c14;color:rgba(255,255,255,0.88);font-family:Oswald,sans-serif}
@@ -420,11 +422,6 @@ select option{color:#000}
 #abScroll{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat, 0px) + 51px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
   padding:14px calc(var(--sar, 0px) + 18px) calc(var(--sab, 0px) + 28px) calc(var(--sal, 0px) + 18px)}
 #abScroll > *{max-width:640px;margin-left:auto;margin-right:auto}
-#abDiag{margin-top:28px;padding-bottom:24px;opacity:.7}
-.abDiagH{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:400;margin:0 0 6px}
-.abDiagL{font-size:11px;line-height:1.45;padding-left:0;list-style:none;margin:0 0 8px;word-break:break-word}
-.abDiagL li{margin-bottom:6px}
-#abDiagClr{font:inherit;font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,0.8);background:none;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:4px 10px}
 #aboutPage .abLead{font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:400;color:rgba(255,255,255,0.86);margin:0 0 6px}
 #aboutPage h3{font-weight:400;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,201,60,0.8);margin:22px auto 6px;
   padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1)}
@@ -1004,125 +1001,13 @@ html.lt #tbEvents{font-size:16.5px}
   <div class="sec" id="settingsSec"><div id="settings"></div></div>
 
   <div class="build" id="build"></div>
-  <div class="build" id="credit" style="margin-top:2px"></div>
-  <div class="build" id="credit2" style="margin-top:2px">with help from Claude</div>
-  <div class="build" style="margin-top:6px"><a href="#" id="aboutLink">About this app</a></div>   <!-- 6.58 -->
+  <div class="build" id="credit" style="margin-top:2px"></div>   <!-- 7.80: © · with help from Claude · About this app, one line -->
 </div>
 
 <!-- 6.58: About this app — a full-screen page: what the clock is, then every feature by category -->
 <div id="aboutPage" role="dialog" aria-label="About this app">
   <div id="abHead"><div class="abHi"><span>ABOUT SKY CLOCK</span><button id="abClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
-  <div id="abScroll">
-    <p class="abLead">Sky Clock is a clock whose face is a live window on the sky above any place on Earth. Behind the hands, the sun, moon, planets and stars sit exactly where they are at that moment, the sky takes its colour from the real sun, and the current weather is drawn over it all: clouds drifting with the wind, rain and snow falling, and even landing on the clock. Choose from two dozen clock faces, set alarms, and tap anything in the sky to learn what it is. Everything is calculated on your device, so the clock and the sky keep working without a connection.</p>
-
-    <h3>Clock faces</h3>
-    <ul>
-      <li><b>24 faces.</b> Analog, digital and 24-hour designs, from a plain railway clock to Art Deco, neon and a 1970s LED, all drawn over the live sky.</li>
-      <li><b>Bubble.</b> The hour, minute and second float in glass bubbles where the hands would point, lit from behind by the real sun.</li>
-      <li><b>Analog faces.</b> Meridian (the original), Station, Regent, Pebble, Bauhaus, Kanji, Deco, Aviator, Neon, Neon Modern, Folio, Minutes, Candy, Celestial, Aurora and Statement.</li>
-      <li><b>Arc.</b> No hands: the time sits in a curved box that rides the rim with the hour, its text always upright.</li>
-      <li><b>Aurora.</b> The northern lights swirl slowly inside the dial, with stars and planets showing through at night.</li>
-      <li><b>24-hour faces.</b> 24 Hour turns its one hand once a day, matching the sky’s day and night; 24 Hour Simple shows only a turning two-hour window of the dial.</li>
-      <li><b>12 Hour Simple.</b> A window on a 12-hour dial turns with a short spade hour hand; an orange ball keeps the seconds.</li>
-      <li><b>Digital faces.</b> LED, LCD (with seconds and the day) and Flip, whose cards flip over each minute.</li>
-      <li><b>Second hands with character.</b> A jet with navigation lights and a strobe, trailing a vapour trail, on Aviator, a shooting star on Aurora, a swallow on Deco, the Space Shuttle on LED, Sputnik in 3D on LCD, slowly tumbling as the real one did, Apollo on Celestial, and astronaut Bruce McCandless on Flip, orbiting in 3D: small and far off at 12, swinging close at 6.</li>
-      <li><b>Ink that reads on any sky.</b> Numerals, hands and labels take one light or dark tone chosen from the sky behind them, so the clock stays readable from noon through twilight to midnight.</li>
-      <li><b>Style picker.</b> Step through the faces live on the clock itself, or tap View all to see every face at once as live tiles; choose Large or Small and how the second hand moves: sweep, tick or off.</li>
-      <li><b>Random face daily.</b> At 3 AM the clock fades to a new face and size, so it stays fresh.</li>
-      <li><b>Watermark.</b> The dial slowly alternates MACKENZIE and SKY CLOCK, like a maker’s name on a watch.</li>
-    </ul>
-
-    <h3>Sky and astronomy</h3>
-    <ul>
-      <li><b>A true view.</b> A wide view toward the midday sun, with the horizon along the bottom; refraction is included, so the sun touches the horizon at the real sunset time.</li>
-      <li><b>Sky colour from the sun.</b> Blue by day, gold and pink at sunset, deepening through twilight, following the sun’s height so it looks right in any season and at any latitude.</li>
-      <li><b>Sun.</b> At its true position, with a slowly moving surface and rays at solar noon.</li>
-      <li><b>Moon.</b> True position, phase and tilt, with earthshine on a crescent, a halo near full and coloured rings in thin cloud.</li>
-      <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
-      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon in its true phase, north at the top as on Moon maps, and the Earth and Moon from above (from the south if you’re south of the equator) with the Sun off to the side; the Earth leans with the seasons, its pole tipped away from the Sun in December and toward it in June. During a lunar eclipse the Moon turns a dim copper red in both views; every other month it passes above or below the Earth’s shadow and stays bright.</li>
-      <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow at the edge of the screen and the direction of Earth, together with the larger view from Earth (stacked, with the view from Earth on top, when the screen is tall).</li>
-      <li><b>Time travel in the trackers.</b> The ISS, Earth and Moon, and Jupiter pages have the test bench’s time controls along the bottom: the date and time with their wheels and Now, then a time-lapse from 1 minute to 30 days per second.</li>
-      <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
-      <li><b>Stars.</b> The 518 brightest, in their true colours, fading in as the sky darkens and twinkling near the horizon.</li>
-      <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
-      <li><b>Tap for details.</b> Tap a planet, the moon, the sun, the Space Station or a Starlink train for rise and set times, distance, phase, constellation and its next notable event.</li>
-      <li><b>Space Station passes.</b> Visible passes are predicted from the station’s current orbit, with alerts at 60, 30, 10 and 5 minutes and the station crossing the sky in real time.</li>
-      <li><b>ISS tracker.</b> The ISS card and panel show its ground track on a world map: where it is now, its path over the next 2¾ orbits (fading out the further ahead it goes), and where you are, in the same colours as the globe. Tap the map for a full tracker with a globe above and the map below, kept still on you, following the ISS, or turned by hand. Dots along the path mark every 15 minutes from now, every fourth one bigger; tap the globe to bring your place back to the middle.</li>
-      <li><b>Starlink trains.</b> Newly launched satellites glide across as a line of dots.</li>
-      <li><b>Accuracy.</b> Checked against professional data: the moon within about an arcminute, planets within two, rise and set times within about 30 seconds.</li>
-    </ul>
-
-    <h3>Weather</h3>
-    <ul>
-      <li><b>Live forecast.</b> Updated every 15 minutes and whenever you return; if the weather service can’t be reached, a short notice tells you why.</li>
-      <li><b>Clouds.</b> High wisps, middle patches and low masses drift with the real wind, lit gold, pink or grey by the sun and moon.</li>
-      <li><b>Fog and haze.</b> Drawn from the reported visibility, thickest near the horizon, with a city glow at night.</li>
-      <li><b>Rain, snow, hail and storms.</b> Falling at three depths, slanted by the wind, with lightning flickering in the clouds.</li>
-      <li><b>Weather on the clock.</b> Raindrops splash off the hands, the digital boxes and the rims of faces that have one; snow settles there, slides off steep hands and blows away in the wind.</li>
-      <li><b>Wet and snowy glass.</b> The glass over the clock fogs, beads and runs in rain and drifts with snow.</li>
-      <li><b>Wiper.</b> Swipe across the clock and a wiper sweeps the glass, pushing the water and snow along its edge and flinging it off at the end of each stroke; it also wipes on its own as often as you choose.</li>
-      <li><b>Fog and frost.</b> Mist forms on the dial and the second hand clears a path; frost forms on the digital faces in freezing weather.</li>
-    </ul>
-
-    <h3>Little surprises</h3>
-    <ul>
-      <li><b>Hummingbirds</b> visit on fair days.</li>
-      <li><b>Shooting stars and satellites</b> cross the night sky, and <b>meteor showers</b> appear on their real peak nights.</li>
-      <li><b>A UFO</b> now and then, sometimes leaving with a hummingbird.</li>
-      <li><b>Fireflies</b> on summer evenings; <b>falling leaves</b> in autumn and <b>blossom petals</b> in spring.</li>
-      <li><b>A green flash</b> at sunset on rare evenings.</li>
-      <li><b>Hourly bursts:</b> rays from the dial by day, and a firework between the cloud layers at night.</li>
-      <li><b>Animations menu.</b> Long-press the centre of the clock to play any of them, a Space Station pass or a random face, on demand.</li>
-    </ul>
-
-    <h3>Location</h3>
-    <ul>
-      <li><b>Location globe.</b> A small sunlit globe in the corner shows the place, its flag, name and temperature; tap it to change place.</li>
-      <li><b>Your location.</b> With permission, the clock follows you and names the nearest town, checking again as you travel.</li>
-      <li><b>Location picker.</b> Spin, tilt and zoom a globe down to a region, with coastlines, borders and cities appearing as you zoom; tap a city to choose it.</li>
-      <li><b>Search and favourites.</b> Search any place by name, and save favourites with the heart.</li>
-      <li><b>Place details.</b> Local time, sunrise and sunset, current weather, a 10-day forecast and a live miniature of the clock there.</li>
-    </ul>
-
-    <h3>Info panel</h3>
-    <ul>
-      <li><b>Two tabs.</b> Touch the clock, then tap INFO + WEATHER or SETTINGS; the panel slides in beside or below the clock, and can be resized.</li>
-      <li><b>What’s up.</b> Place and time, current weather and a 10-day forecast, the sun and moon, every planet’s position and next event, and the next Space Station passes.</li>
-    </ul>
-
-    <h3>Alarms</h3>
-    <ul>
-      <li><b>Any number of alarms,</b> each with a name, time and on/off switch.</li>
-      <li><b>Setting the time.</b> Drag the hands on a small dial, or spin wheels for the hour and minute.</li>
-      <li><b>Repeats.</b> Pick any set of dates on a calendar, or a series: every day, every week on chosen days, or every month.</li>
-      <li><b>Eight sounds,</b> made in code, from a gentle chime and birdsong to a klaxon, each with a preview.</li>
-      <li><b>Ringing.</b> A full-screen alert with big Snooze, Reset and Dismiss buttons; alarms never ring late, and missed ones are listed instead.</li>
-      <li><b>On the dial.</b> Small bells mark where the hour hand will be at each alarm, and the next alarms are listed in the corner.</li>
-    </ul>
-
-    <h3>Night and battery</h3>
-    <ul>
-      <li><b>Night dimming.</b> Double-tap the clock any time after dark to dim it to a faint sky, easy on the eyes beside a bed; double-tap again to brighten it. It brightens by itself at dawn. Turn on Auto-dim in Settings and it dims itself after a few minutes untouched (you choose how many).</li>
-      <li><b>Keep screen awake</b> while the clock is showing.</li>
-      <li><b>Battery-aware drawing.</b> The clock redraws only as often as it needs to, and lightens the heaviest effects on slower devices.</li>
-      <li><b>Works offline.</b> The clock and the sky never need a connection; weather and maps fall back gracefully.</li>
-    </ul>
-
-    <h3>Settings</h3>
-    <ul>
-      <li><b>Make it yours:</b> clock style, random face daily, units, 12- or 24-hour time, text size, sky labels, weather on the clock, wet glass and how often the wiper runs, animations, auto-dim at night and after how long, keeping the screen awake and where the clock opens.</li>
-      <li><b>Restore defaults</b> resets everything after a confirmation.</li>
-    </ul>
-
-    <h3>The app</h3>
-    <ul>
-      <li><b>One web page.</b> The whole app is a single HTML file drawn on a canvas, with no frameworks; it runs on a phone, tablet, computer or wall display, in portrait or landscape.</li>
-      <li><b>Home Screen app.</b> Add it to your iPhone Home Screen to run it like an app, with a status bar that matches the sky.</li>
-      <li><b>Updates on your terms.</b> When a new build is out, the clock asks before updating, then shows what’s new.</li>
-      <li><b>Test bench</b> (Settings, or press and hold the centre of the clock): weather simulation, time travel and time-lapse. Tap the date for a calendar or the time for a clock, or turn their wheels; Now, Day, Twilight, Night, Moonlit and Next ISS; any place with the location picker; any weather, fine-tuned down to the temperature; a time-lapse from 1 minute to 30 days per second; or go full screen and just watch. Changes there aren’t saved.</li>
-    </ul>
-    <p class="abFoot">Built by Mark MacKenzie, with help from Claude.</p>
-    <div id="abDiag"></div>
+  <div id="abScroll" aria-live="polite"></div>   <!-- 7.80: filled from history.json when opened (the text lives in about.html) -->
   </div>
 </div>
 
@@ -1132,7 +1017,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.79 · 2026-12-16';
+const BUILD = '7.80 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1178,7 +1063,7 @@ const wrap360 = a => ((a % 360) + 360) % 360, wrap180 = a => ((a % 360) + 540) %
 /* 7.21: REPAINT — iOS may throw away the pixels of a page's canvases while the app is in the background; anything drawn
    once and kept (the clock's ink, the globes, the Moon) must be drawn again when the page comes back. Every cache adds
    Repaint.gen to its key; returning to the page bumps it. */
-/** 7.34: the last few errors, kept on this device (About → Diagnostics) — to find what froze the screen when it can't
+/** 7.34: the last few errors, kept on this device (7.80: no longer shown anywhere — Diag.list() from the console) — to find what froze the screen when it can't
     be repeated at will */
 const Diag = (()=>{
   const K = 'skyclock.diag', read = ()=>{ try{ return JSON.parse(localStorage.getItem(K) || '[]'); }catch(_){ return []; } };
@@ -9669,7 +9554,12 @@ const Panel = (()=>{
         const r = await Updater.checkNow(); delete a.dataset.busy;
         say('Check for updates'); }); }   // (the answer comes in the update notice: Update ready, Up to date, or Couldn't check)
     About.wire();   // 6.58
-    { const y = new Date().getFullYear(); $('credit').textContent = `© ${y > 2026 ? '2026–' + y : '2026'} Mark MacKenzie`; }   // 5.09: the years run on by themselves
+    { const y = new Date().getFullYear(), c = $('credit');
+      c.innerHTML = `© ${y > 2026 ? '2026–' + y : '2026'} Mark MacKenzie, with help from Claude<span class="crSep"> · </span><a href="#" id="aboutLink">About this app</a>`;
+      // 7.80: one line when it fits; otherwise About this app goes on a line of its own
+      const fit = ()=>{ if(!c.clientWidth) return; c.classList.remove('two'); c.style.whiteSpace = 'nowrap';
+        const over = c.scrollWidth > c.clientWidth + 0.5; c.style.whiteSpace = ''; c.classList.toggle('two', over); };
+      if(window.ResizeObserver) new ResizeObserver(fit).observe(c); }   // 5.09: the years run on by themselves
     Settings.init();
   }
   function update(st){
@@ -10430,21 +10320,29 @@ const Whimsy = (()=>{
    published page at publish (strip.py fills RECENT), so What's new is there with the update and never needs the
    network; only Full history (history.json) is fetched, when asked for. In this source RECENT stays empty. */
 const RECENT = [];
-/** 6.58: About this app — a full-screen page, opened from the link under the credits; × or Escape closes it */
+/** 7.80: history.json — the full history and the About text in one file, fetched the first time either is asked for
+    (then kept). { about: html, days: [...] } (an older plain list of days still reads) */
+const HistFile = (()=>{
+  let p = null;
+  const get = ()=> p || (p = fetch('history.json?b=' + encodeURIComponent(BUILD.split(' ')[0]), { cache:'no-cache' })
+    .then(r => { if(!r.ok) throw 0; return r.json(); }).then(j => Array.isArray(j) ? { about: '', days: j } : j)
+    .catch(e => { p = null; throw e; }));
+  return { get };
+})();
+/** 6.58: About this app — a full-screen page, opened from the link under the credits; × or Escape closes it.
+    7.80: its text comes from history.json when first opened; no Diagnostics section */
 const About = (()=>{
   const el = () => $('aboutPage');
-  /** 7.34: Diagnostics — the last errors on this device, for a screenshot when something goes wrong */
-  function diag(){ const d = $('abDiag'); if(!d) return; const list = Diag.list();
-    const f = t => new Date(t).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit' });
-    d.innerHTML = '<h3 class="abDiagH">Diagnostics</h3>' + (list.length
-      ? '<ul class="abDiagL">' + list.slice().reverse().map(x => `<li><b>${escHTML(f(x.t))}</b> · ${escHTML(x.b)} · ${escHTML(x.k)}${x.c > 1 ? ' ×' + x.c : ''}<br>${escHTML(x.m)}</li>`).join('') + '</ul><button id="abDiagClr" type="button">Clear</button>'
-      : '<p class="abDiagL">No errors recorded on this device.</p>');
-    const c = $('abDiagClr'); if(c) c.onclick = ()=>{ Diag.clear(); diag(); }; }
-  function open(){ el().classList.add('open'); $('abScroll').scrollTop = 0; StatusBarTone.dark(true); diag(); }
+  let loaded = false;
+  function fill(){ if(loaded) return; const box = $('abScroll');
+    box.innerHTML = '<p class="abLead">Loading…</p>';
+    HistFile.get().then(j => { if(!j.about) throw 0; box.innerHTML = j.about; loaded = true; })
+      .catch(()=>{ box.innerHTML = '<p class="abLead">About this app couldn’t be loaded. Check the connection and try again.</p>'; }); }
+  function open(){ el().classList.add('open'); $('abScroll').scrollTop = 0; StatusBarTone.dark(true); fill(); }
   function close(){ el().classList.remove('open'); StatusBarTone.dark(false); }
   let wired = false;
   function wire(){ if(wired) return; wired = true;
-    $('aboutLink').addEventListener('click', e => { e.preventDefault(); open(); });
+    document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#aboutLink')){ e.preventDefault(); open(); } });   // (the link is rebuilt with the credits)
     $('abClose').addEventListener('click', close);
     Esc.on(el, ()=> el().classList.contains('open'), close); }   // 7.22
   return { open, close, wire, get isOpen(){ return el().classList.contains('open'); } };
@@ -10472,10 +10370,7 @@ const Updater = (()=>{
     if(mode === 'ready'){ ls('skyclock.updLater', JSON.stringify({ build: pending, at: Date.now(), sid: SID })); hide(); }
     else if(mode === 'done') news();
     else if(mode === 'news') history(); });
-  // 7.70: the notes come from history.json on our site, fetched only when asked for (they used to ride in the page)
-  let histP = null;
-  const loadHist = ()=> histP || (histP = fetch('history.json?b=' + encodeURIComponent(ver(BUILD).split(' ')[0]), { cache:'no-cache' })
-    .then(r => { if(!r.ok) throw 0; return r.json(); }).catch(e => { histP = null; throw e; }));
+  // 7.70: the full history comes from history.json, fetched only when asked for (7.80: HistFile, shared with About)
   /** what's new: every build since the one this device last had (or just this one) — 7.72: from RECENT, the latest
       builds' notes written into the page at publish, so it shows at once and never needs the network */
   function news(){
@@ -10490,7 +10385,7 @@ const Updater = (()=>{
       blocked in the Claude preview, where it says it can't load. */
   async function history(){
     list.innerHTML = '<li class="unNote">Loading…</li>'; show('history');
-    try{ const days = await loadHist(), fmtD = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month:'long', day:'numeric', year:'numeric' });
+    try{ const days = (await HistFile.get()).days, fmtD = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month:'long', day:'numeric', year:'numeric' });
       list.innerHTML = days.map(d => `<li class="unD">${escHTML(fmtD(d.date))}</li>` + (d.summary ? `<li class="unS">${escHTML(d.summary)}</li>` : '')
         + d.builds.map(b => `<li class="unB">${escHTML(b.build)}</li>` + b.items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')).join('');
     }catch(_){ if(mode === 'history') list.innerHTML = '<li class="unNote">The history couldn’t be loaded. Check the connection and try again.</li>'; } }

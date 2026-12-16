@@ -15,6 +15,7 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 | `version.json` | The current build number. Open clocks check it to know a new build is out, so it must change with every publish (`strip.py` does this). |
 | `history.json` | Every published build, newest first, grouped by day — shown under What’s new → Full history. Rebuilt by `strip.py` on every publish; don't edit by hand. |
 | `CHANGELOG.md` | The same list as `history.json`, as a readable document. Rebuilt with every publish. |
+| `about.html` | The About this app text. Not in the page: `tools/history.py` puts it in `history.json` (beside the full history), fetched the first time About or History is opened. |
 | `changes.json` | The release notes, newest first (one entry per build). Not in the page: `tools/history.py` folds them into `history.json`, which the app fetches only for What’s new and Full history. |
 | `tools/history.py` | Builds `history.json`, `tools/recent.json` (the newest 20 builds’ notes, which `strip.py` writes into the page for What’s new) and `CHANGELOG.md` from the git log, `tools/early_history.json`, the notes in `changes.json` and `tools/day_summaries.json`. |
 | `tools/early_history.json` | Builds before 3.49 (before this repo), described from three saved snapshots (1.8, 3.13, 3.41). |
