@@ -1,5 +1,15 @@
 [
  {
+  "build": "7.95",
+  "items": [
+   "Solar system: zoomed in during a time-lapse, things no longer seem to stop — the speed now eases down in step with the zoom (about 100× slower at Mercury’s orbit instead of 1,000×), so the small views keep moving and a change of speed shows.",
+   "Pressing play while zoomed in no longer zooms back out.",
+   "The inner planets’ names show in the small views when there’s room for them (a laptop’s 2 × 2), from above and edge-on.",
+   "The speed, date and time wheels have inertia: give one a spin and it keeps turning after you let go, slowing to a stop — longer the faster you spin it (up to about 3 seconds).",
+   "The speed wheel in the solar system no longer stutters and drops most of a swipe."
+  ]
+ },
+ {
   "build": "7.93",
   "items": [
    "Solar system: the reset arrow’s head turned so it sits evenly on the end of the curve.",

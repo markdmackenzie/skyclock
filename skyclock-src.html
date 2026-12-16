@@ -1019,7 +1019,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.93 · 2026-12-16';
+const BUILD = '7.95 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7565,6 +7565,26 @@ const PopWheel = (()=>{
   return { open, close, get isOpen(){ return !!cur; } };
 })();
 
+/* 7.95: FLING — inertia for the horizontal dials (the speed, date and time wheels). While a finger turns a dial it
+   notes where the finger was over the last 150 ms; let go while it's still moving and the dial keeps turning, slowing
+   steadily to a stop. The faster the swipe, the longer it coasts: 0.4 s + 1 s for every 1,000 px/s, up to 3 s (a gentle
+   flick barely carries on; a hard spin runs ~3 s), covering half of speed × time. A new touch catches it.
+   Fling.track(state, x) on every move; Fling.go(state, move(x), done) on release → stop() */
+const Fling = {
+  track(st, x){ const t = performance.now(); (st.samples = st.samples || []).push([x, t]);
+    while(st.samples.length > 2 && t - st.samples[1][1] > 150) st.samples.shift(); st.lastX = x; },   // (the last 150 ms, and the move just before them)
+  go(st, move, done){
+    const sm = st.samples || [], a = sm[0], b = sm[sm.length - 1];
+    const v = a && b && b[1] - a[1] > 8 && performance.now() - b[1] < 150 ? (b[0] - a[0])/((b[1] - a[1])/1000) : 0;   // px/s (a finger held still before letting go: none)
+    if(Math.abs(v) < 150){ done(); return ()=>{}; }
+    const D = Math.min(3, 0.4 + Math.abs(v)/1000), x0 = st.lastX, t0 = performance.now(); let raf = 0, live = true;
+    const step = ()=>{ if(!live) return; const u = Math.min(1, (performance.now() - t0)/1000/D);
+      move(x0 + v*D*(u - u*u/2)); if(u < 1) raf = requestAnimationFrame(step); else { live = false; done(); } };
+    raf = requestAnimationFrame(step);
+    return ()=>{ if(live){ live = false; cancelAnimationFrame(raf); done(); } };
+  }
+};
+
 /* 7.48: SPEED CONTROL — "1 day per second": the number (7.49: 1–30) and the unit (7.50: minutes, hours, days) are
    each a tap for a short vertical menu; a plain wheel beside them turns the speed down and up through every speed the
    words can say (0, then 1 minute … 30 days per second), each shown the most natural way (24 hours → "1 day"); past
@@ -7622,13 +7642,15 @@ const SpeedCtl = (()=>{
     nB.addEventListener('click', ()=> PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u)));   // 7.56: the alarm's wheel
     uB.addEventListener('click', ()=> openMenu(uB, units.map(([x]) => [x + 's', x]), u, v => set(Math.max(1, n), v)));
     // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
-    const PX = 7; let drag = null;
-    wheel.addEventListener('pointerdown', e => { e.preventDefault(); wheel.setPointerCapture(e.pointerId); drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx() }; });
-    wheel.addEventListener('pointermove', e => { if(!drag) return;
-      const dx = e.clientX - drag.x; turn = drag.turn0 - dx/(wheel.getBoundingClientRect().width/2);   // the ridges follow the finger
+    const PX = 7; let drag = null, coast = null;
+    const moveTo = cx => { const dx = cx - drag.x; turn = drag.turn0 - dx/(wheel.getBoundingClientRect().width/2);   // the ridges follow the finger
       const i = Math.max(0, Math.min(steps.length - 1, drag.i0 + Math.round(dx/PX)));            // right → faster
-      if(i !== drag.last){ drag.last = i; Haptic.tick(); const x = steps[i]; set(x.n, x.u); } else paint(); });
-    const up = ()=>{ drag = null; };
+      if(i !== drag.last){ drag.last = i; Haptic.tick(); const x = steps[i]; set(x.n, x.u); } else paint(); };
+    wheel.addEventListener('pointerdown', e => { e.preventDefault(); if(coast) coast(); wheel.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx(), on: true }; Fling.track(drag, e.clientX); });
+    wheel.addEventListener('pointermove', e => { if(!drag || !drag.on) return; Fling.track(drag, e.clientX); moveTo(e.clientX); });
+    const up = ()=>{ if(!drag || !drag.on) return; drag.on = false; const d = drag;   // 7.95: let go spinning — it coasts
+      coast = Fling.go(d, x => { if(drag === d) moveTo(x); }, ()=>{ if(drag === d) drag = null; coast = null; }); };
     wheel.addEventListener('pointerup', up); wheel.addEventListener('pointercancel', up); wheel.addEventListener('lostpointercapture', up);
     requestAnimationFrame(paint); if(window.ResizeObserver) new ResizeObserver(paint).observe(wheel);
     return { el, get rate(){ return rate(); }, get label(){ return `${n} ${plural(n, u)} per second`; }, paint,
@@ -7726,20 +7748,22 @@ const DTRow = (()=>{
     }
     // turning a wheel: whole days (date) or minutes (time); a click a day or an hour, a bump at a new month or midnight
     for(const [cv, kind] of [[dateS, 'date'], [timeS, 'time']]){
-      let drag = null;
-      cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      let drag = null, coast = null;
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); if(coast) coast(); cv.setPointerCapture(e.pointerId);
         const base = o.get(); o.grab && o.grab();
-        drag = { x: e.clientX, w: cv.getBoundingClientRect().width, t0: base, n: 0 }; setHeld(kind === 'date' ? 'date' : 'hour', true); });
-      cv.addEventListener('pointermove', e => { if(!drag) return;
-        const u = -(e.clientX - drag.x)/drag.w;                          // drag left → later
+        drag = { x: e.clientX, w: cv.getBoundingClientRect().width, t0: base, n: 0, on: true }; Fling.track(drag, e.clientX); setHeld(kind === 'date' ? 'date' : 'hour', true); });
+      cv.addEventListener('pointermove', e => { if(!drag || !drag.on) return; Fling.track(drag, e.clientX); moveTo(e.clientX); });
+      const moveTo = cx => {
+        const u = -(cx - drag.x)/drag.w;                                  // drag left → later
         if(kind === 'date'){ const n = Math.round(u*DATE_SPAN); if(n !== drag.n){
             const before = Time.wall(tz(), daysOn(drag.t0, drag.n)), t = daysOn(drag.t0, n), after = Time.wall(tz(), t);
             (after.mo !== before.mo ? Haptic.thud : Haptic.tick)(); drag.n = n; o.set(t, 'drag'); } }
         else { const n = Math.round(u*1440); if(n !== drag.n){
             const t = drag.t0 + n*60000, w0 = Time.wall(tz(), drag.t0 + drag.n*60000), w1 = Time.wall(tz(), t);
             if(w0.h !== w1.h) (w0.d !== w1.d ? Haptic.thud : Haptic.tick)();
-            drag.n = n; o.set(t, 'drag'); } } });
-      const up = ()=>{ if(!drag) return; drag = null; setHeld('date', false); setHeld('hour', false); };
+            drag.n = n; o.set(t, 'drag'); } } };
+      const up = ()=>{ if(!drag || !drag.on) return; drag.on = false; const d = drag;   // 7.95: let go spinning — it coasts, still held
+        coast = Fling.go(d, x => { if(drag === d) moveTo(x); }, ()=>{ if(drag === d){ drag = null; setHeld('date', false); setHeld('hour', false); } coast = null; }); };
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
     }
 
@@ -8334,8 +8358,8 @@ const SolPage = (()=>{
                                      : [mainKind, mainKind === 'wide' ? 'iside' : 'wide', 'main', 'inner'];
   // 7.90: each view's own time-lapse speed
   const speedKey = k => ({ main: 'ssMain', inner: 'ssInner', wide: 'ssWide', iside: 'ssIside' })[k];
-  const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); }, { units: SpeedCtl.LONG_UNITS,
-    onPlay: ()=>{ if(mainKind === 'main' && (zoom > 0.001 || pan[0] || pan[1])) easeTo(0, [0, 0], 700); } });   // play: back out to the whole system first
+  // 7.94: play no longer eases back out to the whole system (the speed follows the zoom instead, 7.91)
+  const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); }, { units: SpeedCtl.LONG_UNITS });
   tc.useSpeed(speedKey(mainKind));
 
   /* ── names that fade (7.90): each name (per view and body) shows one placement; when the wanted one changes — another
@@ -8372,7 +8396,10 @@ const SolPage = (()=>{
       R = [{ x: x0, y: top, w: aw, h: mh }, { x: x0, y: top + mh + gap, w: aw, h: sh },
            { x: sx, y: top + mh + sh + 2*gap, w: sq, h: sq }, { x: sx + sq + gap, y: top + mh + sh + 2*gap, w: sq, h: sq }]; }
     lay = { W, H, R };
-    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    // 7.95: the canvas resized only when its size changes (a change of speed lays the page out again: reallocating the
+    // whole canvas each time made the speed dial stutter and drop most of a swipe)
+    const cw = Math.round(W*dpr), ch = Math.round(H*dpr);
+    if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     const m = R[0];
     Object.assign(fullB.style, { left: (m.x + m.w - 40) + 'px', top: (m.y + 6) + 'px' });
     fullB.innerHTML = solo ? ICON_SHRINK : ICON_GROW; fullB.setAttribute('aria-label', solo ? 'Back to all four views' : 'Show this view alone');
@@ -8492,10 +8519,17 @@ const SolPage = (()=>{
     { const mo = Sky.moonGeoEq(t), lon = (Sky.sunGeoLon(t) + mo.age)*DEG, ex = X(P.earth), ey = Y(P.earth), d = DM*(mo.dist/384400);
       const mx = ex + Math.cos(lon)*d, my = ey - Math.sin(lon)*d;
       flatBody(g, mx, my, rad('moon'), eclipseTint([232,230,222], mo.shade), Math.atan2(cy - my, cx - mx), [62,64,72]); }
-    if(!big) return;
-    const fs = r.w < 400 ? 11 : 12; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';
-    for(const n of INNER){ const x = X(P[n]), y = Y(P[n]), dy = n === 'earth' ? DM*1.06 + rad('moon') + 3 : rad(n) + 3;
-      g.fillStyle = ink(n, 1); g.fillText(NAME(n), x, y + dy); }
+    // 7.94: names in the main spot, and in a small portal with room for them (a laptop's 2 × 2: 220 px and up); each fixed
+    // under its planet (they never move), the Earth's below the Moon's whole orbit; one that would cover another's name
+    // fades out (1 s) and back in when it's clear (rare)
+    if(!big && s < 220) return;
+    const fs = big ? (r.w < 400 ? 11 : 12) : 10.5, now = performance.now(), placed = [];
+    g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';
+    for(const n of INNER){ const x = X(P[n]), y = Y(P[n]), dy = n === 'earth' ? DM*1.06 + rad('moon') + 3 : rad(n) + 3, w = g.measureText(NAME(n)).width;
+      const bx = { x: x - w/2 - 2, y: y + dy, w: w + 4, h: fs*1.2 }, clear = !overlaps(bx, placed);
+      if(clear) placed.push(bx);
+      const d = fx('inner:' + n, clear ? { pos: 0, text: NAME(n) } : null, now); if(!d || d.a <= 0) continue;
+      g.fillStyle = ink(n, d.a); g.fillText(NAME(n), x, y + dy); }
     g.textAlign = 'left';
   }
 
@@ -8510,9 +8544,11 @@ const SolPage = (()=>{
     const sunR = Math.max(4, Math.min(r.h*0.08, r.w*0.025) + (wide ? 2 : 3)), dr = Math.max(2.1, Math.min(3.2, r.w/170));
     const half = r.w/2 - 14, f = wide ? (rho => Math.sqrt(rho)*half/Math.sqrt(R_FULL)) : (rho => rho*half/R_INNER);
     const proj = v => { const rho = Math.hypot(v[0], v[2]), s = rho > 1e-9 ? f(rho)/rho : 0; return [v[0]*s, v[2]*s]; };
-    const stripH = 2*sunR + 10, rows = big ? list.length : 3;
-    let fs = big ? Math.min(12, (r.h - stripH - 14)/(rows*1.22)) : Math.min(10, (r.h - stripH - 10)/(rows*1.15));
-    const showNames = fs >= 6.5, rowH = fs*(big ? 1.22 : 1.15);
+    const stripH = 2*sunR + 10;
+    // 7.94: the inner planets edge-on in a small portal with room (a laptop's 2 × 2): their full names in rows, as in the main spot
+    const roomy = big || (!wide && (r.h - stripH - 14)/(INNER.length*1.22) >= 8), rows = roomy ? list.length : 3;
+    let fs = roomy ? Math.min(big ? 12 : 10.5, (r.h - stripH - 14)/(rows*1.22)) : Math.min(10, (r.h - stripH - 10)/(rows*1.15));
+    const showNames = fs >= 6.5, rowH = fs*(roomy ? 1.22 : 1.15);
     const used = stripH + (showNames ? rows*rowH : 0), y0 = r.y + 6 + Math.max(0, (r.h - 12 - used)/2) + stripH/2;
     g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W; g.beginPath(); g.moveTo(r.x + 10, y0); g.lineTo(r.x + r.w - 10, y0); g.stroke();   // the plane, faintly
     const pts = list.map(n => { const [px, py] = proj(P[n]); return { n, x: cx + px, y: y0 - py, depth: P[n][1], r3: Math.hypot(...P[n]) }; });
@@ -8525,7 +8561,7 @@ const SolPage = (()=>{
       g.fillStyle = `rgb(${COL(q.n)})`; g.beginPath(); g.arc(q.x, q.y, dr, 0, Math.PI*2); g.fill(); });
     if(!showNames) return;
     g.textAlign = 'center'; g.textBaseline = 'top'; const ty = y0 + stripH/2 + 2;
-    if(big) pts.forEach((q, i) => { const s = fs*(1 - 0.18*q.depth/Math.max(1e-6, q.r3)); g.font = `300 ${s.toFixed(2)}px Oswald, sans-serif`;
+    if(roomy) pts.forEach((q, i) => { const s = fs*(1 - 0.18*q.depth/Math.max(1e-6, q.r3)); g.font = `300 ${s.toFixed(2)}px Oswald, sans-serif`;
       const tx = NAME(q.n), w = g.measureText(tx).width, lx = Math.max(r.x + 6 + w/2, Math.min(r.x + r.w - 6 - w/2, q.x));
       g.fillStyle = ink(q.n, behindSun(q) ? 0.35 : 0.88); g.fillText(tx, lx, ty + i*rowH); });
     else { g.font = `300 ${fs}px Oswald, sans-serif`; const placed = [], key = (wide ? 'wide:' : 'iside:');
@@ -8539,14 +8575,16 @@ const SolPage = (()=>{
     g.textAlign = 'left';
   }
 
-  /* 7.91: the time-lapse kept in proportion to the zoom — zoomed in on smaller orbits, slower; out, faster. A planet's
-     orbit takes (its size)^1.5 (Kepler), so the speed goes as (the view's reach)^1.5: the outermost orbit in view
-     always takes about as long to go round as Pluto's does in the whole system (1 year per second: about 4 minutes).
-     The change eases in over about 2 s (no snapping). The views that don't zoom run at their speed as set. */
+  /* 7.91: the time-lapse kept in proportion to the zoom — zoomed in on smaller orbits, slower; out, faster. The change
+     eases in over about 2 s (no snapping). The views that don't zoom run at their speed as set.
+     7.94: the speed goes as the view's reach (it was reach^1.5, Kepler's rule for the outermost orbit in view — which
+     slowed Mercury's zoom ~1000×: everything, the small views too, looked stopped, and a change of speed seemed to do
+     nothing). Now ~100× slower at Mercury's zoom: at 1 year per second, Mercury goes round in about 25 s there, much as
+     Jupiter does (12 s) in the whole system. */
   // (a critically damped spring on the log of the multiplier: starts and stops gently, settled in about 2 s)
   let scaleLog = 0, scaleV = 0, scaleT = 0; const SPRING = 3;
   function speedScale(now){
-    const want = mainKind === 'main' ? 1.5*Math.log(reachAt(zoom)/R_FULL) : 0; let dt = Math.min(0.1, Math.max(0, (now - (scaleT || now))/1000)); scaleT = now;
+    const want = mainKind === 'main' ? Math.log(reachAt(zoom)/R_FULL) : 0; let dt = Math.min(0.1, Math.max(0, (now - (scaleT || now))/1000)); scaleT = now;
     if(!tc.playing){ scaleLog = want; scaleV = 0; }                     // (paused: nothing to ease)
     else { while(dt > 0){ const h = Math.min(dt, 1/120); scaleV += (SPRING*SPRING*(want - scaleLog) - 2*SPRING*scaleV)*h; scaleLog += scaleV*h; dt -= h; }
       if(Math.abs(want - scaleLog) < 0.002 && Math.abs(scaleV) < 0.01){ scaleLog = want; scaleV = 0; } }
@@ -8628,7 +8666,7 @@ const SolPage = (()=>{
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The inner planets from above">${parts.join('')}</svg>`;
   }
   return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; },
-    /** test hooks */ get state(){ return { scale: Math.exp(scaleLog), slots: slots(), zoom, pan: pan.slice(), solo, rects: lay && lay.R, inset, fx: FX.size, fxBusy }; }, swap, easeTo };
+    /** test hooks */ get state(){ return { t: tc.now(), playing: tc.playing, scale: Math.exp(scaleLog), slots: slots(), zoom, pan: pan.slice(), solo, rects: lay && lay.R, inset, fx: FX.size, fxBusy }; }, swap, easeTo };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit

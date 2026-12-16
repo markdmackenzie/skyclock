@@ -6,6 +6,13 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.*
 
+**7.95**
+- Solar system: zoomed in during a time-lapse, things no longer seem to stop — the speed now eases down in step with the zoom (about 100× slower at Mercury’s orbit instead of 1,000×), so the small views keep moving and a change of speed shows.
+- Pressing play while zoomed in no longer zooms back out.
+- The inner planets’ names show in the small views when there’s room for them (a laptop’s 2 × 2), from above and edge-on.
+- The speed, date and time wheels have inertia: give one a spin and it keeps turning after you let go, slowing to a stop — longer the faster you spin it (up to about 3 seconds).
+- The speed wheel in the solar system no longer stutters and drops most of a swipe.
+
 **7.93**
 - Solar system: the reset arrow’s head turned so it sits evenly on the end of the curve.
 - The corner map: touch it to jump there, and drag your fingertip on it to move the view to just the spot you want.
