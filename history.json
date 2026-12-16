@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.46",
+"items": [
+"Test bench: every button is now the same height as the close button."
+]
+},
+{
 "build": "7.45",
 "items": [
 "In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open."

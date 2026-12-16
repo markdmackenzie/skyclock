@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.46**
+- Test bench: every button is now the same height as the close button.
+
 **7.45**
 - In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open.
 
