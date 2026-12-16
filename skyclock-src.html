@@ -233,6 +233,7 @@ html.lt .issMapHint{font-size:14px}
 #ipHead .apX,#gpHead .apX,#emHead .apX,#ssHead .apX,#asHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
 #ipHead .pgBench,#gpHead .pgBench,#emHead .pgBench{right:calc(var(--sar,0px) + 50px);color:rgba(255,255,255,0.75)}   /* 7.38: into the test bench, for this view */
 body.in-bench .pgBench{display:none}
+body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.45: no INFO tab or info panel in the test bench */
 #ipCv,#emCv,#ssCv{position:absolute;left:0;top:0;display:block}
 /* 6.98: the solar system page — Inner / All, and labels on or off */
 .ssTap{cursor:pointer}
@@ -1083,7 +1084,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.44 · 2026-12-16';
+const BUILD = '7.45 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2609,7 +2610,7 @@ const Side = (()=>{
     document.body.classList.toggle('side-open', isOpen);
     document.body.classList.remove('side-closed');      // keep panel visible while it slides out
   }
-  S.open   = ()=>{ if(isOpen) return; isOpen = true;  animateTo(); };
+  S.open   = ()=>{ if(isOpen || BENCH) return; isOpen = true;  animateTo(); };   // 7.45: never in the test bench
   S.close  = ()=>{ if(!isOpen) return; isOpen = false; animateTo(); };
   S.toggle = ()=> isOpen ? S.close() : S.open();
   S.isOpen = ()=> isOpen;
@@ -10057,6 +10058,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.45', ['In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open.']],
   ['7.44', ['Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.', 'The date and time wheels run the full width; under them, one row: Now, Day, Twilight, Night, Moonlit and Next ISS (Today is gone).']],
   ['7.43', ['Test bench: the date and time strips are now plain wheels to turn — no marks or labels, and slimmer.', 'The test bench carries an UNDER DEVELOPMENT banner while it’s being reworked.']],
   ['7.42', ['Test bench: a new first row with the date and the time. Tap the date for a calendar (tap its month to pick any month and year, then the day); slide the strip under it to move through the days, about two months across. Tap the time to set it with the alarm’s clock and digits; slide the strip under it to move through the hours, a day across. Now goes back to the present.',

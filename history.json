@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.45",
+"items": [
+"In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open."
+]
+},
+{
 "build": "7.44",
 "items": [
 "Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.",

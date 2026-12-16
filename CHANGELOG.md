@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.45**
+- In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open.
+
 **7.44**
 - Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.
 - The date and time wheels run the full width; under them, one row: Now, Day, Twilight, Night, Moonlit and Next ISS (Today is gone).
