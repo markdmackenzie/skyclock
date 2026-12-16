@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.48**
+- Test bench: a new time-lapse speed — “1 day per second”. Tap the number for 1 to 10, tap the unit for hour, half day, day, week, month or year; or turn the wheel beside it to slow down (to a standstill) or speed up (to 10 years a second), the words following as you go.
+
 **7.47**
 - Test bench: the time-of-day slider (with the day’s sky colours, sunrise and sunset) is gone — the time wheel does that job.
 

@@ -493,10 +493,17 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tcMonths button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:flex-start}
 #testBar .tbPlay{flex:none;width:40px;font-size:14px;padding:0}
-#testBar .tbSpeedBox{flex:1;min-width:0}
-.tbSpeedR{display:block;width:100%;margin:6px 0 0;accent-color:#ffc93c}
-#testBar .tbTicks{display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,0.5);margin-top:1px}
-#testBar .tbRate{font-size:11px;color:rgba(255,201,60,0.9);text-align:center;margin-top:2px}
+/* 7.48: the speed row — ▶ · number · unit · per second · wheel */
+#testBar .tbSpdBox{flex:1;min-width:0}
+.spd{display:flex;align-items:center;gap:4px;min-width:0}
+#testBar .spd .spN{width:34px;padding:0;font-size:14px;color:#ffc93c}
+#testBar .spd .spU{width:76px;padding:0;font-size:14px;color:#ffc93c}
+.spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 4px 0 2px}
+.spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:ew-resize;display:block}
+.spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
+  box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:center;font-family:inherit;white-space:nowrap}
+.spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar #tbWx{max-width:min(240px,52vw)}
 #testBar .tbTemp{font-size:15px;min-width:62px;margin-left:auto}
 #testBar .tbPop{display:flex;align-items:center;gap:8px;margin:6px 0 2px}
@@ -848,7 +855,7 @@ html.lt button,html.lt select{font-size:19.5px}
 html.lt .build{font-size:15px}
 html.lt #testBar{font-size:18px}
 html.lt #testBar button,html.lt #testBar select{font-size:18px}
-html.lt #testBar .tbNote{font-size:13px} html.lt #testBar .tbTicks{font-size:12px} html.lt #testBar .tbRate{font-size:14px}
+html.lt #testBar .tbNote{font-size:13px}
 html.lt #tbEvents{font-size:16.5px}
 </style>
 </head>
@@ -1086,7 +1093,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.47 · 2026-12-16';
+const BUILD = '7.48 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10060,6 +10067,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.48', ['Test bench: a new time-lapse speed — “1 day per second”. Tap the number for 1 to 10, tap the unit for hour, half day, day, week, month or year; or turn the wheel beside it to slow down (to a standstill) or speed up (to 10 years a second), the words following as you go.']],
   ['7.47', ['Test bench: the time-of-day slider (with the day’s sky colours, sunrise and sunset) is gone — the time wheel does that job.']],
   ['7.46', ['Test bench: every button is now the same height as the close button.']],
   ['7.45', ['In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open.']],
@@ -12106,6 +12114,73 @@ const Bench = {
     if(/[?&]bench/.test(location.search)) location.replace(location.pathname); else location.reload();
   }
 };
+/* 7.48: SPEED CONTROL — "1 day per second": the number (1–10) and the unit (hour, half day, day, week, month, year) are
+   each a tap for a short vertical menu; a plain wheel beside them turns the speed down and up through every speed the
+   words can say (0, then 1 hour … 10 years per second), each shown the most natural way (24 hours → "1 day"); past
+   either end the wheel still turns but nothing changes. Built for the test bench first; the trackers get it next.
+   SpeedCtl.make(onChange) → { el, rate (sky seconds per second), label } */
+const SpeedCtl = (()=>{
+  const UNITS = [['hour', 3600], ['half day', 43200], ['day', 86400], ['week', 604800], ['month', 2629800], ['year', 31557600]];
+  const plural = (n, u) => n === 1 ? u : u === 'half day' ? 'half days' : u + 's';
+  // every speed the words can say, slowest first, each in its best form (the largest unit that says it exactly)
+  const LADDER = (()=>{ const m = new Map();
+    for(const [u, sec] of UNITS) for(let n = 1; n <= 10; n++){ const r = n*sec; m.set(r, { n, u, r }); }   // later (larger) units win
+    return [{ n: 0, u: 'hour', r: 0 }, ...[...m.values()].sort((a, b) => a.r - b.r)]; })();
+  let menu = null;
+  function closeMenu(){ if(menu){ menu.remove(); menu = null; } }
+  /** a short vertical menu above (or below) the button: options [label, value], the current one marked */
+  function openMenu(btn, options, cur, pick){
+    closeMenu(); const m = document.createElement('div'); m.className = 'spMenu'; m.setAttribute('role', 'listbox');
+    m.innerHTML = options.map(([l, v]) => `<button role="option" data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${l}</button>`).join('');
+    document.body.appendChild(m); menu = m;
+    const r = btn.getBoundingClientRect(), h = m.offsetHeight, w = Math.max(r.width + 16, m.offsetWidth);
+    const top = r.top - h - 6 > 8 ? r.top - h - 6 : Math.min(innerHeight - h - 8, r.bottom + 6);
+    Object.assign(m.style, { left: Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + 'px', top: top + 'px', minWidth: w + 'px' });
+    const on = m.querySelector('.on'); if(on) on.scrollIntoView({ block: 'center' });
+    m.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; e.stopPropagation(); closeMenu(); pick(b.dataset.v); });
+    setTimeout(()=> document.addEventListener('pointerdown', function off(e){ if(menu && !menu.contains(e.target)){ closeMenu(); } document.removeEventListener('pointerdown', off, true); }, true), 0);
+  }
+  Esc.on(document.body, ()=> !!menu, closeMenu);
+  function make(onChange, start = { n: 1, u: 'day' }){
+    const el = document.createElement('div'); el.className = 'spd';
+    el.innerHTML = `<button class="spN" aria-label="How many — tap to choose"></button><button class="spU" aria-label="Unit of time — tap to choose"></button><span class="spPer">per second</span><canvas class="spWheel" aria-label="Slide to speed up or slow down"></canvas>`;
+    const nB = el.querySelector('.spN'), uB = el.querySelector('.spU'), wheel = el.querySelector('.spWheel');
+    let n = start.n, u = start.u, turn = 0;
+    const secOf = u2 => UNITS.find(x => x[0] === u2)[1], rate = ()=> n*secOf(u);
+    const idx = ()=>{ const r = rate(); let best = 0; LADDER.forEach((x, i) => { if(Math.abs(x.r - r) < Math.abs(LADDER[best].r - r)) best = i; }); return best; };
+    function paint(){
+      nB.innerHTML = fixedDigits(String(n)); uB.textContent = plural(n, u);
+      const r = wheel.getBoundingClientRect(); if(r.width < 10) return;
+      const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
+      if(wheel.width !== W || wheel.height !== H){ wheel.width = W; wheel.height = H; }
+      const g = wheel.getContext('2d'), w = r.width, h = r.height, R = w/2; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, h/2) : g.rect(0, 0, w, h); g.clip();
+      const body = g.createLinearGradient(0, 0, w, 0); body.addColorStop(0, 'rgba(255,255,255,0.02)'); body.addColorStop(0.5, 'rgba(255,255,255,0.13)'); body.addColorStop(1, 'rgba(255,255,255,0.02)');
+      g.fillStyle = body; g.fillRect(0, 0, w, h);
+      const N = 36, step = Math.PI/N*2;
+      for(let k = 0; k < 2*N; k++){ const th = ((k*step - turn) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI; if(Math.abs(th) >= Math.PI/2) continue;
+        const x = R + R*Math.sin(th), c = Math.cos(th); g.strokeStyle = `rgba(255,255,255,${(0.08 + 0.38*c).toFixed(3)})`; g.lineWidth = 0.6 + 0.8*c;
+        g.beginPath(); g.moveTo(x, h*0.18); g.lineTo(x, h*0.82); g.stroke(); }
+      g.restore(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
+    }
+    const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
+    nB.addEventListener('click', ()=> openMenu(nB, Array.from({ length: 10 }, (_, i) => [String(i + 1), i + 1]), n, v => set(+v, u)));
+    uB.addEventListener('click', ()=> openMenu(uB, UNITS.map(([x]) => [x, x]), u, v => set(Math.max(1, n), v)));
+    // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
+    const PX = 7; let drag = null;
+    wheel.addEventListener('pointerdown', e => { e.preventDefault(); wheel.setPointerCapture(e.pointerId); drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx() }; });
+    wheel.addEventListener('pointermove', e => { if(!drag) return;
+      const dx = e.clientX - drag.x; turn = drag.turn0 - dx/(wheel.getBoundingClientRect().width/2);   // the ridges follow the finger
+      const i = Math.max(0, Math.min(LADDER.length - 1, drag.i0 + Math.round(dx/PX)));            // right → faster
+      if(i !== drag.last){ drag.last = i; Haptic.tick(); const x = LADDER[i]; set(x.n, x.u); } else paint(); });
+    const up = ()=>{ drag = null; };
+    wheel.addEventListener('pointerup', up); wheel.addEventListener('pointercancel', up); wheel.addEventListener('lostpointercapture', up);
+    requestAnimationFrame(paint); if(window.ResizeObserver) new ResizeObserver(paint).observe(wheel);
+    return { el, get rate(){ return rate(); }, get label(){ return `${n} ${plural(n, u)} per second`; }, paint };
+  }
+  return { make, UNITS, LADDER };
+})();
+
 const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   /* 7.38: THE TEST BENCH, REBUILT for everyone (Marco's outline, claude/sky-clock-test-bench.md).
        Time:    (7.44) Now · Day / Twilight / Night / Moonlit · Next ISS; in landscape a panel on the right
@@ -12140,10 +12215,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
         <button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS</button></div>
       <div class="tbRow tbDateRow"><div class="tbMore"><button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbLabels" title="Always show planet and star names">Labels</button></div></div>
-      <div class="tbRow tbLapse"><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button>
-        <div class="tbSpeedBox"><input id="tbSpeed" class="tbSpeedR" type="range" min="0" max="4" step="0.001" aria-label="Time-lapse speed">
-          <div class="tbTicks">${TimeCtl.NAMES.map(n => `<span>${n}</span>`).join('')}</div></div></div>
-      <div id="tbRate" class="tbRate"></div>
+      <div class="tbRow tbLapse"><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button><div id="tbSpd" class="tbSpdBox"></div></div>
     </div>
     <div id="tbPaneWx" style="display:none">
       <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option>${
@@ -12204,7 +12276,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   }
   function show(){
     const t = nowMs(), when = Time.fmtDate(tz(), t).replace(/^\w+, /,'') + ' · ' + Time.fmtTime(tz(), t);   // 7.41: (the bar's readout line is gone; the full-screen corner keeps this)
-    if(isFull) mini.innerHTML = 'TEST BENCH · ' + fixedDigits(when) + (playing ? ' · ▶ ' + fixedDigits(TimeCtl.rateText(rate(), snapped >= 0).replace(' per second', '/s')) : '') + '<br><span>Tap to show the controls</span>';
+    if(isFull) mini.innerHTML = 'TEST BENCH · ' + fixedDigits(when) + (playing ? ' · ▶ ' + fixedDigits(spd.label.replace(' per second', '/s')) : '') + '<br><span>Tap to show the controls</span>';
   }
   const manual = ()=>{ stop(); light = null; Sim.follow = null; };
   function goTo(t){ sim = true; Sim.t = t; sync(t); apply(); }
@@ -12306,16 +12378,11 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   }
 
   // the time-lapse: forward only, from wherever the time is; the trackers' speed scale and their saved speed (one speed)
-  const playBtn = $b('#tbPlay'), speedR = $b('#tbSpeed'), rateEl = $b('#tbRate');
-  let playing = false, lastTick = 0, sv = +Store.get('tcSpeed', 2), snapped = Math.round(sv) === sv ? sv : -1;
-  if(!(sv >= 0 && sv <= 4)) sv = 2;
-  speedR.value = sv;
-  const rate = ()=> TimeCtl.rateOf(sv);
-  function paintRate(){ const rt = TimeCtl.rateText(rate(), snapped >= 0); if(rateEl.dataset.t !== rt){ rateEl.dataset.t = rt; rateEl.innerHTML = fixedDigits(rt); speedR.setAttribute('aria-valuetext', rt); } }
-  speedR.addEventListener('input', ()=>{
-    let v = +speedR.value; const n = Math.round(v);
-    if(Math.abs(v - n) < 0.07){ v = n; speedR.value = n; if(snapped !== n) Haptic.bump(); snapped = n; } else snapped = -1;   // settles onto a stop, with a bump
-    sv = v; Store.set('tcSpeed', sv); paintRate(); updateHands(); show(); });
+  // 7.48: the speed — "1 day per second", the number and unit each a tap for a menu, a wheel beside them (SpeedCtl)
+  const playBtn = $b('#tbPlay');
+  let playing = false, lastTick = 0;
+  const spd = SpeedCtl.make(()=>{ updateHands(); show(); }, { n: 1, u: 'day' }); $b('#tbSpd').appendChild(spd.el);
+  const rate = ()=> spd.rate;
   function tick(now){
     if(!playing) return;
     const dt = Math.min(100, now - lastTick); lastTick = now;
@@ -12428,7 +12495,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
 
   return {
     init(){
-      setTab(tab); sync(Date.now()); apply(); paintRate();
+      setTab(tab); sync(Date.now()); apply(); spd.paint();
       const v = Store.get('wxTest', 'live'); sel.value = v === 'live' || Wx.PRESETS[+v] ? v : 'live'; choose(sel.value);
       if(!BENCH && CONFIG.weatherTest && !CONFIG.testBar){ const l = Store.get('wxLight', 'day'); if(l !== 'live') setLight(l); }   // old weather page
     },
