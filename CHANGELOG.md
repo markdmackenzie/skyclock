@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.73**
+- Trackers: folded, the time controls are one row — Now (or the date and time shown) │ TIME TRAVEL ▶ Settings. Play runs a time-lapse at that tracker’s last speed (and becomes pause); Settings opens the speed, date and time.
+
 **7.72**
 - Trackers: the time controls’ fold-away tab really clears the line of facts above it now (the panel had been moving up with the space kept for it).
 - What’s new comes with the update: the latest notes are part of the page, so they show at once and never need a connection. Only Full history is fetched, when you ask for it.

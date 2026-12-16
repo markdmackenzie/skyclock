@@ -254,10 +254,15 @@ html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
 .tc .tcFull{display:none;position:relative}
 .tc.open .tcFull{display:block} .tc.open .tcMini{display:none}
 .tc:not(.open){width:auto;max-width:calc(100% - 16px);padding:0;background:none;border:none;box-shadow:none}   /* 7.70: folded: just the words and the button, no wrapper */
-.tcMini{display:flex;align-items:center;gap:12px;white-space:nowrap}
-.tcState{font-size:15px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
+.tcMini{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tcState{font-family:Oswald,sans-serif;font-weight:300;font-size:16px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 7.73: condensed, so the row fits */
 .tcState.sim{display:inline-block}
-.tc .tcGo{height:32px;border-radius:16px;padding:0 14px;font-size:13px;background:var(--pill-bg);border:var(--pill-line)}
+.tcMini .tcDiv{width:1px;height:18px;background:rgba(255,255,255,0.3);margin:0 2px}
+.tcTT{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
+.tc .tcPlayM,.tc .tcSet{width:34px;height:32px;padding:0;font-size:13px;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center}
+.tc .tcSet{width:auto;padding:0 12px}
+.tcMini > *{flex:none}
+@media (max-width:360px){ .tcMini{gap:5px} .tcState{font-size:14px} .tc .tcSet{padding:0 8px} .tc .tcPlayM{width:30px} }   /* (a 320-wide phone) */
 .tc .tcMin{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:44px;height:20px;padding:0;border-radius:10px 10px 0 0;
   border:var(--pill-line);border-bottom:none;background:var(--pill-bg);color:rgba(255,255,255,0.8)}   /* ⌄ on the panel's top edge */
 .tc.lifted{background:rgba(8,12,20,0.95)}   /* over the view: solid enough to read */
@@ -1125,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.72 · 2026-12-16';
+const BUILD = '7.73 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7936,7 +7941,9 @@ const TimeCtl = (()=>{
       // two rows; a ⌄ tab on the panel's top edge folds it back (time keeps running)
       const SPD = 'tcSpd.' + (host.id || 'tracker');
       const el = document.createElement('div'); el.className = 'tc tbUI';
-      el.innerHTML = '<div class="tcMini"><span class="tcState">Now</span><button class="tcGo">Time travel</button></div>'
+      // 7.73: folded, it's one row: Now (or the date and time shown) │ TIME TRAVEL ▶ Settings — play runs the time-lapse at
+      // this tracker's last speed; Settings opens the panel (speed, date, time)
+      el.innerHTML = `<div class="tcMini"><span class="tcState">Now</span><span class="tcDiv"></span><span class="tcTT">TIME TRAVEL</span><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time">Settings</button></div>`
         + '<div class="tcFull"><button class="tcMin" aria-label="Minimize the time controls"><svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 6.5l5.5-5"/></svg></button></div>';
       host.appendChild(el);
       const full = el.querySelector('.tcFull'), state = el.querySelector('.tcState');
@@ -7945,6 +7952,7 @@ const TimeCtl = (()=>{
       const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*rate : 0);
       const rebase = ()=>{ base = now(); wall = Date.now(); };
       const changed = ()=>{ paint(); onChange && onChange(); };
+      function togglePlay(){ if(live){ base = Date.now(); live = false; } else rebase(); playing = !playing; wall = Date.now(); changed(); }
       const stop = ()=>{ if(!playing) return; rebase(); playing = false; };
       // 7.69: an open calendar or clock lifts the panel up over the view (the view doesn't shrink or jump for it)
       const TAB = 22;   // 7.72: room kept above the open panel for its ⌄ tab — the pages count it in height, and the panel moves back down by it (7.70 counted it and moved up with it, so the tab still sat on the facts line)
@@ -7954,12 +7962,13 @@ const TimeCtl = (()=>{
         grab: ()=>{ if(live){ base = Date.now(); live = false; wall = Date.now(); } stop(); },
         set: (t, how) => { const was = playing && how !== 'drag'; stop(); live = false; base = t; wall = Date.now(); if(was) playing = true; changed(); } });
       const lapse = LapseRow.make({ start: savedSpeed(SPD),
-        onPlay: ()=>{ if(live){ base = Date.now(); live = false; } else rebase(); playing = !playing; wall = Date.now(); changed(); },
+        onPlay: ()=> togglePlay(),
         onSpeed: ()=>{ if(playing) rebase(); rate = lapse.spd.rate; Store.set(SPD, lapse.spd.nu); changed(); } });
       rate = lapse.spd.rate;
       full.append(dt.row, dt.cal, dt.timeG, lapse.el);
       const setOpen = on => { if(!on) dt.close(false); el.classList.toggle('open', on); changed(); if(on) requestAnimationFrame(fit); };
-      el.querySelector('.tcGo').addEventListener('click', ()=> setOpen(true));
+      el.querySelector('.tcSet').addEventListener('click', ()=> setOpen(true));
+      const playM = el.querySelector('.tcPlayM'); playM.addEventListener('click', ()=> togglePlay());
       el.querySelector('.tcMin').addEventListener('click', ()=> setOpen(false));
       dt.nowB.addEventListener('click', ()=>{ dt.close(false); live = true; playing = false; changed(); });
       const fit = ()=> lapse.fit(dt.timeS);
@@ -7967,6 +7976,7 @@ const TimeCtl = (()=>{
       function paint(){
         const t = now();
         if(el.classList.contains('open')){ dt.paint(t); lapse.setPlaying(playing); dt.nowB.classList.toggle('on', live); }
+        if(playM.dataset.p !== String(playing)){ playM.dataset.p = String(playing); playM.textContent = playing ? '❚❚' : '▶'; playM.classList.toggle('on', playing); playM.setAttribute('aria-label', playing ? 'Pause' : 'Play the time-lapse'); }
         const w = Time.wall(tz(), t), tm = Time.fmtTime(tz(), t), st = live ? 'Now' : `${w.y}-${w.mo}-${w.d} ${tm}`;
         if(state.dataset.t !== st){ state.dataset.t = st; state.classList.toggle('sim', !live);   // 7.70: every part held in place (the AM/PM was jumping)
           state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w) + ' · ' + DTRow.lockTime(state, tm); }
