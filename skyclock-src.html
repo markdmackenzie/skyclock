@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.23 · 2026-12-15';
+const BUILD = '7.24 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1404,39 +1404,13 @@ const Astro = (()=>{
     return { alt: alt/DEG, az: wrap360(az/DEG + 180) };
   }
   /** Crossings of altitude h0 within [t0, t0+24h). Returns {up:[], down:[]} */
-  function crossings(lat, lon, t0, h0){
-    const STEP = 10*60000, up=[], down=[];
-    const f = t => sunAltAz(t,lat,lon).alt - h0;
-    let ta = t0, fa = f(ta);
-    for(let tb = t0+STEP; tb <= t0+86400000; tb += STEP){
-      const fb = f(tb);
-      if((fa<0) !== (fb<0)){
-        let lo=ta, hi=tb, flo=fa;
-        for(let i=0;i<20;i++){ const mid=(lo+hi)/2, fm=f(mid); if((fm<0)===(flo<0)){lo=mid;flo=fm;} else hi=mid; }
-        (fa<0 ? up : down).push((lo+hi)/2);
-      }
-      ta=tb; fa=fb;
-    }
-    return { up, down };
-  }
-  /** Sun events for the local day that starts at UTC instant t0 */
+  /** Sun events for the local day that starts at UTC instant t0 — 7.24: through Sky.events, the one rise/set/transit
+      solver (10-min scan, bisection, ternary search for the highest point), fed this quick Sun (it runs often) */
   function sunDay(lat, lon, t0){
-    const r = crossings(lat, lon, t0, -0.833);              // refraction + semidiameter
-    const c = crossings(lat, lon, t0, -6);
-    // solar noon: max altitude (coarse scan + ternary refine)
-    let bt=t0, ba=-99;
-    for(let t=t0; t<=t0+86400000; t+=10*60000){ const a=sunAltAz(t,lat,lon).alt; if(a>ba){ba=a;bt=t;} }
-    let lo=bt-600000, hi=bt+600000;
-    for(let i=0;i<40;i++){ const m1=lo+(hi-lo)/3, m2=hi-(hi-lo)/3;
-      if(sunAltAz(m1,lat,lon).alt < sunAltAz(m2,lat,lon).alt) lo=m1; else hi=m2; }
-    const noon=(lo+hi)/2, noonAlt=sunAltAz(noon,lat,lon).alt;
-    const midAlt = sunAltAz(t0+43200000,lat,lon).alt;
-    return {
-      rise: r.up[0] ?? null, set: r.down[0] ?? null,
-      dawn: c.up[0] ?? null, dusk: c.down[0] ?? null,
-      noon, noonAlt,
-      polar: (!r.up.length && !r.down.length) ? (midAlt > -0.833 ? 'day' : 'night') : null
-    };
+    const alt = t => sunAltAz(t, lat, lon).alt;
+    const r = Sky.events(alt, t0, -0.833), c = Sky.events(alt, t0, -6);   // refraction + semidiameter; civil twilight
+    return { rise: r.rise, set: r.set, dawn: c.rise, dusk: c.set, noon: r.transit, noonAlt: r.transitAlt,
+      polar: r.polar === 'up' ? 'day' : r.polar === 'down' ? 'night' : null };
   }
   /** Atmospheric refraction (deg) for a geometric altitude — Sæmundsson's
       formula, standard pressure/temperature. ~0.57° at the horizon, ~0.2° at 4°.
@@ -2043,7 +2017,7 @@ const Sky = (()=>{
   function helio(name, t){ const d = dayNum(t);
     if(name === 'earth'){ const s = sunEcl(d); return { lon: rev(s.lon + 180), lat: 0, r: s.r }; }
     return heliocentric(name, d); }
-  return { PLANETS, planet, moon, moonGeoEq, helio, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum,
+  return { PLANETS, planet, moon, moonGeoEq, helio, events, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum,
            sunEquatorial, planetGeoLon, sunGeoLon, setCeresLive };
 })();
 
@@ -9839,6 +9813,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.24', ['Behind the scenes: one sunrise/sunset solver for the Sun, Moon and planets (the Sun had its own copy); the times are unchanged.']],
   ['7.23', ['Behind the scenes: one copy of the globe’s projection maths for the location picker and the ISS tracker.']],
   ['7.22', ['Escape closes only the topmost window (an info card over the panel, a page over the picker) instead of several at once.']],
   ['7.21', ['Fixed: coming back to the app could show the sky with no clock for up to 15 seconds (iOS clears a page’s pictures while it’s in the background; now everything is drawn again the moment you return).']],

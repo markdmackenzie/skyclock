@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.24**
+- Behind the scenes: one sunrise/sunset solver for the Sun, Moon and planets (the Sun had its own copy); the times are unchanged.
+
 **7.23**
 - Behind the scenes: one copy of the globe’s projection maths for the location picker and the ISS tracker.
 
