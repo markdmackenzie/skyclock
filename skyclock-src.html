@@ -545,11 +545,10 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 #testBar .tbPop{display:flex;align-items:center;gap:8px;margin:6px 0 2px}
 #testBar .tbPop[hidden]{display:none}
 #testBar .tbTempR{flex:1;accent-color:#ffc93c}
-#testBar .tbWxSum{opacity:.6;font-size:11px;margin-top:5px}
+#testBar.tabWx .tbDT,#testBar.tabWx .tbCal{display:none}   /* 7.65 */
 #testBar .tbWxPanel{margin-top:5px;grid-template-columns:auto 1fr 40px auto;gap:2px 8px;align-items:center;font-size:11px}
 #testBar .tbVal{text-align:right}
 #testBar .tbUnit{color:rgba(255,255,255,0.45)}
-#testBar #tbMet{max-width:190px}
 /* full screen: the controls go; a faint readout in a corner says it's the bench; a tap anywhere brings them back */
 body.bench-full #testBar,body.bench-full #handle{display:none !important}
 #tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;
@@ -1131,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.64 · 2026-12-16';
+const BUILD = '7.65 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10076,6 +10075,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.65', ['Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom.']],
   ['7.64', ['Test bench: the close button lines up with the other buttons in its row again.']],
   ['7.63', ['Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other.']],
   ['7.62', ['Test bench: the time wheel no longer spins while the time-lapse plays.']],
@@ -12292,7 +12292,6 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   const bar = document.createElement('div'); bar.id = 'testBar';
   const CHART = '<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="5.5" y="3" width="3" height="9" rx=".6"/><rect x="11" y="0" width="3" height="12" rx=".6"/></svg>';
   const FULL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg>';
-  const SHOWERS = ['Quadrantids', 'Lyrids', 'Eta Aquariids', 'Perseids', 'Orionids', 'Leonids', 'Geminids', 'Ursids'];
   bar.innerHTML = `<div class="tbDev" role="note">UNDER DEVELOPMENT</div><div class="tbRow tbHead"><span class="tbTitle">TEST BENCH</span><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
       <span class="tbSp"></span>${BENCH ? `<button id="tbPerf" class="tbIco" aria-label="Performance chart" title="Performance chart · ${BUILD}">${CHART}</button>`
         + `<button id="tbFull" class="tbIco" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button>`
@@ -12320,9 +12319,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         Wx.PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}</select><button id="tbWxNext" aria-label="Next condition">›</button>
         <button id="tbTemp" class="tbTemp" aria-label="Temperature — tap to change">—</button></div>
       <div id="tbTempPop" class="tbPop" hidden><input id="tbTempR" class="tbTempR" type="range" min="-20" max="110" step="1" aria-label="Temperature"><button id="tbTempLive">Live</button></div>
-      <div class="tbRow"><button id="tbWxAdj">Fine-tune</button><button id="tbBolt" title="A lightning flash (switches to a thunderstorm if needed)">⚡ Lightning</button>
-        <select id="tbMet" aria-label="Meteor shower"><option value="">☄ Meteor shower: off</option>${SHOWERS.map(n => `<option>${n}</option>`).join('')}</select></div>
-      <div id="tbWxSum" class="tbWxSum"></div>
+      <div class="tbRow"><button id="tbWxAdj">Fine-tune</button><button id="tbBolt" title="A lightning flash (switches to a thunderstorm if needed)">⚡ Lightning</button></div>
       <div id="tbWxPanel" class="tbWxPanel" style="display:none"></div>
     </div>`;
   document.getElementById('stageWrap').after(bar);
@@ -12351,6 +12348,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     tab = t; Store.set('benchTab', t); requestAnimationFrame(()=> typeof fitLapse === 'function' && fitLapse());
     $b('#tbPaneTime').style.display = t === 'time' ? '' : 'none';
     $b('#tbPaneWx').style.display = t === 'wx' ? '' : 'none';
+    bar.classList.toggle('tabWx', t === 'wx');   // 7.65: the date and time row (and its pickers) belong to the Time tab
     bar.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
     requestLayout();
   }
@@ -12609,7 +12607,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   });
 
   // ── weather
-  const adj = $b('#tbWxPanel'), sel = $b('#tbWx'), sum = $b('#tbWxSum'), tempB = $b('#tbTemp'), tempPop = $b('#tbTempPop'), tempR = $b('#tbTempR'), met = $b('#tbMet');
+  const adj = $b('#tbWxPanel'), sel = $b('#tbWx'), tempB = $b('#tbTemp'), tempPop = $b('#tbTempPop'), tempR = $b('#tbTempR');
   const F = [['cloudLow','Low cloud','%',0,100,1],['cloudMid','Mid cloud','%',0,100,1],['cloudHigh','High cloud','%',0,100,1],
              ['vis','Visibility','km',0.1,40,0.1],['precip','Rain or snow','mm/h',0,30,0.1],['wind','Wind','mph',0,60,1],['dir','Wind from','°',0,359,1],['rh','Humidity','%',0,100,1]];
   adj.innerHTML = F.map(([k, l, u, a, b, st]) => `<span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" aria-label="${l}"><span data-v="${k}" class="tbVal"></span><span class="tbUnit">${u}</span>`).join('');
@@ -12622,7 +12620,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   }
   const showWx = () => {
     const c = Wx.current();
-    sum.textContent = !c ? 'Live: no weather data here (it loads on the published site)' : `${Weather.emoji(c.code)} ${Weather.label(c.code)} · cloud ${c.cloud ?? '—'}%` + (c.live ? ' · live' : ` · visibility ${c.vis} km · ${c.precip} mm/h · wind ${c.wind} mph`);
+    // 7.65: (the conditions line under the controls is gone)
     adj.querySelectorAll('input').forEach(i => { const k = i.dataset.k; if(cur){ i.value = cur[k]; i.disabled = false; } else i.disabled = true;
       adj.querySelector(`[data-v="${k}"]`).innerHTML = cur ? fixedDigits(String(cur[k])) : '—'; });
     $b('#tbWxAdj').disabled = !cur; if(!cur) adj.style.display = 'none';
@@ -12649,7 +12647,6 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     if(!c || !WMO.isStorm(c.code)){ const i = Wx.PRESETS.findIndex(p => WMO.isStorm(p.code)); if(i >= 0){ sel.value = String(i); choose(sel.value); } }
     setTimeout(()=> Storm.fire(), 60); });
   // a meteor shower at its peak (30× its rate, so you see it), until turned off
-  met.addEventListener('change', ()=>{ Meteors.test = met.value || null; if(met.value) Meteors.burst(met.value, 4); Render.kick(); });
   setInterval(showWx, 15000);
 
   return {

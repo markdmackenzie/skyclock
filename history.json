@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.65",
+"items": [
+"Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom."
+]
+},
+{
 "build": "7.64",
 "items": [
 "Test bench: the close button lines up with the other buttons in its row again."

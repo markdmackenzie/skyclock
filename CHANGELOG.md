@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.65**
+- Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom.
+
 **7.64**
 - Test bench: the close button lines up with the other buttons in its row again.
 
