@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.32**
+- Earth and Moon tracker: earthshine is brightest on a thin crescent and fades away as the crescent grows, gone well before the quarter; past that the dark part of the Moon is black and hides the stars behind it.
+
 **7.31**
 - Earth and Moon tracker: the view from above now looks down on the plane of the Earth’s orbit, so the Earth shows its 23.4° tilt — the North Pole leans away from the Sun in December and toward it in June, sideways at the equinoxes. In a time-lapse over months you can watch the polar day and night come and go.
 

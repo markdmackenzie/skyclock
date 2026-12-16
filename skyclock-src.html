@@ -1015,7 +1015,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.31 · 2026-12-15';
+const BUILD = '7.32 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7734,8 +7734,8 @@ const EmPage = (()=>{
     const m = Sky.moon(t, h.lat, h.lon), q = parallacticAt(m.ra, m.dec, { loc: h, now: t });
     const th = (m.limbFromZenith + q)*DEG, limb = Math.atan2(-Math.cos(th), -Math.sin(th));   // 7.30: the bright limb measured from north, not from overhead
     const up = -m.axisPA*DEG;                                         // 7.30: north up — only the Moon's own slow monthly tilt remains
-    const c = clamp01(1 - m.illum/0.5), es = c*c*(3 - 2*c);
-    g.fillStyle = 'rgb(14,16,24)'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();   // the unlit disc hides the stars
+    const es = 1 - sstep(0.03, 0.33, m.illum);                         // 7.32: earthshine full on a thin crescent, fading through the crescent, gone well before the quarter
+    g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, R + 0.5, 0, Math.PI*2); g.fill();   // the unlit disc: black, and it hides the stars (7.32: it was a faint grey-blue that read as earthshine)
     const img = MoonPaint(moonView, 2*R*dpr, { limb, k: m.illum, up, libL: m.libL, libB: m.libB, es }, fast ? 2 : 1);
     g.drawImage(img, cx - R, cy - R, 2*R, 2*R);
     return m;
@@ -9868,6 +9868,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.32', ['Earth and Moon tracker: earthshine is brightest on a thin crescent and fades away as the crescent grows, gone well before the quarter; past that the dark part of the Moon is black and hides the stars behind it.']],
   ['7.31', ['Earth and Moon tracker: the view from above now looks down on the plane of the Earth’s orbit, so the Earth shows its 23.4° tilt — the North Pole leans away from the Sun in December and toward it in June, sideways at the equinoxes. In a time-lapse over months you can watch the polar day and night come and go.']],
   ['7.30', ['Earth and Moon tracker: the Moon is shown with north at the top, as on Moon maps, so it no longer rocks once a day in a time-lapse (that rocking was the real turn of the Moon across your sky).', 'Earth and Moon tracker: south of the equator the view from above is now from above the South Pole, as southern maps do (the Moon goes round clockwise, the Sun still to the left), so your place is on the globe like everyone else’s; the hollow marker off the edge is gone.']],
   ['7.29', ['Auto-dim is now off unless you turn it on in Settings.', 'Auto-dim: turning it off now brightens a clock it had already dimmed (it stayed dim until a double-tap). On a computer, moving the mouse, scrolling or pressing a key now counts as using the clock, so it no longer dims while you’re at it.']],
