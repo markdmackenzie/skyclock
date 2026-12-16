@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.85**
+- Earth and Moon (“Seen from above the South Pole”) and the ISS tracker (“Far side”, “Estimated”): their notes are no longer in capitals.
+
 **7.84**
 - Jupiter’s moons tracker: the view from above names its moons (and “To Earth”) in title case, like the view from Earth, instead of capitals.
 

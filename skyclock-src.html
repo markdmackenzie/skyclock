@@ -8220,7 +8220,7 @@ const EmPage = (()=>{
     if(P[2] >= 0){ const px = P[0]*Re, py = -P[1]*Re, c = Math.cos(rot), sn = Math.sin(rot); dot(cx + px*c - py*sn, cy + px*sn + py*c); }
     // 7.76: the note goes under this view (above it, it read as being about the big Moon over it)
     if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('Seen from above the South Pole', cx, y + s - 2);   // 7.85: no capitals g.restore(); }
+      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('Seen from above the South Pole', cx, y + s - 2); g.restore(); }   // 7.85: no capitals
   }
   const PHASES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => Sky.moonPhaseName(a + 1));
   // 7.75: phase · % lit · age · distance (no altitude: it's for a place the page doesn't show), spread across the
