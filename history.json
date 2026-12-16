@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.52",
+"items": [
+"Test bench: a SHOW row of switches — Weather (on), Labels and Daylight stars (off)."
+]
+},
+{
 "build": "7.51",
 "items": [
 "Daylight stars and Labels start off in the test bench, and the time-lapse starts at 1 minute per second.",

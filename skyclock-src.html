@@ -467,7 +467,10 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tbNote.wrap.alt .tbNote1{opacity:0} #testBar .tbNote.wrap.alt .tbNote2{opacity:1}
 #testBar .tbDateRow{margin-top:6px;flex-wrap:nowrap;align-items:center}
 #testBar .tbLights{flex-wrap:nowrap}
-#testBar .tbMore{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}
+#testBar .tbShow{flex-wrap:nowrap;align-items:center;gap:8px;margin-top:4px}   /* 7.52: SHOW · Weather · Labels · Daylight stars */
+#testBar .tbTog{display:flex;align-items:center;gap:5px;font-size:12.5px;color:rgba(255,255,255,0.85);white-space:nowrap;cursor:pointer}
+.apSw.sm{width:34px;height:20px} .apSw.sm span{border-radius:10px} .apSw.sm span::after{left:2px;top:2px;width:16px;height:16px}
+.apSw.sm input:checked + span::after{transform:translateX(14px)}
 @media (max-width:430px){ #testBar button,#testBar select{padding:0 7px} #testBar .tbLights{gap:4px} }
 /* 7.42: the date and the time — a readout to tap over a strip to slide — and Now */
 #testBar .tbDT{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;margin:2px 0 8px}   /* 7.51: date · dial · time · dial */
@@ -1094,7 +1097,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.51 · 2026-12-16';
+const BUILD = '7.52 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2553,7 +2556,7 @@ function stageGeometry(){
   const s = L.stageSafe, sideW = L.landscape ? Side.cur : 0, sideH = L.landscape ? 0 : Side.cur;
   // 7.44: in landscape the test bench is a panel on the right (left of the info panel), so the stage narrows
   const tb = document.getElementById('testBar'), benchSide = !!tb && L.landscape && !document.body.classList.contains('bench-full');
-  L.benchW = benchSide ? Math.round(Math.max(360, Math.min(440, L.fullW*0.42))) : 0;
+  L.benchW = benchSide ? Math.round(Math.max(380, Math.min(440, L.fullW*0.42))) : 0;
   L.w = L.fullW - sideW - L.benchW; L.h = L.fullH - sideH;
   const rightInset = sideW > 0 || L.benchW > 0 ? 0 : s.r;   // a panel takes the notch side when open
   const botInset = sideH > 0 ? 0 : s.b;                // …and the home-indicator side in portrait
@@ -10068,6 +10071,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.52', ['Test bench: a SHOW row of switches — Weather (on), Labels and Daylight stars (off).']],
   ['7.51', ['Daylight stars and Labels start off in the test bench, and the time-lapse starts at 1 minute per second.', 'Test bench: the date, its dial, the time and its dial now share one row; the time-lapse row starts with TIME-LAPSE, and its wheel is the same size as the time dial, lined up under it.']],
   ['7.50', ['Test bench speed: the units are now minutes, hours and days (up to 30 days a second).']],
   ['7.49', ['Test bench speed: the number now goes from 1 to 30, and the units are minutes, hours, days and weeks (the wheel runs from a standstill to 30 weeks a second).']],
@@ -12218,7 +12222,10 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <div class="tbRow tbLights"><button id="tbNow">Now</button><span class="tbDiv"></span>
         <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
         <button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS</button></div>
-      <div class="tbRow tbDateRow"><div class="tbMore"><button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbLabels" title="Always show planet and star names">Labels</button></div></div>
+      <div class="tbRow tbShow"><span class="tbLapseL">SHOW</span>
+        <label class="tbTog"><span>Weather</span><span class="apSw sm"><input type="checkbox" id="tbWxOn" role="switch"><span></span></span></label>
+        <label class="tbTog"><span>Labels</span><span class="apSw sm"><input type="checkbox" id="tbLabels" role="switch"><span></span></span></label>
+        <label class="tbTog"><span>Daylight stars</span><span class="apSw sm"><input type="checkbox" id="tbAll" role="switch"><span></span></span></label></div>
       <div class="tbRow tbLapse"><span class="tbLapseL">TIME-LAPSE</span><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button><div id="tbSpd" class="tbSpdBox"></div></div>
     </div>
     <div id="tbPaneWx" style="display:none">
@@ -12441,13 +12448,15 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   }
   bar.querySelectorAll('[data-light]').forEach(x => x.addEventListener('click', () => setLight(x.dataset.light)));
   // Labels (always shown while on), Daylight stars
-  const lblBtn = $b('#tbLabels');
-  if(BENCH && Store.get('benchLabels', null) == null){ labelsAlways = false; Store.set('benchLabels', 1); }   // 7.51: labels off when the bench opens (its settings aren't kept)
-  const syncLbl = ()=> lblBtn.classList.toggle('on', labelsAlways); syncLbl();
-  lblBtn.addEventListener('click', ()=>{ labelsAlways = !labelsAlways; Store.set('labelsAlways', labelsAlways); syncLbl(); });
-  const allBtn = $b('#tbAll');
-  Sim.showAll = !!Store.get('testShowAll', false); allBtn.classList.toggle('on', Sim.showAll);   // off when the bench opens
-  allBtn.addEventListener('click', ()=>{ Sim.showAll = !Sim.showAll; Store.set('testShowAll', Sim.showAll); allBtn.classList.toggle('on', Sim.showAll); });
+  // 7.52: SHOW — three switches: Weather (on when the bench opens), Labels and Daylight stars (off). Nothing here is kept.
+  const wxSw = $b('#tbWxOn'), lblSw = $b('#tbLabels'), allSw = $b('#tbAll');
+  if(BENCH && Store.get('benchLabels', null) == null){ labelsAlways = false; Store.set('benchLabels', 1); }
+  CONFIG.weatherDraw = true; wxSw.checked = true;
+  wxSw.addEventListener('change', ()=>{ CONFIG.weatherDraw = wxSw.checked; lastPanel = 0; Render.kick(); });
+  lblSw.checked = labelsAlways;
+  lblSw.addEventListener('change', ()=>{ labelsAlways = lblSw.checked; Store.set('labelsAlways', labelsAlways); Render.kick(); });
+  Sim.showAll = !!Store.get('testShowAll', false); allSw.checked = Sim.showAll;
+  allSw.addEventListener('change', ()=>{ Sim.showAll = allSw.checked; Store.set('testShowAll', Sim.showAll); Render.kick(); });
   setInterval(()=>{ if(!sim){ sync(Date.now()); show(); } else if(Sim.follow){ sync(nowMs()); show(); } else if(isFull) show(); }, 1000);
   // Next ISS pass: just before the next pass you can see, then real time (each tap, the one after)
   const issBtn = $b('#tbISS');
