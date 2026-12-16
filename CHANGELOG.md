@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.56**
+- Test bench: tapping the time-lapse number now opens the same spinning wheel as the alarm’s hours and minutes.
+- Room at the bottom of the bench so its last row clears the phone’s rounded corners.
+
 **7.55**
 - Test bench: tap the time for the alarm’s clock and digits right in the bench (smaller), then ✕ to set it.
 - A little more room between the bench’s rows in portrait.

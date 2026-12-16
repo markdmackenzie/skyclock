@@ -497,7 +497,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tgHost #apDigi button{font-size:30px;height:auto;padding:0 4px;line-height:1.15;display:inline-block;border:none;background:none}
 #testBar .tgHost #apAP{font-size:14px !important}
 /* 7.55: a little more room between the rows in portrait */
-body.portrait #testBar{padding-top:10px;padding-bottom:12px}
+body.portrait #testBar{padding-top:10px;padding-bottom:max(30px, calc(var(--sab, 0px) + 16px))}   /* 7.56: clear of the rounded corners and the home bar */
 body.portrait #testBar .tbNote{margin:0 0 10px}
 body.portrait #testBar .tbDT{margin:4px 0 14px}
 body.portrait #testBar .tbCal{margin-bottom:14px}
@@ -686,14 +686,16 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #unBtns button.go,#cfBtns button.go{background:#e0a91c;border-color:#e0a91c;color:#111}
 #cfBtns button.danger{background:#c0392b;border-color:#c0392b;color:#fff}
 #cfMain{font-size:17px}
-#apWheel{display:none;position:absolute;z-index:6;border-radius:12px;background:rgba(16,22,34,0.97);border:1px solid rgba(255,255,255,0.16);
+#apWheel,.pWheel{display:none;position:absolute;z-index:6;border-radius:12px;background:rgba(16,22,34,0.97);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 28px rgba(0,0,0,0.55);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#apWheel.open{display:block}
-#apWheel .wBand{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);border-radius:8px;background:rgba(255,201,60,0.12);border:1px solid rgba(255,201,60,0.35)}
-#apWheel .wIt{position:absolute;left:0;right:0;text-align:center;font-weight:300;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none;will-change:transform}
-#apWheel::before,#apWheel::after{content:'';position:absolute;left:0;right:0;height:30%;z-index:1;pointer-events:none}
-#apWheel::before{top:0;background:linear-gradient(rgba(16,22,34,0.95),rgba(16,22,34,0))}
-#apWheel::after{bottom:0;background:linear-gradient(rgba(16,22,34,0),rgba(16,22,34,0.95))}
+#apWheel.open,.pWheel.open{display:block}
+.pWheel{position:fixed;z-index:46;font-family:Oswald,sans-serif}   /* 7.56 */
+.spd .spN.wOpen{visibility:hidden}
+#apWheel .wBand,.pWheel .wBand{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);border-radius:8px;background:rgba(255,201,60,0.12);border:1px solid rgba(255,201,60,0.35)}
+#apWheel .wIt,.pWheel .wIt{position:absolute;left:0;right:0;text-align:center;font-weight:300;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none;will-change:transform}
+#apWheel::before,#apWheel::after,.pWheel::before,.pWheel::after{content:'';position:absolute;left:0;right:0;height:30%;z-index:1;pointer-events:none}
+#apWheel::before,.pWheel::before{top:0;background:linear-gradient(rgba(16,22,34,0.95),rgba(16,22,34,0))}
+#apWheel::after,.pWheel::after{bottom:0;background:linear-gradient(rgba(16,22,34,0),rgba(16,22,34,0.95))}
 #apAP{width:2.4em;text-align:left;font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
 #alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:rgba(255,255,255,0.92);padding:2px 4px;margin-left:8px;border:none !important;vertical-align:baseline;line-height:1.3}   /* 5.53: no frame — still tappable */
@@ -1122,7 +1124,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.55 · 2026-12-16';
+const BUILD = '7.56 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10110,6 +10112,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.56', ['Test bench: tapping the time-lapse number now opens the same spinning wheel as the alarm’s hours and minutes.', 'Room at the bottom of the bench so its last row clears the phone’s rounded corners.']],
   ['7.55', ['Test bench: tap the time for the alarm’s clock and digits right in the bench (smaller), then ✕ to set it.', 'A little more room between the bench’s rows in portrait.']],
   ['7.54', ['The ISS alert on the clock no longer has a small ring under it.']],
   ['7.53', ['Test bench date: the calendar stays open while you pick a day; tap its title for a month-and-year chooser (the month from a grid, the year from two columns — its first two digits and its last two) and Back; ✕ sets the date.']],
@@ -12164,6 +12167,52 @@ const Bench = {
     if(/[?&]bench/.test(location.search)) location.replace(location.pathname); else location.reload();
   }
 };
+/* 7.56: POP WHEEL — the alarm's spinning number wheel (5.75) for other surfaces: it opens over the button, the value
+   in the gold band, faded above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or
+   anywhere else) to close. Same look and feel as the alarm's (shares its CSS). PopWheel.open(btn, items, cur, onChange) */
+const PopWheel = (()=>{
+  const WI = 46, WN = 5; let el = null, its = [], W = null, wd = null;
+  const mod = (k, n) => ((k % n) + n) % n;
+  function ensure(){ if(el) return;
+    el = document.createElement('div'); el.className = 'pWheel'; el.setAttribute('role', 'listbox'); el.innerHTML = '<div class="wBand"></div>';
+    for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; el.appendChild(d); }
+    document.body.appendChild(el); its = [...el.querySelectorAll('.wIt')];
+    el.addEventListener('pointerdown', e => { if(!W) return; e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(W.anim);
+      wd = { id: e.pointerId, y0: e.clientY, p0: W.pos, moved: false, hist: [[performance.now(), e.clientY]] }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if(!wd || e.pointerId !== wd.id) return; const dy = e.clientY - wd.y0; if(Math.abs(dy) > 5) wd.moved = true;
+      if(wd.moved){ W.pos = wd.p0 - dy/WI; draw(); apply(); } wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
+    const up = e => { if(!wd || e.pointerId !== wd.id) return; const d = wd; wd = null; e.preventDefault(); e.stopPropagation();
+      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI); if(off === 0) close(); else settle(Math.round(W.pos) + off); return; }
+      const now = performance.now(), hl = d.hist[d.hist.length - 1], h0 = d.hist.find(([t]) => hl[0] - t < 150) || hl;
+      const dt = hl[0] - h0[0], v = dt > 8 && now - hl[0] < 120 ? (hl[1] - h0[1])/dt : 0;
+      settle(Math.round(W.pos + Math.max(-14, Math.min(14, -v*260/WI)))); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', e => { if(!W) return; e.preventDefault(); settle(Math.round(W.pos) + Math.sign(e.deltaY), 160); }, { passive: false });
+    document.addEventListener('pointerdown', e => { if(W && !el.contains(e.target) && e.target !== W.btn) close(); }, true);
+    Esc.on(el, ()=> !!W, close); }
+  function draw(){ const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
+    its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
+      d.textContent = String(W.items[mod(k, n)]);
+      d.style.transform = `translateY(${H/2 + off*WI - WI/2}px) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
+      d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; }); }
+  function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); W.onChange(v); } }
+  function settle(to, ms){ cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
+    const step = now => { if(!W) return; const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
+      W.pos = from + (to - from)*e; draw(); apply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; draw(); apply(); } };
+    W.anim = requestAnimationFrame(step); }
+  function open(btn, items, cur, onChange){
+    ensure(); if(W && W.btn === btn){ close(); return; } close();
+    W = { btn, items, pos: Math.max(0, items.indexOf(cur)), onChange, last: cur, anim: 0 };
+    const r = btn.getBoundingClientRect(), w = Math.max(r.width + 16, 84), H = WI*WN;
+    el.style.fontSize = getComputedStyle(btn).fontSize; el.style.width = w + 'px'; el.style.height = H + 'px';
+    el.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width/2 - w/2)) + 'px';
+    el.style.top = Math.max(6, Math.min(innerHeight - H - 6, r.top + r.height/2 - H/2)) + 'px';
+    el.querySelector('.wBand').style.height = (WI - 4) + 'px';
+    btn.classList.add('wOpen'); el.classList.add('open'); draw(); }
+  function close(){ if(!W) return; cancelAnimationFrame(W.anim); W.btn.classList.remove('wOpen'); el.classList.remove('open'); W = null; }
+  return { open, close, get isOpen(){ return !!W; } };
+})();
+
 /* 7.48: SPEED CONTROL — "1 day per second": the number (7.49: 1–30) and the unit (7.50: minutes, hours, days) are
    each a tap for a short vertical menu; a plain wheel beside them turns the speed down and up through every speed the
    words can say (0, then 1 minute … 30 days per second), each shown the most natural way (24 hours → "1 day"); past
@@ -12214,7 +12263,7 @@ const SpeedCtl = (()=>{
       g.restore(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
     }
     const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
-    nB.addEventListener('click', ()=> openMenu(nB, Array.from({ length: MAX_N }, (_, i) => [String(i + 1), i + 1]), n, v => set(+v, u)));
+    nB.addEventListener('click', ()=> PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u)));   // 7.56: the alarm's wheel
     uB.addEventListener('click', ()=> openMenu(uB, UNITS.map(([x]) => [x + 's', x]), u, v => set(Math.max(1, n), v)));
     // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
     const PX = 7; let drag = null;
