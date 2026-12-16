@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.88",
+  "items": [
+   "About this app uses American spelling throughout, like the rest of the app."
+  ]
+ },
+ {
   "build": "7.87",
   "items": [
    "The History link opens a page titled History (it said Full history).",
