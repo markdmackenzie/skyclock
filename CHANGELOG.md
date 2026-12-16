@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.81**
+- Settings: the build, credits and About this app lines at the foot are evenly spaced.
+
 **7.80**
 - About this app now loads only when you open it (it travels with Full history), so the page is smaller; its Diagnostics section is gone.
 - Settings: the credits and About this app are on one line.

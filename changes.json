@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.81",
+  "items": [
+   "Settings: the build, credits and About this app lines at the foot are evenly spaced."
+  ]
+ },
+ {
   "build": "7.80",
   "items": [
    "About this app now loads only when you open it (it travels with Full history), so the page is smaller; its Diagnostics section is gone.",
