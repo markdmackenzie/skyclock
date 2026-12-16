@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.50",
+"items": [
+"Test bench speed: the units are now minutes, hours and days (up to 30 days a second)."
+]
+},
+{
 "build": "7.49",
 "items": [
 "Test bench speed: the number now goes from 1 to 30, and the units are minutes, hours, days and weeks (the wheel runs from a standstill to 30 weeks a second)."

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.50**
+- Test bench speed: the units are now minutes, hours and days (up to 30 days a second).
+
 **7.49**
 - Test bench speed: the number now goes from 1 to 30, and the units are minutes, hours, days and weeks (the wheel runs from a standstill to 30 weeks a second).
 
