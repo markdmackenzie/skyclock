@@ -454,8 +454,12 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tbDiv{width:1px;height:18px;background:rgba(255,255,255,0.15);margin:0 2px}
 #testBar .tbIco{padding:4px 8px;line-height:0}
 #testBar .tbNote{font-size:10.5px;letter-spacing:.04em;color:rgba(255,255,255,0.45);margin:-2px 0 4px;white-space:nowrap}
-#testBar .tbNote.wrap{white-space:normal} #testBar .tbNote.wrap .tbNoteSep{display:none}
-#testBar .tbNote.wrap .tbNote2{display:block} #testBar .tbNote.wrap .tbNote2::first-letter{text-transform:uppercase}   /* 7.39: too narrow for one line — “Changes aren’t saved” on its own */
+/* 7.40: too narrow for one line — the two halves take turns in the same place, cross-fading every 5 s */
+#testBar .tbNote.wrap{position:relative;height:1.4em}
+#testBar .tbNote.wrap .tbNoteSep{display:none}
+#testBar .tbNote.wrap .tbNote1,#testBar .tbNote.wrap .tbNote2{position:absolute;left:0;top:0;transition:opacity .8s ease}
+#testBar .tbNote.wrap .tbNote2{display:block;opacity:0} #testBar .tbNote.wrap .tbNote2::first-letter{text-transform:uppercase}
+#testBar .tbNote.wrap.alt .tbNote1{opacity:0} #testBar .tbNote.wrap.alt .tbNote2{opacity:1}
 #testBar .tbReadout{font-size:12px;color:rgba(255,255,255,0.85);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #testBar .tbDateRow{margin-top:6px;flex-wrap:nowrap;align-items:center}
 #testBar .tbLights{flex-wrap:nowrap}
@@ -1051,7 +1055,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.39 · 2026-12-15';
+const BUILD = '7.40 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10012,6 +10016,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.40', ['Where the test bench’s note doesn’t fit on one line, its two halves now take turns in the same place, cross-fading every 5 seconds.']],
   ['7.39', ['The test bench’s note now reads “Weather simulation, time travel, time-lapse · changes aren’t saved”, on one line where it fits (otherwise “Changes aren’t saved” goes on a line of its own).']],
   ['7.38', ['The test bench, rebuilt for everyone: a date field for any year and a dial (a month a turn, a click a day); the time-of-day slider coloured like the sky; a time-lapse with the trackers’ five-stop speed slider, forward only, from any date; Live, Today and the Day, Twilight, Night and Moonlit lights; Next ISS pass; Daylight stars and Labels.',
     'Weather in the bench: each condition (‹ ›), a temperature you can set (tap the number), Fine-tune, a Lightning button and any meteor shower at its peak.',
@@ -12070,7 +12075,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <span class="tbSp"></span>${BENCH ? `<button id="tbPerf" class="tbIco" aria-label="Performance chart" title="Performance chart · ${BUILD}">${CHART}</button>`
         + `<button id="tbFull" class="tbIco" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button>`
         + '<button id="tbExit" class="apX" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>' : ''}</div>
-    <div class="tbNote"><span>Weather simulation, time travel, time-lapse</span><span class="tbNoteSep"> · </span><span class="tbNote2">changes aren’t saved</span></div>
+    <div class="tbNote"><span class="tbNote1">Weather simulation, time travel, time-lapse</span><span class="tbNoteSep"> · </span><span class="tbNote2">changes aren’t saved</span></div>
     <div id="tbTime" class="tbReadout">—</div>
     <div id="tbPaneTime">
       <div class="tbRow tbLights"><button id="tbLive">Live</button><button id="tbToday">Today</button><span class="tbDiv"></span>
@@ -12099,10 +12104,11 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   document.getElementById('stageWrap').after(bar);
   const mini = document.createElement('div'); mini.id = 'tbMini'; mini.setAttribute('aria-live', 'off'); document.body.appendChild(mini);
   const $b = q => bar.querySelector(q);
-  // 7.39: the note on one line when it fits; otherwise broken after “time-lapse”, the dot dropped, “Changes …” below
+  // 7.39: the note on one line when it fits; 7.40: otherwise its two halves take turns, cross-fading every 5 s
   const fitNote = ()=>{ const n = $b('.tbNote'); n.classList.remove('wrap'); if(n.scrollWidth > n.clientWidth + 0.5) n.classList.add('wrap'); };
   if(window.ResizeObserver) new ResizeObserver(()=>{ fitNote(); requestLayout(); }).observe(bar);
   (document.fonts && document.fonts.ready || Promise.resolve()).then(fitNote);
+  setInterval(()=>{ const n = $b('.tbNote'); if(n.classList.contains('wrap')) n.classList.toggle('alt'); else n.classList.remove('alt'); }, 5000);
   if(BENCH){
     $b('#tbExit').addEventListener('click', ()=> Bench.exit());
     $b('#tbPerf').addEventListener('click', ()=> Perf.show(!Perf.shown));   // 6.21 (7.38: left in view — Marco)
