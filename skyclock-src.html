@@ -408,7 +408,7 @@ button.on{background:rgba(120,170,255,0.3);border-color:rgba(150,190,255,0.6)}
 select{max-width:100%}
 select option{color:#000}
 .build{font-size:10px;color:rgba(255,255,255,0.3);text-align:center;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace}
-#buildHist,#aboutLink{color:rgba(255,201,60,0.75);text-decoration:underline;text-underline-offset:2px;padding:6px 2px}
+#buildHist,#buildCheck,#aboutLink{color:rgba(255,201,60,0.75);text-decoration:underline;text-underline-offset:2px;padding:6px 2px}
 /* 6.58: About this app */
 #aboutPage{position:fixed;inset:0;z-index:33;display:none;background:#080c14;color:rgba(255,255,255,0.88);font-family:Oswald,sans-serif}
 #aboutPage.open{display:block}
@@ -1132,7 +1132,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.77 · 2026-12-16';
+const BUILD = '7.78 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9661,8 +9661,13 @@ const Panel = (()=>{
     // (Location and Time sections removed from the panel in 3.51 — location is chosen with the globe)
     // (4.03: the "Layout (test)" section was removed; the build line stays at the bottom)
     // 6.09: a History link beside the build opens the full list of updates
-    $('build').innerHTML = 'build ' + escHTML(BUILD) + ' · <a href="#" id="buildHist">History</a>';
+    $('build').innerHTML = 'build ' + escHTML(BUILD) + ' · <a href="#" id="buildHist">History</a> · <a href="#" id="buildCheck">Check for updates</a>';
     $('buildHist').addEventListener('click', e => { e.preventDefault(); Updater.history(); });
+    // 7.78: look for a newer build now — it's offered straight away; otherwise the link says so for a few seconds
+    { const a = $('buildCheck'), say = (t, ms) => { a.textContent = t; clearTimeout(a._t); if(ms) a._t = setTimeout(()=> { a.textContent = 'Check for updates'; }, ms); };
+      a.addEventListener('click', async e => { e.preventDefault(); if(a.dataset.busy) return; a.dataset.busy = '1'; say('Checking…');
+        const r = await Updater.checkNow(); delete a.dataset.busy;
+        say(r === 'current' ? 'Up to date' : r === 'error' ? 'Couldn’t check — try again' : 'Check for updates', r === 'new' ? 0 : 4000); }); }
     About.wire();   // 6.58
     { const y = new Date().getFullYear(); $('credit').textContent = `© ${y > 2026 ? '2026–' + y : '2026'} Mark MacKenzie`; }   // 5.09: the years run on by themselves
     Settings.init();
@@ -10501,23 +10506,30 @@ const Updater = (()=>{
     if(later && later.build === pending && later.sid === SID && Date.now() - later.at < 864e5) return;
     show('ready'); }
   setInterval(offer, 2000);
+  /** the build on the site now, or null (offline, blocked) */
+  async function latest(){
+    // 4.89: a few bytes (version.json, published with each build); the page itself only if that file isn't there
+    let want = null;
+    try{ const v = await fetch('version.json?check=' + Date.now(), { cache:'no-store' }); if(v.ok){ const j = await v.json(); if(j && j.build) want = ver(j.build); } }catch(_){}
+    if(!want){ try{ const r = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
+      if(r.ok){ const m = (await r.text()).match(/const BUILD ?= ?['"]([^'"]+)['"]/); /* 5.92: the published copy is stripped */ want = m && ver(m[1]); } }catch(_){} }
+    return want; }
   async function check(){
     if(busy || location.protocol !== 'https:' || BENCH || Date.now() - last < 30000) return;
     busy = true; last = Date.now();
-    try{
-      // 4.89: a few bytes (version.json, published with each build); the page itself only if that file isn't there
-      let want = null;
-      try{ const v = await fetch('version.json?check=' + Date.now(), { cache:'no-store' }); if(v.ok){ const j = await v.json(); if(j && j.build) want = ver(j.build); } }catch(_){}
-      if(!want){ const r = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
-        if(r.ok){ const m = (await r.text()).match(/const BUILD ?= ?['"]([^'"]+)['"]/); /* 5.92: the published copy is stripped */ want = m && ver(m[1]); } }
-      if(want && want !== ver(BUILD)){ pending = want.split(' ')[0]; offer(); }
-    }catch(e){ /* offline or blocked: try again later */ }
+    try{ const want = await latest(); if(want && want !== ver(BUILD)){ pending = want.split(' ')[0]; offer(); } }catch(e){ /* try again later */ }
     busy = false;
   }
+  /** 7.78: Check for updates (Settings, by the build number): look now, whatever the timers say; a newer build is
+      offered at once (even one put off with Later). → 'new', 'current' or 'error' */
+  async function checkNow(){
+    const want = await latest(); if(!want) return 'error';
+    if(want.split(' ')[0] === ver(BUILD).split(' ')[0]) return 'current';
+    pending = want.split(' ')[0]; ls('skyclock.updLater', null); if(!mode) show('ready'); return 'new'; }
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ last = 0; check(); } });   // on return, check now
   setInterval(check, 10*60000);                                     // and every 10 min while left open
   setTimeout(check, 3000);
-  return { check, history, /** test hooks */ set _pending(v){ pending = v; offer(); }, _show: show, set _from(v){ from = v; } };
+  return { check, checkNow, history, /** test hooks */ set _pending(v){ pending = v; offer(); }, _show: show, set _from(v){ from = v; } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
