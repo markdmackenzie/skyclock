@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**7.04**
+- Behind the scenes: the tracker pages share one set of styles, the × icon is drawn once instead of 13 times, and any overlay keeps a tap from waking the clock’s labels without a list to keep up to date.
+
 **7.03**
 - Behind the scenes: one calendar table for the alarms, one colour table for Jupiter’s moons, and one distance formatter for kilometres and miles.
 
