@@ -1107,7 +1107,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.53 · 2026-12-16';
+const BUILD = '7.54 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4414,9 +4414,7 @@ const ISS = (()=>{
       if(/\d/.test(r)){ ctx.textAlign = 'center'; ctx.fillText(r, tx + cell/2, ty); tx += cell; }
       else { ctx.textAlign = 'left'; ctx.fillText(r, tx, ty); tx += ctx.measureText(r).width; }
     }
-    // marker: a small ring on the exact spot (4.19: no arrow when it enters off screen)
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2*s;
-    if(!e.off){ ctx.beginPath(); ctx.arc(e.x, e.y, 3.5*s, 0, Math.PI*2); ctx.stroke(); }
+    // 7.54: no ring under the alert any more (it marked the spot where the ISS will appear — Marco: not needed)
     ctx.restore();
   }
   /** 6.77: the point on the Earth under the station at time t: [lat°, lon°] (geodetic) */
@@ -10081,6 +10079,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.54', ['The ISS alert on the clock no longer has a small ring under it.']],
   ['7.53', ['Test bench date: the calendar stays open while you pick a day; tap its title for a month-and-year chooser (the month from a grid, the year from two columns — its first two digits and its last two) and Back; ✕ sets the date.']],
   ['7.52', ['Test bench: a SHOW row of switches — Weather (on), Labels and Daylight stars (off).']],
   ['7.51', ['Daylight stars and Labels start off in the test bench, and the time-lapse starts at 1 minute per second.', 'Test bench: the date, its dial, the time and its dial now share one row; the time-lapse row starts with TIME-LAPSE, and its wheel is the same size as the time dial, lined up under it.']],
