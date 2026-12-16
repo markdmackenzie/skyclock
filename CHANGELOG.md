@@ -6,6 +6,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals.*
 
+**7.87**
+- The History link opens a page titled History (it said Full history).
+- About this app: the trackers’ time controls described as they are now, and the time-lapse’s top speed corrected to 60 days per second.
+
 **7.86**
 - Solar system view: the planets’ names in title case, not capitals.
 

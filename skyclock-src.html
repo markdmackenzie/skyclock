@@ -1018,7 +1018,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.86 · 2026-12-16';
+const BUILD = '7.87 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10362,7 +10362,7 @@ const Updater = (()=>{
     if(m === 'ready'){ $('unTitle').textContent = 'UPDATE READY'; main.textContent = 'Sky Clock ' + pending; b1.textContent = 'Update'; b2.textContent = 'Later'; }
     if(m === 'done'){ $('unTitle').textContent = 'UPDATED'; main.textContent = 'Sky Clock ' + ver(BUILD).split(' ')[0]; b1.textContent = 'OK'; b2.textContent = 'What’s new'; }
     if(m === 'news'){ $('unTitle').textContent = 'WHAT’S NEW'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; b2.textContent = 'Full history'; }
-    if(m === 'history'){ $('unTitle').textContent = 'FULL HISTORY'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; }
+    if(m === 'history'){ $('unTitle').textContent = 'HISTORY'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; }
     // 7.78: Check for updates, answered in the same notice
     if(m === 'current'){ $('unTitle').textContent = 'UP TO DATE'; main.textContent = 'Sky Clock ' + ver(BUILD).split(' ')[0]; b1.textContent = 'OK'; }
     if(m === 'nocheck'){ $('unTitle').textContent = 'COULDN’T CHECK'; main.textContent = 'Check the connection and try again.'; b1.textContent = 'OK'; }
