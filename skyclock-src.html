@@ -923,7 +923,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Sun.</b> At its true position, with a slowly moving surface and rays at solar noon.</li>
       <li><b>Moon.</b> True position, phase and tilt, with earthshine on a crescent, a halo near full and coloured rings in thin cloud.</li>
       <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
-      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon in its true phase, north at the top as on Moon maps, and the Earth and Moon from above your own pole (the South Pole if you’re south of the equator) with the Sun off to the side.</li>
+      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon in its true phase, north at the top as on Moon maps, and the Earth and Moon from above (from the south if you’re south of the equator) with the Sun off to the side; the Earth leans with the seasons, its pole tipped away from the Sun in December and toward it in June.</li>
       <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow and the direction of Earth, together with the larger view from Earth (stacked, with the view from Earth on top, when the screen is tall).</li>
       <li><b>Time travel in the trackers.</b> On the ISS, Earth and Moon, and Jupiter pages, one tap on Time travel picks any date or plays a time-lapse at the speed you choose.</li>
       <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
@@ -1015,7 +1015,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.30 · 2026-12-15';
+const BUILD = '7.31 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7750,13 +7750,20 @@ const EmPage = (()=>{
     // the Moon: angle from the Sun's side = its age; counter-clockwise seen from the north, clockwise from the south
     const a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - (south ? -1 : 1)*Math.sin(a)*Ro;
     flatBody(g, mx, my, mr, [232,230,222], Math.PI, [62,64,72]);        // 6.99: flat; the Sun is to the left
-    // the Earth from above the North Pole, the Sun to the left (sub-solar longitude turned to the left edge)
-    const sv = GeoData.sunVec(t), ls = Math.atan2(sv[1], sv[0])/DEG, lonC = ls + 90;
-    const img = EarthPaint(above, 2*Re*dpr, lonC, south ? -90 : 90, t, fast ? 2 : 1, 0.85);
-    g.drawImage(img, cx - Re, cy - Re, 2*Re, 2*Re);
-    // you: a red dot, always on the near face (from above your own pole); on the equator itself, on the edge
-    const h = home(), pole = south ? -90 : 90, P = Ortho.fwd(h.lat*DEG, h.lon*DEG, lonC*DEG, Math.cos(pole*DEG), Math.sin(pole*DEG));
-    if(P[2] >= -1e-9) dot(cx + P[0]*Re, cy - P[1]*Re);
+    // 7.31: the Earth seen from above the plane of its orbit (the ecliptic pole; the Moon's orbit is within 5° of it), so
+    // its axis shows its 23.4° tilt: the North Pole leans away from the Sun in December, toward it in June, and sideways
+    // at the equinoxes — once round a small circle a year. The view's centre is the ecliptic pole (RA 18 h, Dec +66.56°;
+    // south: RA 6 h, −66.56°) on the turning Earth; the picture is then turned so the Sun is to the left.
+    const EPS = 23.44, sv = GeoData.sunVec(t), gm = gmstDeg(t);
+    const latC = south ? -(90 - EPS) : 90 - EPS, lonC = wrap180((south ? 90 : 270) - gm), ct = Math.cos(latC*DEG), st = Math.sin(latC*DEG);
+    const S0 = Ortho.fwd(Math.asin(sv[2]), Math.atan2(sv[1], sv[0]), lonC*DEG, ct, st);   // where the Sun's direction falls (on the rim)
+    const rot = Math.PI - Math.atan2(-S0[1], S0[0]);                    // turn that to the left
+    const img = EarthPaint(above, 2*Re*dpr, lonC, latC, t, fast ? 2 : 1, 0.85);
+    g.save(); g.translate(cx, cy); g.rotate(rot); g.drawImage(img, -Re, -Re, 2*Re, 2*Re); g.restore();
+    // you: a red dot when you're on the near face (from above your own hemisphere's side; near the equator it can slip
+    // behind the rim for part of the day in some seasons)
+    const h = home(), P = Ortho.fwd(h.lat*DEG, h.lon*DEG, lonC*DEG, ct, st);
+    if(P[2] >= 0){ const px = P[0]*Re, py = -P[1]*Re, c = Math.cos(rot), sn = Math.sin(rot); dot(cx + px*c - py*sn, cy + px*sn + py*c); }
     if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
       g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + 2); g.restore(); }
   }
@@ -9861,6 +9868,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.31', ['Earth and Moon tracker: the view from above now looks down on the plane of the Earth’s orbit, so the Earth shows its 23.4° tilt — the North Pole leans away from the Sun in December and toward it in June, sideways at the equinoxes. In a time-lapse over months you can watch the polar day and night come and go.']],
   ['7.30', ['Earth and Moon tracker: the Moon is shown with north at the top, as on Moon maps, so it no longer rocks once a day in a time-lapse (that rocking was the real turn of the Moon across your sky).', 'Earth and Moon tracker: south of the equator the view from above is now from above the South Pole, as southern maps do (the Moon goes round clockwise, the Sun still to the left), so your place is on the globe like everyone else’s; the hollow marker off the edge is gone.']],
   ['7.29', ['Auto-dim is now off unless you turn it on in Settings.', 'Auto-dim: turning it off now brightens a clock it had already dimmed (it stayed dim until a double-tap). On a computer, moving the mouse, scrolling or pressing a key now counts as using the clock, so it no longer dims while you’re at it.']],
   ['7.28', ['On the 24 Hour, 24 Hour Simple and 12 Hour Simple faces, the time shown under the dial moves down to make room when alarm bells are around the dial.']],
