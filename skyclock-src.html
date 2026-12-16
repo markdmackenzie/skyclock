@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.22 · 2026-12-15';
+const BUILD = '7.23 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1076,6 +1076,15 @@ const J2000_MS = Date.UTC(2000, 0, 1, 12);
 const j2000d = t => (t - J2000_MS)/86400000;
 /** Greenwich mean sidereal time at t (degrees, 0–360) */
 const gmstDeg = t => wrap360(280.46061837 + 360.98564736629*j2000d(t));
+/** 7.23: the orthographic view of a sphere (the globes): centred on longitude lon0, tilted so latitude asin(st) is in the
+    middle (ct/st = cos/sin of that tilt); radians. fwd → [x, y (up), front (> 0 on our side)] on the unit disc;
+    inv (x, y on the unit disc) → [lat, lon]. (EarthPaint.fill writes inv out inline: it runs per pixel.) */
+const Ortho = {
+  fwd(la, lo, lon0, ct, st){ const cl = Math.cos(la), dl = lo - lon0, Y = Math.sin(la), Z = cl*Math.cos(dl);
+    return [cl*Math.sin(dl), Y*ct - Z*st, Y*st + Z*ct]; },
+  inv(X, Yp, lon0, ct, st){ const Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*st, Z = -Yp*st + Zp*ct;
+    return [Math.asin(Math.max(-1, Math.min(1, Y))), lon0 + Math.atan2(X, Z)]; }
+};
 /** the Earth (WGS-84): equatorial radius km, flattening, GM km³/s² */
 /** 7.01: the city tiles that exist (cities/t{lat}_{lon}.json; the rest are open ocean) — the picker and place naming */
 const CITY_TILES = new Set('10_10 10_11 10_12 10_13 10_14 10_15 10_16 10_17 10_19 10_2 10_20 10_23 10_4 10_8 11_13 2_16 2_23 2_7 2_8 2_9 3_13 3_14 3_19 3_20 3_21 3_22 3_23 3_7 3_8 4_0 4_1 4_11 4_12 4_13 4_14 4_15 4_19 4_2 4_20 4_21 4_22 4_23 4_3 4_6 4_7 4_8 4_9 5_0 5_12 5_13 5_14 5_15 5_18 5_19 5_20 5_21 5_22 5_23 5_6 5_7 5_8 5_9 6_10 6_11 6_12 6_13 6_14 6_15 6_16 6_17 6_18 6_19 6_20 6_21 6_22 6_23 6_5 6_6 6_7 6_8 7_1 7_10 7_11 7_12 7_13 7_14 7_15 7_16 7_17 7_18 7_19 7_20 7_21 7_4 7_5 7_6 7_7 8_10 8_11 8_12 8_13 8_14 8_15 8_16 8_17 8_18 8_19 8_20 8_21 8_3 8_4 8_5 8_6 8_7 9_11 9_12 9_13 9_14 9_15 9_16 9_17 9_18 9_19 9_20 9_21 9_22 9_3 9_4 9_5 9_6 9_7 9_8'.split(' '));
@@ -5605,16 +5614,12 @@ const LocPicker = (()=>{
     const lo = Math.min(sMin, sMax), hi = Math.max(sMin, sMax);
     return Math.asin(Math.max(-1, Math.min(1, Math.max(lo, Math.min(hi, Math.sin(la))))));
   }
-  function project(latD, lonD){
-    const c = centre(), R = Rz(), la = latD*DEG, dl = lonD*DEG - lon, cl = Math.cos(la);
-    const X = cl*Math.sin(dl), Y = Math.sin(la), Z = cl*Math.cos(dl), ct = Math.cos(tilt), st = Math.sin(tilt);
-    return { x: c.x + R*X, y: c.y - R*(Y*ct - Z*st), front: Y*st + Z*ct };
+  function project(latD, lonD){   // 7.23: Ortho
+    const c = centre(), R = Rz(), [X, Y, f] = Ortho.fwd(latD*DEG, lonD*DEG, lon, Math.cos(tilt), Math.sin(tilt));
+    return { x: c.x + R*X, y: c.y - R*Y, front: f };
   }
   /** screen offset (in globe radii, y up) → [lat, lon] radians, through the tilt */
-  function inv(X, Yp, ct, st){
-    const Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*st, Z = -Yp*st + Zp*ct;
-    return [Math.asin(Math.max(-1, Math.min(1, Y))), lon + Math.atan2(X, Z)];
-  }
+  const inv = (X, Yp, ct, st) => Ortho.inv(X, Yp, lon, ct, st);   // 7.23
   function unproject(x, y){
     const c = centre(), R = Rz(), dx = x - c.x, dy = y - c.y;
     if(dx*dx + dy*dy >= R*R) return null;
@@ -7543,8 +7548,7 @@ const IssPage = (()=>{
     g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.clip();
     g.drawImage(gc, cx - S/dpr/2, cy - S/dpr/2, S/dpr, S/dpr); g.restore();
     const l0 = cLon*DEG, f0 = tq*DEG, sf0 = Math.sin(f0), cf0 = Math.cos(f0);       // orthographic, centred on (tilt, cLon)
-    const P = (la, lo) => { const a = la*DEG, b = lo*DEG - l0, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b);
-      return [cx + R*ca*Math.sin(b), cy - R*(cf0*sa - sf0*ca*cb), sf0*sa + cf0*ca*cb]; };
+    const P = (la, lo) => { const [x, y, f] = Ortho.fwd(la*DEG, lo*DEG, l0, cf0, sf0); return [cx + R*x, cy - R*y, f]; };   // 7.23: Ortho
     // 6.82: the path — one orbit from now, as on the map: solid on the side facing us, dotted round the back
     const ORB = IssMap.ORBIT, lw = Math.max(1.5, R/110), pts = [];
     for(let tt = t; tt <= t + ORB; tt += 20000){ const s1 = ISS.sub(tt); if(!s1) break; pts.push(P(s1[0], s1[1])); }
@@ -9835,6 +9839,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.23', ['Behind the scenes: one copy of the globe’s projection maths for the location picker and the ISS tracker.']],
   ['7.22', ['Escape closes only the topmost window (an info card over the panel, a page over the picker) instead of several at once.']],
   ['7.21', ['Fixed: coming back to the app could show the sky with no clock for up to 15 seconds (iOS clears a page’s pictures while it’s in the background; now everything is drawn again the moment you return).']],
   ['7.20', ['At night, thin high cloud is a faint dark veil, and moonlight lifts the clouds less — an overcast of high cloud no longer lays a pale white film over the whole sky.']],
