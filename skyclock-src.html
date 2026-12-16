@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.11 · 2026-12-15';
+const BUILD = '7.12 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7646,14 +7646,16 @@ const EmPage = (()=>{
     const bot = sf.b + 10 + tc.height + 8 + factsH;
     const aw = W - sf.l - sf.r - 2*pad, ah = H - top - bot - pad, x0 = sf.l + pad, land = W >= H*1.15;
     let A, B;
-    if(land){ const s = Math.min(ah, (aw - pad)/2); const y = top + (ah - s)/2; A = { x: x0 + (aw - 2*s - pad)/2, y, s }; B = { x: A.x + s + pad, y, s }; }
+    // 7.12: landscape — the Earth and Moon from above on the left (the Sun's glow at the page's left edge, where it belongs),
+    // the big Moon on the right
+    if(land){ const s = Math.min(ah, (aw - pad)/2); const y = top + (ah - s)/2; B = { x: x0 + (aw - 2*s - pad)/2, y, s }; A = { x: B.x + s + pad, y, s }; }
     else { const sa = Math.min(aw, ah*0.42), sb = Math.min(aw, ah - sa - pad), y0 = top + Math.max(0, (ah - sa - sb - pad)/2);
       A = { x: x0 + (aw - sa)/2, y: y0, s: sa }; B = { x: x0 + (aw - sb)/2, y: y0 + sa + pad, s: sb }; }
     lay = { W, H, A, B, factsY: H - bot + 6, tcY: H - sf.b - 10 - tc.height };
     tc.el.style.top = lay.tcY + 'px';
     cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     // the Sun, off to the left of the view from above: a warm glow on the page itself
-    el.style.background = `radial-gradient(${Math.round(B.s*0.8)}px ${Math.round(B.s*0.9)}px at ${Math.round(B.x - B.s*0.12)}px ${Math.round(B.y + B.s/2)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    el.style.background = `radial-gradient(${Math.round(B.s*0.8)}px ${Math.round(B.s*0.9)}px at ${Math.round(land ? 0 : B.x - B.s*0.12)}px ${Math.round(B.y + B.s/2)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
     stars = null;
   }
   const home = ()=> Location.get();
@@ -9780,6 +9782,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.12', ['Earth and Moon, landscape: the view from above is on the left with the Sun’s glow at the left edge, and the big Moon on the right.']],
   ['7.11', ['ISS path: the dots count from where the station is now — 15, 30, 45 minutes ahead, and a bigger one at each hour ahead.']],
   ['7.10', ['ISS path: a dot every 15 minutes, with a bigger one on each hour.']],
   ['7.09', ['Fixed: tapping the Jupiter moons or the Earth and Moon picture opened an empty browser tab instead of the tracker (since 7.05).',
