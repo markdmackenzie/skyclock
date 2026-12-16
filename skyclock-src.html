@@ -1019,7 +1019,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.97 · 2026-12-16';
+const BUILD = '7.98 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7649,7 +7649,7 @@ const SpeedCtl = (()=>{
     // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
     const PX = 7; let drag = null, coast = null;
     const moveTo = cx => { const dx = cx - drag.x; turn = drag.turn0 - dx/(wheel.getBoundingClientRect().width/2);   // the ridges follow the finger
-      const i = Math.max(0, Math.min(steps.length - 1, drag.i0 + Math.round(dx/PX)));            // right → faster
+      const i = Math.max(0, Math.min(steps.length - 1, drag.i0 - Math.round(dx/PX)));            // 7.98: left → faster (was right), as the date and time wheels go left → later
       if(i !== drag.last){ drag.last = i; Haptic.tick(); const x = steps[i]; set(x.n, x.u); } else paint(); };
     wheel.addEventListener('pointerdown', e => { e.preventDefault(); if(coast) coast(); wheel.setPointerCapture(e.pointerId);
       drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx(), on: true }; Fling.track(drag, e.clientX); });
@@ -7762,7 +7762,7 @@ const DTRow = (()=>{
         drag = { x: e.clientX, w: cv.getBoundingClientRect().width, t0: base, n: 0, on: true }; Fling.track(drag, e.clientX); setHeld(kind === 'date' ? 'date' : 'hour', true); });
       cv.addEventListener('pointermove', e => { if(!drag || !drag.on) return; Fling.track(drag, e.clientX); moveTo(e.clientX); });
       const moveTo = cx => {
-        const u = -(cx - drag.x)/drag.w;                                  // drag left → later
+        const u = -(cx - drag.x)/drag.w;                                  // drag left → later (7.98: the speed wheel now agrees)
         if(kind === 'date'){ const n = Math.round(u*DATE_SPAN); if(n !== drag.n){
             const before = Time.wall(tz(), daysOn(drag.t0, drag.n)), t = daysOn(drag.t0, n), after = Time.wall(tz(), t);
             (after.mo !== before.mo ? Haptic.thud : Haptic.tick)(); drag.n = n; o.set(t, 'drag'); } }

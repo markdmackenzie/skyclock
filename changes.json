@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.98",
+  "items": [
+   "The time-lapse speed wheel turns the other way — drag left for faster — so it matches the date and time wheels (drag left for later)."
+  ]
+ },
+ {
   "build": "7.97",
   "items": [
    "The time-lapse speed’s number wheel lines up with the bottom of the time controls instead of dipping toward the bottom edge of the screen (where a swipe opens the iPhone’s app switcher). Every pop-up number wheel now keeps clear of that edge."
