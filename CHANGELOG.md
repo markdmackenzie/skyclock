@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.51**
+- Daylight stars and Labels start off in the test bench, and the time-lapse starts at 1 minute per second.
+- Test bench: the date, its dial, the time and its dial now share one row; the time-lapse row starts with TIME-LAPSE, and its wheel is the same size as the time dial, lined up under it.
+
 **7.50**
 - Test bench speed: the units are now minutes, hours and days (up to 30 days a second).
 

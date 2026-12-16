@@ -470,11 +470,10 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tbMore{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}
 @media (max-width:430px){ #testBar button,#testBar select{padding:0 7px} #testBar .tbLights{gap:4px} }
 /* 7.42: the date and the time — a readout to tap over a strip to slide — and Now */
-#testBar .tbDT{display:flex;align-items:flex-end;gap:10px;margin:2px 0 6px}
-#testBar .tbDTcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-#testBar .tbDTb{font-size:16px;padding:3px 6px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
+#testBar .tbDT{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;margin:2px 0 8px}   /* 7.51: date · dial · time · dial */
+#testBar .tbDTb{font-size:15px;padding:3px 2px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
 #testBar .tbDTb:hover,#testBar .tbDTb:active{background:rgba(255,255,255,0.08)}
-#testBar .tbStrip{display:block;width:100%;height:18px;touch-action:none;cursor:ew-resize}
+#testBar .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:ew-resize}
 #testBar .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
 #testBar .tbCal[hidden]{display:none}
 #testBar .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
@@ -491,14 +490,16 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tcMonths{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #testBar .tcMonths button{padding:0;height:32px}
 #testBar .tcMonths button.on{background:rgba(255,201,60,0.9);color:#111}
-#testBar .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:flex-start}
-#testBar .tbPlay{flex:none;width:40px;font-size:14px;padding:0}
+#testBar .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:center;gap:5px}
+#testBar .tbLapseL{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(255,200,120,0.9);white-space:nowrap}   /* 7.51 */
+#testBar .tbLapse .spWheel{flex:none;width:var(--dialW,100px);margin-left:auto}   /* as wide as the time dial, right edges lined up */
+#testBar .tbPlay{flex:none;width:32px;font-size:13px;padding:0}
 /* 7.48: the speed row — ▶ · number · unit · per second · wheel */
 #testBar .tbSpdBox{flex:1;min-width:0}
-.spd{display:flex;align-items:center;gap:4px;min-width:0}
-#testBar .spd .spN{width:34px;padding:0;font-size:14px;color:#ffc93c}
-#testBar .spd .spU{width:76px;padding:0;font-size:14px;color:#ffc93c}
-.spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 4px 0 2px}
+.spd{display:flex;align-items:center;gap:3px;min-width:0;width:100%}
+#testBar .spd .spN{flex:none;width:26px;padding:0;font-size:14px;color:#ffc93c}
+#testBar .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
+.spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 2px}
 .spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:ew-resize;display:block}
 .spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
@@ -1093,7 +1094,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.50 · 2026-12-16';
+const BUILD = '7.51 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10067,6 +10068,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.51', ['Daylight stars and Labels start off in the test bench, and the time-lapse starts at 1 minute per second.', 'Test bench: the date, its dial, the time and its dial now share one row; the time-lapse row starts with TIME-LAPSE, and its wheel is the same size as the time dial, lined up under it.']],
   ['7.50', ['Test bench speed: the units are now minutes, hours and days (up to 30 days a second).']],
   ['7.49', ['Test bench speed: the number now goes from 1 to 30, and the units are minutes, hours, days and weeks (the wheel runs from a standstill to 30 weeks a second).']],
   ['7.48', ['Test bench: a new time-lapse speed — “1 day per second”. Tap the number for 1 to 10, tap the unit for hour, half day, day, week, month or year; or turn the wheel beside it to slow down (to a standstill) or speed up (to 10 years a second), the words following as you go.']],
@@ -12207,8 +12209,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         + '<button id="tbExit" class="apX" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>' : ''}</div>
     <div class="tbNote"><span class="tbNote1">Weather simulation, time travel, time-lapse</span><span class="tbNoteSep"> · </span><span class="tbNote2">changes aren’t saved</span></div>
     <div class="tbDT">
-      <div class="tbDTcol"><button id="tbDateB" class="tbDTb" aria-label="Date — tap to choose">—</button><canvas id="tbDateS" class="tbStrip" aria-label="Slide to change the date (about two months across)"></canvas></div>
-      <div class="tbDTcol"><button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div></div>
+      <button id="tbDateB" class="tbDTb" aria-label="Date — tap to choose">—</button><canvas id="tbDateS" class="tbStrip" aria-label="Slide to change the date (about two months across)"></canvas>
+      <button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div>
     <div id="tbCal" class="tbCal" role="dialog" aria-label="Choose a date" hidden>
       <div class="tcHead"><button data-cd="-1" aria-label="Previous">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" aria-label="Next">›</button><button id="tcX" class="tcX" aria-label="Close">✕</button></div>
       <div id="tcBody"></div></div>
@@ -12217,7 +12219,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
         <button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS</button></div>
       <div class="tbRow tbDateRow"><div class="tbMore"><button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbLabels" title="Always show planet and star names">Labels</button></div></div>
-      <div class="tbRow tbLapse"><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button><div id="tbSpd" class="tbSpdBox"></div></div>
+      <div class="tbRow tbLapse"><span class="tbLapseL">TIME-LAPSE</span><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button><div id="tbSpd" class="tbSpdBox"></div></div>
     </div>
     <div id="tbPaneWx" style="display:none">
       <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option>${
@@ -12252,7 +12254,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // ── tabs
   let tab = Store.get('benchTab', CONFIG.testBar ? 'time' : 'wx');
   function setTab(t){
-    tab = t; Store.set('benchTab', t);
+    tab = t; Store.set('benchTab', t); requestAnimationFrame(()=> typeof fitLapse === 'function' && fitLapse());
     $b('#tbPaneTime').style.display = t === 'time' ? '' : 'none';
     $b('#tbPaneWx').style.display = t === 'wx' ? '' : 'none';
     bar.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
@@ -12383,7 +12385,13 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // 7.48: the speed — "1 day per second", the number and unit each a tap for a menu, a wheel beside them (SpeedCtl)
   const playBtn = $b('#tbPlay');
   let playing = false, lastTick = 0;
-  const spd = SpeedCtl.make(()=>{ updateHands(); show(); }, { n: 1, u: 'day' }); $b('#tbSpd').appendChild(spd.el);
+  const spd = SpeedCtl.make(()=>{ updateHands(); show(); }, { n: 1, u: 'minute' }); $b('#tbSpd').appendChild(spd.el);   // 7.51: starts at 1 minute per second
+  // 7.51: the speed wheel as wide as the time dial (right edges lined up); "per second" shortened only if the row won't fit
+  const fitLapse = ()=>{ const w = timeS.getBoundingClientRect().width; if(w > 0) bar.style.setProperty('--dialW', Math.round(w) + 'px');
+    const row = $b('.tbLapse'), per = spd.el.querySelector('.spPer'); if(!row.offsetParent) return;
+    for(const t of ['per second', 'per sec', '/s']){ per.textContent = t; if(row.scrollWidth <= row.clientWidth + 0.5) break; }
+    spd.paint(); };
+  if(window.ResizeObserver) new ResizeObserver(fitLapse).observe(timeS);
   const rate = ()=> spd.rate;
   function tick(now){
     if(!playing) return;
@@ -12434,10 +12442,11 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   bar.querySelectorAll('[data-light]').forEach(x => x.addEventListener('click', () => setLight(x.dataset.light)));
   // Labels (always shown while on), Daylight stars
   const lblBtn = $b('#tbLabels');
+  if(BENCH && Store.get('benchLabels', null) == null){ labelsAlways = false; Store.set('benchLabels', 1); }   // 7.51: labels off when the bench opens (its settings aren't kept)
   const syncLbl = ()=> lblBtn.classList.toggle('on', labelsAlways); syncLbl();
   lblBtn.addEventListener('click', ()=>{ labelsAlways = !labelsAlways; Store.set('labelsAlways', labelsAlways); syncLbl(); });
   const allBtn = $b('#tbAll');
-  Sim.showAll = !!Store.get('testShowAll', false); allBtn.classList.toggle('on', Sim.showAll);
+  Sim.showAll = !!Store.get('testShowAll', false); allBtn.classList.toggle('on', Sim.showAll);   // off when the bench opens
   allBtn.addEventListener('click', ()=>{ Sim.showAll = !Sim.showAll; Store.set('testShowAll', Sim.showAll); allBtn.classList.toggle('on', Sim.showAll); });
   setInterval(()=>{ if(!sim){ sync(Date.now()); show(); } else if(Sim.follow){ sync(nowMs()); show(); } else if(isFull) show(); }, 1000);
   // Next ISS pass: just before the next pass you can see, then real time (each tap, the one after)
