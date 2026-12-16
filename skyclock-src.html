@@ -488,6 +488,21 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tcGrid button{padding:5px 0;font-size:13px;border-color:transparent;background:none}
 #testBar .tcGrid button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar .tcGrid button.today{border-color:rgba(255,255,255,0.35)}
+/* 7.55: the time gadget — the alarm's clock and digits at two-thirds size, ✕ at the top right */
+#testBar .tbTimeG{position:relative;padding:10px 8px 8px;max-width:320px}
+#testBar .tbTimeG .tcX{position:absolute;top:8px;right:8px;z-index:7}
+#testBar .tgHost{position:relative}
+#testBar .tgHost #apClock{width:min(168px,44vw);height:min(168px,44vw);margin:0 auto}
+#testBar .tgHost #apDigi{font-size:30px;margin-top:2px}
+#testBar .tgHost #apDigi button{font-size:30px;height:auto;padding:0 4px;line-height:1.15;display:inline-block;border:none;background:none}
+#testBar .tgHost #apAP{font-size:14px !important}
+/* 7.55: a little more room between the rows in portrait */
+body.portrait #testBar{padding-top:10px;padding-bottom:12px}
+body.portrait #testBar .tbNote{margin:0 0 10px}
+body.portrait #testBar .tbDT{margin:4px 0 14px}
+body.portrait #testBar .tbCal{margin-bottom:14px}
+body.portrait #testBar .tbLights,body.portrait #testBar .tbShow{margin-bottom:12px}
+body.portrait #testBar .tbLapse{margin-top:2px}
 #testBar .tcHead .tcBack{display:none}
 #testBar .tcHead.my .tcBack{display:inline-flex} #testBar .tcHead.my .tcStep,#testBar .tcHead.my .tcX{display:none}   /* 7.53: the month-and-year layer */
 #testBar .tcMY{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
@@ -1107,7 +1122,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.54 · 2026-12-16';
+const BUILD = '7.55 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8956,6 +8971,22 @@ const AlarmPage = (()=>{
   /** 7.42: the editor's clock and digits alone, to set a time for someone else (the test bench): mins after midnight;
       done(mins) on Set. Same dial with hands to drag, same digits with their pop-up wheels, kept in step as in the alarm. */
   let tonly = null;
+  /** 7.55: the same clock and digits shown inside another surface (the test bench), smaller: moved into host while
+      open, put back on close; close(true) hands the time (mins after midnight) to done */
+  let inl = null;
+  function inlineTime(host, mins, done){
+    if(inl) inlineClose(false);
+    const parts = [cv, $('apDigi'), wh];
+    inl = { done, back: parts.map(p => [p, p.parentNode, p.nextSibling]), host };
+    parts.forEach(p => host.appendChild(p));
+    T = ((Math.round(mins) % 1440) + 1440) % 1440; draftDate = null; draftRep = null;
+    digital(); requestAnimationFrame(()=> paint());
+    host.addEventListener('pointerdown', inl.off = e => { if(W && !e.target.closest('#apWheel') && !e.target.closest('#apH') && !e.target.closest('#apM')) wClose(); }, true);
+  }
+  function inlineClose(set){
+    if(!inl) return; wClose(); const { done, back, host, off } = inl; inl = null; host.removeEventListener('pointerdown', off, true);
+    back.slice().reverse().forEach(([p, par, nx]) => par.insertBefore(p, nx && nx.parentNode === par ? nx : null));
+    if(set) done(T); }
   function pickTime(mins, done){
     tonly = done; editing = -1; if(W) wClose(); T = ((Math.round(mins) % 1440) + 1440) % 1440; draftDate = null; draftRep = null;
     el.classList.add('open', 'editing', 'tonly'); document.body.classList.add('ap-open');
@@ -9045,7 +9076,7 @@ const AlarmPage = (()=>{
   }
   function wOpen(what){
     if(W && W.what === what){ wClose(); return; }
-    wClose(); const btn = $(what === 'h' ? 'apH' : 'apM'), box = $('apBox');
+    wClose(); const btn = $(what === 'h' ? 'apH' : 'apM'), box = inl ? inl.host : $('apBox');   // 7.55: whichever surface it's in
     const items = wValues(what), h = Math.floor(T/60) % 24, m = T % 60;
     const cur = what === 'h' ? (TimeFmt.h24 ? h : ((h % 12) || 12)) : m;
     W = { what, items, pos: items.indexOf(cur), btn, anim: 0 };
@@ -9231,7 +9262,7 @@ const AlarmPage = (()=>{
   $('apPlay').addEventListener('click', e => { e.preventDefault(); Alarms.preview($('apSnd').value); });
   $('apDone').addEventListener('click', close);
   ['pointerdown','pointermove','pointerup','wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
-  return { open, close, pickTime, get isOpen(){ return el.classList.contains('open'); } };
+  return { open, close, pickTime, inlineTime, inlineClose, get isOpen(){ return el.classList.contains('open'); } };
 })();
 
 const KnobMenu = (()=>{
@@ -10079,6 +10110,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.55', ['Test bench: tap the time for the alarm’s clock and digits right in the bench (smaller), then ✕ to set it.', 'A little more room between the bench’s rows in portrait.']],
   ['7.54', ['The ISS alert on the clock no longer has a small ring under it.']],
   ['7.53', ['Test bench date: the calendar stays open while you pick a day; tap its title for a month-and-year chooser (the month from a grid, the year from two columns — its first two digits and its last two) and Back; ✕ sets the date.']],
   ['7.52', ['Test bench: a SHOW row of switches — Weather (on), Labels and Daylight stars (off).']],
@@ -12228,6 +12260,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     <div id="tbCal" class="tbCal" role="dialog" aria-label="Choose a date" hidden>
       <div class="tcHead"><button id="tcBack" class="tcBack" aria-label="Back to the calendar">‹ Back</button><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button id="tcX" class="tcX" aria-label="Set this date">✕</button></div>
       <div id="tcBody"></div></div>
+    <div id="tbTimeG" class="tbCal tbTimeG" role="dialog" aria-label="Set the time" hidden><button id="tgX" class="tcX" aria-label="Set this time">✕</button><div id="tgHost" class="tgHost"></div></div>
     <div id="tbPaneTime">
       <div class="tbRow tbLights"><button id="tbNow">Now</button><span class="tbDiv"></span>
         <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
@@ -12358,15 +12391,25 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
   }
   // the time: the alarm's own clock and digits (set → the same date at that time)
-  timeB.addEventListener('click', ()=>{
-    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
-    AlarmPage.pickTime(w.h*60 + w.m, mins => { manual(); goTo(Time.localMidnight(tz(), base) + mins*60000); if(was) play(); }); });
+  // 7.55: in the bench itself, like the calendar: the alarm's clock (drag the hands) and digits (tap for the wheels),
+  // two-thirds size, and ✕ to set the time
+  const timeG = $b('#tbTimeG');
+  function openTime(){
+    if(!calEl.hidden) closeCal(false);
+    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing, m0 = w.h*60 + w.m;
+    timeG.hidden = false; requestLayout();
+    AlarmPage.inlineTime($b('#tgHost'), m0, mins => { if(mins === m0) return;
+      manual(); goTo(Time.localMidnight(tz(), base) + mins*60000); if(was) play(); }); }
+  function closeTime(set){ if(timeG.hidden) return; AlarmPage.inlineClose(set); timeG.hidden = true; requestLayout(); }
+  timeB.addEventListener('click', ()=> timeG.hidden ? openTime() : closeTime(true));
+  $b('#tgX').addEventListener('click', ()=> closeTime(true));
+  Esc.on(timeG, ()=> !timeG.hidden, ()=> closeTime(true));
   // 7.53: THE DATE — a month calendar: ‹ › step the months, a tap picks the day (and stays open); the title lays a
   // month-and-year chooser over it (the month: a 4×3 grid; the year: two columns — its first two digits and its last
   // two), with Back to the calendar; ✕ sets the chosen date and closes.
   let dY = 0, dM = 0, dD = 1, calView = 'days', mySub = 'month';
   const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-  function openCal(){ const w = Time.wall(tz(), sim ? nowMs() : Date.now()); dY = w.y; dM = w.mo; dD = w.d; calView = 'days'; calEl.hidden = false; drawCal(); requestLayout(); }
+  function openCal(){ if(typeof closeTime === 'function') closeTime(true); const w = Time.wall(tz(), sim ? nowMs() : Date.now()); dY = w.y; dM = w.mo; dD = w.d; calView = 'days'; calEl.hidden = false; drawCal(); requestLayout(); }
   function setFromCal(){
     const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
     const ymd = `${String(dY).padStart(4, '0')}-${String(dM + 1).padStart(2, '0')}-${String(dD).padStart(2, '0')}`, t = atLocal(ymd, w.h*60 + w.m);

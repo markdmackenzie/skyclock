@@ -4,6 +4,13 @@
 "summary": "",
 "builds": [
 {
+"build": "7.55",
+"items": [
+"Test bench: tap the time for the alarm’s clock and digits right in the bench (smaller), then ✕ to set it.",
+"A little more room between the bench’s rows in portrait."
+]
+},
+{
 "build": "7.54",
 "items": [
 "The ISS alert on the clock no longer has a small ring under it."
