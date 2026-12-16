@@ -4,6 +4,13 @@
 "summary": "A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).",
 "builds": [
 {
+"build": "7.42",
+"items": [
+"Test bench: a new first row with the date and the time. Tap the date for a calendar (tap its month to pick any month and year, then the day); slide the strip under it to move through the days, about two months across. Tap the time to set it with the alarm’s clock and digits; slide the strip under it to move through the hours, a day across. Now goes back to the present.",
+"The round date dial and the date field are gone; Now replaces Live."
+]
+},
+{
 "build": "7.41",
 "items": [
 "The test bench no longer repeats the date, time, place and Sun height in a line of its own."

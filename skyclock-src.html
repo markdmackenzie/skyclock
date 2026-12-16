@@ -464,10 +464,29 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tbLights{flex-wrap:nowrap}
 #testBar .tbMore{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
 @media (max-width:430px){ #testBar button,#testBar select{padding:4px 7px} #testBar .tbLights{gap:4px} }
-#tbDial{width:54px;height:54px;touch-action:none;cursor:grab;flex:none}
-#testBar .tbDateCol{display:flex;flex-direction:column;gap:3px}
-#tbDate{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:4px 8px;color-scheme:dark}
-#testBar .tbHint{font-size:10px;color:rgba(255,255,255,0.45);letter-spacing:.04em}
+/* 7.42: the date and the time — a readout to tap over a strip to slide — and Now */
+#testBar .tbDT{display:flex;align-items:flex-end;gap:10px;margin:2px 0 6px}
+#testBar .tbDTcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#testBar .tbDTb{font-size:16px;padding:3px 6px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
+#testBar .tbDTb:hover,#testBar .tbDTb:active{background:rgba(255,255,255,0.08)}
+#testBar .tbStrip{display:block;width:100%;height:28px;touch-action:none;cursor:ew-resize}
+#testBar .tbNow{flex:none;height:32px;margin-bottom:0}
+#testBar .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
+#testBar .tbCal[hidden]{display:none}
+#testBar .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+#testBar .tcHead button{padding:2px 10px;font-size:16px}
+#testBar .tcTitle{flex:1;font-size:14px !important;letter-spacing:.06em;background:none;border-color:transparent}
+#testBar .tcX{font-size:12px !important}
+#testBar .tcWk,#testBar .tcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+#testBar .tcWk span{font-size:10px;color:rgba(255,255,255,0.45)}
+#testBar .tcGrid button{padding:5px 0;font-size:13px;border-color:transparent;background:none}
+#testBar .tcGrid button.on{background:rgba(255,201,60,0.9);color:#111}
+#testBar .tcGrid button.today{border-color:rgba(255,255,255,0.35)}
+#testBar .tcYears{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;font-size:16px}
+#testBar .tcYears span{min-width:52px;text-align:center}
+#testBar .tcMonths{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#testBar .tcMonths button{padding:7px 0}
+#testBar .tcMonths button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:flex-start}
 #testBar .tbPlay{flex:none;width:40px;height:32px;font-size:14px;padding:0}
 #testBar .tbSpeedBox{flex:1;min-width:0}
@@ -554,6 +573,7 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apEdit{display:none;text-align:center}
 #alarmPage.editing #apList{display:none}
 #alarmPage.editing #apEdit{display:block}
+#alarmPage.tonly #apLbl,#alarmPage.tonly #apDay,#alarmPage.tonly #apRepBtn,#alarmPage.tonly .apSound,#alarmPage.tonly #apDel{display:none}   /* 7.42: the time alone (test bench) */
 #alarmPage.editing #apHead,#alarmPage.editing #apEdTitle{display:none}   /* 5.05: just the clock while setting a time */
 #alarmPage.editing #apBox{padding:12px 12px 12px;width:min(300px,calc(100vw - 28px))}
 #apEdTitle{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:2px 0 8px}
@@ -1054,7 +1074,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.41 · 2026-12-15';
+const BUILD = '7.42 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8896,7 +8916,15 @@ const AlarmPage = (()=>{
     return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
   function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
-  function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick(); }
+  function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick();
+    if(tonly){ tonly = null; el.classList.remove('tonly', 'editing'); $('apTitle').textContent = 'ALARMS'; $('apSave').textContent = 'Save'; } }
+  /** 7.42: the editor's clock and digits alone, to set a time for someone else (the test bench): mins after midnight;
+      done(mins) on Set. Same dial with hands to drag, same digits with their pop-up wheels, kept in step as in the alarm. */
+  let tonly = null;
+  function pickTime(mins, done){
+    tonly = done; editing = -1; if(W) wClose(); T = ((Math.round(mins) % 1440) + 1440) % 1440; draftDate = null; draftRep = null;
+    el.classList.add('open', 'editing', 'tonly'); document.body.classList.add('ap-open');
+    $('apTitle').textContent = 'TIME'; $('apSave').textContent = 'Set'; digital(); paint(); requestAnimationFrame(()=> paint()); }
   function showEdit(i){
     editing = i; if(W) wClose(); el.classList.toggle('editing', i >= 0); cal.classList.remove('open'); $('apRep').classList.remove('open');
     if(i < 0) return;
@@ -9049,7 +9077,7 @@ const AlarmPage = (()=>{
     if(b.dataset.a === 'edit') showEdit(i);
     else if(b.dataset.a === 'delete'){ const n = Alarms.list[i] && Alarms.list[i].name; const ok = Alarms.remove(i); renderList(); Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); } });
   /* the editor */
-  $('apCancel').addEventListener('click', ()=>{ if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
+  $('apCancel').addEventListener('click', ()=>{ if(tonly){ close(); return; } if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
   $('apDay').addEventListener('pointerup', e => { e.preventDefault(); if(W) wClose();
     if(draftRep){ Ghost.arm(e); RepUI.open(); return; }      // 5.97: a series is changed on the Repeat sheet
     openCal({ get: ()=> ({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate }), set: v => { draftDate = v; digital(); } }); });
@@ -9158,7 +9186,8 @@ const AlarmPage = (()=>{
     return { open, close(){ sheet.classList.remove('open'); } };
   })();
   $('apRepBtn').addEventListener('click', e => { if(W) wClose(); RepUI.open(); });
-  $('apSave').addEventListener('click', ()=>{ const nm = $('apLbl').value.trim() || 'Alarm';
+  $('apSave').addEventListener('click', ()=>{ if(tonly){ const f = tonly, t = T; close(); f(t); return; }   // 7.42
+    const nm = $('apLbl').value.trim() || 'Alarm';
     Alarms.update(editing, { name: nm.slice(0, 40), h: Math.floor(T/60), m: T % 60, sound: $('apSnd').value, on: true, date: draftRep ? null : draftDate, rep: draftRep }); isNew = false; renderList(); showEdit(-1); });
   $('apDel').addEventListener('click', ()=>{ const n = Alarms.list[editing] && Alarms.list[editing].name; const ok = Alarms.remove(editing); isNew = false; renderList(); showEdit(-1);
     Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); });   // 5.92
@@ -9167,7 +9196,7 @@ const AlarmPage = (()=>{
   $('apPlay').addEventListener('click', e => { e.preventDefault(); Alarms.preview($('apSnd').value); });
   $('apDone').addEventListener('click', close);
   ['pointerdown','pointermove','pointerup','wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
-  return { open, close, get isOpen(){ return el.classList.contains('open'); } };
+  return { open, close, pickTime, get isOpen(){ return el.classList.contains('open'); } };
 })();
 
 const KnobMenu = (()=>{
@@ -10015,6 +10044,8 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.42', ['Test bench: a new first row with the date and the time. Tap the date for a calendar (tap its month to pick any month and year, then the day); slide the strip under it to move through the days, about two months across. Tap the time to set it with the alarm’s clock and digits; slide the strip under it to move through the hours, a day across. Now goes back to the present.',
+    'The round date dial and the date field are gone; Now replaces Live.']],
   ['7.41', ['The test bench no longer repeats the date, time, place and Sun height in a line of its own.']],
   ['7.40', ['Where the test bench’s note doesn’t fit on one line, its two halves now take turns in the same place, cross-fading every 5 seconds.']],
   ['7.39', ['The test bench’s note now reads “Weather simulation, time travel, time-lapse · changes aren’t saved”, on one line where it fits (otherwise “Changes aren’t saved” goes on a line of its own).']],
@@ -12057,7 +12088,8 @@ const Bench = {
 const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   /* 7.38: THE TEST BENCH, REBUILT for everyone (Marco's outline, claude/sky-clock-test-bench.md).
        Time:    Live · Today · Day / Twilight / Night / Moonlit · Next ISS pass
-                the date — a field (any year) and a dial (a month per turn, a click a day, a bump a month)
+                7.42: the date and the time, each a readout to tap (a calendar; the alarm's clock and digits) over a
+                strip to slide (about two months across; a day across), and Now
                 the time of day — the slider painted with the day's sky, sunrise, noon and sunset under it
                 the time-lapse — ▶ and the trackers' own five-stop speed scale (one speed, shared), forward only
                 Daylight stars · Labels
@@ -12066,7 +12098,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
                 back) · Exit. The place is the clock's own location picker (the bench's city list is gone).
      Hands: no second hand while the time-lapse runs or the time is being dragged; no minute hand either while the
      date moves or the time-lapse runs faster than an hour a second. */
-  const DAY = 86400000, PER_TURN = 30.4375;                      // days per turn of the dial (a month)
+  const DAY = 86400000;
   const bar = document.createElement('div'); bar.id = 'testBar';
   const CHART = '<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="5.5" y="3" width="3" height="9" rx=".6"/><rect x="11" y="0" width="3" height="12" rx=".6"/></svg>';
   const FULL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg>';
@@ -12076,12 +12108,17 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         + `<button id="tbFull" class="tbIco" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button>`
         + '<button id="tbExit" class="apX" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>' : ''}</div>
     <div class="tbNote"><span class="tbNote1">Weather simulation, time travel, time-lapse</span><span class="tbNoteSep"> · </span><span class="tbNote2">changes aren’t saved</span></div>
+    <div class="tbDT">
+      <div class="tbDTcol"><button id="tbDateB" class="tbDTb" aria-label="Date — tap to choose">—</button><canvas id="tbDateS" class="tbStrip" aria-label="Slide to change the date (about two months across)"></canvas></div>
+      <div class="tbDTcol"><button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div>
+      <button id="tbNow" class="tbNow">Now</button></div>
+    <div id="tbCal" class="tbCal" role="dialog" aria-label="Choose a date" hidden>
+      <div class="tcHead"><button data-cd="-1" aria-label="Previous">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" aria-label="Next">›</button><button id="tcX" class="tcX" aria-label="Close">✕</button></div>
+      <div id="tcBody"></div></div>
     <div id="tbPaneTime">
-      <div class="tbRow tbLights"><button id="tbLive">Live</button><button id="tbToday">Today</button><span class="tbDiv"></span>
+      <div class="tbRow tbLights"><button id="tbToday">Today</button><span class="tbDiv"></span>
         <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button></div>
-      <div class="tbRow tbDateRow"><canvas id="tbDial" aria-label="Date dial: turn for a day at a time, a month per turn"></canvas>
-        <div class="tbDateCol"><input id="tbDate" type="date" min="1600-01-01" max="2500-12-31" aria-label="Date"><span class="tbHint">Turn the dial · a month a turn</span></div>
-        <div class="tbMore"><button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS pass</button>
+      <div class="tbRow tbDateRow"><div class="tbMore"><button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS pass</button>
           <button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbLabels" title="Always show planet and star names">Labels</button></div></div>
       <input id="tbSlider" class="tbRange" type="range" min="0" max="1439" step="1" value="720" aria-label="Time of day">
       <div id="tbEvents"><span>12 AM</span><span id="tbEv"></span><span>12 AM</span></div>
@@ -12132,10 +12169,9 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   bar.querySelectorAll('[data-tab]').forEach(x => x.addEventListener('click', ()=> setTab(x.dataset.tab)));
 
   // ── time
-  const hourS = $b('#tbSlider'), dateIn = $b('#tbDate'), dial = $b('#tbDial');
+  const hourS = $b('#tbSlider'), dateB = $b('#tbDateB'), timeB = $b('#tbTimeB'), dateS = $b('#tbDateS'), timeS = $b('#tbTimeS'), calEl = $b('#tbCal');
   let sim = false, paintedDay = null, light = null;
   const tz = ()=> Location.get().tz;
-  const toDateIn = t => new Date(t + Time.offsetMs(tz(), t)).toISOString().slice(0, 10);
   /** local midnight of a calendar date (y-m-d) at the place, then + minutes */
   const atLocal = (ymd, mins) => { const a = Date.parse(ymd + 'T12:00:00Z'); if(isNaN(a)) return null; return Time.localMidnight(tz(), a - Time.offsetMs(tz(), a)) + mins*60000; };
   function paintDay(t0){
@@ -12152,12 +12188,11 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   }
   function sync(t){
     const w = Time.wall(tz(), t); hourS.value = w.h*60 + w.m;
-    if(document.activeElement !== dateIn) dateIn.value = toDateIn(t);
-    paintDay(Time.localMidnight(tz(), t)); drawDial(t);
+    paintDay(Time.localMidnight(tz(), t)); paintDT(t);
   }
   function markLight(){ bar.querySelectorAll('[data-light]').forEach(x => x.classList.toggle('on', x.dataset.light === light)); }
   function apply(){
-    $b('#tbLive').classList.toggle('on', !sim); markLight();
+    $b('#tbNow').classList.toggle('on', !sim); markLight();
     lastPanel = 0;
     if(State.loc){ State.now = nowMs(); refreshDay(false, true); }
     show();
@@ -12174,50 +12209,99 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     manual(); const base = sim ? nowMs() : Date.now();
     goTo(Time.localMidnight(tz(), base) + (+hourS.value)*60000);
   });
-  // the date field: the same time of day on the chosen date
-  dateIn.addEventListener('change', ()=>{
-    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), t = atLocal(dateIn.value, w.h*60 + w.m); if(t == null) return;
-    const was = playing; manual(); goTo(t); if(was) play();
-  });
-
-  // the dial: drag round it; a day per 1/30 of a turn (a click each), a bump at each new month; no end either way
-  const DS = 54;
-  let dialAcc = 0, dialA = null, dialDays = 0;
-  function drawDial(t){
-    const d = Math.min(3, devicePixelRatio || 1); if(dial.width !== DS*d){ dial.width = dial.height = DS*d; dial.style.width = dial.style.height = DS + 'px'; }
-    const g = dial.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, DS, DS);
-    const C = DS/2, R = C - 2, w = Time.wall(tz(), t), dim = new Date(Date.UTC(w.y, w.mo + 1, 0)).getUTCDate();
-    g.fillStyle = 'rgba(255,255,255,0.06)'; g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 1;
-    g.beginPath(); g.arc(C, C, R, 0, Math.PI*2); g.fill(); g.stroke();
-    const turn = dialAcc/(2*Math.PI);                                   // the dial's own turn, so the notches move under the finger
-    for(let i = 0; i < 30; i++){ const a = (i/30 + turn)*2*Math.PI - Math.PI/2, big = i % 5 === 0;
-      g.strokeStyle = big ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.25)';
-      g.beginPath(); g.moveTo(C + Math.cos(a)*(R - (big ? 7 : 4)), C + Math.sin(a)*(R - (big ? 7 : 4))); g.lineTo(C + Math.cos(a)*(R - 1.5), C + Math.sin(a)*(R - 1.5)); g.stroke(); }
-    const ka = turn*2*Math.PI - Math.PI/2;                              // the grip
-    g.fillStyle = 'rgba(255,201,60,0.95)'; g.beginPath(); g.arc(C + Math.cos(ka)*(R - 10), C + Math.sin(ka)*(R - 10), 3, 0, Math.PI*2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.9)'; g.font = '400 13px Oswald, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(String(w.d), C, C - 4);
-    g.fillStyle = 'rgba(255,255,255,0.55)'; g.font = '400 8px Oswald, sans-serif';
-    g.fillText(Cal.MONTHS[w.mo].slice(0, 3).toUpperCase(), C, C + 8);
-    void dim; }
-  const angleAt = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)); };
-  dial.addEventListener('pointerdown', e => { e.preventDefault(); dial.setPointerCapture(e.pointerId); dialA = angleAt(e); dialDays = 0;
-    if(!sim){ sim = true; Sim.t = Date.now(); } manual(); held.date = true; updateHands(); });
-  dial.addEventListener('pointermove', e => { if(dialA == null) return;
-    const a = angleAt(e), da = wrap180((a - dialA)/DEG)*DEG; dialA = a; dialAcc += da;
-    const days = Math.trunc(dialAcc/(2*Math.PI)*PER_TURN) - dialDays;
-    if(days){ dialDays += days;
-      const t0 = nowMs(), w0 = Time.wall(tz(), t0), mins = w0.h*60 + w0.m;
-      const t = Time.localMidnight(tz(), Time.localMidnight(tz(), t0) + days*DAY + 12*3600e3) + mins*60000;   // same time of day (clocks changing or not)
-      const w1 = Time.wall(tz(), t); (w1.mo !== w0.mo ? Haptic.thud : Haptic.tick)();
-      goTo(t); }
-    else drawDial(nowMs()); });
-  const dialUp = ()=>{ if(dialA == null) return; dialA = null; held.date = false; updateHands(); };
-  dial.addEventListener('pointerup', dialUp); dial.addEventListener('pointercancel', dialUp); dial.addEventListener('lostpointercapture', dialUp);
-  dial.addEventListener('wheel', e => { e.preventDefault(); manual(); if(!sim){ sim = true; Sim.t = Date.now(); }
-    const t0 = nowMs(), w0 = Time.wall(tz(), t0); dialAcc += Math.sign(e.deltaY)*2*Math.PI/PER_TURN;
-    goTo(Time.localMidnight(tz(), Time.localMidnight(tz(), t0) + Math.sign(e.deltaY)*DAY + 12*3600e3) + (w0.h*60 + w0.m)*60000); }, { passive:false });
-
+  // 7.42: THE DATE AND THE TIME — each a readout to tap (the date: a calendar; the time: the alarm's clock and digits)
+  // over a strip to slide: the date strip runs about two months across, a click a day and a bump a month; the time
+  // strip a whole day across, a click an hour and a bump at midnight. Both move the time without end either way.
+  const DATE_SPAN = 60;                                                // days across the date strip
+  /** the same time of day, n days on (clocks changing or not) */
+  const daysOn = (t, n) => { const w = Time.wall(tz(), t); return Time.localMidnight(tz(), Time.localMidnight(tz(), t) + n*DAY + 12*3600e3) + (w.h*60 + w.m)*60000 + w.s*1000; };
+  function paintDT(t){
+    const w = Time.wall(tz(), t);
+    const dt = `${Cal.MONTHS[w.mo].slice(0, 3)} ${w.d}, ${w.y}`, tm = Time.fmtTime(tz(), t);
+    if(dateB.dataset.t !== dt){ dateB.dataset.t = dt; dateB.innerHTML = fixedDigits(dt); }
+    if(timeB.dataset.t !== tm){ timeB.dataset.t = tm; timeB.innerHTML = fixedDigits(tm); }
+    strip(dateS, 'date', t); strip(timeS, 'time', t); }
+  /** a strip like a measuring tape under the finger: ticks that move with the value */
+  function strip(cv, kind, t){
+    const r = cv.getBoundingClientRect(); if(r.width < 10) return;
+    const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
+    if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'), w = r.width, h = r.height; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.06)'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, 6) : g.rect(0, 0, w, h); g.fill();
+    const wall = Time.wall(tz(), t), mid = w/2;
+    if(kind === 'date'){
+      const px = w/DATE_SPAN, frac = (wall.h*60 + wall.m)/1440;           // the day's own position slides through as time runs
+      for(let i = -Math.ceil(DATE_SPAN/2) - 1; i <= Math.ceil(DATE_SPAN/2) + 1; i++){
+        const x = mid + (i - frac + 0.5)*px; if(x < 1 || x > w - 1) continue;
+        const dw = Time.wall(tz(), daysOn(t, i)), first = dw.d === 1;
+        const len = first ? h*0.62 : dw.d % 7 === 1 ? h*0.36 : h*0.2;   // the 1st tall and gold, the 8th, 15th… a little taller
+        g.strokeStyle = first ? 'rgba(255,201,60,0.85)' : 'rgba(255,255,255,0.32)'; g.lineWidth = first ? 1.2 : 0.8;
+        g.beginPath(); g.moveTo(x, h - 2); g.lineTo(x, h - 2 - len); g.stroke();
+        if(first){ g.fillStyle = 'rgba(255,201,60,0.8)'; g.font = '400 8px Oswald, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+          g.fillText(Cal.MONTHS[dw.mo].slice(0, 3).toUpperCase(), x + 2, 2); } }
+    } else {
+      const px = w/24, frac = (wall.h*60 + wall.m + wall.s/60)/60;       // hours from midnight
+      for(let i = -14; i <= 38; i++){
+        const x = mid + (i - frac)*px; if(x < 1 || x > w - 1) continue;
+        const hh = ((i % 24) + 24) % 24, big = hh % 6 === 0, night = hh === 0;
+        g.strokeStyle = night ? 'rgba(255,201,60,0.85)' : big ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.28)'; g.lineWidth = night ? 1.2 : 0.8;
+        g.beginPath(); g.moveTo(x, h - 2); g.lineTo(x, h - 2 - (night ? h*0.62 : big ? h*0.4 : h*0.2)); g.stroke();
+        if(big){ g.fillStyle = night ? 'rgba(255,201,60,0.8)' : 'rgba(255,255,255,0.45)'; g.font = '400 8px Oswald, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+          g.fillText(night ? '12A' : hh === 12 ? '12P' : hh < 12 ? hh + 'A' : (hh - 12) + 'P', x + 2, 2); } }
+    }
+    g.strokeStyle = 'rgba(255,201,60,0.95)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(mid, 1); g.lineTo(mid, h - 1); g.stroke();   // now, in the middle
+  }
+  // sliding a strip: the finger moves the tape; whole days (date) or minutes (time) at a time
+  for(const [cv, kind] of [[dateS, 'date'], [timeS, 'time']]){
+    let drag = null;
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      const base = sim ? nowMs() : Date.now(); manual(); sim = true; Sim.t = base;
+      drag = { x: e.clientX, w: cv.getBoundingClientRect().width, t0: base, n: 0 }; held[kind === 'date' ? 'date' : 'hour'] = true; updateHands(); });
+    cv.addEventListener('pointermove', e => { if(!drag) return;
+      const u = -(e.clientX - drag.x)/drag.w;                            // drag left → later (the tape moves left)
+      if(kind === 'date'){ const n = Math.round(u*DATE_SPAN); if(n !== drag.n){
+          const before = Time.wall(tz(), daysOn(drag.t0, drag.n)), t = daysOn(drag.t0, n), after = Time.wall(tz(), t);
+          (after.mo !== before.mo ? Haptic.thud : Haptic.tick)(); drag.n = n; goTo(t); } }
+      else { const n = Math.round(u*1440); if(n !== drag.n){
+          const t = drag.t0 + n*60000, w0 = Time.wall(tz(), drag.t0 + drag.n*60000), w1 = Time.wall(tz(), t);
+          if(w0.h !== w1.h) (w0.d !== w1.d ? Haptic.thud : Haptic.tick)();   // a click each hour, a bump at midnight
+          drag.n = n; goTo(t); } } });
+    const up = ()=>{ if(!drag) return; drag = null; held.date = false; held.hour = false; updateHands(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
+  }
+  // the time: the alarm's own clock and digits (set → the same date at that time)
+  timeB.addEventListener('click', ()=>{
+    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
+    AlarmPage.pickTime(w.h*60 + w.m, mins => { manual(); goTo(Time.localMidnight(tz(), base) + mins*60000); if(was) play(); }); });
+  // the date: a month calendar; its title opens months and years (picking one goes back to the days, to pick the day)
+  let calY = 0, calM = 0, calView = 'days';
+  function openCal(){ const w = Time.wall(tz(), sim ? nowMs() : Date.now()); calY = w.y; calM = w.mo; calView = 'days'; calEl.hidden = false; drawCal(); requestLayout(); }
+  function closeCal(){ calEl.hidden = true; requestLayout(); }
+  function drawCal(){
+    const w = Time.wall(tz(), sim ? nowMs() : Date.now()), tw = Time.wall(tz(), Date.now()), title = $b('#tcTitle'), body = $b('#tcBody');
+    if(calView === 'days'){
+      title.textContent = `${Cal.MONTHS[calM]} ${calY}`; title.setAttribute('aria-label', 'Choose the month and year');
+      const lead = new Date(Date.UTC(calY, calM, 1)).getUTCDay(), n = new Date(Date.UTC(calY, calM + 1, 0)).getUTCDate();
+      let h = '<div class="tcWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="tcGrid">';
+      for(let i = 0; i < lead; i++) h += '<span></span>';
+      for(let d = 1; d <= n; d++) h += `<button data-day="${d}" class="${w.y === calY && w.mo === calM && w.d === d ? 'on' : ''}${tw.y === calY && tw.mo === calM && tw.d === d ? ' today' : ''}">${d}</button>`;
+      body.innerHTML = h + '</div>';
+    } else {
+      title.textContent = String(calY); title.setAttribute('aria-label', 'Back to the days');
+      body.innerHTML = '<div class="tcYears"><button data-yd="-10">− 10 years</button><button data-yd="10">+ 10 years</button></div><div class="tcMonths">'   // (‹ › above step a year)
+        + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === calM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>';
+    } }
+  dateB.addEventListener('click', ()=> calEl.hidden ? openCal() : closeCal());
+  calEl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'tcX'){ closeCal(); return; }
+    if(b.id === 'tcTitle'){ calView = calView === 'days' ? 'months' : 'days'; drawCal(); return; }
+    if(b.dataset.cd){ const d = +b.dataset.cd; if(calView === 'days'){ calM += d; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } } else calY += d; calY = Math.max(1600, Math.min(2500, calY)); drawCal(); return; }
+    if(b.dataset.yd){ calY = Math.max(1600, Math.min(2500, calY + +b.dataset.yd)); drawCal(); return; }
+    if(b.dataset.mo){ calM = +b.dataset.mo; calView = 'days'; drawCal(); return; }   // back to the days, to pick the day
+    if(b.dataset.day){ const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
+      const ymd = `${calY}-${String(calM + 1).padStart(2, '0')}-${String(+b.dataset.day).padStart(2, '0')}`, t = atLocal(ymd, w.h*60 + w.m);
+      if(t != null){ manual(); goTo(t + w.s*1000); if(was) play(); } closeCal(); } });
+  Esc.on(calEl, ()=> !calEl.hidden, closeCal);
   // hands: no second hand while time runs or is dragged; no minute hand while the date moves or time runs fast
   const held = { date:false, hour:false }; let scrubTimer = null, scrubKind = null;
   function updateHands(){
@@ -12257,7 +12341,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   }
   function stop(){ if(!playing) return; playing = false; playBtn.textContent = '▶'; playBtn.classList.remove('on'); playBtn.setAttribute('aria-label', 'Play the time-lapse'); updateHands(); show(); }
   playBtn.addEventListener('click', ()=> playing ? stop() : play());
-  $b('#tbLive').addEventListener('click', ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); });
+  $b('#tbNow').addEventListener('click', ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); });   // 7.42: Now (was Live)
   $b('#tbToday').addEventListener('click', ()=>{
     const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base); manual();
     goTo(Time.localMidnight(tz(), Date.now()) + (w.h*60 + w.m)*60000);
