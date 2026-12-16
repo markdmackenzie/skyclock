@@ -414,6 +414,11 @@ select option{color:#000}
 #abScroll{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat, 0px) + 51px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
   padding:14px calc(var(--sar, 0px) + 18px) calc(var(--sab, 0px) + 28px) calc(var(--sal, 0px) + 18px)}
 #abScroll > *{max-width:640px;margin-left:auto;margin-right:auto}
+#abDiag{margin-top:28px;padding-bottom:24px;opacity:.7}
+.abDiagH{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:400;margin:0 0 6px}
+.abDiagL{font-size:11px;line-height:1.45;padding-left:0;list-style:none;margin:0 0 8px;word-break:break-word}
+.abDiagL li{margin-bottom:6px}
+#abDiagClr{font:inherit;font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,0.8);background:none;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:4px 10px}
 #aboutPage .abLead{font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:400;color:rgba(255,255,255,0.86);margin:0 0 6px}
 #aboutPage h3{font-weight:400;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,201,60,0.8);margin:22px auto 6px;
   padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1)}
@@ -916,15 +921,15 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Sun.</b> At its true position, with a slowly moving surface and rays at solar noon.</li>
       <li><b>Moon.</b> True position, phase and tilt, with earthshine on a crescent, a halo near full and coloured rings in thin cloud.</li>
       <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
-      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon in its true phase, north at the top as on Moon maps, and the Earth and Moon from above (from the south if you’re south of the equator) with the Sun off to the side; the Earth leans with the seasons, its pole tipped away from the Sun in December and toward it in June.</li>
-      <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow and the direction of Earth, together with the larger view from Earth (stacked, with the view from Earth on top, when the screen is tall).</li>
+      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon in its true phase, north at the top as on Moon maps, and the Earth and Moon from above (from the south if you’re south of the equator) with the Sun off to the side; the Earth leans with the seasons, its pole tipped away from the Sun in December and toward it in June. During a lunar eclipse the Moon turns a dim copper red in both views; every other month it passes above or below the Earth’s shadow and stays bright.</li>
+      <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow at the edge of the screen and the direction of Earth, together with the larger view from Earth (stacked, with the view from Earth on top, when the screen is tall).</li>
       <li><b>Time travel in the trackers.</b> On the ISS, Earth and Moon, and Jupiter pages, one tap on Time travel picks any date or plays a time-lapse at the speed you choose.</li>
       <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
       <li><b>Stars.</b> The 518 brightest, in their true colours, fading in as the sky darkens and twinkling near the horizon.</li>
       <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
       <li><b>Tap for details.</b> Tap a planet, the moon, the sun, the Space Station or a Starlink train for rise and set times, distance, phase, constellation and its next notable event.</li>
       <li><b>Space Station passes.</b> Visible passes are predicted from the station’s current orbit, with alerts at 60, 30, 10 and 5 minutes and the station crossing the sky in real time.</li>
-      <li><b>ISS tracker.</b> The ISS card and panel show its ground track on a world map: where it is now, its path over the next orbit, and where you are. Tap the map for a full tracker with a globe above and the map below, kept still on you, following the ISS, or turned by hand. Dots along the path mark every 15 minutes from now, every fourth one bigger; tap the globe to bring your place back to the middle.</li>
+      <li><b>ISS tracker.</b> The ISS card and panel show its ground track on a world map: where it is now, its path over the next 2¾ orbits (fading out the further ahead it goes), and where you are, in the same colours as the globe. Tap the map for a full tracker with a globe above and the map below, kept still on you, following the ISS, or turned by hand. Dots along the path mark every 15 minutes from now, every fourth one bigger; tap the globe to bring your place back to the middle.</li>
       <li><b>Starlink trains.</b> Newly launched satellites glide across as a line of dots.</li>
       <li><b>Accuracy.</b> Checked against professional data: the moon within about an arcminute, planets within two, rise and set times within about 30 seconds.</li>
     </ul>
@@ -999,6 +1004,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Test bench</b> (Settings, or press and hold the centre of the clock): weather simulation, time travel and time-lapse — set any date, time, place and weather, or play time forward, to see the sky at any moment.</li>
     </ul>
     <p class="abFoot">Built by Mark MacKenzie, with help from Claude.</p>
+    <div id="abDiag"></div>
   </div>
 </div>
 
@@ -1008,7 +1014,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.33 · 2026-12-15';
+const BUILD = '7.34 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1054,6 +1060,21 @@ const wrap360 = a => ((a % 360) + 360) % 360, wrap180 = a => ((a % 360) + 540) %
 /* 7.21: REPAINT — iOS may throw away the pixels of a page's canvases while the app is in the background; anything drawn
    once and kept (the clock's ink, the globes, the Moon) must be drawn again when the page comes back. Every cache adds
    Repaint.gen to its key; returning to the page bumps it. */
+/** 7.34: the last few errors, kept on this device (About → Diagnostics) — to find what froze the screen when it can't
+    be repeated at will */
+const Diag = (()=>{
+  const K = 'skyclock.diag', read = ()=>{ try{ return JSON.parse(localStorage.getItem(K) || '[]'); }catch(_){ return []; } };
+  let n = 0;
+  function log(kind, e){ if(++n > 40) return;   // (a storm of repeats: the first ones tell the story)
+    const msg = String(e && (e.stack || e.message) || e).split('\n').slice(0, 3).join(' | ').slice(0, 300);
+    const list = read(); const last = list[list.length - 1];
+    if(last && last.m === msg && last.k === kind){ last.c = (last.c || 1) + 1; last.t = Date.now(); }
+    else list.push({ t: Date.now(), k: kind, m: msg, b: typeof BUILD !== 'undefined' ? BUILD.split(' ')[0] : '' });
+    try{ localStorage.setItem(K, JSON.stringify(list.slice(-12))); }catch(_){} }
+  addEventListener('error', e => log('error', e.error || e.message));
+  addEventListener('unhandledrejection', e => log('promise', e.reason));
+  return { log, list: read, clear(){ try{ localStorage.removeItem(K); }catch(_){} } };
+})();
 const Repaint = { gen: 0 };
 { const bump = ()=>{ Repaint.gen++; try{ Render.kick(); }catch(_){} };
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') bump(); });
@@ -1120,6 +1141,16 @@ function fillFixed(g, str, x, y, align = 'center'){
   let px = align === 'left' ? x : x - ws.reduce((a, b) => a + b, 0)/2; const ta = g.textAlign; g.textAlign = 'center';
   [...str].forEach((c, i) => { g.fillText(c, px + ws[i]/2, y); px += ws[i]; }); g.textAlign = ta;
 }
+/** 7.34: a line of fields, each in a slot as wide as its widest value, so nothing moves as values change length
+    (a phase name, a 2- or 3-digit longitude, "Far side" coming and going) — every digit held too. parts: strings
+    (fixed) or [text, template(s), align 'left'|'right'|'center']; the slot is the widest of the templates and the text. */
+function slotParts(g, parts){ return parts.map(p => { if(typeof p === 'string') return { t: p, w: fixedWidth(g, p), al: 'left' };
+  const [t, tm, al = 'left'] = p; return { t, w: Math.max(fixedWidth(g, t), ...[].concat(tm).map(x => fixedWidth(g, x))), al }; }); }
+function slotsWidth(g, parts){ return slotParts(g, parts).reduce((a, p) => a + p.w, 0); }
+function fillSlots(g, parts, x, y, align = 'center'){
+  const ps = slotParts(g, parts); let px = align === 'left' ? x : x - ps.reduce((a, p) => a + p.w, 0)/2;
+  for(const p of ps){ const tw = fixedWidth(g, p.t);
+    fillFixed(g, p.t, p.al === 'right' ? px + p.w - tw : p.al === 'center' ? px + (p.w - tw)/2 : px, y, 'left'); px += p.w; } }
 /* the digit slot's width for Oswald (measured once the font is in) */
 (document.fonts && document.fonts.ready || Promise.resolve()).then(()=>{ try{
   const g = document.createElement('canvas').getContext('2d'); g.font = '300 100px Oswald, sans-serif';
@@ -2033,7 +2064,17 @@ const Sky = (()=>{
     const cpsi = sind(sEq.dec)*sind(eq.dec) + cosd(sEq.dec)*cosd(eq.dec)*cosd(sEq.ra - eq.ra);
     const psi = Math.acos(clamp11(cpsi))*R2D, i = atan2d(s.dist*sind(psi), m.dist - s.dist*cosd(psi));
     const subLon = ((eq.ra - gmst(t)) % 360 + 540) % 360 - 180;
-    return { ra: eq.ra, dec: eq.dec, dist: m.dist, age: rev(m.lon - s.lon), illum: (1 + cosd(i))/2, subLat: eq.dec, subLon };
+    return { ra: eq.ra, dec: eq.dec, dist: m.dist, age: rev(m.lon - s.lon), illum: (1 + cosd(i))/2, subLat: eq.dec, subLon,
+             shade: shade(180 - psi, m.dist, s.dist) };
+  }
+  /** 7.34: how deep the Moon is in the Earth's shadow, from its angle to the shadow's axis (the point opposite the Sun).
+      Danjon's 2 % enlargement for the atmosphere. → { pen, umb } — the fraction of the Moon's disc inside the penumbra
+      and the umbra, 0..1 (0 on almost every orbit: the Moon passes above or below the shadow) */
+  function shade(sepDeg, moonKm, sunKm){
+    const pm = Math.asin(6378.14/moonKm)*R2D, ps = Math.asin(6378.14/sunKm)*R2D, ss = Math.asin(696000/sunKm)*R2D, sm = Math.asin(1737.4/moonKm)*R2D;
+    const rU = 1.02*(pm + ps - ss), rP = 1.02*(pm + ps + ss);
+    const frac = r => clamp01((r + sm - sepDeg)/(2*sm));                 // a simple chord-free measure: 0 outside, 1 fully in
+    return { pen: frac(rP), umb: frac(rU), sep: sepDeg, rU, rP, sm };
   }
   /** 6.98: heliocentric ecliptic position (lon/lat deg, r AU) of a planet, Ceres, Pluto — or the Earth */
   function helio(name, t){ const d = dayNum(t);
@@ -3238,7 +3279,7 @@ function occluders(st){
   for(const pl of st.sky.planets) if(INNER_SIZE[pl.name] && pl.alt > -1){ const q = apparentXY(pl.alt, pl.az, st); out.push({ x: q.x, y: q.y, r: planetR(pl), dist: pl.distAU, name: pl.name }); }
   return out;
 }
-const hiddenBy = (occ, x, y, dist = Infinity, self) => occ.some(o => o.name !== self && o.dist < dist && (x - o.x)**2 + (y - o.y)**2 < (o.r + 1)**2);
+const hiddenBy = (occ, x, y, dist = Infinity, self) => occ.some(o => (self === undefined || o.name !== self) && o.dist < dist && (x - o.x)**2 + (y - o.y)**2 < (o.r + 1)**2);   // 7.34: the Moon has no name, and nor does a star — 'undefined !== undefined' let every star show through the Moon
 function planetR(pl, sunR = BODY_BASE_R()){
   if(INNER_SIZE[pl.name] && pl.distAU > 0) return Math.max(2.2, PLANET_DISC[pl.name]*sunR*Math.pow(INNER_SIZE[pl.name]/pl.distAU, 0.625));
   return Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
@@ -3338,6 +3379,12 @@ function youDot(g, x, y, r, lw = Math.max(1, r*0.38)){ g.fillStyle = '#ff5a4a'; 
 const ORBIT_INK = 'rgba(255,255,255,0.14)';
 /** 6.99: a body in the tracker diagrams — drawn flat, like the sky (no 3D shine): a dim disc with its sunlit half in
     full colour, facing the Sun at canvas angle `toSun`. rgb arrays; dark defaults to the colour at 28 %. */
+/** 7.34: a Moon colour in the Earth's shadow — dimmer in the penumbra, coppery red in the umbra (shade from Sky.moonGeoEq) */
+function eclipseTint(rgb, sh, copper = [176,76,44]){
+  if(!sh || sh.pen <= 0) return rgb;
+  const pen = rgb.map(v => v*(1 - 0.3*sh.pen));
+  return Color.mix(pen, copper, sh.umb).map(v => Math.round(v));
+}
 function flatBody(g, x, y, r, rgb, toSun, dark){
   const d = dark || rgb.map(v => v*0.28|0);
   g.fillStyle = `rgb(${d})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
@@ -7313,8 +7360,9 @@ const StylePicker = (()=>{
   window.addEventListener('keydown', e => {
     if(!isOpen) return;
     if(e.key === 'ArrowRight'){ step(1); e.preventDefault(); } else if(e.key === 'ArrowLeft'){ step(-1); e.preventDefault(); }
-    else if(e.key === 'Enter'){ close(true); }   // (7.22: Escape via Esc)
+    else if(e.key === 'Enter'){ close(true); }
   }, true);
+  Esc.on(el, ()=> isOpen, ()=> close(false));   // 7.34: Escape cancels (7.22 meant to register it here and didn't)
   $('spAll').addEventListener('click', e => { e.preventDefault(); AllStyles.open(ClockStyles.list[i].id); });   // 6.74
   /** 6.74: show this face (from the All styles page) */
   function goTo(id){ const j = ClockStyles.list.findIndex(s => s.id === id); if(j >= 0){ i = j; show(); } }
@@ -7331,34 +7379,46 @@ const StylePicker = (()=>{
    ════════════════════════════════════════════════════════════════════ */
 const IssMap = (()=>{
   const ORBIT = 92.9*60000;
-  let land = null, night = null, nightAt = 0;
-  /** the land mask as a 1440×720 picture (ocean / land), built once */
-  let landGen = -1;
-  function landPic(){
-    if(landGen !== Repaint.gen){ landGen = Repaint.gen; land = null; }   // 7.26: made again after the app comes back
-    if(land || !GeoData.land) return land;
-    const W = 1440, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'), id = g.createImageData(W, H), d = id.data, m = GeoData.land;
-    for(let i = 0; i < W*H; i++){ const on = (m[i >> 3] >> (7 - (i & 7))) & 1, o = i*4;
-      if(on){ d[o] = 62; d[o + 1] = 82; d[o + 2] = 64; } else { d[o] = 18; d[o + 1] = 36; d[o + 2] = 62; } d[o + 3] = 255; }
-    g.putImageData(id, 0, 0); return land = c; }
-  /** night: a soft dark overlay where the sun is down (recomputed once a minute) */
-  function nightPic(t){
-    if(night && Math.abs(t - nightAt) < 60000) return night;
-    const W = 180, H = 90; if(!night){ night = document.createElement('canvas'); night.width = W; night.height = H; }
-    const g = night.getContext('2d'), id = g.createImageData(W, H), d = id.data, sv = GeoData.sunVec(t);
-    for(let y = 0; y < H; y++){ const la = (90 - (y + 0.5)*180/H)*DEG, cl = Math.cos(la), sl = Math.sin(la);
-      for(let x = 0; x < W; x++){ const lo = (-180 + (x + 0.5)*360/W)*DEG, cz = cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + sl*sv[2];
-        const o = (y*W + x)*4; d[o] = 2; d[o + 1] = 4; d[o + 2] = 12; d[o + 3] = Math.round(150*EarthPaint.night(cz)); } }   // 7.06: the globe's twilight (it was a narrower, straight fade)
-    g.putImageData(id, 0, 0); nightAt = t; return night; }
-  /** the track as screen polylines, broken where it crosses the date line */
+  /** 7.34: the flat map in the globe's own colours — every pixel through EarthPaint.shade (ocean, land, the soft night
+      with its warm glow over land), W×H equirectangular from −180°. The land fractions are looked up once per size;
+      the picture is made again when the minute changes (smaller while time runs fast). Replaces landPic + nightPic. */
+  const flat = { cv: null, k: '', lf: null, lfKey: '' }, C3 = [0, 0, 0];
+  function flatPic(t, fast){
+    if(!GeoData.land) return null;
+    const W = fast ? 360 : 720, H = W/2, k = `${Repaint.gen}|${W}|${Math.floor(t/60000)}`;
+    if(flat.cv && flat.k === k) return flat.cv;
+    if(flat.lfKey !== W + '|' + !!GeoData.land){ flat.lf = new Float32Array(W*H); flat.lfKey = W + '|' + !!GeoData.land;
+      for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) flat.lf[y*W + x] = GeoData.landFrac(90 - (y + 0.5)*180/H, -180 + (x + 0.5)*360/W); }
+    if(!flat.cv) flat.cv = document.createElement('canvas');
+    if(flat.cv.width !== W){ flat.cv.width = W; flat.cv.height = H; }
+    const g = flat.cv.getContext('2d'), im = g.createImageData(W, H), d = im.data, sv = GeoData.sunVec(t);
+    for(let y = 0; y < H; y++){ const la = (90 - (y + 0.5)*180/H)*DEG, cl = Math.cos(la);
+      for(let x = 0; x < W; x++){ const lo = (-180 + (x + 0.5)*360/W)*DEG, i = y*W + x, o = i*4;
+        EarthPaint.shade(la, lo, cl, flat.lf[i], sv, C3); d[o] = C3[0]; d[o + 1] = C3[1]; d[o + 2] = C3[2]; d[o + 3] = 255; } }
+    g.putImageData(im, 0, 0); flat.k = k; return flat.cv; }
+  /** the track as screen polylines, broken where it crosses the date line; each point carries [x, y, …, u] with u its
+      share of the way from t0 to t1 (7.34: for the fade) */
   function track(t0, t1, P){
     const out = []; let cur = [], px = null;
-    for(let t = t0; t <= t1; t += 30000){ const s = ISS.sub(t); if(!s) break; const p = P(s[0], s[1]);
+    for(let t = t0; t <= t1; t += 30000){ const s = ISS.sub(t); if(!s) break; const p = P(s[0], s[1]); p.u = (t - t0)/(t1 - t0);
       if(px != null && Math.abs(p[0] - px) > 0.5*P.W){ if(cur.length > 1) out.push(cur); cur = []; }
       cur.push(p); px = p[0]; }
     if(cur.length > 1) out.push(cur); return out; }
-  function line(g, segs){ for(const s of segs){ g.beginPath(); s.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); } }
+  /** 7.34: the path ahead fading out — fully opaque now, nothing at the end. rgb 'r,g,b'; each segment's alpha = a0·(1 − u).
+      Grouped into 24 steps of alpha, one stroke each. keep(p, q) → false leaves a segment out. */
+  function fadeLine(g, segs, rgb, a0, keep){
+    const N = 24, paths = Array.from({ length: N }, ()=> new Path2D()), used = new Array(N).fill(false);
+    for(const sg of segs) for(let i = 1; i < sg.length; i++){ const p = sg[i - 1], q = sg[i]; if(keep && !keep(p, q)) continue;
+      const b = Math.min(N - 1, Math.floor(((p.u + q.u)/2)*N)); paths[b].moveTo(p[0], p[1]); paths[b].lineTo(q[0], q[1]); used[b] = true; }
+    for(let b = 0; b < N; b++) if(used[b]){ g.strokeStyle = `rgba(${rgb},${(a0*(1 - (b + 0.5)/N)).toFixed(3)})`; g.stroke(paths[b]); } }
+  /** 7.34: dots along a path, a gap px apart, fading the same way (the globe's far side) */
+  function fadeDots(g, segs, rgb, a0, r, gap, keep){
+    for(const sg of segs){ let acc = gap; for(let i = 1; i < sg.length; i++){ const p = sg[i - 1], q = sg[i]; if(keep && !keep(p, q)){ acc = gap; continue; }
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]); let s = gap - acc;
+      while(s <= L){ const f = L ? s/L : 0, u = p.u + (q.u - p.u)*f; g.fillStyle = `rgba(${rgb},${(a0*(1 - u)).toFixed(3)})`;
+        g.beginPath(); g.arc(p[0] + (q[0] - p[0])*f, p[1] + (q[1] - p[1])*f, r, 0, Math.PI*2); g.fill(); s += gap; }
+      acc = L - (s - gap); } } }
+  const AHEAD = 2.75;   // 7.34: how many orbits of the path ahead are drawn (it was one)
   /** 7.11: markers along the path every 15 minutes from where the station is now (t0): 15, 30, 45 min…, the 4th (1 hour,
       2 hours…) bigger — whatever the clock says. [{ t, big }] */
   function hours(t0, t1){ const out = [];
@@ -7370,18 +7430,18 @@ const IssMap = (()=>{
     g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI*2); g.fill(); }
   /** the map into canvas context g at x, y, w × h (CSS px) */
   /** c: the longitude at the map's centre (0: the usual Greenwich-centred map; 6.78: the tracker can follow the ISS) */
-  function draw(g, x, y, w, h, t, c = 0){
+  function draw(g, x, y, w, h, t, c = 0, fast = false){
     const P = (la, lo) => [x + w/2 + wrap180(lo - c)/360*w, y + (90 - la)/180*h]; P.W = w;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     const sh = x + w/2 + wrap180(-180 - c)/360*w;                                       // where longitude −180 falls; the pictures repeat
-    const lp = landPic(); g.imageSmoothingEnabled = true;
-    for(const ox of [sh - w, sh]){ if(lp) g.drawImage(lp, ox, y, w, h); else { g.fillStyle = '#12243e'; g.fillRect(ox, y, w, h); } g.drawImage(nightPic(t), ox, y, w, h); }
+    const fp = flatPic(t, fast); g.imageSmoothingEnabled = true;                          // 7.34: the globe's colours
+    for(const ox of [sh - w, sh]){ if(fp) g.drawImage(fp, ox, y, w, h); else { g.fillStyle = '#12243e'; g.fillRect(ox, y, w, h); } }
     g.strokeStyle = 'rgba(255,255,255,0.09)'; g.lineWidth = 1;                       // graticule every 30°
     for(let lo = -180; lo < 180; lo += 30){ const a = P(0, lo)[0]; g.beginPath(); g.moveTo(a, y); g.lineTo(a, y + h); g.stroke(); }
     for(let la = -60; la <= 60; la += 30){ const b = P(la, 0)[1]; g.strokeStyle = la ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(x, b); g.lineTo(x + w, b); g.stroke(); }
     const lw = Math.max(1.2, w/320); g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(255,201,60,0.92)'; g.lineWidth = lw; line(g, track(t, t + ORBIT, P));   // 6.79: one orbit — from now, the next one only
-    g.fillStyle = 'rgba(255,201,60,0.95)'; for(const hh of hours(t, t + ORBIT)) dot(g, hh.t, P, hh.big ? lw*1.7 : lw, null);   // 7.10: every 15 min, bigger on the hour
+    const T1 = t + AHEAD*ORBIT; g.lineWidth = lw; fadeLine(g, track(t, T1, P), '255,201,60', 0.95);   // 7.34: 2¾ orbits ahead, fading out (6.79: it was one)
+    for(const hh of hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`; dot(g, hh.t, P, hh.big ? lw*1.7 : lw, null); }   // 7.10: every 15 min, bigger on the hour
     const loc = State.loc; if(loc){ const [hx, hy] = P(loc.lat, loc.lon), r = Math.max(3, w/150);   // you
       youDot(g, hx, hy, r, Math.max(1, r*0.35)); }
     const s = ISS.sub(t); if(s){ const [ix, iy] = P(s[0], s[1]), r = Math.max(6, w/42);                    // the station now
@@ -7401,7 +7461,7 @@ const IssMap = (()=>{
     .observe(document.body, { childList:true, subtree:true });
   // a tap on the map opens the full tracker (pointerup: the first tap on iOS must act)
   Tap.on('canvas.issMap', ()=> IssPage.open());   // 7.05
-  return { draw, paint, hours, dot, track, ORBIT, html: '<canvas class="issMap" role="button" tabindex="0" aria-label="ISS ground track — opens the ISS tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
+  return { draw, paint, hours, dot, track, fadeLine, fadeDots, AHEAD, ORBIT, html: '<canvas class="issMap" role="button" tabindex="0" aria-label="ISS ground track — opens the ISS tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
 })();
 
 /* 6.96: TIME CONTROL — shared by the trackers. Collapsed it is one chip ("Now · Time travel", or the date being shown);
@@ -7470,9 +7530,13 @@ const TimeCtl = (()=>{
    close any open info card), a redraw loop (every frame while busy — time-lapse, a glide — else every idleMs),
    close (× button, Escape), and lay out again on resize. */
 function makePage(o){
-  let isOpen = false, raf = 0, last = 0;
-  const frame = force => { o.draw(force); last = Date.now(); };
-  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop); if(o.busy() || Date.now() - last > o.idleMs) frame(); }
+  let isOpen = false, raf = 0, last = 0, tick = 0;
+  const frame = force => { try{ o.draw(force); }catch(e){ Diag.log('page', e); } last = Date.now(); };
+  function loop(){ if(!isOpen) return; tick = performance.now(); raf = requestAnimationFrame(loop); if(o.busy() || Date.now() - last > o.idleMs) frame(); }
+  // 7.34: back in the app, or a loop that has stopped (a frame dropped while away): start it again
+  const restart = ()=>{ if(!isOpen || document.hidden) return; cancelAnimationFrame(raf); frame(true); loop(); };
+  document.addEventListener('visibilitychange', restart); addEventListener('pageshow', restart);
+  setInterval(()=>{ if(isOpen && !document.hidden && performance.now() - tick > 2000){ Diag.log('watchdog', 'page loop stopped — restarted'); restart(); } }, 1000);
   let back = null;                                                     // 7.33: where focus was, to give it back on close
   o.el.setAttribute('aria-modal', 'true');
   function open(){ if(isOpen) return; isOpen = true; o.el.classList.add('open'); StatusBarTone.dark(true);
@@ -7563,17 +7627,14 @@ const IssPage = (()=>{
     const l0 = cLon*DEG, f0 = tq*DEG, sf0 = Math.sin(f0), cf0 = Math.cos(f0);       // orthographic, centred on (tilt, cLon)
     const P = (la, lo) => { const [x, y, f] = Ortho.fwd(la*DEG, lo*DEG, l0, cf0, sf0); return [cx + R*x, cy - R*y, f]; };   // 7.23: Ortho
     // 6.82: the path — one orbit from now, as on the map: solid on the side facing us, dotted round the back
-    const ORB = IssMap.ORBIT, lw = Math.max(1.5, R/110), pts = [];
-    for(let tt = t; tt <= t + ORB; tt += 20000){ const s1 = ISS.sub(tt); if(!s1) break; pts.push(P(s1[0], s1[1])); }
-    const run = near => { g.beginPath(); let pen = false;
-      for(let i = 0; i < pts.length; i++){ const p = pts[i], on = (p[2] >= 0) === near, prevOn = i > 0 && ((pts[i - 1][2] >= 0) === near);
-        if(on || prevOn){ pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = on; } else pen = false; }
-      g.stroke(); };
+    // 7.34: 2¾ orbits ahead, fading from opaque now to nothing at the end
+    const ORB = IssMap.ORBIT, T1 = t + IssMap.AHEAD*ORB, lw = Math.max(1.5, R/110), pts = [];
+    for(let tt = t; tt <= T1; tt += 20000){ const s1 = ISS.sub(tt); if(!s1) break; const p = P(s1[0], s1[1]); p.u = (tt - t)/(T1 - t); pts.push(p); }
     g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(150,150,150,0.85)'; g.lineWidth = lw; g.setLineDash([0.01, lw*3.2]); run(false); g.setLineDash([]);   // 7.09: medium grey round the back
-    g.strokeStyle = 'rgba(255,201,60,0.95)'; g.lineWidth = lw; run(true);
-    g.fillStyle = 'rgba(255,201,60,0.95)';
-    for(const hh of IssMap.hours(t, t + ORB)) IssMap.dot(g, hh.t, P, hh.big ? lw*1.7 : lw, p => p[2] < 0);   // 7.10: a dot every 15 min, bigger on the hour (near side)
+    IssMap.fadeDots(g, [pts], '150,150,150', 0.85, lw*0.5, lw*3.2, (p, q) => p[2] < 0 && q[2] < 0);   // 7.09: medium grey dots round the back
+    g.lineWidth = lw; IssMap.fadeLine(g, [pts], '255,201,60', 0.95, (p, q) => p[2] >= 0 || q[2] >= 0);   // solid on the side facing us
+    for(const hh of IssMap.hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`;
+      IssMap.dot(g, hh.t, P, hh.big ? lw*1.7 : lw, p => p[2] < 0); }   // 7.10: a dot every 15 min, bigger on the hour (near side)
     { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
       if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
       youDot(g, h[0], h[1], r, 1.4); } }
@@ -7584,20 +7645,29 @@ const IssPage = (()=>{
       g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r*1.9, 0, Math.PI*2); g.fill();
       g.translate(p[0], p[1]); ISS.icon(g, r*0.8, 'rgba(255,225,140,0.98)'); g.restore(); }
     // a line of facts under the views (6.82: digits held in place; "miles" in full)
-    if(s){ const i = ISS.look(t, loc.lat, loc.lon), ns = (v, p, n) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? p : n}`;
+    if(s){ const i = ISS.look(t, loc.lat, loc.lon);
       const hkm = i ? i.height : 420, kmh = Orbit.speedKmh(hkm), met = Units.metric();
       const behind = P(s[0], s[1])[2] < 0;
       const far = Math.abs(t - Date.now()) > 3*86400e3;   // 6.97: the orbit is only known for days ahead; further out it's a guess
-      const txt = `${far ? 'Estimated · ' : ''}${behind ? 'Far side · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${Units.dist(hkm, 1, true)} up  ·  ${(Math.round((met ? kmh : kmh/Units.MI)/100)*100).toLocaleString('en-US')} ${met ? 'km/h' : 'mph'}`;
-      g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `300 ${W < 400 ? 13 : 15}px Oswald, sans-serif`; g.textBaseline = 'top';
-      fillFixed(g, txt, L_.vert ? W/2 : L_.gx, L_.iy); }
+      const alt = `${Units.dist(hkm, 1, true)} up`, spd = `${(Math.round((met ? kmh : kmh/Units.MI)/100)*100).toLocaleString('en-US')} ${met ? 'km/h' : 'mph'}`;
+      const parts = [   // 7.34: every field in its own slot — nothing moves as the numbers change
+        [`${Math.abs(s[0]).toFixed(1)}°`, '00.0°', 'right'], ' ', [s[0] >= 0 ? 'N' : 'S', ['N', 'S'], 'left'], ', ',
+        [`${Math.abs(s[1]).toFixed(1)}°`, '000.0°', 'right'], ' ', [s[1] >= 0 ? 'E' : 'W', ['E', 'W'], 'left'],
+        '  ·  ', [alt, alt.replace(/\d/g, '0'), 'center'], '  ·  ', [spd, spd.replace(/\d/g, '0'), 'left']];
+      g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top';
+      let fs = W < 400 ? 13 : 15; g.font = `300 ${fs}px Oswald, sans-serif`;
+      const room = L_.vert ? W - 24 : Math.min(W - 24, L_.gr*2.4), w = slotsWidth(g, parts);
+      if(w > room){ fs *= room/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit, once — the slots don't change)
+      fillSlots(g, parts, L_.vert ? W/2 : L_.gx, L_.iy);
+      const st = [far && 'Estimated', behind && 'Far side'].filter(Boolean).join(' · ');   // 7.34: on a line of its own, so the numbers never move
+      if(st){ g.fillStyle = 'rgba(255,255,255,0.5)'; g.font = `300 ${Math.round(fs*0.9)}px Oswald, sans-serif`; const ta = g.textAlign; g.textAlign = 'center'; g.fillText(st.toUpperCase(), L_.vert ? W/2 : L_.gx, L_.iy + fs*1.45); g.textAlign = ta; } }
     // 6.80: the divider between the views (the tabs sit on it)
     g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.beginPath();
     if(L_.vert){ g.moveTo(L_.tx, L_.my - 10); g.lineTo(L_.tx, L_.my + L_.mh + 10); } else { g.moveTo(L_.mx, L_.ty); g.lineTo(L_.mx + L_.mw, L_.ty); }
     g.stroke();
     // the map, centred on the same longitude
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(L_.mx, L_.my, L_.mw, L_.mh, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.clip();
-    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, cLon); g.restore();
+    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, cLon, tc.playing); g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(L_.mx + 0.5, L_.my + 0.5, L_.mw - 1, L_.mh - 1, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.stroke();
   }
   const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); }); };
@@ -7653,8 +7723,10 @@ const GalPage = (()=>{
       f = { x: x0, y: y0, w: aw, h: fh }; o = { x: x0 + (aw - side)/2, y: y0 + fh + cap + pad, s: side }; }
     lay = { o, f };
     Object.assign(cv.style, { left: o.x + 'px', top: o.y + 'px', width: o.s + 'px', height: o.s + 'px' }); cv.width = cv.height = Math.round(o.s*dpr);
-    // 6.97: the Sun, off the bottom of the overhead view (on Earth's side): a warm glow on the page itself
-    el.style.background = `radial-gradient(${Math.round(o.s*1.0)}px ${Math.round(o.s*0.6)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(o.y + o.s*1.18)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    // 6.97: the Sun, off the bottom of the overhead view (on Earth's side): a warm glow on the page itself —
+    // 7.34: at the very bottom edge of the screen, far from the system (it sat just under the view)
+    const pH = el.clientHeight || innerHeight;
+    el.style.background = `radial-gradient(${Math.round(o.s*1.1)}px ${Math.round(Math.min(o.s*0.5, pH*0.22))}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 6)}px, rgba(255,205,130,0.32), rgba(255,190,110,0.08) 55%, rgba(255,190,110,0) 100%), #04070e`;
     Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
     // (6.86: no captions under the views)
   }
@@ -7744,20 +7816,21 @@ const EmPage = (()=>{
     const up = -m.axisPA*DEG;                                         // 7.30: north up — only the Moon's own slow monthly tilt remains
     const es = 1 - sstep(0.03, 0.33, m.illum);                         // 7.32: earthshine full on a thin crescent, fading through the crescent, gone well before the quarter
     g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, R + 0.5, 0, Math.PI*2); g.fill();   // the unlit disc: black, and it hides the stars (7.32: it was a faint grey-blue that read as earthshine)
-    const img = MoonPaint(moonView, 2*R*dpr, { limb, k: m.illum, up, libL: m.libL, libB: m.libB, es }, fast ? 2 : 1);
+    const sh = Sky.moonGeoEq(t).shade, ecl = sh.pen > 0;                 // 7.34: in a lunar eclipse, dimmed and coppery
+    const img = MoonPaint(moonView, 2*R*dpr, { limb, k: m.illum, up, libL: m.libL, libB: m.libB, es,
+      tint: ecl ? eclipseTint([246,244,236], sh, [236,112,62]) : undefined, gain: ecl ? 0.86*(1 - 0.2*sh.pen)*(1 - 0.4*sh.umb) : undefined }, fast ? 2 : 1);
     g.drawImage(img, cx - R, cy - R, 2*R, 2*R);
     return m;
   }
   function above(t, mo, fast){
     const south = home().lat < 0;   // 7.30: south of the equator, the view from above the South Pole (as southern maps do), the Sun still to the left
     const { x, y, s } = lay.B, cx = x + s/2, cy = y + s/2, Re = s*0.11, Ro = s*0.40*(mo.dist/384400), mr = Math.max(4, Re*0.273);
-    // the Earth's shadow, straight away from the Sun
-    { const sg = g.createLinearGradient(cx, 0, cx + Ro*1.15, 0); sg.addColorStop(0, 'rgba(0,0,0,0.34)'); sg.addColorStop(0.75, 'rgba(0,0,0,0.22)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = sg; g.fillRect(cx, cy - Re*0.98, Ro*1.15, Re*1.96); }
+    // 7.34: no shadow band (it looked like an eclipse every month); the Moon darkens only when it is really in the
+    // Earth's shadow — dimmer in the penumbra, coppery in the umbra (mo.shade, from its angle to the shadow's axis)
     g.strokeStyle = ORBIT_INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, Ro, 0, Math.PI*2); g.stroke();
     // the Moon: angle from the Sun's side = its age; counter-clockwise seen from the north, clockwise from the south
     const a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - (south ? -1 : 1)*Math.sin(a)*Ro;
-    flatBody(g, mx, my, mr, [232,230,222], Math.PI, [62,64,72]);        // 6.99: flat; the Sun is to the left
+    flatBody(g, mx, my, mr, eclipseTint([232,230,222], mo.shade), Math.PI, [62,64,72]);   // 6.99: flat; the Sun is to the left
     // 7.31: the Earth seen from above the plane of its orbit (the ecliptic pole; the Moon's orbit is within 5° of it), so
     // its axis shows its 23.4° tilt: the North Pole leans away from the Sun in December, toward it in June, and sideways
     // at the equinoxes — once round a small circle a year. The view's centre is the ecliptic pole (RA 18 h, Dec +66.56°;
@@ -7775,13 +7848,15 @@ const EmPage = (()=>{
     if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
       g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + 2); g.restore(); }
   }
+  const PHASES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => Sky.moonPhaseName(a + 1));
   function facts(mo, m){
-    const txt = `${Sky.moonPhaseName(mo.age)}  ·  ${Math.round(mo.illum*100)}% lit  ·  ${m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon'}  ·  ${Units.dist(mo.dist, 100, true)} away`;
+    const dist = `${Units.dist(mo.dist, 100, true)} away`;
+    const parts = [[Sky.moonPhaseName(mo.age), PHASES, 'right'], '  ·  ', [`${Math.round(mo.illum*100)}% lit`, '100% lit', 'center'], '  ·  ',   // 7.34: every field in
+      [m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon', 'below the horizon', 'center'], '  ·  ', [dist, dist.replace(/\d/g, '0'), 'left']];   // its own slot
     let fs = lay.W < 400 ? 13 : 15; g.font = `300 ${fs}px Oswald, sans-serif`;
-    const w = fixedWidth(g, txt); if(w > lay.W - 24){   // 7.26: the width actually drawn
-      fs *= (lay.W - 24)/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit)
+    const w = slotsWidth(g, parts); if(w > lay.W - 24){ fs *= (lay.W - 24)/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit)
     g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top';
-    fillFixed(g, txt, lay.W/2, lay.factsY);   // 7.19: digits held in place
+    fillSlots(g, parts, lay.W/2, lay.factsY);   // 7.19: digits held in place; 7.34: and every field
   }
   function draw(force){
     if(!lay) return;
@@ -9874,6 +9949,13 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.34', ['Fixed a freeze: on coming back to the app the clock could stop drawing for good, so taps seemed dead until it was restarted. The clock and the tracker pages now notice a stalled screen and start again by themselves; About → Diagnostics keeps the last few errors on this device.',
+    'Stars no longer show through the Moon (a star low in the sky, which twinkles, was drawn over it).',
+    'Earth and Moon tracker: no more shadow band behind the Earth; the Moon darkens only in a real lunar eclipse — dim in the Earth’s outer shadow, copper red in the inner one — in both views. The next: a faint one on 20 February 2027, then partial on 12 January and 6 July 2028, and total on 31 December 2028.',
+    'ISS tracker: the map is now in the globe’s colours; the path ahead runs 2¾ orbits on both views, fading out to nothing; the numbers under the views stay put (each has its own place, and “Far side” sits on a line of its own).',
+    'Earth and Moon tracker: the facts under the views stay put too.',
+    'Jupiter tracker: the Sun’s glow is at the edge of the screen.',
+    'Escape now cancels the clock face picker.']],
   ['7.33', ['Easier with a keyboard or screen reader: the ISS map, the Jupiter moons strip and the Earth and Moon picture in the info panel can be reached with Tab and opened with Enter; a tracker page puts you on its close button and gives you back where you were; numbers are read as numbers, not digit by digit, and never break across lines; the time-lapse speed is read as its speed.', 'Sunrise, sunset and moonrise on the days the clocks change now look over the real 23- or 25-hour day.', 'Behind the scenes: more duplicate code and style rules merged (no visible change).']],
   ['7.32', ['Earth and Moon tracker: earthshine is brightest on a thin crescent and fades away as the crescent grows, gone well before the quarter; past that the dark part of the Moon is black and hides the stars behind it.']],
   ['7.31', ['Earth and Moon tracker: the view from above now looks down on the plane of the Earth’s orbit, so the Earth shows its 23.4° tilt — the North Pole leans away from the Sun in December and toward it in June, sideways at the equinoxes. In a time-lapse over months you can watch the polar day and night come and go.']],
@@ -10022,7 +10104,14 @@ const CHANGES = [
 /** 6.58: About this app — a full-screen page, opened from the link under the credits; × or Escape closes it */
 const About = (()=>{
   const el = () => $('aboutPage');
-  function open(){ el().classList.add('open'); $('abScroll').scrollTop = 0; StatusBarTone.dark(true); }
+  /** 7.34: Diagnostics — the last errors on this device, for a screenshot when something goes wrong */
+  function diag(){ const d = $('abDiag'); if(!d) return; const list = Diag.list();
+    const f = t => new Date(t).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit' });
+    d.innerHTML = '<h3 class="abDiagH">Diagnostics</h3>' + (list.length
+      ? '<ul class="abDiagL">' + list.slice().reverse().map(x => `<li><b>${escHTML(f(x.t))}</b> · ${escHTML(x.b)} · ${escHTML(x.k)}${x.c > 1 ? ' ×' + x.c : ''}<br>${escHTML(x.m)}</li>`).join('') + '</ul><button id="abDiagClr" type="button">Clear</button>'
+      : '<p class="abDiagL">No errors recorded on this device.</p>');
+    const c = $('abDiagClr'); if(c) c.onclick = ()=>{ Diag.clear(); diag(); }; }
+  function open(){ el().classList.add('open'); $('abScroll').scrollTop = 0; StatusBarTone.dark(true); diag(); }
   function close(){ el().classList.remove('open'); StatusBarTone.dark(false); }
   let wired = false;
   function wire(){ if(wired) return; wired = true;
@@ -11736,13 +11825,18 @@ const Perf = (()=>{
 const dimFps = f => (typeof NightDim !== 'undefined' && NightDim.d > 0.5) ? Math.min(f, 10) : f;
 
 const Render = (()=>{
-  let pending = false, timer = null, want = 0, hotUntil = 0, t0 = 0, errLogged = false;
+  let pending = false, pendingAt = 0, timer = null, want = 0, hotUntil = 0, t0 = 0, errLogged = false, lastFrame = performance.now();
   function go(){
     if(timer){ clearTimeout(timer); timer = null; }
-    if(!pending){ pending = true; requestAnimationFrame(ts => { pending = false; t0 = performance.now();
+    // 7.34: a frame asked for but never delivered (iOS can drop it while the app is in the background) left 'pending'
+    // set for good — every later kick was ignored and the clock froze until the app was restarted. Ask again.
+    if(pending && performance.now() - pendingAt > 1000) pending = false;
+    if(!pending){ pending = true; pendingAt = performance.now(); requestAnimationFrame(ts => { pending = false; t0 = lastFrame = performance.now();
       // 4.94: an error in one frame must not stop the clock — log it once, and carry on with the next frame
-      try{ frame(ts); }catch(e){ if(!errLogged){ errLogged = true; console.error('Sky Clock frame error:', e); } } finally{ Render.next(); } }); }
+      try{ frame(ts); }catch(e){ Diag.log('frame', e); if(!errLogged){ errLogged = true; console.error('Sky Clock frame error:', e); } } finally{ Render.next(); } }); }
   }
+  // 7.34: the watchdog — while the app is on screen, a clock that hasn't drawn for 2 s is started again
+  setInterval(()=>{ if(!document.hidden && performance.now() - lastFrame > 2000){ Diag.log('watchdog', 'no frame for ' + Math.round((performance.now() - lastFrame)/1000) + ' s — restarted'); lastFrame = performance.now(); pending = false; go(); } }, 1000);
   function target(){
     const now = performance.now();
     if(now < hotUntil || (UI.t > 0 && UI.t < 1) || Side.animating() || Sim.hideSec || Sim.hideMin || needLayout || needSide

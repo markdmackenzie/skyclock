@@ -6,6 +6,15 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.34**
+- Fixed a freeze: on coming back to the app the clock could stop drawing for good, so taps seemed dead until it was restarted. The clock and the tracker pages now notice a stalled screen and start again by themselves; About → Diagnostics keeps the last few errors on this device.
+- Stars no longer show through the Moon (a star low in the sky, which twinkles, was drawn over it).
+- Earth and Moon tracker: no more shadow band behind the Earth; the Moon darkens only in a real lunar eclipse — dim in the Earth’s outer shadow, copper red in the inner one — in both views. The next: a faint one on 20 February 2027, then partial on 12 January and 6 July 2028, and total on 31 December 2028.
+- ISS tracker: the map is now in the globe’s colours; the path ahead runs 2¾ orbits on both views, fading out to nothing; the numbers under the views stay put (each has its own place, and “Far side” sits on a line of its own).
+- Earth and Moon tracker: the facts under the views stay put too.
+- Jupiter tracker: the Sun’s glow is at the edge of the screen.
+- Escape now cancels the clock face picker.
+
 **7.33**
 - Easier with a keyboard or screen reader: the ISS map, the Jupiter moons strip and the Earth and Moon picture in the info panel can be reached with Tab and opened with Enter; a tracker page puts you on its close button and gives you back where you were; numbers are read as numbers, not digit by digit, and never break across lines; the time-lapse speed is read as its speed.
 - Sunrise, sunset and moonrise on the days the clocks change now look over the real 23- or 25-hour day.
