@@ -436,11 +436,11 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
   border-top:1px solid var(--line);font-size:12px}
 #testBar .tbRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #testBar .tbHead{margin-bottom:6px}
-#testBar .tbTitle{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);margin-right:4px}
+#testBar .tbTitle{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);margin-right:4px;white-space:nowrap}
 /* 6.31: the bench closes with the same × box as the other panels, top right */
 #tbExit.apX{top:28px;right:calc(10px + var(--sar));margin:0}
 #testBar .tbHead{padding-right:40px}
-#testBar button,#testBar select{padding:4px 9px;font-size:12px}
+#testBar button,#testBar select{padding:4px 9px;font-size:12px;white-space:nowrap}
 #testBar button.on{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.5)}
 #testBar select{max-width:140px}
 .tbRange{display:block;width:100%;margin:4px 0 0;height:26px;-webkit-appearance:none;appearance:none;background:transparent}
@@ -463,7 +463,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tbNote.wrap.alt .tbNote1{opacity:0} #testBar .tbNote.wrap.alt .tbNote2{opacity:1}
 #testBar .tbDateRow{margin-top:6px;flex-wrap:nowrap;align-items:center}
 #testBar .tbLights{flex-wrap:nowrap}
-#testBar .tbMore{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+#testBar .tbMore{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}
 @media (max-width:430px){ #testBar button,#testBar select{padding:4px 7px} #testBar .tbLights{gap:4px} }
 /* 7.42: the date and the time — a readout to tap over a strip to slide — and Now */
 #testBar .tbDT{display:flex;align-items:flex-end;gap:10px;margin:2px 0 6px}
@@ -471,7 +471,6 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tbDTb{font-size:16px;padding:3px 6px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
 #testBar .tbDTb:hover,#testBar .tbDTb:active{background:rgba(255,255,255,0.08)}
 #testBar .tbStrip{display:block;width:100%;height:18px;touch-action:none;cursor:ew-resize}
-#testBar .tbNow{flex:none;height:32px;margin-bottom:0}
 #testBar .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
 #testBar .tbCal[hidden]{display:none}
 #testBar .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
@@ -513,6 +512,15 @@ body.bench-full #tbMini{display:block}
 #tbEvents{color:var(--ink-dim);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:11px}
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
+/* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
+body.landscape #testBar{left:auto;right:var(--sideW,0px);top:0;bottom:0;width:var(--benchW,340px);overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(8px + var(--sat)) var(--benchPR,12px) calc(10px + var(--sab)) 12px;border-top:none;border-left:1px solid var(--line);background:rgba(0,0,0,0.62)}
+body.landscape #testBar .tbDev{margin:calc(-8px - var(--sat)) calc(-1*var(--benchPR,12px)) 8px -12px;padding-top:calc(3px + var(--sat))}
+body.landscape #tbExit.apX{position:static;flex:none}   /* in the header row (no room kept for it) */
+body.landscape #testBar .tbHead{padding-right:0;flex-wrap:nowrap;gap:5px}
+body.landscape.side-closed #handle{right:calc(var(--sar) + var(--benchW,0px))}
+body.landscape #testBar .tbSpeedBox{min-width:0}
+body.landscape #testBar .tbLights .tbDiv{display:none} body.landscape #testBar .tbLights{gap:4px} body.landscape #testBar .tbLights button{padding:4px 6px}   /* one line in the panel */
 
 /* 4.35: knob menu — long press the centre of the dial to play an animation */
 #whimMenu{position:fixed;z-index:15;display:none;min-width:190px;padding:6px 0;background:rgba(12,18,28,0.9);
@@ -1075,7 +1083,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.43 · 2026-12-16';
+const BUILD = '7.44 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2532,14 +2540,16 @@ function layout(){
     panel animates or is dragged.                                           */
 function stageGeometry(){
   const s = L.stageSafe, sideW = L.landscape ? Side.cur : 0, sideH = L.landscape ? 0 : Side.cur;
-  L.w = L.fullW - sideW; L.h = L.fullH - sideH;
-  const rightInset = sideW > 0 ? 0 : s.r;              // panel takes the notch side when open
+  // 7.44: in landscape the test bench is a panel on the right (left of the info panel), so the stage narrows
+  const tb = document.getElementById('testBar'), benchSide = !!tb && L.landscape && !document.body.classList.contains('bench-full');
+  L.benchW = benchSide ? Math.round(Math.max(360, Math.min(440, L.fullW*0.42))) : 0;
+  L.w = L.fullW - sideW - L.benchW; L.h = L.fullH - sideH;
+  const rightInset = sideW > 0 || L.benchW > 0 ? 0 : s.r;   // a panel takes the notch side when open
   const botInset = sideH > 0 ? 0 : s.b;                // …and the home-indicator side in portrait
   const sx = s.l, sy = s.t, sw = L.w - s.l - rightInset, sh = L.h - s.t - botInset;
   // Test bar overlays the bottom of the stage: lift the horizon and the dial
   // above it so sunrise/sunset stay visible.
-  const tb = document.getElementById('testBar');
-  L.reserve = tb ? tb.offsetHeight : 0;
+  L.reserve = tb && !benchSide ? tb.offsetHeight : 0;   // (beside the stage in landscape, not over it)
   const shR = sh - Math.max(0, L.reserve - botInset);
   L.cx = sx + sw/2; L.cy = sy + shR/2;
   L.R = Math.min(sw, shR) * CONFIG.dialFill / 2;
@@ -2566,6 +2576,8 @@ function stageGeometry(){
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
+  document.documentElement.style.setProperty('--sideW', sideW+'px'); document.documentElement.style.setProperty('--benchW', L.benchW+'px');
+  document.documentElement.style.setProperty('--benchPR', (sideW > 0 ? 12 : 12 + s.r)+'px');
   document.documentElement.style.setProperty('--tbH', L.reserve+'px');   // 4.33: INFO tab sits above the test bench bar
 }
 
@@ -10045,6 +10057,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.44', ['Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.', 'The date and time wheels run the full width; under them, one row: Now, Day, Twilight, Night, Moonlit and Next ISS (Today is gone).']],
   ['7.43', ['Test bench: the date and time strips are now plain wheels to turn — no marks or labels, and slimmer.', 'The test bench carries an UNDER DEVELOPMENT banner while it’s being reworked.']],
   ['7.42', ['Test bench: a new first row with the date and the time. Tap the date for a calendar (tap its month to pick any month and year, then the day); slide the strip under it to move through the days, about two months across. Tap the time to set it with the alarm’s clock and digits; slide the strip under it to move through the hours, a day across. Now goes back to the present.',
     'The round date dial and the date field are gone; Now replaces Live.']],
@@ -12089,7 +12102,7 @@ const Bench = {
 };
 const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   /* 7.38: THE TEST BENCH, REBUILT for everyone (Marco's outline, claude/sky-clock-test-bench.md).
-       Time:    Live · Today · Day / Twilight / Night / Moonlit · Next ISS pass
+       Time:    (7.44) Now · Day / Twilight / Night / Moonlit · Next ISS; in landscape a panel on the right
                 7.42: the date and the time, each a readout to tap (a calendar; the alarm's clock and digits) over a
                 strip to slide (about two months across; a day across), and Now
                 the time of day — the slider painted with the day's sky, sunrise, noon and sunset under it
@@ -12112,16 +12125,15 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     <div class="tbNote"><span class="tbNote1">Weather simulation, time travel, time-lapse</span><span class="tbNoteSep"> · </span><span class="tbNote2">changes aren’t saved</span></div>
     <div class="tbDT">
       <div class="tbDTcol"><button id="tbDateB" class="tbDTb" aria-label="Date — tap to choose">—</button><canvas id="tbDateS" class="tbStrip" aria-label="Slide to change the date (about two months across)"></canvas></div>
-      <div class="tbDTcol"><button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div>
-      <button id="tbNow" class="tbNow">Now</button></div>
+      <div class="tbDTcol"><button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div></div>
     <div id="tbCal" class="tbCal" role="dialog" aria-label="Choose a date" hidden>
       <div class="tcHead"><button data-cd="-1" aria-label="Previous">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" aria-label="Next">›</button><button id="tcX" class="tcX" aria-label="Close">✕</button></div>
       <div id="tcBody"></div></div>
     <div id="tbPaneTime">
-      <div class="tbRow tbLights"><button id="tbToday">Today</button><span class="tbDiv"></span>
-        <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button></div>
-      <div class="tbRow tbDateRow"><div class="tbMore"><button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS pass</button>
-          <button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbLabels" title="Always show planet and star names">Labels</button></div></div>
+      <div class="tbRow tbLights"><button id="tbNow">Now</button><span class="tbDiv"></span>
+        <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
+        <button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS</button></div>
+      <div class="tbRow tbDateRow"><div class="tbMore"><button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbLabels" title="Always show planet and star names">Labels</button></div></div>
       <input id="tbSlider" class="tbRange" type="range" min="0" max="1439" step="1" value="720" aria-label="Time of day">
       <div id="tbEvents"><span>12 AM</span><span id="tbEv"></span><span>12 AM</span></div>
       <div class="tbRow tbLapse"><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button>
@@ -12338,10 +12350,6 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   function stop(){ if(!playing) return; playing = false; playBtn.textContent = '▶'; playBtn.classList.remove('on'); playBtn.setAttribute('aria-label', 'Play the time-lapse'); updateHands(); show(); }
   playBtn.addEventListener('click', ()=> playing ? stop() : play());
   $b('#tbNow').addEventListener('click', ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); });   // 7.42: Now (was Live)
-  $b('#tbToday').addEventListener('click', ()=>{
-    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base); manual();
-    goTo(Time.localMidnight(tz(), Date.now()) + (w.h*60 + w.m)*60000);
-  });
   // Day / Twilight / Night / Moonlit: today's moment at this place (Moonlit: the next dark night with a bright moon high
   // up), then real speed
   function momentFor(phase){
@@ -12386,7 +12394,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   issBtn.addEventListener('click', ()=>{
     const base = sim ? nowMs() : Date.now(); manual();
     const p = ISS.nextPass(base + 90000);
-    if(!p){ issBtn.textContent = 'No pass found'; setTimeout(()=>{ issBtn.textContent = 'Next ISS pass'; }, 1500); return; }
+    if(!p){ issBtn.textContent = 'No pass'; setTimeout(()=>{ issBtn.textContent = 'Next ISS'; }, 1500); return; }
     const target = p.start - 2*60000;
     sim = true; Sim.t = target; Sim.follow = { t0: target, w0: Date.now() };
     sync(target); apply();

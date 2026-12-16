@@ -4,6 +4,13 @@
 "summary": "",
 "builds": [
 {
+"build": "7.44",
+"items": [
+"Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.",
+"The date and time wheels run the full width; under them, one row: Now, Day, Twilight, Night, Moonlit and Next ISS (Today is gone)."
+]
+},
+{
 "build": "7.43",
 "items": [
 "Test bench: the date and time strips are now plain wheels to turn — no marks or labels, and slimmer.",

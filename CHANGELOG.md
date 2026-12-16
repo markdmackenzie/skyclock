@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.44**
+- Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.
+- The date and time wheels run the full width; under them, one row: Now, Day, Twilight, Night, Moonlit and Next ISS (Today is gone).
+
 **7.43**
 - Test bench: the date and time strips are now plain wheels to turn — no marks or labels, and slimmer.
 - The test bench carries an UNDER DEVELOPMENT banner while it’s being reworked.
