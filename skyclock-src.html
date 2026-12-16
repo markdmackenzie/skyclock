@@ -1018,7 +1018,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.84 · 2026-12-16';
+const BUILD = '7.85 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8032,7 +8032,7 @@ const IssPage = (()=>{
       if(w > room){ fs *= room/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit, once — the slots don't change)
       fillSlots(g, parts, L_.vert ? W/2 : L_.gx, L_.iy);
       const st = [far && 'Estimated', behind && 'Far side'].filter(Boolean).join(' · ');   // 7.34: on a line of its own, so the numbers never move
-      if(st){ g.fillStyle = 'rgba(255,255,255,0.5)'; g.font = `300 ${Math.round(fs*0.9)}px Oswald, sans-serif`; const ta = g.textAlign; g.textAlign = 'center'; g.fillText(st.toUpperCase(), L_.vert ? W/2 : L_.gx, L_.iy + fs*1.45); g.textAlign = ta; } }
+      if(st){ g.fillStyle = 'rgba(255,255,255,0.5)'; g.font = `300 ${Math.round(fs*0.9)}px Oswald, sans-serif`; const ta = g.textAlign; g.textAlign = 'center'; g.fillText(st, L_.vert ? W/2 : L_.gx, L_.iy + fs*1.45); g.textAlign = ta; } }
     // 6.80: the divider between the views (the tabs sit on it)
     g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.beginPath();
     if(L_.vert){ g.moveTo(L_.tx, L_.my - 10); g.lineTo(L_.tx, L_.my + L_.mh + 10); } else { g.moveTo(L_.mx, L_.ty); g.lineTo(L_.mx + L_.mw, L_.ty); }
@@ -8220,7 +8220,7 @@ const EmPage = (()=>{
     if(P[2] >= 0){ const px = P[0]*Re, py = -P[1]*Re, c = Math.cos(rot), sn = Math.sin(rot); dot(cx + px*c - py*sn, cy + px*sn + py*c); }
     // 7.76: the note goes under this view (above it, it read as being about the big Moon over it)
     if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + s - 2); g.restore(); }
+      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('Seen from above the South Pole', cx, y + s - 2);   // 7.85: no capitals g.restore(); }
   }
   const PHASES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => Sky.moonPhaseName(a + 1));
   // 7.75: phase · % lit · age · distance (no altitude: it's for a place the page doesn't show), spread across the

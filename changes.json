@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.85",
+  "items": [
+   "Earth and Moon (“Seen from above the South Pole”) and the ISS tracker (“Far side”, “Estimated”): their notes are no longer in capitals."
+  ]
+ },
+ {
   "build": "7.84",
   "items": [
    "Jupiter’s moons tracker: the view from above names its moons (and “To Earth”) in title case, like the view from Earth, instead of capitals."
