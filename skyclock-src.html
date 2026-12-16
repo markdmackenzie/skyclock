@@ -40,6 +40,7 @@
 /* 7.19: numbers never jump — every changing number holds each digit in a slot as wide as the widest digit (.dg, from
    fixedDigits()); and figures are tabular wherever the font has them */
 html{font-variant-numeric:tabular-nums}
+.dgr{white-space:nowrap}
 .dg{display:inline-block;width:var(--dgw,0.58em);text-align:center}
 html,body{margin:0;padding:0;background:#000;color:var(--ink);
   font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -48,7 +49,7 @@ html,body{margin:0;padding:0;background:#000;color:var(--ink);
 #safeProbe{position:fixed;visibility:hidden;pointer-events:none;
   padding:var(--sat) var(--sar) var(--sab) var(--sal);top:0;left:0}
 
-#stage{display:block;touch-action:manipulation}
+#stage{display:block;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}   /* 7.33: one rule (was three; the later touch-action:none always won) */
 body.panning,body.panning #stage{cursor:grabbing;user-select:none;-webkit-user-select:none}
 /* ── Both orientations behave the same (3.52): the clock fills the screen;
       a touch shows the INFO tab; the info panel slides in from the right
@@ -65,7 +66,6 @@ body{overflow:hidden;position:fixed;inset:0}
    screen, wrongly reported in this mode — WebKit 316008) made the page one status bar taller than the screen, so the
    bottom of every panel sat out of reach. body is just inset:0 again. */
 #stageWrap{position:fixed;inset:0;top:var(--topCut,0px);z-index:2}
-#stage{touch-action:none}
 #panel{position:fixed;z-index:10;background:#070c18;
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body.landscape #panel{top:0;bottom:0;left:100%;
@@ -147,12 +147,10 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
   border-top:1px solid rgba(255,255,255,0.08);padding-bottom:var(--lpsb, var(--sab))}
 /* 4.10: the city name shares the top row with Close; the row sits 6 px lower */
 #locPicker.lpPortrait #lpBtns{height:0;padding:0}
-#lpBtns{height:var(--sat);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + var(--sat)) calc(6px + var(--lpsr, var(--sar))) 0 12px}
+#lpBtns{height:var(--sat);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 !important;flex:none}   /* 7.33: one rule (the later padding:0 !important always won) */
 #lpClose.apX:active{background:rgba(255,255,255,0.22)}
-#lpBtns{padding:0 !important}
 /* 4.31: name, ♡ and × stay pinned; the rest scrolls when it doesn't fit */
 #lpPanel{display:flex;flex-direction:column}
-#lpBtns{flex:none}
 #lpInfo{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 #lpPin{position:relative;flex:none;padding:10px calc(14px + var(--lpsr, var(--sar))) 0 14px}
 #lpScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
@@ -181,9 +179,8 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 html.lt .lpWxTop{font-size:22.5px}
 html.lt .lpSun .apV{font-size:18px}
 /* 4.72: time and date share a line (the date wraps under when it won't fit) */
-#lpCity .apNowRow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+#lpCity .apNowRow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;margin-top:8px}
 #lpCity .apNowRow .apDate{white-space:nowrap}
-#lpCity .apNowRow{margin-top:8px}
 #lpCity .apNowRow .apNow{margin-top:0}
 /* 4.68: 10-day forecast beside (two columns) or below the city block */
 #lpCity .lpB{margin-top:2px}
@@ -242,8 +239,7 @@ html.lt .issMapHint{font-size:14px}
 .ssSeg button,.ssLbl{height:30px;padding:0 14px;border:none;border-radius:15px;background:transparent;color:rgba(255,255,255,0.7);
   font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .ssSeg button.on{background:var(--gold-on);color:#1a1204}
-.ssLbl{height:38px;border-radius:19px;background:var(--pill-bg);border:var(--pill-line);display:flex;align-items:center;gap:6px}
-.ssLbl{text-transform:none;letter-spacing:.04em;font-size:14px}
+.ssLbl{height:38px;border-radius:19px;background:var(--pill-bg);border:var(--pill-line);display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:.04em;font-size:14px}
 .ssLbl.on{color:rgba(255,225,140,0.95)}
 html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
 /* 6.96: the time control shared by the trackers — one tap from "now" to any date and a time-lapse */
@@ -454,7 +450,6 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 
 /* 4.35: knob menu — long press the centre of the dial to play an animation */
-#stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #whimMenu{position:fixed;z-index:15;display:none;min-width:190px;padding:6px 0;background:rgba(12,18,28,0.9);
   border:1px solid rgba(255,255,255,0.14);border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;
@@ -478,7 +473,6 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apHead{min-height:30px}
 #alarmPage #apDone{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);top:12px;right:16px}   /* 5.08: right edge on the content edge */   /* 5.07: the same × box as the other overlays */
 .apRow{display:flex;align-items:center;justify-content:space-between;padding:10px 0 10px 4px;border-top:1px solid rgba(255,255,255,0.08);cursor:pointer}
-.apTime{font-size:40px;font-weight:300;letter-spacing:.02em;line-height:1}
 .apInfo{min-width:0}
 #alarmPage .apName{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin:0 0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}   /* 7.26: scoped (it clashed with the info cards' titles) */
 .apRow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
@@ -522,7 +516,6 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:6px;font-size:44px;font-weight:300}
 #apDigi button{font-size:44px;font-weight:300;padding:0 6px;border-radius:8px;line-height:1.15}
 #apDigi .dg{display:inline-block;width:.56em;text-align:center}
-#apAP{width:2.4em;text-align:left}
 #apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
 #apDigi button.wOpen{visibility:hidden}
 /* 5.75: tap the hour or the minutes for a wheel: a short vertical list, current value centred, drag it and it settles */
@@ -588,13 +581,13 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #apWheel::before,#apWheel::after{content:'';position:absolute;left:0;right:0;height:30%;z-index:1;pointer-events:none}
 #apWheel::before{top:0;background:linear-gradient(rgba(16,22,34,0.95),rgba(16,22,34,0))}
 #apWheel::after{bottom:0;background:linear-gradient(rgba(16,22,34,0),rgba(16,22,34,0.95))}
-#apAP{font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
+#apAP{width:2.4em;text-align:left;font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
 #alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:rgba(255,255,255,0.92);padding:2px 4px;margin-left:8px;border:none !important;vertical-align:baseline;line-height:1.3}   /* 5.53: no frame — still tappable */
 #alarmPage #apDay{margin:6px auto 0;display:inline-block}
 /* 5.52: one bottom line for the row: the time's baseline. The digits' box (Oswald, line-height 1) ends ~0.05em below
    their baseline, so the day pill and the switch are lifted by that much and everything sits on the same line */
-.apTime{display:flex;align-items:flex-end;white-space:nowrap}
+.apTime{font-size:40px;font-weight:300;letter-spacing:.02em;line-height:1;display:flex;align-items:flex-end;white-space:nowrap}   /* 7.33: one rule */
 .apHM{line-height:1}
 .apTime small{line-height:1;margin-bottom:calc(0.05*40px - 0.05*16px)}
 #alarmPage .apTime .apDay{margin:0 0 calc(0.05*40px - 0.05*17px) 12px;padding:0;line-height:1;font-size:17px}   /* 5.53: plain text on the baseline */
@@ -1015,7 +1008,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.32 · 2026-12-15';
+const BUILD = '7.33 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1056,6 +1049,7 @@ const CONFIG = {
 };
 const DEG = Math.PI/180;
 /* 7.00: shared astronomy helpers (one copy of each, used everywhere) */
+const clamp11 = x => Math.max(-1, Math.min(1, x));   // 7.33: for asin/acos (13 places wrote it out)
 const wrap360 = a => ((a % 360) + 360) % 360, wrap180 = a => ((a % 360) + 540) % 360 - 180;
 /* 7.21: REPAINT — iOS may throw away the pixels of a page's canvases while the app is in the background; anything drawn
    once and kept (the clock's ink, the globes, the Moon) must be drawn again when the page comes back. Every cache adds
@@ -1082,7 +1076,7 @@ const Ortho = {
   fwd(la, lo, lon0, ct, st){ const cl = Math.cos(la), dl = lo - lon0, Y = Math.sin(la), Z = cl*Math.cos(dl);
     return [cl*Math.sin(dl), Y*ct - Z*st, Y*st + Z*ct]; },
   inv(X, Yp, lon0, ct, st){ const Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*st, Z = -Yp*st + Zp*ct;
-    return [Math.asin(Math.max(-1, Math.min(1, Y))), lon0 + Math.atan2(X, Z)]; }
+    return [Math.asin(clamp11(Y)), lon0 + Math.atan2(X, Z)]; }
 };
 /** the Earth (WGS-84): equatorial radius km, flattening, GM km³/s² */
 /** 7.01: the city tiles that exist (cities/t{lat}_{lon}.json; the rest are open ocean) — the picker and place naming */
@@ -1113,7 +1107,10 @@ const Store = (()=>{
 })();
 /* 5.85: text from outside (place names from the geocoder, saved favorites) is escaped before it goes into HTML */
 /** 7.19: text for the page with every digit in a fixed slot (so changing numbers never shift); see .dg */
-const slotDigits = html => String(html).replace(/(<[^>]*>|&#?\w+;)|(\d)/g, (m, keep, d) => keep || `<span class="dg">${d}</span>`);   // (tags and entities untouched)
+/* 7.33: each run of digits (with its . , :) sits in one .dgr span: it never breaks across lines, and role=text has
+   VoiceOver read it as one number rather than digit by digit */
+const slotDigits = html => String(html).replace(/(<[^>]*>|&#?\w+;)|(\d(?:[\d.,:]*\d)?)/g, (m, keep, run) => keep ||
+  `<span class="dgr" role="text">${run.replace(/\d/g, d => `<span class="dg">${d}</span>`)}</span>`);   // (tags and entities untouched)
 const fixedDigits = t => slotDigits(escHTML(t));
 /** 7.19: canvas text, centred on x (or from x, align 'left'), every digit in a slot as wide as the widest digit */
 /** the width fillFixed will draw str (every digit as wide as the widest) */
@@ -1188,6 +1185,10 @@ const Tap = (()=>{
   document.addEventListener('pointerup', e => { if(!down) return; const { r, x, y } = down; down = null;
     if(Math.hypot(e.clientX - x, e.clientY - y) < TAP_SLOP && hit(e.target, r.sel) && !(r.skip && r.skip.contains(e.target))){ e.preventDefault(); try{ Ghost.arm(e); }catch(_){} r.fn(e); } }, true);
   document.addEventListener('pointercancel', ()=>{ down = null; }, true);   // 7.26
+  // 7.33: the openers take keyboard focus (role=button, tabindex=0 in their HTML); Enter or Space opens them
+  document.addEventListener('keydown', e => { if(e.key !== 'Enter' && e.key !== ' ') return;
+    const r = list.find(r => e.target.matches && e.target.matches(r.sel)); if(!r || (r.skip && r.skip.contains(e.target))) return;
+    e.preventDefault(); r.fn(e); });
   return { on(sel, fn, skip){ list.push({ sel, fn, skip }); } };
 })();
 /* 7.22: ESCAPE — one key handler for every overlay. Each registers (element, isOpen, close); a press closes only the
@@ -1426,9 +1427,9 @@ const Astro = (()=>{
   /** Crossings of altitude h0 within [t0, t0+24h). Returns {up:[], down:[]} */
   /** Sun events for the local day that starts at UTC instant t0 — 7.24: through Sky.events, the one rise/set/transit
       solver (10-min scan, bisection, ternary search for the highest point), fed this quick Sun (it runs often) */
-  function sunDay(lat, lon, t0){
+  function sunDay(lat, lon, t0, t1){                                  // 7.33: t1 — the next local midnight
     const alt = t => sunAltAz(t, lat, lon).alt;
-    const r = Sky.events(alt, t0, -0.833), c = Sky.events(alt, t0, -6);   // refraction + semidiameter; civil twilight
+    const r = Sky.events(alt, t0, -0.833, t1), c = Sky.events(alt, t0, -6, t1);   // refraction + semidiameter; civil twilight
     return { rise: r.rise, set: r.set, dawn: c.rise, dusk: c.set, noon: r.transit, noonAlt: r.transitAlt,
       polar: r.polar === 'up' ? 'day' : r.polar === 'down' ? 'night' : null };
   }
@@ -1872,7 +1873,7 @@ const Sky = (()=>{
     const s = sunGeo(T), sEq = eclToEqEps(s.lon, 0, m.eps);
     // Phase angle i (Meeus 48.2–48.3) from geocentric positions; illuminated fraction k
     const cpsi = sind(sEq.dec)*sind(eq.dec) + cosd(sEq.dec)*cosd(eq.dec)*cosd(sEq.ra - eq.ra);
-    const psi = Math.acos(Math.max(-1, Math.min(1, cpsi)))*R2D;
+    const psi = Math.acos(clamp11(cpsi))*R2D;
     const i = atan2d(s.dist*sind(psi), m.dist - s.dist*cosd(psi));
     const illum = (1 + cosd(i))/2;
     const age = rev(m.lon - s.lon);                                  // 0 new → 180 full
@@ -1966,11 +1967,12 @@ const Sky = (()=>{
   }
 
   /* ── Daily events for any body ── */
-  /** Rise/set (crossing of h0) and transit (max altitude) in [t0, t0+24h). altFn(t) → deg. */
-  function events(altFn, t0, h0){
+  /** Rise/set (crossing of h0) and transit (max altitude) in [t0, t1) — t1 the next local midnight (7.33: 23 or 25 h on
+      the days the clocks change; 24 h when not given). altFn(t) → deg. */
+  function events(altFn, t0, h0, t1 = t0 + 86400000){
     const STEP = 10*60000, f = t => altFn(t) - h0;
     let rise=null, set=null, ta=t0, fa=f(ta), best=-1e9, bt=t0;
-    for(let tb=t0+STEP; tb<=t0+86400000; tb+=STEP){
+    for(let tb=t0+STEP; tb<=t1; tb+=STEP){
       const fb = f(tb);
       if(fa+h0 > best){ best = fa+h0; bt = ta; }
       if((fa<0) !== (fb<0)){
@@ -1986,11 +1988,11 @@ const Sky = (()=>{
     return { rise, set, transit, transitAlt,
              polar: (rise==null && set==null) ? (transitAlt > h0 ? 'up' : 'down') : null };
   }
-  function moonDay(lat, lon, t0){
-    return events(t => moon(t, lat, lon).alt, t0, -0.8333);          // topocentric centre; SD + refraction
+  function moonDay(lat, lon, t0, t1){
+    return events(t => moon(t, lat, lon).alt, t0, -0.8333, t1);          // topocentric centre; SD + refraction
   }
-  function planetDay(name, lat, lon, t0){
-    return events(t => planet(name, t, lat, lon).alt, t0, -0.5667);  // refraction only
+  function planetDay(name, lat, lon, t0, t1){
+    return events(t => planet(name, t, lat, lon).alt, t0, -0.5667, t1);  // refraction only
   }
 
   /** Next principal moon phases after t: [{name, t}] in time order */
@@ -2029,7 +2031,7 @@ const Sky = (()=>{
   function moonGeoEq(t){
     const T = julCent(t), m = moonGeo(T), eq = eclToEqEps(m.lon, m.lat, m.eps), s = sunGeo(T), sEq = eclToEqEps(s.lon, 0, m.eps);
     const cpsi = sind(sEq.dec)*sind(eq.dec) + cosd(sEq.dec)*cosd(eq.dec)*cosd(sEq.ra - eq.ra);
-    const psi = Math.acos(Math.max(-1, Math.min(1, cpsi)))*R2D, i = atan2d(s.dist*sind(psi), m.dist - s.dist*cosd(psi));
+    const psi = Math.acos(clamp11(cpsi))*R2D, i = atan2d(s.dist*sind(psi), m.dist - s.dist*cosd(psi));
     const subLon = ((eq.ra - gmst(t)) % 360 + 540) % 360 - 180;
     return { ra: eq.ra, dec: eq.dec, dist: m.dist, age: rev(m.lon - s.lon), illum: (1 + cosd(i))/2, subLat: eq.dec, subLon };
   }
@@ -2052,7 +2054,7 @@ const CONST_NAMES = {And:'Andromeda',Ant:'Antlia',Aps:'Apus',Aqr:'Aquarius',Aql:
    CONSTELLATION + PLANET EVENTS — pure math (no drawing)
    ════════════════════════════════════════════════════════════════════ */
 const Constellation = (()=>{
-  const D = Math.PI/180;
+  const D = DEG;   // 7.33: the shared one
   /** Rigorous precession (Meeus 21.2–21.4) from Julian Day jd0 to jd */
   function precess(raDeg, decDeg, jd0, jd){
     const T = (jd0 - 2451545.0)/36525, t = (jd - jd0)/36525;
@@ -2063,7 +2065,7 @@ const Constellation = (()=>{
     const A = Math.cos(d)*Math.sin(a + zeta*D);
     const B = Math.cos(th*D)*Math.cos(d)*Math.cos(a + zeta*D) - Math.sin(th*D)*Math.sin(d);
     const C = Math.sin(th*D)*Math.cos(d)*Math.cos(a + zeta*D) + Math.cos(th*D)*Math.sin(d);
-    return { ra: ((Math.atan2(A, B)/D + z) % 360 + 360) % 360, dec: Math.asin(Math.max(-1, Math.min(1, C)))/D };
+    return { ra: ((Math.atan2(A, B)/D + z) % 360 + 360) % 360, dec: Math.asin(clamp11(C))/D };
   }
   const JD_B1875 = 2405889.258550475;
   /** Constellation (full name) containing equatorial position of date at instant t */
@@ -3044,7 +3046,7 @@ const labelFade = ()=> labelsAlways ? 1 : UI.t;
    • Frame: pole up, celestial east to the left (callers rotate it like the other
      planet pictures). Units: 1 = Saturn's equatorial radius.                        */
 const SaturnArt = (()=>{
-  const D = Math.PI/180, K = 0.902, CK = 1/K - 1;
+  const D = DEG, K = 0.902, CK = 1/K - 1;
   const ZONES = [[1.239, 1.527, [176,164,140], 0.22], [1.527, 1.951, [232,214,170], 0.92],
                  [1.951, 2.026, [120,110,95], 0.10], [2.026, 2.270, [214,196,156], 0.72]];
   const unit = (ra, dec) => [Math.cos(dec*D)*Math.cos(ra*D), Math.cos(dec*D)*Math.sin(ra*D), Math.sin(dec*D)];
@@ -3069,7 +3071,7 @@ const SaturnArt = (()=>{
     const g = c.getContext('2d'), img = g.createImageData(W, H), px = img.data;
     const { R, U, E, N, S } = f;
     let nE = dot(N, E); if(Math.abs(nE) < 0.012) nE = nE < 0 ? -0.012 : 0.012;            // edge-on: keep a hairline
-    const TE = T(E, N), a2 = dot(TE, TE), TS = T(S, N), aS = dot(TS, TS);
+    const TE = T(E, N), a2 = dot(TE, TE);
     const sameSide = Math.sign(dot(N, S)) === Math.sign(nE);                               // do we see the lit face?
     const SS = 2;                                                                          // 2×2 samples per pixel
     for(let py = 0; py < H; py++) for(let qx = 0; qx < W; qx++){
@@ -3083,7 +3085,7 @@ const SaturnArt = (()=>{
           if(disc >= 0){ gHit = true; tg = (-bq + Math.sqrt(disc))/(2*a2);
             const G = add(A0, E, tg), nv = nrm(T(T(G, N), N));
             const mu = Math.max(0, dot(nv, E)), lit = dot(nv, S);
-            const lat = Math.asin(Math.max(-1, Math.min(1, dot(nrm(T(G, N)), N))));
+            const lat = Math.asin(clamp11(dot(nrm(T(G, N)), N)));
             let k = (0.6 + 0.4*Math.pow(mu, 0.5))*(1 - 0.22*Math.pow(Math.abs(Math.sin(lat)), 3))*(1 - 0.05*Math.cos(lat*9));
             k *= lit > 0 ? 1 : 0.12;                                                       // night side
             // (4.66: no ring shadow on the globe — it read as a heavy, blotchy band)
@@ -3138,7 +3140,7 @@ const SaturnArt = (()=>{
    keeps it. Whichever reference point is newest wins. Network: our GitHub Pages site only (blocked in the Claude
    preview, where the built-in figure is used).                                                                    */
 const GRS = (()=>{
-  const D = Math.PI/180, sd = x => Math.sin(x*D), cd = x => Math.cos(x*D);
+  const D = DEG, sd = x => Math.sin(x*D), cd = x => Math.cos(x*D);
   let ref = { l2: 91, t: Date.UTC(2026, 5, 1), rate: 1.75/30.4375 };          // degrees, ms, degrees per day
   function use(j){
     if(!j) return false; const t = Date.parse(j.date), l2 = +j.l2, rate = +j.rate;
@@ -3161,7 +3163,7 @@ const GRS = (()=>{
     const N = 20.020 + 0.0830853*d + 0.329*sd(V), J = 66.115 + 0.9025179*d - 0.329*sd(V);
     const A = 1.915*sd(M) + 0.020*sd(2*M), B = 5.555*sd(N) + 0.168*sd(2*N), K = J + A - B;
     const R = 1.00014 - 0.01671*cd(M) - 0.00014*cd(2*M), r = 5.20872 - 0.25208*cd(N) - 0.00611*cd(2*N);
-    const Del = Math.sqrt(r*r + R*R - 2*r*R*cd(K)), psi = Math.asin(Math.max(-1, Math.min(1, R*sd(K)/Del)))/D;
+    const Del = Math.sqrt(r*r + R*R - 2*r*R*cd(K)), psi = Math.asin(clamp11(R*sd(K)/Del))/D;
     return ((187.23 + 870.1869088*(d - Del/173) + psi - B) % 360 + 360) % 360;
   }
   let memo = { k: NaN, v: null };
@@ -3213,7 +3215,7 @@ function drawPlanetBody(pl, r, a, st){
   } else if((pl.name === 'venus' || pl.name === 'mercury') && pl.illum != null && pl.sunAng != null){
     /* 5.88: Venus and Mercury show phases, like the Moon: the sunlit part only (no earthshine on a planet), its bright
        limb turned towards the sun on screen, the terminator an ellipse. k = lit fraction: crescent < 0.5 < gibbous. */
-    const k = Math.min(1, Math.max(0, pl.illum)), e = r*(2*k - 1);
+    const k = clamp01(pl.illum), e = r*(2*k - 1);
     ctx.save(); ctx.rotate(pl.sunAng);
     ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI/2, Math.PI/2);                     // the lit limb, on the sun's side
     if(e >= 0) ctx.ellipse(0, 0, Math.max(0.01, e), r, 0, Math.PI/2, Math.PI*1.5);   // gibbous: the terminator bulges away from the sun
@@ -3314,12 +3316,10 @@ function drawMoon(st){
     g.addColorStop(0, `rgba(220,228,255,${(0.22*dark*k*halo).toFixed(3)})`); g.addColorStop(1,'rgba(220,228,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,r*6,0,Math.PI*2); ctx.fill();
   }
-  // Rotate so +x points at the bright limb (the lit side faces the sun).
-  ctx.rotate(limb);
   const low = clamp01(1 - m.alt/10);                         // warmer near the horizon
   const lit = Color.mix([246,244,236],[255,214,160],low), alpha = dark > 0 ? 1 : 0.9;
   // 6.97: the Moon's real face (NASA's map), lit where the Sun lights it
-  ctx.rotate(-limb); ctx.globalAlpha *= alpha;
+  ctx.globalAlpha *= alpha;
   const face = MoonPaint(drawMoon, 2*r*L.dpr + 2, { limb, k, up: lunarUp, libL: m.libL, libB: m.libB, tint: lit, gain: 1.3 });   // 7.14: as bright as the real one against the sky
   ctx.drawImage(face, -r - 1/L.dpr, -r - 1/L.dpr, 2*r + 2/L.dpr, 2*r + 2/L.dpr);
   ctx.restore();
@@ -3333,6 +3333,8 @@ function drawMoon(st){
    the terminator sit where they really are, at any phase, from anywhere. The dark side is left clear (the sky shows
    through), with a faint earthshine `es` (0–1). One Moon everywhere: the sky, the Moon's card, the Earth and Moon page. */
 /** 6.97: the orbits in every tracker view: just enough to read the path, not a thing in space */
+/** 7.33: the red “you are here” dot, one shared drawing (it was four copies in three reds) */
+function youDot(g, x, y, r, lw = Math.max(1, r*0.38)){ g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = lw; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke(); }
 const ORBIT_INK = 'rgba(255,255,255,0.14)';
 /** 6.99: a body in the tracker diagrams — drawn flat, like the sky (no 3D shine): a dim disc with its sunlit half in
     full colour, facing the Sun at canvas angle `toSun`. rgb arrays; dark defaults to the colour at 28 %. */
@@ -3371,7 +3373,7 @@ const MoonPaint = (()=>{
     if(kk === st.k) return st.cv; st.k = kk;
     const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
     const g = cv.getContext('2d'), im = g.createImageData(S, S), d = im.data, R = S/2;
-    const ci = Math.max(-1, Math.min(1, 2*k - 1)), si = Math.sqrt(1 - ci*ci);
+    const ci = clamp11(2*k - 1), si = Math.sqrt(1 - ci*ci);
     const sx = Math.cos(limb)*si, sy = -Math.sin(limb)*si, sz = ci;              // the Sun, in view coordinates (y up)
     const cu = Math.cos(-up), su = Math.sin(-up), sb = Math.sin(libB*DEG), cb = Math.cos(libB*DEG);
     for(let y = 0; y < S; y += step) for(let x = 0; x < S; x += step){
@@ -3379,7 +3381,7 @@ const MoonPaint = (()=>{
       const X = dx/R, Y = -dy/R, Z = Math.sqrt(1 - r2), mu0 = X*sx + Y*sy + Z*sz;
       // to the Moon's own frame (north up), then selenographic lat/lon about the libration point
       const xm = (dx*cu - dy*su)/R, ym = -(dx*su + dy*cu)/R;
-      const la = Math.asin(Math.max(-1, Math.min(1, cb*ym + sb*Z))), lo = libL + Math.atan2(xm, -sb*ym + cb*Z)/DEG;
+      const la = Math.asin(clamp11(cb*ym + sb*Z)), lo = libL + Math.atan2(xm, -sb*ym + cb*Z)/DEG;
       const a = MoonMap.at(la/DEG, lo);
       // 7.13: light adds — sunlight (fading to nothing exactly at the terminator) plus the faint earthshine — and the result
       // is laid over whatever is behind as light, not paint: dim light is drawn as partly see-through, so the lit side fades
@@ -3388,10 +3390,10 @@ const MoonPaint = (()=>{
       const edge = Math.min(1, (1 - Math.sqrt(r2))*R/1.2);
       const v = a*lit*gain, e = es*a*0.28;
       const Lr = tint[0]*v + 150*e, Lg = tint[1]*v + 156*e, Lb = tint[2]*v + 170*e, m = Math.max(Lr, Lg, Lb);
-      const al = Math.min(1, m/255*1.25), k = al > 0 ? 1/al : 0;
+      const al = Math.min(1, m/255*1.25), inv = al > 0 ? 1/al : 0;
       for(let yy = 0; yy < step && y + yy < S; yy++) for(let xx = 0; xx < step && x + xx < S; xx++){
         const i = ((y + yy)*S + x + xx)*4;
-        d[i] = Math.min(255, Lr*k); d[i+1] = Math.min(255, Lg*k); d[i+2] = Math.min(255, Lb*k); d[i+3] = 255*edge*al;
+        d[i] = Math.min(255, Lr*inv); d[i+1] = Math.min(255, Lg*inv); d[i+2] = Math.min(255, Lb*inv); d[i+3] = 255*edge*al;
       }
     }
     g.clearRect(0, 0, S, S); g.putImageData(im, 0, 0);
@@ -3493,7 +3495,7 @@ const EarthPaint = (()=>{
     for(let py = y0; py < y1; py += step) for(let px = x0; px < x1; px += step){
       const dx = px + 0.5 - cx, dy = py + 0.5 - cy, d2 = dx*dx + dy*dy; if(d2 >= R2) continue;
       const X = dx/R, Yp = -dy/R, Zp = Math.sqrt(Math.max(0, 1 - X*X - Yp*Yp)), Y = Yp*ct + Zp*sn, Z = -Yp*sn + Zp*ct;
-      const la = Math.asin(Math.max(-1, Math.min(1, Y))), lo = lon0 + Math.atan2(X, Z), cl = Math.cos(la);
+      const la = Math.asin(clamp11(Y)), lo = lon0 + Math.atan2(X, Z), cl = Math.cos(la);
       const lf = (landAt && landAt(px, py)) ?? GeoData.landFrac(la/DEG, ((lo/DEG) % 360 + 540) % 360 - 180);
       shade(la, lo, cl, lf, sv, C3, nk); const r = C3[0], gg = C3[1], b = C3[2];
       const dist = Math.sqrt(d2), a = dist > R - 1 ? Math.max(0, R - dist)*255 : 255;
@@ -3507,7 +3509,7 @@ const EarthPaint = (()=>{
     const k = `${Repaint.gen}|${S}|${lonC.toFixed(2)}|${latC.toFixed(2)}|${Math.floor(t/60000)}|${step}|${nk}|${!!GeoData.land}`;
     if(k === st.k) return st.cv; st.k = k;
     const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
-    const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S/2, R2 = (R + 1)*(R + 1), sv = GeoData.sunVec(t);
+    const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S/2, sv = GeoData.sunVec(t);
     fill(d, S, 0, 0, S, S, R, R, R, lonC*DEG, Math.cos(latC*DEG), Math.sin(latC*DEG), sv, step, nk);
     g.clearRect(0, 0, S, S); g.putImageData(img, 0, 0);
     const gr = g.createRadialGradient(R, R, 0, R, R, R);                 // the picker's rim
@@ -4087,7 +4089,7 @@ const ISS = (()=>{
   /** ISS geometry for an observer at time t (7.00: Orbit.look, plus its brightness — a diffuse sphere, −1.8 mag at
       1000 km and 90° phase; the demo pass is always lit) */
   function look(t, lat, lon){
-    const o = Orbit.look(sat, t, lat, lon), b = Math.acos(Math.max(-1, Math.min(1, o.cosb)));
+    const o = Orbit.look(sat, t, lat, lon), b = Math.acos(clamp11(o.cosb));
     const F = (Math.sin(b) + (Math.PI - b)*Math.cos(b))/Math.PI;
     return { alt: o.alt, az: o.az, range: o.range, lit: demo ? 1 : o.lit, height: o.height,
       mag: -1.8 + 5*Math.log10(o.range/1000) - 2.5*Math.log10(Math.max(1e-3, F)/(1/Math.PI)) };
@@ -4584,7 +4586,7 @@ const Ink = (()=>{
     let moved = force;
     const o = img.data, ho = himg.data;
     for(let i = 0, j = 0; i < tone.length; i++, j += 4){
-      const t = Math.min(1, Math.max(0, tgt[i])), d = t - tone[i];
+      const t = clamp01(tgt[i]), d = t - tone[i];
       if(Math.abs(d) > 0.002){ tone[i] += d*kT; moved = true; } else if(!force) continue;
       const u = tone[i];
       o[j] = LIGHT[0] + (DARK[0] - LIGHT[0])*u; o[j+1] = LIGHT[1] + (DARK[1] - LIGHT[1])*u; o[j+2] = LIGHT[2] + (DARK[2] - LIGHT[2])*u; o[j+3] = 255;
@@ -4772,7 +4774,7 @@ const Aurora = (()=>{
         for(let c = 0; c < CUR.length; c++){ const C = CUR[c], d = yl[c][i] - y;   // d > 0: above the curtain's lower edge
           const I = (d < 0 ? Math.exp(-d*d*260) : Math.exp(-d*2.2)*(0.45 + 0.55*Math.exp(-d*d*40))) * rays[c][i] * C.k;
           if(I < 0.01) continue;
-          const h = Math.min(1, Math.max(0, d*3.0));                          // colour by height above the edge
+          const h = clamp01(d*3.0);                          // colour by height above the edge
           R += I*(C.lo[0] + (C.hi[0] - C.lo[0])*h); G += I*(C.lo[1] + (C.hi[1] - C.lo[1])*h); B += I*(C.lo[2] + (C.hi[2] - C.lo[2])*h); }
         // 6.18: a dark veil at 15 % (the day sky shows through; at night, the stars and planets) plus the aurora's
         // light, which is as opaque as it is bright
@@ -5160,7 +5162,7 @@ const AstroPanel = (()=>{
     if(!only || only === 'moon'){
       const mo = st.sky.moon, md = d.moon || {};
       const nextFull = (d.phases||[]).find(p => p.name==='Full moon' && p.t > now), nextNew = (d.phases||[]).find(p => p.name==='New moon' && p.t > now);
-      const i = Math.acos(Math.max(-1, Math.min(1, 2*mo.illum - 1)))/DEG;                 // phase angle from the lit fraction
+      const i = Math.acos(clamp11(2*mo.illum - 1))/DEG;                 // phase angle from the lit fraction
       const mag = -12.73 + 0.026*i + 4e-9*Math.pow(i, 4);                                  // Allen's formula
       parts.push(sec(hdr(ICONS.moon(mo), 'Moon', sub('moon', mo.ra, mo.dec)) + grid([
         ['Rise', md.rise!==undefined ? ev(md,'rise') : '—', 'Set', md.set!==undefined ? ev(md,'set') : '—'],
@@ -5169,7 +5171,7 @@ const AstroPanel = (()=>{
         ['Magnitude', num(mag, 1), 'Illumination', (mo.illum*100).toFixed(0)+'%'],
         ['Phase', Sky.moonPhaseName(mo.age), 'Age', (mo.age/360*29.53).toFixed(1)+' days'],
         ['Next new', nextNew ? fdate(nextNew.t) : '—', 'Next full', nextFull ? fdate(nextFull.t) : '—'],
-        ['Distance', fmtDistance(mo.distKm)] ]) + `<div class="emStrip">${EmPage.svg(now)}</div><div class="issMapHint">Tap for the Earth and Moon tracker</div>`));   // 6.96
+        ['Distance', fmtDistance(mo.distKm)] ]) + `<div class="emStrip" role="button" tabindex="0" aria-label="Earth and Moon tracker">${EmPage.svg(now)}</div><div class="issMapHint">Tap for the Earth and Moon tracker</div>`));   // 6.96
     }
     // ── Planets
     for(const pl of st.sky.planets){
@@ -5189,7 +5191,7 @@ const AstroPanel = (()=>{
       if(nx) rows.push(['Next', `${nx.event} on ${fdate(nx.t)}`]);
       rows.push(['Distance', fmtDistance(pl.distAU*AU)]);
       let h = hdr(ICONS[pl.name](pl), S.label, sub(pl.name, pl.ra, pl.dec)) + grid(rows);
-      if(pl.name === 'jupiter') h += `<div class="galStrip" style="padding-top:10px;text-align:center">${galileanSVG(now)}</div><div class="issMapHint">Tap the moons for the tracker</div>`;   // 6.83
+      if(pl.name === 'jupiter') h += `<div class="galStrip" role="button" tabindex="0" aria-label="Jupiter’s moons tracker" style="padding-top:10px;text-align:center">${galileanSVG(now)}</div><div class="issMapHint">Tap the moons for the tracker</div>`;   // 6.83
       parts.push(sec(h));
     }
     // ── 4.44: tap cards for the ISS and a Starlink train
@@ -5609,7 +5611,7 @@ const LocPicker = (()=>{
     const R = Rz(), Z = ZH || H; if(R*2 <= Z) return 0;
     const sMin = (10 - GCY + R)/R, sMax = (Z - 10 - GCY - R)/R;
     const lo = Math.min(sMin, sMax), hi = Math.max(sMin, sMax);
-    return Math.asin(Math.max(-1, Math.min(1, Math.max(lo, Math.min(hi, Math.sin(la))))));
+    return Math.asin(clamp11(Math.max(lo, Math.min(hi, Math.sin(la)))));
   }
   function project(latD, lonD){   // 7.23: Ortho
     const c = centre(), R = Rz(), [X, Y, f] = Ortho.fwd(latD*DEG, lonD*DEG, lon, Math.cos(tilt), Math.sin(tilt));
@@ -6354,7 +6356,7 @@ const LocPicker = (()=>{
       h.classList.toggle('on', on); h.setAttribute('aria-pressed', on); h.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites'); }
     // 4.26: the same city block as the info panel (AstroPanel.cityHTML)
     const t = nowMs(); let sun = {};
-    try{ sun = Astro.sunDay(c.lat, c.lon, Time.localMidnight(c.tz, t)); }catch(_){}
+    try{ const m0 = Time.localMidnight(c.tz, t); sun = Astro.sunDay(c.lat, c.lon, m0, Time.localMidnight(c.tz, m0 + 26*3600000)); }catch(_){}   // 7.33: + the day's real end
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
     const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar, wxFailed: !!(w && w.failed) }, true);
     const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
@@ -7369,9 +7371,9 @@ const IssMap = (()=>{
   /** the map into canvas context g at x, y, w × h (CSS px) */
   /** c: the longitude at the map's centre (0: the usual Greenwich-centred map; 6.78: the tracker can follow the ISS) */
   function draw(g, x, y, w, h, t, c = 0){
-    const wrap = v => wrap180(v), P = (la, lo) => [x + w/2 + wrap(lo - c)/360*w, y + (90 - la)/180*h]; P.W = w;
+    const P = (la, lo) => [x + w/2 + wrap180(lo - c)/360*w, y + (90 - la)/180*h]; P.W = w;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-    const sh = x + w/2 + wrap(-180 - c)/360*w;                                       // where longitude −180 falls; the pictures repeat
+    const sh = x + w/2 + wrap180(-180 - c)/360*w;                                       // where longitude −180 falls; the pictures repeat
     const lp = landPic(); g.imageSmoothingEnabled = true;
     for(const ox of [sh - w, sh]){ if(lp) g.drawImage(lp, ox, y, w, h); else { g.fillStyle = '#12243e'; g.fillRect(ox, y, w, h); } g.drawImage(nightPic(t), ox, y, w, h); }
     g.strokeStyle = 'rgba(255,255,255,0.09)'; g.lineWidth = 1;                       // graticule every 30°
@@ -7381,7 +7383,7 @@ const IssMap = (()=>{
     g.strokeStyle = 'rgba(255,201,60,0.92)'; g.lineWidth = lw; line(g, track(t, t + ORBIT, P));   // 6.79: one orbit — from now, the next one only
     g.fillStyle = 'rgba(255,201,60,0.95)'; for(const hh of hours(t, t + ORBIT)) dot(g, hh.t, P, hh.big ? lw*1.7 : lw, null);   // 7.10: every 15 min, bigger on the hour
     const loc = State.loc; if(loc){ const [hx, hy] = P(loc.lat, loc.lon), r = Math.max(3, w/150);   // you
-      g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = Math.max(1, r*0.35); g.beginPath(); g.arc(hx, hy, r, 0, Math.PI*2); g.fill(); g.stroke(); }
+      youDot(g, hx, hy, r, Math.max(1, r*0.35)); }
     const s = ISS.sub(t); if(s){ const [ix, iy] = P(s[0], s[1]), r = Math.max(6, w/42);                    // the station now
       const gl = g.createRadialGradient(ix, iy, 0, ix, iy, r*1.8); gl.addColorStop(0, 'rgba(255,225,140,0.45)'); gl.addColorStop(1, 'rgba(255,225,140,0)');
       g.fillStyle = gl; g.beginPath(); g.arc(ix, iy, r*1.8, 0, Math.PI*2); g.fill();
@@ -7399,7 +7401,7 @@ const IssMap = (()=>{
     .observe(document.body, { childList:true, subtree:true });
   // a tap on the map opens the full tracker (pointerup: the first tap on iOS must act)
   Tap.on('canvas.issMap', ()=> IssPage.open());   // 7.05
-  return { draw, paint, hours, dot, track, ORBIT, html: '<canvas class="issMap" aria-label="ISS ground track — tap for the full tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
+  return { draw, paint, hours, dot, track, ORBIT, html: '<canvas class="issMap" role="button" tabindex="0" aria-label="ISS ground track — opens the ISS tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
 })();
 
 /* 6.96: TIME CONTROL — shared by the trackers. Collapsed it is one chip ("Now · Time travel", or the date being shown);
@@ -7425,7 +7427,7 @@ const TimeCtl = (()=>{
           <div class="tcSpeed"><input class="tcRange" type="range" min="0" max="4" step="0.001" aria-label="Speed">
             <div class="tcTicks">${NAMES.map((n, i) => `<span style="left:${i*25}%">${n}</span>`).join('')}</div><div class="tcRate"></div></div></div>`;
       host.appendChild(el);
-      const $q = q => el.querySelector(q), date = $q('.tcDate'), play = $q('.tcPlay'), range = $q('.tcRange'), lbl = $q('.tcLbl'), rateEl = $q('.tcRate');
+      const $q = q => el.querySelector(q), date = $q('.tcDate'), play = $q('.tcPlay'), range = $q('.tcRange'), lbl = $q('.tcLbl'), rateEl = $q('.tcRate'), chip = $q('.tcChip');
       let live = true, playing = false, base = 0, wall = 0, sv = +Store.get('tcSpeed', 2), snapped = Math.round(sv) === sv ? sv : -1;
       if(!(sv >= 0 && sv <= 4)) sv = 2;
       range.value = sv;
@@ -7437,11 +7439,12 @@ const TimeCtl = (()=>{
       function paint(){
         const t = now();
         const lt = live ? 'Now · Time travel' : `${Time.fmtDate(tz(), t).replace(/^\w+, /, '')} · ${Time.fmtTime(tz(), t)}${playing ? '  ▶' : ''}`;
-        if(lbl.dataset.t !== lt){ lbl.dataset.t = lt; lbl.innerHTML = fixedDigits(lt); lbl.classList.toggle('sim', !live); }   // 7.19: digits held in place
+        if(lbl.dataset.t !== lt){ lbl.dataset.t = lt; lbl.innerHTML = fixedDigits(lt); lbl.classList.toggle('sim', !live);
+          chip.setAttribute('aria-label', lt + ' — pick a date or play a time-lapse'); }   // 7.33: the label says what's shown   // 7.19: digits held in place
         if(document.activeElement !== date) date.value = toInput(t);
         play.textContent = playing ? '❚❚' : '▶'; play.classList.toggle('on', playing); play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
         $q('.tcNow').classList.toggle('on', live);
-        const rt = rateText(rate(), Math.round(sv) === sv); if(rateEl.dataset.t !== rt){ rateEl.dataset.t = rt; rateEl.innerHTML = fixedDigits(rt); }
+        const rt = rateText(rate(), Math.round(sv) === sv); if(rateEl.dataset.t !== rt){ rateEl.dataset.t = rt; rateEl.innerHTML = fixedDigits(rt); range.setAttribute('aria-valuetext', rt); }   // 7.33: reads as the speed, not a number
       }
       const changed = ()=>{ paint(); onChange && onChange(); };
       $q('.tcChip').addEventListener('click', ()=>{ el.classList.add('open'); changed(); });
@@ -7470,10 +7473,16 @@ function makePage(o){
   let isOpen = false, raf = 0, last = 0;
   const frame = force => { o.draw(force); last = Date.now(); };
   function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop); if(o.busy() || Date.now() - last > o.idleMs) frame(); }
+  let back = null;                                                     // 7.33: where focus was, to give it back on close
+  o.el.setAttribute('aria-modal', 'true');
   function open(){ if(isOpen) return; isOpen = true; o.el.classList.add('open'); StatusBarTone.dark(true);
-    o.onOpen && o.onOpen(); o.layout(); o.ready && o.ready(); frame(true); loop();
-    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
-  function close(){ isOpen = false; o.el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
+    back = document.activeElement; o.onOpen && o.onOpen(); o.layout(); o.ready && o.ready(); frame(true); loop();
+    try{ BodyPopup.close && BodyPopup.close(); }catch(_){}
+    try{ o.closeBtn.focus({ preventScroll: true }); }catch(_){} }
+  function close(){ if(!isOpen) return; isOpen = false; o.el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false);
+    try{ let f = back;                                                 // the panel may have rebuilt it meanwhile: its successor
+      if(f && !f.isConnected && f.classList && f.classList.length) f = document.querySelector('.' + [...f.classList].join('.'));
+      if(f && f.isConnected) f.focus({ preventScroll: true }); }catch(_){} back = null; }
   o.closeBtn.addEventListener('click', close);
   addEventListener('resize', ()=>{ if(isOpen){ o.layout(); frame(true); } });
   Esc.on(o.el, ()=> isOpen, close);   // 7.22
@@ -7502,11 +7511,10 @@ const IssPage = (()=>{
     if(mode === 'free') return freeLon != null ? freeLon : (freeLon = loc ? loc.lon : 0);
     return loc ? loc.lon : 0; }
   // 6.84: switching what stays still glides both views to the new centre, easing in to land (0.9 s, ease-out)
-  const wrap = v => wrap180(v);
   let shown = null, glide = null;
   function centre(t){ const to = target(t);
     if(glide){ const p = Math.min(1, (performance.now() - glide.t0)/900), e = 1 - Math.pow(1 - p, 3);
-      shown = wrap(glide.from + wrap(to - glide.from)*e); if(p >= 1) glide = null; return shown; }
+      shown = wrap180(glide.from + wrap180(to - glide.from)*e); if(p >= 1) glide = null; return shown; }
     return shown = to; }
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(tc.now());   // start from where the views are now
@@ -7520,7 +7528,7 @@ const IssPage = (()=>{
     if(gcv && loc){ const S = Math.round(30*d); gcv.width = gcv.height = S; const q = gcv.getContext('2d'), gi = iconGlobe.canvas({ lat: 0, lon: loc.lon }, S*38/36, t), R = S/2*0.94;
       q.clearRect(0, 0, S, S); q.save(); q.beginPath(); q.arc(S/2, S/2, R, 0, Math.PI*2); q.clip(); q.drawImage(gi, S/2 - gi.width/2, S/2 - gi.height/2); q.restore();
       q.strokeStyle = 'rgba(160,200,255,0.8)'; q.lineWidth = d; q.beginPath(); q.arc(S/2, S/2, R, 0, Math.PI*2); q.stroke();
-      const a = loc.lat*DEG; q.fillStyle = '#ff4a3a'; q.strokeStyle = '#fff'; q.lineWidth = 0.8*d;
+      const a = loc.lat*DEG; q.fillStyle = '#ff5a4a';   /* 7.33: the same red */ q.strokeStyle = '#fff'; q.lineWidth = 0.8*d;
       q.beginPath(); q.arc(S/2, S/2 - R*Math.sin(a), 2.6*d, 0, Math.PI*2); q.fill(); q.stroke(); }
     if(icv){ const S = Math.round(30*d); icv.width = icv.height = S; const q = icv.getContext('2d'); q.clearRect(0, 0, S, S);
       q.save(); q.translate(S/2, S/2); ISS.icon(q, S*0.36, getComputedStyle(icv).color || '#fff'); q.restore(); } }
@@ -7568,7 +7576,7 @@ const IssPage = (()=>{
     for(const hh of IssMap.hours(t, t + ORB)) IssMap.dot(g, hh.t, P, hh.big ? lw*1.7 : lw, p => p[2] < 0);   // 7.10: a dot every 15 min, bigger on the hour (near side)
     { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
       if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
-      g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(h[0], h[1], r, 0, Math.PI*2); g.fill(); g.stroke(); } }
+      youDot(g, h[0], h[1], r, 1.4); } }
     const s = ISS.sub(t);
     if(s && P(s[0], s[1])[2] >= 0){ const p = P(s[0], s[1]), r = Math.max(9, R/14);   // (behind the Earth: not drawn — the facts line says “Far side”)
       g.save();
@@ -7722,7 +7730,7 @@ const EmPage = (()=>{
     stars = null;
   }
   const home = ()=> Location.get();
-  function dot(x, y){ g.fillStyle = '#ff4b3e'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI*2); g.fill(); g.stroke(); }
+  function dot(x, y){ youDot(g, x, y, 3.2, 1.2); }
   /** the Moon with celestial north up (7.30; it was tilted as it stands in your sky, which rocked it once a day in a
       time-lapse): its real face, the lit side toward the Sun, earthshine on the dark side while it's a crescent */
   function moonView(t, fast){
@@ -7768,7 +7776,6 @@ const EmPage = (()=>{
       g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + 2); g.restore(); }
   }
   function facts(mo, m){
-    const met = Units.metric(), km = Math.round(mo.dist/100)*100;
     const txt = `${Sky.moonPhaseName(mo.age)}  ·  ${Math.round(mo.illum*100)}% lit  ·  ${m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon'}  ·  ${Units.dist(mo.dist, 100, true)} away`;
     let fs = lay.W < 400 ? 13 : 15; g.font = `300 ${fs}px Oswald, sans-serif`;
     const w = fixedWidth(g, txt); if(w > lay.W - 24){   // 7.26: the width actually drawn
@@ -8787,9 +8794,8 @@ const AlarmPage = (()=>{
   }
   const angleAt = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left - r.width/2, y = e.clientY - r.top - r.height/2;
     return { deg: (Math.atan2(y, x)/DEG + 90 + 360) % 360, rr: Math.hypot(x, y)/(r.width/2) }; };
-  const wrap = d => wrap180(d);
   cv.addEventListener('pointerdown', e => {
-    const p = angleAt(e), hA = (T % 720)/2, mA = (T % 60)*6, dh = Math.abs(wrap(p.deg - hA)), dm = Math.abs(wrap(p.deg - mA));
+    const p = angleAt(e), hA = (T % 720)/2, mA = (T % 60)*6, dh = Math.abs(wrap180(p.deg - hA)), dm = Math.abs(wrap180(p.deg - mA));
     { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5, R = 0.5 - 6/r.width;
       const onHand = (dh < 30 && p.rr < 0.7) || (dm < 20 && p.rr < 0.95);   // 5.91: a hand over the AM/PM label wins (it pointed down at 5–7 and flipped AM/PM instead of dragging)
       if(!onHand && Math.abs(x) < 0.1 && Math.abs(y - R*0.36) < 0.07){ T = (T + 720) % 1440; digital(); paint(); e.preventDefault(); return; } }   // 5.05: the dial's AM/PM flips too
@@ -8800,7 +8806,7 @@ const AlarmPage = (()=>{
   });
   cv.addEventListener('pointermove', e => {
     if(!drag || e.pointerId !== drag.id) return;
-    const p = angleAt(e), dd = wrap(p.deg - drag.last); drag.last = p.deg;
+    const p = angleAt(e), dd = wrap180(p.deg - drag.last); drag.last = p.deg;
     drag.acc += drag.which === 'h' ? dd*2 : dd/6;             // the hour hand: 2 min per degree; the minute hand: 1/6 min per degree
     const step = Math.trunc(drag.acc); if(step){ drag.acc -= step; T = ((T + step) % 1440 + 1440) % 1440; digital(); }
     paint();
@@ -9161,11 +9167,11 @@ const Facing = (()=>{
    and filled in 200 ms after it stops. Until then the previous values show. */
 let _slowTimer = null;
 function refreshDay(force, quick){
-  const loc = State.loc, t0 = Time.localMidnight(loc.tz, State.now);
+  const loc = State.loc, t0 = Time.localMidnight(loc.tz, State.now), t1 = Time.localMidnight(loc.tz, t0 + 26*3600000);   // 7.33: the real length of the day
   const key = `${loc.lat},${loc.lon},${loc.tz},${t0}`;
   if(force || key !== State.dayKey){
     const prev = State.day;
-    State.day = Astro.sunDay(loc.lat, loc.lon, t0); State.dayKey = key;
+    State.day = Astro.sunDay(loc.lat, loc.lon, t0, t1); State.dayKey = key;
     const noonAz = Astro.sunAltAz(State.day.noon, loc.lat, loc.lon).az;
     State.day.facing = (noonAz > 90 && noonAz < 270) ? 180 : 0;   // sun culminates south → face south
     // Night side: where the night sky (around the point opposite the sun,
@@ -9175,8 +9181,8 @@ function refreshDay(force, quick){
     State.day.nightFacing = decAnti < loc.lat ? 180 : 0;
     const slow = ()=>{
       if(State.dayKey !== key) return;
-      State.day.moon = Sky.moonDay(loc.lat, loc.lon, t0);
-      State.day.planets = Object.fromEntries(Sky.PLANETS.map(n => [n, Sky.planetDay(n, loc.lat, loc.lon, t0)]));
+      State.day.moon = Sky.moonDay(loc.lat, loc.lon, t0, t1);
+      State.day.planets = Object.fromEntries(Sky.PLANETS.map(n => [n, Sky.planetDay(n, loc.lat, loc.lon, t0, t1)]));
       State.day.phases = Sky.nextPhases(t0);
       CeresLive.ensure(State.now);                       // no-op until the date passes 2126
       lastPanel = 0;
@@ -9868,6 +9874,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.33', ['Easier with a keyboard or screen reader: the ISS map, the Jupiter moons strip and the Earth and Moon picture in the info panel can be reached with Tab and opened with Enter; a tracker page puts you on its close button and gives you back where you were; numbers are read as numbers, not digit by digit, and never break across lines; the time-lapse speed is read as its speed.', 'Sunrise, sunset and moonrise on the days the clocks change now look over the real 23- or 25-hour day.', 'Behind the scenes: more duplicate code and style rules merged (no visible change).']],
   ['7.32', ['Earth and Moon tracker: earthshine is brightest on a thin crescent and fades away as the crescent grows, gone well before the quarter; past that the dark part of the Moon is black and hides the stars behind it.']],
   ['7.31', ['Earth and Moon tracker: the view from above now looks down on the plane of the Earth’s orbit, so the Earth shows its 23.4° tilt — the North Pole leans away from the Sun in December and toward it in June, sideways at the equinoxes. In a time-lapse over months you can watch the polar day and night come and go.']],
   ['7.30', ['Earth and Moon tracker: the Moon is shown with north at the top, as on Moon maps, so it no longer rocks once a day in a time-lapse (that rocking was the real turn of the Moon across your sky).', 'Earth and Moon tracker: south of the equator the view from above is now from above the South Pole, as southern maps do (the Moon goes round clockwise, the Sun still to the left), so your place is on the globe like everyone else’s; the hollow marker off the edge is gone.']],
@@ -10140,7 +10147,7 @@ const Clouds = (()=>{
     for(let o = 0; o < oct; o++){ s += amp*noise(x*f + o*17.3, y*f - o*9.1); n += amp; amp *= 0.5; f *= 2.03; }
     return s/n;
   }
-  const mix = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t];
+  const mix = Color.mix;   // 7.33: the one colour mix
 
   /** cloud light and shade colours for an effective sun altitude (+ moonlight 0..1) */
   function tones(alt, moon){   // L lit, S shaded, D the underside of a thick overcast
@@ -10256,7 +10263,7 @@ const Clouds = (()=>{
           const n = fbm(X*2.4 + off.mid[0], Y*3.4 + off.mid[1], 5);
           const a = sstep(tM - 0.05, tM + 0.1, n)*0.9;
           if(a > 0.003){
-            const thick = Math.min(1, Math.max(0, (n - tM)/0.14)); if(atMoon){ mM = a; mT = thick; }
+            const thick = clamp01((n - tM)/0.14); if(atMoon){ mM = a; mT = thick; }
             const c = mix(TM.L, TM.S, 0.2 + 0.55*thick); const lit = mix(c, TM.L, 0.35*sunF);
             R0 = lit[0]*a + R0*(1 - a); G0 = lit[1]*a + G0*(1 - a); B0 = lit[2]*a + B0*(1 - a); A0 = a + A0*(1 - a);
           }
@@ -10270,7 +10277,7 @@ const Clouds = (()=>{
           const deck = sstep(0.82, 1, cl);                           // overcast: a continuous, textured deck
           const a = Math.max(sstep(tL - 0.07, tL + 0.13, n), deck*0.98);
           if(a > 0.003){
-            const thick = Math.min(1, Math.max(0, (n - tL)/0.16)); if(atMoon) mL = a;
+            const thick = clamp01((n - tL)/0.16); if(atMoon) mL = a;
             const shade = deck > 0 ? (1 - deck)*(0.12 + 0.68*thick) + deck*Math.max(0.3, Math.min(1, 0.68 + (n - 0.5)*2.4))
                                    : 0.12 + 0.68*thick;
             const c = mix(TL.L, mix(TL.S, TL.D, deck*0.7), shade);
@@ -11274,7 +11281,7 @@ const Meteors = (()=>{
     const fov = Proj.fov();
     for(let tries = 0; tries < 6; tries++){
       const alt = 15 + Math.random()*60, az = st.face + (Math.random() - 0.5)*fov*0.9;
-      const sep = Math.acos(Math.max(-1, Math.min(1, Math.sin(alt*DEG)*Math.sin(rad.alt*DEG) + Math.cos(alt*DEG)*Math.cos(rad.alt*DEG)*Math.cos((az - rad.az)*DEG))))/DEG;
+      const sep = Math.acos(clamp11(Math.sin(alt*DEG)*Math.sin(rad.alt*DEG) + Math.cos(alt*DEG)*Math.cos(rad.alt*DEG)*Math.cos((az - rad.az)*DEG)))/DEG;
       if(sep < 8) continue;
       const p = skyXY(alt, az, st.face), q = skyXY(rad.alt, rad.az, st.face);
       let dx = p.x - q.x, dy = p.y - q.y; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
