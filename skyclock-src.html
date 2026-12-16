@@ -1015,7 +1015,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.26 · 2026-12-15';
+const BUILD = '7.27 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3786,7 +3786,7 @@ const LocGadget = (()=>{
         + (L.landscape ? 0 : tabH());                          // 5.41: portrait: sit above the INFO tab's row, clear of it
       const gR = 16*s, glowR = (gR + 1)*19/18;
       const x0 = padL, gX = x0 + glowR;
-      const T = TextSize.canvas()*1.6, cityFont0 = `300 ${10*s*T}px Oswald, sans-serif`;   // 6.93: the corner text (and the bell, which copies it) 60 % larger
+      const T = TextSize.canvas()*1.25, TB = TextSize.canvas()*1.6, cityFont0 = `300 ${10*s*T}px Oswald, sans-serif`;   // 6.93: the corner text 60 % larger; 7.27: pulled back to 25 % (the bell keeps 60 %: TB)
       ctx.save(); ctx.font = cityFont0;
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
@@ -3806,7 +3806,7 @@ const LocGadget = (()=>{
       ctx.restore();
       const totalW = cityW + tempW + unitW;
       const lockX = temp ? Math.max(x0, gX - gR) : Math.max(x0, gX - totalW/2);
-      geo = { s, T, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, tempFont, unitFont, cityW, tempW, temp, unit, lockX, textR: lockX + totalW };
+      geo = { s, T, TB, gR, gX, gY, gBot, flagH, flagW, flagTop, cityFont, tempFont, unitFont, cityW, tempW, temp, unit, lockX, textR: lockX + totalW };
       box = { x: x0 - 2, y: flagTop - 2, w: Math.max(gX + flagW, lockX + totalW) - x0 + 6, h: gBot + desc - flagTop + 4 };
       tbox = { x: lockX - 2, y: gBot - 9.5*s*T - 2, w: totalW + 4, h: 9.5*s*T + desc + 4 };   // just the city + temperature text
       LabelLayer.obstacle(box);
@@ -8604,7 +8604,7 @@ const AlarmBell = (()=>{
     const any = Alarms.any, u = UI.t;
     if(!any && u < 0.01) return;
     // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
-    const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.T || 1),
+    const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.TB || geo.T || 1),   // 7.27: the bell keeps its larger size; the times follow the text (lh)
       rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset, x = right - h*0.46;
     const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
@@ -9845,6 +9845,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.27', ['The place, temperature and alarm times in the corners are about 22% smaller again (the alarm bell keeps its larger size).']],
   ['7.26', ['Steadier and quicker, from the second check-over: the info panel no longer rebuilds itself every second (taps on it are surer, and the ISS map stops flickering); the ISS tracker’s time-lapse runs several times faster; every kept picture (Ink colours, the Sun’s surface, bubbles, frost, snow, raindrops, lollipop, the ISS map) is drawn again when you come back to the app.',
     'Numbers held in place in more spots: the time under the dial, the local time and date, the sunrise, sunset and weather in the place picker, and the corner temperature.',
     'Escape and the I key no longer reach behind a full-screen page; the ISS globe levels itself when you leave the hand mode by the tabs; a time-lapse speed set on one tracker is used by the others; the corner globe shows land as soon as it has loaded; info card titles no longer cut off long place names.']],
