@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**6.99**
+- The tracker diagrams are drawn flat, like the sky: each planet and moon a plain disc, its sunlit half bright and the far half dim (no 3D shine). Behind the scenes: retired code removed, including hand-shadow work that ran every frame for nothing.
+
 **6.98**
 - New: the solar system. Tap the Sun’s card for the view from above: the Sun, the eight planets, Ceres and Pluto where they are, on faint lines for their orbits. Inner shows Mercury, Venus, the Earth and its Moon; All reaches out to Pluto. Aa turns the names on or off, and Time travel picks any date or plays a time-lapse.
 
