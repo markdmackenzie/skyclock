@@ -1015,7 +1015,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.27 · 2026-12-15';
+const BUILD = '7.28 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7045,7 +7045,8 @@ const ClockStyles = (()=>{
       // 5.04: with the labels awake, the time in digits just below the dial, in the numerals' colour
       after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
         g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
-        fillFixed(g, `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`, cx, cy + 112*k); A = A0; } },   // 7.26: digits held in place
+        const bR = AlarmBell.dialReach(), ty = cy + Math.max(112*k, bR ? bR + 9*k : 0);   // 7.28: clear of any alarm bells outside the dial
+        fillFixed(g, `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`, cx, ty); A = A0; } },   // 7.26: digits held in place
     // ---- 4.92: digital faces (no hands: draw() is the whole face) ----
     { id:'led', name:'LED', note:'1970s red LED, with the Space Shuttle in orbit', digital:true, seconds:true,
       draw(w){ const hm = hhmm(w), on = '#ff3a1c';
@@ -7172,7 +7173,8 @@ const ClockStyles = (()=>{
       // with the labels awake, the time in digits just below the dial (in the chosen time format)
       after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
         g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
-        fillFixed(g, TimeFmt.hm(w.h, w.m), cx, cy + 112*k); A = A0; } })); }   // 7.26
+        const bR = AlarmBell.dialReach(), ty = cy + Math.max(112*k, bR ? bR + 9*k : 0);   // 7.28: clear of any alarm bells outside the dial
+        fillFixed(g, TimeFmt.hm(w.h, w.m), cx, ty); A = A0; } })); }   // 7.26
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
 
   let cur = Store.get('clockStyle', 'bubble'); if(!ST.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
@@ -8670,7 +8672,15 @@ const AlarmBell = (()=>{
   UI.skipWhen(e => { if(e.target !== canvas || e.button > 0){ downHit = false; return false; }
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     downHit = hit(x, y) && (Alarms.any || UI.t > 0.3); return downHit; });
-  return { draw, hit, get box(){ return box; },
+  /** 7.28: how far below the dial's centre the little dial bells reach (px), or 0 when none will show — for the faces
+      that print the time under the dial. Counts every bell that would be drawn, whatever its angle, so the time sits still. */
+  function dialReach(){
+    const geo = LocGadget.lock; if(!geo || !Alarms.any || ClockStyles.digitalBox) return 0;
+    const now = Date.now(), lap = (ClockStyles.is24 ? 24 : 12)*3600000;
+    if(!Alarms.upcoming().some(al => al.at - now <= (ClockStyles.is24 ? 1 : 2)*lap)) return 0;
+    const bh = 12*geo.s*(geo.TB || geo.T || 1)*0.85/1.6;           // as draw(): its middle on the 108 point, clapper to +0.51 bh
+    return 108*L.R/100 + 0.51*bh; }
+  return { draw, hit, dialReach, get box(){ return box; },
     /** 5.30: keep the sky labels off the bell and its times (last frame's box, registered before the labels are laid out) */
     reserve(){ if(box && (Alarms.any || UI.t > 0.01)) LabelLayer.obstacle(box); }, get downHit(){ return downHit; }, clear(){ downHit = false; } };
 })();
@@ -9845,6 +9855,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.28', ['On the 24 Hour, 24 Hour Simple and 12 Hour Simple faces, the time shown under the dial moves down to make room when alarm bells are around the dial.']],
   ['7.27', ['The place, temperature and alarm times in the corners are about 22% smaller again (the alarm bell keeps its larger size).']],
   ['7.26', ['Steadier and quicker, from the second check-over: the info panel no longer rebuilds itself every second (taps on it are surer, and the ISS map stops flickering); the ISS tracker’s time-lapse runs several times faster; every kept picture (Ink colours, the Sun’s surface, bubbles, frost, snow, raindrops, lollipop, the ISS map) is drawn again when you come back to the app.',
     'Numbers held in place in more spots: the time under the dial, the local time and date, the sunrise, sunset and weather in the place picker, and the corner temperature.',
