@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.58",
+"items": [
+"Date picker: the weekday letters row is gone, so the calendar is a little shorter."
+]
+},
+{
 "build": "7.57",
 "items": [
 "Test bench: the time-lapse number goes from 1 to 60.",

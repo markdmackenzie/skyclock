@@ -1127,7 +1127,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.57 · 2026-12-16';
+const BUILD = '7.58 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10115,6 +10115,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.58', ['Date picker: the weekday letters row is gone, so the calendar is a little shorter.']],
   ['7.57', ['Test bench: the time-lapse number goes from 1 to 60.', 'Date picker: the month-and-year view keeps the calendar’s size (no more jumping), the year sits alone in the top row, ✕ in the corner goes back to the days, and the year spins on the same wheels as the time and the time-lapse number.']],
   ['7.56', ['Test bench: tapping the time-lapse number now opens the same spinning wheel as the alarm’s hours and minutes.', 'Room at the bottom of the bench so its last row clears the phone’s rounded corners.']],
   ['7.55', ['Test bench: tap the time for the alarm’s clock and digits right in the bench (smaller), then ✕ to set it.', 'A little more room between the bench’s rows in portrait.']],
@@ -12495,7 +12496,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     if(calView === 'days'){
       title.textContent = `${Cal.MONTHS[dM]} ${dY}`; title.setAttribute('aria-label', 'Choose the month and year');
       const lead = new Date(Date.UTC(dY, dM, 1)).getUTCDay(), n = dim(dY, dM);
-      let h = '<div class="tcWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="tcGrid">';
+      let h = '<div class="tcGrid">';   // 7.58: no weekday row
       for(let i = 0; i < lead; i++) h += '<span></span>';
       for(let d = 1; d <= n; d++) h += `<button data-day="${d}" class="${d === dD ? 'on' : ''}${tw.y === dY && tw.mo === dM && tw.d === d ? ' today' : ''}">${d}</button>`;
       for(let i = lead + n; i < 42; i++) h += '<button class="tcPad" tabindex="-1" aria-hidden="true" style="visibility:hidden">0</button>';   // 7.57: always six weeks — the footprint never changes
