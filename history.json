@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.60",
+"items": [
+"Number wheels: digits 30% smaller (the rows and width shrink to suit)."
+]
+},
+{
 "build": "7.59",
 "items": [
 "One number wheel everywhere: the alarm’s hours and minutes, the test bench’s time, year and time-lapse number are now the same control with the same look.",

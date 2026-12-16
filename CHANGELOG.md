@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.60**
+- Number wheels: digits 30% smaller (the rows and width shrink to suit).
+
 **7.59**
 - One number wheel everywhere: the alarm’s hours and minutes, the test bench’s time, year and time-lapse number are now the same control with the same look.
 - The number now sits exactly in the middle of the wheel’s gold band.

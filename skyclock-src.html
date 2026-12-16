@@ -1129,7 +1129,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.59 · 2026-12-16';
+const BUILD = '7.60 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10074,6 +10074,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.60', ['Number wheels: digits 30% smaller (the rows and width shrink to suit).']],
   ['7.59', ['One number wheel everywhere: the alarm’s hours and minutes, the test bench’s time, year and time-lapse number are now the same control with the same look.', 'The number now sits exactly in the middle of the wheel’s gold band.', 'Date picker: the year shows as two big digit pairs, like the alarm’s time; tap either for its wheel.']],
   ['7.58', ['Date picker: the weekday letters row is gone, so the calendar is a little shorter.']],
   ['7.57', ['Test bench: the time-lapse number goes from 1 to 60.', 'Date picker: the month-and-year view keeps the calendar’s size (no more jumping), the year sits alone in the top row, ✕ in the corner goes back to the days, and the year spins on the same wheels as the time and the time-lapse number.']],
@@ -12183,12 +12184,12 @@ const NumWheel = (()=>{
    above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or anywhere else) to close.
    Shares the alarm wheel's CSS. PopWheel.open(btn, items, cur, onChange) */
 const PopWheel = (()=>{
-  // 7.59: ONE look everywhere (the alarm's, the standard): 46 px rows, five shown, 44 px digits, at least 84 px wide
-  const WI = 46, WN = 5, FONT = 44, MINW = 84;
+  // 7.59: ONE look everywhere (the alarm's, the standard); 7.60: digits 30% smaller — 31 px on 34 px rows, five shown, 66 px wide
+  const WI = 34, WN = 5, FONT = 31, MINW = 66;
   let cur = null, outside = false;
   function open(btn, items, v, onChange, opts = {}){
     if(cur && cur.btn === btn){ close(); return; } close();
-    const r = btn.getBoundingClientRect(), w = Math.max(r.width + 16, MINW), H = WI*WN;
+    const r = btn.getBoundingClientRect(), w = MINW, H = WI*WN;   // 7.60: one width everywhere
     const wh = NumWheel.make({ items, cur: v, onChange, rowH: WI, rows: WN, loop: opts.loop, onCentre: close });
     const el = wh.el; el.style.fontSize = FONT + 'px'; el.style.width = w + 'px';
     el.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width/2 - w/2)) + 'px';
