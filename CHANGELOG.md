@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**7.03**
+- Behind the scenes: one calendar table for the alarms, one colour table for Jupiter’s moons, and one distance formatter for kilometres and miles.
+
 **7.02**
 - Behind the scenes: one set of weather-code rules (WMO) used by the sky, the glass, the thumbnails and the animations, instead of ten slightly different copies. The weather looks the same.
 

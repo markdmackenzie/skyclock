@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.02 · 2026-12-15';
+const BUILD = '7.03 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4840,14 +4840,18 @@ function drawHubPin(st){
 const Units = {
   metric(){ const u = Store.get('units', null); return u ? u === 'metric' : Store.get('tempUnit', 'F') === 'C'; },
   temp(f){ return f == null ? '—' : Math.round(this.metric() ? (f - 32)*5/9 : f) + '°'; },
-  speed(mph){ return Math.round(this.metric() ? mph*1.609344 : mph); },
+  MI: 1.609344,                                              // km per mile
+  speed(mph){ return Math.round(this.metric() ? mph*this.MI : mph); },
+  /** 7.03: a distance from km, rounded to `step`, in km or miles ('mi', or 'miles' when long) */
+  dist(km, step = 1, long = false){ const m = this.metric(), v = Math.round((m ? km : km/this.MI)/step)*step;
+    return `${v.toLocaleString('en-US')} ${m ? 'km' : long ? 'miles' : 'mi'}`; },
   speedUnit(){ return this.metric() ? 'km/h' : 'mph'; },
   rain(inPerH){ return this.metric() ? (inPerH*25.4).toFixed(1) + '\u00a0mm/h' : inPerH.toFixed(2) + '\u00a0in/h'; },
 };
 const regionNameOf = (()=>{ try{ const dn = new Intl.DisplayNames(['en'], { type:'region' }); return cc => { try{ return dn.of(cc); }catch(_){ return cc; } }; }catch(_){ return cc => cc; } })();
 
 const AstroPanel = (()=>{
-  const AU = 149597870.7, MI = 1.609344;
+  const AU = 149597870.7, MI = Units.MI;
   /** 4.26: "8.99 AU · 836M mi" — AU (beyond the Moon) plus the chosen unit, 3 significant figures */
   function fmtDistance(km){
     if(km == null) return '—';
@@ -5184,7 +5188,7 @@ const AstroPanel = (()=>{
     new ResizeObserver(entries => { const w = Math.round(entries[0].contentRect.width); if(w !== lastW){ lastW = w; lastPanel = 0; } })
       .observe(document.getElementById('astro'));
   }
-  return { render, galileanSVG, fmtDistance, cityHTML, forecastHTML,
+  return { render, galileanSVG, fmtDistance, cityHTML, forecastHTML, MOON_COL,
            renderOne: (st, el, name) => render(st, el, name) };
 })();
 
@@ -7501,7 +7505,7 @@ const IssPage = (()=>{
       const hkm = i ? i.height : 420, kmh = Orbit.speedKmh(hkm), met = Units.metric();
       const behind = P(s[0], s[1])[2] < 0;
       const far = Math.abs(t - Date.now()) > 3*86400e3;   // 6.97: the orbit is only known for days ahead; further out it's a guess
-      const txt = `${far ? 'Estimated · ' : ''}${behind ? 'Far side · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${met ? Math.round(hkm) + ' km' : Math.round(hkm/1.609344) + ' miles'} up  ·  ${met ? (Math.round(kmh/100)*100).toLocaleString('en-US') + ' km/h' : (Math.round(kmh/1.609344/100)*100).toLocaleString('en-US') + ' mph'}`;
+      const txt = `${far ? 'Estimated · ' : ''}${behind ? 'Far side · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${Units.dist(hkm, 1, true)} up  ·  ${(Math.round((met ? kmh : kmh/Units.MI)/100)*100).toLocaleString('en-US')} ${met ? 'km/h' : 'mph'}`;
       g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `300 ${W < 400 ? 13 : 15}px Oswald, sans-serif`; g.textBaseline = 'top';
       fixedText(txt, L_.vert ? W/2 : L_.gx, L_.iy); }
     // 6.80: the divider between the views (the tabs sit on it)
@@ -7545,7 +7549,7 @@ const IssPage = (()=>{
    from Earth, larger. Positions from Meeus ch. 44 (the same as the strip). Time controls come next. */
 const GalPage = (()=>{
   const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d'), face = $('gpFace');
-  const COL = { Io:'#e8c97a', Europa:'#a8c8e0', Ganymede:'#c8b898', Callisto:'#b4c0ce' };
+  const COL = AstroPanel.MOON_COL;   // 7.03: one table
   let isOpen = false, raf = 0, lastDraw = 0, lay = null, dpr = 1;
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });   // 6.97: any date, or a time-lapse
   function layout(){
@@ -7681,7 +7685,7 @@ const EmPage = (()=>{
   }
   function facts(mo, m){
     const met = Units.metric(), km = Math.round(mo.dist/100)*100;
-    const txt = `${Sky.moonPhaseName(mo.age)}  ·  ${Math.round(mo.illum*100)}% lit  ·  ${m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon'}  ·  ${met ? km.toLocaleString('en-US') + ' km' : (Math.round(mo.dist/1.609344/100)*100).toLocaleString('en-US') + ' miles'} away`;
+    const txt = `${Sky.moonPhaseName(mo.age)}  ·  ${Math.round(mo.illum*100)}% lit  ·  ${m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon'}  ·  ${Units.dist(mo.dist, 100, true)} away`;
     let fs = lay.W < 400 ? 13 : 15; g.font = `300 ${fs}px Oswald, sans-serif`;
     const w = g.measureText(txt).width; if(w > lay.W - 24){ fs *= (lay.W - 24)/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit)
     g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top'; g.textAlign = 'center';
@@ -8182,12 +8186,19 @@ const NightDim = (()=>{
        | { kind:'monthly', every:n, mode:'nth', nth:1–4 | -1, dow:0–6, start, end }     …or on the 3rd Thursday / the last Friday
    end = { type:'never' } | { type:'count', count:n } | { type:'until', until:'YYYY-MM-DD' }   (until: that day included)
    All in device local time, like the alarms themselves.                                                         */
+/** 7.03: calendar words and helpers, shared by Repeat and Alarms (device local time) */
+const Cal = {
+  DAYS: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+  MONTHS: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  ymd: d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+  ord: n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th','st','nd','rd'][n % 10] || 'th'),
+  sod: x => { const c = new Date(x); c.setHours(0, 0, 0, 0); return c; }
+};
 const Repeat = (()=>{
-  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], SH = DAYS.map(d => d.slice(0, 3));
-  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const { DAYS, ymd } = Cal, SH = DAYS.map(d => d.slice(0, 3));
   const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
   const dayN = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000);
-  const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th','st','nd','rd'][n % 10] || 'th');
+  const ord = Cal.ord;
   const NTH = { 1:'1st', 2:'2nd', 3:'3rd', 4:'4th', '-1':'last' };
   function matches(r, d, s){
     const dd = dayN(d) - dayN(s); if(dd < 0) return false;
@@ -8283,19 +8294,17 @@ const Alarms = (()=>{
   }
   const fmt = (h, m) => TimeFmt.hm(h, m);                  // 5.34: the Time format setting
   /* 5.34: an alarm can be for a chosen date (a.date = 'YYYY-MM-DD', device local); otherwise it's the next h:m */
-  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const ymd = Cal.ymd;
   const onDate = (date, h, m) => { const [y, mo, d] = date.split('-').map(Number); const t = new Date(y, mo - 1, d, h, m, 0, 0);
     if(t.getHours() !== h) t.setHours(t.getHours(), 0); return t.getTime(); };   // 5.92: spring-forward, as above
   /** when an alarm (or a draft {h, m, date}) would ring next, from now */
   function when(a, from = Date.now()){ if(a.rep) return Repeat.next(a.rep, a.h, a.m, from);   // 5.97: a series (0 when it's over)
     if(a.date){ const t = onDate(a.date, a.h, a.m); if(t > from) return t; } return next(a.h, a.m, from); }
-  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-        MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th','st','nd','rd'][n % 10] || 'th');
+  const { DAYS, MONTHS, ord } = Cal;
   /** 'today', 'tonight' (8 PM–2 AM), 'tomorrow', a weekday for the rest of the week, then 'December 22nd' */
   function dayLabel(t, now = Date.now()){
     const d = new Date(t), n = new Date(now), h = d.getHours();
-    const sod = x => { const c = new Date(x); c.setHours(0, 0, 0, 0); return c; };
+    const sod = Cal.sod;
     const days = Math.round((sod(d) - sod(n))/86400000);
     if(n.getHours() < 2 ? (days === 0 && (h < 2 || h >= 20)) : ((days === 0 && h >= 20) || (days === 1 && h < 2))) return 'tonight';
     if(days === 0) return 'today';
@@ -8307,7 +8316,7 @@ const Alarms = (()=>{
   /** short form for the clock's alarm list: '' within a day, else 'Wed' or 'Dec 22' */
   function dayShort(t, now = Date.now()){
     if(t - now < 86400000) return '';
-    const d = new Date(t), sod = x => { const c = new Date(x); c.setHours(0, 0, 0, 0); return c; }, days = Math.round((sod(d) - sod(new Date(now)))/86400000);
+    const d = new Date(t), sod = Cal.sod, days = Math.round((sod(d) - sod(new Date(now)))/86400000);
     return days <= 6 ? DAYS[d.getDay()].slice(0, 3) : `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
   }
   function native(){
@@ -9779,6 +9788,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.03', ['Behind the scenes: one calendar table for the alarms, one colour table for Jupiter’s moons, and one distance formatter for kilometres and miles.']],
   ['7.02', ['Behind the scenes: one set of weather-code rules (WMO) used by the sky, the glass, the thumbnails and the animations, instead of ten slightly different copies. The weather looks the same.']],
   ['7.01', ['Fixes: the tap feedback on favourites, alarm rows and the animations menu now goes through the app’s haptics (so it will work in the iPhone app); alarm names are escaped like everything else; naming your place no longer asks for city data over open ocean. Behind the scenes: one copy each of a few small helpers.']],
   ['7.00', ['Behind the scenes: the astronomy maths now has one copy of each piece — sidereal time, days since 2000, the satellite position, orbit speed, angle wrapping and the horizon line — instead of up to five. Nothing on screen changes.']],
