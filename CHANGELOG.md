@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.19**
+- Numbers no longer jump as they change: the time-travel date and time, its speed, and the facts under the Earth and Moon views hold every digit in place (as the ISS facts already did).
+
 **7.18**
 - Jupiter’s moons tracker: the names are smaller, and each one grows as its moon swings toward us and shrinks as it goes behind Jupiter — a sense of depth, while the moons stay the size a telescope shows.
 

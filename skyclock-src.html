@@ -37,6 +37,10 @@
   --gold-on: rgba(255,201,60,0.92);
 }
 *{box-sizing:border-box}
+/* 7.19: numbers never jump — every changing number holds each digit in a slot as wide as the widest digit (.dg, from
+   fixedDigits()); and figures are tabular wherever the font has them */
+html{font-variant-numeric:tabular-nums}
+.dg{display:inline-block;width:var(--dgw,0.58em);text-align:center}
 html,body{margin:0;padding:0;background:#000;color:var(--ink);
   font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -247,11 +251,12 @@ html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
 .tcChip{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;height:38px;padding:0 16px;border-radius:19px;cursor:pointer;
   background:var(--pill-bg);border:var(--pill-line);color:rgba(255,225,140,0.95);font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .tcChip svg{flex:none}
+.tcChip .tcLbl.sim{display:inline-block;min-width:14.8em;text-align:left}   /* 7.19: a date and time: a fixed box, so the chip doesn't resize as they run */
 .tcPanel{display:none;background:var(--pill-bg);border:var(--pill-line);border-radius:16px;padding:10px 12px 8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
 .tc.open .tcChip{display:none}
 .tc.open .tcPanel{display:block}
 .tcRow{display:flex;align-items:center;gap:8px}
-.tcDate{flex:1;min-width:0;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);color:#fff;
+.tcDate{font-variant-numeric:tabular-nums;flex:1;min-width:0;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);color:#fff;
   font:inherit;font-size:14px;padding:0 8px;color-scheme:dark}
 .tcBtn{flex:none;height:34px;min-width:40px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);
   color:rgba(255,255,255,0.9);font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -1011,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.18 · 2026-12-15';
+const BUILD = '7.19 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1092,6 +1097,20 @@ const Store = (()=>{
   };
 })();
 /* 5.85: text from outside (place names from the geocoder, saved favorites) is escaped before it goes into HTML */
+/** 7.19: text for the page with every digit in a fixed slot (so changing numbers never shift); see .dg */
+const slotDigits = html => String(html).replace(/(<[^>]*>|&#?\w+;)|(\d)/g, (m, keep, d) => keep || `<span class="dg">${d}</span>`);   // (tags and entities untouched)
+const fixedDigits = t => slotDigits(escHTML(t));
+/** 7.19: canvas text, centred on x (or from x, align 'left'), every digit in a slot as wide as the widest digit */
+function fillFixed(g, str, x, y, align = 'center'){
+  const dw = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width)), ws = [...str].map(c => /\d/.test(c) ? dw : g.measureText(c).width);
+  let px = align === 'left' ? x : x - ws.reduce((a, b) => a + b, 0)/2; const ta = g.textAlign; g.textAlign = 'center';
+  [...str].forEach((c, i) => { g.fillText(c, px + ws[i]/2, y); px += ws[i]; }); g.textAlign = ta;
+}
+/* the digit slot's width for Oswald (measured once the font is in) */
+(document.fonts && document.fonts.ready || Promise.resolve()).then(()=>{ try{
+  const g = document.createElement('canvas').getContext('2d'); g.font = '300 100px Oswald, sans-serif';
+  const w = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width))/100;
+  document.documentElement.style.setProperty('--dgw', w.toFixed(3) + 'em'); }catch(_){} });
 const escHTML = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 /* 5.85: a time zone this browser knows (an unknown one made every frame fail, on every launch) */
 const DEVICE_TZ = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(_){ return 'UTC'; } })();
@@ -5001,10 +5020,10 @@ const AstroPanel = (()=>{
   const num = (v, d) => (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d);
   const hdr = (pic, name, sub) => `<div class="apHdr">${pic || ''}<div class="apName">${esc(name)}</div></div>` + (sub ? `<div class="apSub">${sub}</div>` : '');
   const grid = rows => '<div class="apGrid">' + rows.filter(Boolean).map(r => r.length === 2
-      ? `<div class="apL">${r[0]}</div><div class="apV w">${r[1]}</div>`
+      ? `<div class="apL">${r[0]}</div><div class="apV w">${slotDigits(r[1])}</div>`
       : cols === 2
-        ? `<div class="apL">${r[0]}</div><div class="apV">${nb(r[1])}</div>` + (r[2] ? `<div class="apL">${r[2]}</div><div class="apV">${nb(r[3])}</div>` : '')
-        : `<div class="apL">${r[0]}</div><div class="apV">${nb(r[1])}</div><div class="apL">${r[2]||''}</div><div class="apV">${nb(r[3]||'')}</div>`).join('') + '</div>';
+        ? `<div class="apL">${r[0]}</div><div class="apV">${slotDigits(nb(r[1]))}</div>` + (r[2] ? `<div class="apL">${r[2]}</div><div class="apV">${slotDigits(nb(r[3]))}</div>` : '')
+        : `<div class="apL">${r[0]}</div><div class="apV">${slotDigits(nb(r[1]))}</div><div class="apL">${r[2]||''}</div><div class="apV">${slotDigits(nb(r[3]||''))}</div>`).join('') + '</div>';   // 7.19: values' digits held in place
   const sec = inner => `<div class="apSec">${inner}</div>`;
   const SEP = '<div class="apSep"></div>';
   const coord = (lat, lon) => `${Math.abs(lat).toFixed(2)}°\u00a0${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°\u00a0${lon >= 0 ? 'E' : 'W'}`;
@@ -7236,7 +7255,7 @@ const StylePicker = (()=>{
   function show(){
     const s = ClockStyles.list[i]; ClockStyles.preview(s.id); sizeUI(); secUI(); autoUI();
     $('spName').textContent = s.name;
-    $('spCountN').textContent = `${i + 1} of ${ClockStyles.list.length}`;
+    $('spCountN').innerHTML = fixedDigits(`${i + 1} of ${ClockStyles.list.length}`);   // 7.19
   }
   function step(d){ i = (i + d + ClockStyles.list.length) % ClockStyles.list.length; show(); }
   function open(){
@@ -7385,11 +7404,12 @@ const TimeCtl = (()=>{
       const rebase = ()=>{ base = now(); wall = Date.now(); };
       function paint(){
         const t = now();
-        lbl.textContent = live ? 'Now · Time travel' : `${Time.fmtDate(tz(), t).replace(/^\w+, /, '')} · ${Time.fmtTime(tz(), t)}${playing ? '  ▶' : ''}`;
+        const lt = live ? 'Now · Time travel' : `${Time.fmtDate(tz(), t).replace(/^\w+, /, '')} · ${Time.fmtTime(tz(), t)}${playing ? '  ▶' : ''}`;
+        if(lbl.dataset.t !== lt){ lbl.dataset.t = lt; lbl.innerHTML = fixedDigits(lt); lbl.classList.toggle('sim', !live); }   // 7.19: digits held in place
         if(document.activeElement !== date) date.value = toInput(t);
         play.textContent = playing ? '❚❚' : '▶'; play.classList.toggle('on', playing); play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
         $q('.tcNow').classList.toggle('on', live);
-        rateEl.textContent = rateText(rate(), Math.round(sv) === sv);
+        const rt = rateText(rate(), Math.round(sv) === sv); if(rateEl.dataset.t !== rt){ rateEl.dataset.t = rt; rateEl.innerHTML = fixedDigits(rt); }
       }
       const changed = ()=>{ paint(); onChange && onChange(); };
       $q('.tcChip').addEventListener('click', ()=>{ el.classList.add('open'); changed(); });
@@ -7486,10 +7506,6 @@ const IssPage = (()=>{
     tabs.style.left = lay.tx + 'px'; tabs.style.top = lay.ty + 'px'; tabs.classList.toggle('vert', lay.vert);
   }
   /** 6.82: text with every digit in a fixed slot (the widest digit's), centred on x — so the numbers don't jiggle */
-  function fixedText(str, x, y){
-    const dw = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width)), ws = [...str].map(c => /\d/.test(c) ? dw : g.measureText(c).width);
-    let px = x - ws.reduce((a, b) => a + b, 0)/2; g.textAlign = 'center';
-    [...str].forEach((c, i) => { g.fillText(c, px + ws[i]/2, y); px += ws[i]; }); }
   function draw(){
     const t = tc.now(), loc = State.loc, L_ = lay; if(!loc || !L_) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -7531,7 +7547,7 @@ const IssPage = (()=>{
       const far = Math.abs(t - Date.now()) > 3*86400e3;   // 6.97: the orbit is only known for days ahead; further out it's a guess
       const txt = `${far ? 'Estimated · ' : ''}${behind ? 'Far side · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${Units.dist(hkm, 1, true)} up  ·  ${(Math.round((met ? kmh : kmh/Units.MI)/100)*100).toLocaleString('en-US')} ${met ? 'km/h' : 'mph'}`;
       g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `300 ${W < 400 ? 13 : 15}px Oswald, sans-serif`; g.textBaseline = 'top';
-      fixedText(txt, L_.vert ? W/2 : L_.gx, L_.iy); }
+      fillFixed(g, txt, L_.vert ? W/2 : L_.gx, L_.iy); }
     // 6.80: the divider between the views (the tabs sit on it)
     g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.beginPath();
     if(L_.vert){ g.moveTo(L_.tx, L_.my - 10); g.lineTo(L_.tx, L_.my + L_.mh + 10); } else { g.moveTo(L_.mx, L_.ty); g.lineTo(L_.mx + L_.mw, L_.ty); }
@@ -7711,8 +7727,8 @@ const EmPage = (()=>{
     const txt = `${Sky.moonPhaseName(mo.age)}  ·  ${Math.round(mo.illum*100)}% lit  ·  ${m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon'}  ·  ${Units.dist(mo.dist, 100, true)} away`;
     let fs = lay.W < 400 ? 13 : 15; g.font = `300 ${fs}px Oswald, sans-serif`;
     const w = g.measureText(txt).width; if(w > lay.W - 24){ fs *= (lay.W - 24)/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit)
-    g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top'; g.textAlign = 'center';
-    g.fillText(txt, lay.W/2, lay.factsY);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top';
+    fillFixed(g, txt, lay.W/2, lay.factsY);   // 7.19: digits held in place
   }
   function draw(force){
     if(!lay) return;
@@ -8435,7 +8451,7 @@ const Alarms = (()=>{
     const a = queue[0].a; if(shown === a) return; shown = a;
     $('arLabel').textContent = (a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : '');
     { const rb = ov.querySelector('button[data-a="reset"] small'); if(rb) rb.textContent = a.rep ? 'next one' : dayLabel(next(a.h, a.m)); }   // 5.92: 'tomorrow', or 'today' when it rang early; 5.97: a series goes on to its next time
-    const upd = ()=>{ const d = new Date(); $('arTime').textContent = fmt(d.getHours(), d.getMinutes());
+    const upd = ()=>{ const d = new Date(); $('arTime').innerHTML = fixedDigits(fmt(d.getHours(), d.getMinutes()));   // 7.19
       if(queue.length && queue[0].a === shown) $('arLabel').textContent = (shown.snoozed ? 'Snoozed · ' : '') + (shown.name || 'Alarm') + ' · ' + fmt(shown.h, shown.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : ''); };
     upd(); clearInterval(clockTimer); clockTimer = setInterval(upd, 1000);
     ov.classList.add('open'); document.body.classList.add('alarm-ringing');
@@ -9793,6 +9809,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.19', ['Numbers no longer jump as they change: the time-travel date and time, its speed, and the facts under the Earth and Moon views hold every digit in place (as the ISS facts already did).']],
   ['7.18', ['Jupiter’s moons tracker: the names are smaller, and each one grows as its moon swings toward us and shrinks as it goes behind Jupiter — a sense of depth, while the moons stay the size a telescope shows.']],
   ['7.17', ['Jupiter’s moons tracker: each moon’s name sits on its own line, straight under its moon — Io, Europa, Ganymede, Callisto from the top — so they never collide.']],
   ['7.16', ['Jupiter’s moons tracker: in the view from Earth, Jupiter stays in the middle and the moons swing back and forth around it.']],
@@ -11876,8 +11893,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   }
   function show(){
     const t = nowMs(), loc = Location.get();
-    $b('#tbTime').textContent = Time.fmtDate(tz(), t).replace(/^\w+, /,'') + ' · ' + Time.fmtTime(tz(), t)
-      + ' · sun ' + num1(Astro.sunAltAz(t, loc.lat, loc.lon).alt) + '°';
+    $b('#tbTime').innerHTML = fixedDigits(Time.fmtDate(tz(), t).replace(/^\w+, /,'') + ' · ' + Time.fmtTime(tz(), t)
+      + ' · sun ' + num1(Astro.sunAltAz(t, loc.lat, loc.lon).alt) + '°');   // 7.19: digits held in place
   }
   const num1 = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
   const midnightOfDay = i => Time.localMidnight(tz(), origin + i*DAY + 12*3600000);
