@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.97",
+  "items": [
+   "The time-lapse speed’s number wheel lines up with the bottom of the time controls instead of dipping toward the bottom edge of the screen (where a swipe opens the iPhone’s app switcher). Every pop-up number wheel now keeps clear of that edge."
+  ]
+ },
+ {
   "build": "7.96",
   "items": [
    "Solar system: the time-lapse speed in Settings now shows the speed actually running — it changes as you zoom — and a speed you choose while zoomed in runs at exactly that speed (10 years per second sends the Earth round 10 times a second). It was showing the speed for the whole-system view."
