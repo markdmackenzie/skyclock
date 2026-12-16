@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.68",
+"items": [
+"Test bench: the Under Development banner is gone — the rebuild is done."
+]
+},
+{
 "build": "7.67",
 "items": [
 "Test bench, Weather tab: choosing Fine-tuned in the weather list opens the sliders, starting from the weather that was showing."

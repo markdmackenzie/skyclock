@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.68**
+- Test bench: the Under Development banner is gone — the rebuild is done.
+
 **7.67**
 - Test bench, Weather tab: choosing Fine-tuned in the weather list opens the sliders, starting from the weather that was showing.
 

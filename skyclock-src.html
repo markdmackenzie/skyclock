@@ -455,7 +455,6 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
   background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .tbRange::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:none}
 /* 7.38: the rebuilt bench */
-#testBar .tbDev{margin:-6px calc(-12px - var(--sar)) 6px calc(-12px - var(--sal));padding:3px 0;background:#ffd21f;color:#000;font-family:Oswald,sans-serif;font-size:11px;font-weight:500;letter-spacing:.18em;text-align:center}   /* 7.43: while Marco iterates on the bench */
 #testBar .tbSp{flex:1}
 #testBar .tbDiv{width:1px;height:18px;background:rgba(255,255,255,0.15);margin:0 2px}
 #testBar .tbIco{padding:0 8px;line-height:0;width:32px}
@@ -560,7 +559,6 @@ body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
 body.landscape #testBar{left:auto;right:var(--sideW,0px);top:0;bottom:0;width:var(--benchW,340px);overflow-y:auto;overscroll-behavior:contain;
   padding:calc(8px + var(--sat)) var(--benchPR,12px) calc(10px + var(--sab)) 12px;border-top:none;border-left:1px solid var(--line);background:rgba(0,0,0,0.62)}
-body.landscape #testBar .tbDev{margin:calc(-8px - var(--sat)) calc(-1*var(--benchPR,12px)) 8px -12px;padding-top:calc(3px + var(--sat))}
 body.landscape #tbExit.apX{position:static;flex:none}   /* in the header row (no room kept for it) */
 body.landscape #testBar .tbHead{padding-right:0;flex-wrap:nowrap;gap:5px}
 body.landscape.side-closed #handle{right:calc(var(--sar) + var(--benchW,0px))}
@@ -1130,7 +1128,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.67 · 2026-12-16';
+const BUILD = '7.68 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10075,6 +10073,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.68', ['Test bench: the Under Development banner is gone — the rebuild is done.']],
   ['7.67', ['Test bench, Weather tab: choosing Fine-tuned in the weather list opens the sliders, starting from the weather that was showing.']],
   ['7.66', ['Test bench, Weather tab: the picker fills the row up to Fine-tune; Lightning and the separate temperature button are gone.', 'Fine-tune works again (it did nothing on Live): sliders for temperature, cloud, visibility, rain or snow, wind and humidity — on Live they start from the real readings — and Back to live resets everything.']],
   ['7.65', ['Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom.']],
@@ -12294,7 +12293,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   const bar = document.createElement('div'); bar.id = 'testBar';
   const CHART = '<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="5.5" y="3" width="3" height="9" rx=".6"/><rect x="11" y="0" width="3" height="12" rx=".6"/></svg>';
   const FULL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg>';
-  bar.innerHTML = `<div class="tbDev" role="note">UNDER DEVELOPMENT</div><div class="tbRow tbHead"><span class="tbTitle">TEST BENCH</span><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
+  bar.innerHTML = `<div class="tbRow tbHead"><span class="tbTitle">TEST BENCH</span><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
       <span class="tbSp"></span>${BENCH ? `<button id="tbPerf" class="tbIco" aria-label="Performance chart" title="Performance chart · ${BUILD}">${CHART}</button>`
         + `<button id="tbFull" class="tbIco" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button>`
         + '<button id="tbExit" class="apX" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>' : ''}</div>
