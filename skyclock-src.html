@@ -1018,7 +1018,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.85 · 2026-12-16';
+const BUILD = '7.86 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8338,7 +8338,7 @@ const SolPage = (()=>{
     if(labels){
       const fs = lay.W < 400 ? 11 : 12; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle';
       for(const n of BODIES){ const p = pos[n]; if(!p) continue; const [x, y, o] = p; if(o.r*k < 6 || x < 0 || x > W || y < lay.yTop + 6 || y > lay.yBot - 6) continue;
-        const tx = NAME(n).toUpperCase(), w = g.measureText(tx).width, r = SIZE[n] + (n === 'saturn' ? 6 : 0) + 5;
+        const tx = NAME(n), w = g.measureText(tx).width,   /* 7.86: title case */ r = SIZE[n] + (n === 'saturn' ? 6 : 0) + 5;
         // outward from the Sun first, then the other side, above, below
         const out = x >= cx;
         const tries = [[out ? x + r : x - r - w, y], [out ? x - r - w : x + r, y], [x - w/2, y - r - fs*0.6], [x - w/2, y + r + fs*0.6]];

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.86**
+- Solar system view: the planets’ names in title case, not capitals.
+
 **7.85**
 - Earth and Moon (“Seen from above the South Pole”) and the ISS tracker (“Far side”, “Estimated”): their notes are no longer in capitals.
 

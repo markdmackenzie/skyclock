@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.86",
+  "items": [
+   "Solar system view: the planets’ names in title case, not capitals."
+  ]
+ },
+ {
   "build": "7.85",
   "items": [
    "Earth and Moon (“Seen from above the South Pole”) and the ISS tracker (“Far side”, “Estimated”): their notes are no longer in capitals."
