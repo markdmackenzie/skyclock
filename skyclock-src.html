@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.14 · 2026-12-15';
+const BUILD = '7.15 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7582,8 +7582,9 @@ const GalPage = (()=>{
     const land = W >= H*1.15, cap = 22;
     let o, f;
     if(land){ const side = Math.min(ah - cap, aw*0.5); o = { x: x0, y: top + (ah - cap - side)/2, s: side }; f = { x: x0 + side + pad, y: top, w: aw - side - pad, h: ah - cap }; }
-    else { const fh = Math.min(aw*0.32, 150), side = Math.min(aw, ah - fh - 2*cap - pad); o = { x: x0 + (aw - side)/2, y: top + Math.max(0, (ah - side - fh - 2*cap - pad)/2), s: side };
-      f = { x: x0, y: o.y + side + cap + pad, w: aw, h: fh }; }
+    else {   // 7.15: stacked — the view from Earth on top, the view from above below it, so the Sun's glow (at the bottom) belongs to it alone
+      const fh = Math.min(aw*0.32, 150), side = Math.min(aw, ah - fh - 2*cap - pad), y0 = top + Math.max(0, (ah - side - fh - 2*cap - pad)/2);
+      f = { x: x0, y: y0, w: aw, h: fh }; o = { x: x0 + (aw - side)/2, y: y0 + fh + cap + pad, s: side }; }
     lay = { o, f };
     Object.assign(cv.style, { left: o.x + 'px', top: o.y + 'px', width: o.s + 'px', height: o.s + 'px' }); cv.width = cv.height = Math.round(o.s*dpr);
     // 6.97: the Sun, off the bottom of the overhead view (on Earth's side): a warm glow on the page itself
@@ -9786,6 +9787,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.15', ['Jupiter’s moons, stacked: the view from Earth is on top and the view from above below it, so the Sun’s glow at the bottom belongs only to the view from above.']],
   ['7.14', ['The Moon in the sky is bright again, as the real one is at dusk and by day (the new face had made it a dull grey).']],
   ['7.13', ['The Moon’s terminator: the sunlit side now fades straight into the earthshine-grey of the dark side, with no black band between them.']],
   ['7.12', ['Earth and Moon, landscape: the view from above is on the left with the Sun’s glow at the left edge, and the big Moon on the right.']],
