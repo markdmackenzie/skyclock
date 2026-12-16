@@ -1,5 +1,14 @@
 [
  {
+  "build": "7.89",
+  "items": [
+   "The solar system tracker, rebuilt and opened at last: tap the picture in the Sun’s card (in the panel, or after tapping the Sun in the sky).",
+   "Four views at once — the whole system from above (zoom in eight steps from Pluto’s orbit to Mercury’s, pinch, drag, a corner map of where you are), the inner planets from above with the Earth’s Moon, and two edge-on views like Jupiter’s view from Earth. Tap a small view to swap it into the main spot; one button shows a view alone.",
+   "Its time-lapse adds weeks, months and years, with two remembered speeds: 1 year per second for the whole system, 1 week per second for the inner planets.",
+   "Marked UNDER DEVELOPMENT while it’s being tried out."
+  ]
+ },
+ {
   "build": "7.88",
   "items": [
    "About this app uses American spelling throughout, like the rest of the app."
