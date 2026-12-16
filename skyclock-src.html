@@ -1131,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.75 · 2026-12-16';
+const BUILD = '7.76 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8327,8 +8327,9 @@ const EmPage = (()=>{
     // behind the rim for part of the day in some seasons)
     const h = home(), P = Ortho.fwd(h.lat*DEG, h.lon*DEG, lonC*DEG, ct, st);
     if(P[2] >= 0){ const px = P[0]*Re, py = -P[1]*Re, c = Math.cos(rot), sn = Math.sin(rot); dot(cx + px*c - py*sn, cy + px*sn + py*c); }
-    if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
-      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + 2); g.restore(); }
+    // 7.76: the note goes under this view (above it, it read as being about the big Moon over it)
+    if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + s - 2); g.restore(); }
   }
   const PHASES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => Sky.moonPhaseName(a + 1));
   // 7.75: phase · % lit · age · distance (no altitude: it's for a place the page doesn't show), spread across the

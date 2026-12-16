@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.76**
+- Earth and Moon: “Seen from above the South Pole” sits under the Earth-and-Moon view, so it can’t be read as being about the big Moon above it.
+
 **7.75**
 - Earth and Moon: the facts are the phase, % lit, the Moon’s age and its distance (not its height in your sky — the page doesn’t show where you are). The phase lines up with the left edge of the time controls, the distance with the right, and the dots between never move.
 - Trackers: the time row puts Now (or the date and time) at the left edge and TIME TRAVEL ▶ Settings at the right; no divider. More room between the facts and the time controls.
