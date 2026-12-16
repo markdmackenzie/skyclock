@@ -254,10 +254,10 @@ html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
 .tc .tcFull{display:none;position:relative}
 .tc.open .tcFull{display:block} .tc.open .tcMini{display:none}
 .tc:not(.open){width:auto;max-width:calc(100% - 16px);padding:0;background:none;border:none;box-shadow:none}   /* 7.70: folded: just the words and the button, no wrapper */
-.tcMini{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tcMini{display:flex;align-items:baseline;gap:8px;white-space:nowrap}   /* 7.74: every word on one baseline, whatever the button around it */
 .tcState{font-family:Oswald,sans-serif;font-weight:300;font-size:16px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 7.73: condensed, so the row fits */
 .tcState.sim{display:inline-block}
-.tcMini .tcDiv{width:1px;height:18px;background:rgba(255,255,255,0.3);margin:0 2px}
+.tcMini .tcDiv{width:1px;height:18px;background:rgba(255,255,255,0.3);margin:0 2px;align-self:center}
 .tcTT{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 .tc .tcPlayM,.tc .tcSet{width:34px;height:32px;padding:0;font-size:13px;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center}
 .tc .tcSet{width:auto;padding:0 12px}
@@ -1130,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.73 · 2026-12-16';
+const BUILD = '7.74 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7934,7 +7934,9 @@ const TimeCtl = (()=>{
     return `${exact ? '' : '≈ '}${v} ${u}${v === 1 ? '' : 's'} per second`;
   }
   // 7.71: each tracker keeps its own speed (keyed by its page), and opens at the last one it used
-  const savedSpeed = key => { const v = Store.get(key, null); return v && v.n >= 1 && SpeedCtl.UNITS.some(x => x[0] === v.u) ? v : { n: 1, u: 'minute' }; };
+  // 7.74: each tracker's starting speed, until it's changed there (then the last one used, always)
+  const DEFAULT = { issPage: { n: 2, u: 'minute' }, galPage: { n: 2, u: 'hour' }, emPage: { n: 6, u: 'hour' } };
+  const savedSpeed = key => { const v = Store.get(key, null); return v && v.n >= 1 && SpeedCtl.UNITS.some(x => x[0] === v.u) ? v : (DEFAULT[key.replace('tcSpd.', '')] || { n: 1, u: 'minute' }); };
   return { STOPS, NAMES, rateOf, rateText,
     make(host, onChange){
       // 7.70: collapsed (as it opens) it's a pill — "Now" or the date and time being shown, and Time travel to open the

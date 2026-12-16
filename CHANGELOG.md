@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.74**
+- Trackers: the words in the time row (Now or the date and time, TIME TRAVEL, Settings) sit on one baseline.
+- Trackers start at their own time-lapse speed until you change it: ISS 2 minutes per second, Jupiter’s moons 2 hours, Earth and Moon 6 hours.
+
 **7.73**
 - Trackers: folded, the time controls are one row — Now (or the date and time shown) │ TIME TRAVEL ▶ Settings. Play runs a time-lapse at that tracker’s last speed (and becomes pause); Settings opens the speed, date and time.
 
