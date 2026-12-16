@@ -441,6 +441,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 /* 6.31: the bench closes with the same × box as the other panels, top right */
 #tbExit.apX{position:static;flex:none;margin:0}   /* 7.64: in the header row in portrait too (it was pinned 28 px down and drifted off the row) */
 #testBar .tbHead{padding-right:0;flex-wrap:nowrap}   /* 7.64: (the × is in the row now) */
+@media (max-width:360px){ #testBar .tbHead{gap:3px} #testBar .tbTitle{letter-spacing:.06em;margin-right:0} #testBar .tbHead [data-tab]{padding:0 6px} #testBar .tbHead .apX,#testBar .tbHead #tbPerf,#testBar .tbHead #tbFull{width:30px} }   /* (a 320-wide phone)*/
 #testBar button,#testBar select{padding:0 9px;font-size:12px;white-space:nowrap;height:28px;box-sizing:border-box}   /* 7.46: every button as tall as the × (28) */
 #testBar button{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #testBar .tbDTb,#testBar .tcGrid button{height:auto}   /* (the date and time readouts, and the calendar's days, keep their own size) */
