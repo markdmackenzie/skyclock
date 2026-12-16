@@ -513,7 +513,6 @@ body.bench-full #testBar,body.bench-full #handle{display:none !important}
   color:rgba(255,200,120,0.55);pointer-events:none;line-height:1.5}
 #tbMini span{color:rgba(255,255,255,0.3);letter-spacing:.04em;font-size:10px}
 body.bench-full #tbMini{display:block}
-#tbEvents{color:var(--ink-dim);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:11px}
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
@@ -1087,7 +1086,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.46 · 2026-12-16';
+const BUILD = '7.47 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10061,6 +10060,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.47', ['Test bench: the time-of-day slider (with the day’s sky colours, sunrise and sunset) is gone — the time wheel does that job.']],
   ['7.46', ['Test bench: every button is now the same height as the close button.']],
   ['7.45', ['In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open.']],
   ['7.44', ['Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.', 'The date and time wheels run the full width; under them, one row: Now, Day, Twilight, Night, Moonlit and Next ISS (Today is gone).']],
@@ -12140,8 +12140,6 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
         <button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS</button></div>
       <div class="tbRow tbDateRow"><div class="tbMore"><button id="tbAll" title="Draw stars even in daylight">Daylight stars</button><button id="tbLabels" title="Always show planet and star names">Labels</button></div></div>
-      <input id="tbSlider" class="tbRange" type="range" min="0" max="1439" step="1" value="720" aria-label="Time of day">
-      <div id="tbEvents"><span>12 AM</span><span id="tbEv"></span><span>12 AM</span></div>
       <div class="tbRow tbLapse"><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button>
         <div class="tbSpeedBox"><input id="tbSpeed" class="tbSpeedR" type="range" min="0" max="4" step="0.001" aria-label="Time-lapse speed">
           <div class="tbTicks">${TimeCtl.NAMES.map(n => `<span>${n}</span>`).join('')}</div></div></div>
@@ -12189,26 +12187,13 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   bar.querySelectorAll('[data-tab]').forEach(x => x.addEventListener('click', ()=> setTab(x.dataset.tab)));
 
   // ── time
-  const hourS = $b('#tbSlider'), dateB = $b('#tbDateB'), timeB = $b('#tbTimeB'), dateS = $b('#tbDateS'), timeS = $b('#tbTimeS'), calEl = $b('#tbCal');
-  let sim = false, paintedDay = null, light = null;
+  const dateB = $b('#tbDateB'), timeB = $b('#tbTimeB'), dateS = $b('#tbDateS'), timeS = $b('#tbTimeS'), calEl = $b('#tbCal');
+  let sim = false, light = null;
   const tz = ()=> Location.get().tz;
   /** local midnight of a calendar date (y-m-d) at the place, then + minutes */
   const atLocal = (ymd, mins) => { const a = Date.parse(ymd + 'T12:00:00Z'); if(isNaN(a)) return null; return Time.localMidnight(tz(), a - Time.offsetMs(tz(), a)) + mins*60000; };
-  function paintDay(t0){
-    if(paintedDay === t0) return; paintedDay = t0;
-    const loc = Location.get(), stops = [];
-    for(let m=0; m<=1440; m+=20){
-      const c = skyColors(Astro.sunAltAz(t0 + m*60000, loc.lat, loc.lon).alt);
-      stops.push(`${Color.css(Color.mix(c.zen, c.hor, 0.6))} ${(m/1440*100).toFixed(2)}%`);
-    }
-    hourS.style.setProperty('--tbTrack', `linear-gradient(90deg, ${stops.join(',')})`);
-    const day = Astro.sunDay(loc.lat, loc.lon, t0, Time.localMidnight(loc.tz, t0 + 26*3600e3)), f = t => t==null ? '—' : Time.fmtTime(loc.tz, t);
-    $b('#tbEv').innerHTML = slotDigits(day.polar ? (day.polar==='day' ? 'Sun up all day' : 'Sun down all day')
-      : `↑ ${f(day.rise)}   noon ${f(day.noon)}   ↓ ${f(day.set)}`);
-  }
   function sync(t){
-    const w = Time.wall(tz(), t); hourS.value = w.h*60 + w.m;
-    paintDay(Time.localMidnight(tz(), t)); paintDT(t);
+    paintDT(t);   // 7.47: (the time-of-day slider is gone)
   }
   function markLight(){ bar.querySelectorAll('[data-light]').forEach(x => x.classList.toggle('on', x.dataset.light === light)); }
   function apply(){
@@ -12225,10 +12210,6 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   function goTo(t){ sim = true; Sim.t = t; sync(t); apply(); }
 
   // the time of day
-  hourS.addEventListener('input', ()=>{
-    manual(); const base = sim ? nowMs() : Date.now();
-    goTo(Time.localMidnight(tz(), base) + (+hourS.value)*60000);
-  });
   // 7.42: THE DATE AND THE TIME — each a readout to tap (the date: a calendar; the time: the alarm's clock and digits)
   // over a strip to slide: the date strip runs about two months across, a click a day and a bump a month; the time
   // strip a whole day across, a click an hour and a bump at midnight. Both move the time without end either way.
@@ -12323,11 +12304,6 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     Sim.hideMin = (playing && rate() > 3600*1.01) || date;
     Sim.hideSec = playing || date || hour;
   }
-  function scrubbed(kind){ scrubKind = kind; clearTimeout(scrubTimer); scrubTimer = setTimeout(()=>{ scrubKind = null; updateHands(); }, 500); updateHands(); }
-  hourS.addEventListener('pointerdown', ()=>{ held.hour = true; updateHands(); });
-  { const up = ()=>{ held.hour = false; scrubKind = null; clearTimeout(scrubTimer); updateHands(); };
-    hourS.addEventListener('pointerup', up); hourS.addEventListener('pointercancel', up); hourS.addEventListener('lostpointercapture', up); }
-  hourS.addEventListener('input', ()=> scrubbed('hour'));
 
   // the time-lapse: forward only, from wherever the time is; the trackers' speed scale and their saved speed (one speed)
   const playBtn = $b('#tbPlay'), speedR = $b('#tbSpeed'), rateEl = $b('#tbRate');
@@ -12456,7 +12432,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       const v = Store.get('wxTest', 'live'); sel.value = v === 'live' || Wx.PRESETS[+v] ? v : 'live'; choose(sel.value);
       if(!BENCH && CONFIG.weatherTest && !CONFIG.testBar){ const l = Store.get('wxLight', 'day'); if(l !== 'live') setLight(l); }   // old weather page
     },
-    relocate(){ paintedDay = null; if(!light){ sync(nowMs()); apply(); } else setLight(light); },
+    relocate(){ if(!light){ sync(nowMs()); apply(); } else setLight(light); },
     get full(){ return isFull; }
   };
 })();

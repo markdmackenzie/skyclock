@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.47**
+- Test bench: the time-of-day slider (with the day’s sky colours, sunrise and sunset) is gone — the time wheel does that job.
+
 **7.46**
 - Test bench: every button is now the same height as the close button.
 

@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.47",
+"items": [
+"Test bench: the time-of-day slider (with the day’s sky colours, sunrise and sunset) is gone — the time wheel does that job."
+]
+},
+{
 "build": "7.46",
 "items": [
 "Test bench: every button is now the same height as the close button."
