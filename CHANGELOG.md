@@ -6,6 +6,14 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.38**
+- The test bench, rebuilt for everyone: a date field for any year and a dial (a month a turn, a click a day); the time-of-day slider coloured like the sky; a time-lapse with the trackers’ five-stop speed slider, forward only, from any date; Live, Today and the Day, Twilight, Night and Moonlit lights; Next ISS pass; Daylight stars and Labels.
+- Weather in the bench: each condition (‹ ›), a temperature you can set (tap the number), Fine-tune, a Lightning button and any meteor shower at its peak.
+- Full screen in the bench: the controls go and a faint corner readout says it’s the bench; a tap brings them back. The performance chart stays a small icon. A note says nothing set in the bench is kept.
+- The place is now the clock’s own location picker (the bench’s city list is gone), and the one-year date slider is gone.
+- Each tracker (ISS, Jupiter’s moons, Earth and Moon) has a flask button that opens it in the test bench, and leaving the bench goes back to it. In the bench, a tracker starts at the bench’s time.
+- No ISS before November 1998, when its first part went up.
+
 **7.37**
 - The orbit lines in the views from above (Jupiter’s moons, the Earth and Moon, and the solar system to come) are thinner and fainter.
 
