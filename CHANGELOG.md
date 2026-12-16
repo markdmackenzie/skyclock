@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.84**
+- Jupiter’s moons tracker: the view from above names its moons (and “To Earth”) in title case, like the view from Earth, instead of capitals.
+
 **7.83**
 - Jupiter’s moons tracker: the names in the view from Earth are twice as big; in the view from above they’re two-thirds the size.
 

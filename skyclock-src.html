@@ -1018,7 +1018,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.83 · 2026-12-16';
+const BUILD = '7.84 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8122,7 +8122,7 @@ const GalPage = (()=>{
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux*hl*0.6, y1 - uy*hl*0.6); g.stroke();
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux*hl - uy*hw, y1 - uy*hl + ux*hw); g.lineTo(x1 - ux*hl + uy*hw, y1 - uy*hl - ux*hw); g.closePath(); g.fill();
       g.font = '300 10px Oswald, sans-serif'; g.textBaseline = 'middle'; g.textAlign = ux >= 0 ? 'left' : 'right'; g.fillStyle = 'rgba(150,195,255,0.8)';
-      g.fillText('TO EARTH', (x0 + x1)/2 + (ux >= 0 ? 7 : -7), (y0 + y1)/2); }
+      g.fillText('To Earth', (x0 + x1)/2 + (ux >= 0 ? 7 : -7), (y0 + y1)/2); }
     // Jupiter: lit on the Sun's side (below)
     flatBody(g, C, C, jr, [222,188,146], Math.PI/2);                   // 6.99: flat, sunlit half toward the Sun (down)
     // the moons: x = r·sin(u_sun), y = +r·cos(u_sun) — from above with the Sun down (6.83–6.96: from below, Sun up)
@@ -8133,7 +8133,7 @@ const GalPage = (()=>{
       // 7.79: the name centred just under its moon, always (it used to jump from side to side as the moon crossed the
       // middle); no collision avoidance for now — Marco wants to see it run first
       g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 7.5 : 9}px Oswald, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';   // 7.83: ⅔ the size (was 11/13)
-      g.fillText(m.name.toUpperCase(), x, y + mr + 3); g.globalAlpha = 1; }
+      g.fillText(m.name, x, y + mr + 3); g.globalAlpha = 1; }   // 7.84: title case, as in the view from Earth (no more capitals)
   }
   function draw(){ if(!lay) return; const t = tc.now(); overhead(t);
     const svg = AstroPanel.galileanSVG(t, true); if(face.innerHTML !== svg) face.innerHTML = svg;   // 7.16: Jupiter stays put
