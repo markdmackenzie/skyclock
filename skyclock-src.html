@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.24 · 2026-12-15';
+const BUILD = '7.25 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3604,6 +3604,7 @@ const Wx = (()=>{
     P('Thunderstorm, slight hail', 96, 90, 85, 75, 3, 15, 28, 90),
     P('Thunderstorm, heavy hail', 99, 95, 90, 80, 1, 25, 35, 92),
   ];
+  const group = WMO.group;                           // 7.25: up here — after the return (7.02) it never ran, and every weather change threw
   let override = null;                               // null = live data
   const BLEND_MS = 20000; let shown = null, from = null, t0 = 0, rawKey = '', rawAt = 0;
   const total = o => Math.round(Math.max(o.cloudLow, o.cloudMid*0.8, o.cloudHigh*0.5));
@@ -3649,7 +3650,6 @@ const Wx = (()=>{
     } else { out.fade = 2*u - 1; }
     shown = out; return out;
   }
-  const group = WMO.group;
 })();
 
 const LocGadget = (()=>{
@@ -9813,6 +9813,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.25', ['Fixed: whenever live weather changed (every update, or a new place), the clock face vanished for about 20 seconds — a mistake in 7.02.']],
   ['7.24', ['Behind the scenes: one sunrise/sunset solver for the Sun, Moon and planets (the Sun had its own copy); the times are unchanged.']],
   ['7.23', ['Behind the scenes: one copy of the globe’s projection maths for the location picker and the ISS tracker.']],
   ['7.22', ['Escape closes only the topmost window (an info card over the panel, a page over the picker) instead of several at once.']],
