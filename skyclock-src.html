@@ -49,6 +49,9 @@ html,body{margin:0;padding:0;background:#000;color:var(--ink);
 #safeProbe{position:fixed;visibility:hidden;pointer-events:none;
   padding:var(--sat) var(--sar) var(--sab) var(--sal);top:0;left:0}
 
+/* 7.70: nothing in the app selects by accident (a press or drag on a control was picking up text and iOS's Copy/Look Up menu); typing fields still can */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #stage{display:block;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}   /* 7.33: one rule (was three; the later touch-action:none always won) */
 body.panning,body.panning #stage{cursor:grabbing;user-select:none;-webkit-user-select:none}
 /* ── Both orientations behave the same (3.52): the clock fills the screen;
@@ -250,11 +253,11 @@ html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
   background:var(--pill-bg);border:var(--pill-line);border-radius:16px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
 .tc .tcFull{display:none;position:relative}
 .tc.open .tcFull{display:block} .tc.open .tcMini{display:none}
-.tc:not(.open){width:auto;max-width:calc(100% - 16px);border-radius:20px;padding:4px 4px 4px 16px}
+.tc:not(.open){width:auto;max-width:calc(100% - 16px);padding:0;background:none;border:none;box-shadow:none}   /* 7.70: folded: just the words and the button, no wrapper */
 .tcMini{display:flex;align-items:center;gap:12px;white-space:nowrap}
-.tcState{font-size:14px;color:#fff;letter-spacing:.02em}
-.tcState.sim{display:inline-block;min-width:11.6em}   /* a date and time: a fixed box, so the pill doesn't resize as they run */
-.tc .tcGo{height:30px;border-radius:15px;padding:0 14px;font-size:13px}
+.tcState{font-size:15px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
+.tcState.sim{display:inline-block}
+.tc .tcGo{height:32px;border-radius:16px;padding:0 14px;font-size:13px;background:var(--pill-bg);border:var(--pill-line)}
 .tc .tcMin{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:44px;height:20px;padding:0;border-radius:10px 10px 0 0;
   border:var(--pill-line);border-bottom:none;background:var(--pill-bg);color:rgba(255,255,255,0.8)}   /* ⌄ on the panel's top edge */
 .tc.lifted{background:rgba(8,12,20,0.95)}   /* over the view: solid enough to read */
@@ -1122,7 +1125,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.69 · 2026-12-16';
+const BUILD = '7.70 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7734,6 +7737,23 @@ const SpeedCtl = (()=>{
      ids         true: the bench's element ids (its tests use them) */
 const DTRow = (()=>{
   const DAY = 86400000, DATE_SPAN = 60;                              // days across the date wheel
+  // 7.70: dates and times that never shift as they change, for any element (measured in its own font): the month in
+  // a slot as wide as the widest month, the day and the hour in two-digit slots, AM/PM as wide as the wider of the two
+  const slotW = {};
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> { for(const k in slotW) delete slotW[k]; });
+  function widest(el, key, list){
+    const k = getComputedStyle(el).font + '|' + key; if(slotW[k]) return slotW[k];
+    const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; el.appendChild(m);
+    let w = 0; for(const t of list){ m.textContent = t; w = Math.max(w, m.getBoundingClientRect().width); } m.remove();
+    return w > 0 ? (slotW[k] = Math.ceil(w + 1)) : 0; }
+  const slot = (w, html, al) => `<span class="tbSl" style="display:inline-block;white-space:nowrap;width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
+  const dg2 = 'calc(2*var(--dgw,0.58em))', two = html => `<span class="tbSl" style="display:inline-block;width:${dg2};text-align:right">${html}</span>`;
+  const lockDate = (el, w) => slot(widest(el, 'mo', Cal.MONTHS.map(m => m.slice(0, 3))), escHTML(Cal.MONTHS[w.mo].slice(0, 3)), 'right') + ' '
+    + two(fixedDigits(String(w.d))) + ', ' + fixedDigits(String(w.y));
+  function lockTime(el, tm){
+    const m = /^(\d+)(:\d\d)(.*)$/.exec(tm); if(!m) return fixedDigits(tm);
+    const ap = m[3].trim();
+    return two(fixedDigits(m[1])) + fixedDigits(m[2]) + (ap ? ' ' + slot(widest(el, 'ap', ['AM', 'PM', 'am', 'pm']), escHTML(ap), 'left') : ''); }
   const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   function make(o){
     const tz = o.tz, relayout = o.relayout || (()=>{}), I = (id, cls) => o.ids ? `id="${id}" class="${cls}"` : `class="${cls}"`;
@@ -7756,22 +7776,9 @@ const DTRow = (()=>{
     const daysOn = (t, n) => { const w = Time.wall(tz(), t); return Time.localMidnight(tz(), Time.localMidnight(tz(), t) + n*DAY + 12*3600e3) + (w.h*60 + w.m)*60000 + w.s*1000; };
 
     // the readouts: the month in a slot as wide as the widest month, the day and the hour in two-digit slots,
-    // AM/PM in a slot as wide as the wider of the two; every digit held (7.61)
-    const slotW = {};
-    function widest(btn, key, list){
-      if(slotW[key]) return slotW[key];
-      const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; btn.appendChild(m);
-      let w = 0; for(const t of list){ m.textContent = t; w = Math.max(w, m.getBoundingClientRect().width); } m.remove();
-      return w > 0 ? (slotW[key] = Math.ceil(w + 1)) : 0; }
-    const slot = (w, html, al) => `<span class="tbSl" style="width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
-    const dg2 = 'calc(2*var(--dgw,0.58em))';
-    const lockedDate = w => slot(widest(dateB, 'mo', Cal.MONTHS.map(m => m.slice(0, 3))), escHTML(Cal.MONTHS[w.mo].slice(0, 3)), 'right') + ' '
-      + `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(String(w.d))}</span>, ` + fixedDigits(String(w.y));
-    function lockedTime(tm){
-      const m = /^(\d+)(:\d\d)(.*)$/.exec(tm); if(!m) return fixedDigits(tm);
-      const ap = m[3].trim(), apW = ap ? widest(timeB, 'ap', ['AM', 'PM', 'am', 'pm']) : 0;
-      return `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(m[1])}</span>${fixedDigits(m[2])}` + (ap ? ' ' + slot(apW, escHTML(ap), 'left') : ''); }
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> { for(const k in slotW) delete slotW[k]; dateB.dataset.t = timeB.dataset.t = ''; });
+    // AM/PM in a slot as wide as the wider of the two; every digit held (7.61; 7.70: shared, see lockDate/lockTime)
+    const lockedDate = w => lockDate(dateB, w), lockedTime = tm => lockTime(timeB, tm);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> { dateB.dataset.t = timeB.dataset.t = ''; });
 
     // the wheels turn only under a finger: each takes out of its turn every change it didn't make itself (7.63)
     const hold = { date: 0, time: 0 }; let lastT = null;
@@ -7878,7 +7885,7 @@ const DTRow = (()=>{
       close(set){ closeCal(set); closeTime(set); },
       get busy(){ return !cal.hidden || !timeG.hidden; } };
   }
-  return { make };
+  return { make, lockDate, lockTime };
 })();
 
 /* 7.69: THE TIME-LAPSE ROW — TIME-LAPSE · ▶ · the speed (SpeedCtl), its wheel as wide as the date-and-time row's time
@@ -7956,11 +7963,12 @@ const TimeCtl = (()=>{
       function paint(){
         const t = now();
         if(el.classList.contains('open')){ dt.paint(t); lapse.setPlaying(playing); dt.nowB.classList.toggle('on', live); }
-        const st = live ? 'Now' : `${Time.fmtDate(tz(), t).replace(/^\w+, /, '')} · ${Time.fmtTime(tz(), t)}`;
-        if(state.dataset.t !== st){ state.dataset.t = st; state.innerHTML = fixedDigits(st); state.classList.toggle('sim', !live); }
+        const w = Time.wall(tz(), t), tm = Time.fmtTime(tz(), t), st = live ? 'Now' : `${w.y}-${w.mo}-${w.d} ${tm}`;
+        if(state.dataset.t !== st){ state.dataset.t = st; state.classList.toggle('sim', !live);   // 7.70: every part held in place (the AM/PM was jumping)
+          state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w) + ' · ' + DTRow.lockTime(state, tm); }
       }
       return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
-        get height(){ return (el.offsetHeight || 40) - lift(); },   // (without an open picker: that floats above)
+        get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? 34 : 0); },   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
         reset(){ live = true; playing = false; dt.close(false); el.classList.remove('open');
           if(BENCH && Sim.t != null){ live = false; base = nowMs(); wall = Date.now(); }   // 7.38: in the test bench, the tracker starts at the bench's time
           const v = savedSpeed(); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate;   // 7.26: the speed set on another page

@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.70**
+- No more accidental text selection (or the Copy / Look Up menu) when pressing or dragging controls.
+- Trackers: folded away, the time controls are just the words — Now, or the date and time — with the Time travel button beside them; the date and time hold still as they run.
+- Trackers: the fold-away tab no longer covers the line of facts above the controls.
+
 **7.69**
 - Trackers (ISS, Jupiter’s moons, Earth and Moon): the test bench’s time controls — Now, the date and time with their wheels, then TIME-LAPSE ▶ and the speed. Folded away it’s a pill saying Now (or the date and time being shown, running during a time-lapse) with a Time travel button to open it; a tab on top folds it again.
 - The trackers’ flask buttons are gone.
