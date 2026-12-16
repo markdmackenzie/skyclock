@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.57**
+- Test bench: the time-lapse number goes from 1 to 60.
+- Date picker: the month-and-year view keeps the calendar’s size (no more jumping), the year sits alone in the top row, ✕ in the corner goes back to the days, and the year spins on the same wheels as the time and the time-lapse number.
+
 **7.56**
 - Test bench: tapping the time-lapse number now opens the same spinning wheel as the alarm’s hours and minutes.
 - Room at the bottom of the bench so its last row clears the phone’s rounded corners.

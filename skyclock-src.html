@@ -503,20 +503,22 @@ body.portrait #testBar .tbDT{margin:4px 0 14px}
 body.portrait #testBar .tbCal{margin-bottom:14px}
 body.portrait #testBar .tbLights,body.portrait #testBar .tbShow{margin-bottom:12px}
 body.portrait #testBar .tbLapse{margin-top:2px}
-#testBar .tcHead .tcBack{display:none}
-#testBar .tcHead.my .tcBack{display:inline-flex} #testBar .tcHead.my .tcStep,#testBar .tcHead.my .tcX{display:none}   /* 7.53: the month-and-year layer */
+#testBar .tcHead.my .tcStep{visibility:hidden}   /* 7.57: the month-and-year layer keeps the row (✕ returns to the days) */
+#testBar .tcHead.my .tcTitle{font-size:16px !important;letter-spacing:.04em}
+#testBar .tcHead.my .tcTitle.on{color:#ffc93c;background:none;border-color:transparent}
+#testBar .tcBody{overflow:hidden}
 #testBar .tcMY{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
 #testBar .tcMY button{font-size:16px;height:32px;padding:0 14px}
 #testBar .tcMY button.on{border-color:rgba(255,201,60,0.9);color:#ffc93c}
-#testBar .tcYearCols{display:flex;justify-content:center;gap:10px}
+#testBar .tcYearCols{display:flex;justify-content:center;align-items:center;gap:10px;height:100%}
 #testBar .tcCol{display:flex;flex-direction:column;gap:2px;height:168px;width:64px;overflow-y:auto;overscroll-behavior:contain;padding:2px;border-radius:10px;background:rgba(255,255,255,0.05);scrollbar-width:none}
 #testBar .tcCol::-webkit-scrollbar{display:none}
 #testBar .tcCol button{flex:none;height:30px;font-size:16px;border-color:transparent;background:none}
 #testBar .tcCol button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar .tcYears{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;font-size:16px}
 #testBar .tcYears span{min-width:52px;text-align:center}
-#testBar .tcMonths{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-#testBar .tcMonths button{padding:0;height:32px}
+#testBar .tcMonths{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:6px;height:100%;padding:4px 0}
+#testBar .tcMonths button{padding:0;height:auto}
 #testBar .tcMonths button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:center;gap:5px}
 #testBar .tbLapseL{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(255,200,120,0.9);white-space:nowrap}   /* 7.51 */
@@ -690,6 +692,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
   box-shadow:0 8px 28px rgba(0,0,0,0.55);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #apWheel.open,.pWheel.open{display:block}
 .pWheel{position:fixed;z-index:46;font-family:Oswald,sans-serif}   /* 7.56 */
+.pWheel.inl{position:relative;z-index:auto;flex:none}   /* 7.57: inline (the date picker's year) */
 .spd .spN.wOpen{visibility:hidden}
 #apWheel .wBand,.pWheel .wBand{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);border-radius:8px;background:rgba(255,201,60,0.12);border:1px solid rgba(255,201,60,0.35)}
 #apWheel .wIt,.pWheel .wIt{position:absolute;left:0;right:0;text-align:center;font-weight:300;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none;will-change:transform}
@@ -1124,7 +1127,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.56 · 2026-12-16';
+const BUILD = '7.57 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10112,6 +10115,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.57', ['Test bench: the time-lapse number goes from 1 to 60.', 'Date picker: the month-and-year view keeps the calendar’s size (no more jumping), the year sits alone in the top row, ✕ in the corner goes back to the days, and the year spins on the same wheels as the time and the time-lapse number.']],
   ['7.56', ['Test bench: tapping the time-lapse number now opens the same spinning wheel as the alarm’s hours and minutes.', 'Room at the bottom of the bench so its last row clears the phone’s rounded corners.']],
   ['7.55', ['Test bench: tap the time for the alarm’s clock and digits right in the bench (smaller), then ✕ to set it.', 'A little more room between the bench’s rows in portrait.']],
   ['7.54', ['The ISS alert on the clock no longer has a small ring under it.']],
@@ -12170,47 +12174,66 @@ const Bench = {
 /* 7.56: POP WHEEL — the alarm's spinning number wheel (5.75) for other surfaces: it opens over the button, the value
    in the gold band, faded above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or
    anywhere else) to close. Same look and feel as the alarm's (shares its CSS). PopWheel.open(btn, items, cur, onChange) */
-const PopWheel = (()=>{
-  const WI = 46, WN = 5; let el = null, its = [], W = null, wd = null;
+// 7.57: NumWheel.make — one wheel (items, the current value, onChange; rowH, rows, loop) as an element that can live
+// anywhere: inline (the date picker's year) or as the pop-up below. loop:false stops at the ends (blank beyond).
+const NumWheel = (()=>{
   const mod = (k, n) => ((k % n) + n) % n;
-  function ensure(){ if(el) return;
-    el = document.createElement('div'); el.className = 'pWheel'; el.setAttribute('role', 'listbox'); el.innerHTML = '<div class="wBand"></div>';
-    for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; el.appendChild(d); }
-    document.body.appendChild(el); its = [...el.querySelectorAll('.wIt')];
-    el.addEventListener('pointerdown', e => { if(!W) return; e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(W.anim);
+  function make(o){
+    const WI = o.rowH || 46, WN = o.rows || 5, loop = o.loop !== false;
+    const el = document.createElement('div'); el.className = 'pWheel' + (o.inline ? ' inl open' : ''); el.setAttribute('role', 'listbox');
+    el.innerHTML = '<div class="wBand"></div>'; const its = [];
+    for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; el.appendChild(d); its.push(d); }
+    el.style.height = WI*WN + 'px'; el.querySelector('.wBand').style.height = (WI - 4) + 'px';
+    const W = { items: o.items, pos: Math.max(0, o.items.indexOf(o.cur)), last: o.cur, anim: 0 }; let wd = null;
+    const clampP = p => loop ? p : Math.max(0, Math.min(W.items.length - 1, p));
+    function draw(){ const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
+      its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
+        d.textContent = loop || (k >= 0 && k < n) ? String(W.items[mod(k, n)]) : '';
+        d.style.transform = `translateY(${H/2 + off*WI - WI/2}px) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
+        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; }); }
+    function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); o.onChange(v); } }
+    function settle(to, ms){ to = clampP(to); cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
+      const step = now => { const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
+        W.pos = from + (to - from)*e; draw(); apply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; draw(); apply(); } };
+      W.anim = requestAnimationFrame(step); }
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(W.anim);
       wd = { id: e.pointerId, y0: e.clientY, p0: W.pos, moved: false, hist: [[performance.now(), e.clientY]] }; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => { if(!wd || e.pointerId !== wd.id) return; const dy = e.clientY - wd.y0; if(Math.abs(dy) > 5) wd.moved = true;
-      if(wd.moved){ W.pos = wd.p0 - dy/WI; draw(); apply(); } wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
+      if(wd.moved){ const p = wd.p0 - dy/WI; W.pos = loop ? p : Math.max(-0.4, Math.min(W.items.length - 0.6, p)); draw(); apply(); }
+      wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
     const up = e => { if(!wd || e.pointerId !== wd.id) return; const d = wd; wd = null; e.preventDefault(); e.stopPropagation();
-      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI); if(off === 0) close(); else settle(Math.round(W.pos) + off); return; }
+      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI);
+        if(off === 0){ if(o.onCentre) o.onCentre(); } else settle(Math.round(W.pos) + off); return; }
       const now = performance.now(), hl = d.hist[d.hist.length - 1], h0 = d.hist.find(([t]) => hl[0] - t < 150) || hl;
       const dt = hl[0] - h0[0], v = dt > 8 && now - hl[0] < 120 ? (hl[1] - h0[1])/dt : 0;
       settle(Math.round(W.pos + Math.max(-14, Math.min(14, -v*260/WI)))); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', e => { if(!W) return; e.preventDefault(); settle(Math.round(W.pos) + Math.sign(e.deltaY), 160); }, { passive: false });
-    document.addEventListener('pointerdown', e => { if(W && !el.contains(e.target) && e.target !== W.btn) close(); }, true);
-    Esc.on(el, ()=> !!W, close); }
-  function draw(){ const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
-    its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
-      d.textContent = String(W.items[mod(k, n)]);
-      d.style.transform = `translateY(${H/2 + off*WI - WI/2}px) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
-      d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; }); }
-  function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); W.onChange(v); } }
-  function settle(to, ms){ cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
-    const step = now => { if(!W) return; const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
-      W.pos = from + (to - from)*e; draw(); apply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; draw(); apply(); } };
-    W.anim = requestAnimationFrame(step); }
-  function open(btn, items, cur, onChange){
-    ensure(); if(W && W.btn === btn){ close(); return; } close();
-    W = { btn, items, pos: Math.max(0, items.indexOf(cur)), onChange, last: cur, anim: 0 };
-    const r = btn.getBoundingClientRect(), w = Math.max(r.width + 16, 84), H = WI*WN;
-    el.style.fontSize = getComputedStyle(btn).fontSize; el.style.width = w + 'px'; el.style.height = H + 'px';
+    el.addEventListener('click', e => e.stopPropagation());
+    el.addEventListener('wheel', e => { e.preventDefault(); settle(Math.round(W.pos) + Math.sign(e.deltaY), 160); }, { passive: false });
+    draw();
+    return { el, draw, stop(){ cancelAnimationFrame(W.anim); }, get value(){ return W.last; } };
+  }
+  return { make };
+})();
+
+/* 7.56: POP WHEEL — the alarm's spinning number wheel (5.75) opened over a button: the value in the gold band, faded
+   above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or anywhere else) to close.
+   Shares the alarm wheel's CSS. PopWheel.open(btn, items, cur, onChange) */
+const PopWheel = (()=>{
+  let cur = null, outside = false;
+  function open(btn, items, v, onChange){
+    if(cur && cur.btn === btn){ close(); return; } close();
+    const WI = 46, WN = 5, w = Math.max(btn.getBoundingClientRect().width + 16, 84), H = WI*WN, r = btn.getBoundingClientRect();
+    const wh = NumWheel.make({ items, cur: v, onChange, rowH: WI, rows: WN, onCentre: close });
+    const el = wh.el; el.style.fontSize = getComputedStyle(btn).fontSize; el.style.width = w + 'px';
     el.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width/2 - w/2)) + 'px';
     el.style.top = Math.max(6, Math.min(innerHeight - H - 6, r.top + r.height/2 - H/2)) + 'px';
-    el.querySelector('.wBand').style.height = (WI - 4) + 'px';
-    btn.classList.add('wOpen'); el.classList.add('open'); draw(); }
-  function close(){ if(!W) return; cancelAnimationFrame(W.anim); W.btn.classList.remove('wOpen'); el.classList.remove('open'); W = null; }
-  return { open, close, get isOpen(){ return !!W; } };
+    document.body.appendChild(el); el.classList.add('open'); btn.classList.add('wOpen'); cur = { btn, wh };
+    if(!outside){ outside = true;
+      document.addEventListener('pointerdown', e => { if(cur && !cur.wh.el.contains(e.target) && e.target !== cur.btn) close(); }, true);
+      Esc.on(()=> cur && cur.wh.el, ()=> !!cur, close); } }
+  function close(){ if(!cur) return; cur.wh.stop(); cur.wh.el.remove(); cur.btn.classList.remove('wOpen'); cur = null; }
+  return { open, close, get isOpen(){ return !!cur; } };
 })();
 
 /* 7.48: SPEED CONTROL — "1 day per second": the number (7.49: 1–30) and the unit (7.50: minutes, hours, days) are
@@ -12219,7 +12242,7 @@ const PopWheel = (()=>{
    either end the wheel still turns but nothing changes. Built for the test bench first; the trackers get it next.
    SpeedCtl.make(onChange) → { el, rate (sky seconds per second), label } */
 const SpeedCtl = (()=>{
-  const UNITS = [['minute', 60], ['hour', 3600], ['day', 86400]], MAX_N = 30;   // 7.49: 1–30; 7.50: minutes, hours, days
+  const UNITS = [['minute', 60], ['hour', 3600], ['day', 86400]], MAX_N = 60;   // 7.49: 1–30 (7.57: 1–60); 7.50: minutes, hours, days
   const plural = (n, u) => n === 1 ? u : u + 's';
   // every speed the words can say, slowest first, each in its best form (the largest unit that says it exactly)
   const LADDER = (()=>{ const m = new Map();
@@ -12307,8 +12330,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <button id="tbDateB" class="tbDTb" aria-label="Date — tap to choose">—</button><canvas id="tbDateS" class="tbStrip" aria-label="Slide to change the date (about two months across)"></canvas>
       <button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div>
     <div id="tbCal" class="tbCal" role="dialog" aria-label="Choose a date" hidden>
-      <div class="tcHead"><button id="tcBack" class="tcBack" aria-label="Back to the calendar">‹ Back</button><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button id="tcX" class="tcX" aria-label="Set this date">✕</button></div>
-      <div id="tcBody"></div></div>
+      <div class="tcHead"><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button id="tcX" class="tcX" aria-label="Set this date">✕</button></div>
+      <div id="tcBody" class="tcBody"></div></div>
     <div id="tbTimeG" class="tbCal tbTimeG" role="dialog" aria-label="Set the time" hidden><button id="tgX" class="tcX" aria-label="Set this time">✕</button><div id="tgHost" class="tgHost"></div></div>
     <div id="tbPaneTime">
       <div class="tbRow tbLights"><button id="tbNow">Now</button><span class="tbDiv"></span>
@@ -12456,7 +12479,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // 7.53: THE DATE — a month calendar: ‹ › step the months, a tap picks the day (and stays open); the title lays a
   // month-and-year chooser over it (the month: a 4×3 grid; the year: two columns — its first two digits and its last
   // two), with Back to the calendar; ✕ sets the chosen date and closes.
-  let dY = 0, dM = 0, dD = 1, calView = 'days', mySub = 'month';
+  let dY = 0, dM = 0, dD = 1, calView = 'days', mySub = 'month', bodyH = 0, yWheels = [];
   const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   function openCal(){ if(typeof closeTime === 'function') closeTime(true); const w = Time.wall(tz(), sim ? nowMs() : Date.now()); dY = w.y; dM = w.mo; dD = w.d; calView = 'days'; calEl.hidden = false; drawCal(); requestLayout(); }
   function setFromCal(){
@@ -12468,27 +12491,34 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     let h = `<div class="tcCol ${cls}">`; for(let v = from; v <= to; v++) h += `<button data-${cls}="${v}" class="${v === cur ? 'on' : ''}">${fmt(v)}</button>`; return h + '</div>'; }
   function drawCal(){
     const tw = Time.wall(tz(), Date.now()), title = $b('#tcTitle'), body = $b('#tcBody'), head = calEl.querySelector('.tcHead');
-    head.classList.toggle('my', calView === 'my');
+    head.classList.toggle('my', calView === 'my'); if(calView === 'days' || mySub !== 'year'){ yWheels.forEach(w => w.stop()); yWheels = []; }
     if(calView === 'days'){
       title.textContent = `${Cal.MONTHS[dM]} ${dY}`; title.setAttribute('aria-label', 'Choose the month and year');
       const lead = new Date(Date.UTC(dY, dM, 1)).getUTCDay(), n = dim(dY, dM);
       let h = '<div class="tcWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="tcGrid">';
       for(let i = 0; i < lead; i++) h += '<span></span>';
       for(let d = 1; d <= n; d++) h += `<button data-day="${d}" class="${d === dD ? 'on' : ''}${tw.y === dY && tw.mo === dM && tw.d === d ? ' today' : ''}">${d}</button>`;
-      body.innerHTML = h + '</div>';
+      for(let i = lead + n; i < 42; i++) h += '<button class="tcPad" tabindex="-1" aria-hidden="true" style="visibility:hidden">0</button>';   // 7.57: always six weeks — the footprint never changes
+      body.style.height = ''; title.classList.remove('on'); body.innerHTML = h + '</div>'; bodyH = body.offsetHeight;
     } else {
-      title.textContent = 'Month and year'; title.setAttribute('aria-label', 'Month and year');
-      let h = `<div class="tcMY"><button data-sub="month" class="${mySub === 'month' ? 'on' : ''}">${Cal.MONTHS[dM]}</button><button data-sub="year" class="${mySub === 'year' ? 'on' : ''}">${dY}</button></div>`;
-      if(mySub === 'month') h += '<div class="tcMonths">' + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === dM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>';
-      else h += '<div class="tcYearCols">' + col('cc', 16, 25, Math.floor(dY/100), v => String(v)) + col('yy', 0, 99, dY % 100, v => String(v).padStart(2, '0')) + '</div>';
-      body.innerHTML = h;
-      body.querySelectorAll('.tcCol .on').forEach(b => b.scrollIntoView({ block: 'center' }));
+      // 7.57: the year sits in the top row (tap it for the year wheels, tap again for the months); same footprint as the days
+      title.textContent = String(dY); title.setAttribute('aria-label', mySub === 'year' ? 'Back to the months' : 'Choose the year'); title.classList.toggle('on', mySub === 'year');
+      if(bodyH) body.style.height = bodyH + 'px';
+      if(mySub === 'month'){ body.innerHTML = '<div class="tcMonths">' + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === dM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>'; return; }
+      if(yWheels.length && body.querySelector('.tcYearCols')) return;    // (already showing — the wheels update themselves)
+      yWheels.forEach(w => w.stop()); body.innerHTML = '<div class="tcYearCols"></div>'; const box = body.querySelector('.tcYearCols');
+      const rowH = Math.max(28, Math.min(40, Math.floor((bodyH || 190)/5))), fit = () => { dD = Math.min(dD, dim(dY, dM)); title.textContent = String(dY); };
+      const cc = NumWheel.make({ inline: true, loop: false, rowH, items: Array.from({ length: 10 }, (_, i) => String(16 + i)), cur: String(Math.floor(dY/100)),
+        onChange: v => { dY = +v*100 + dY % 100; fit(); } });
+      const yy = NumWheel.make({ inline: true, rowH, items: Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0')), cur: String(dY % 100).padStart(2, '0'),
+        onChange: v => { dY = Math.floor(dY/100)*100 + +v; fit(); } });
+      for(const w of [cc, yy]){ w.el.style.width = '76px'; w.el.style.fontSize = '22px'; box.appendChild(w.el); }
+      yWheels = [cc, yy];
     } }
   dateB.addEventListener('click', ()=> calEl.hidden ? openCal() : closeCal(false));
   calEl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
-    if(b.id === 'tcX'){ closeCal(true); return; }                                       // ✕ sets the date
-    if(b.id === 'tcBack'){ calView = 'days'; drawCal(); return; }
-    if(b.id === 'tcTitle'){ if(calView === 'days'){ calView = 'my'; mySub = 'month'; drawCal(); } return; }
+    if(b.id === 'tcX'){ if(calView === 'my'){ calView = 'days'; drawCal(); } else closeCal(true); return; }   // ✕: back to the days (7.57), or set the date
+    if(b.id === 'tcTitle'){ if(calView === 'days'){ calView = 'my'; mySub = 'month'; } else mySub = mySub === 'year' ? 'month' : 'year'; drawCal(); return; }
     if(b.dataset.cd){ dM += +b.dataset.cd; if(dM < 0){ dM = 11; dY--; } if(dM > 11){ dM = 0; dY++; } dY = Math.max(1600, Math.min(2599, dY)); dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
     if(b.dataset.sub){ mySub = b.dataset.sub; drawCal(); return; }
     if(b.dataset.mo){ dM = +b.dataset.mo; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
