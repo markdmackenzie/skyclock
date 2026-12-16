@@ -1125,7 +1125,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.71 · 2026-12-16';
+const BUILD = '7.72 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7947,7 +7947,9 @@ const TimeCtl = (()=>{
       const changed = ()=>{ paint(); onChange && onChange(); };
       const stop = ()=>{ if(!playing) return; rebase(); playing = false; };
       // 7.69: an open calendar or clock lifts the panel up over the view (the view doesn't shrink or jump for it)
-      const lift = ()=>{ const x = [dt.cal, dt.timeG].reduce((a, e) => a + (e.hidden ? 0 : e.offsetHeight + 8), 0); el.style.transform = `translateX(-50%) translateY(${-x}px)`; el.classList.toggle('lifted', x > 0); return x; };
+      const TAB = 22;   // 7.72: room kept above the open panel for its ⌄ tab — the pages count it in height, and the panel moves back down by it (7.70 counted it and moved up with it, so the tab still sat on the facts line)
+      const lift = ()=>{ const x = [dt.cal, dt.timeG].reduce((a, e) => a + (e.hidden ? 0 : e.offsetHeight + 8), 0), open = el.classList.contains('open');
+        el.style.transform = `translateX(-50%) translateY(${(open ? TAB : 0) - x}px)`; el.classList.toggle('lifted', x > 0); return x; };
       const dt = DTRow.make({ tz, now: true, get: now, relayout: ()=>{ lift(); onChange && onChange(); },
         grab: ()=>{ if(live){ base = Date.now(); live = false; wall = Date.now(); } stop(); },
         set: (t, how) => { const was = playing && how !== 'drag'; stop(); live = false; base = t; wall = Date.now(); if(was) playing = true; changed(); } });
@@ -7970,7 +7972,7 @@ const TimeCtl = (()=>{
           state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w) + ' · ' + DTRow.lockTime(state, tm); }
       }
       return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
-        get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? 34 : 0); },   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
+        get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? TAB : 0); },   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
         reset(){ live = true; playing = false; dt.close(false); el.classList.remove('open');
           if(BENCH && Sim.t != null){ live = false; base = nowMs(); wall = Date.now(); }   // 7.38: in the test bench, the tracker starts at the bench's time
           const v = savedSpeed(SPD); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate;   // 7.71: this tracker's own last speed
@@ -10394,8 +10396,10 @@ const Whimsy = (()=>{
    differs, ask (6.07: never automatic) — Update or Later; after an update,
    say so and offer what's new. Network: GitHub Pages only (in the
    Claude preview the fetch is blocked and nothing happens).            */
-/* 7.70: the release notes (what's new, newest first) live in changes.json, not here — the clock loads them, via history.json,
-   only when someone asks (What's new, Full history); the page itself is that much smaller */
+/* 7.70: the release notes live in changes.json, not here. 7.72: the newest builds' notes are written into the
+   published page at publish (strip.py fills RECENT), so What's new is there with the update and never needs the
+   network; only Full history (history.json) is fetched, when asked for. In this source RECENT stays empty. */
+const RECENT = [];
 /** 6.58: About this app — a full-screen page, opened from the link under the credits; × or Escape closes it */
 const About = (()=>{
   const el = () => $('aboutPage');
@@ -10439,15 +10443,16 @@ const Updater = (()=>{
   let histP = null;
   const loadHist = ()=> histP || (histP = fetch('history.json?b=' + encodeURIComponent(ver(BUILD).split(' ')[0]), { cache:'no-cache' })
     .then(r => { if(!r.ok) throw 0; return r.json(); }).catch(e => { histP = null; throw e; }));
-  /** what's new: every build since the one this device last had (or just this one) */
-  async function news(){
-    list.innerHTML = '<li class="unNote">Loading…</li>'; show('news');
-    try{ const days = await loadHist(), since = num(from), upto = num(BUILD), all = days.flatMap(d => d.builds);
+  /** what's new: every build since the one this device last had (or just this one) — 7.72: from RECENT, the latest
+      builds' notes written into the page at publish, so it shows at once and never needs the network */
+  function news(){
+    show('news');
+    { const all = RECENT, since = num(from), upto = num(BUILD);
       let rows = all.filter(x => num(x.build) > since && num(x.build) <= upto); if(!rows.length) rows = all.filter(x => num(x.build) === upto).slice(0, 1);
-      const many = rows.length > 1;
-      if(mode === 'news') list.innerHTML = rows.map(x => (many ? `<li class="unB">${escHTML(x.build)}</li>` : '') + x.items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')
-        || '<li class="unNote">No notes for this build.</li>';
-    }catch(_){ if(mode === 'news') list.innerHTML = '<li class="unNote">What’s new couldn’t be loaded. Check the connection and try again.</li>'; } }
+      const many = rows.length > 1, older = since && all.length && since < num(all[all.length - 1].build) - 0.001;
+      if(mode === 'news') list.innerHTML = (rows.map(x => (many ? `<li class="unB">${escHTML(x.build)}</li>` : '') + x.items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')
+        || '<li class="unNote">No notes for this build.</li>') + (older ? `<li class="unNote">…and earlier changes since ${escHTML(ver(from).split(' ')[0])} — see Full history.</li>` : '');
+    } }
   /** 6.08: every build since the first, from history.json (rebuilt with each publish). Network: GitHub Pages only —
       blocked in the Claude preview, where it says it can't load. */
   async function history(){

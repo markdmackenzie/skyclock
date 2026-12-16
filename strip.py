@@ -34,9 +34,14 @@ parts = re.split(r'(<script>.*?</script>|<style>.*?</style>)', s2, flags=re.S)
 s2 = ''.join(p if p.startswith(('<script>', '<style>')) else re.sub(r'\n[ \t]+', '\n', p) for p in parts)
 s2 = re.sub(r'\n{2,}', '\n', s2)
 
+# 7.72: What's new travels inside the page: the history (and tools/recent.json, the newest builds' notes) first, then
+# RECENT filled in
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'history.py')], check=False)
+rec = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'recent.json'), encoding='utf-8').read()
+n_ = s2.count('const RECENT=[];')
+if n_ != 1: sys.exit(f'strip: expected one "const RECENT=[];" in the output, found {n_}')
+s2 = s2.replace('const RECENT=[];', 'const RECENT=' + rec.replace('</', '<\\/') + ';')
 open(out, 'w', encoding='utf-8').write(s2)
 json.dump({'build': build}, open(os.path.join(os.path.dirname(out) or '.', 'version.json'), 'w'), ensure_ascii=False)
 print(f'{build}: {len(s.encode()):,} -> {len(s2.encode()):,} bytes')
-# 6.08: the Full history list (history.json) is rebuilt with every publish
-import subprocess, sys
-subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'history.py')], check=False)
+# 6.08: the Full history list (history.json) is rebuilt with every publish (7.72: above, before the page is written)
