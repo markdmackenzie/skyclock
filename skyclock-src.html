@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.01 · 2026-12-15';
+const BUILD = '7.02 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3475,11 +3475,26 @@ function makeGlobe(){
 const Globe = makeGlobe();
 
 /* WMO weather codes (Open-Meteo) → label and emoji (3.77) */
+/* 7.02: WMO WEATHER CODES — the one place that says what a code means (it was written out ~10 times) */
+const WMO = {
+  isDrizzle: c => c >= 51 && c <= 57,
+  isRain:    c => (c >= 61 && c <= 67) || (c >= 80 && c <= 82) || c >= 95,   // (thunderstorms rain too)
+  isSnow:    c => (c >= 71 && c <= 75) || c === 85 || c === 86,
+  isSnowy:   c => (c >= 71 && c <= 77) || c === 85 || c === 86,             // snow, or snow grains (77)
+  isPrecip:  c => c != null && c >= 51,                                     // anything falling: drizzle, rain, snow, storms
+  isFog:     c => c === 45 || c === 48,
+  isStorm:   c => c != null && c >= 95,
+  isFreezing:c => c === 56 || c === 57 || c === 66 || c === 67,
+  rainShowers: c => (c >= 80 && c <= 82) || c >= 95,
+  snowShowers: c => c === 85 || c === 86,
+  /** '' | 'drizzle' | 'rain' | 'grains' | 'snow' */
+  group(c){ return c == null ? '' : WMO.isDrizzle(c) ? 'drizzle' : WMO.isRain(c) ? 'rain' : c === 77 ? 'grains' : WMO.isSnow(c) ? 'snow' : ''; }
+};
 const Weather = {
   label(c){
     if(c == null) return '—';
     if(c === 0) return 'Clear'; if(c === 1) return 'Mostly clear'; if(c === 2) return 'Partly cloudy'; if(c === 3) return 'Overcast';
-    if(c === 45 || c === 48) return 'Fog';
+    if(WMO.isFog(c)) return 'Fog';
     if(c >= 51 && c <= 55) return c === 55 ? 'Heavy drizzle' : 'Drizzle';
     if(c === 56 || c === 57) return 'Freezing drizzle';
     if(c === 61) return 'Light rain'; if(c === 63) return 'Rain'; if(c === 65) return 'Heavy rain';
@@ -3495,9 +3510,9 @@ const Weather = {
     if(c === 0) return day ? '☀️' : '🌙';
     if(c === 1 || c === 2) return day ? '⛅' : '☁️';
     if(c === 3) return '☁️';
-    if(c === 45 || c === 48) return '🌫️';
+    if(WMO.isFog(c)) return '🌫️';
     if((c >= 51 && c <= 67) ) return '🌧️';
-    if((c >= 71 && c <= 77) || c === 85 || c === 86) return '🌨️';
+    if(WMO.isSnowy(c)) return '🌨️';
     if(c >= 80 && c <= 82) return '🌦️';
     if(c >= 95) return '⛈️';
     return '';
@@ -3590,8 +3605,7 @@ const Wx = (()=>{
     } else { out.fade = 2*u - 1; }
     shown = out; return out;
   }
-  function group(c){ return c == null ? '' : (c >= 51 && c <= 57) ? 'drizzle' : ((c >= 61 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? 'rain'
-    : c === 77 ? 'grains' : ((c >= 71 && c <= 75) || c === 85 || c === 86) ? 'snow' : ''; }
+  const group = WMO.group;
 })();
 
 const LocGadget = (()=>{
@@ -5392,10 +5406,10 @@ const WxThumb = (()=>{
   /** Open-Meteo code (+ cloud %) → thumbnail kind */
   function kindOf(code, cloud){
     if(code == null) return cloud > 60 ? 'clouds' : 'clear';
-    if(code >= 95) return 'storm';
-    if(code === 45 || code === 48) return 'fog';
-    if((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
-    if((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+    if(WMO.isStorm(code)) return 'storm';
+    if(WMO.isFog(code)) return 'fog';
+    if(WMO.isSnowy(code)) return 'snow';
+    if(WMO.isDrizzle(code) || WMO.isRain(code)) return 'rain';          // (drizzle shows as rain in a thumbnail)
     return cloud > 8 || code >= 1 ? 'clouds' : 'clear';
   }
   return { make, frame, kindOf };
@@ -9680,7 +9694,7 @@ const Whimsy = (()=>{
   /* ── Triggers that follow the clock (hour, solar noon) ─────────── */
   let prevT = 0, prevHour = -1, fwManual = false;
   /** 5.93: rain, drizzle, snow, showers or a thunderstorm on the clock (WMO code 51 and up) */
-  function wetSky(){ if(!CONFIG.weatherDraw) return false; const w = Wx.current(); return !!(w && w.code != null && w.code >= 51); }
+  function wetSky(){ if(!CONFIG.weatherDraw) return false; const w = Wx.current(); return !!(w && WMO.isPrecip(w.code)); }
   function clockTriggers(st){
     const t = st.now, dt = t - prevT, h = st.wall.h;
     const smooth = prevT && dt > 0 && dt < 2000;            // a normal frame, not a jump or fast play
@@ -9765,6 +9779,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.02', ['Behind the scenes: one set of weather-code rules (WMO) used by the sky, the glass, the thumbnails and the animations, instead of ten slightly different copies. The weather looks the same.']],
   ['7.01', ['Fixes: the tap feedback on favourites, alarm rows and the animations menu now goes through the app’s haptics (so it will work in the iPhone app); alarm names are escaped like everything else; naming your place no longer asks for city data over open ocean. Behind the scenes: one copy each of a few small helpers.']],
   ['7.00', ['Behind the scenes: the astronomy maths now has one copy of each piece — sidereal time, days since 2000, the satellite position, orbit speed, angle wrapping and the horizon line — instead of up to five. Nothing on screen changes.']],
   ['6.99', ['The tracker diagrams are drawn flat, like the sky: each planet and moon a plain disc, its sunlit half bright and the far half dim (no 3D shine). Behind the scenes: retired code removed, including hand-shadow work that ran every frame for nothing.']],
@@ -10063,8 +10078,8 @@ const Clouds = (()=>{
     const moonLight = mo && mo.alt > 0 ? Math.min(1, (mo.illum ?? mo.illumination ?? 0.5)*1.1)*sstep(0, 15, mo.alt) : 0;
     const TL = tones(sa, moonLight), TM = tones(sa + 2.5, moonLight), TH = tones(sa + 6, moonLight);
     // 3.92: rain and snow skies are darker — heavier precipitation, gloomier cloud
-    const wet = w.code != null && (w.code >= 51 && w.code !== 77);
-    const snowy = w.code != null && ((w.code >= 71 && w.code <= 77) || w.code === 85 || w.code === 86);
+    const wet = WMO.isPrecip(w.code) && w.code !== 77;        // anything falling (snow too), but not snow grains
+    const snowy = WMO.isSnowy(w.code);
     const gloom = !wet ? 0 : snowy ? 0.12 + 0.15*sstep(0.5, 4, w.precip || 0)        // snow skies: bright, soft grey
                                : 0.3 + 0.4*sstep(1, 12, w.precip || 0) + (w.code >= 95 ? 0.2 : 0);
     if(gloom > 0) for(const T of [TL, TM]) for(const k of ['L', 'S', 'D']) T[k] = mix(T[k], [T[k][0]*0.55, T[k][1]*0.58, T[k][2]*0.64], gloom);
@@ -10280,7 +10295,7 @@ const Storm = (()=>{
   function draw(st){
     level = 0;
     if(!CONFIG.weatherDraw) return;
-    const w = Wx.current(); if(!w || w.code == null || w.code < 95){ flash = null; return; }
+    const w = Wx.current(); if(!w || !WMO.isStorm(w.code)){ flash = null; return; }
     Render.mark(flash ? 30 : 10);
     const now = performance.now(), W = L.w, hy = L.horizonY;
     if(!flash && now >= next){
@@ -10337,9 +10352,8 @@ const Storm = (()=>{
      behind the dial.                                                   */
 const Rain = (()=>{
   let drops = [], hail = [], lastWall = performance.now(), cur = '';
-  const kind = c => c == null ? null : (c >= 51 && c <= 57) ? 'drizzle' : ((c >= 61 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? 'rain' : null;
-  const freezing = c => c === 56 || c === 57 || c === 66 || c === 67;
-  const showers = c => (c >= 80 && c <= 82) || c >= 95;
+  const kind = c => c == null ? null : WMO.isDrizzle(c) ? 'drizzle' : WMO.isRain(c) ? 'rain' : null;
+  const freezing = WMO.isFreezing, showers = WMO.rainShowers;
   function spawn(d, W, hy, k, top){
     d.z = Math.random();                                      // 0 far … 1 near
     d.x = Math.random()*(W + 200) - 100; d.y = top ? Math.random()*hy : -Math.random()*hy*0.3;
@@ -10443,8 +10457,8 @@ const Rain = (()=>{
      twilight. Snow skies are brighter and softer than rain skies.     */
 const Snow = (()=>{
   let flakes = [], lastWall = performance.now(), cur = '', active = false;
-  const kind = c => c == null ? null : c === 77 ? 'grains' : ((c >= 71 && c <= 75) || c === 85 || c === 86) ? 'snow' : null;
-  const showers = c => c === 85 || c === 86;
+  const kind = c => c == null ? null : c === 77 ? 'grains' : WMO.isSnow(c) ? 'snow' : null;
+  const showers = WMO.snowShowers;
   const sprites = {};
   function makeSprite(c){                                     // soft dot in colour c = [r,g,b]
     const key = c.join(','); if(sprites[key]) return sprites[key];
@@ -10581,7 +10595,7 @@ const Glass = (()=>{
   function rainRate(){
     if(!CONFIG.weatherDraw) return 0;
     const w = Wx.current(), c = w && w.code; if(c == null) return 0;
-    const drizzle = c >= 51 && c <= 57, rain = (c >= 61 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
+    const drizzle = WMO.isDrizzle(c), rain = WMO.isRain(c);
     if(!drizzle && !rain) return 0;
     const mm = Math.max(0.1, w.precip || (drizzle ? 0.5 : 3));
     return (drizzle ? 0.45 : 0.7 + 0.25*Math.min(3, Math.log2(1 + mm)))*(w.fade ?? 1);
@@ -10892,8 +10906,8 @@ const FogWipe = (()=>{
       let want = 0;
       if(this.test) want = 1;
       else if(wx){ const c = wx.code, rh = wx.rh || 0;
-        if(c === 45 || c === 48) want = 1; else if(wx.vis != null && wx.vis < 2) want = 0.85;
-        else if(c >= 51 && c <= 57 && rh >= 90) want = 0.7; else if(rh >= 96) want = 0.6; }
+        if(WMO.isFog(c)) want = 1; else if(wx.vis != null && wx.vis < 2) want = 0.85;
+        else if(WMO.isDrizzle(c) && rh >= 90) want = 0.7; else if(rh >= 96) want = 0.6; }
       const on = ClockStyles.hasHands && Settings.secondHand === 'sweep' && !Sim.hideSec && NightDim.d < 0.5;
       if(!on) want = 0;
       amt += Math.max(-dt/15, Math.min(dt/120, want - amt));   // fogs over in ~2 min, clears in ~15 s
@@ -11010,7 +11024,7 @@ const Drifters = (()=>{
       const sea = forced ? { kind: forced, s: 1 } : season(st), k = L.skyR/100, hy = L.horizonY;
       const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG, side = Math.sin(to) >= 0 ? 1 : -1;
       const wf = forced ? 1 : clamp01((mph - 9)/20);
-      if(sea.s > 0 && wf > 0 && (forced || !(wx && wx.code >= 51))){
+      if(sea.s > 0 && wf > 0 && (forced || !(wx && WMO.isPrecip(wx.code)))){
         acc += dt*sea.s*(0.15 + 0.6*wf)*(demo ? 2 : 1);
         while(acc > 1 && items.length < 10){ acc -= Math.random();
           const leaf = sea.kind === 'leaf', z = 0.7 + Math.random()*0.7;

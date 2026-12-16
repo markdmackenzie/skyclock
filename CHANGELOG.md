@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**7.02**
+- Behind the scenes: one set of weather-code rules (WMO) used by the sky, the glass, the thumbnails and the animations, instead of ten slightly different copies. The weather looks the same.
+
 **7.01**
 - Fixes: the tap feedback on favourites, alarm rows and the animations menu now goes through the app’s haptics (so it will work in the iPhone app); alarm names are escaped like everything else; naming your place no longer asks for city data over open ocean. Behind the scenes: one copy each of a few small helpers.
 
