@@ -540,13 +540,13 @@ body.portrait #testBar .tbLapse{margin-top:2px}
   box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:center;font-family:inherit;white-space:nowrap}
 .spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
-#testBar #tbWx{max-width:min(240px,52vw)}
-#testBar .tbTemp{font-size:15px;min-width:62px;margin-left:auto}
-#testBar .tbPop{display:flex;align-items:center;gap:8px;margin:6px 0 2px}
-#testBar .tbPop[hidden]{display:none}
-#testBar .tbTempR{flex:1;accent-color:#ffc93c}
+#testBar #tbWx{flex:1;min-width:0;width:0;max-width:none}   /* 7.66: the picker fills the row up to Fine-tune */
+#testBar #tbWxAdj{flex:none}
+#testBar .tbWxPanel input[type=range]{accent-color:#ffc93c;min-width:0}
+#testBar .tbWxPanel .tbVal{font-variant-numeric:tabular-nums}
+#testBar .tbWxPanel .tbLive{grid-column:1/-1;justify-self:end;margin-top:6px}
 #testBar.tabWx .tbDT,#testBar.tabWx .tbCal{display:none}   /* 7.65 */
-#testBar .tbWxPanel{margin-top:5px;grid-template-columns:auto 1fr 40px auto;gap:2px 8px;align-items:center;font-size:11px}
+#testBar .tbWxPanel{margin-top:8px;grid-template-columns:auto 1fr 40px 30px;gap:4px 8px;align-items:center;font-size:12px}
 #testBar .tbVal{text-align:right}
 #testBar .tbUnit{color:rgba(255,255,255,0.45)}
 /* full screen: the controls go; a faint readout in a corner says it's the bench; a tap anywhere brings them back */
@@ -1130,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.65 · 2026-12-16';
+const BUILD = '7.66 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10075,6 +10075,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.66', ['Test bench, Weather tab: the picker fills the row up to Fine-tune; Lightning and the separate temperature button are gone.', 'Fine-tune works again (it did nothing on Live): sliders for temperature, cloud, visibility, rain or snow, wind and humidity — on Live they start from the real readings — and Back to live resets everything.']],
   ['7.65', ['Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom.']],
   ['7.64', ['Test bench: the close button lines up with the other buttons in its row again.']],
   ['7.63', ['Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other.']],
@@ -12315,11 +12316,9 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <div class="tbRow tbLapse"><span class="tbLapseL">TIME-LAPSE</span><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button><div id="tbSpd" class="tbSpdBox"></div></div>
     </div>
     <div id="tbPaneWx" style="display:none">
-      <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option>${
+      <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option><option value="custom" hidden>Fine-tuned</option>${
         Wx.PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}</select><button id="tbWxNext" aria-label="Next condition">›</button>
-        <button id="tbTemp" class="tbTemp" aria-label="Temperature — tap to change">—</button></div>
-      <div id="tbTempPop" class="tbPop" hidden><input id="tbTempR" class="tbTempR" type="range" min="-20" max="110" step="1" aria-label="Temperature"><button id="tbTempLive">Live</button></div>
-      <div class="tbRow"><button id="tbWxAdj">Fine-tune</button><button id="tbBolt" title="A lightning flash (switches to a thunderstorm if needed)">⚡ Lightning</button></div>
+        <button id="tbWxAdj">Fine-tune</button></div>
       <div id="tbWxPanel" class="tbWxPanel" style="display:none"></div>
     </div>`;
   document.getElementById('stageWrap').after(bar);
@@ -12607,46 +12606,49 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   });
 
   // ── weather
-  const adj = $b('#tbWxPanel'), sel = $b('#tbWx'), tempB = $b('#tbTemp'), tempPop = $b('#tbTempPop'), tempR = $b('#tbTempR');
-  const F = [['cloudLow','Low cloud','%',0,100,1],['cloudMid','Mid cloud','%',0,100,1],['cloudHigh','High cloud','%',0,100,1],
+  const adj = $b('#tbWxPanel'), sel = $b('#tbWx');
+  // 7.66: ADJUST (Fine-tune) — the temperature and every part of the weather on sliders. It always opens: on Live it
+  // shows the live readings, and moving a slider makes them a test ("Fine-tuned" in the picker). Back to live resets all.
+  const F = [['temp','Temperature','°F',-20,110,1],['cloudLow','Low cloud','%',0,100,1],['cloudMid','Mid cloud','%',0,100,1],['cloudHigh','High cloud','%',0,100,1],
              ['vis','Visibility','km',0.1,40,0.1],['precip','Rain or snow','mm/h',0,30,0.1],['wind','Wind','mph',0,60,1],['dir','Wind from','°',0,359,1],['rh','Humidity','%',0,100,1]];
-  adj.innerHTML = F.map(([k, l, u, a, b, st]) => `<span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" aria-label="${l}"><span data-v="${k}" class="tbVal"></span><span class="tbUnit">${u}</span>`).join('');
+  adj.innerHTML = F.map(([k, l, u, a, b, st]) => `<span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" aria-label="${l}"><span data-v="${k}" class="tbVal"></span><span class="tbUnit" data-u="${k}">${u}</span>`).join('')
+    + '<button class="tbLive" id="tbWxLive">Back to live</button>';
   let cur = null, testF = null;
   const liveF = ()=>{ const w = LocGadget.liveWeather; return w && w.f != null ? w.f : null; };
+  const r1 = (k, v) => v == null ? null : k === 'vis' || k === 'precip' ? Math.round(v*10)/10 : Math.round(v);
+  function liveVals(){ const c = Wx.current() || {}, cl = c.cloud ?? 0;
+    return { code: c.code ?? 0, cloudLow: c.cloudLow ?? cl, cloudMid: c.cloudMid ?? cl, cloudHigh: c.cloudHigh ?? cl, vis: c.vis ?? 40, precip: c.precip ?? 0,
+             wind: c.wind ?? 0, dir: c.dir ?? 270, rh: c.rh ?? 50 }; }
   function showTemp(){
-    const f = testF != null ? testF : liveF(), C = LocGadget.useCelsius();
-    tempB.innerHTML = f == null ? '—°' : fixedDigits(Math.round(C ? (f - 32)*5/9 : f) + '°' + (C ? 'C' : 'F'));
-    tempB.classList.toggle('on', testF != null);
+    const f = testF != null ? testF : liveF(), C = LocGadget.useCelsius(), i = adj.querySelector('[data-k="temp"]');
+    if(document.activeElement !== i) i.value = Math.round(f ?? 50);
+    adj.querySelector('[data-v="temp"]').innerHTML = f == null ? '—' : fixedDigits(String(Math.round(C ? (f - 32)*5/9 : f)));
+    adj.querySelector('[data-u="temp"]').textContent = C ? '°C' : '°F';
   }
   const showWx = () => {
-    const c = Wx.current();
-    // 7.65: (the conditions line under the controls is gone)
-    adj.querySelectorAll('input').forEach(i => { const k = i.dataset.k; if(cur){ i.value = cur[k]; i.disabled = false; } else i.disabled = true;
-      adj.querySelector(`[data-v="${k}"]`).innerHTML = cur ? fixedDigits(String(cur[k])) : '—'; });
-    $b('#tbWxAdj').disabled = !cur; if(!cur) adj.style.display = 'none';
+    const v = cur || liveVals();
+    adj.querySelectorAll('input').forEach(i => { const k = i.dataset.k; if(k === 'temp') return;
+      if(document.activeElement !== i) i.value = v[k]; adj.querySelector(`[data-v="${k}"]`).innerHTML = fixedDigits(String(r1(k, v[k]))); });
     showTemp(); lastPanel = 0;
   };
   const choose = v => {
-    if(v === 'live'){ cur = null; Wx.set(null); } else { cur = Object.assign({ dir: 270 }, Wx.PRESETS[+v]); Wx.set(cur); }
-    Store.set('wxTest', v); showWx();
+    if(v === 'live' || v === 'custom' && !cur){ cur = null; Wx.set(null); sel.value = 'live'; }
+    else if(v !== 'custom'){ cur = Object.assign({ dir: 270 }, Wx.PRESETS[+v]); Wx.set(cur); }
+    sel.querySelector('[value="custom"]').hidden = sel.value !== 'custom';
+    Store.set('wxTest', sel.value === 'custom' ? 'live' : sel.value); showWx();
   };
   sel.addEventListener('change', () => choose(sel.value));
-  const step = d => { const n = Wx.PRESETS.length + 1, i = sel.value === 'live' ? 0 : +sel.value + 1;
+  const step = d => { const n = Wx.PRESETS.length + 1, i = sel.value === 'live' || sel.value === 'custom' ? 0 : +sel.value + 1;
     const j = (i + d + n) % n; sel.value = j === 0 ? 'live' : String(j - 1); choose(sel.value); };
   $b('#tbWxPrev').addEventListener('click', () => step(-1));
   $b('#tbWxNext').addEventListener('click', () => step(1));
-  $b('#tbWxAdj').addEventListener('click', () => { adj.style.display = adj.style.display === 'grid' ? 'none' : 'grid'; $b('#tbWxAdj').classList.toggle('on', adj.style.display === 'grid'); requestLayout(); });
-  adj.addEventListener('input', e => { const k = e.target.dataset.k; if(!k || !cur) return; cur[k] = +e.target.value; Wx.set(cur); showWx(); });
-  // the temperature: tap the number for a slider; Live goes back to the real reading
-  tempB.addEventListener('click', ()=>{ tempPop.hidden = !tempPop.hidden; if(!tempPop.hidden) tempR.value = Math.round(testF != null ? testF : (liveF() ?? 50)); requestLayout(); });
-  tempR.addEventListener('input', ()=>{ testF = +tempR.value; Wx.testTemp = testF; Frost.testF = testF; showTemp(); Render.kick(); });
-  $b('#tbTempLive').addEventListener('click', ()=>{ testF = null; Wx.testTemp = null; Frost.testF = null; tempPop.hidden = true; showTemp(); requestLayout(); Render.kick(); });
-  // lightning: a flash now (a thunderstorm first, if the weather isn't one)
-  $b('#tbBolt').addEventListener('click', ()=>{
-    const c = Wx.current();
-    if(!c || !WMO.isStorm(c.code)){ const i = Wx.PRESETS.findIndex(p => WMO.isStorm(p.code)); if(i >= 0){ sel.value = String(i); choose(sel.value); } }
-    setTimeout(()=> Storm.fire(), 60); });
-  // a meteor shower at its peak (30× its rate, so you see it), until turned off
+  $b('#tbWxAdj').addEventListener('click', () => { const open = adj.style.display !== 'grid'; adj.style.display = open ? 'grid' : 'none';
+    $b('#tbWxAdj').classList.toggle('on', open); if(open) showWx(); requestLayout(); });
+  adj.addEventListener('input', e => { const k = e.target.dataset.k; if(!k) return;
+    if(k === 'temp'){ testF = +e.target.value; Wx.testTemp = testF; Frost.testF = testF; showTemp(); Render.kick(); return; }
+    if(!cur){ cur = liveVals(); sel.value = 'custom'; sel.querySelector('[value="custom"]').hidden = false; }   // live → a fine-tuned test
+    cur[k] = +e.target.value; Wx.set(cur); showWx(); Render.kick(); });
+  $b('#tbWxLive').addEventListener('click', ()=>{ testF = null; Wx.testTemp = null; Frost.testF = null; choose('live'); Render.kick(); });
   setInterval(showWx, 15000);
 
   return {

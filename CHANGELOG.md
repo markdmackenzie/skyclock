@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.66**
+- Test bench, Weather tab: the picker fills the row up to Fine-tune; Lightning and the separate temperature button are gone.
+- Fine-tune works again (it did nothing on Live): sliders for temperature, cloud, visibility, rain or snow, wind and humidity — on Live they start from the real readings — and Back to live resets everything.
+
 **7.65**
 - Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom.
 
