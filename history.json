@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.82",
+"items": [
+"Info panel: the ISS map no longer flashes blank every few seconds (each refresh of the panel was clearing it until its next redraw)."
+]
+},
+{
 "build": "7.81",
 "items": [
 "Settings: the build, credits and About this app lines at the foot are evenly spaced."

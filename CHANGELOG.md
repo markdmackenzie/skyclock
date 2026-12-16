@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.82**
+- Info panel: the ISS map no longer flashes blank every few seconds (each refresh of the panel was clearing it until its next redraw).
+
 **7.81**
 - Settings: the build, credits and About this app lines at the foot are evenly spaced.
 
