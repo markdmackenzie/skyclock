@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.10 · 2026-12-15';
+const BUILD = '7.11 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7296,10 +7296,10 @@ const IssMap = (()=>{
       cur.push(p); px = p[0]; }
     if(cur.length > 1) out.push(cur); return out; }
   function line(g, segs){ for(const s of segs){ g.beginPath(); s.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); } }
-  /** 7.10: every quarter hour of your local time within [t0, t1]: [{ t, big }] — big on the hour */
-  function hours(t0, t1){ const tz = State.loc && State.loc.tz; if(!tz) return [];
-    const w = Time.wall(tz, t0), q = Math.floor(w.m/15) + 1; let tb = t0 + ((q*15 - w.m)*60 - w.s)*1000, k = q % 4; const out = [];
-    for(; tb <= t1; tb += 900000, k = (k + 1) % 4) out.push({ t: tb, big: k === 0 }); return out; }
+  /** 7.11: markers along the path every 15 minutes from where the station is now (t0): 15, 30, 45 min…, the 4th (1 hour,
+      2 hours…) bigger — whatever the clock says. [{ t, big }] */
+  function hours(t0, t1){ const out = [];
+    for(let k = 1, tb = t0 + 900000; tb <= t1; k++, tb += 900000) out.push({ t: tb, big: k % 4 === 0 }); return out; }
   /** a tick across the path at time tt: P(lat, lon) → [x, y, …]; len in px; skip(p) to leave one out */
   /** 7.09: an hour marker — a heavy dot on the path at time tt, radius r (the line's width: twice as wide as the line);
       skip(p) to leave one out */
@@ -9780,6 +9780,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.11', ['ISS path: the dots count from where the station is now — 15, 30, 45 minutes ahead, and a bigger one at each hour ahead.']],
   ['7.10', ['ISS path: a dot every 15 minutes, with a bigger one on each hour.']],
   ['7.09', ['Fixed: tapping the Jupiter moons or the Earth and Moon picture opened an empty browser tab instead of the tracker (since 7.05).',
     'The ISS map in its card keeps the station in the middle; the map moves behind it.',
