@@ -1018,7 +1018,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.82 · 2026-12-16';
+const BUILD = '7.83 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5044,7 +5044,7 @@ const AstroPanel = (()=>{
      Oriented as seen with the naked eye: west to the right.             */
   const MOON_COL = { Io:'#e8c97a', Europa:'#a8c8e0', Ganymede:'#c8b898', Callisto:'#b4c0ce' };   // Callisto lightened (was #8898a8) — label was hard to read
   function galileanSVG(t, centred = false, idTag = centred ? 'page' : 'card'){   // 7.16: centred — Jupiter held in the middle (the tracker); else the group is centred
-    const W = 320, H = centred ? 66 : 60, CY = 21, moons = Sky.galilean(t);
+    const W = 320, H = centred ? 88 : 60, CY = 21, moons = Sky.galilean(t);   // 7.83: the tracker's taller, for its bigger names
     // 4.46: true scale across the disc (so transits, shadows and occultations line up with
     // the drawn planet), compressed outside it so Callisto still fits
     const jr = 11, K = 5.3, ry = jr*0.935;
@@ -5099,8 +5099,9 @@ const AstroPanel = (()=>{
     const ORDER = ['Io', 'Europa', 'Ganymede', 'Callisto'];
     // 7.18: names ⅔ the size, swelling as a moon comes round toward us and shrinking as it goes behind (cos u: +1 nearest, −1
     // farthest) — a sense of depth without changing the moons themselves, which look the same size in any telescope
-    if(centred) for(const l of labels){ l.fs = 7*2/3*(1 + 0.32*Math.cos(l.m.u*DEG)); const w = l.w*l.fs/7;
-      l.lx = Math.max(w/2, Math.min(W - w/2, l.mx)); l.ly = CY + 11 + 7 + ORDER.indexOf(l.m.name)*6.6; }
+    // 7.83: twice that size in the tracker (rows twice as far apart)
+    if(centred) for(const l of labels){ l.fs = 7*4/3*(1 + 0.32*Math.cos(l.m.u*DEG)); const w = l.w*l.fs/7;
+      l.lx = Math.max(w/2, Math.min(W - w/2, l.mx)); l.ly = CY + 11 + 12 + ORDER.indexOf(l.m.name)*13.2; }
     for(const lb of labels){
       parts.push(`<text x="${lb.lx.toFixed(1)}" y="${(lb.ly || labelY).toFixed(1)}" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="300" font-size="${(lb.fs || 7).toFixed(2)}" fill="${MOON_COL[lb.m.name]}" opacity="${lb.m.occulted || lb.m.eclipsed ? 0.3 : 0.65}" letter-spacing="0.5">${lb.m.name}</text>`);
     }
@@ -8131,7 +8132,7 @@ const GalPage = (()=>{
       flatBody(g, x, y, mr, Color.hex(COL[m.name]), Math.PI/2);
       // 7.79: the name centred just under its moon, always (it used to jump from side to side as the moon crossed the
       // middle); no collision avoidance for now — Marco wants to see it run first
-      g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 11 : 13}px Oswald, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';
+      g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 7.5 : 9}px Oswald, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';   // 7.83: ⅔ the size (was 11/13)
       g.fillText(m.name.toUpperCase(), x, y + mr + 3); g.globalAlpha = 1; }
   }
   function draw(){ if(!lay) return; const t = tc.now(); overhead(t);

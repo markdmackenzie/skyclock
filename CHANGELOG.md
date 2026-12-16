@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.83**
+- Jupiter’s moons tracker: the names in the view from Earth are twice as big; in the view from above they’re two-thirds the size.
+
 **7.82**
 - Info panel: the ISS map no longer flashes blank every few seconds (each refresh of the panel was clearing it until its next redraw).
 
