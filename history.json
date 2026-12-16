@@ -4,6 +4,12 @@
 "summary": "A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).",
 "builds": [
 {
+"build": "7.10",
+"items": [
+"ISS path: a dot every 15 minutes, with a bigger one on each hour."
+]
+},
+{
 "build": "7.09",
 "items": [
 "Fixed: tapping the Jupiter moons or the Earth and Moon picture opened an empty browser tab instead of the tracker (since 7.05).",

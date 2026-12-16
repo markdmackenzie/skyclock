@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.09 · 2026-12-15';
+const BUILD = '7.10 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7296,10 +7296,10 @@ const IssMap = (()=>{
       cur.push(p); px = p[0]; }
     if(cur.length > 1) out.push(cur); return out; }
   function line(g, segs){ for(const s of segs){ g.beginPath(); s.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); } }
-  /** 6.82: the whole hours of your local time within [t0, t1]: [{ t, big }] — big at 3, 6, 9 … 24 */
+  /** 7.10: every quarter hour of your local time within [t0, t1]: [{ t, big }] — big on the hour */
   function hours(t0, t1){ const tz = State.loc && State.loc.tz; if(!tz) return [];
-    const w = Time.wall(tz, t0); let tb = t0 + ((60 - w.m)*60 - w.s)*1000, h = (w.h + 1) % 24; const out = [];
-    for(; tb <= t1; tb += 3600000, h = (h + 1) % 24) out.push({ t: tb, big: h % 3 === 0 }); return out; }
+    const w = Time.wall(tz, t0), q = Math.floor(w.m/15) + 1; let tb = t0 + ((q*15 - w.m)*60 - w.s)*1000, k = q % 4; const out = [];
+    for(; tb <= t1; tb += 900000, k = (k + 1) % 4) out.push({ t: tb, big: k === 0 }); return out; }
   /** a tick across the path at time tt: P(lat, lon) → [x, y, …]; len in px; skip(p) to leave one out */
   /** 7.09: an hour marker — a heavy dot on the path at time tt, radius r (the line's width: twice as wide as the line);
       skip(p) to leave one out */
@@ -7318,7 +7318,7 @@ const IssMap = (()=>{
     for(let la = -60; la <= 60; la += 30){ const b = P(la, 0)[1]; g.strokeStyle = la ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(x, b); g.lineTo(x + w, b); g.stroke(); }
     const lw = Math.max(1.2, w/320); g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = 'rgba(255,201,60,0.92)'; g.lineWidth = lw; line(g, track(t, t + ORBIT, P));   // 6.79: one orbit — from now, the next one only
-    g.fillStyle = 'rgba(255,201,60,0.95)'; for(const hh of hours(t, t + ORBIT)) dot(g, hh.t, P, lw, null);   // 7.09: a dot at each hour
+    g.fillStyle = 'rgba(255,201,60,0.95)'; for(const hh of hours(t, t + ORBIT)) dot(g, hh.t, P, hh.big ? lw*1.7 : lw, null);   // 7.10: every 15 min, bigger on the hour
     const loc = State.loc; if(loc){ const [hx, hy] = P(loc.lat, loc.lon), r = Math.max(3, w/150);   // you
       g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = Math.max(1, r*0.35); g.beginPath(); g.arc(hx, hy, r, 0, Math.PI*2); g.fill(); g.stroke(); }
     const s = ISS.sub(t); if(s){ const [ix, iy] = P(s[0], s[1]), r = Math.max(6, w/42);                    // the station now
@@ -7504,7 +7504,7 @@ const IssPage = (()=>{
     g.strokeStyle = 'rgba(150,150,150,0.85)'; g.lineWidth = lw; g.setLineDash([0.01, lw*3.2]); run(false); g.setLineDash([]);   // 7.09: medium grey round the back
     g.strokeStyle = 'rgba(255,201,60,0.95)'; g.lineWidth = lw; run(true);
     g.fillStyle = 'rgba(255,201,60,0.95)';
-    for(const hh of IssMap.hours(t, t + ORB)) IssMap.dot(g, hh.t, P, lw, p => p[2] < 0);   // 7.09: a heavy dot (twice the line's width) at each hour, near side
+    for(const hh of IssMap.hours(t, t + ORB)) IssMap.dot(g, hh.t, P, hh.big ? lw*1.7 : lw, p => p[2] < 0);   // 7.10: a dot every 15 min, bigger on the hour (near side)
     { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
       if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
       g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(h[0], h[1], r, 0, Math.PI*2); g.fill(); g.stroke(); } }
@@ -9780,6 +9780,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.10', ['ISS path: a dot every 15 minutes, with a bigger one on each hour.']],
   ['7.09', ['Fixed: tapping the Jupiter moons or the Earth and Moon picture opened an empty browser tab instead of the tracker (since 7.05).',
     'The ISS map in its card keeps the station in the middle; the map moves behind it.',
     'ISS tracker: a tap on the globe brings you back to the middle, level; the globe tilts and turns only with the hand chosen; no blue band round the globe; the path round the back is grey; a dot marks each hour along the path.',
