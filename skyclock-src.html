@@ -231,8 +231,6 @@ html.lt .issMapHint{font-size:14px}
 #ipHead,#gpHead,#emHead,#ssHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;z-index:1;
   padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
 #ipHead .apX,#gpHead .apX,#emHead .apX,#ssHead .apX,#asHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
-#ipHead .pgBench,#gpHead .pgBench,#emHead .pgBench{right:calc(var(--sar,0px) + 50px);color:rgba(255,255,255,0.75)}   /* 7.38: into the test bench, for this view */
-body.in-bench .pgBench{display:none}
 body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.45: no INFO tab or info panel in the test bench */
 #ipCv,#emCv,#ssCv{position:absolute;left:0;top:0;display:block}
 /* 6.98: the solar system page — Inner / All, and labels on or off */
@@ -245,29 +243,24 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .ssLbl{height:38px;border-radius:19px;background:var(--pill-bg);border:var(--pill-line);display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:.04em;font-size:14px}
 .ssLbl.on{color:rgba(255,225,140,0.95)}
 html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
-/* 6.96: the time control shared by the trackers — one tap from "now" to any date and a time-lapse */
-.tc{position:absolute;left:50%;transform:translateX(-50%);z-index:2;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85);width:min(460px, calc(100% - 24px))}
-.tcChip{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;height:38px;padding:0 16px;border-radius:19px;cursor:pointer;
-  background:var(--pill-bg);border:var(--pill-line);color:rgba(255,225,140,0.95);font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-.tcChip svg{flex:none}
-.tcChip .tcLbl.sim{display:inline-block;min-width:14.8em;text-align:left}   /* 7.19: a date and time: a fixed box, so the chip doesn't resize as they run */
-.tcPanel{display:none;background:var(--pill-bg);border:var(--pill-line);border-radius:16px;padding:10px 12px 8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
-.tc.open .tcChip{display:none}
-.tc.open .tcPanel{display:block}
-.tcRow{display:flex;align-items:center;gap:8px}
-.tcDate{font-variant-numeric:tabular-nums;flex:1;min-width:0;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);color:#fff;
-  font:inherit;font-size:14px;padding:0 8px;color-scheme:dark}
-.tcBtn{flex:none;height:34px;min-width:40px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);
-  color:rgba(255,255,255,0.9);font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.tcBtn.on{background:var(--gold-on);color:#1a1204;border-color:transparent}
-.tcSpeed{margin-top:8px;position:relative}
-.tcRange{width:100%;margin:0;accent-color:#ffc93c;height:26px}
-.tcTicks{position:relative;height:26px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.45)}
-.tcTicks span{position:absolute;top:0;transform:translateX(-50%);width:19%;text-align:center;line-height:1.15}
-.tcTicks span:first-child{transform:none;text-align:left}
-.tcTicks span:last-child{transform:translateX(-100%);text-align:right}
-.tcRate{text-align:center;font-size:12px;letter-spacing:.06em;color:rgba(255,225,140,0.9);margin-top:3px}
-html.lt .tcChip{font-size:16px} html.lt .tcTicks{font-size:13px;height:32px} html.lt .tcRate{font-size:15px}
+/* 6.96: the time control shared by the trackers. 7.69: the test bench's two rows (date · wheel · time · wheel · Now,
+   then TIME-LAPSE · ▶ · speed) on a panel along the bottom; the look comes from .tbUI (the bench's own rules) */
+.tc{position:absolute;left:50%;transform:translateX(-50%);z-index:2;width:min(460px, calc(100% - 16px));box-sizing:border-box;font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;   /* (the bench's own type) */
+  
+  background:var(--pill-bg);border:var(--pill-line);border-radius:16px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
+.tc .tcFull{display:none;position:relative}
+.tc.open .tcFull{display:block} .tc.open .tcMini{display:none}
+.tc:not(.open){width:auto;max-width:calc(100% - 16px);border-radius:20px;padding:4px 4px 4px 16px}
+.tcMini{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.tcState{font-size:14px;color:#fff;letter-spacing:.02em}
+.tcState.sim{display:inline-block;min-width:11.6em}   /* a date and time: a fixed box, so the pill doesn't resize as they run */
+.tc .tcGo{height:30px;border-radius:15px;padding:0 14px;font-size:13px}
+.tc .tcMin{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:44px;height:20px;padding:0;border-radius:10px 10px 0 0;
+  border:var(--pill-line);border-bottom:none;background:var(--pill-bg);color:rgba(255,255,255,0.8)}   /* ⌄ on the panel's top edge */
+.tc.lifted{background:rgba(8,12,20,0.95)}   /* over the view: solid enough to read */
+.tc .tbDT{margin:0 0 8px}
+.tc .tbCal{margin:0 auto 8px}
+.tc .tbLapse{margin-top:0}
 /* 6.83: Jupiter's moons tracker */
 .galStrip{cursor:pointer}
 #gpCv{position:absolute;display:block}
@@ -435,19 +428,19 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
   padding:6px calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));
   background:rgba(0,0,0,0.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border-top:1px solid var(--line);font-size:12px}
-#testBar .tbRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#testBar .tbHead{margin-bottom:6px}
-#testBar .tbTitle{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);margin-right:4px;white-space:nowrap}
+.tbUI .tbRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tbUI .tbHead{margin-bottom:6px}
+.tbUI .tbTitle{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);margin-right:4px;white-space:nowrap}
 /* 6.31: the bench closes with the same × box as the other panels, top right */
 #tbExit.apX{position:static;flex:none;margin:0}   /* 7.64: in the header row in portrait too (it was pinned 28 px down and drifted off the row) */
-#testBar .tbHead{padding-right:0;flex-wrap:nowrap}   /* 7.64: (the × is in the row now) */
-@media (max-width:360px){ #testBar .tbHead{gap:3px} #testBar .tbTitle{letter-spacing:.06em;margin-right:0} #testBar .tbHead [data-tab]{padding:0 6px} #testBar .tbHead .apX,#testBar .tbHead #tbPerf,#testBar .tbHead #tbFull{width:30px} }   /* (a 320-wide phone)*/
-#testBar button,#testBar select{padding:0 9px;font-size:12px;white-space:nowrap;height:28px;box-sizing:border-box}   /* 7.46: every button as tall as the × (28) */
-#testBar button{display:inline-flex;align-items:center;justify-content:center;line-height:1}
-#testBar .tbDTb,#testBar .tcGrid button{height:auto}   /* (the date and time readouts, and the calendar's days, keep their own size) */
-#testBar .tbDTb,#testBar .tbTemp{display:block;text-align:center}   /* (plain text: flex would drop the spaces between the digit slots) */
-#testBar button.on{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.5)}
-#testBar select{max-width:140px}
+.tbUI .tbHead{padding-right:0;flex-wrap:nowrap}   /* 7.64: (the × is in the row now) */
+@media (max-width:360px){ .tbUI .tbHead{gap:3px} .tbUI .tbTitle{letter-spacing:.06em;margin-right:0} .tbUI .tbHead [data-tab]{padding:0 6px} .tbUI .tbHead .apX,.tbUI .tbHead #tbPerf,.tbUI .tbHead #tbFull{width:30px} }   /* (a 320-wide phone)*/
+.tbUI button,.tbUI select{padding:0 9px;font-size:12px;white-space:nowrap;height:28px;box-sizing:border-box}   /* 7.46: every button as tall as the × (28) */
+.tbUI button{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.tbUI .tbDTb,.tbUI .tcGrid button{height:auto}   /* (the date and time readouts, and the calendar's days, keep their own size) */
+.tbUI .tbDTb,.tbUI .tbTemp{display:block;text-align:center}   /* (plain text: flex would drop the spaces between the digit slots) */
+.tbUI button.on{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.5)}
+.tbUI select{max-width:140px}
 .tbRange{display:block;width:100%;margin:4px 0 0;height:26px;-webkit-appearance:none;appearance:none;background:transparent}
 .tbRange::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--tbTrack,#334)}
 .tbRange::-moz-range-track{height:10px;border-radius:5px;background:var(--tbTrack,#334)}
@@ -455,48 +448,49 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
   background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .tbRange::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:none}
 /* 7.38: the rebuilt bench */
-#testBar .tbSp{flex:1}
-#testBar .tbDiv{width:1px;height:18px;background:rgba(255,255,255,0.15);margin:0 2px}
-#testBar .tbIco{padding:0 8px;line-height:0;width:32px}
-#testBar .tbNote{font-size:10.5px;letter-spacing:.04em;color:rgba(255,255,255,0.45);margin:-2px 0 6px;white-space:nowrap}
+.tbUI .tbSp{flex:1}
+.tbUI .tbDiv{width:1px;height:18px;background:rgba(255,255,255,0.15);margin:0 2px}
+.tbUI .tbIco{padding:0 8px;line-height:0;width:32px}
+.tbUI .tbNote{font-size:10.5px;letter-spacing:.04em;color:rgba(255,255,255,0.45);margin:-2px 0 6px;white-space:nowrap}
 /* 7.40: too narrow for one line — the two halves take turns in the same place, cross-fading every 5 s */
-#testBar .tbNote.wrap{position:relative;height:1.4em}
-#testBar .tbNote.wrap .tbNoteSep{display:none}
-#testBar .tbNote.wrap .tbNote1,#testBar .tbNote.wrap .tbNote2{position:absolute;left:0;top:0;transition:opacity .8s ease}
-#testBar .tbNote.wrap .tbNote2{display:block;opacity:0} #testBar .tbNote.wrap .tbNote2::first-letter{text-transform:uppercase}
-#testBar .tbNote.wrap.alt .tbNote1{opacity:0} #testBar .tbNote.wrap.alt .tbNote2{opacity:1}
-#testBar .tbDateRow{margin-top:6px;flex-wrap:nowrap;align-items:center}
-#testBar .tbLights{flex-wrap:nowrap}
-#testBar .tbShow{flex-wrap:nowrap;align-items:center;gap:8px;margin-top:4px}   /* 7.52: SHOW · Weather · Labels · Daylight stars */
-#testBar .tbTog{display:flex;align-items:center;gap:5px;font-size:12.5px;color:rgba(255,255,255,0.85);white-space:nowrap;cursor:pointer}
+.tbUI .tbNote.wrap{position:relative;height:1.4em}
+.tbUI .tbNote.wrap .tbNoteSep{display:none}
+.tbUI .tbNote.wrap .tbNote1,.tbUI .tbNote.wrap .tbNote2{position:absolute;left:0;top:0;transition:opacity .8s ease}
+.tbUI .tbNote.wrap .tbNote2{display:block;opacity:0} .tbUI .tbNote.wrap .tbNote2::first-letter{text-transform:uppercase}
+.tbUI .tbNote.wrap.alt .tbNote1{opacity:0} .tbUI .tbNote.wrap.alt .tbNote2{opacity:1}
+.tbUI .tbDateRow{margin-top:6px;flex-wrap:nowrap;align-items:center}
+.tbUI .tbLights{flex-wrap:nowrap}
+.tbUI .tbShow{flex-wrap:nowrap;align-items:center;gap:8px;margin-top:4px}   /* 7.52: SHOW · Weather · Labels · Daylight stars */
+.tbUI .tbTog{display:flex;align-items:center;gap:5px;font-size:12.5px;color:rgba(255,255,255,0.85);white-space:nowrap;cursor:pointer}
 .apSw.sm{width:34px;height:20px} .apSw.sm span{border-radius:10px} .apSw.sm span::after{left:2px;top:2px;width:16px;height:16px}
 .apSw.sm input:checked + span::after{transform:translateX(14px)}
-@media (max-width:430px){ #testBar button,#testBar select{padding:0 7px} #testBar .tbLights{gap:4px} }
+@media (max-width:430px){ .tbUI button,.tbUI select{padding:0 7px} .tbUI .tbLights{gap:4px} }
 /* 7.42: the date and the time — a readout to tap over a strip to slide — and Now */
-#testBar .tbDT{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;margin:2px 0 8px}   /* 7.51: date · dial · time · dial */
-#testBar .tbDTb{font-size:15px;padding:3px 2px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
-#testBar .tbDTb .tbSl{display:inline-block;white-space:nowrap}   /* 7.61 */
-#testBar .tbDTb:hover,#testBar .tbDTb:active{background:rgba(255,255,255,0.08)}
-#testBar .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:ew-resize}
-#testBar .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
-#testBar .tbCal[hidden]{display:none}
-#testBar .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
-#testBar .tcHead button{padding:0 10px;font-size:16px}
-#testBar .tcTitle{flex:1;font-size:14px !important;letter-spacing:.06em;background:none;border-color:transparent}
-#testBar .tcX{font-size:12px !important}
-#testBar .tcWk,#testBar .tcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
-#testBar .tcWk span{font-size:10px;color:rgba(255,255,255,0.45)}
-#testBar .tcGrid button{padding:5px 0;font-size:13px;border-color:transparent;background:none}
-#testBar .tcGrid button.on{background:rgba(255,201,60,0.9);color:#111}
-#testBar .tcGrid button.today{border-color:rgba(255,255,255,0.35)}
+.tbUI .tbDT.withNow{grid-template-columns:auto auto 1fr auto 1fr}   /* 7.70: Now · date · wheel · time · wheel */
+.tbUI .tbDT{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;margin:2px 0 8px}   /* 7.51: date · dial · time · dial */
+.tbUI .tbDTb{font-size:15px;padding:3px 2px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
+.tbUI .tbDTb .tbSl{display:inline-block;white-space:nowrap}   /* 7.61 */
+.tbUI .tbDTb:hover,.tbUI .tbDTb:active{background:rgba(255,255,255,0.08)}
+.tbUI .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:ew-resize}
+.tbUI .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
+.tbUI .tbCal[hidden]{display:none}
+.tbUI .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.tbUI .tcHead button{padding:0 10px;font-size:16px}
+.tbUI .tcTitle{flex:1;font-size:14px !important;letter-spacing:.06em;background:none;border-color:transparent}
+.tbUI .tcX{font-size:12px !important}
+.tbUI .tcWk,.tbUI .tcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.tbUI .tcWk span{font-size:10px;color:rgba(255,255,255,0.45)}
+.tbUI .tcGrid button{padding:5px 0;font-size:13px;border-color:transparent;background:none}
+.tbUI .tcGrid button.on{background:rgba(255,201,60,0.9);color:#111}
+.tbUI .tcGrid button.today{border-color:rgba(255,255,255,0.35)}
 /* 7.55: the time gadget — the alarm's clock and digits at two-thirds size, ✕ at the top right */
-#testBar .tbTimeG{position:relative;padding:10px 8px 8px;max-width:320px}
-#testBar .tbTimeG .tcX{position:absolute;top:8px;right:8px;z-index:7}
-#testBar .tgHost{position:relative}
-#testBar .tgHost #apClock{width:min(168px,44vw);height:min(168px,44vw);margin:0 auto}
-#testBar .tgHost #apDigi{font-size:30px;margin-top:2px}
-#testBar .tgHost #apDigi button{font-size:30px;height:auto;padding:0 4px;line-height:1.15;display:inline-block;border:none;background:none}
-#testBar .tgHost #apAP{font-size:14px !important}
+.tbUI .tbTimeG{position:relative;padding:10px 8px 8px;max-width:320px}
+.tbUI .tbTimeG .tcX{position:absolute;top:8px;right:8px;z-index:7}
+.tbUI .tgHost{position:relative}
+.tbUI .tgHost #apClock{width:min(168px,44vw);height:min(168px,44vw);margin:0 auto}
+.tbUI .tgHost #apDigi{font-size:30px;margin-top:2px}
+.tbUI .tgHost #apDigi button{font-size:30px;height:auto;padding:0 4px;line-height:1.15;display:inline-block;border:none;background:none}
+.tbUI .tgHost #apAP{font-size:14px !important}
 /* 7.55: a little more room between the rows in portrait */
 body.portrait #testBar{padding-top:10px;padding-bottom:max(30px, calc(var(--sab, 0px) + 16px))}   /* 7.56: clear of the rounded corners and the home bar */
 body.portrait #testBar .tbNote{margin:0 0 10px}
@@ -504,35 +498,35 @@ body.portrait #testBar .tbDT{margin:4px 0 14px}
 body.portrait #testBar .tbCal{margin-bottom:14px}
 body.portrait #testBar .tbLights,body.portrait #testBar .tbShow{margin-bottom:12px}
 body.portrait #testBar .tbLapse{margin-top:2px}
-#testBar .tcHead.my .tcStep{visibility:hidden}   /* 7.57: the month-and-year layer keeps the row (✕ returns to the days) */
-#testBar .tcHead.my .tcTitle{font-size:16px !important;letter-spacing:.04em}
-#testBar .tcHead.my .tcTitle.on{color:#ffc93c;background:none;border-color:transparent}
-#testBar .tcBody{overflow:hidden}
-#testBar .tcMY{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
-#testBar .tcMY button{font-size:16px;height:32px;padding:0 14px}
-#testBar .tcMY button.on{border-color:rgba(255,201,60,0.9);color:#ffc93c}
-#testBar .tcYr{display:flex;justify-content:center;align-items:center;gap:6px;height:100%}
-#testBar .tcYr button{font-family:Oswald,sans-serif;font-size:44px;font-weight:300;height:auto;padding:0 6px;line-height:1.15;border:none;background:none;font-variant-numeric:tabular-nums}
-#testBar .tcYr button.wOpen{visibility:hidden}
-#testBar .tcYearCols{display:flex;justify-content:center;align-items:center;gap:10px;height:100%}
-#testBar .tcCol{display:flex;flex-direction:column;gap:2px;height:168px;width:64px;overflow-y:auto;overscroll-behavior:contain;padding:2px;border-radius:10px;background:rgba(255,255,255,0.05);scrollbar-width:none}
-#testBar .tcCol::-webkit-scrollbar{display:none}
-#testBar .tcCol button{flex:none;height:30px;font-size:16px;border-color:transparent;background:none}
-#testBar .tcCol button.on{background:rgba(255,201,60,0.9);color:#111}
-#testBar .tcYears{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;font-size:16px}
-#testBar .tcYears span{min-width:52px;text-align:center}
-#testBar .tcMonths{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:6px;height:100%;padding:4px 0}
-#testBar .tcMonths button{padding:0;height:auto}
-#testBar .tcMonths button.on{background:rgba(255,201,60,0.9);color:#111}
-#testBar .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:center;gap:5px}
-#testBar .tbLapseL{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(255,200,120,0.9);white-space:nowrap}   /* 7.51 */
-#testBar .tbLapse .spWheel{flex:none;width:var(--dialW,100px);margin-left:auto}   /* as wide as the time dial, right edges lined up */
-#testBar .tbPlay{flex:none;width:32px;font-size:13px;padding:0}
+.tbUI .tcHead.my .tcStep{visibility:hidden}   /* 7.57: the month-and-year layer keeps the row (✕ returns to the days) */
+.tbUI .tcHead.my .tcTitle{font-size:16px !important;letter-spacing:.04em}
+.tbUI .tcHead.my .tcTitle.on{color:#ffc93c;background:none;border-color:transparent}
+.tbUI .tcBody{overflow:hidden}
+.tbUI .tcMY{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
+.tbUI .tcMY button{font-size:16px;height:32px;padding:0 14px}
+.tbUI .tcMY button.on{border-color:rgba(255,201,60,0.9);color:#ffc93c}
+.tbUI .tcYr{display:flex;justify-content:center;align-items:center;gap:6px;height:100%}
+.tbUI .tcYr button{font-family:Oswald,sans-serif;font-size:44px;font-weight:300;height:auto;padding:0 6px;line-height:1.15;border:none;background:none;font-variant-numeric:tabular-nums}
+.tbUI .tcYr button.wOpen{visibility:hidden}
+.tbUI .tcYearCols{display:flex;justify-content:center;align-items:center;gap:10px;height:100%}
+.tbUI .tcCol{display:flex;flex-direction:column;gap:2px;height:168px;width:64px;overflow-y:auto;overscroll-behavior:contain;padding:2px;border-radius:10px;background:rgba(255,255,255,0.05);scrollbar-width:none}
+.tbUI .tcCol::-webkit-scrollbar{display:none}
+.tbUI .tcCol button{flex:none;height:30px;font-size:16px;border-color:transparent;background:none}
+.tbUI .tcCol button.on{background:rgba(255,201,60,0.9);color:#111}
+.tbUI .tcYears{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;font-size:16px}
+.tbUI .tcYears span{min-width:52px;text-align:center}
+.tbUI .tcMonths{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:6px;height:100%;padding:4px 0}
+.tbUI .tcMonths button{padding:0;height:auto}
+.tbUI .tcMonths button.on{background:rgba(255,201,60,0.9);color:#111}
+.tbUI .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:center;gap:5px}
+.tbUI .tbLapseL{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(255,200,120,0.9);white-space:nowrap}   /* 7.51 */
+.tbUI .tbLapse .spWheel{flex:none;min-width:0;width:var(--dialW,100px);margin-left:auto;margin-right:var(--dialR,0px)}   /* as wide as the time dial, right edges lined up */
+.tbUI .tbPlay{flex:none;width:32px;font-size:13px;padding:0}
 /* 7.48: the speed row — ▶ · number · unit · per second · wheel */
-#testBar .tbSpdBox{flex:1;min-width:0}
+.tbUI .tbSpdBox{flex:1;min-width:0}
 .spd{display:flex;align-items:center;gap:3px;min-width:0;width:100%}
-#testBar .spd .spN{flex:none;width:26px;padding:0;font-size:14px;color:#ffc93c}
-#testBar .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
+.tbUI .spd .spN{flex:none;width:26px;padding:0;font-size:14px;color:#ffc93c}
+.tbUI .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
 .spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 2px}
 .spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:ew-resize;display:block}
 .spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
@@ -541,13 +535,13 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar #tbWx{flex:1;min-width:0;width:0;max-width:none}   /* 7.66: the picker fills the row up to Fine-tune */
 #testBar #tbWxAdj{flex:none}
-#testBar .tbWxPanel input[type=range]{accent-color:#ffc93c;min-width:0}
-#testBar .tbWxPanel .tbVal{font-variant-numeric:tabular-nums}
-#testBar .tbWxPanel .tbLive{grid-column:1/-1;justify-self:end;margin-top:6px}
+.tbUI .tbWxPanel input[type=range]{accent-color:#ffc93c;min-width:0}
+.tbUI .tbWxPanel .tbVal{font-variant-numeric:tabular-nums}
+.tbUI .tbWxPanel .tbLive{grid-column:1/-1;justify-self:end;margin-top:6px}
 #testBar.tabWx .tbDT,#testBar.tabWx .tbCal{display:none}   /* 7.65 */
-#testBar .tbWxPanel{margin-top:8px;grid-template-columns:auto 1fr 40px 30px;gap:4px 8px;align-items:center;font-size:12px}
-#testBar .tbVal{text-align:right}
-#testBar .tbUnit{color:rgba(255,255,255,0.45)}
+.tbUI .tbWxPanel{margin-top:8px;grid-template-columns:auto 1fr 40px 30px;gap:4px 8px;align-items:center;font-size:12px}
+.tbUI .tbVal{text-align:right}
+.tbUI .tbUnit{color:rgba(255,255,255,0.45)}
 /* full screen: the controls go; a faint readout in a corner says it's the bench; a tap anywhere brings them back */
 body.bench-full #testBar,body.bench-full #handle{display:none !important}
 #tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;
@@ -961,9 +955,9 @@ html.lt #tbEvents{font-size:16.5px}
   </div>
 </div>
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="ssCv"></canvas><div id="ssBar"><div class="ssSeg" role="tablist" aria-label="How far out"><button data-z="inner" role="tab">Inner</button><button data-z="all" role="tab">All</button></div><button class="ssLbl" aria-pressed="true" aria-label="Labels">Aa</button></div></div>
-<div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button class="apX pgBench" data-bench="moon" aria-label="Open in the test bench"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 1.5h4M5.8 1.5v4L2.2 11.6c-.5.9.1 1.9 1.1 1.9h7.4c1 0 1.6-1 1.1-1.9L8.2 5.5v-4"/><path d="M3.6 9.2h6.8"/></svg></button><button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
-<div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button class="apX pgBench" data-bench="jupiter" aria-label="Open in the test bench"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 1.5h4M5.8 1.5v4L2.2 11.6c-.5.9.1 1.9 1.1 1.9h7.4c1 0 1.6-1 1.1-1.9L8.2 5.5v-4"/><path d="M3.6 9.2h6.8"/></svg></button><button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
-<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button class="apX pgBench" data-bench="iss" aria-label="Open in the test bench"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 1.5h4M5.8 1.5v4L2.2 11.6c-.5.9.1 1.9 1.1 1.9h7.4c1 0 1.6-1 1.1-1.9L8.2 5.5v-4"/><path d="M3.6 9.2h6.8"/></svg></button><button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
+<div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
+<div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
@@ -1037,7 +1031,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
       <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon in its true phase, north at the top as on Moon maps, and the Earth and Moon from above (from the south if you’re south of the equator) with the Sun off to the side; the Earth leans with the seasons, its pole tipped away from the Sun in December and toward it in June. During a lunar eclipse the Moon turns a dim copper red in both views; every other month it passes above or below the Earth’s shadow and stays bright.</li>
       <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow at the edge of the screen and the direction of Earth, together with the larger view from Earth (stacked, with the view from Earth on top, when the screen is tall).</li>
-      <li><b>Time travel in the trackers.</b> On the ISS, Earth and Moon, and Jupiter pages, one tap on Time travel picks any date or plays a time-lapse at the speed you choose.</li>
+      <li><b>Time travel in the trackers.</b> The ISS, Earth and Moon, and Jupiter pages have the test bench’s time controls along the bottom: the date and time with their wheels and Now, then a time-lapse from 1 minute to 30 days per second.</li>
       <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
       <li><b>Stars.</b> The 518 brightest, in their true colours, fading in as the sky darkens and twinkling near the horizon.</li>
       <li><b>Labels.</b> Touch the clock and names appear for the sun, moon, planets and bright stars, placed so they never overlap.</li>
@@ -1115,7 +1109,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>One web page.</b> The whole app is a single HTML file drawn on a canvas, with no frameworks; it runs on a phone, tablet, computer or wall display, in portrait or landscape.</li>
       <li><b>Home Screen app.</b> Add it to your iPhone Home Screen to run it like an app, with a status bar that matches the sky.</li>
       <li><b>Updates on your terms.</b> When a new build is out, the clock asks before updating, then shows what’s new.</li>
-      <li><b>Test bench</b> (Settings, press and hold the centre of the clock, or the flask on any tracker): weather simulation, time travel and time-lapse. Pick any date (or turn the dial, a month a turn) and time of day, any place with the location picker, any weather and temperature, a lightning flash or a meteor shower; play time forward at five speeds; or go full screen and just watch. Changes there aren’t saved.</li>
+      <li><b>Test bench</b> (Settings, or press and hold the centre of the clock): weather simulation, time travel and time-lapse. Tap the date for a calendar or the time for a clock, or turn their wheels; Now, Day, Twilight, Night, Moonlit and Next ISS; any place with the location picker; any weather, fine-tuned down to the temperature; a time-lapse from 1 minute to 30 days per second; or go full screen and just watch. Changes there aren’t saved.</li>
     </ul>
     <p class="abFoot">Built by Mark MacKenzie, with help from Claude.</p>
     <div id="abDiag"></div>
@@ -1128,7 +1122,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.68 · 2026-12-16';
+const BUILD = '7.69 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7592,11 +7586,334 @@ const IssMap = (()=>{
   return { draw, paint, hours, dot, track, fadeLine, fadeDots, AHEAD, ORBIT, html: '<canvas class="issMap" role="button" tabindex="0" aria-label="ISS ground track — opens the ISS tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
 })();
 
-/* 6.96: TIME CONTROL — shared by the trackers. Collapsed it is one chip ("Now · Time travel", or the date being shown);
-   one tap opens it: a date-and-time field (any date, in the place's own time), play/pause, Now, and a speed slider with
-   five stops (Slow … Super fast, 1 minute to 1 month of sky per second) that settles onto a stop with a bump when near
-   one but can be left anywhere between. Time only runs forward. */
+/* 7.69: (moved up from the test bench: the trackers' time control is built from these) */
+// 7.57: NumWheel.make — one wheel (items, the current value, onChange; rowH, rows, loop) as an element that can live
+// anywhere: inline (the date picker's year) or as the pop-up below. loop:false stops at the ends (blank beyond).
+const NumWheel = (()=>{
+  // 7.59: Oswald's tall ascent (1.193 em over 0.289 em) sets its digits 0.048 em below the middle of the line — lift them into the band's centre
+  const NUDGE = 0.048;
+  const mod = (k, n) => ((k % n) + n) % n;
+  function make(o){
+    const WI = o.rowH || 46, WN = o.rows || 5, loop = o.loop !== false;
+    const el = document.createElement('div'); el.className = 'pWheel' + (o.inline ? ' inl open' : ''); el.setAttribute('role', 'listbox');
+    el.innerHTML = '<div class="wBand"></div>'; const its = [];
+    for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; el.appendChild(d); its.push(d); }
+    el.style.height = WI*WN + 'px'; el.querySelector('.wBand').style.height = (WI - 4) + 'px';
+    const W = { items: o.items, pos: Math.max(0, o.items.indexOf(o.cur)), last: o.cur, anim: 0 }; let wd = null;
+    const clampP = p => loop ? p : Math.max(0, Math.min(W.items.length - 1, p));
+    function draw(){ const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
+      its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
+        d.textContent = loop || (k >= 0 && k < n) ? String(W.items[mod(k, n)]) : '';
+        d.style.transform = `translateY(calc(${H/2 + off*WI - WI/2}px - ${NUDGE}em)) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
+        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; }); }
+    function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); o.onChange(v); } }
+    function settle(to, ms){ to = clampP(to); cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
+      const step = now => { const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
+        W.pos = from + (to - from)*e; draw(); apply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; draw(); apply(); } };
+      W.anim = requestAnimationFrame(step); }
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(W.anim);
+      wd = { id: e.pointerId, y0: e.clientY, p0: W.pos, moved: false, hist: [[performance.now(), e.clientY]] }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if(!wd || e.pointerId !== wd.id) return; const dy = e.clientY - wd.y0; if(Math.abs(dy) > 5) wd.moved = true;
+      if(wd.moved){ const p = wd.p0 - dy/WI; W.pos = loop ? p : Math.max(-0.4, Math.min(W.items.length - 0.6, p)); draw(); apply(); }
+      wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
+    const up = e => { if(!wd || e.pointerId !== wd.id) return; const d = wd; wd = null; e.preventDefault(); e.stopPropagation();
+      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI);
+        if(off === 0){ if(o.onCentre) o.onCentre(); } else settle(Math.round(W.pos) + off); return; }
+      const now = performance.now(), hl = d.hist[d.hist.length - 1], h0 = d.hist.find(([t]) => hl[0] - t < 150) || hl;
+      const dt = hl[0] - h0[0], v = dt > 8 && now - hl[0] < 120 ? (hl[1] - h0[1])/dt : 0;
+      settle(Math.round(W.pos + Math.max(-14, Math.min(14, -v*260/WI)))); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('click', e => e.stopPropagation());
+    el.addEventListener('wheel', e => { e.preventDefault(); settle(Math.round(W.pos) + Math.sign(e.deltaY), 160); }, { passive: false });
+    draw();
+    return { el, draw, stop(){ cancelAnimationFrame(W.anim); }, get value(){ return W.last; } };
+  }
+  return { make };
+})();
+
+/* 7.56: POP WHEEL — the alarm's spinning number wheel (5.75) opened over a button: the value in the gold band, faded
+   above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or anywhere else) to close.
+   Shares the alarm wheel's CSS. PopWheel.open(btn, items, cur, onChange) */
+const PopWheel = (()=>{
+  // 7.59: ONE look everywhere (the alarm's, the standard); 7.60: digits 30% smaller — 31 px on 34 px rows, five shown, 66 px wide
+  const WI = 34, WN = 5, FONT = 31, MINW = 66;
+  let cur = null, outside = false;
+  function open(btn, items, v, onChange, opts = {}){
+    if(cur && cur.btn === btn){ close(); return; } close();
+    const r = btn.getBoundingClientRect(), w = MINW, H = WI*WN;   // 7.60: one width everywhere
+    const wh = NumWheel.make({ items, cur: v, onChange, rowH: WI, rows: WN, loop: opts.loop, onCentre: close });
+    const el = wh.el; el.style.fontSize = FONT + 'px'; el.style.width = w + 'px';
+    el.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width/2 - w/2)) + 'px';
+    el.style.top = Math.max(6, Math.min(innerHeight - H - 6, r.top + r.height/2 - H/2)) + 'px';
+    document.body.appendChild(el); el.classList.add('open'); btn.classList.add('wOpen'); cur = { btn, wh, onClose: opts.onClose };
+    if(!outside){ outside = true;
+      document.addEventListener('pointerdown', e => { if(cur && !cur.wh.el.contains(e.target) && !cur.btn.contains(e.target)) close(); }, true);
+      Esc.on(()=> cur && cur.wh.el, ()=> !!cur, close); } }
+  function close(){ if(!cur) return; const c = cur; cur = null; c.wh.stop(); c.wh.el.remove(); c.btn.classList.remove('wOpen'); if(c.onClose) c.onClose(); }
+  return { open, close, get isOpen(){ return !!cur; } };
+})();
+
+/* 7.48: SPEED CONTROL — "1 day per second": the number (7.49: 1–30) and the unit (7.50: minutes, hours, days) are
+   each a tap for a short vertical menu; a plain wheel beside them turns the speed down and up through every speed the
+   words can say (0, then 1 minute … 30 days per second), each shown the most natural way (24 hours → "1 day"); past
+   either end the wheel still turns but nothing changes. Built for the test bench first; the trackers get it next.
+   SpeedCtl.make(onChange) → { el, rate (sky seconds per second), label } */
+const SpeedCtl = (()=>{
+  const UNITS = [['minute', 60], ['hour', 3600], ['day', 86400]], MAX_N = 60;   // 7.49: 1–30 (7.57: 1–60); 7.50: minutes, hours, days
+  const plural = (n, u) => n === 1 ? u : u + 's';
+  // every speed the words can say, slowest first, each in its best form (the largest unit that says it exactly)
+  const LADDER = (()=>{ const m = new Map();
+    for(const [u, sec] of UNITS) for(let n = 1; n <= MAX_N; n++){ const r = n*sec; m.set(r, { n, u, r }); }   // later (larger) units win
+    return [{ n: 0, u: 'minute', r: 0 }, ...[...m.values()].sort((a, b) => a.r - b.r)]; })();
+  let menu = null;
+  function closeMenu(){ if(menu){ menu.remove(); menu = null; } }
+  /** a short vertical menu above (or below) the button: options [label, value], the current one marked */
+  function openMenu(btn, options, cur, pick){
+    closeMenu(); const m = document.createElement('div'); m.className = 'spMenu'; m.setAttribute('role', 'listbox');
+    m.innerHTML = options.map(([l, v]) => `<button role="option" data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${l}</button>`).join('');
+    document.body.appendChild(m); menu = m;
+    const r = btn.getBoundingClientRect(), h = m.offsetHeight, w = Math.max(r.width + 16, m.offsetWidth);
+    const top = r.top - h - 6 > 8 ? r.top - h - 6 : Math.min(innerHeight - h - 8, r.bottom + 6);
+    Object.assign(m.style, { left: Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + 'px', top: top + 'px', minWidth: w + 'px' });
+    const on = m.querySelector('.on'); if(on) on.scrollIntoView({ block: 'center' });
+    m.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; e.stopPropagation(); closeMenu(); pick(b.dataset.v); });
+    setTimeout(()=> document.addEventListener('pointerdown', function off(e){ if(menu && !menu.contains(e.target)){ closeMenu(); } document.removeEventListener('pointerdown', off, true); }, true), 0);
+  }
+  Esc.on(document.body, ()=> !!menu, closeMenu);
+  function make(onChange, start = { n: 1, u: 'day' }){
+    const el = document.createElement('div'); el.className = 'spd';
+    el.innerHTML = `<button class="spN" aria-label="How many — tap to choose"></button><button class="spU" aria-label="Unit of time — tap to choose"></button><span class="spPer">per second</span><canvas class="spWheel" aria-label="Slide to speed up or slow down"></canvas>`;
+    const nB = el.querySelector('.spN'), uB = el.querySelector('.spU'), wheel = el.querySelector('.spWheel');
+    let n = start.n, u = start.u, turn = 0;
+    const secOf = u2 => UNITS.find(x => x[0] === u2)[1], rate = ()=> n*secOf(u);
+    const idx = ()=>{ const r = rate(); let best = 0; LADDER.forEach((x, i) => { if(Math.abs(x.r - r) < Math.abs(LADDER[best].r - r)) best = i; }); return best; };
+    function paint(){
+      nB.innerHTML = fixedDigits(String(n)); uB.textContent = plural(n, u);
+      const r = wheel.getBoundingClientRect(); if(r.width < 10) return;
+      const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
+      if(wheel.width !== W || wheel.height !== H){ wheel.width = W; wheel.height = H; }
+      const g = wheel.getContext('2d'), w = r.width, h = r.height, R = w/2; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, h/2) : g.rect(0, 0, w, h); g.clip();
+      const body = g.createLinearGradient(0, 0, w, 0); body.addColorStop(0, 'rgba(255,255,255,0.02)'); body.addColorStop(0.5, 'rgba(255,255,255,0.13)'); body.addColorStop(1, 'rgba(255,255,255,0.02)');
+      g.fillStyle = body; g.fillRect(0, 0, w, h);
+      const N = 36, step = Math.PI/N*2;
+      for(let k = 0; k < 2*N; k++){ const th = ((k*step - turn) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI; if(Math.abs(th) >= Math.PI/2) continue;
+        const x = R + R*Math.sin(th), c = Math.cos(th); g.strokeStyle = `rgba(255,255,255,${(0.08 + 0.38*c).toFixed(3)})`; g.lineWidth = 0.6 + 0.8*c;
+        g.beginPath(); g.moveTo(x, h*0.18); g.lineTo(x, h*0.82); g.stroke(); }
+      g.restore(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
+    }
+    const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
+    nB.addEventListener('click', ()=> PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u)));   // 7.56: the alarm's wheel
+    uB.addEventListener('click', ()=> openMenu(uB, UNITS.map(([x]) => [x + 's', x]), u, v => set(Math.max(1, n), v)));
+    // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
+    const PX = 7; let drag = null;
+    wheel.addEventListener('pointerdown', e => { e.preventDefault(); wheel.setPointerCapture(e.pointerId); drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx() }; });
+    wheel.addEventListener('pointermove', e => { if(!drag) return;
+      const dx = e.clientX - drag.x; turn = drag.turn0 - dx/(wheel.getBoundingClientRect().width/2);   // the ridges follow the finger
+      const i = Math.max(0, Math.min(LADDER.length - 1, drag.i0 + Math.round(dx/PX)));            // right → faster
+      if(i !== drag.last){ drag.last = i; Haptic.tick(); const x = LADDER[i]; set(x.n, x.u); } else paint(); });
+    const up = ()=>{ drag = null; };
+    wheel.addEventListener('pointerup', up); wheel.addEventListener('pointercancel', up); wheel.addEventListener('lostpointercapture', up);
+    requestAnimationFrame(paint); if(window.ResizeObserver) new ResizeObserver(paint).observe(wheel);
+    return { el, get rate(){ return rate(); }, get label(){ return `${n} ${plural(n, u)} per second`; }, paint,
+      get nu(){ return { n, u }; }, set(n2, u2, quiet){ n = n2; u = u2; paint(); if(!quiet) onChange && onChange(); } };   // 7.69
+  }
+  return { make, UNITS, LADDER };
+})();
+
+/* 7.69: THE DATE-AND-TIME ROW — built for the test bench (7.42–7.63), now one control shared with the trackers.
+   date · date wheel · time · time wheel (· Now, if asked for). The date and time hold still as they change (7.61); the
+   wheels turn only under a finger (7.63). Tap the date: a one-month calendar (month and year in the same footprint,
+   7.53–7.59); tap the time: the alarm's clock and digits, inline at 2/3 size (7.55). Both open just below the row.
+   DTRow.make({ tz, get, grab, set, held, relayout, now, ids }) → { row, cal, timeG, dateS, timeS, nowB, paint, close }
+     get()       the time shown now (ms)
+     grab()      a wheel was touched: stop any time-lapse
+     set(t, how) the user chose t ('drag' while a wheel turns; 'cal' or 'time' from a picker)
+     held(k, on) a wheel ('date' or 'hour') is under a finger, or let go (the bench hides clock hands)
+     now         true: a Now button at the end of the row (returned as nowB)
+     ids         true: the bench's element ids (its tests use them) */
+const DTRow = (()=>{
+  const DAY = 86400000, DATE_SPAN = 60;                              // days across the date wheel
+  const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  function make(o){
+    const tz = o.tz, relayout = o.relayout || (()=>{}), I = (id, cls) => o.ids ? `id="${id}" class="${cls}"` : `class="${cls}"`;
+    const row = document.createElement('div'); row.className = 'tbDT' + (o.now ? ' withNow' : '');
+    row.innerHTML = (o.now ? `<button ${I('tbNow', 'dtNow')}>Now</button>` : '') + `<button ${I('tbDateB', 'tbDTb dtDate')} aria-label="Date — tap to choose">—</button><canvas ${I('tbDateS', 'tbStrip dtDateS')} aria-label="Slide to change the date (about two months across)"></canvas>
+      <button ${I('tbTimeB', 'tbDTb dtTime')} aria-label="Time — tap to set">—</button><canvas ${I('tbTimeS', 'tbStrip dtTimeS')} aria-label="Slide to change the time (a day across)"></canvas>`
+      ;   // 7.70: Now leads the row
+    const cal = document.createElement('div'); cal.className = 'tbCal'; if(o.ids) cal.id = 'tbCal';
+    cal.setAttribute('role', 'dialog'); cal.setAttribute('aria-label', 'Choose a date'); cal.hidden = true;
+    cal.innerHTML = `<div class="tcHead"><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button ${I('tcTitle', 'tcTitle')}></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button ${I('tcX', 'tcX')} aria-label="Set this date">✕</button></div>
+      <div ${I('tcBody', 'tcBody')}></div>`;
+    const timeG = document.createElement('div'); timeG.className = 'tbCal tbTimeG'; if(o.ids) timeG.id = 'tbTimeG';
+    timeG.setAttribute('role', 'dialog'); timeG.setAttribute('aria-label', 'Set the time'); timeG.hidden = true;
+    timeG.innerHTML = `<button ${I('tgX', 'tcX tgX')} aria-label="Set this time">✕</button><div ${I('tgHost', 'tgHost')}></div>`;
+    const q = (el, s) => el.querySelector(s), dateB = q(row, '.dtDate'), timeB = q(row, '.dtTime'), dateS = q(row, '.dtDateS'), timeS = q(row, '.dtTimeS');
+    const title = q(cal, '.tcTitle'), body = q(cal, '.tcBody'), head = q(cal, '.tcHead');
+    const held = { date: false, hour: false }, setHeld = (k, on) => { held[k] = on; o.held && o.held(k, on); };
+    const atLocal = (ymd, mins) => { const a = Date.parse(ymd + 'T12:00:00Z'); if(isNaN(a)) return null; return Time.localMidnight(tz(), a - Time.offsetMs(tz(), a)) + mins*60000; };
+    /** the same time of day, n days on (clocks changing or not) */
+    const daysOn = (t, n) => { const w = Time.wall(tz(), t); return Time.localMidnight(tz(), Time.localMidnight(tz(), t) + n*DAY + 12*3600e3) + (w.h*60 + w.m)*60000 + w.s*1000; };
+
+    // the readouts: the month in a slot as wide as the widest month, the day and the hour in two-digit slots,
+    // AM/PM in a slot as wide as the wider of the two; every digit held (7.61)
+    const slotW = {};
+    function widest(btn, key, list){
+      if(slotW[key]) return slotW[key];
+      const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; btn.appendChild(m);
+      let w = 0; for(const t of list){ m.textContent = t; w = Math.max(w, m.getBoundingClientRect().width); } m.remove();
+      return w > 0 ? (slotW[key] = Math.ceil(w + 1)) : 0; }
+    const slot = (w, html, al) => `<span class="tbSl" style="width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
+    const dg2 = 'calc(2*var(--dgw,0.58em))';
+    const lockedDate = w => slot(widest(dateB, 'mo', Cal.MONTHS.map(m => m.slice(0, 3))), escHTML(Cal.MONTHS[w.mo].slice(0, 3)), 'right') + ' '
+      + `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(String(w.d))}</span>, ` + fixedDigits(String(w.y));
+    function lockedTime(tm){
+      const m = /^(\d+)(:\d\d)(.*)$/.exec(tm); if(!m) return fixedDigits(tm);
+      const ap = m[3].trim(), apW = ap ? widest(timeB, 'ap', ['AM', 'PM', 'am', 'pm']) : 0;
+      return `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(m[1])}</span>${fixedDigits(m[2])}` + (ap ? ' ' + slot(apW, escHTML(ap), 'left') : ''); }
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> { for(const k in slotW) delete slotW[k]; dateB.dataset.t = timeB.dataset.t = ''; });
+
+    // the wheels turn only under a finger: each takes out of its turn every change it didn't make itself (7.63)
+    const hold = { date: 0, time: 0 }; let lastT = null;
+    function paint(t = o.get()){
+      const w = Time.wall(tz(), t), dt = `${Cal.MONTHS[w.mo].slice(0, 3)} ${w.d}, ${w.y}`, tm = Time.fmtTime(tz(), t);
+      if(dateB.dataset.t !== dt){ dateB.dataset.t = dt; dateB.innerHTML = lockedDate(w); }
+      if(timeB.dataset.t !== tm){ timeB.dataset.t = tm; timeB.innerHTML = lockedTime(tm); }
+      if(lastT != null && t !== lastT){ const d = t - lastT; if(!held.date) hold.date += d; if(!held.hour) hold.time += d; }
+      lastT = t;
+      strip(dateS, 'date', t - hold.date); strip(timeS, 'time', t - hold.time); }
+    /** a thumbwheel seen edge-on — ridges round a cylinder that turn with the value (7.43) */
+    function strip(cv, kind, t){
+      const r = cv.getBoundingClientRect(); if(r.width < 10) return;
+      const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
+      if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+      const g = cv.getContext('2d'), w = r.width, h = r.height; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      const wall = Time.wall(tz(), t), R = w/2;
+      // the date wheel half a turn per DATE_SPAN days, the time wheel half a turn per day
+      const turn = kind === 'date' ? (Time.localMidnight(tz(), t)/DAY + (wall.h*60 + wall.m)/1440)/DATE_SPAN*Math.PI : (t/60000)/1440*Math.PI;
+      g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, h/2) : g.rect(0, 0, w, h); g.clip();
+      const bodyG = g.createLinearGradient(0, 0, w, 0);
+      bodyG.addColorStop(0, 'rgba(255,255,255,0.02)'); bodyG.addColorStop(0.5, 'rgba(255,255,255,0.13)'); bodyG.addColorStop(1, 'rgba(255,255,255,0.02)');
+      g.fillStyle = bodyG; g.fillRect(0, 0, w, h);
+      const N = 36, step = Math.PI/N*2;
+      for(let k = 0; k < 2*N; k++){
+        const th = ((k*step - turn) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI; if(Math.abs(th) >= Math.PI/2) continue;
+        const x = R + R*Math.sin(th), c = Math.cos(th);
+        g.strokeStyle = `rgba(255,255,255,${(0.08 + 0.38*c).toFixed(3)})`; g.lineWidth = 0.6 + 0.8*c;
+        g.beginPath(); g.moveTo(x, h*0.18); g.lineTo(x, h*0.82); g.stroke(); }
+      g.restore();
+      g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
+    }
+    // turning a wheel: whole days (date) or minutes (time); a click a day or an hour, a bump at a new month or midnight
+    for(const [cv, kind] of [[dateS, 'date'], [timeS, 'time']]){
+      let drag = null;
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId);
+        const base = o.get(); o.grab && o.grab();
+        drag = { x: e.clientX, w: cv.getBoundingClientRect().width, t0: base, n: 0 }; setHeld(kind === 'date' ? 'date' : 'hour', true); });
+      cv.addEventListener('pointermove', e => { if(!drag) return;
+        const u = -(e.clientX - drag.x)/drag.w;                          // drag left → later
+        if(kind === 'date'){ const n = Math.round(u*DATE_SPAN); if(n !== drag.n){
+            const before = Time.wall(tz(), daysOn(drag.t0, drag.n)), t = daysOn(drag.t0, n), after = Time.wall(tz(), t);
+            (after.mo !== before.mo ? Haptic.thud : Haptic.tick)(); drag.n = n; o.set(t, 'drag'); } }
+        else { const n = Math.round(u*1440); if(n !== drag.n){
+            const t = drag.t0 + n*60000, w0 = Time.wall(tz(), drag.t0 + drag.n*60000), w1 = Time.wall(tz(), t);
+            if(w0.h !== w1.h) (w0.d !== w1.d ? Haptic.thud : Haptic.tick)();
+            drag.n = n; o.set(t, 'drag'); } } });
+      const up = ()=>{ if(!drag) return; drag = null; setHeld('date', false); setHeld('hour', false); };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
+    }
+
+    // the time: the alarm's own clock (drag the hands) and digits (tap for the wheel); ✕ sets it
+    function openTime(){
+      if(!cal.hidden) closeCal(false);
+      const base = o.get(), w = Time.wall(tz(), base), m0 = w.h*60 + w.m;
+      timeG.hidden = false; relayout();
+      AlarmPage.inlineTime(q(timeG, '.tgHost'), m0, mins => { if(mins === m0) return; o.set(Time.localMidnight(tz(), base) + mins*60000, 'time'); });
+      relayout(); requestAnimationFrame(relayout); }   // (again once the clock is in: the trackers lift the panel by its new height)
+    function closeTime(set){ if(timeG.hidden) return; AlarmPage.inlineClose(set); timeG.hidden = true; relayout(); }
+    timeB.addEventListener('click', ()=> timeG.hidden ? openTime() : closeTime(true));
+    q(timeG, '.tgX').addEventListener('click', ()=> closeTime(true));
+    Esc.on(timeG, ()=> !timeG.hidden, ()=> closeTime(true));
+
+    // the date: a month calendar; the title opens month and year in the same footprint; ✕ sets it
+    let dY = 0, dM = 0, dD = 1, calView = 'days', mySub = 'month', bodyH = 0;
+    function openCal(){ closeTime(true); const w = Time.wall(tz(), o.get()); dY = w.y; dM = w.mo; dD = w.d; calView = 'days'; cal.hidden = false; drawCal(); relayout(); }
+    function setFromCal(){
+      const base = o.get(), w = Time.wall(tz(), base);
+      const ymd = `${String(dY).padStart(4, '0')}-${String(dM + 1).padStart(2, '0')}-${String(dD).padStart(2, '0')}`, t = atLocal(ymd, w.h*60 + w.m);
+      if(t != null && !(w.y === dY && w.mo === dM && w.d === dD)) o.set(t + w.s*1000, 'cal'); }   // (the same day: nothing changes — Now stays Now)
+    function closeCal(set){ if(cal.hidden) return; if(set) setFromCal(); PopWheel.close(); cal.hidden = true; relayout(); }
+    function drawCal(){
+      const tw = Time.wall(tz(), Date.now());
+      head.classList.toggle('my', calView === 'my'); PopWheel.close();
+      if(calView === 'days'){
+        title.textContent = `${Cal.MONTHS[dM]} ${dY}`; title.setAttribute('aria-label', 'Choose the month and year');
+        const lead = new Date(Date.UTC(dY, dM, 1)).getUTCDay(), n = dim(dY, dM);
+        let h = '<div class="tcGrid">';                                // (no weekday row, 7.58)
+        for(let i = 0; i < lead; i++) h += '<span></span>';
+        for(let d = 1; d <= n; d++) h += `<button data-day="${d}" class="${d === dD ? 'on' : ''}${tw.y === dY && tw.mo === dM && tw.d === d ? ' today' : ''}">${d}</button>`;
+        for(let i = lead + n; i < 42; i++) h += '<button class="tcPad" tabindex="-1" aria-hidden="true" style="visibility:hidden">0</button>';   // always six weeks: the footprint never changes
+        body.style.height = ''; title.classList.remove('on'); body.innerHTML = h + '</div>'; bodyH = body.offsetHeight;
+      } else {
+        title.textContent = String(dY); title.setAttribute('aria-label', mySub === 'year' ? 'Back to the months' : 'Choose the year'); title.classList.toggle('on', mySub === 'year');
+        if(bodyH) body.style.height = bodyH + 'px';
+        if(mySub === 'month'){ body.innerHTML = '<div class="tcMonths">' + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === dM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>'; return; }
+        body.innerHTML = `<div class="tcYr"><button data-yh="cc">${Math.floor(dY/100)}</button><button data-yh="yy">${String(dY % 100).padStart(2, '0')}</button></div>`;
+      } }
+    dateB.addEventListener('click', ()=> cal.hidden ? openCal() : closeCal(false));
+    cal.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+      if(b.classList.contains('tcX')){ if(calView === 'my'){ calView = 'days'; drawCal(); } else closeCal(true); return; }   // ✕: back to the days, or set the date
+      if(b.classList.contains('tcTitle')){ if(calView === 'days'){ calView = 'my'; mySub = 'month'; } else mySub = mySub === 'year' ? 'month' : 'year'; drawCal(); return; }
+      if(b.dataset.cd){ dM += +b.dataset.cd; if(dM < 0){ dM = 11; dY--; } if(dM > 11){ dM = 0; dY++; } dY = Math.max(1600, Math.min(2599, dY)); dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
+      if(b.dataset.mo){ dM = +b.dataset.mo; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
+      if(b.dataset.yh){ const cc = b.dataset.yh === 'cc', fit = () => { dD = Math.min(dD, dim(dY, dM)); title.textContent = String(dY); b.textContent = cc ? Math.floor(dY/100) : String(dY % 100).padStart(2, '0'); };
+        if(cc) PopWheel.open(b, Array.from({ length: 10 }, (_, i) => String(16 + i)), String(Math.floor(dY/100)), v => { dY = +v*100 + dY % 100; fit(); }, { loop: false });
+        else PopWheel.open(b, Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0')), String(dY % 100).padStart(2, '0'), v => { dY = Math.floor(dY/100)*100 + +v; fit(); });
+        return; }
+      if(b.dataset.day){ dD = +b.dataset.day; drawCal(); return; } });   // a day: picked, still open
+    Esc.on(cal, ()=> !cal.hidden, ()=> calView === 'my' ? (calView = 'days', drawCal()) : closeCal(true));
+    if(window.ResizeObserver) new ResizeObserver(()=> paint()).observe(row);
+    return { row, cal, timeG, dateS, timeS, nowB: q(row, '.dtNow'), paint,
+      /** close the calendar and the time (set: keep what they show) */
+      close(set){ closeCal(set); closeTime(set); },
+      get busy(){ return !cal.hidden || !timeG.hidden; } };
+  }
+  return { make };
+})();
+
+/* 7.69: THE TIME-LAPSE ROW — TIME-LAPSE · ▶ · the speed (SpeedCtl), its wheel as wide as the date-and-time row's time
+   wheel with their right edges lined up; "per second" shortened only if the row won't fit. Shared by the bench and
+   the trackers. LapseRow.make({ onPlay, onSpeed, start }) → { el, spd, setPlaying, fit(timeWheel) } */
+const LapseRow = (()=>{
+  function make(o){
+    const el = document.createElement('div'); el.className = 'tbRow tbLapse';
+    el.innerHTML = '<span class="tbLapseL">TIME-LAPSE</span><button class="tbPlay" aria-label="Play the time-lapse">▶</button><div class="tbSpdBox"></div>';
+    let lastTW = null;
+    const play = el.querySelector('.tbPlay'), spd = SpeedCtl.make(()=>{ o.onSpeed && o.onSpeed(); if(lastTW) fit(lastTW); }, o.start || { n: 1, u: 'minute' });   // (the words change length: fit again)
+    el.querySelector('.tbSpdBox').appendChild(spd.el);
+    play.addEventListener('click', ()=> o.onPlay && o.onPlay());
+    function setPlaying(on){ play.textContent = on ? '❚❚' : '▶'; play.classList.toggle('on', on); play.setAttribute('aria-label', on ? 'Pause' : 'Play the time-lapse'); }
+    function fit(tw){
+      lastTW = tw || lastTW; tw = lastTW; if(!el.offsetParent || !tw) return;
+      const a = tw.getBoundingClientRect(), r = el.getBoundingClientRect(); if(a.width <= 0) return;
+      el.style.setProperty('--dialW', Math.round(a.width) + 'px');
+      el.style.setProperty('--dialR', Math.max(0, Math.round(r.right - a.right - parseFloat(getComputedStyle(el).paddingRight || 0))) + 'px');
+      const per = spd.el.querySelector('.spPer');
+      const wh = spd.el.querySelector('.spWheel');
+      const fits = ()=>{ const w = wh.getBoundingClientRect(), b = spd.el.getBoundingClientRect();   // (the wheel's own edge, its margin included: overflow doesn't count margins)
+        return el.scrollWidth <= el.clientWidth + 0.5 && w.right + (parseFloat(getComputedStyle(wh).marginRight) || 0) <= b.right + 0.5; };
+      for(const t of ['per second', 'per sec', '/s']){ per.textContent = t; if(fits()) break; }
+      spd.paint(); }
+    return { el, spd, play, setPlaying, fit };
+  }
+  return { make };
+})();
+
+/* 6.96: TIME CONTROL — shared by the trackers. 7.69: rebuilt from the test bench's own pieces, always showing two rows:
+   date · wheel · time · wheel · Now (DTRow: tap the date for a calendar, the time for the alarm's clock), then
+   TIME-LAPSE · ▶ · "1 minute per second" (LapseRow). Time only runs forward. The speed is kept between the trackers. */
 const TimeCtl = (()=>{
+  // (6.96's five-stop scale, kept for anything that still reads it)
   const STOPS = [60, 3600, 86400, 604800, 2629800], NAMES = ['Slow', 'Medium', 'Fast', 'Very fast', 'Super fast'];
   const rateOf = v => { const i = Math.min(3, Math.floor(v)), f = v - i; return Math.exp(Math.log(STOPS[i]) + f*(Math.log(STOPS[i+1]) - Math.log(STOPS[i]))); };
   function rateText(r, exact){
@@ -7604,53 +7921,50 @@ const TimeCtl = (()=>{
     const [u, s] = U.find(([, s]) => r >= s*0.995) || U[4], n = r/s, v = n < 9.95 ? Math.round(n*10)/10 : Math.round(n);
     return `${exact ? '' : '≈ '}${v} ${u}${v === 1 ? '' : 's'} per second`;
   }
-  const CLOCK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.4V8l2.6 1.6"/></svg>';
-  return { STOPS, NAMES, rateOf, rateText,   // 7.38: the one speed scale (the test bench uses it too)
+  const savedSpeed = ()=>{ const v = Store.get('tcSpd', null); return v && v.n >= 1 && SpeedCtl.UNITS.some(x => x[0] === v.u) ? v : { n: 1, u: 'minute' }; };
+  return { STOPS, NAMES, rateOf, rateText,
     make(host, onChange){
-      const el = document.createElement('div'); el.className = 'tc';
-      el.innerHTML = `<button class="tcChip" aria-label="Pick a date or play a time-lapse">${CLOCK}<span class="tcLbl"></span></button>
-        <div class="tcPanel"><div class="tcRow"><input class="tcDate" type="datetime-local" min="1600-01-01T00:00" max="2500-12-31T23:59" aria-label="Date and time">
-          <button class="tcBtn tcPlay" aria-label="Play">▶</button><button class="tcBtn tcNow">NOW</button>
-          <button class="tcBtn tcHide" aria-label="Hide"><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg></button></div>
-          <div class="tcSpeed"><input class="tcRange" type="range" min="0" max="4" step="0.001" aria-label="Speed">
-            <div class="tcTicks">${NAMES.map((n, i) => `<span style="left:${i*25}%">${n}</span>`).join('')}</div><div class="tcRate"></div></div></div>`;
+      // 7.70: collapsed (as it opens) it's a pill — "Now" or the date and time being shown, and Time travel to open the
+      // two rows; a ⌄ tab on the panel's top edge folds it back (time keeps running)
+      const el = document.createElement('div'); el.className = 'tc tbUI';
+      el.innerHTML = '<div class="tcMini"><span class="tcState">Now</span><button class="tcGo">Time travel</button></div>'
+        + '<div class="tcFull"><button class="tcMin" aria-label="Minimize the time controls"><svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 6.5l5.5-5"/></svg></button></div>';
       host.appendChild(el);
-      const $q = q => el.querySelector(q), date = $q('.tcDate'), play = $q('.tcPlay'), range = $q('.tcRange'), lbl = $q('.tcLbl'), rateEl = $q('.tcRate'), chip = $q('.tcChip');
-      let live = true, playing = false, base = 0, wall = 0, sv = +Store.get('tcSpeed', 2), snapped = Math.round(sv) === sv ? sv : -1;
-      if(!(sv >= 0 && sv <= 4)) sv = 2;
-      range.value = sv;
-      const tz = ()=> (Location.get() || {}).tz || 'UTC', rate = ()=> rateOf(sv);
-      const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*rate() : 0);
-      const toInput = t => new Date(t + Time.offsetMs(tz(), t)).toISOString().slice(0, 16);
-      const fromInput = v => { const a = Date.parse(v + ':00Z'); if(isNaN(a)) return null; let t = a - Time.offsetMs(tz(), a); return a - Time.offsetMs(tz(), t); };
+      const full = el.querySelector('.tcFull'), state = el.querySelector('.tcState');
+      let live = true, playing = false, base = 0, wall = 0, rate = 60;
+      const tz = ()=> (Location.get() || {}).tz || 'UTC';
+      const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*rate : 0);
       const rebase = ()=>{ base = now(); wall = Date.now(); };
+      const changed = ()=>{ paint(); onChange && onChange(); };
+      const stop = ()=>{ if(!playing) return; rebase(); playing = false; };
+      // 7.69: an open calendar or clock lifts the panel up over the view (the view doesn't shrink or jump for it)
+      const lift = ()=>{ const x = [dt.cal, dt.timeG].reduce((a, e) => a + (e.hidden ? 0 : e.offsetHeight + 8), 0); el.style.transform = `translateX(-50%) translateY(${-x}px)`; el.classList.toggle('lifted', x > 0); return x; };
+      const dt = DTRow.make({ tz, now: true, get: now, relayout: ()=>{ lift(); onChange && onChange(); },
+        grab: ()=>{ if(live){ base = Date.now(); live = false; wall = Date.now(); } stop(); },
+        set: (t, how) => { const was = playing && how !== 'drag'; stop(); live = false; base = t; wall = Date.now(); if(was) playing = true; changed(); } });
+      const lapse = LapseRow.make({ start: savedSpeed(),
+        onPlay: ()=>{ if(live){ base = Date.now(); live = false; } else rebase(); playing = !playing; wall = Date.now(); changed(); },
+        onSpeed: ()=>{ if(playing) rebase(); rate = lapse.spd.rate; Store.set('tcSpd', lapse.spd.nu); changed(); } });
+      rate = lapse.spd.rate;
+      full.append(dt.row, dt.cal, dt.timeG, lapse.el);
+      const setOpen = on => { if(!on) dt.close(false); el.classList.toggle('open', on); changed(); if(on) requestAnimationFrame(fit); };
+      el.querySelector('.tcGo').addEventListener('click', ()=> setOpen(true));
+      el.querySelector('.tcMin').addEventListener('click', ()=> setOpen(false));
+      dt.nowB.addEventListener('click', ()=>{ dt.close(false); live = true; playing = false; changed(); });
+      const fit = ()=> lapse.fit(dt.timeS);
+      if(window.ResizeObserver) new ResizeObserver(fit).observe(el);
       function paint(){
         const t = now();
-        const lt = live ? 'Now · Time travel' : `${Time.fmtDate(tz(), t).replace(/^\w+, /, '')} · ${Time.fmtTime(tz(), t)}${playing ? '  ▶' : ''}`;
-        if(lbl.dataset.t !== lt){ lbl.dataset.t = lt; lbl.innerHTML = fixedDigits(lt); lbl.classList.toggle('sim', !live);
-          chip.setAttribute('aria-label', lt + ' — pick a date or play a time-lapse'); }   // 7.33: the label says what's shown   // 7.19: digits held in place
-        if(document.activeElement !== date) date.value = toInput(t);
-        play.textContent = playing ? '❚❚' : '▶'; play.classList.toggle('on', playing); play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-        $q('.tcNow').classList.toggle('on', live);
-        const rt = rateText(rate(), Math.round(sv) === sv); if(rateEl.dataset.t !== rt){ rateEl.dataset.t = rt; rateEl.innerHTML = fixedDigits(rt); range.setAttribute('aria-valuetext', rt); }   // 7.33: reads as the speed, not a number
+        if(el.classList.contains('open')){ dt.paint(t); lapse.setPlaying(playing); dt.nowB.classList.toggle('on', live); }
+        const st = live ? 'Now' : `${Time.fmtDate(tz(), t).replace(/^\w+, /, '')} · ${Time.fmtTime(tz(), t)}`;
+        if(state.dataset.t !== st){ state.dataset.t = st; state.innerHTML = fixedDigits(st); state.classList.toggle('sim', !live); }
       }
-      const changed = ()=>{ paint(); onChange && onChange(); };
-      $q('.tcChip').addEventListener('click', ()=>{ el.classList.add('open'); changed(); });
-      $q('.tcHide').addEventListener('click', ()=>{ el.classList.remove('open'); changed(); });
-      play.addEventListener('click', ()=>{ if(live){ base = Date.now(); live = false; } else rebase(); playing = !playing; wall = Date.now(); changed(); });
-      $q('.tcNow').addEventListener('click', ()=>{ live = true; playing = false; changed(); });
-      date.addEventListener('change', ()=>{ const t = fromInput(date.value); if(t == null) return; live = false; base = t; wall = Date.now(); changed(); });
-      range.addEventListener('input', ()=>{
-        if(playing) rebase();
-        let v = +range.value; const n = Math.round(v);
-        if(Math.abs(v - n) < 0.07){ v = n; range.value = n; if(snapped !== n) Haptic.bump(); snapped = n; } else snapped = -1;
-        sv = v; Store.set('tcSpeed', sv); changed(); });
-      return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return el.classList.contains('open'); },
-        get height(){ return el.offsetHeight || 38; },
-        reset(){ live = true; playing = false; el.classList.remove('open');
+      return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
+        get height(){ return (el.offsetHeight || 40) - lift(); },   // (without an open picker: that floats above)
+        reset(){ live = true; playing = false; dt.close(false); el.classList.remove('open');
           if(BENCH && Sim.t != null){ live = false; base = nowMs(); wall = Date.now(); }   // 7.38: in the test bench, the tracker starts at the bench's time
-          const v = +Store.get('tcSpeed', 2); if(v >= 0 && v <= 4 && v !== sv){ sv = v; range.value = v; }   // 7.26: the speed set on another page
-          paint(); } };
+          const v = savedSpeed(); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate;   // 7.26: the speed set on another page
+          requestAnimationFrame(fit); paint(); } };
     }
   };
 })();
@@ -10070,201 +10384,8 @@ const Whimsy = (()=>{
    differs, ask (6.07: never automatic) — Update or Later; after an update,
    say so and offer what's new. Network: GitHub Pages only (in the
    Claude preview the fetch is blocked and nothing happens).            */
-/* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
-   testers; a handful of recent builds is enough. */
-const CHANGES = [
-  ['7.68', ['Test bench: the Under Development banner is gone — the rebuild is done.']],
-  ['7.67', ['Test bench, Weather tab: choosing Fine-tuned in the weather list opens the sliders, starting from the weather that was showing.']],
-  ['7.66', ['Test bench, Weather tab: the picker fills the row up to Fine-tune; Lightning and the separate temperature button are gone.', 'Fine-tune works again (it did nothing on Live): sliders for temperature, cloud, visibility, rain or snow, wind and humidity — on Live they start from the real readings — and Back to live resets everything.']],
-  ['7.65', ['Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom.']],
-  ['7.64', ['Test bench: the close button lines up with the other buttons in its row again.']],
-  ['7.63', ['Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other.']],
-  ['7.62', ['Test bench: the time wheel no longer spins while the time-lapse plays.']],
-  ['7.61', ['Test bench: the date and time beside the wheels no longer shift as they change — the month, day, hour and AM/PM each hold a fixed space, and every digit is locked.']],
-  ['7.60', ['Number wheels: digits 30% smaller (the rows and width shrink to suit).']],
-  ['7.59', ['One number wheel everywhere: the alarm’s hours and minutes, the test bench’s time, year and time-lapse number are now the same control with the same look.', 'The number now sits exactly in the middle of the wheel’s gold band.', 'Date picker: the year shows as two big digit pairs, like the alarm’s time; tap either for its wheel.']],
-  ['7.58', ['Date picker: the weekday letters row is gone, so the calendar is a little shorter.']],
-  ['7.57', ['Test bench: the time-lapse number goes from 1 to 60.', 'Date picker: the month-and-year view keeps the calendar’s size (no more jumping), the year sits alone in the top row, ✕ in the corner goes back to the days, and the year spins on the same wheels as the time and the time-lapse number.']],
-  ['7.56', ['Test bench: tapping the time-lapse number now opens the same spinning wheel as the alarm’s hours and minutes.', 'Room at the bottom of the bench so its last row clears the phone’s rounded corners.']],
-  ['7.55', ['Test bench: tap the time for the alarm’s clock and digits right in the bench (smaller), then ✕ to set it.', 'A little more room between the bench’s rows in portrait.']],
-  ['7.54', ['The ISS alert on the clock no longer has a small ring under it.']],
-  ['7.53', ['Test bench date: the calendar stays open while you pick a day; tap its title for a month-and-year chooser (the month from a grid, the year from two columns — its first two digits and its last two) and Back; ✕ sets the date.']],
-  ['7.52', ['Test bench: a SHOW row of switches — Weather (on), Labels and Daylight stars (off).']],
-  ['7.51', ['Daylight stars and Labels start off in the test bench, and the time-lapse starts at 1 minute per second.', 'Test bench: the date, its dial, the time and its dial now share one row; the time-lapse row starts with TIME-LAPSE, and its wheel is the same size as the time dial, lined up under it.']],
-  ['7.50', ['Test bench speed: the units are now minutes, hours and days (up to 30 days a second).']],
-  ['7.49', ['Test bench speed: the number now goes from 1 to 30, and the units are minutes, hours, days and weeks (the wheel runs from a standstill to 30 weeks a second).']],
-  ['7.48', ['Test bench: a new time-lapse speed — “1 day per second”. Tap the number for 1 to 10, tap the unit for hour, half day, day, week, month or year; or turn the wheel beside it to slow down (to a standstill) or speed up (to 10 years a second), the words following as you go.']],
-  ['7.47', ['Test bench: the time-of-day slider (with the day’s sky colours, sunrise and sunset) is gone — the time wheel does that job.']],
-  ['7.46', ['Test bench: every button is now the same height as the close button.']],
-  ['7.45', ['In the test bench, the INFO • WEATHER • SETTINGS tab is hidden and the info panel doesn’t open.']],
-  ['7.44', ['Test bench: in landscape it’s a panel down the right side, so the clock stays in view beside it.', 'The date and time wheels run the full width; under them, one row: Now, Day, Twilight, Night, Moonlit and Next ISS (Today is gone).']],
-  ['7.43', ['Test bench: the date and time strips are now plain wheels to turn — no marks or labels, and slimmer.', 'The test bench carries an UNDER DEVELOPMENT banner while it’s being reworked.']],
-  ['7.42', ['Test bench: a new first row with the date and the time. Tap the date for a calendar (tap its month to pick any month and year, then the day); slide the strip under it to move through the days, about two months across. Tap the time to set it with the alarm’s clock and digits; slide the strip under it to move through the hours, a day across. Now goes back to the present.',
-    'The round date dial and the date field are gone; Now replaces Live.']],
-  ['7.41', ['The test bench no longer repeats the date, time, place and Sun height in a line of its own.']],
-  ['7.40', ['Where the test bench’s note doesn’t fit on one line, its two halves now take turns in the same place, cross-fading every 5 seconds.']],
-  ['7.39', ['The test bench’s note now reads “Weather simulation, time travel, time-lapse · changes aren’t saved”, on one line where it fits (otherwise “Changes aren’t saved” goes on a line of its own).']],
-  ['7.38', ['The test bench, rebuilt for everyone: a date field for any year and a dial (a month a turn, a click a day); the time-of-day slider coloured like the sky; a time-lapse with the trackers’ five-stop speed slider, forward only, from any date; Live, Today and the Day, Twilight, Night and Moonlit lights; Next ISS pass; Daylight stars and Labels.',
-    'Weather in the bench: each condition (‹ ›), a temperature you can set (tap the number), Fine-tune, a Lightning button and any meteor shower at its peak.',
-    'Full screen in the bench: the controls go and a faint corner readout says it’s the bench; a tap brings them back. The performance chart stays a small icon. A note says nothing set in the bench is kept.',
-    'The place is now the clock’s own location picker (the bench’s city list is gone), and the one-year date slider is gone.',
-    'Each tracker (ISS, Jupiter’s moons, Earth and Moon) has a flask button that opens it in the test bench, and leaving the bench goes back to it. In the bench, a tracker starts at the bench’s time.',
-    'No ISS before November 1998, when its first part went up.']],
-  ['7.37', ['The orbit lines in the views from above (Jupiter’s moons, the Earth and Moon, and the solar system to come) are thinner and fainter.']],
-  ['7.36', ['Fixed a dead screen after turning the phone: with a tracker open, turning to landscape and back could leave the page laid out for the wrong orientation, so taps landed in the wrong place. The trackers now lay themselves out again as the turn settles, and nothing can push the page sideways.', 'Earth and Moon tracker: just a hint of the Sun’s glow at the left edge (it filled the left side).', 'The page showing every clock face also lays itself out again after a turn.']],
-  ['7.35', ['LCD’s Sputnik now tumbles slowly as it orbits, as the real one did (it had no way to keep any side facing one way), instead of always facing the clock.']],
-  ['7.34', ['Fixed a freeze: on coming back to the app the clock could stop drawing for good, so taps seemed dead until it was restarted. The clock and the tracker pages now notice a stalled screen and start again by themselves; About → Diagnostics keeps the last few errors on this device.',
-    'Stars no longer show through the Moon (a star low in the sky, which twinkles, was drawn over it).',
-    'Earth and Moon tracker: no more shadow band behind the Earth; the Moon darkens only in a real lunar eclipse — dim in the Earth’s outer shadow, copper red in the inner one — in both views. The next: a faint one on 20 February 2027, then partial on 12 January and 6 July 2028, and total on 31 December 2028.',
-    'ISS tracker: the map is now in the globe’s colours; the path ahead runs 2¾ orbits on both views, fading out to nothing; the numbers under the views stay put (each has its own place, and “Far side” sits on a line of its own).',
-    'Earth and Moon tracker: the facts under the views stay put too.',
-    'Jupiter tracker: the Sun’s glow is at the edge of the screen.',
-    'Escape now cancels the clock face picker.']],
-  ['7.33', ['Easier with a keyboard or screen reader: the ISS map, the Jupiter moons strip and the Earth and Moon picture in the info panel can be reached with Tab and opened with Enter; a tracker page puts you on its close button and gives you back where you were; numbers are read as numbers, not digit by digit, and never break across lines; the time-lapse speed is read as its speed.', 'Sunrise, sunset and moonrise on the days the clocks change now look over the real 23- or 25-hour day.', 'Behind the scenes: more duplicate code and style rules merged (no visible change).']],
-  ['7.32', ['Earth and Moon tracker: earthshine is brightest on a thin crescent and fades away as the crescent grows, gone well before the quarter; past that the dark part of the Moon is black and hides the stars behind it.']],
-  ['7.31', ['Earth and Moon tracker: the view from above now looks down on the plane of the Earth’s orbit, so the Earth shows its 23.4° tilt — the North Pole leans away from the Sun in December and toward it in June, sideways at the equinoxes. In a time-lapse over months you can watch the polar day and night come and go.']],
-  ['7.30', ['Earth and Moon tracker: the Moon is shown with north at the top, as on Moon maps, so it no longer rocks once a day in a time-lapse (that rocking was the real turn of the Moon across your sky).', 'Earth and Moon tracker: south of the equator the view from above is now from above the South Pole, as southern maps do (the Moon goes round clockwise, the Sun still to the left), so your place is on the globe like everyone else’s; the hollow marker off the edge is gone.']],
-  ['7.29', ['Auto-dim is now off unless you turn it on in Settings.', 'Auto-dim: turning it off now brightens a clock it had already dimmed (it stayed dim until a double-tap). On a computer, moving the mouse, scrolling or pressing a key now counts as using the clock, so it no longer dims while you’re at it.']],
-  ['7.28', ['On the 24 Hour, 24 Hour Simple and 12 Hour Simple faces, the time shown under the dial moves down to make room when alarm bells are around the dial.']],
-  ['7.27', ['The place, temperature and alarm times in the corners are about 22% smaller again (the alarm bell keeps its larger size).']],
-  ['7.26', ['Steadier and quicker, from the second check-over: the info panel no longer rebuilds itself every second (taps on it are surer, and the ISS map stops flickering); the ISS tracker’s time-lapse runs several times faster; every kept picture (Ink colours, the Sun’s surface, bubbles, frost, snow, raindrops, lollipop, the ISS map) is drawn again when you come back to the app.',
-    'Numbers held in place in more spots: the time under the dial, the local time and date, the sunrise, sunset and weather in the place picker, and the corner temperature.',
-    'Escape and the I key no longer reach behind a full-screen page; the ISS globe levels itself when you leave the hand mode by the tabs; a time-lapse speed set on one tracker is used by the others; the corner globe shows land as soon as it has loaded; info card titles no longer cut off long place names.']],
-  ['7.25', ['Fixed: whenever live weather changed (every update, or a new place), the clock face vanished for about 20 seconds — a mistake in 7.02.']],
-  ['7.24', ['Behind the scenes: one sunrise/sunset solver for the Sun, Moon and planets (the Sun had its own copy); the times are unchanged.']],
-  ['7.23', ['Behind the scenes: one copy of the globe’s projection maths for the location picker and the ISS tracker.']],
-  ['7.22', ['Escape closes only the topmost window (an info card over the panel, a page over the picker) instead of several at once.']],
-  ['7.21', ['Fixed: coming back to the app could show the sky with no clock for up to 15 seconds (iOS clears a page’s pictures while it’s in the background; now the clock and the sky are drawn again the moment you return; 7.26 adds the rest).']],
-  ['7.20', ['At night, thin high cloud is a faint dark veil, and moonlight lifts the clouds less — an overcast of high cloud no longer lays a pale white film over the whole sky.']],
-  ['7.19', ['Numbers no longer jump as they change: the time-travel date and time, its speed, and the facts under the Earth and Moon views hold every digit in place (as the ISS facts already did).']],
-  ['7.18', ['Jupiter’s moons tracker: the names are smaller, and each one grows as its moon swings toward us and shrinks as it goes behind Jupiter — a sense of depth, while the moons stay the size a telescope shows.']],
-  ['7.17', ['Jupiter’s moons tracker: each moon’s name sits on its own line, straight under its moon — Io, Europa, Ganymede, Callisto from the top — so they never collide.']],
-  ['7.16', ['Jupiter’s moons tracker: in the view from Earth, Jupiter stays in the middle and the moons swing back and forth around it.']],
-  ['7.15', ['Jupiter’s moons, stacked: the view from Earth is on top and the view from above below it, so the Sun’s glow at the bottom belongs only to the view from above.']],
-  ['7.14', ['The Moon in the sky is bright again, as the real one is at dusk and by day (the new face had made it a dull grey).']],
-  ['7.13', ['The Moon’s terminator: the sunlit side now fades straight into the earthshine-grey of the dark side, with no black band between them.']],
-  ['7.12', ['Earth and Moon, landscape: the view from above is on the left with the Sun’s glow at the left edge, and the big Moon on the right.']],
-  ['7.11', ['ISS path: the dots count from where the station is now — 15, 30, 45 minutes ahead, and a bigger one at each hour ahead.']],
-  ['7.10', ['ISS path: a dot every 15 minutes, with a bigger one on each hour.']],
-  ['7.09', ['Fixed: tapping the Jupiter moons or the Earth and Moon picture opened an empty browser tab instead of the tracker (since 7.05).',
-    'The ISS map in its card keeps the station in the middle; the map moves behind it.',
-    'ISS tracker: a tap on the globe brings you back to the middle, level; the globe tilts and turns only with the hand chosen; no blue band round the globe; the path round the back is grey; a dot marks each hour along the path.',
-    'The solar system link is gone from the Sun’s card for now.']],
-  ['7.08', ['Behind the scenes: the location picker now draws its globe with the same code as every other globe (it had its own copy); the picture is identical, pixel for pixel.']],
-  ['7.07', ['Full history: each day’s summary now says what got done that day, across all its kinds of work, instead of naming one thing.']],
-  ['7.06', ['Fix: the day/night line on every globe was about 1.5° (six minutes) off — the globes now use the app’s one precise Sun, checked against an independent ephemeris to 0.01°. The ISS map’s twilight matches the globe’s; the small Meridian copies (style picker, weather thumbnails) use the clock’s own hand sizes; All clock styles darkens the status bar like the other pages.']],
-  ['7.05', ['Behind the scenes: the four tracker pages share one page shell (open, close, Escape, redraw), and one tap helper opens them from the info cards.']],
-  ['7.04', ['Behind the scenes: the tracker pages share one set of styles, the × icon is drawn once instead of 13 times, and any overlay keeps a tap from waking the clock’s labels without a list to keep up to date.']],
-  ['7.03', ['Behind the scenes: one calendar table for the alarms, one colour table for Jupiter’s moons, and one distance formatter for kilometres and miles.']],
-  ['7.02', ['Behind the scenes: one set of weather-code rules (WMO) used by the sky, the glass, the thumbnails and the animations, instead of ten slightly different copies. The weather looks the same.']],
-  ['7.01', ['Fixes: the tap feedback on favourites, alarm rows and the animations menu now goes through the app’s haptics (so it will work in the iPhone app); alarm names are escaped like everything else; naming your place no longer asks for city data over open ocean. Behind the scenes: one copy each of a few small helpers.']],
-  ['7.00', ['Behind the scenes: the astronomy maths now has one copy of each piece — sidereal time, days since 2000, the satellite position, orbit speed, angle wrapping and the horizon line — instead of up to five. Nothing on screen changes.']],
-  ['6.99', ['The tracker diagrams are drawn flat, like the sky: each planet and moon a plain disc, its sunlit half bright and the far half dim (no 3D shine). Behind the scenes: retired code removed, including hand-shadow work that ran every frame for nothing.']],
-  ['6.98', ['New: the solar system. Tap the Sun’s card for the view from above: the Sun, the eight planets, Ceres and Pluto where they are, on faint lines for their orbits. Inner shows Mercury, Venus, the Earth and its Moon; All reaches out to Pluto. Aa turns the names on or off, and Time travel picks any date or plays a time-lapse.']],
-  ['6.97', ['The Earth and Moon page now shows the Moon as you see it from where you are — its real face (NASA’s map), lit by the Sun, tilted as in your sky, with earthshine on a crescent — above the view of the two from above.',
-    'The Moon in the sky and in its card wear the same real face, at the right phase.',
-    'South of the equator, a hollow red marker at the Earth’s edge shows your side of the Earth in the view from above.',
-    'Jupiter’s moons: seen from above like the other views, turned so the Earth is toward the bottom — left and right match the sky; the Sun’s glow comes from below.',
-    'Time travel on every tracker: Jupiter’s moons and the ISS tracker have the same one-tap date picker and time-lapse.',
-    'Orbit lines are the same faint line in every view.']],
-  ['6.96', ['New: the Earth and Moon tracker. Tap the picture in the Moon’s card to see the Earth as it looks from the Moon, in its true phase, and the two from above, with the Sun off to the side. One tap on “Time travel” picks any date or plays a time-lapse.', 'One globe throughout: the corner globe and the ISS tracker now use the location picker’s globe.']],
-  ['6.95', ['Test bench is now at the bottom of the Animations menu (press and hold the centre of the clock), and its Settings row reads “Weather simulation, time travel and time-lapse”.']],
-  ['6.94', ['The alarm bell is pinned to the lower-right corner again, clear of the notch side, and its times drop the day word if they would run into the place name.']],
-  ['6.93', ['The place and temperature in the lower left, and the alarm bell and times in the lower right, are 60% larger.']],
-  ['6.92', ['Aviator’s wingtip lights: a size between the first and the last.']],
-  ['6.91', ['Aviator’s red and green wingtip lights are smaller.']],
-  ['6.90', ['ISS tracker: the blue halo round the globe is gone; just a thin line of atmosphere at its edge.']],
-  ['6.89', ['Aviator’s jet has its lights: red on the left wingtip, green on the right, and a flashing white strobe on the tail.']],
-  ['6.88', ['Frost on the digital clocks stays in the corners and is lighter, so the time always shows.', 'LCD, dimmed at night, turns to soft green digits on a dark display (the digits used to disappear).']],
-  ['6.87', ['ISS tracker: pull the globe down or push it up to tilt it, with the same pause at level as the location picker.']],
-  ['6.86', ['Jupiter’s moons: a slim arrow shows the direction of Earth (instead of a dot that looked far too close); no captions under the views.']],
-  ['6.85', ['Fixed: the Missed alarm notice’s OK button could ignore a tap on the iPhone; a tap outside the box closes it too.']],
-  ['6.84', ['ISS tracker: switching between keeping the Earth or the ISS still glides both views to their new place and eases them in to land.']],
-  ['6.83', ['New: tap the Jupiter moon strip for Jupiter’s moons: the system seen from above, with the four orbits, the moons where they are, the Sun’s glow and an arrow toward Earth, and below it the view from Earth, larger.']],
-  ['6.82', ['ISS tracker: the globe and the map now always agree (one centre for both); the globe shows one orbit from now, solid on the near side and dotted behind; tick marks at each hour of your time, bigger every three hours; a third tab, the hand, lets you drag the globe or the map and both turn together; the tab icons are a little globe with your red dot and the station itself; the numbers below hold still and say “miles”.', 'Full history fills 80% of the screen and closes with × at the top.']],
-  ['6.81', ['ISS tracker: your location isn’t drawn on the globe when it’s on the far side.']],
-  ['6.80', ['ISS tracker: a divider line between the globe and the map, with the Earth / ISS tabs centred on it.']],
-  ['6.79', ['The ISS flat map shows one orbit: from where the station is now, round the next orbit.']],
-  ['6.78', ['ISS tracker: two tabs between the views choose what stays still: the Earth (centred on you, with the ISS moving round it) or the ISS (kept in the centre while the globe and map turn beneath it).']],
-  ['6.77', ['New: an ISS ground-track map in the ISS card and the panel’s ISS section, showing the last orbit, the next one, where the station is now and where you are. Tap it for the full tracker: the globe above, the map below.']],
-  ['6.76', ['Sputnik’s antennas now always point straight out from the centre of the clock, so it turns smoothly as it passes in front.']],
-  ['6.75', ['About this app: the title and close button stay at the top while you scroll.']],
-  ['6.74', ['New: View all, in the clock style picker, shows every clock style at once as live tiles over today’s sky. Tap one to go back to the picker with it chosen.']],
-  ['6.73', ['LCD keeps its seconds digits when the second hand is set to Off; only Sputnik goes.']],
-  ['6.72', ['LCD has a second hand: Sputnik, drawn in 3D, orbiting the display with its ball always facing the clock and its antennas streaming out behind.']],
-  ['6.71', ['Aurora’s star spins four times per lap, with a finer outline.']],
-  ['6.70', ['Aurora’s shooting star spins slowly as it goes round: three turns per lap.']],
-  ['6.69', ['Aurora’s shooting-star second hand is half as opaque.']],
-  ['6.68', ['Celestial’s Apollo spacecraft orbits just outside the dial.']],
-  ['6.67', ['Aviator’s jet is a quarter smaller.']],
-  ['6.66', ['Arc: AM or PM after the time in 12-hour mode, small and lighter (instead of a or p).']],
-  ['6.65', ['Arc: just a faint hint of a rim, and an a or p after the time in 12-hour mode.']],
-  ['6.64', ['Aurora’s second hand is a shooting star: an outlined star with three arced trails streaming behind it.']],
-  ['6.63', ['Wiper settings mention that the wiper only comes out when there’s rain or snow on the glass.']],
-  ['6.62', ['Night dimming: the double-tap always works, and the clock now dims by itself at night after 4 minutes untouched. The Auto-dim settings link in Settings turns this off or sets the minutes.', 'Wiper settings (a link under Rain and snow): turn the automatic wipe off, or choose how often it wipes.']],
-  ['6.61', ['About this app: the compass (not shown at present) is no longer listed.']],
-  ['6.60', ['The stars now reach the top of the screen: the point straight overhead is at the top edge (there was an empty band above it).']],
-  ['6.59', ['Fixed: the bottom of the Settings panel (and of the sky) sat below the screen on the iPhone Home Screen app.']],
-  ['6.58', ['New: About this app, a link at the bottom of the panel, opens a page describing the clock and all its features.']],
-  ['6.57', ['You can scroll to the very bottom of the Settings panel again (the page was a status bar taller than the screen since 6.55).']],
-  ['6.56', ['The status bar now follows the colour of the sky as it changes, and turns navy in the location picker (it was set once, at launch).']],
-  ['6.55', ['The grey fade at the top of the screen is gone: the status bar is now solid, matched to the colour of the sky (or the location picker). Remove Sky Clock from your Home Screen and add it again for this to take effect.']],
-  ['6.54', ['Another try at the grey fade at the top of the location picker: a solid strip behind the status bar, and the picker tells iOS it is dark.']],
-  ['6.53', ['The location picker’s background is solid, so iOS no longer lays a grey fade behind the status bar at the top.']],
-  ['6.52', ['More face tweaks: a smaller Shuttle (LED) and Apollo (Celestial); Regent’s second arc runs from the minute marks to the dial’s edge; Aviator’s vapour trail starts a little behind the jet; Folio’s red dot is twice the size; Arc’s digits stay put as they change; the 24 Hour faces’ ball is orange.']],
-  ['6.51', ['The browser-tab icon is a JPEG now, a quarter of the size.']],
-  ['6.50', ['The app icon’s hands are walnut, like the clock’s.']],
-  ['6.49', ['On Flip, the astronaut’s orbit is flatter, like a plane seen from 20° above: at 12 he skims just above the cards instead of riding high over them.']],
-  ['6.48', ['Neon’s second dot rides the edge of the dial, centred on it.']],
-  ['6.47', ['Face tweaks: a new swallow on Deco; Aviator has a smaller dial and a jet twice the size, lume green with a dark outline, trailing a vapour trail; Neon’s second dot is twice the size and the neon glows are smooth instead of stepped; 12 Hour Simple’s numerals all match; the Space Shuttle (LED) and Apollo (Celestial) are bigger; Regent’s second arc is gold; Folio’s second is a red dot on the ring of dots; Pebble’s hour dots all match; Bauhaus’s yellow dot is twice the size.']],
-  ['6.46', ['On Flip, the astronaut now orbits in 3D: small and far off at 12, swinging out toward you to about three and a half times his size at 6, in front of the flip cards on the near half and behind them on the far half.']],
-  ['6.45', ['The wiper pushes the water and snow it clears along its leading edge, and throws it off at the end of each stroke.']],
-  ['6.44', ['A new icon: Jupiter, from a Hubble photograph, with cream hands at ten past ten.']],
-  ['6.43', ['The location globe opens the picker on the first tap, even as the labels fade.', 'A random clock face no longer flashes a full-size dial before the new one appears.']],
-  ['6.42', ['Alarm editor: Repeat and Sound line up on the left.']],
-  ['6.41', ['Arc: a small point on the time box’s outer edge marks exactly where it is.']],
-  ['6.40', ['Arc: the time box follows the hour hand, once round every 12 hours.']],
-  ['6.39', ['Arc: rain splashes off its time box and snow collects on top of it.']],
-  ['6.38', ['New clock face: Arc — the time rides round a thin rim in a curved box, moving with the minutes; a thin white second hand.']],
-  ['6.37', ['Tapping SETTINGS on the tab under the clock opens the panel on Settings.', 'The panel’s tabs never run under the close button: they stack when there isn’t room.']],
-  ['6.36', ['In the location picker, Current location is named after the nearest town (with its state), not the nearest big city.']],
-  ['6.35', ['On faces with a line at the rim (Deco, Neon Modern, the 24 and 12 Hour faces), rain plinks off the rim and a thin line of snow settles along its top.']],
-  ['6.34', ['Scrolling the info panel no longer jumps back (to Saturn, in landscape).']],
-  ['6.33', ['The globe’s haptic bump is for the native app and Android only (iPhone browsers can’t do it mid-drag).']],
-  ['6.32', ['All the text on the clock uses one colour at a time — dark or light, whichever suits the sky behind it — so twilight text no longer turns pale over a passing cloud.', 'A notice tells you when live weather isn’t available, and why.', 'The location picker covers the top of the screen (no grey band).']],
-  ['6.31', ['Night dimming brings every clock face to the same soft level (Aviator was far too bright).', 'Restore default settings asks before it acts.', 'Test bench: closes with a × in its corner; the Weather tab’s dot is gone.']],
-  ['6.30', ['Deco’s second hand is a bronze swallow flying round just outside the dial.', 'A little haptic bump when the location globe’s tilt clicks into level (iPhone with iOS 18 or later, and Android).']],
-  ['6.29', ['Bauhaus: the second hand is a yellow circle travelling round the edge.']],
-  ['6.28', ['Aurora’s numbers and hands turn dark in daylight, so they read against the sky.']],
-  ['6.27', ['Aurora is more see-through: a 7 % backdrop and the colours at half strength.']],
-  ['6.26', ['Aviator’s jet flies just outside the dial.']],
-  ['6.25', ['Aviator’s second hand is a jet flying round the dial; the LED face gets a second hand — the Space Shuttle in orbit.']],
-  ['6.24', ['Regent: the second hand is now a blue arc, one minute long, travelling round the minute ring.']],
-  ['6.23', ['The icon’s Moon without seas, and its hands at a quarter to one.']],
-  ['6.22', ['A new icon: a young crescent Moon with earthshine, and a clock’s two hands at twenty to eleven in the dark part.']],
-  ['6.21', ['Test bench: the performance readout stays hidden until you tap the chart button on the bench, and has its own close button.']],
-  ['6.20', ['12 Hour Simple’s second ball is orange, like its hour hand.', 'Candy’s lollipop second hand reaches out so the lollipop rides the edge of the dial.']],
-  ['6.19', ['Folio has no numerals now; Station’s second hand is just its red disc.']],
-  ['6.18', ['Aurora: the dark backdrop is only 15 % — by day you see the sky through it, by night the stars and planets.']],
-  ['6.17', ['The info panel has two tabs at the top — Info + Weather, and Settings — in place of the gear.']],
-  ['6.16', ['New clock face: Aurora — the northern lights swirl slowly inside the dial, with quiet numerals and hands.']],
-  ['6.15', ['Alarm on/off switches work again.', 'The Jupiter beside its moons (in the info panel and Jupiter’s card) matches the new Jupiter, Red Spot included.']],
-  ['6.14', ['Repeat has two tabs: Dates, and Series — every N days, weeks or months.']],
-  ['6.13', ['The Repeat panel drops the Once tab: one date picked under Dates is a one-off alarm.']],
-  ['6.12', ['The ▶ button beside an alarm sound plays it, even with the phone on silent; alarms ring through the silent switch more reliably.']],
-  ['6.11', ['Buttons on the update and missed-alarm notices work on the first tap.']],
-  ['6.10', ['Repeating alarms: pick any dates on a calendar, or repeat daily, weekly (any days) or monthly (a date, or e.g. the 3rd Thursday), ending never, after a number of times, or on a day.']],
-  ['6.09', ['A History link beside the build number in Settings shows every update.']],
-  ['6.08', ['What’s new covers every build since you last opened the clock, however many there were.', 'A Full history button lists every change since the first build.']],
-  ['6.07', ['Updates no longer install on their own. When a new build is ready you’re asked, and after updating you can see what’s new.']],
-  ['6.06', ['The clock sits in the true middle of the screen.', 'The alarm bell lines up with the city name.']],
-  ['6.05', ['The alarm list by the bell shows two lines at most: the next alarm and “+N more”.']],
-  ['6.04', ['Home Screen app: the sky and panels reach the bottom of the screen (an iOS 26 bug had left a strip). Sunrise shows on time again.']],
-  ['6.03', ['Tidier Alarms title.']],
-  ['6.01', ['A new Jupiter, with the Great Red Spot turning with the real planet: it crosses the face in about five hours, then goes round the back.']],
-  ['6.00', ['The city and alarm corners no longer run into the INFO tab.']],
-  ['5.96', ['Alarms that go off close together queue up: each rings in turn, and any you miss are listed when you come back.']],
-];
+/* 7.70: the release notes (what's new, newest first) live in changes.json, not here — the clock loads them, via history.json,
+   only when someone asks (What's new, Full history); the page itself is that much smaller */
 /** 6.58: About this app — a full-screen page, opened from the link under the credits; × or Escape closes it */
 const About = (()=>{
   const el = () => $('aboutPage');
@@ -10302,20 +10423,26 @@ const Updater = (()=>{
   b1.addEventListener('click', ()=>{ if(mode === 'ready') go(pending); else hide(); });
   b2.addEventListener('click', ()=>{
     if(mode === 'ready'){ ls('skyclock.updLater', JSON.stringify({ build: pending, at: Date.now(), sid: SID })); hide(); }
-    else if(mode === 'done'){ const since = num(from), upto = num(BUILD);
-      const rows = CHANGES.filter(([b]) => num(b) > since && num(b) <= upto), many = rows.length > 1;
-      // 6.08: older than the notes kept here — say there's more, under Full history
-      const older = since && since < num(CHANGES[CHANGES.length - 1][0]) - 0.001;
-      list.innerHTML = (rows.length ? rows : CHANGES.slice(0, 1)).map(([b, items]) => (many ? `<li class="unB">${b}</li>` : '') + items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')
-        + (older ? `<li class="unNote">…and earlier changes since ${escHTML(ver(from).split(' ')[0])} — see Full history.</li>` : '');
-      show('news'); }
+    else if(mode === 'done') news();
     else if(mode === 'news') history(); });
-  /** 6.08: every build since the first, from history.json on our site (rebuilt with each publish). Network: GitHub Pages
-      only — blocked in the Claude preview, where it says it can't load. */
+  // 7.70: the notes come from history.json on our site, fetched only when asked for (they used to ride in the page)
+  let histP = null;
+  const loadHist = ()=> histP || (histP = fetch('history.json?b=' + encodeURIComponent(ver(BUILD).split(' ')[0]), { cache:'no-cache' })
+    .then(r => { if(!r.ok) throw 0; return r.json(); }).catch(e => { histP = null; throw e; }));
+  /** what's new: every build since the one this device last had (or just this one) */
+  async function news(){
+    list.innerHTML = '<li class="unNote">Loading…</li>'; show('news');
+    try{ const days = await loadHist(), since = num(from), upto = num(BUILD), all = days.flatMap(d => d.builds);
+      let rows = all.filter(x => num(x.build) > since && num(x.build) <= upto); if(!rows.length) rows = all.filter(x => num(x.build) === upto).slice(0, 1);
+      const many = rows.length > 1;
+      if(mode === 'news') list.innerHTML = rows.map(x => (many ? `<li class="unB">${escHTML(x.build)}</li>` : '') + x.items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')
+        || '<li class="unNote">No notes for this build.</li>';
+    }catch(_){ if(mode === 'news') list.innerHTML = '<li class="unNote">What’s new couldn’t be loaded. Check the connection and try again.</li>'; } }
+  /** 6.08: every build since the first, from history.json (rebuilt with each publish). Network: GitHub Pages only —
+      blocked in the Claude preview, where it says it can't load. */
   async function history(){
     list.innerHTML = '<li class="unNote">Loading…</li>'; show('history');
-    try{ const r = await fetch('history.json?b=' + encodeURIComponent(ver(BUILD).split(' ')[0]), { cache:'no-cache' }); if(!r.ok) throw 0;
-      const days = await r.json(), fmtD = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month:'long', day:'numeric', year:'numeric' });
+    try{ const days = await loadHist(), fmtD = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month:'long', day:'numeric', year:'numeric' });
       list.innerHTML = days.map(d => `<li class="unD">${escHTML(fmtD(d.date))}</li>` + (d.summary ? `<li class="unS">${escHTML(d.summary)}</li>` : '')
         + d.builds.map(b => `<li class="unB">${escHTML(b.build)}</li>` + b.items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')).join('');
     }catch(_){ if(mode === 'history') list.innerHTML = '<li class="unNote">The history couldn’t be loaded. Check the connection and try again.</li>'; } }
@@ -12143,138 +12270,6 @@ const Bench = {
 /* 7.56: POP WHEEL — the alarm's spinning number wheel (5.75) for other surfaces: it opens over the button, the value
    in the gold band, faded above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or
    anywhere else) to close. Same look and feel as the alarm's (shares its CSS). PopWheel.open(btn, items, cur, onChange) */
-// 7.57: NumWheel.make — one wheel (items, the current value, onChange; rowH, rows, loop) as an element that can live
-// anywhere: inline (the date picker's year) or as the pop-up below. loop:false stops at the ends (blank beyond).
-const NumWheel = (()=>{
-  // 7.59: Oswald's tall ascent (1.193 em over 0.289 em) sets its digits 0.048 em below the middle of the line — lift them into the band's centre
-  const NUDGE = 0.048;
-  const mod = (k, n) => ((k % n) + n) % n;
-  function make(o){
-    const WI = o.rowH || 46, WN = o.rows || 5, loop = o.loop !== false;
-    const el = document.createElement('div'); el.className = 'pWheel' + (o.inline ? ' inl open' : ''); el.setAttribute('role', 'listbox');
-    el.innerHTML = '<div class="wBand"></div>'; const its = [];
-    for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; el.appendChild(d); its.push(d); }
-    el.style.height = WI*WN + 'px'; el.querySelector('.wBand').style.height = (WI - 4) + 'px';
-    const W = { items: o.items, pos: Math.max(0, o.items.indexOf(o.cur)), last: o.cur, anim: 0 }; let wd = null;
-    const clampP = p => loop ? p : Math.max(0, Math.min(W.items.length - 1, p));
-    function draw(){ const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
-      its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
-        d.textContent = loop || (k >= 0 && k < n) ? String(W.items[mod(k, n)]) : '';
-        d.style.transform = `translateY(calc(${H/2 + off*WI - WI/2}px - ${NUDGE}em)) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
-        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; }); }
-    function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); o.onChange(v); } }
-    function settle(to, ms){ to = clampP(to); cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
-      const step = now => { const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
-        W.pos = from + (to - from)*e; draw(); apply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; draw(); apply(); } };
-      W.anim = requestAnimationFrame(step); }
-    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(W.anim);
-      wd = { id: e.pointerId, y0: e.clientY, p0: W.pos, moved: false, hist: [[performance.now(), e.clientY]] }; el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { if(!wd || e.pointerId !== wd.id) return; const dy = e.clientY - wd.y0; if(Math.abs(dy) > 5) wd.moved = true;
-      if(wd.moved){ const p = wd.p0 - dy/WI; W.pos = loop ? p : Math.max(-0.4, Math.min(W.items.length - 0.6, p)); draw(); apply(); }
-      wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
-    const up = e => { if(!wd || e.pointerId !== wd.id) return; const d = wd; wd = null; e.preventDefault(); e.stopPropagation();
-      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI);
-        if(off === 0){ if(o.onCentre) o.onCentre(); } else settle(Math.round(W.pos) + off); return; }
-      const now = performance.now(), hl = d.hist[d.hist.length - 1], h0 = d.hist.find(([t]) => hl[0] - t < 150) || hl;
-      const dt = hl[0] - h0[0], v = dt > 8 && now - hl[0] < 120 ? (hl[1] - h0[1])/dt : 0;
-      settle(Math.round(W.pos + Math.max(-14, Math.min(14, -v*260/WI)))); };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('click', e => e.stopPropagation());
-    el.addEventListener('wheel', e => { e.preventDefault(); settle(Math.round(W.pos) + Math.sign(e.deltaY), 160); }, { passive: false });
-    draw();
-    return { el, draw, stop(){ cancelAnimationFrame(W.anim); }, get value(){ return W.last; } };
-  }
-  return { make };
-})();
-
-/* 7.56: POP WHEEL — the alarm's spinning number wheel (5.75) opened over a button: the value in the gold band, faded
-   above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or anywhere else) to close.
-   Shares the alarm wheel's CSS. PopWheel.open(btn, items, cur, onChange) */
-const PopWheel = (()=>{
-  // 7.59: ONE look everywhere (the alarm's, the standard); 7.60: digits 30% smaller — 31 px on 34 px rows, five shown, 66 px wide
-  const WI = 34, WN = 5, FONT = 31, MINW = 66;
-  let cur = null, outside = false;
-  function open(btn, items, v, onChange, opts = {}){
-    if(cur && cur.btn === btn){ close(); return; } close();
-    const r = btn.getBoundingClientRect(), w = MINW, H = WI*WN;   // 7.60: one width everywhere
-    const wh = NumWheel.make({ items, cur: v, onChange, rowH: WI, rows: WN, loop: opts.loop, onCentre: close });
-    const el = wh.el; el.style.fontSize = FONT + 'px'; el.style.width = w + 'px';
-    el.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width/2 - w/2)) + 'px';
-    el.style.top = Math.max(6, Math.min(innerHeight - H - 6, r.top + r.height/2 - H/2)) + 'px';
-    document.body.appendChild(el); el.classList.add('open'); btn.classList.add('wOpen'); cur = { btn, wh, onClose: opts.onClose };
-    if(!outside){ outside = true;
-      document.addEventListener('pointerdown', e => { if(cur && !cur.wh.el.contains(e.target) && !cur.btn.contains(e.target)) close(); }, true);
-      Esc.on(()=> cur && cur.wh.el, ()=> !!cur, close); } }
-  function close(){ if(!cur) return; const c = cur; cur = null; c.wh.stop(); c.wh.el.remove(); c.btn.classList.remove('wOpen'); if(c.onClose) c.onClose(); }
-  return { open, close, get isOpen(){ return !!cur; } };
-})();
-
-/* 7.48: SPEED CONTROL — "1 day per second": the number (7.49: 1–30) and the unit (7.50: minutes, hours, days) are
-   each a tap for a short vertical menu; a plain wheel beside them turns the speed down and up through every speed the
-   words can say (0, then 1 minute … 30 days per second), each shown the most natural way (24 hours → "1 day"); past
-   either end the wheel still turns but nothing changes. Built for the test bench first; the trackers get it next.
-   SpeedCtl.make(onChange) → { el, rate (sky seconds per second), label } */
-const SpeedCtl = (()=>{
-  const UNITS = [['minute', 60], ['hour', 3600], ['day', 86400]], MAX_N = 60;   // 7.49: 1–30 (7.57: 1–60); 7.50: minutes, hours, days
-  const plural = (n, u) => n === 1 ? u : u + 's';
-  // every speed the words can say, slowest first, each in its best form (the largest unit that says it exactly)
-  const LADDER = (()=>{ const m = new Map();
-    for(const [u, sec] of UNITS) for(let n = 1; n <= MAX_N; n++){ const r = n*sec; m.set(r, { n, u, r }); }   // later (larger) units win
-    return [{ n: 0, u: 'minute', r: 0 }, ...[...m.values()].sort((a, b) => a.r - b.r)]; })();
-  let menu = null;
-  function closeMenu(){ if(menu){ menu.remove(); menu = null; } }
-  /** a short vertical menu above (or below) the button: options [label, value], the current one marked */
-  function openMenu(btn, options, cur, pick){
-    closeMenu(); const m = document.createElement('div'); m.className = 'spMenu'; m.setAttribute('role', 'listbox');
-    m.innerHTML = options.map(([l, v]) => `<button role="option" data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${l}</button>`).join('');
-    document.body.appendChild(m); menu = m;
-    const r = btn.getBoundingClientRect(), h = m.offsetHeight, w = Math.max(r.width + 16, m.offsetWidth);
-    const top = r.top - h - 6 > 8 ? r.top - h - 6 : Math.min(innerHeight - h - 8, r.bottom + 6);
-    Object.assign(m.style, { left: Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + 'px', top: top + 'px', minWidth: w + 'px' });
-    const on = m.querySelector('.on'); if(on) on.scrollIntoView({ block: 'center' });
-    m.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; e.stopPropagation(); closeMenu(); pick(b.dataset.v); });
-    setTimeout(()=> document.addEventListener('pointerdown', function off(e){ if(menu && !menu.contains(e.target)){ closeMenu(); } document.removeEventListener('pointerdown', off, true); }, true), 0);
-  }
-  Esc.on(document.body, ()=> !!menu, closeMenu);
-  function make(onChange, start = { n: 1, u: 'day' }){
-    const el = document.createElement('div'); el.className = 'spd';
-    el.innerHTML = `<button class="spN" aria-label="How many — tap to choose"></button><button class="spU" aria-label="Unit of time — tap to choose"></button><span class="spPer">per second</span><canvas class="spWheel" aria-label="Slide to speed up or slow down"></canvas>`;
-    const nB = el.querySelector('.spN'), uB = el.querySelector('.spU'), wheel = el.querySelector('.spWheel');
-    let n = start.n, u = start.u, turn = 0;
-    const secOf = u2 => UNITS.find(x => x[0] === u2)[1], rate = ()=> n*secOf(u);
-    const idx = ()=>{ const r = rate(); let best = 0; LADDER.forEach((x, i) => { if(Math.abs(x.r - r) < Math.abs(LADDER[best].r - r)) best = i; }); return best; };
-    function paint(){
-      nB.innerHTML = fixedDigits(String(n)); uB.textContent = plural(n, u);
-      const r = wheel.getBoundingClientRect(); if(r.width < 10) return;
-      const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
-      if(wheel.width !== W || wheel.height !== H){ wheel.width = W; wheel.height = H; }
-      const g = wheel.getContext('2d'), w = r.width, h = r.height, R = w/2; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, h/2) : g.rect(0, 0, w, h); g.clip();
-      const body = g.createLinearGradient(0, 0, w, 0); body.addColorStop(0, 'rgba(255,255,255,0.02)'); body.addColorStop(0.5, 'rgba(255,255,255,0.13)'); body.addColorStop(1, 'rgba(255,255,255,0.02)');
-      g.fillStyle = body; g.fillRect(0, 0, w, h);
-      const N = 36, step = Math.PI/N*2;
-      for(let k = 0; k < 2*N; k++){ const th = ((k*step - turn) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI; if(Math.abs(th) >= Math.PI/2) continue;
-        const x = R + R*Math.sin(th), c = Math.cos(th); g.strokeStyle = `rgba(255,255,255,${(0.08 + 0.38*c).toFixed(3)})`; g.lineWidth = 0.6 + 0.8*c;
-        g.beginPath(); g.moveTo(x, h*0.18); g.lineTo(x, h*0.82); g.stroke(); }
-      g.restore(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
-    }
-    const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
-    nB.addEventListener('click', ()=> PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u)));   // 7.56: the alarm's wheel
-    uB.addEventListener('click', ()=> openMenu(uB, UNITS.map(([x]) => [x + 's', x]), u, v => set(Math.max(1, n), v)));
-    // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
-    const PX = 7; let drag = null;
-    wheel.addEventListener('pointerdown', e => { e.preventDefault(); wheel.setPointerCapture(e.pointerId); drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx() }; });
-    wheel.addEventListener('pointermove', e => { if(!drag) return;
-      const dx = e.clientX - drag.x; turn = drag.turn0 - dx/(wheel.getBoundingClientRect().width/2);   // the ridges follow the finger
-      const i = Math.max(0, Math.min(LADDER.length - 1, drag.i0 + Math.round(dx/PX)));            // right → faster
-      if(i !== drag.last){ drag.last = i; Haptic.tick(); const x = LADDER[i]; set(x.n, x.u); } else paint(); });
-    const up = ()=>{ drag = null; };
-    wheel.addEventListener('pointerup', up); wheel.addEventListener('pointercancel', up); wheel.addEventListener('lostpointercapture', up);
-    requestAnimationFrame(paint); if(window.ResizeObserver) new ResizeObserver(paint).observe(wheel);
-    return { el, get rate(){ return rate(); }, get label(){ return `${n} ${plural(n, u)} per second`; }, paint };
-  }
-  return { make, UNITS, LADDER };
-})();
 
 const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   /* 7.38: THE TEST BENCH, REBUILT for everyone (Marco's outline, claude/sky-clock-test-bench.md).
@@ -12290,7 +12285,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
      Hands: no second hand while the time-lapse runs or the time is being dragged; no minute hand either while the
      date moves or the time-lapse runs faster than an hour a second. */
   const DAY = 86400000;
-  const bar = document.createElement('div'); bar.id = 'testBar';
+  const bar = document.createElement('div'); bar.id = 'testBar'; bar.className = 'tbUI';   // 7.69: tbUI — the look it shares with the trackers' time control
   const CHART = '<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="5.5" y="3" width="3" height="9" rx=".6"/><rect x="11" y="0" width="3" height="12" rx=".6"/></svg>';
   const FULL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg>';
   bar.innerHTML = `<div class="tbRow tbHead"><span class="tbTitle">TEST BENCH</span><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
@@ -12298,22 +12293,16 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         + `<button id="tbFull" class="tbIco" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button>`
         + '<button id="tbExit" class="apX" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>' : ''}</div>
     <div class="tbNote"><span class="tbNote1">Weather simulation, time travel, time-lapse</span><span class="tbNoteSep"> · </span><span class="tbNote2">changes aren’t saved</span></div>
-    <div class="tbDT">
-      <button id="tbDateB" class="tbDTb" aria-label="Date — tap to choose">—</button><canvas id="tbDateS" class="tbStrip" aria-label="Slide to change the date (about two months across)"></canvas>
-      <button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div>
-    <div id="tbCal" class="tbCal" role="dialog" aria-label="Choose a date" hidden>
-      <div class="tcHead"><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button id="tcX" class="tcX" aria-label="Set this date">✕</button></div>
-      <div id="tcBody" class="tcBody"></div></div>
-    <div id="tbTimeG" class="tbCal tbTimeG" role="dialog" aria-label="Set the time" hidden><button id="tgX" class="tcX" aria-label="Set this time">✕</button><div id="tgHost" class="tgHost"></div></div>
+    <div id="tbDTHost"></div>
     <div id="tbPaneTime">
-      <div class="tbRow tbLights"><button id="tbNow">Now</button><span class="tbDiv"></span>
+      <div class="tbRow tbLights">
         <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
         <button id="tbISS" title="Just before the next pass you can see, then real time">Next ISS</button></div>
       <div class="tbRow tbShow"><span class="tbLapseL">SHOW</span>
         <label class="tbTog"><span>Weather</span><span class="apSw sm"><input type="checkbox" id="tbWxOn" role="switch"><span></span></span></label>
         <label class="tbTog"><span>Labels</span><span class="apSw sm"><input type="checkbox" id="tbLabels" role="switch"><span></span></span></label>
         <label class="tbTog"><span>Daylight stars</span><span class="apSw sm"><input type="checkbox" id="tbAll" role="switch"><span></span></span></label></div>
-      <div class="tbRow tbLapse"><span class="tbLapseL">TIME-LAPSE</span><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button><div id="tbSpd" class="tbSpdBox"></div></div>
+      <div id="tbLapseHost"></div>
     </div>
     <div id="tbPaneWx" style="display:none">
       <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option><option value="custom">Fine-tuned</option>${
@@ -12354,13 +12343,21 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   bar.querySelectorAll('[data-tab]').forEach(x => x.addEventListener('click', ()=> setTab(x.dataset.tab)));
 
   // ── time
-  const dateB = $b('#tbDateB'), timeB = $b('#tbTimeB'), dateS = $b('#tbDateS'), timeS = $b('#tbTimeS'), calEl = $b('#tbCal');
+  // 7.69: the date-and-time row is the shared DTRow (the trackers use it too)
+  const held = { date:false, hour:false };   // a wheel under a finger
+  const dt = DTRow.make({ tz: ()=> Location.get().tz, ids: true, now: true,   // 7.70: Now at the head of the row
+    relayout: ()=> requestLayout(),
+    get: ()=> sim ? nowMs() : Date.now(),
+    grab: ()=>{ const base = sim ? nowMs() : Date.now(); manual(); sim = true; Sim.t = base; },
+    set: (t, how) => { if(how === 'drag'){ goTo(t); return; } const was = playing; manual(); goTo(t); if(was) play(); },
+    held: (k, on) => { held[k] = on; updateHands(); } });
+  $b('#tbDTHost').replaceWith(dt.row, dt.cal, dt.timeG);
   let sim = false, light = null;
   const tz = ()=> Location.get().tz;
   /** local midnight of a calendar date (y-m-d) at the place, then + minutes */
   const atLocal = (ymd, mins) => { const a = Date.parse(ymd + 'T12:00:00Z'); if(isNaN(a)) return null; return Time.localMidnight(tz(), a - Time.offsetMs(tz(), a)) + mins*60000; };
   function sync(t){
-    paintDT(t);   // 7.47: (the time-of-day slider is gone)
+    dt.paint(t);   // 7.47: (the time-of-day slider is gone)
   }
   function markLight(){ bar.querySelectorAll('[data-light]').forEach(x => x.classList.toggle('on', x.dataset.light === light)); }
   function apply(){
@@ -12376,146 +12373,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   const manual = ()=>{ stop(); light = null; Sim.follow = null; };
   function goTo(t){ sim = true; Sim.t = t; sync(t); apply(); }
 
-  // the time of day
-  // 7.42: THE DATE AND THE TIME — each a readout to tap (the date: a calendar; the time: the alarm's clock and digits)
-  // over a strip to slide: the date strip runs about two months across, a click a day and a bump a month; the time
-  // strip a whole day across, a click an hour and a bump at midnight. Both move the time without end either way.
-  const DATE_SPAN = 60;                                                // days across the date strip
-  /** the same time of day, n days on (clocks changing or not) */
-  const daysOn = (t, n) => { const w = Time.wall(tz(), t); return Time.localMidnight(tz(), Time.localMidnight(tz(), t) + n*DAY + 12*3600e3) + (w.h*60 + w.m)*60000 + w.s*1000; };
-  // 7.61: nothing in the date or time moves as it changes — the month in a slot as wide as the widest month, the day
-  // and the hour in two-digit slots (right-aligned), AM/PM in a slot as wide as the wider of the two; every digit held
-  const slotW = {};                                  // text width of the widest of each set, measured in the button's own font
-  function widest(btn, key, list){
-    if(slotW[key]) return slotW[key];
-    const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; btn.appendChild(m);
-    let w = 0; for(const t of list){ m.textContent = t; w = Math.max(w, m.getBoundingClientRect().width); } m.remove();
-    return w > 0 ? (slotW[key] = Math.ceil(w + 1)) : 0; }
-  const slot = (w, html, al) => `<span class="tbSl" style="width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
-  const dg2 = 'calc(2*var(--dgw,0.58em))';
-  function lockedDate(w){
-    const mo = Cal.MONTHS[w.mo].slice(0, 3), mw = widest(dateB, 'mo', Cal.MONTHS.map(m => m.slice(0, 3)));
-    return slot(mw, escHTML(mo), 'right') + ' ' + `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(String(w.d))}</span>, ` + fixedDigits(String(w.y)); }
-  function lockedTime(tm){
-    const m = /^(\d+)(:\d\d)(.*)$/.exec(tm); if(!m) return fixedDigits(tm);
-    const ap = m[3].trim(), apW = ap ? widest(timeB, 'ap', ['AM', 'PM', 'am', 'pm']) : 0;
-    return `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(m[1])}</span>${fixedDigits(m[2])}` + (ap ? ' ' + slot(apW, escHTML(ap), 'left') : ''); }
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> { for(const k in slotW) delete slotW[k]; dateB.dataset.t = timeB.dataset.t = ''; });
-  const hold = { date: 0, time: 0 }; let lastWheelT = null;
-  const held = { date:false, hour:false };   // a wheel under a finger (7.63: moved up — paintDT reads it)
-  function paintDT(t){
-    const w = Time.wall(tz(), t);
-    const dt = `${Cal.MONTHS[w.mo].slice(0, 3)} ${w.d}, ${w.y}`, tm = Time.fmtTime(tz(), t);
-    if(dateB.dataset.t !== dt){ dateB.dataset.t = dt; dateB.innerHTML = lockedDate(w); }
-    if(timeB.dataset.t !== tm){ timeB.dataset.t = tm; timeB.innerHTML = lockedTime(tm); }
-    // 7.63: the wheels turn only under a finger — each takes out of its turn every change it didn't make itself
-    // (the time-lapse, Now, the presets, the calendar, the other wheel), so nothing else spins or jumps them
-    if(lastWheelT != null && t !== lastWheelT){ const dt = t - lastWheelT; if(!held.date) hold.date += dt; if(!held.hour) hold.time += dt; }
-    lastWheelT = t;
-    strip(dateS, 'date', t - hold.date); strip(timeS, 'time', t - hold.time); }
-  /** 7.43: a thumbwheel seen edge-on — ridges round a cylinder that turn with the value; no labels (plainer than 7.42's tape) */
-  function strip(cv, kind, t){
-    const r = cv.getBoundingClientRect(); if(r.width < 10) return;
-    const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
-    if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
-    const g = cv.getContext('2d'), w = r.width, h = r.height; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-    const wall = Time.wall(tz(), t), R = w/2;
-    // how far round the wheel is: the date wheel half a turn per DATE_SPAN days, the time wheel half a turn per day
-    const turn = kind === 'date' ? (Time.localMidnight(tz(), t)/DAY + (wall.h*60 + wall.m)/1440)/DATE_SPAN*Math.PI
-                                 : (t/60000)/1440*Math.PI;
-    g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, h/2) : g.rect(0, 0, w, h); g.clip();
-    const body = g.createLinearGradient(0, 0, w, 0);                   // the cylinder: lit in the middle, dark at the ends
-    body.addColorStop(0, 'rgba(255,255,255,0.02)'); body.addColorStop(0.5, 'rgba(255,255,255,0.13)'); body.addColorStop(1, 'rgba(255,255,255,0.02)');
-    g.fillStyle = body; g.fillRect(0, 0, w, h);
-    const N = 36, step = Math.PI/N*2;                                   // ridges round the whole wheel (half of them in view)
-    for(let k = 0; k < 2*N; k++){
-      const th = ((k*step - turn) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI;   // −π…π; in view: −π/2…π/2
-      if(Math.abs(th) >= Math.PI/2) continue;
-      const x = R + R*Math.sin(th), c = Math.cos(th);
-      g.strokeStyle = `rgba(255,255,255,${(0.08 + 0.38*c).toFixed(3)})`; g.lineWidth = 0.6 + 0.8*c;
-      g.beginPath(); g.moveTo(x, h*0.18); g.lineTo(x, h*0.82); g.stroke(); }
-    g.restore();
-    g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
-  }
-  // sliding a strip: the finger moves the tape; whole days (date) or minutes (time) at a time
-  for(const [cv, kind] of [[dateS, 'date'], [timeS, 'time']]){
-    let drag = null;
-    cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId);
-      const base = sim ? nowMs() : Date.now(); manual(); sim = true; Sim.t = base;
-      drag = { x: e.clientX, w: cv.getBoundingClientRect().width, t0: base, n: 0 }; held[kind === 'date' ? 'date' : 'hour'] = true; updateHands(); });
-    cv.addEventListener('pointermove', e => { if(!drag) return;
-      const u = -(e.clientX - drag.x)/drag.w;                            // drag left → later (the tape moves left)
-      if(kind === 'date'){ const n = Math.round(u*DATE_SPAN); if(n !== drag.n){
-          const before = Time.wall(tz(), daysOn(drag.t0, drag.n)), t = daysOn(drag.t0, n), after = Time.wall(tz(), t);
-          (after.mo !== before.mo ? Haptic.thud : Haptic.tick)(); drag.n = n; goTo(t); } }
-      else { const n = Math.round(u*1440); if(n !== drag.n){
-          const t = drag.t0 + n*60000, w0 = Time.wall(tz(), drag.t0 + drag.n*60000), w1 = Time.wall(tz(), t);
-          if(w0.h !== w1.h) (w0.d !== w1.d ? Haptic.thud : Haptic.tick)();   // a click each hour, a bump at midnight
-          drag.n = n; goTo(t); } } });
-    const up = ()=>{ if(!drag) return; drag = null; held.date = false; held.hour = false; updateHands(); };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
-  }
-  // the time: the alarm's own clock and digits (set → the same date at that time)
-  // 7.55: in the bench itself, like the calendar: the alarm's clock (drag the hands) and digits (tap for the wheels),
-  // two-thirds size, and ✕ to set the time
-  const timeG = $b('#tbTimeG');
-  function openTime(){
-    if(!calEl.hidden) closeCal(false);
-    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing, m0 = w.h*60 + w.m;
-    timeG.hidden = false; requestLayout();
-    AlarmPage.inlineTime($b('#tgHost'), m0, mins => { if(mins === m0) return;
-      manual(); goTo(Time.localMidnight(tz(), base) + mins*60000); if(was) play(); }); }
-  function closeTime(set){ if(timeG.hidden) return; AlarmPage.inlineClose(set); timeG.hidden = true; requestLayout(); }
-  timeB.addEventListener('click', ()=> timeG.hidden ? openTime() : closeTime(true));
-  $b('#tgX').addEventListener('click', ()=> closeTime(true));
-  Esc.on(timeG, ()=> !timeG.hidden, ()=> closeTime(true));
-  // 7.53: THE DATE — a month calendar: ‹ › step the months, a tap picks the day (and stays open); the title lays a
-  // month-and-year chooser over it (the month: a 4×3 grid; the year: two columns — its first two digits and its last
-  // two), with Back to the calendar; ✕ sets the chosen date and closes.
-  let dY = 0, dM = 0, dD = 1, calView = 'days', mySub = 'month', bodyH = 0, yWheels = [];
-  const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-  function openCal(){ if(typeof closeTime === 'function') closeTime(true); const w = Time.wall(tz(), sim ? nowMs() : Date.now()); dY = w.y; dM = w.mo; dD = w.d; calView = 'days'; calEl.hidden = false; drawCal(); requestLayout(); }
-  function setFromCal(){
-    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
-    const ymd = `${String(dY).padStart(4, '0')}-${String(dM + 1).padStart(2, '0')}-${String(dD).padStart(2, '0')}`, t = atLocal(ymd, w.h*60 + w.m);
-    if(t != null && !(w.y === dY && w.mo === dM && w.d === dD)){ manual(); goTo(t + w.s*1000); if(was) play(); } }   // (same day: nothing changes — Now stays Now)
-  function closeCal(set){ if(set) setFromCal(); calEl.hidden = true; requestLayout(); }
-  function col(cls, from, to, cur, fmt){   // a column to scroll and tap (the year's halves)
-    let h = `<div class="tcCol ${cls}">`; for(let v = from; v <= to; v++) h += `<button data-${cls}="${v}" class="${v === cur ? 'on' : ''}">${fmt(v)}</button>`; return h + '</div>'; }
-  function drawCal(){
-    const tw = Time.wall(tz(), Date.now()), title = $b('#tcTitle'), body = $b('#tcBody'), head = calEl.querySelector('.tcHead');
-    head.classList.toggle('my', calView === 'my'); PopWheel.close();
-    if(calView === 'days'){
-      title.textContent = `${Cal.MONTHS[dM]} ${dY}`; title.setAttribute('aria-label', 'Choose the month and year');
-      const lead = new Date(Date.UTC(dY, dM, 1)).getUTCDay(), n = dim(dY, dM);
-      let h = '<div class="tcGrid">';   // 7.58: no weekday row
-      for(let i = 0; i < lead; i++) h += '<span></span>';
-      for(let d = 1; d <= n; d++) h += `<button data-day="${d}" class="${d === dD ? 'on' : ''}${tw.y === dY && tw.mo === dM && tw.d === d ? ' today' : ''}">${d}</button>`;
-      for(let i = lead + n; i < 42; i++) h += '<button class="tcPad" tabindex="-1" aria-hidden="true" style="visibility:hidden">0</button>';   // 7.57: always six weeks — the footprint never changes
-      body.style.height = ''; title.classList.remove('on'); body.innerHTML = h + '</div>'; bodyH = body.offsetHeight;
-    } else {
-      // 7.57: the year sits in the top row (tap it for the year wheels, tap again for the months); same footprint as the days
-      title.textContent = String(dY); title.setAttribute('aria-label', mySub === 'year' ? 'Back to the months' : 'Choose the year'); title.classList.toggle('on', mySub === 'year');
-      if(bodyH) body.style.height = bodyH + 'px';
-      if(mySub === 'month'){ body.innerHTML = '<div class="tcMonths">' + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === dM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>'; return; }
-      // 7.59: the year as two big digit pairs, like the alarm's hours and minutes: tap one for the wheel
-      body.innerHTML = `<div class="tcYr"><button data-yh="cc">${Math.floor(dY/100)}</button><button data-yh="yy">${String(dY % 100).padStart(2, '0')}</button></div>`;
-    } }
-  dateB.addEventListener('click', ()=> calEl.hidden ? openCal() : closeCal(false));
-  calEl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
-    if(b.id === 'tcX'){ if(calView === 'my'){ calView = 'days'; drawCal(); } else closeCal(true); return; }   // ✕: back to the days (7.57), or set the date
-    if(b.id === 'tcTitle'){ if(calView === 'days'){ calView = 'my'; mySub = 'month'; } else mySub = mySub === 'year' ? 'month' : 'year'; drawCal(); return; }
-    if(b.dataset.cd){ dM += +b.dataset.cd; if(dM < 0){ dM = 11; dY--; } if(dM > 11){ dM = 0; dY++; } dY = Math.max(1600, Math.min(2599, dY)); dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
-    if(b.dataset.sub){ mySub = b.dataset.sub; drawCal(); return; }
-    if(b.dataset.mo){ dM = +b.dataset.mo; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
-    if(b.dataset.yh){ const cc = b.dataset.yh === 'cc', fit = () => { dD = Math.min(dD, dim(dY, dM)); title.textContent = String(dY); b.textContent = cc ? Math.floor(dY/100) : String(dY % 100).padStart(2, '0'); }, title = $b('#tcTitle');
-      if(cc) PopWheel.open(b, Array.from({ length: 10 }, (_, i) => String(16 + i)), String(Math.floor(dY/100)), v => { dY = +v*100 + dY % 100; fit(); }, { loop: false });
-      else PopWheel.open(b, Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0')), String(dY % 100).padStart(2, '0'), v => { dY = Math.floor(dY/100)*100 + +v; fit(); });
-      return; }
-    if(b.dataset.cc){ dY = +b.dataset.cc*100 + dY % 100; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
-    if(b.dataset.yy){ dY = Math.floor(dY/100)*100 + +b.dataset.yy; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
-    if(b.dataset.day){ dD = +b.dataset.day; drawCal(); return; } });                // a day: picked, still open
-  Esc.on(calEl, ()=> !calEl.hidden, ()=> calView === 'my' ? (calView = 'days', drawCal()) : closeCal(true));
+  // 7.42–7.63: THE DATE AND THE TIME — now the shared DTRow (above)
   // hands: no second hand while time runs or is dragged; no minute hand while the date moves or time runs fast
   let scrubTimer = null, scrubKind = null;
   function updateHands(){
@@ -12526,15 +12384,12 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
 
   // the time-lapse: forward only, from wherever the time is; the trackers' speed scale and their saved speed (one speed)
   // 7.48: the speed — "1 day per second", the number and unit each a tap for a menu, a wheel beside them (SpeedCtl)
-  const playBtn = $b('#tbPlay');
   let playing = false, lastTick = 0;
-  const spd = SpeedCtl.make(()=>{ updateHands(); show(); }, { n: 1, u: 'minute' }); $b('#tbSpd').appendChild(spd.el);   // 7.51: starts at 1 minute per second
-  // 7.51: the speed wheel as wide as the time dial (right edges lined up); "per second" shortened only if the row won't fit
-  const fitLapse = ()=>{ const w = timeS.getBoundingClientRect().width; if(w > 0) bar.style.setProperty('--dialW', Math.round(w) + 'px');
-    const row = $b('.tbLapse'), per = spd.el.querySelector('.spPer'); if(!row.offsetParent) return;
-    for(const t of ['per second', 'per sec', '/s']){ per.textContent = t; if(row.scrollWidth <= row.clientWidth + 0.5) break; }
-    spd.paint(); };
-  if(window.ResizeObserver) new ResizeObserver(fitLapse).observe(timeS);
+  // 7.69: the shared time-lapse row (the trackers use it too)
+  const lapse = LapseRow.make({ start: { n: 1, u: 'minute' }, onPlay: ()=> playing ? stop() : play(), onSpeed: ()=>{ updateHands(); show(); } });   // 7.51: starts at 1 minute per second
+  const spd = lapse.spd; lapse.play.id = 'tbPlay'; $b('#tbLapseHost').replaceWith(lapse.el);
+  const fitLapse = ()=> lapse.fit(dt.timeS);
+  if(window.ResizeObserver) new ResizeObserver(fitLapse).observe(dt.timeS);
   const rate = ()=> spd.rate;
   function tick(now){
     if(!playing) return;
@@ -12546,11 +12401,10 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   function play(){
     const t = nowMs(); Sim.follow = null; light = null;
     sim = true; Sim.t = t;
-    playing = true; playBtn.textContent = '❚❚'; playBtn.classList.add('on'); playBtn.setAttribute('aria-label', 'Pause'); updateHands();
+    playing = true; lapse.setPlaying(true); updateHands();
     lastTick = performance.now(); requestAnimationFrame(tick);
   }
-  function stop(){ if(!playing) return; playing = false; playBtn.textContent = '▶'; playBtn.classList.remove('on'); playBtn.setAttribute('aria-label', 'Play the time-lapse'); updateHands(); show(); }
-  playBtn.addEventListener('click', ()=> playing ? stop() : play());
+  function stop(){ if(!playing) return; playing = false; lapse.setPlaying(false); updateHands(); show(); }
   $b('#tbNow').addEventListener('click', ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); });   // 7.42: Now (was Live)
   // Day / Twilight / Night / Moonlit: today's moment at this place (Moonlit: the next dark night with a bright moon high
   // up), then real speed
@@ -12686,9 +12540,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   if(TestBar) TestBar.init();
   // 4.33: back from the test bench → straight to Settings, where the bench was opened
   if(window.name === 'skyclock-settings'){ window.name = ''; setTimeout(()=>{ Side.open(); Settings.show(true); }, 300); }
-  // 7.38: the trackers and the bench — in from a tracker's flask button, the bench opens on that tracker; Exit goes back to it
+  // 7.38: the trackers and the bench — a bench entered from a tracker opens on it; Exit goes back to it (7.69: the trackers' flask buttons are gone)
   { const PAGES = { iss: IssPage, jupiter: GalPage, moon: EmPage };
-    document.querySelectorAll('.pgBench').forEach(b => b.addEventListener('click', ()=> Bench.enter(b.dataset.bench)));
     if(BENCH) document.body.classList.add('in-bench');
     const m = window.name.match(/^skyclock-open\|(\w+)/), k = m ? m[1] : BENCH ? Bench.from : null;
     if(m) window.name = '';

@@ -4,6 +4,14 @@
 "summary": "",
 "builds": [
 {
+"build": "7.69",
+"items": [
+"Trackers (ISS, Jupiter’s moons, Earth and Moon): the test bench’s time controls — Now, the date and time with their wheels, then TIME-LAPSE ▶ and the speed. Folded away it’s a pill saying Now (or the date and time being shown, running during a time-lapse) with a Time travel button to open it; a tab on top folds it again.",
+"The trackers’ flask buttons are gone.",
+"Test bench: Now moves to the start of the date-and-time row."
+]
+},
+{
 "build": "7.68",
 "items": [
 "Test bench: the Under Development banner is gone — the rebuild is done."

@@ -15,7 +15,8 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 | `version.json` | The current build number. Open clocks check it to know a new build is out, so it must change with every publish (`strip.py` does this). |
 | `history.json` | Every published build, newest first, grouped by day — shown under What’s new → Full history. Rebuilt by `strip.py` on every publish; don't edit by hand. |
 | `CHANGELOG.md` | The same list as `history.json`, as a readable document. Rebuilt with every publish. |
-| `tools/history.py` | Builds `history.json` and `CHANGELOG.md` from the git log, `tools/early_history.json`, the `CHANGES` notes in the source and `tools/day_summaries.json`. |
+| `changes.json` | The release notes, newest first (one entry per build). Not in the page: `tools/history.py` folds them into `history.json`, which the app fetches only for What’s new and Full history. |
+| `tools/history.py` | Builds `history.json` and `CHANGELOG.md` from the git log, `tools/early_history.json`, the notes in `changes.json` and `tools/day_summaries.json`. |
 | `tools/early_history.json` | Builds before 3.49 (before this repo), described from three saved snapshots (1.8, 3.13, 3.41). |
 | `tools/day_summaries.json` | One plain-language line per day of work, shown above that day's builds in Full history. Add a line for each new day. |
 | `grs.json` | Where Jupiter's Great Red Spot is (its latest observed longitude and drift rate). Open clocks read it about once a month so the spot turns with the real planet. Rewritten automatically each month; don't edit by hand. |
@@ -33,7 +34,7 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 ## Publishing a build
 
 1. Edit `skyclock-src.html` and bump `const BUILD = '…'`.
-   Add a line for the build at the top of `CHANGES` (just above the updater) — testers see it under “What’s new” after updating.
+   Add an entry for the build at the top of `changes.json` — testers see it under “What’s new” after updating (the app loads it, via `history.json`, only when asked).
 2. `python3 strip.py` (writes `index.html`, `version.json`, `history.json` and `CHANGELOG.md`). On a new day, add its line to `tools/day_summaries.json` first.
 3. Commit `skyclock-src.html`, `index.html`, `version.json`, `history.json` and `CHANGELOG.md`, then push. Open clocks find the new build within 10 minutes (or on coming back to the app) and ask before updating; they never update on their own.
 

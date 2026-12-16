@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 """Write history.json — every published build, newest first, grouped by day — for the clock's Full history view.
-Sources: the git log (one commit per build, subject 'X.XX: what changed'), the friendlier notes in CHANGES in
-skyclock-src.html (used instead of the commit subject wherever a build has one, and for the build being published,
+Sources: the git log (one commit per build, subject 'X.XX: what changed'), the friendlier notes in
+changes.json (used instead of the commit subject wherever a build has one, and for the build being published,
 which isn't committed yet), and a one-line summary per day in tools/day_summaries.json. Run by strip.py."""
 import json, re, subprocess, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 src = open(os.path.join(ROOT, 'skyclock-src.html'), encoding='utf-8').read()
 build = re.search(r"const BUILD = '([\d.]+) · (\d{4}-\d\d-\d\d)'", src)
-cm = re.search(r"const CHANGES = \[(.*?)\n\];", src, re.S)
-friendly = {}
-if cm:
-    for b, body in re.findall(r"\['([\d.]+)', \[(.*?)\]\]", cm.group(1), re.S):
-        friendly[b] = [s.replace("\\'", "'") for s in re.findall(r"'((?:[^'\\]|\\.)*)'", body)]
+# 7.70: the friendly notes live in changes.json (newest first), no longer in the page
+friendly = {e['build']: e['items'] for e in json.load(open(os.path.join(ROOT, 'changes.json'), encoding='utf-8'))}
 log = subprocess.run(['git', '-C', ROOT, 'log', '--format=%ad\t%s', '--date=format-local:%Y-%m-%d'],
                      capture_output=True, text=True, env={**os.environ, 'TZ': 'America/Los_Angeles'}).stdout.splitlines()
 entries, seen = [], set()
