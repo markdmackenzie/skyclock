@@ -923,7 +923,7 @@ html.lt #tbEvents{font-size:16.5px}
       <li><b>Sun.</b> At its true position, with a slowly moving surface and rays at solar noon.</li>
       <li><b>Moon.</b> True position, phase and tilt, with earthshine on a crescent, a halo near full and coloured rings in thin cloud.</li>
       <li><b>Planets.</b> Mercury to Neptune, plus Pluto and Ceres, by day and night. Saturn has its rings and their shadows; Jupiter has its bands, Great Red Spot and four large moons with their eclipses and shadows; Venus and Mercury show their phases.</li>
-      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon as you see it from where you are, in its true phase and tilt, and the Earth and Moon from above with the Sun off to the side.</li>
+      <li><b>Earth and Moon.</b> Tap the picture in the Moon’s card for the Moon in its true phase, north at the top as on Moon maps, and the Earth and Moon from above your own pole (the South Pole if you’re south of the equator) with the Sun off to the side.</li>
       <li><b>Jupiter’s moons.</b> Tap the moon strip on Jupiter’s card for the four large moons from above Jupiter, with their orbits, the Sun’s glow and the direction of Earth, together with the larger view from Earth (stacked, with the view from Earth on top, when the screen is tall).</li>
       <li><b>Time travel in the trackers.</b> On the ISS, Earth and Moon, and Jupiter pages, one tap on Time travel picks any date or plays a time-lapse at the speed you choose.</li>
       <li><b>Occultations.</b> The moon hides the stars and planets behind it, as it does in the real sky.</li>
@@ -1015,7 +1015,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.29 · 2026-12-15';
+const BUILD = '7.30 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7693,12 +7693,12 @@ const GalPage = (()=>{
 })();
 
 /* 6.96: EARTH AND MOON — from the Moon's card (the info panel, or a tap on the Moon). Two views:
-   • 6.97: the Moon as you see it from where you are — NASA's map of its face, lit by the Sun, tilted as it stands in
-     your sky, with earthshine on a crescent's dark side;
+   • 6.97: the Moon as you see it from where you are — NASA's map of its face, lit by the Sun, north up (7.30; it
+     was tilted as it stands in your sky), with earthshine on a crescent's dark side;
    • the pair from above the North Pole, the Sun's glow off to the left: the Earth turning (night side away from the
      Sun), the Moon going round with its sunlit half bright and the other half dim. Both turn counter-clockwise, as
      they do. Not to scale: the Moon's orbit is drawn ~5× closer than it is (its distance still swells and shrinks).
-   A red dot marks you (south of the equator: a hollow marker at the Earth's edge). The time control under the views: any date, or a time-lapse. */
+   A red dot marks you; south of the equator the view from above is from above the South Pole (7.30), so you're always in view. The time control under the views: any date, or a time-lapse. */
 const EmPage = (()=>{
   const el = $('emPage'), cv = $('emCv'), g = cv.getContext('2d');
   let lay = null, dpr = 1, lastDraw = 0, stars = null;
@@ -7723,16 +7723,17 @@ const EmPage = (()=>{
   }
   const home = ()=> Location.get();
   function dot(x, y){ g.fillStyle = '#ff4b3e'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI*2); g.fill(); g.stroke(); }
-  /** the Moon as you'd see it from where you are: its real face, the lit side toward the Sun, tilted as it stands in your
-      sky (above the horizon or not), with earthshine on the dark side while it's a crescent */
+  /** the Moon with celestial north up (7.30; it was tilted as it stands in your sky, which rocked it once a day in a
+      time-lapse): its real face, the lit side toward the Sun, earthshine on the dark side while it's a crescent */
   function moonView(t, fast){
     const { x, y, s } = lay.A, R = s*0.42, cx = x + s/2, cy = y + s/2, h = home();
     if(!stars){ stars = []; let q = 7; const rnd = ()=> (q = (q*16807) % 2147483647)/2147483647;
       for(let i = 0; i < 70; i++) stars.push([rnd(), rnd(), 0.15 + rnd()*0.45, 0.4 + rnd()*0.7]); }
     for(const [u, v, a, r] of stars){ const sx = x + u*s, sy = y + v*s; if(Math.hypot(sx - cx, sy - cy) < R + 3) continue;
       g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(sx, sy, r, 0, Math.PI*2); g.fill(); }
-    const m = Sky.moon(t, h.lat, h.lon), th = m.limbFromZenith*DEG, limb = Math.atan2(-Math.cos(th), -Math.sin(th));
-    const q = parallacticAt(m.ra, m.dec, { loc: h, now: t }), up = -(m.axisPA - q)*DEG;
+    const m = Sky.moon(t, h.lat, h.lon), q = parallacticAt(m.ra, m.dec, { loc: h, now: t });
+    const th = (m.limbFromZenith + q)*DEG, limb = Math.atan2(-Math.cos(th), -Math.sin(th));   // 7.30: the bright limb measured from north, not from overhead
+    const up = -m.axisPA*DEG;                                         // 7.30: north up — only the Moon's own slow monthly tilt remains
     const c = clamp01(1 - m.illum/0.5), es = c*c*(3 - 2*c);
     g.fillStyle = 'rgb(14,16,24)'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();   // the unlit disc hides the stars
     const img = MoonPaint(moonView, 2*R*dpr, { limb, k: m.illum, up, libL: m.libL, libB: m.libB, es }, fast ? 2 : 1);
@@ -7740,23 +7741,24 @@ const EmPage = (()=>{
     return m;
   }
   function above(t, mo, fast){
+    const south = home().lat < 0;   // 7.30: south of the equator, the view from above the South Pole (as southern maps do), the Sun still to the left
     const { x, y, s } = lay.B, cx = x + s/2, cy = y + s/2, Re = s*0.11, Ro = s*0.40*(mo.dist/384400), mr = Math.max(4, Re*0.273);
     // the Earth's shadow, straight away from the Sun
     { const sg = g.createLinearGradient(cx, 0, cx + Ro*1.15, 0); sg.addColorStop(0, 'rgba(0,0,0,0.34)'); sg.addColorStop(0.75, 'rgba(0,0,0,0.22)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = sg; g.fillRect(cx, cy - Re*0.98, Ro*1.15, Re*1.96); }
     g.strokeStyle = ORBIT_INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, Ro, 0, Math.PI*2); g.stroke();
-    // the Moon: angle from the Sun's side = its age; counter-clockwise seen from the north
-    const a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - Math.sin(a)*Ro;
+    // the Moon: angle from the Sun's side = its age; counter-clockwise seen from the north, clockwise from the south
+    const a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - (south ? -1 : 1)*Math.sin(a)*Ro;
     flatBody(g, mx, my, mr, [232,230,222], Math.PI, [62,64,72]);        // 6.99: flat; the Sun is to the left
     // the Earth from above the North Pole, the Sun to the left (sub-solar longitude turned to the left edge)
     const sv = GeoData.sunVec(t), ls = Math.atan2(sv[1], sv[0])/DEG, lonC = ls + 90;
-    const img = EarthPaint(above, 2*Re*dpr, lonC, 90, t, fast ? 2 : 1, 0.85);
+    const img = EarthPaint(above, 2*Re*dpr, lonC, south ? -90 : 90, t, fast ? 2 : 1, 0.85);
     g.drawImage(img, cx - Re, cy - Re, 2*Re, 2*Re);
-    // you: a red dot when you're in the Northern Hemisphere (in view from above); south of the equator, a hollow red
-    // marker just off the Earth's edge at your longitude — which side of the Earth you're on, and whether it's day there
-    const h = home(), an = (90 - (h.lon - lonC))*DEG;
-    if(h.lat > 0){ const r = Re*Math.cos(h.lat*DEG); dot(cx + r*Math.cos(an), cy + r*Math.sin(an)); }
-    else { const r = Re + 6; g.strokeStyle = '#ff4b3e'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx + r*Math.cos(an), cy + r*Math.sin(an), 3.4, 0, Math.PI*2); g.stroke(); }
+    // you: a red dot, always on the near face (from above your own pole); on the equator itself, on the edge
+    const h = home(), pole = south ? -90 : 90, P = Ortho.fwd(h.lat*DEG, h.lon*DEG, lonC*DEG, Math.cos(pole*DEG), Math.sin(pole*DEG));
+    if(P[2] >= -1e-9) dot(cx + P[0]*Re, cy - P[1]*Re);
+    if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + 2); g.restore(); }
   }
   function facts(mo, m){
     const met = Units.metric(), km = Math.round(mo.dist/100)*100;
@@ -9859,6 +9861,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.30', ['Earth and Moon tracker: the Moon is shown with north at the top, as on Moon maps, so it no longer rocks once a day in a time-lapse (that rocking was the real turn of the Moon across your sky).', 'Earth and Moon tracker: south of the equator the view from above is now from above the South Pole, as southern maps do (the Moon goes round clockwise, the Sun still to the left), so your place is on the globe like everyone else’s; the hollow marker off the edge is gone.']],
   ['7.29', ['Auto-dim is now off unless you turn it on in Settings.', 'Auto-dim: turning it off now brightens a clock it had already dimmed (it stayed dim until a double-tap). On a computer, moving the mouse, scrolling or pressing a key now counts as using the clock, so it no longer dims while you’re at it.']],
   ['7.28', ['On the 24 Hour, 24 Hour Simple and 12 Hour Simple faces, the time shown under the dial moves down to make room when alarm bells are around the dial.']],
   ['7.27', ['The place, temperature and alarm times in the corners are about 22% smaller again (the alarm bell keeps its larger size).']],

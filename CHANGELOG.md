@@ -6,6 +6,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.30**
+- Earth and Moon tracker: the Moon is shown with north at the top, as on Moon maps, so it no longer rocks once a day in a time-lapse (that rocking was the real turn of the Moon across your sky).
+- Earth and Moon tracker: south of the equator the view from above is now from above the South Pole, as southern maps do (the Moon goes round clockwise, the Sun still to the left), so your place is on the globe like everyone else’s; the hollow marker off the edge is gone.
+
 **7.29**
 - Auto-dim is now off unless you turn it on in Settings.
 - Auto-dim: turning it off now brightens a clock it had already dimmed (it stayed dim until a double-tap). On a computer, moving the mouse, scrolling or pressing a key now counts as using the clock, so it no longer dims while you’re at it.
