@@ -4,6 +4,14 @@
 "summary": "A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).",
 "builds": [
 {
+"build": "7.26",
+"items": [
+"Steadier and quicker, from the second check-over: the info panel no longer rebuilds itself every second (taps on it are surer, and the ISS map stops flickering); the ISS tracker’s time-lapse runs several times faster; every kept picture (Ink colours, the Sun’s surface, bubbles, frost, snow, raindrops, lollipop, the ISS map) is drawn again when you come back to the app.",
+"Numbers held in place in more spots: the time under the dial, the local time and date, the sunrise, sunset and weather in the place picker, and the corner temperature.",
+"Escape and the I key no longer reach behind a full-screen page; the ISS globe levels itself when you leave the hand mode by the tabs; a time-lapse speed set on one tracker is used by the others; the corner globe shows land as soon as it has loaded; info card titles no longer cut off long place names."
+]
+},
+{
 "build": "7.25",
 "items": [
 "Fixed: whenever live weather changed (every update, or a new place), the clock face vanished for about 20 seconds — a mistake in 7.02."
