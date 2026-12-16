@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**7.01**
+- Fixes: the tap feedback on favourites, alarm rows and the animations menu now goes through the app’s haptics (so it will work in the iPhone app); alarm names are escaped like everything else; naming your place no longer asks for city data over open ocean. Behind the scenes: one copy each of a few small helpers.
+
 **7.00**
 - Behind the scenes: the astronomy maths now has one copy of each piece — sidereal time, days since 2000, the satellite position, orbit speed, angle wrapping and the horizon line — instead of up to five. Nothing on screen changes.
 
