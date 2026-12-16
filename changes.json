@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.71",
+  "items": [
+   "Trackers: each one keeps its own time-lapse speed and opens at the last speed it used."
+  ]
+ },
+ {
   "build": "7.70",
   "items": [
    "No more accidental text selection (or the Copy / Look Up menu) when pressing or dragging controls.",

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.71**
+- Trackers: each one keeps its own time-lapse speed and opens at the last speed it used.
+
 **7.70**
 - No more accidental text selection (or the Copy / Look Up menu) when pressing or dragging controls.
 - Trackers: folded away, the time controls are just the words — Now, or the date and time — with the Time travel button beside them; the date and time hold still as they run.
