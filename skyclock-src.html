@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.13 · 2026-12-15';
+const BUILD = '7.14 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3270,7 +3270,7 @@ function drawMoon(st){
   const lit = Color.mix([246,244,236],[255,214,160],low), alpha = dark > 0 ? 1 : 0.9;
   // 6.97: the Moon's real face (NASA's map), lit where the Sun lights it
   ctx.rotate(-limb); ctx.globalAlpha *= alpha;
-  const face = MoonPaint(drawMoon, 2*r*L.dpr + 2, { limb, k, up: lunarUp, libL: m.libL, libB: m.libB, tint: lit });
+  const face = MoonPaint(drawMoon, 2*r*L.dpr + 2, { limb, k, up: lunarUp, libL: m.libL, libB: m.libB, tint: lit, gain: 1.3 });   // 7.14: as bright as the real one against the sky
   ctx.drawImage(face, -r - 1/L.dpr, -r - 1/L.dpr, 2*r + 2/L.dpr, 2*r + 2/L.dpr);
   ctx.restore();
   }
@@ -3316,8 +3316,8 @@ const MoonPaint = (()=>{
   return function(key, S, o, step = 1){
     S = Math.max(8, Math.round(S));
     let st = cache.get(key); if(!st){ st = { cv: document.createElement('canvas'), k: '' }; cache.set(key, st); }
-    const { limb, k, up = 0, libL = 0, libB = 0, tint = [246,244,236], es = 0 } = o;
-    const kk = `${S}|${limb.toFixed(2)}|${k.toFixed(3)}|${up.toFixed(2)}|${libL.toFixed(1)}|${libB.toFixed(1)}|${tint.map(Math.round)}|${es.toFixed(2)}|${step}|${MoonMap.ready}`;
+    const { limb, k, up = 0, libL = 0, libB = 0, tint = [246,244,236], es = 0, gain = 0.86 } = o;   // 7.14: gain — the sky's Moon is brighter
+    const kk = `${S}|${limb.toFixed(2)}|${k.toFixed(3)}|${up.toFixed(2)}|${libL.toFixed(1)}|${libB.toFixed(1)}|${tint.map(Math.round)}|${es.toFixed(2)}|${gain}|${step}|${MoonMap.ready}`;
     if(kk === st.k) return st.cv; st.k = kk;
     const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
     const g = cv.getContext('2d'), im = g.createImageData(S, S), d = im.data, R = S/2;
@@ -3336,7 +3336,7 @@ const MoonPaint = (()=>{
       // straight into the dark side's own tone (no black band between them)
       const lit = mu0 > 0 ? Math.min(1.25, 2*mu0/(mu0 + Z)) : 0;
       const edge = Math.min(1, (1 - Math.sqrt(r2))*R/1.2);
-      const v = a*lit*0.86, e = es*a*0.28;
+      const v = a*lit*gain, e = es*a*0.28;
       const Lr = tint[0]*v + 150*e, Lg = tint[1]*v + 156*e, Lb = tint[2]*v + 170*e, m = Math.max(Lr, Lg, Lb);
       const al = Math.min(1, m/255*1.25), k = al > 0 ? 1/al : 0;
       for(let yy = 0; yy < step && y + yy < S; yy++) for(let xx = 0; xx < step && x + xx < S; xx++){
@@ -9786,6 +9786,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.14', ['The Moon in the sky is bright again, as the real one is at dusk and by day (the new face had made it a dull grey).']],
   ['7.13', ['The Moon’s terminator: the sunlit side now fades straight into the earthshine-grey of the dark side, with no black band between them.']],
   ['7.12', ['Earth and Moon, landscape: the view from above is on the left with the Sun’s glow at the left edge, and the big Moon on the right.']],
   ['7.11', ['ISS path: the dots count from where the station is now — 15, 30, 45 minutes ahead, and a bigger one at each hour ahead.']],
