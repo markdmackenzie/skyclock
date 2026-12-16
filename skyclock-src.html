@@ -986,7 +986,7 @@ html.lt #tbEvents{font-size:16.5px}
 
     <h3>Night and battery</h3>
     <ul>
-      <li><b>Night dimming.</b> At night the clock dims itself to a faint sky after a few minutes untouched (you choose how many), easy on the eyes beside a bed. Double-tap to dim or brighten it any time after dark; it brightens again at dawn.</li>
+      <li><b>Night dimming.</b> Double-tap the clock any time after dark to dim it to a faint sky, easy on the eyes beside a bed; double-tap again to brighten it. It brightens by itself at dawn. Turn on Auto-dim in Settings and it dims itself after a few minutes untouched (you choose how many).</li>
       <li><b>Keep screen awake</b> while the clock is showing.</li>
       <li><b>Battery-aware drawing.</b> The clock redraws only as often as it needs to, and lightens the heaviest effects on slower devices.</li>
       <li><b>Works offline.</b> The clock and the sky never need a connection; weather and maps fall back gracefully.</li>
@@ -1015,7 +1015,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.28 · 2026-12-15';
+const BUILD = '7.29 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8115,7 +8115,7 @@ const Settings = (()=>{
    after sunset: the sky and weather drop to 50 % and the dial to 25 %.
    A single tap shows the labels at full brightness; it dims again as they fade.
    Double-tap again to undo. At dawn it brightens gradually (sun −10° → −2°)
-   and switches itself off. The double-tap always works (6.62); setting 'autoDim' (on by default) also dims it by
+   and switches itself off. The double-tap always works (6.62); setting 'autoDim' (off by default since 7.29; you opt in) also dims it by
    itself at night after 'autoDimMin' (4) minutes without a touch.
    A one-time tip offers it the first evening the clock is open after 9 pm;
    it stays until answered (or the gesture is used).
@@ -8125,9 +8125,9 @@ const DIM_GAIN = {meridian: 0.53, station: 0.5, regent: 0.63, pebble: 0.53, bauh
 const NightDim = (()=>{
   const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;            // SKY: sky labels' share when dimmed (the sky itself goes to 20 %, see frame)
   // 6.62: the double-tap always works; the setting is now automatic dimming after a few minutes untouched at night
-  let enabled = true, auto = Store.get('autoDim', true) !== false, autoMin = +Store.get('autoDimMin', 4) || 4, lastTouch = performance.now(), on = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
+  let enabled = true, auto = Store.get('autoDim', false) === true,   /* 7.29: off unless chosen */ autoMin = +Store.get('autoDimMin', 4) || 4, lastTouch = performance.now(), on = false, byAuto = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
   const night = ()=> State.sun && State.sun.alt < 0;
-  function set(v){ on = !!v; if(on){ UI.sleep(); Tip.hide(true); } }   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
+  function set(v, auto_ = false){ on = !!v; byAuto = on && auto_; if(on){ UI.sleep(); Tip.hide(true); } }   // 7.29: byAuto — dimmed by the timer, not by a double-tap   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
   function tap(e){
     if(!enabled || e.pointerType === 'mouse' && e.button > 0) return;
     const t = performance.now();
@@ -8140,12 +8140,16 @@ const NightDim = (()=>{
     last = { t, x:e.clientX, y:e.clientY };
   }
   addEventListener('pointerdown', ()=>{ lastTouch = performance.now(); }, { capture:true, passive:true });
+  // 7.29: on a computer, moving the mouse, scrolling or a key also counts as using the clock (only a click did)
+  const busy = ()=>{ lastTouch = performance.now(); };
+  addEventListener('pointermove', e => { if(e.pointerType === 'mouse') busy(); }, { capture:true, passive:true });
+  addEventListener('wheel', busy, { capture:true, passive:true }); addEventListener('keydown', busy, { capture:true, passive:true });
   document.addEventListener('visibilitychange', ()=>{ lastTouch = performance.now(); });
   function step(now){
     const dt = lastStep ? Math.max(0, Math.min(100, now - lastStep)) : 16; lastStep = now;   // 4.89: never negative
     const sun = State.sun;
     // 6.62: auto-dim — at night, after autoMin minutes without a touch (a touch restarts the wait; a double-tap brightens)
-    if(auto && !on && night() && now - lastTouch > autoMin*60000 && !(sun && sun.az < 180 && sun.alt >= -2)) set(true);
+    if(auto && !on && night() && now - lastTouch > autoMin*60000 && !(sun && sun.az < 180 && sun.alt >= -2)) set(true, true);
     // dawn: in the morning (sun in the east) brighten over −10° → −2°, then switch off
     dawn = (sun && sun.az < 180) ? 1 - sstep(-10, -2, sun.alt) : 1;
     if(on && sun && sun.az < 180 && sun.alt >= -2) on = false;
@@ -8194,7 +8198,7 @@ const NightDim = (()=>{
     get enabled(){ return enabled; },
     setEnabled(v){ enabled = !!v; },
     /** 6.62: automatic dimming at night after a few minutes untouched */
-    get auto(){ return auto; }, setAuto(v){ auto = !!v; Store.set('autoDim', auto); lastTouch = performance.now(); },
+    get auto(){ return auto; }, setAuto(v){ auto = !!v; Store.set('autoDim', auto); lastTouch = performance.now(); if(!auto && byAuto) set(false); },   // 7.29: turning it off undoes a dim it made
     /** test hook: as if untouched for ms */ _idle(ms){ lastTouch = performance.now() - ms; },
     get autoMin(){ return autoMin; }, setAutoMin(m){ autoMin = Math.max(1, +m || 4); Store.set('autoDimMin', autoMin); lastTouch = performance.now(); },
     get on(){ return on; },
@@ -9855,6 +9859,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.29', ['Auto-dim is now off unless you turn it on in Settings.', 'Auto-dim: turning it off now brightens a clock it had already dimmed (it stayed dim until a double-tap). On a computer, moving the mouse, scrolling or pressing a key now counts as using the clock, so it no longer dims while you’re at it.']],
   ['7.28', ['On the 24 Hour, 24 Hour Simple and 12 Hour Simple faces, the time shown under the dial moves down to make room when alarm bells are around the dial.']],
   ['7.27', ['The place, temperature and alarm times in the corners are about 22% smaller again (the alarm bell keeps its larger size).']],
   ['7.26', ['Steadier and quicker, from the second check-over: the info panel no longer rebuilds itself every second (taps on it are surer, and the ISS map stops flickering); the ISS tracker’s time-lapse runs several times faster; every kept picture (Ink colours, the Sun’s surface, bubbles, frost, snow, raindrops, lollipop, the ISS map) is drawn again when you come back to the app.',
