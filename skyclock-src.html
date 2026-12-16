@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.15 · 2026-12-15';
+const BUILD = '7.16 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4925,14 +4925,14 @@ const AstroPanel = (()=>{
      Oriented as seen with the naked eye: west to the right.             */
   const MOON_COL = { Io:'#e8c97a', Europa:'#a8c8e0', Ganymede:'#c8b898', Callisto:'#b4c0ce' };   // Callisto lightened (was #8898a8) — label was hard to read
   let galSeq = 0;
-  function galileanSVG(t){
+  function galileanSVG(t, centred = false){   // 7.16: centred — Jupiter held in the middle (the tracker); else the group is centred
     const W = 320, H = 60, CY = 21, moons = Sky.galilean(t);
     // 4.46: true scale across the disc (so transits, shadows and occultations line up with
     // the drawn planet), compressed outside it so Callisto still fits
     const jr = 11, K = 5.3, ry = jr*0.935;
     const mx = x => Math.abs(x) <= 1 ? x*jr : Math.sign(x)*(jr + (Math.abs(x) - 1)*K);
     const xs = moons.map(m => mx(m.x)), mid = (Math.max(...xs) + Math.min(...xs))/2;
-    const CX = W/2 - mid;                                      // centre the group
+    const CX = centred ? W/2 : W/2 - mid;                      // centre the group (or Jupiter; Callisto's widest swing still fits)
     const parts = [], jupY = CY, cid = 'gjc' + (++galSeq);           // unique clip id: the panel and the popup can both show Jupiter
     const MR = 2.1;                                            // moon dot radius
     const pos = m => ({ px: CX + mx(m.x), py: CY - m.y*jr });
@@ -7626,7 +7626,7 @@ const GalPage = (()=>{
       g.textAlign = right ? 'left' : 'right'; g.fillText(nm, x + (right ? 1 : -1)*(mr + 5), y); g.globalAlpha = 1; }
   }
   function draw(){ if(!lay) return; const t = tc.now(); overhead(t);
-    const svg = AstroPanel.galileanSVG(t); if(face.innerHTML !== svg) face.innerHTML = svg;
+    const svg = AstroPanel.galileanSVG(t, true); if(face.innerHTML !== svg) face.innerHTML = svg;   // 7.16: Jupiter stays put
     if(tc.playing || Date.now() - lastDraw > 900) tc.paint(); lastDraw = Date.now(); }
   const page = makePage({ el, closeBtn: $('gpClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing, onOpen: ()=> tc.reset() });   // 7.05
   // a tap on the moon strip (the Jupiter card, the panel) opens it
@@ -9787,6 +9787,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.16', ['Jupiter’s moons tracker: in the view from Earth, Jupiter stays in the middle and the moons swing back and forth around it.']],
   ['7.15', ['Jupiter’s moons, stacked: the view from Earth is on top and the view from above below it, so the Sun’s glow at the bottom belongs only to the view from above.']],
   ['7.14', ['The Moon in the sky is bright again, as the real one is at dusk and by day (the new face had made it a dull grey).']],
   ['7.13', ['The Moon’s terminator: the sunlit side now fades straight into the earthshine-grey of the dark side, with no black band between them.']],
