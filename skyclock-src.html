@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.21 · 2026-12-15';
+const BUILD = '7.22 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1178,6 +1178,25 @@ const Tap = (()=>{
   document.addEventListener('pointerup', e => { if(!down) return; const { r, x, y } = down; down = null;
     if(Math.hypot(e.clientX - x, e.clientY - y) < TAP_SLOP && hit(e.target, r.sel) && !(r.skip && r.skip.contains(e.target))){ e.preventDefault(); r.fn(e); } }, true);
   return { on(sel, fn, skip){ list.push({ sel, fn, skip }); } };
+})();
+/* 7.22: ESCAPE — one key handler for every overlay. Each registers (element, isOpen, close); a press closes only the
+   topmost open one (highest z-index; one inside another counts as above it; then the latest registered). Typing fields
+   that use Escape themselves (the place search) stop it before it gets here. */
+const Esc = (()=>{
+  const list = [];
+  const elOf = r => typeof r.el === 'function' ? r.el() : r.el;
+  const z = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
+  addEventListener('keydown', e => {
+    if(e.key !== 'Escape' || e.defaultPrevented) return;
+    let top = null;
+    for(const r of list){ if(!r.isOpen()) continue; const el = elOf(r); if(!el) continue;
+      if(!top){ top = { r, el }; continue; }
+      const a = z(el), b = z(top.el);
+      if(a > b || (a === b && (top.el.contains(el) || !el.contains(top.el)))) top = { r, el }; }
+    if(!top) return;
+    e.preventDefault(); e.stopImmediatePropagation(); top.r.close();
+  });
+  return { on(el, isOpen, close){ list.push({ el, isOpen, close }); } };
 })();
 /* 5.92: every network request gives up after 15 s (a hung request left weather or satellites waiting until reload) */
 { const f0 = window.fetch && window.fetch.bind(window);
@@ -5334,7 +5353,7 @@ const BodyPopup = (()=>{
   });
   // Close on a press anywhere outside the overlay and the sky (sky taps handled above)
   window.addEventListener('pointerdown', e=>{ if(open && !el.contains(e.target) && e.target !== canvas) close(); }, true);
-  window.addEventListener('keydown', e=>{ if(e.key === 'Escape' && open) close(); });
+  Esc.on(el, ()=> open, close);   // 7.22
   /* 4.11: close on the press's release, not on 'click'. When the overlay UI is asleep, the
      same touch wakes it (the INFO tab appears), and iOS Safari treats a tap that changes
      what's on screen like a hover and swallows its click — so the first tap did nothing.
@@ -6304,7 +6323,7 @@ const LocPicker = (()=>{
     zoom = Math.max(Z_MIN, Math.min(Z_MAX, zoom*(e.deltaY < 0 ? 1.12 : 0.89)));
     lat = zoom <= 1 ? 0 : clampLat(lat); dirty = true;
   }, { passive:false });
-  window.addEventListener('keydown', e=>{ if(isOpen && e.key === 'Escape') close(); });
+  Esc.on($('locPicker'), ()=> isOpen, close);   // 7.22
   $('lpClose').addEventListener('click', ()=> close());
   $('lpHeart').addEventListener('click', e => { e.stopPropagation(); if(sel){ Favs.toggle(sel); panel(); } });   // 4.30
 
@@ -7288,7 +7307,7 @@ const StylePicker = (()=>{
   window.addEventListener('keydown', e => {
     if(!isOpen) return;
     if(e.key === 'ArrowRight'){ step(1); e.preventDefault(); } else if(e.key === 'ArrowLeft'){ step(-1); e.preventDefault(); }
-    else if(e.key === 'Escape'){ close(false); e.stopImmediatePropagation(); } else if(e.key === 'Enter'){ close(true); }
+    else if(e.key === 'Enter'){ close(true); }   // (7.22: Escape via Esc)
   }, true);
   $('spAll').addEventListener('click', e => { e.preventDefault(); AllStyles.open(ClockStyles.list[i].id); });   // 6.74
   /** 6.74: show this face (from the All styles page) */
@@ -7448,7 +7467,7 @@ function makePage(o){
   function close(){ isOpen = false; o.el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
   o.closeBtn.addEventListener('click', close);
   addEventListener('resize', ()=>{ if(isOpen){ o.layout(); frame(true); } });
-  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  Esc.on(o.el, ()=> isOpen, close);   // 7.22
   return { open, close, get isOpen(){ return isOpen; } };
 }
 
@@ -7910,7 +7929,7 @@ const AllStyles = (()=>{
     e.preventDefault(); close(); StylePicker.goTo(tl.id); });
   $('asClose').addEventListener('click', close);
   addEventListener('resize', ()=>{ if(isOpen) layout(); });
-  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  Esc.on(el, ()=> isOpen, close);   // 7.22
   return { open, close, get isOpen(){ return isOpen; } };
 })();
 
@@ -7976,7 +7995,7 @@ const OptDialog = (()=>{
     $('opMin').addEventListener('change', e => { KINDS[k].setMin(+e.target.value); Settings.refresh(); });
     $('opDone').addEventListener('click', close);
     $('optNote').addEventListener('click', e => { if(e.target.id === 'optNote') close(); });
-    addEventListener('keydown', e => { if(e.key === 'Escape' && k) close(); });
+    Esc.on($('optNote'), ()=> !!k, close);   // 7.22
   }, 0);
   return { open, close, get isOpen(){ return !!k; } };
 })();
@@ -9023,7 +9042,7 @@ const KnobMenu = (()=>{
   });
   // anything outside the menu closes it (that touch does nothing else)
   window.addEventListener('pointerdown', e => { if(opened && !menu.contains(e.target)){ close(); swallowId = e.pointerId; e.stopPropagation(); } }, { capture:true });
-  window.addEventListener('keydown', e => { if(opened && e.key === 'Escape') close(); });
+  Esc.on(menu, ()=> opened, close);   // 7.22
   // no labels on the press itself: the knob only wakes the UI on a short tap (above)
   UI.skipWhen(e => opened || (e.target === canvas && e.button <= 0 && onKnob(e)));
   return {
@@ -9043,10 +9062,10 @@ const Panel = (()=>{
     // 6.37: tapping the word SETTINGS opens the panel on Settings; anywhere else on the tab, on Info + Weather
     $('handle').addEventListener('click', e => { Settings.show(!!(e.target.closest && e.target.closest('[data-s]'))); open(); });
     $('btnClose').addEventListener('click', close);
+    Esc.on(el, ()=> Side.isOpen(), close);   // 7.22
     window.addEventListener('keydown', e=>{
       if(e.target.tagName==='SELECT' || e.target.tagName==='INPUT') return;   // (3.86: typing in the place search)
       if(e.key==='i' || e.key==='I') toggle();
-      else if(e.key==='Escape') close();
     });
   }
   function initControls(){
@@ -9816,6 +9835,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.22', ['Escape closes only the topmost window (an info card over the panel, a page over the picker) instead of several at once.']],
   ['7.21', ['Fixed: coming back to the app could show the sky with no clock for up to 15 seconds (iOS clears a page’s pictures while it’s in the background; now everything is drawn again the moment you return).']],
   ['7.20', ['At night, thin high cloud is a faint dark veil, and moonlight lifts the clouds less — an overcast of high cloud no longer lays a pale white film over the whole sky.']],
   ['7.19', ['Numbers no longer jump as they change: the time-travel date and time, its speed, and the facts under the Earth and Moon views hold every digit in place (as the ISS facts already did).']],
@@ -9956,7 +9976,7 @@ const About = (()=>{
   function wire(){ if(wired) return; wired = true;
     $('aboutLink').addEventListener('click', e => { e.preventDefault(); open(); });
     $('abClose').addEventListener('click', close);
-    addEventListener('keydown', e => { if(e.key === 'Escape' && el().classList.contains('open')) close(); }); }
+    Esc.on(el, ()=> el().classList.contains('open'), close); }   // 7.22
   return { open, close, wire, get isOpen(){ return el().classList.contains('open'); } };
 })();
 const Updater = (()=>{
