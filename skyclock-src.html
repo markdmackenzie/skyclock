@@ -439,8 +439,8 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tbHead{margin-bottom:6px}
 #testBar .tbTitle{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);margin-right:4px;white-space:nowrap}
 /* 6.31: the bench closes with the same × box as the other panels, top right */
-#tbExit.apX{top:28px;right:calc(10px + var(--sar));margin:0}
-#testBar .tbHead{padding-right:40px}
+#tbExit.apX{position:static;flex:none;margin:0}   /* 7.64: in the header row in portrait too (it was pinned 28 px down and drifted off the row) */
+#testBar .tbHead{padding-right:0;flex-wrap:nowrap}   /* 7.64: (the × is in the row now) */
 #testBar button,#testBar select{padding:0 9px;font-size:12px;white-space:nowrap;height:28px;box-sizing:border-box}   /* 7.46: every button as tall as the × (28) */
 #testBar button{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #testBar .tbDTb,#testBar .tcGrid button{height:auto}   /* (the date and time readouts, and the calendar's days, keep their own size) */
@@ -1130,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.63 · 2026-12-16';
+const BUILD = '7.64 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10075,6 +10075,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.64', ['Test bench: the close button lines up with the other buttons in its row again.']],
   ['7.63', ['Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other.']],
   ['7.62', ['Test bench: the time wheel no longer spins while the time-lapse plays.']],
   ['7.61', ['Test bench: the date and time beside the wheels no longer shift as they change — the month, day, hour and AM/PM each hold a fixed space, and every digit is locked.']],

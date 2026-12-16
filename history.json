@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.64",
+"items": [
+"Test bench: the close button lines up with the other buttons in its row again."
+]
+},
+{
 "build": "7.63",
 "items": [
 "Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other."

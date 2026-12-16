@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.64**
+- Test bench: the close button lines up with the other buttons in its row again.
+
 **7.63**
 - Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other.
 
