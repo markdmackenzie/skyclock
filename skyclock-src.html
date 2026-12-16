@@ -258,6 +258,7 @@ html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
 .tcLock{display:flex;align-items:baseline;gap:8px}
 .tcState{font-family:Oswald,sans-serif;font-weight:300;font-size:16px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 7.73: condensed, so the row fits */
 .tcState.sim{display:inline-block}
+.tcState .apm{font-size:.6em;font-weight:400;letter-spacing:.04em;color:rgba(255,255,255,0.6)}   /* 7.77: a small, lighter AM/PM, as on the clock's digital readout */
 .tcTT{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 .tc .tcPlayM,.tc .tcSet{width:34px;height:32px;padding:0;font-size:13px;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center}
 .tc .tcSet{width:auto;padding:0 12px}
@@ -1131,7 +1132,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.76 · 2026-12-16';
+const BUILD = '7.77 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7752,14 +7753,14 @@ const DTRow = (()=>{
     const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; el.appendChild(m);
     let w = 0; for(const t of list){ m.textContent = t; w = Math.max(w, m.getBoundingClientRect().width); } m.remove();
     return w > 0 ? (slotW[k] = Math.ceil(w + 1)) : 0; }
-  const slot = (w, html, al) => `<span class="tbSl" style="display:inline-block;white-space:nowrap;width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
+  const slot = (w, html, al, cls = '') => `<span class="tbSl${cls}" style="display:inline-block;white-space:nowrap;width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
   const dg2 = 'calc(2*var(--dgw,0.58em))', two = html => `<span class="tbSl" style="display:inline-block;width:${dg2};text-align:right">${html}</span>`;
   const lockDate = (el, w, moAlign = 'right') => slot(widest(el, 'mo', Cal.MONTHS.map(m => m.slice(0, 3))), escHTML(Cal.MONTHS[w.mo].slice(0, 3)), moAlign) + ' '
     + two(fixedDigits(String(w.d))) + ', ' + fixedDigits(String(w.y));
   function lockTime(el, tm){
     const m = /^(\d+)(:\d\d)(.*)$/.exec(tm); if(!m) return fixedDigits(tm);
     const ap = m[3].trim();
-    return two(fixedDigits(m[1])) + fixedDigits(m[2]) + (ap ? ' ' + slot(widest(el, 'ap', ['AM', 'PM', 'am', 'pm']), escHTML(ap), 'left') : ''); }
+    return two(fixedDigits(m[1])) + fixedDigits(m[2]) + (ap ? ' ' + slot(widest(el, 'ap', ['AM', 'PM', 'am', 'pm']), escHTML(ap), 'left', ' apm') : ''); }
   const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   function make(o){
     const tz = o.tz, relayout = o.relayout || (()=>{}), I = (id, cls) => o.ids ? `id="${id}" class="${cls}"` : `class="${cls}"`;

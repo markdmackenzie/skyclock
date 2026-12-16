@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.77**
+- Trackers: during a time-lapse, the AM/PM after the time is smaller and lighter, like the clock’s digital readout.
+
 **7.76**
 - Earth and Moon: “Seen from above the South Pole” sits under the Earth-and-Moon view, so it can’t be read as being about the big Moon above it.
 
