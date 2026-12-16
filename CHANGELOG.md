@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**7.05**
+- Behind the scenes: the four tracker pages share one page shell (open, close, Escape, redraw), and one tap helper opens them from the info cards.
+
 **7.04**
 - Behind the scenes: the tracker pages share one set of styles, the × icon is drawn once instead of 13 times, and any overlay keeps a tap from waking the clock’s labels without a list to keep up to date.
 

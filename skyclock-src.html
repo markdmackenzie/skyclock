@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.04 · 2026-12-15';
+const BUILD = '7.05 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1140,6 +1140,19 @@ const Haptic = { bump(){ try{
   const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
   if(H && H.impact){ H.impact({ style:'LIGHT' }); return; }
   if(navigator.vibrate) navigator.vibrate(8); }catch(_){} } };
+/* 7.05: TAP — "a tap on <selector> does fn", for elements drawn and redrawn inside other content (the map in the ISS
+   card, the moon strips, the Sun's header). One pair of document listeners (capture phase), one slop: a finger that
+   moves more than TAP_SLOP px between down and up is a drag or a scroll, not a tap. `skip` (an element): taps inside
+   it are ignored — the page the tap opens. */
+const TAP_SLOP = 12;
+const Tap = (()=>{
+  const list = []; let down = null;
+  const hit = (t, sel) => t && t.closest && t.closest(sel);
+  document.addEventListener('pointerdown', e => { const r = list.find(r => hit(e.target, r.sel)); down = r ? { r, x: e.clientX, y: e.clientY } : null; }, true);
+  document.addEventListener('pointerup', e => { if(!down) return; const { r, x, y } = down; down = null;
+    if(Math.hypot(e.clientX - x, e.clientY - y) < TAP_SLOP && hit(e.target, r.sel) && !(r.skip && r.skip.contains(e.target))){ e.preventDefault(); r.fn(e); } }, true);
+  return { on(sel, fn, skip){ list.push({ sel, fn, skip }); } };
+})();
 /* 5.92: every network request gives up after 15 s (a hung request left weather or satellites waiting until reload) */
 { const f0 = window.fetch && window.fetch.bind(window);
   if(f0) window.fetch = (u, o = {}) => { if(o.signal || typeof AbortController === 'undefined') return f0(u, o);
@@ -7330,10 +7343,7 @@ const IssMap = (()=>{
   new MutationObserver(()=>{ for(const cv of all()) if(!cv.dataset.p && cv.offsetParent){ cv.dataset.p = 1; paint(cv); } })
     .observe(document.body, { childList:true, subtree:true });
   // a tap on the map opens the full tracker (pointerup: the first tap on iOS must act)
-  let down = null;
-  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('canvas.issMap') ? { x:e.clientX, y:e.clientY } : null; }, true);
-  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
-    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('canvas.issMap')){ e.preventDefault(); IssPage.open(); } }, true);
+  Tap.on('canvas.issMap', ()=> IssPage.open());   // 7.05
   return { draw, paint, hours, tick, track, ORBIT, html: '<canvas class="issMap" aria-label="ISS ground track — tap for the full tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
 })();
 
@@ -7394,13 +7404,30 @@ const TimeCtl = (()=>{
   };
 })();
 
+/* 7.05: THE PAGE SHELL — what every full-screen tracker does the same way: open (dark status bar, lay out, draw,
+   close any open info card), a redraw loop (every frame while busy — time-lapse, a glide — else every idleMs),
+   close (× button, Escape), and lay out again on resize. */
+function makePage(o){
+  let isOpen = false, raf = 0, last = 0;
+  const frame = force => { o.draw(force); last = Date.now(); };
+  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop); if(o.busy() || Date.now() - last > o.idleMs) frame(); }
+  function open(){ if(isOpen) return; isOpen = true; o.el.classList.add('open'); StatusBarTone.dark(true);
+    o.onOpen && o.onOpen(); o.layout(); o.ready && o.ready(); frame(true); loop();
+    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
+  function close(){ isOpen = false; o.el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
+  o.closeBtn.addEventListener('click', close);
+  addEventListener('resize', ()=>{ if(isOpen){ o.layout(); frame(true); } });
+  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  return { open, close, get isOpen(){ return isOpen; } };
+}
+
 /* 6.77: ISS TRACKER — a full page: the globe on top (like the old ISS tracker: sunlit, the station's track over it,
    where it is now and where you are), the ground-track map below (side by side in landscape). For now both views
    are fixed (the globe faces your longitude) and the station moves across them; view locks come next. */
 const IssPage = (()=>{
   const el = $('issPage'), cv = $('ipCv'), g = cv.getContext('2d'), tc = TimeCtl.make(el, ()=>{ layout(); draw(); }),   // 6.97: any date, or a time-lapse
     globe = makeGlobe(), iconGlobe = makeGlobe(), tabs = $('ipTabs');
-  let isOpen = false, timer = 0, W = 0, H = 0, dpr = 1, lay = null, raf = 0;
+  let W = 0, H = 0, dpr = 1, lay = null, raf = 0;
   // 6.78: 'home' — the Earth stays still, centred on your longitude, and the ISS moves round it (both views);
   //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it.
   // 6.82: 'free' — drag the globe or the map; both turn together (one centre longitude for both views, in every mode)
@@ -7424,7 +7451,7 @@ const IssPage = (()=>{
     return shown = to; }
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(tc.now());   // start from where the views are now
-    else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && page.isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
     mode = b.dataset.m; Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free'); draw(); });
   // 6.82: the tab icons look like what they lock — a little sunlit globe with your red dot, the station as drawn here, a hand
   function icons(){
@@ -7527,15 +7554,9 @@ const IssPage = (()=>{
     kick(); });
   const end = e => { if(drag && e.pointerId === drag.id) drag = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tabUI(); cv.classList.toggle('drag', mode === 'free');
-    tc.reset(); layout(); icons(); draw(); timer = setInterval(()=>{ if(!tc.playing){ draw(); tc.paint(); } }, 500);
-    const run = ()=>{ if(!isOpen) return; requestAnimationFrame(run); if(tc.playing){ draw(); tc.paint(); } }; run();
-    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
-  function close(){ isOpen = false; el.classList.remove('open'); clearInterval(timer); StatusBarTone.dark(false); }
-  $('ipClose').addEventListener('click', close);
-  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
-  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
-  return { open, close, get isOpen(){ return isOpen; }, /** test hook */ get shown(){ return shown; } };
+  const page = makePage({ el, closeBtn: $('ipClose'), layout, draw: ()=>{ draw(); tc.paint(); }, idleMs: 500, busy: ()=> tc.playing,   // 7.05
+    onOpen: ()=>{ tabUI(); cv.classList.toggle('drag', mode === 'free'); tc.reset(); }, ready: icons });
+  return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; }, /** test hook */ get shown(){ return shown; } };
 })();
 
 /* 6.83: JUPITER'S MOONS — a full page from tapping the moon strip (the Jupiter card or the panel): above, the system
@@ -7545,7 +7566,7 @@ const IssPage = (()=>{
 const GalPage = (()=>{
   const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d'), face = $('gpFace');
   const COL = AstroPanel.MOON_COL;   // 7.03: one table
-  let isOpen = false, raf = 0, lastDraw = 0, lay = null, dpr = 1;
+  let lastDraw = 0, lay = null, dpr = 1;
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });   // 6.97: any date, or a time-lapse
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -7599,19 +7620,10 @@ const GalPage = (()=>{
   function draw(){ if(!lay) return; const t = tc.now(); overhead(t);
     const svg = AstroPanel.galileanSVG(t); if(face.innerHTML !== svg) face.innerHTML = svg;
     if(tc.playing || Date.now() - lastDraw > 900) tc.paint(); lastDraw = Date.now(); }
-  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop); if(tc.playing || Date.now() - lastDraw > 2000) draw(); }
-  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tc.reset(); layout(); draw(); loop();
-    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
-  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
-  $('gpClose').addEventListener('click', close);
-  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
-  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
+  const page = makePage({ el, closeBtn: $('gpClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing, onOpen: ()=> tc.reset() });   // 7.05
   // a tap on the moon strip (the Jupiter card, the panel) opens it
-  let down = null;
-  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('.galStrip') ? { x:e.clientX, y:e.clientY } : null; }, true);
-  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
-    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('.galStrip') && !el.contains(e.target)){ e.preventDefault(); open(); } }, true);
-  return { open, close, get isOpen(){ return isOpen; } };
+  Tap.on('.galStrip', ()=> open(), el);   // 7.05
+  return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; } };
 })();
 
 /* 6.96: EARTH AND MOON — from the Moon's card (the info panel, or a tap on the Moon). Two views:
@@ -7623,7 +7635,7 @@ const GalPage = (()=>{
    A red dot marks you (south of the equator: a hollow marker at the Earth's edge). The time control under the views: any date, or a time-lapse. */
 const EmPage = (()=>{
   const el = $('emPage'), cv = $('emCv'), g = cv.getContext('2d');
-  let isOpen = false, lay = null, dpr = 1, raf = 0, lastDraw = 0, stars = null;
+  let lay = null, dpr = 1, lastDraw = 0, stars = null;
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); });
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -7694,18 +7706,8 @@ const EmPage = (()=>{
     if(tc.playing || Date.now() - lastDraw > 900 || force){ tc.paint(); }
     lastDraw = Date.now();
   }
-  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop);
-    if(tc.playing || Date.now() - lastDraw > 1000) draw(); }
-  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tc.reset(); layout(); draw(true); loop();
-    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
-  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
-  $('emClose').addEventListener('click', close);
-  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(true); } });
-  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
-  let down = null;
-  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('.emStrip') ? { x:e.clientX, y:e.clientY } : null; }, true);
-  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
-    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('.emStrip') && !el.contains(e.target)){ e.preventDefault(); open(); } }, true);
+  const page = makePage({ el, closeBtn: $('emClose'), layout, draw, idleMs: 1000, busy: ()=> tc.playing, onOpen: ()=> tc.reset() });   // 7.05
+  Tap.on('.emStrip', ()=> open(), el);   // 7.05
   /** the little picture in the Moon's card: the pair from above, the Sun to the left */
   let sid = 0;
   function svg(t){
@@ -7716,7 +7718,7 @@ const EmPage = (()=>{
       + `<circle cx="${cx}" cy="${cy}" r="9" fill="#2c4a7a"/><path d="M${cx} ${cy - 9}A9 9 0 0 0 ${cx} ${cy + 9}Z" fill="#6c9ff0"/>`
       + `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.6" fill="#45474f"/><path d="M${mx.toFixed(1)} ${(my - 3.6).toFixed(1)}A3.6 3.6 0 0 0 ${mx.toFixed(1)} ${(my + 3.6).toFixed(1)}Z" fill="#eeece4"/></svg>`;
   }
-  return { open, close, svg, get isOpen(){ return isOpen; }, get tc(){ return tc; } };
+  return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; }, get tc(){ return tc; } };
 })();
 
 /* 6.98: SOLAR SYSTEM — from the Sun's card (tap the Sun or the line under it). The view from the north, looking down:
@@ -7733,7 +7735,7 @@ const SolPage = (()=>{
   const COL = n => n === 'earth' ? [110,165,255] : PLANET_STYLE[n].col;
   const NAME = n => n === 'earth' ? 'Earth' : PLANET_STYLE[n].label;
   const REACH = { inner: 1.12, all: 50 };                              // AU from the Sun to the view's edge
-  let isOpen = false, lay = null, dpr = 1, raf = 0, lastDraw = 0, orbits = null, orbitsAt = 0;
+  let lay = null, dpr = 1, lastDraw = 0, orbits = null, orbitsAt = 0;
   let zoom = Store.get('ssZoom', 'inner') === 'all' ? 'all' : 'inner', labels = Store.get('ssLabels', true) !== false, glide = null;
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });
   function layout(){
@@ -7817,18 +7819,10 @@ const SolPage = (()=>{
     const lb = bar.querySelector('.ssLbl'); lb.classList.toggle('on', labels); lb.setAttribute('aria-pressed', labels); }
   bar.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', ()=> setZoom(b.dataset.z)));
   bar.querySelector('.ssLbl').addEventListener('click', ()=>{ labels = !labels; Store.set('ssLabels', labels); tabs(); draw(); });
-  function loop(){ if(!isOpen) return; raf = requestAnimationFrame(loop); if(tc.playing || glide || Date.now() - lastDraw > 2000) draw(); }
-  function open(){ if(isOpen) return; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); tc.reset(); orbits = null; tabs(); layout(); draw(); loop();
-    try{ BodyPopup.close && BodyPopup.close(); }catch(_){} }
-  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
-  $('ssClose').addEventListener('click', close);
-  addEventListener('resize', ()=>{ if(isOpen){ layout(); draw(); } });
-  addEventListener('keydown', e => { if(isOpen && e.key === 'Escape'){ close(); e.stopImmediatePropagation(); } }, true);
-  let down = null;
-  document.addEventListener('pointerdown', e => { down = e.target.closest && e.target.closest('.ssTap') ? { x:e.clientX, y:e.clientY } : null; }, true);
-  document.addEventListener('pointerup', e => { if(!down) return; const d = down; down = null;
-    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && e.target.closest && e.target.closest('.ssTap') && !el.contains(e.target)){ e.preventDefault(); open(); } }, true);
-  return { open, close, get isOpen(){ return isOpen; } };
+  const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing || !!glide,   // 7.05
+    onOpen: ()=>{ tc.reset(); orbits = null; tabs(); } });
+  Tap.on('.ssTap', ()=> open(), el);   // 7.05
+  return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; } };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
@@ -9783,6 +9777,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.05', ['Behind the scenes: the four tracker pages share one page shell (open, close, Escape, redraw), and one tap helper opens them from the info cards.']],
   ['7.04', ['Behind the scenes: the tracker pages share one set of styles, the × icon is drawn once instead of 13 times, and any overlay keeps a tap from waking the clock’s labels without a list to keep up to date.']],
   ['7.03', ['Behind the scenes: one calendar table for the alarms, one colour table for Jupiter’s moons, and one distance formatter for kilometres and miles.']],
   ['7.02', ['Behind the scenes: one set of weather-code rules (WMO) used by the sky, the glass, the thumbnails and the animations, instead of ten slightly different copies. The weather looks the same.']],
