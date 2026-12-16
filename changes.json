@@ -1,5 +1,11 @@
 [
  {
+  "build": "7.99",
+  "items": [
+   "The solar system tracker is no longer marked UNDER DEVELOPMENT."
+  ]
+ },
+ {
   "build": "7.98",
   "items": [
    "The time-lapse speed wheel turns the other way — drag left for faster — so it matches the date and time wheels (drag left for later)."
