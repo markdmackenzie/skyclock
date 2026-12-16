@@ -1,8 +1,14 @@
 [
 {
 "date": "2026-12-15",
-"summary": "Rain and snow on the rims of faces that draw one.",
+"summary": "A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).",
 "builds": [
+{
+"build": "7.07",
+"items": [
+"Full history: each day’s summary now says what got done that day, across all its kinds of work, instead of naming one thing."
+]
+},
 {
 "build": "7.06",
 "items": [
@@ -421,7 +427,7 @@
 },
 {
 "date": "2026-12-13",
-"summary": "Alarm switches fixed; the Aurora face.",
+"summary": "Added the Aurora face and gave many faces new second hands (a jet, the Space Shuttle, a swallow, an arc, a lollipop); reorganised the info panel into tabs; drew a new app icon; and fixed alarm switches, scrolling and dimming levels.",
 "builds": [
 {
 "build": "6.34",
@@ -554,7 +560,7 @@
 },
 {
 "date": "2026-12-12",
-"summary": "A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.",
+"summary": "Reworked repeating alarms (any dates, or a series); made updates ask first, with What's new and a full change history; added a new Jupiter whose Red Spot turns with the real planet; fixed layout gaps on the iPhone Home Screen.",
 "builds": [
 {
 "build": "6.14",
@@ -652,7 +658,7 @@
 },
 {
 "date": "2026-12-11",
-"summary": "Speed work; Venus and Mercury phases; alarm reliability (missed alarms, stacking); fireworks between the cloud layers; iPhone full-screen fixes.",
+"summary": "Made the clock much lighter to run (sky, clouds, glass and ink redrawn far less often); made alarms dependable (queued, missed and never late); added phases for Venus and Mercury and kept labels clear of each other; fixed full-screen layout on the iPhone.",
 "builds": [
 {
 "build": "5.99",
@@ -796,7 +802,7 @@
 },
 {
 "date": "2026-12-10",
-"summary": "Battery work; twenty-plus clock faces; weather whimsy (meteors, frost, fog wiper, fireflies, green flash); alarms with eight sounds; rain and snow on the glass with a wiper; a random face each day.",
+"summary": "Built most of the clock faces (twenty-plus styles); added alarms with eight sounds; brought rain and snow onto the glass with a wiper; added seasonal effects (meteors, frost, fog, fireflies, the green flash); and did a round of battery and speed work.",
 "builds": [
 {
 "build": "5.75",
@@ -1342,7 +1348,7 @@
 },
 {
 "date": "2026-12-09",
-"summary": "Ink that takes its colour from the sky; a redesigned location picker with forecast and a mini live clock; rain on the hands.",
+"summary": "Made the clock's ink take its colour from the sky; redesigned the location picker (forecast, a live mini clock, a tilting globe); refined rain and the hummingbird and UFO animations; added rain and snow on the hands.",
 "builds": [
 {
 "build": "4.84",
@@ -1570,7 +1576,7 @@
 },
 {
 "date": "2026-12-08",
-"summary": "Night dimming; the native iPhone project; the UFO; Starlink trains; Jupiter's moons with eclipses and transits.",
+"summary": "Added night dimming; started the native iPhone app project; new animations (the UFO, Starlink trains); and Jupiter's moons with their eclipses and transits.",
 "builds": [
 {
 "build": "4.47",
@@ -1642,7 +1648,7 @@
 },
 {
 "date": "2026-12-07",
-"summary": "Device location named after the nearest town; test bench in the app; long-press animations menu; robustness sweep.",
+"summary": "Named your location after the nearest town, moved testing into a test bench inside the app, added the long-press animations menu, and did a robustness sweep.",
 "builds": [
 {
 "build": "4.36",
@@ -1672,7 +1678,7 @@
 },
 {
 "date": "2026-12-06",
-"summary": "One info-card layout; the Settings panel; favourites; text size.",
+"summary": "Unified the info cards into one layout; built the Settings panel, favourite places, and a text-size option.",
 "builds": [
 {
 "build": "4.31",
@@ -1702,7 +1708,7 @@
 },
 {
 "date": "2026-12-05",
-"summary": "Moon corona, first-tap fixes on iPhone, ray-traced Saturn, globe atmosphere.",
+"summary": "Added the Moon's glow and a ray-traced Saturn, gave the globe an atmosphere, and fixed first-tap problems on the iPhone.",
 "builds": [
 {
 "build": "4.25",
@@ -1756,7 +1762,7 @@
 },
 {
 "date": "2026-12-04",
-"summary": "Map polish and place search, then live weather — clouds, fog, rain, snow, storms and hail — on the real clock. City and temperature lockup.",
+"summary": "Polished the map and added place search; brought live weather onto the clock (clouds, fog, rain, snow, storms and hail); designed the city and temperature corner.",
 "builds": [
 {
 "build": "4.13",
@@ -1900,7 +1906,7 @@
 },
 {
 "date": "2026-12-03",
-"summary": "Location picker globe with coastlines, borders and cities; app icon; ISS passes; whimsical animations; weather with a forecast.",
+"summary": "Made the location picker a real globe with coastlines, borders and cities; added an app icon; brought in ISS passes, the first whimsical animations, and weather with a forecast.",
 "builds": [
 {
 "build": "3.80",
@@ -1996,7 +2002,7 @@
 },
 {
 "date": "2026-12-02",
-"summary": "First published builds of the rebuild.",
+"summary": "Published the first builds of the rebuild to the web.",
 "builds": [
 {
 "build": "3.54",
@@ -2020,7 +2026,7 @@
 },
 {
 "date": "2026-12-01",
-"summary": "Location picker globe and tappable sky bodies; the build is uploaded to a new GitHub repo.",
+"summary": "Built the first location picker globe, made the sky's bodies tappable for their details, and set up the GitHub repository.",
 "builds": [
 {
 "build": "3.41",
@@ -2036,7 +2042,7 @@
 },
 {
 "date": "2026-11-29",
-"summary": "The rebuild begins from a blank page: layout first, then the real Sun and sky, the dial, and the night sky with the Moon and planets. (Builds before 3.49 are known only from three saved snapshots; these entries describe what each one could do.)",
+"summary": "Started the rebuild from a blank page: laid out the screen, put the real Sun and sky behind the clock, drew the dial, and added the night sky with the Moon and planets. (Builds before 3.49 are known only from three saved snapshots; these entries describe what each one could do.)",
 "builds": [
 {
 "build": "3.13",

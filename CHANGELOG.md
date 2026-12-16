@@ -4,7 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-15
 
-*Rain and snow on the rims of faces that draw one.*
+*A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
+
+**7.07**
+- Full history: each day’s summary now says what got done that day, across all its kinds of work, instead of naming one thing.
 
 **7.06**
 - Fix: the day/night line on every globe was about 1.5° (six minutes) off — the globes now use the app’s one precise Sun, checked against an independent ephemeris to 0.01°. The ISS map’s twilight matches the globe’s; the small Meridian copies (style picker, weather thumbnails) use the clock’s own hand sizes; All clock styles darkens the status bar like the other pages.
@@ -218,7 +221,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-13
 
-*Alarm switches fixed; the Aurora face.*
+*Added the Aurora face and gave many faces new second hands (a jet, the Space Shuttle, a swallow, an arc, a lollipop); reorganised the info panel into tabs; drew a new app icon; and fixed alarm switches, scrolling and dimming levels.*
 
 **6.34**
 - Scrolling the info panel no longer jumps back (to Saturn, in landscape).
@@ -289,7 +292,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-12
 
-*A new Jupiter with a turning Red Spot; the iOS 26 home-screen gap fixed; the clock centred; updates now ask first, with What's new and this history.*
+*Reworked repeating alarms (any dates, or a series); made updates ask first, with What's new and a full change history; added a new Jupiter whose Red Spot turns with the real planet; fixed layout gaps on the iPhone Home Screen.*
 
 **6.14**
 - Repeat has two tabs: Dates, and Series — every N days, weeks or months.
@@ -340,7 +343,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-11
 
-*Speed work; Venus and Mercury phases; alarm reliability (missed alarms, stacking); fireworks between the cloud layers; iPhone full-screen fixes.*
+*Made the clock much lighter to run (sky, clouds, glass and ink redrawn far less often); made alarms dependable (queued, missed and never late); added phases for Venus and Mercury and kept labels clear of each other; fixed full-screen layout on the iPhone.*
 
 **5.99**
 - Updates held back near alarms or at night show an 'Update ready · tap to update' chip while the controls are up; coming back to the clock updates at once unless an alarm is ringing or due within 10 min
@@ -413,7 +416,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-10
 
-*Battery work; twenty-plus clock faces; weather whimsy (meteors, frost, fog wiper, fireflies, green flash); alarms with eight sounds; rain and snow on the glass with a wiper; a random face each day.*
+*Built most of the clock faces (twenty-plus styles); added alarms with eight sounds; brought rain and snow onto the glass with a wiper; added seasonal effects (meteors, frost, fog, fireflies, the green flash); and did a round of battery and speed work.*
 
 **5.75**
 - Alarm editor — tap the hour or minutes for a drag wheel (current value centred, neighbours above/below, flick and settle)
@@ -687,7 +690,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-09
 
-*Ink that takes its colour from the sky; a redesigned location picker with forecast and a mini live clock; rain on the hands.*
+*Made the clock's ink take its colour from the sky; redesigned the location picker (forecast, a live mini clock, a tilting globe); refined rain and the hummingbird and UFO animations; added rain and snow on the hands.*
 
 **4.84**
 - Night dimming leaves the dial's white wash at full strength
@@ -802,7 +805,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-08
 
-*Night dimming; the native iPhone project; the UFO; Starlink trains; Jupiter's moons with eclipses and transits.*
+*Added night dimming; started the native iPhone app project; new animations (the UFO, Starlink trains); and Jupiter's moons with their eclipses and transits.*
 
 **4.47**
 - The glass glare fades out in night dimming
@@ -839,7 +842,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-07
 
-*Device location named after the nearest town; test bench in the app; long-press animations menu; robustness sweep.*
+*Named your location after the nearest town, moved testing into a test bench inside the app, added the long-press animations menu, and did a robustness sweep.*
 
 **4.36**
 - Robustness sweep — 'weather not available' instead of endless loading, guarded pointer capture, bounded icon cache
@@ -855,7 +858,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-06
 
-*One info-card layout; the Settings panel; favourites; text size.*
+*Unified the info cards into one layout; built the Settings panel, favourite places, and a text-size option.*
 
 **4.31**
 - Text size setting (Regular / Large); location picker details scroll under a pinned name, heart and close
@@ -871,7 +874,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-05
 
-*Moon corona, first-tap fixes on iPhone, ray-traced Saturn, globe atmosphere.*
+*Added the Moon's glow and a ray-traced Saturn, gave the globe an atmosphere, and fixed first-tap problems on the iPhone.*
 
 **4.25**
 - Touches in the location picker don't wake the clock UI (iOS first-tap fix)
@@ -899,7 +902,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-04
 
-*Map polish and place search, then live weather — clouds, fog, rain, snow, storms and hail — on the real clock. City and temperature lockup.*
+*Polished the map and added place search; brought live weather onto the clock (clouds, fog, rain, snow, storms and hail); designed the city and temperature corner.*
 
 **4.13**
 - Moon corona in thin mid cloud; testbed Moonlit button and corona preset
@@ -972,7 +975,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-03
 
-*Location picker globe with coastlines, borders and cities; app icon; ISS passes; whimsical animations; weather with a forecast.*
+*Made the location picker a real globe with coastlines, borders and cities; added an app icon; brought in ISS passes, the first whimsical animations, and weather with a forecast.*
 
 **3.80**
 - Humidity trend arrow
@@ -1021,7 +1024,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-02
 
-*First published builds of the rebuild.*
+*Published the first builds of the rebuild to the web.*
 
 **3.54**
 - Published.
@@ -1034,7 +1037,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-01
 
-*Location picker globe and tappable sky bodies; the build is uploaded to a new GitHub repo.*
+*Built the first location picker globe, made the sky's bodies tappable for their details, and set up the GitHub repository.*
 
 **3.41**
 - Location picker with a globe; the city and a small globe in the corner of the clock.
@@ -1045,7 +1048,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-11-29
 
-*The rebuild begins from a blank page: layout first, then the real Sun and sky, the dial, and the night sky with the Moon and planets. (Builds before 3.49 are known only from three saved snapshots; these entries describe what each one could do.)*
+*Started the rebuild from a blank page: laid out the screen, put the real Sun and sky behind the clock, drew the dial, and added the night sky with the Moon and planets. (Builds before 3.49 are known only from three saved snapshots; these entries describe what each one could do.)*
 
 **3.13**
 - The night sky: bright stars and constellations, the planets as small discs (Saturn's rings, Jupiter's belts), even Ceres.
