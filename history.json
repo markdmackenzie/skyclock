@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.62",
+"items": [
+"Test bench: the time wheel no longer spins while the time-lapse plays."
+]
+},
+{
 "build": "7.61",
 "items": [
 "Test bench: the date and time beside the wheels no longer shift as they change — the month, day, hour and AM/PM each hold a fixed space, and every digit is locked."

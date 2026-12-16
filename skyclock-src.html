@@ -1130,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.61 · 2026-12-16';
+const BUILD = '7.62 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10075,6 +10075,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.62', ['Test bench: the time wheel no longer spins while the time-lapse plays.']],
   ['7.61', ['Test bench: the date and time beside the wheels no longer shift as they change — the month, day, hour and AM/PM each hold a fixed space, and every digit is locked.']],
   ['7.60', ['Number wheels: digits 30% smaller (the rows and width shrink to suit).']],
   ['7.59', ['One number wheel everywhere: the alarm’s hours and minutes, the test bench’s time, year and time-lapse number are now the same control with the same look.', 'The number now sits exactly in the middle of the wheel’s gold band.', 'Date picker: the year shows as two big digit pairs, like the alarm’s time; tap either for its wheel.']],
@@ -12405,7 +12406,11 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     const dt = `${Cal.MONTHS[w.mo].slice(0, 3)} ${w.d}, ${w.y}`, tm = Time.fmtTime(tz(), t);
     if(dateB.dataset.t !== dt){ dateB.dataset.t = dt; dateB.innerHTML = lockedDate(w); }
     if(timeB.dataset.t !== tm){ timeB.dataset.t = tm; timeB.innerHTML = lockedTime(tm); }
-    strip(dateS, 'date', t); strip(timeS, 'time', t); }
+    // 7.62: the time wheel holds still while the time-lapse plays (it only turns when it's being turned); the
+    // time the lapse covers is taken out of its turn, so it doesn't jump when play stops
+    if(playing && lastWheelT != null) timeHold += t - lastWheelT; lastWheelT = t;
+    strip(dateS, 'date', t); strip(timeS, 'time', t - timeHold); }
+  let timeHold = 0, lastWheelT = null;
   /** 7.43: a thumbwheel seen edge-on — ridges round a cylinder that turn with the value; no labels (plainer than 7.42's tape) */
   function strip(cv, kind, t){
     const r = cv.getBoundingClientRect(); if(r.width < 10) return;
