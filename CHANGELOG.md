@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.59**
+- One number wheel everywhere: the alarm’s hours and minutes, the test bench’s time, year and time-lapse number are now the same control with the same look.
+- The number now sits exactly in the middle of the wheel’s gold band.
+- Date picker: the year shows as two big digit pairs, like the alarm’s time; tap either for its wheel.
+
 **7.58**
 - Date picker: the weekday letters row is gone, so the calendar is a little shorter.
 
