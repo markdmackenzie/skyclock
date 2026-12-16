@@ -1130,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.62 · 2026-12-16';
+const BUILD = '7.63 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10075,6 +10075,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.63', ['Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other.']],
   ['7.62', ['Test bench: the time wheel no longer spins while the time-lapse plays.']],
   ['7.61', ['Test bench: the date and time beside the wheels no longer shift as they change — the month, day, hour and AM/PM each hold a fixed space, and every digit is locked.']],
   ['7.60', ['Number wheels: digits 30% smaller (the rows and width shrink to suit).']],
@@ -12401,16 +12402,18 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     const ap = m[3].trim(), apW = ap ? widest(timeB, 'ap', ['AM', 'PM', 'am', 'pm']) : 0;
     return `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(m[1])}</span>${fixedDigits(m[2])}` + (ap ? ' ' + slot(apW, escHTML(ap), 'left') : ''); }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> { for(const k in slotW) delete slotW[k]; dateB.dataset.t = timeB.dataset.t = ''; });
+  const hold = { date: 0, time: 0 }; let lastWheelT = null;
+  const held = { date:false, hour:false };   // a wheel under a finger (7.63: moved up — paintDT reads it)
   function paintDT(t){
     const w = Time.wall(tz(), t);
     const dt = `${Cal.MONTHS[w.mo].slice(0, 3)} ${w.d}, ${w.y}`, tm = Time.fmtTime(tz(), t);
     if(dateB.dataset.t !== dt){ dateB.dataset.t = dt; dateB.innerHTML = lockedDate(w); }
     if(timeB.dataset.t !== tm){ timeB.dataset.t = tm; timeB.innerHTML = lockedTime(tm); }
-    // 7.62: the time wheel holds still while the time-lapse plays (it only turns when it's being turned); the
-    // time the lapse covers is taken out of its turn, so it doesn't jump when play stops
-    if(playing && lastWheelT != null) timeHold += t - lastWheelT; lastWheelT = t;
-    strip(dateS, 'date', t); strip(timeS, 'time', t - timeHold); }
-  let timeHold = 0, lastWheelT = null;
+    // 7.63: the wheels turn only under a finger — each takes out of its turn every change it didn't make itself
+    // (the time-lapse, Now, the presets, the calendar, the other wheel), so nothing else spins or jumps them
+    if(lastWheelT != null && t !== lastWheelT){ const dt = t - lastWheelT; if(!held.date) hold.date += dt; if(!held.hour) hold.time += dt; }
+    lastWheelT = t;
+    strip(dateS, 'date', t - hold.date); strip(timeS, 'time', t - hold.time); }
   /** 7.43: a thumbwheel seen edge-on — ridges round a cylinder that turn with the value; no labels (plainer than 7.42's tape) */
   function strip(cv, kind, t){
     const r = cv.getBoundingClientRect(); if(r.width < 10) return;
@@ -12515,7 +12518,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     if(b.dataset.day){ dD = +b.dataset.day; drawCal(); return; } });                // a day: picked, still open
   Esc.on(calEl, ()=> !calEl.hidden, ()=> calView === 'my' ? (calView = 'days', drawCal()) : closeCal(true));
   // hands: no second hand while time runs or is dragged; no minute hand while the date moves or time runs fast
-  const held = { date:false, hour:false }; let scrubTimer = null, scrubKind = null;
+  let scrubTimer = null, scrubKind = null;
   function updateHands(){
     const date = held.date || scrubKind === 'date', hour = held.hour || scrubKind === 'hour';
     Sim.hideMin = (playing && rate() > 3600*1.01) || date;

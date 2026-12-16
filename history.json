@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.63",
+"items": [
+"Test bench: the date and time wheels turn only when you spin them — not with the time-lapse, Now, the presets, the calendar or each other."
+]
+},
+{
 "build": "7.62",
 "items": [
 "Test bench: the time wheel no longer spins while the time-lapse plays."
