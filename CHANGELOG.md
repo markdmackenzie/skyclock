@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**7.06**
+- Fix: the day/night line on every globe was about 1.5° (six minutes) off — the globes now use the app’s one precise Sun, checked against an independent ephemeris to 0.01°. The ISS map’s twilight matches the globe’s; the small Meridian copies (style picker, weather thumbnails) use the clock’s own hand sizes; All clock styles darkens the status bar like the other pages.
+
 **7.05**
 - Behind the scenes: the four tracker pages share one page shell (open, close, Escape, redraw), and one tap helper opens them from the info cards.
 

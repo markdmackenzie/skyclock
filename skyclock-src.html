@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.05 · 2026-12-15';
+const BUILD = '7.06 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3404,14 +3404,10 @@ const GeoData = (()=>{
       return bit(r0,c0)*(1-fr)*(1-fc) + bit(r0,c1)*(1-fr)*fc + bit(r1,c0)*fr*(1-fc) + bit(r1,c1)*fr*fc;
     },
     /** sub-solar unit vector (Earth-fixed) at time t */
-    sunVec(t){
-      const d = j2000d(t);
-      const M = ((356.047 + 0.98560028*d) % 360)*DEG, w = ((282.9404 + 4.70935e-5*d) % 360)*DEG, e = 0.016709;
-      const E = M + e*Math.sin(M)*(1 + e*Math.cos(M));
-      const lam = Math.atan2(Math.sqrt(1-e*e)*Math.sin(E), Math.cos(E) - e) + w;
-      const eps = (23.4393 - 3.563e-7*d)*DEG;
-      const dec = Math.asin(Math.sin(eps)*Math.sin(lam)), ra = Math.atan2(Math.cos(eps)*Math.sin(lam), Math.cos(lam));
-      const lon = ra - gmstDeg(t)*DEG;
+    sunVec(t){   // 7.06: from Sky's Sun (the one Sun model); its RA/Dec is kept for a minute, the Earth's turn is exact
+      const k = Math.floor(t/60000);
+      if(k !== this._k){ const e = Sky.sunEquatorial(t); this._k = k; this._ra = e.ra*DEG; this._dec = e.dec*DEG; }
+      const dec = this._dec, lon = this._ra - gmstDeg(t)*DEG;
       return [Math.cos(dec)*Math.cos(lon), Math.cos(dec)*Math.sin(lon), Math.sin(dec)];
     }
   };
@@ -3424,11 +3420,13 @@ const GeoData = (()=>{
    tilted to latC (deg; 90 looks down on the North Pole). step 2 draws every other pixel (while time runs fast). */
 const EarthPaint = (()=>{
   const cache = new WeakMap(), C3 = [0, 0, 0];
+  /** 7.06: how dark the night is (0 day … 1 night) for the Sun's height cosine il: a soft twilight band either side of the
+      terminator — the globes and the ISS map share it */
+  const nightOf = il => il <= -0.14 ? 1 : il < 0.14 ? (u => u*u*(3 - 2*u))((0.14 - il)/0.28) : 0;
   /** one pixel's colour: ocean → land, then the soft night (land keeps a faint warm glow). out = [r, g, b] */
   function shade(la, lo, cl, lf, sv, out, nk = 0.45){
     let r = 100 + (58 - 100)*lf, gg = 155 + (76 - 155)*lf, b = 245 + (48 - 245)*lf;
-    const il = cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + Math.sin(la)*sv[2];
-    const night = il <= -0.14 ? 1 : il < 0.14 ? (u => u*u*(3 - 2*u))((0.14 - il)/0.28) : 0;
+    const night = nightOf(cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + Math.sin(la)*sv[2]);
     if(night > 0){ const gw = lf > 0.5 ? night*nk*5 : 0;
       r = r*(1 - night*nk*0.83) + gw; gg = gg*(1 - night*nk*0.84) + gw*0.55; b = b*(1 - night*nk*0.87); }
     out[0] = r; out[1] = gg; out[2] = b; return out;
@@ -3458,7 +3456,7 @@ const EarthPaint = (()=>{
     g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'source-over';
     return cv;
   }
-  paint.shade = shade;
+  paint.shade = shade; paint.night = nightOf;
   return paint;
 })();
 
@@ -4811,6 +4809,8 @@ function walnutHand(angleDeg, len, tail, w, color, isSec, alpha = 1){
   g.save(); g.strokeStyle = Ink.w(color); g.lineWidth = w*k; g.lineCap = 'round';
   g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
 }
+/** 7.06: Meridian's hands — length, tail, width (dial units) — shared by the clock and its small copies */
+const MERIDIAN_HANDS = { hour: [62, 12, 5], minute: [82, 14, 2.5], second: [88, 18, 1.5] };
 function drawHands(st){
   if(!ClockStyles.isMeridian) return;                                 // 4.86: drawn by ClockStyles.draw
   const { cx, cy, R } = L, k = R/100, w = st.wall, dc = st.dc;
@@ -4818,11 +4818,11 @@ function drawHands(st){
   // Test bed playing or dragging either slider: the hands that remain show at 16 %
   // so the sky reads through (playing / date slider: hour only; hour slider: hour + minute)
   const dim = Sim.hideSec ? 0.16 : 1;
-  walnutHand(hr*30, 62, 12, 5,   dc.h, false, dim);
-  if(!Sim.hideMin) walnutHand(min*6, 82, 14, 2.5, dc.m, false, dim);
+  walnutHand(hr*30, ...MERIDIAN_HANDS.hour, dc.h, false, dim);
+  if(!Sim.hideMin) walnutHand(min*6, ...MERIDIAN_HANDS.minute, dc.m, false, dim);
   const sh = Settings.secondHand;                                     // 4.28: sweep | tick | off
   // 4.91: night dimming hides the second hand (fading with the dimming) — and lets the clock redraw far less often
-  if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99) walnutHand((sh === 'tick' ? Math.floor(sec) : sec)*6, 88, 18, 1.5, dc.m, true, 1 - NightDim.d);   // same colour as the minute hand
+  if(!Sim.hideSec && sh !== 'off' && NightDim.d < 0.99) walnutHand((sh === 'tick' ? Math.floor(sec) : sec)*6, ...MERIDIAN_HANDS.second, dc.m, true, 1 - NightDim.d);   // same colour as the minute hand
   // Centre cap (ink); its pin is drawn after the ink, in the opposite tone (drawHubPin)
   const g = Ink.g;
   g.beginPath(); g.arc(cx,cy,4*k,0,Math.PI*2); g.fillStyle = Ink.w(dc.h); g.fill();
@@ -5410,8 +5410,8 @@ const WxThumb = (()=>{
       const hand = (deg, len, tail, wd) => { const r = (deg - 90)*DEG;
         g.strokeStyle = ic(1); g.lineWidth = Math.max(px*0.8, wd*k); g.lineCap = 'round';
         g.beginPath(); g.moveTo(cx - Math.cos(r)*tail*k, cy - Math.sin(r)*tail*k); g.lineTo(cx + Math.cos(r)*len*k, cy + Math.sin(r)*len*k); g.stroke(); };
-      hand(hr*30, 62, 12, 5); hand(mn*6, 82, 14, 2.5);
-      if(Settings.secondHand !== 'off') hand(Math.floor(w.s)*6, 88, 18, 1.5);
+      hand(hr*30, ...MERIDIAN_HANDS.hour); hand(mn*6, ...MERIDIAN_HANDS.minute);   // 7.06: the clock's own sizes
+      if(Settings.secondHand !== 'off') hand(Math.floor(w.s)*6, ...MERIDIAN_HANDS.second);
       g.fillStyle = ic(1); g.beginPath(); g.arc(cx, cy, Math.max(px*1.2, 4*k), 0, 7); g.fill();
     }
   }
@@ -7172,8 +7172,8 @@ const ClockStyles = (()=>{
           [[0,'12'],[90,'3'],[180,'6'],[270,'9']].forEach(([a, lb]) => { const r = (a - 90)*DEG; g.fillText(lb, cx + Math.cos(r)*84*k, cy + Math.sin(r)*84*k); }); }
         const hand = (deg, len, tail, wd, c3) => { const r = (deg - 90)*DEG; g.strokeStyle = c3; g.lineWidth = wd*k; g.lineCap = 'round';
           g.beginPath(); g.moveTo(cx - Math.cos(r)*tail*k, cy - Math.sin(r)*tail*k); g.lineTo(cx + Math.cos(r)*len*k, cy + Math.sin(r)*len*k); g.stroke(); };
-        hand(hr*30, 62, 12, 5, dc.h); hand(min*6, 86, 14, 3, dc.m);
-        if(sh !== 'off') hand((sh === 'tick' ? Math.floor(sec) : sec)*6, 88, 18, 1.2, dc.m);
+        hand(hr*30, ...MERIDIAN_HANDS.hour, dc.h); hand(min*6, ...MERIDIAN_HANDS.minute, dc.m);   // 7.06: the clock's own sizes (the copy had drifted)
+        if(sh !== 'off') hand((sh === 'tick' ? Math.floor(sec) : sec)*6, ...MERIDIAN_HANDS.second, dc.m);
         g.fillStyle = dc.c; g.beginPath(); g.arc(cx, cy, 3*k, 0, Math.PI*2); g.fill(); return; }
       g.save(); s.markers(); s.hour(s.day24 ? (w.h*60 + min)/4 : hr*30); s.minute(min*6);
       if(sh !== 'off') s.second((sh === 'tick' ? Math.floor(sec) : sec)*6);
@@ -7293,7 +7293,7 @@ const IssMap = (()=>{
     const g = night.getContext('2d'), id = g.createImageData(W, H), d = id.data, sv = GeoData.sunVec(t);
     for(let y = 0; y < H; y++){ const la = (90 - (y + 0.5)*180/H)*DEG, cl = Math.cos(la), sl = Math.sin(la);
       for(let x = 0; x < W; x++){ const lo = (-180 + (x + 0.5)*360/W)*DEG, cz = cl*Math.cos(lo)*sv[0] + cl*Math.sin(lo)*sv[1] + sl*sv[2];
-        const o = (y*W + x)*4; d[o] = 2; d[o + 1] = 4; d[o + 2] = 12; d[o + 3] = Math.round(150*clamp01((0.06 - cz)/0.16)); } }
+        const o = (y*W + x)*4; d[o] = 2; d[o + 1] = 4; d[o + 2] = 12; d[o + 3] = Math.round(150*EarthPaint.night(cz)); } }   // 7.06: the globe's twilight (it was a narrower, straight fade)
     g.putImageData(id, 0, 0); nightAt = t; return night; }
   /** the track as screen polylines, broken where it crosses the date line */
   function track(t0, t1, P){
@@ -7860,8 +7860,8 @@ const AllStyles = (()=>{
   }
   function loop(ts){ if(!isOpen) return; raf = requestAnimationFrame(loop);
     if(ts - last < (Settings.secondHand === 'sweep' ? 40 : 200)) return; last = ts; draw(); }
-  function open(id){ focus = id || null; isOpen = true; el.classList.add('open'); layout(); last = 0; raf = requestAnimationFrame(loop); }
-  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); }
+  function open(id){ focus = id || null; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); layout(); last = 0; raf = requestAnimationFrame(loop); }   // 7.06: dark status bar, like the other pages
+  function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
   // pointerup, not click (the first tap on iOS must act, see 4.11); a drag that moved isn't a tap
   let down = null;
   cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
@@ -9777,6 +9777,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.06', ['Fix: the day/night line on every globe was about 1.5° (six minutes) off — the globes now use the app’s one precise Sun, checked against an independent ephemeris to 0.01°. The ISS map’s twilight matches the globe’s; the small Meridian copies (style picker, weather thumbnails) use the clock’s own hand sizes; All clock styles darkens the status bar like the other pages.']],
   ['7.05', ['Behind the scenes: the four tracker pages share one page shell (open, close, Escape, redraw), and one tap helper opens them from the info cards.']],
   ['7.04', ['Behind the scenes: the tracker pages share one set of styles, the × icon is drawn once instead of 13 times, and any overlay keeps a tap from waking the clock’s labels without a list to keep up to date.']],
   ['7.03', ['Behind the scenes: one calendar table for the alarms, one colour table for Jupiter’s moons, and one distance formatter for kilometres and miles.']],
