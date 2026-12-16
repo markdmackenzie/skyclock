@@ -226,7 +226,7 @@ html.lt .issMapHint{font-size:14px}
 .emStrip{cursor:pointer;padding-top:10px;text-align:center}
 .emStrip svg{display:inline-block}
 /* 7.04: the tracker pages share one set of rules */
-#issPage,#galPage,#emPage,#ssPage{position:fixed;inset:0;z-index:36;display:none;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
+#issPage,#galPage,#emPage,#ssPage{position:fixed;inset:0;z-index:36;display:none;overflow:hidden;background:#04070e;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
 #issPage.open,#galPage.open,#emPage.open,#ssPage.open{display:block}
 #ipHead,#gpHead,#emHead,#ssHead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:48px;z-index:1;
   padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
@@ -1014,7 +1014,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.35 · 2026-12-15';
+const BUILD = '7.36 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7532,6 +7532,10 @@ const TimeCtl = (()=>{
 /* 7.05: THE PAGE SHELL — what every full-screen tracker does the same way: open (dark status bar, lay out, draw,
    close any open info card), a redraw loop (every frame while busy — time-lapse, a glide — else every idleMs),
    close (× button, Escape), and lay out again on resize. */
+/** 7.36: the page's size from the layout itself — on a turn of the phone iOS can still report the old orientation's
+    innerWidth/innerHeight when 'resize' fires, which left a tracker's canvas 844 px wide in a 390 px portrait page:
+    Safari then shifted the whole page and every tap landed in the wrong place (dead until turned back) */
+const pageW = ()=> document.documentElement.clientWidth || innerWidth, pageH = ()=> document.documentElement.clientHeight || innerHeight;
 function makePage(o){
   let isOpen = false, raf = 0, last = 0, tick = 0;
   const frame = force => { try{ o.draw(force); }catch(e){ Diag.log('page', e); } last = Date.now(); };
@@ -7551,7 +7555,14 @@ function makePage(o){
       if(f && !f.isConnected && f.classList && f.classList.length) f = document.querySelector('.' + [...f.classList].join('.'));
       if(f && f.isConnected) f.focus({ preventScroll: true }); }catch(_){} back = null; }
   o.closeBtn.addEventListener('click', close);
-  addEventListener('resize', ()=>{ if(isOpen){ o.layout(); frame(true); } });
+  // 7.36: lay out again as a turn of the phone settles (iOS gives late sizes: now, then 4 more times over a second),
+  // and put back any scroll the turn left behind
+  let rt = [];
+  const relayout = ()=>{ if(!isOpen) return; rt.forEach(clearTimeout);
+    const once = ()=>{ if(!isOpen) return; if(scrollX || scrollY) scrollTo(0, 0); o.layout(); frame(true); };
+    once(); rt = [120, 350, 700, 1200].map(ms => setTimeout(once, ms)); };
+  addEventListener('resize', relayout); addEventListener('orientationchange', relayout);
+  if(window.visualViewport) visualViewport.addEventListener('resize', relayout);
   Esc.on(o.el, ()=> isOpen, close);   // 7.22
   return { open, close, get isOpen(){ return isOpen; } };
 }
@@ -7600,7 +7611,7 @@ const IssPage = (()=>{
     if(icv){ const S = Math.round(30*d); icv.width = icv.height = S; const q = icv.getContext('2d'); q.clearRect(0, 0, S, S);
       q.save(); q.translate(S/2, S/2); ISS.icon(q, S*0.36, getComputedStyle(icv).color || '#fff'); q.restore(); } }
   function layout(){
-    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    dpr = Math.min(2, devicePixelRatio || 1); W = pageW(); H = pageH();   // 7.36: the layout's own size (iOS reports innerWidth late on a turn)
     cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
     const sf = readSafe(), top = 48 + sf.t, pad = 12, tcH = tc.height + 16, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad - tcH, x0 = sf.l + pad, info = 40;
     tc.el.style.top = (H - sf.b - 10 - tc.height) + 'px';
@@ -7716,7 +7727,7 @@ const GalPage = (()=>{
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });   // 6.97: any date, or a time-lapse
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
-    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, pad = 14, tcH = tc.height + 18, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad - tcH, x0 = sf.l + pad;
+    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 14, tcH = tc.height + 18, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad - tcH, x0 = sf.l + pad;
     tc.el.style.top = (H - sf.b - 10 - tc.height) + 'px';
     const land = W >= H*1.15, cap = 22;
     let o, f;
@@ -7788,7 +7799,7 @@ const EmPage = (()=>{
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); });
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
-    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, pad = 14, factsH = 26;
+    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 14, factsH = 26;
     const bot = sf.b + 10 + tc.height + 8 + factsH;
     const aw = W - sf.l - sf.r - 2*pad, ah = H - top - bot - pad, x0 = sf.l + pad, land = W >= H*1.15;
     let A, B;
@@ -7800,8 +7811,9 @@ const EmPage = (()=>{
     lay = { W, H, A, B, factsY: H - bot + 6, tcY: H - sf.b - 10 - tc.height };
     tc.el.style.top = lay.tcY + 'px';
     cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    // the Sun, off to the left of the view from above: a warm glow on the page itself
-    el.style.background = `radial-gradient(${Math.round(B.s*0.8)}px ${Math.round(B.s*0.9)}px at ${Math.round(land ? 0 : B.x - B.s*0.12)}px ${Math.round(B.y + B.s/2)}px, rgba(255,205,130,0.30), rgba(255,190,110,0.07) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    // the Sun, off to the left of the view from above: a warm glow on the page itself — 7.36: its centre well off the
+    // screen's left edge, so only a hint of it reaches in (it filled the left side)
+    el.style.background = `radial-gradient(${Math.round(B.s*0.6)}px ${Math.round(B.s*0.8)}px at ${Math.round(-B.s*0.32)}px ${Math.round(B.y + B.s/2)}px, rgba(255,205,130,0.34), rgba(255,190,110,0.08) 55%, rgba(255,190,110,0) 100%), #04070e`;
     stars = null;
   }
   const home = ()=> Location.get();
@@ -7902,7 +7914,7 @@ const SolPage = (()=>{
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
-    const W = innerWidth, H = innerHeight, sf = readSafe(), top = 48 + sf.t, barH = 46, pad = 12;
+    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, barH = 46, pad = 12;
     const land = W >= H*1.15, aw = W - sf.l - sf.r - 2*pad;
     if(land){                                                  // landscape: the view takes the full height; the buttons sit at the left
       const ah = H - top - sf.b - pad, side = Math.min(aw, ah);
@@ -7995,7 +8007,7 @@ const AllStyles = (()=>{
   const el = $('allStyles'), cv = $('asCv'), g = cv.getContext('2d');
   let isOpen = false, raf = 0, tiles = [], W = 0, H = 0, dpr = 1, top = 0, focus = null, last = 0;
   function layout(){
-    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    dpr = Math.min(2, devicePixelRatio || 1); W = pageW(); H = pageH();   // 7.36: the layout's own size (iOS reports innerWidth late on a turn)
     const sf = readSafe(); top = 48 + sf.t;
     cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
     const list = ClockStyles.list, n = list.length, gap = 10, lab = 18, x0 = sf.l + gap, aw = W - sf.l - sf.r - 2*gap, ah = H - top - sf.b - gap;
@@ -8032,7 +8044,8 @@ const AllStyles = (()=>{
     const tl = tiles.find(q => x >= q.x && x <= q.x + q.t && y >= q.y && y <= q.y + q.t + 18); if(!tl) return;
     e.preventDefault(); close(); StylePicker.goTo(tl.id); });
   $('asClose').addEventListener('click', close);
-  addEventListener('resize', ()=>{ if(isOpen) layout(); });
+  let rt = []; const relayout = ()=>{ if(!isOpen) return; rt.forEach(clearTimeout); layout(); rt = [120, 350, 700, 1200].map(ms => setTimeout(()=>{ if(isOpen) layout(); }, ms)); };   // 7.36: as the turn settles
+  addEventListener('resize', relayout); addEventListener('orientationchange', relayout);
   Esc.on(el, ()=> isOpen, close);   // 7.22
   return { open, close, get isOpen(){ return isOpen; } };
 })();
@@ -9952,6 +9965,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.36', ['Fixed a dead screen after turning the phone: with a tracker open, turning to landscape and back could leave the page laid out for the wrong orientation, so taps landed in the wrong place. The trackers now lay themselves out again as the turn settles, and nothing can push the page sideways.', 'Earth and Moon tracker: just a hint of the Sun’s glow at the left edge (it filled the left side).', 'The page showing every clock face also lays itself out again after a turn.']],
   ['7.35', ['LCD’s Sputnik now tumbles slowly as it orbits, as the real one did (it had no way to keep any side facing one way), instead of always facing the clock.']],
   ['7.34', ['Fixed a freeze: on coming back to the app the clock could stop drawing for good, so taps seemed dead until it was restarted. The clock and the tracker pages now notice a stalled screen and start again by themselves; About → Diagnostics keeps the last few errors on this device.',
     'Stars no longer show through the Moon (a star low in the sky, which twinkles, was drawn over it).',
@@ -12244,6 +12258,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // until the divider was nudged).
   let rt = [];
   const relayout = ()=>{
+    if(scrollX || scrollY) scrollTo(0, 0);                                 // 7.36: a turn can leave the page shifted
     requestLayout(); lastPanel = 0; Render.kick();
     rt.forEach(clearTimeout);
     rt = [150, 350, 700, 1200].map(ms => setTimeout(()=>{ requestLayout(); lastPanel = 0; }, ms));
