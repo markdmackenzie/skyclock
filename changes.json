@@ -1,5 +1,13 @@
 [
  {
+  "build": "7.93",
+  "items": [
+   "Solar system: the reset arrow’s head turned so it sits evenly on the end of the curve.",
+   "The corner map: touch it to jump there, and drag your fingertip on it to move the view to just the spot you want.",
+   "Names in the zoomable view stay in full wherever they fit; when a name doesn’t fit, all but its initial fades out over 2 seconds, and fades back in when there’s room."
+  ]
+ },
+ {
   "build": "7.92",
   "items": [
    "Solar system: leaving the zoomed-in view — closing the page or swapping another view into the main spot — puts it back to the whole system, so it comes back at full width and its own speed."
