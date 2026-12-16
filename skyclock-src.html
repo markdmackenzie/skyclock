@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.19 · 2026-12-15';
+const BUILD = '7.21 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1058,6 +1058,13 @@ const CONFIG = {
 const DEG = Math.PI/180;
 /* 7.00: shared astronomy helpers (one copy of each, used everywhere) */
 const wrap360 = a => ((a % 360) + 360) % 360, wrap180 = a => ((a % 360) + 540) % 360 - 180;
+/* 7.21: REPAINT — iOS may throw away the pixels of a page's canvases while the app is in the background; anything drawn
+   once and kept (the clock's ink, the globes, the Moon) must be drawn again when the page comes back. Every cache adds
+   Repaint.gen to its key; returning to the page bumps it. */
+const Repaint = { gen: 0 };
+{ const bump = ()=>{ Repaint.gen++; try{ Render.kick(); }catch(_){} };
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') bump(); });
+  addEventListener('pageshow', bump); addEventListener('focus', bump); }
 /** the DOM by id (7.01: one alias, declared first) */
 const $ = id => document.getElementById(id);
 /** inside a sandboxed frame (the Claude preview): no location, no network (7.01: one copy) */
@@ -3091,7 +3098,7 @@ const SaturnArt = (()=>{
   /** Cached picture of Saturn for planet record `pl` at time t, globe radius pxR (CSS px) */
   function get(pl, t, pxR, dpr){
     const f = frame(pl, t), r2 = v => Math.round(v*200);
-    const key = [pxR.toFixed(1), dpr, r2(dot(f.N, f.E)), r2(dot(f.S, f.R)), r2(dot(f.S, f.U)), r2(dot(f.S, f.E))].join('|');
+    const key = [Repaint.gen, pxR.toFixed(1), dpr, r2(dot(f.N, f.E)), r2(dot(f.S, f.R)), r2(dot(f.S, f.U)), r2(dot(f.S, f.E))].join('|');
     let c = cache.get(key);
     if(!c){ c = render(f, pxR, dpr); cache.set(key, c); if(cache.size > 8) cache.delete(cache.keys().next().value); }
     return c;
@@ -3336,7 +3343,7 @@ const MoonPaint = (()=>{
     S = Math.max(8, Math.round(S));
     let st = cache.get(key); if(!st){ st = { cv: document.createElement('canvas'), k: '' }; cache.set(key, st); }
     const { limb, k, up = 0, libL = 0, libB = 0, tint = [246,244,236], es = 0, gain = 0.86 } = o;   // 7.14: gain — the sky's Moon is brighter
-    const kk = `${S}|${limb.toFixed(2)}|${k.toFixed(3)}|${up.toFixed(2)}|${libL.toFixed(1)}|${libB.toFixed(1)}|${tint.map(Math.round)}|${es.toFixed(2)}|${gain}|${step}|${MoonMap.ready}`;
+    const kk = `${Repaint.gen}|${S}|${limb.toFixed(2)}|${k.toFixed(3)}|${up.toFixed(2)}|${libL.toFixed(1)}|${libB.toFixed(1)}|${tint.map(Math.round)}|${es.toFixed(2)}|${gain}|${step}|${MoonMap.ready}`;
     if(kk === st.k) return st.cv; st.k = kk;
     const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
     const g = cv.getContext('2d'), im = g.createImageData(S, S), d = im.data, R = S/2;
@@ -3473,7 +3480,7 @@ const EarthPaint = (()=>{
   function paint(key, S, lonC, latC, t, step = 1, nk = 0.45){   // nk: how deep the night is (the picker's 0.45)
     S = Math.max(8, Math.round(S));
     let st = cache.get(key); if(!st){ st = { cv: document.createElement('canvas'), k: '' }; cache.set(key, st); }
-    const k = `${S}|${lonC.toFixed(2)}|${latC.toFixed(2)}|${Math.floor(t/60000)}|${step}|${nk}|${!!GeoData.land}`;
+    const k = `${Repaint.gen}|${S}|${lonC.toFixed(2)}|${latC.toFixed(2)}|${Math.floor(t/60000)}|${step}|${nk}|${!!GeoData.land}`;
     if(k === st.k) return st.cv; st.k = k;
     const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
     const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S/2, R2 = (R + 1)*(R + 1), sv = GeoData.sunVec(t);
@@ -3496,7 +3503,7 @@ function makeGlobe(){
   return {
     canvas(loc, S, t, latC = 0){
       S = Math.max(16, Math.round(S)); const R = S*18/38, C = S/2, D = Math.round(2*R);
-      const img = EarthPaint(key, D, loc.lon, latC, t), k = `${S}|${img.width}|${loc.lon.toFixed(2)}|${latC}|${Math.floor(t/60000)}`;
+      const img = EarthPaint(key, D, loc.lon, latC, t), k = `${Repaint.gen}|${S}|${img.width}|${loc.lon.toFixed(2)}|${latC}|${Math.floor(t/60000)}`;
       if(k === ck) return cv; ck = k;
       if(!cv || cv.width !== S){ cv = document.createElement('canvas'); cv.width = cv.height = S; }
       const g = cv.getContext('2d'); g.clearRect(0, 0, S, S); g.drawImage(img, C - D/2, C - D/2, D, D);
@@ -4668,7 +4675,7 @@ const Ink = (()=>{
       const bc = brandCycle(Date.now(), FACE_WALNUT.brands.length), wl = State.wall;
       // 5.87: the watermark and the Meridian second hand are drawn after the ink (one colour each), so neither forces a
       // rebuild; the Meridian hour and minute hands are in the kept ink, rebuilt when the minute hand moves (every 2 s)
-      const key = [JSON.stringify(rs), W, H, wl ? wl.h + ':' + wl.m : '', NightDim.d.toFixed(2), (State.tone || 0).toFixed(2), bc.index, ClockStyles.current, ClockStyles.isMeridian && wl ? Math.round((wl.m + (wl.s || 0)/60)*30) : 0, Alarms.any ? Alarms.upcoming().length : 0].join('|');
+      const key = [Repaint.gen, JSON.stringify(rs), W, H, wl ? wl.h + ':' + wl.m : '', NightDim.d.toFixed(2), (State.tone || 0).toFixed(2), bc.index, ClockStyles.current, ClockStyles.isMeridian && wl ? Math.round((wl.m + (wl.s || 0)/60)*30) : 0, Alarms.any ? Alarms.upcoming().length : 0].join('|');
       rebuild = key !== inkKey || toneMoved || UI.t > 0.005 || labelsAlways || now - builtAt > 15000 || (broken && tone);
       if(rebuild){ inkKey = key; builtAt = now; toneMoved = false; }
       mlg.setTransform(1, 0, 0, 1, 0, 0); if(mRect) mlg.clearRect(mRect[0], mRect[1], mRect[2], mRect[3]);
@@ -9809,6 +9816,8 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.21', ['Fixed: coming back to the app could show the sky with no clock for up to 15 seconds (iOS clears a page’s pictures while it’s in the background; now everything is drawn again the moment you return).']],
+  ['7.20', ['At night, thin high cloud is a faint dark veil, and moonlight lifts the clouds less — an overcast of high cloud no longer lays a pale white film over the whole sky.']],
   ['7.19', ['Numbers no longer jump as they change: the time-travel date and time, its speed, and the facts under the Earth and Moon views hold every digit in place (as the ISS facts already did).']],
   ['7.18', ['Jupiter’s moons tracker: the names are smaller, and each one grows as its moon swings toward us and shrinks as it goes behind Jupiter — a sense of depth, while the moons stay the size a telescope shows.']],
   ['7.17', ['Jupiter’s moons tracker: each moon’s name sits on its own line, straight under its moon — Io, Europa, Ganymede, Callisto from the top — so they never collide.']],
@@ -10082,7 +10091,7 @@ const Clouds = (()=>{
     let i = 0; while(i < K.length - 2 && alt > K[i + 1][0]) i++;
     const t = clamp01((alt - K[i][0])/(K[i + 1][0] - K[i][0]));
     let L = mix(K[i][1], K[i + 1][1], t), S = mix(K[i][2], K[i + 1][2], t);
-    if(moon > 0 && alt < -6){ const m = moon*sstep(-6, -12, alt); L = mix(L, [118, 126, 146], m*0.8); S = mix(S, [44, 48, 62], m*0.6); }
+    if(moon > 0 && alt < -6){ const m = moon*sstep(-6, -12, alt); L = mix(L, [96, 102, 122], m*0.5); S = mix(S, [40, 44, 56], m*0.45); }   // 7.20: moonlight lifts clouds less (it washed the night sky white)
     const D = mix(S, [S[0]*0.68, S[1]*0.7, S[2]*0.74], 1);
     return { L, S, D };
   }
@@ -10174,7 +10183,7 @@ const Clouds = (()=>{
         // high: streaky cirrus (long across, thin up-down)
         if(ch > 0.01){
           const n = fbm(X*0.55 + off.high[0], Y*5 + off.high[1], 4);
-          const a = sstep(tH - 0.05, tH + 0.14, n)*0.62; if(atMoon) mH = a;
+          const a = sstep(tH - 0.05, tH + 0.14, n)*0.62*(0.45 + 0.55*sstep(-10, -2, sa)); if(atMoon) mH = a;   // 7.20: thin high cloud is faint at night (it read as a white film)
           if(a > 0.003){ const c = mix(TH.S, TH.L, 0.8 + 0.2*sunF); R0 = c[0]*a; G0 = c[1]*a; B0 = c[2]*a; A0 = a; }
         }
         // mid: finer patches
