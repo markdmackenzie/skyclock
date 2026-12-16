@@ -1093,7 +1093,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.48 · 2026-12-16';
+const BUILD = '7.49 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10067,6 +10067,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.49', ['Test bench speed: the number now goes from 1 to 30, and the units are minutes, hours, days and weeks (the wheel runs from a standstill to 30 weeks a second).']],
   ['7.48', ['Test bench: a new time-lapse speed — “1 day per second”. Tap the number for 1 to 10, tap the unit for hour, half day, day, week, month or year; or turn the wheel beside it to slow down (to a standstill) or speed up (to 10 years a second), the words following as you go.']],
   ['7.47', ['Test bench: the time-of-day slider (with the day’s sky colours, sunrise and sunset) is gone — the time wheel does that job.']],
   ['7.46', ['Test bench: every button is now the same height as the close button.']],
@@ -12114,18 +12115,18 @@ const Bench = {
     if(/[?&]bench/.test(location.search)) location.replace(location.pathname); else location.reload();
   }
 };
-/* 7.48: SPEED CONTROL — "1 day per second": the number (1–10) and the unit (hour, half day, day, week, month, year) are
+/* 7.48: SPEED CONTROL — "1 day per second": the number (7.49: 1–30) and the unit (7.49: minutes, hours, days, weeks) are
    each a tap for a short vertical menu; a plain wheel beside them turns the speed down and up through every speed the
-   words can say (0, then 1 hour … 10 years per second), each shown the most natural way (24 hours → "1 day"); past
+   words can say (0, then 1 minute … 30 weeks per second), each shown the most natural way (24 hours → "1 day"); past
    either end the wheel still turns but nothing changes. Built for the test bench first; the trackers get it next.
    SpeedCtl.make(onChange) → { el, rate (sky seconds per second), label } */
 const SpeedCtl = (()=>{
-  const UNITS = [['hour', 3600], ['half day', 43200], ['day', 86400], ['week', 604800], ['month', 2629800], ['year', 31557600]];
-  const plural = (n, u) => n === 1 ? u : u === 'half day' ? 'half days' : u + 's';
+  const UNITS = [['minute', 60], ['hour', 3600], ['day', 86400], ['week', 604800]], MAX_N = 30;   // 7.49: 1–30 of minutes, hours, days, weeks
+  const plural = (n, u) => n === 1 ? u : u + 's';
   // every speed the words can say, slowest first, each in its best form (the largest unit that says it exactly)
   const LADDER = (()=>{ const m = new Map();
-    for(const [u, sec] of UNITS) for(let n = 1; n <= 10; n++){ const r = n*sec; m.set(r, { n, u, r }); }   // later (larger) units win
-    return [{ n: 0, u: 'hour', r: 0 }, ...[...m.values()].sort((a, b) => a.r - b.r)]; })();
+    for(const [u, sec] of UNITS) for(let n = 1; n <= MAX_N; n++){ const r = n*sec; m.set(r, { n, u, r }); }   // later (larger) units win
+    return [{ n: 0, u: 'minute', r: 0 }, ...[...m.values()].sort((a, b) => a.r - b.r)]; })();
   let menu = null;
   function closeMenu(){ if(menu){ menu.remove(); menu = null; } }
   /** a short vertical menu above (or below) the button: options [label, value], the current one marked */
@@ -12164,8 +12165,8 @@ const SpeedCtl = (()=>{
       g.restore(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
     }
     const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
-    nB.addEventListener('click', ()=> openMenu(nB, Array.from({ length: 10 }, (_, i) => [String(i + 1), i + 1]), n, v => set(+v, u)));
-    uB.addEventListener('click', ()=> openMenu(uB, UNITS.map(([x]) => [x, x]), u, v => set(Math.max(1, n), v)));
+    nB.addEventListener('click', ()=> openMenu(nB, Array.from({ length: MAX_N }, (_, i) => [String(i + 1), i + 1]), n, v => set(+v, u)));
+    uB.addEventListener('click', ()=> openMenu(uB, UNITS.map(([x]) => [x + 's', x]), u, v => set(Math.max(1, n), v)));
     // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
     const PX = 7; let drag = null;
     wheel.addEventListener('pointerdown', e => { e.preventDefault(); wheel.setPointerCapture(e.pointerId); drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx() }; });

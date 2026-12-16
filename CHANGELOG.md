@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.49**
+- Test bench speed: the number now goes from 1 to 30, and the units are minutes, hours, days and weeks (the wheel runs from a standstill to 30 weeks a second).
+
 **7.48**
 - Test bench: a new time-lapse speed — “1 day per second”. Tap the number for 1 to 10, tap the unit for hour, half day, day, week, month or year; or turn the wheel beside it to slow down (to a standstill) or speed up (to 10 years a second), the words following as you go.
 
