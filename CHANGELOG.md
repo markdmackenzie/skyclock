@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Rain and snow on the rims of faces that draw one.*
 
+**7.00**
+- Behind the scenes: the astronomy maths now has one copy of each piece — sidereal time, days since 2000, the satellite position, orbit speed, angle wrapping and the horizon line — instead of up to five. Nothing on screen changes.
+
 **6.99**
 - The tracker diagrams are drawn flat, like the sky: each planet and moon a plain disc, its sunlit half bright and the far half dim (no 3D shine). Behind the scenes: retired code removed, including hand-shadow work that ran every frame for nothing.
 

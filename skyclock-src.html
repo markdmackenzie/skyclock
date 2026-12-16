@@ -1016,7 +1016,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '6.99 · 2026-12-15';
+const BUILD = '7.00 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1056,6 +1056,15 @@ const CONFIG = {
   horizonFrac: 1.0         // PROVISIONAL horizon line, as a fraction of stage height
 };
 const DEG = Math.PI/180;
+/* 7.00: shared astronomy helpers (one copy of each, used everywhere) */
+const wrap360 = a => ((a % 360) + 360) % 360, wrap180 = a => ((a % 360) + 540) % 360 - 180;
+const J2000_MS = Date.UTC(2000, 0, 1, 12);
+/** days since J2000.0 (2000 Jan 1, 12:00 UT) */
+const j2000d = t => (t - J2000_MS)/86400000;
+/** Greenwich mean sidereal time at t (degrees, 0–360) */
+const gmstDeg = t => wrap360(280.46061837 + 360.98564736629*j2000d(t));
+/** the Earth (WGS-84): equatorial radius km, flattening, GM km³/s² */
+const WGS84 = { a: 6378.137, f: 1/298.257223563, mu: 398600.4418 };
 /** smoothstep: 0 below a, 1 above b, eased between (shared by the sky, weather, ink and night dimming) */
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
 
@@ -1303,10 +1312,9 @@ const Time = (()=>{
    Step 2 replaces/extends this with moon, planets, stars.
    ════════════════════════════════════════════════════════════════════ */
 const Astro = (()=>{
-  const wrap360 = a => ((a%360)+360)%360;
   /** Sun equatorial coords at instant t (ms) */
   function sunRaDec(t){
-    const n = t/86400000 + 2440587.5 - 2451545.0;           // days since J2000.0
+    const n = j2000d(t);                                    // days since J2000.0
     const L = wrap360(280.460 + 0.9856474*n);               // mean longitude
     const g = wrap360(357.528 + 0.9856003*n)*DEG;           // mean anomaly
     const lam = (L + 1.915*Math.sin(g) + 0.020*Math.sin(2*g))*DEG; // ecliptic longitude
@@ -1318,8 +1326,7 @@ const Astro = (()=>{
   /** Horizontal coords (degrees). az measured from north, clockwise (E = 90). */
   function sunAltAz(t, lat, lon){
     const { ra, dec, n } = sunRaDec(t);
-    const gmst = wrap360(280.46061837 + 360.98564736629*n);
-    const H = (wrap360(gmst + lon) * DEG) - ra;             // hour angle
+    const H = (wrap360(gmstDeg(t) + lon) * DEG) - ra;             // hour angle
     const phi = lat*DEG;
     const sinAlt = Math.sin(phi)*Math.sin(dec) + Math.cos(phi)*Math.cos(dec)*Math.cos(H);
     const alt = Math.asin(Math.max(-1,Math.min(1,sinAlt)));
@@ -1537,7 +1544,7 @@ const CERES_ELEMENTS = [ // JD−2400000 (TDB, 0h), e, i, Ω, ω, M (deg, J2000 
 
 const Sky = (()=>{
   const R2D = 180/Math.PI, D2R = Math.PI/180;
-  const rev = a => ((a % 360) + 360) % 360;
+  const rev = wrap360;
   const sind = a => Math.sin(a*D2R), cosd = a => Math.cos(a*D2R), tand = a => Math.tan(a*D2R);
   const atan2d = (y,x) => Math.atan2(y,x)*R2D, asind = x => Math.asin(Math.max(-1,Math.min(1,x)))*R2D;
 
@@ -1658,7 +1665,7 @@ const Sky = (()=>{
   }
 
   /* ── Horizontal coordinates ── */
-  function gmst(t){ const n = t/86400000 + 2440587.5 - 2451545.0; return rev(280.46061837 + 360.98564736629*n); }
+  const gmst = gmstDeg;
   /** Equatorial → horizontal (deg). az from north, clockwise. Also returns hour angle. */
   function altAz(ra, dec, t, lat, lon){
     const H = rev(gmst(t) + lon - ra);
@@ -1738,7 +1745,7 @@ const Sky = (()=>{
   /* The lunar/solar theories run on Terrestrial Time; clocks run on UT.
      ΔT = TT − UT ≈ 69 s in 2025–2030 (the Moon moves ~35″ in that time). */
   const DELTA_T = 69.2e3;
-  const julCent = t => ((t + DELTA_T)/86400000 + 2440587.5 - 2451545.0)/36525;
+  const julCent = t => j2000d(t + DELTA_T)/36525;
   /** Nutation in longitude and true obliquity (deg) */
   function nutation(T){
     const Om = 125.04452 - 1934.136261*T, Ls = 280.4665 + 36000.7698*T, Lm = 218.3165 + 481267.8813*T;
@@ -1817,7 +1824,7 @@ const Sky = (()=>{
     // physical libration ignored, < 0.04°). Used to place the maria on the drawn disc.
     const I = 1.54242, W = m.lon - m.dpsi - m.Om;
     const Aang = atan2d(sind(W)*cosd(m.lat)*cosd(I) - sind(m.lat)*sind(I), cosd(W)*cosd(m.lat));
-    const libL = ((Aang - m.F + 540) % 360) - 180;
+    const libL = wrap180(Aang - m.F);
     const libB = asind(-sind(W)*cosd(m.lat)*sind(I) - sind(m.lat)*cosd(I));
     const V = m.Om + m.dpsi, X = sind(I)*sind(V), Y = sind(I)*cosd(V)*cosd(m.eps) - cosd(I)*sind(m.eps);
     const om = atan2d(X, Y), axisPA = asind(Math.hypot(X, Y)*cosd(eq.ra - om)/cosd(libB));
@@ -1833,7 +1840,7 @@ const Sky = (()=>{
   let starCache = { year:null, list:null };
   /** Precess J2000 catalog to the year of t (Meeus 21.1, adequate to ~1′ over decades) */
   function starsOfDate(t){
-    const yr = 2000 + (t/86400000 + 2440587.5 - 2451545.0)/365.25, key = Math.round(yr*10)/10;
+    const yr = 2000 + j2000d(t)/365.25, key = Math.round(yr*10)/10;
     if(starCache.year === key) return starCache.list;
     const T = key - 2000, m = 0.0128117*T, n = 0.0055672*T;   // deg
     starCache = { year:key, list: STARS.map(s=>{
@@ -1857,7 +1864,7 @@ const Sky = (()=>{
   /* ── Jupiter's Galilean moons (Meeus ch. 44, low accuracy) ──
      X in Jupiter radii, + = WEST of Jupiter (as seen in the sky); Y + = north. */
   function galilean(t){
-    const d = t/86400000 + 2440587.5 - 2451545.0;
+    const d = j2000d(t);
     const V = 172.74 + 0.00111588*d, M = 357.529 + 0.9856003*d;
     const N = 20.020 + 0.0830853*d + 0.329*sind(V), J = 66.115 + 0.9025179*d - 0.329*sind(V);
     const A = 1.915*sind(M) + 0.020*sind(2*M), B = 5.555*sind(N) + 0.168*sind(2*N);
@@ -1942,7 +1949,7 @@ const Sky = (()=>{
   }
   function moonPhaseName(age){
     // Principal phases are instants; name them only within ±6° (~half a day) of the exact angle.
-    const a = rev(age), near = x => Math.abs(((a - x + 540) % 360) - 180) <= 6;
+    const a = rev(age), near = x => Math.abs(wrap180(a - x)) <= 6;
     if(near(0)) return 'New moon'; if(near(90)) return 'First quarter';
     if(near(180)) return 'Full moon'; if(near(270)) return 'Last quarter';
     return a < 90 ? 'Waxing crescent' : a < 180 ? 'Waxing gibbous' : a < 270 ? 'Waning gibbous' : 'Waning crescent';
@@ -2010,7 +2017,7 @@ const Constellation = (()=>{
      of Cetus), use the nearest zodiac constellation along the ecliptic.     */
   const ZODIAC = new Set(['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpius','Sagittarius','Capricornus','Aquarius','Pisces']);
   function zodiac(raDeg, decDeg, t){
-    const d = (t - Date.UTC(2000,0,1,12))/86400000, e = (23.4393 - 3.563e-7*d)*D;
+    const d = j2000d(t), e = (23.4393 - 3.563e-7*d)*D;
     const a = raDeg*D, dl = decDeg*D;
     const lam = Math.atan2(Math.sin(a)*Math.cos(e) + Math.tan(dl)*Math.sin(e), Math.cos(a))/D;
     const at = l => { const L = l*D;
@@ -2033,7 +2040,7 @@ const Constellation = (()=>{
 const PlanetEvents = (()=>{
   const signedElong = (name, t) => {
     const p = Sky.planetGeoLon(name, t), s = Sky.sunGeoLon(t);
-    return ((p - s + 540) % 360) - 180;
+    return wrap180(p - s);
   };
   function next(name, t0){
     const DAY = 86400000, inner = (name === 'mercury' || name === 'venus');
@@ -2287,7 +2294,9 @@ const ctx = canvas.getContext('2d');
 const ClockSize = (()=>{ let small = Store.get('clockSize', 'regular') === 'small', ovr = null;
   return { get small(){ return ovr != null ? ovr : small; }, /** 6.74: drawing a tile at Large */ override(v){ ovr = v; }, get value(){ return small ? 'small' : 'regular'; },
     set(v){ small = v === 'small'; Store.set('clockSize', small ? 'small' : 'regular'); try{ stageGeometry(); Render.kick(); }catch(_){} } }; })();
-const L = { top:0, stageSafe:{t:0,r:0,b:0,l:0}, reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0 };
+const L = { top:0, stageSafe:{t:0,r:0,b:0,l:0}, reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0,
+  /** 7.00: the horizon line's y (one formula, read in 19 places) */
+  get horizonY(){ return (this.h - this.reserve)*CONFIG.horizonFrac; } };
 
 /* Portrait stage height: stored as a fraction of the window height, clamped
    to 20–75 %. Held in memory for the session (survives rotation even if
@@ -2569,12 +2578,12 @@ const UI = (()=>{
 
 
 function skyXY(alt, az, facing){
-  let rel = ((az - facing + 540) % 360) - 180;            // −180..180, + = to the right
+  let rel = wrap180(az - facing);            // −180..180, + = to the right
   // Near the zenith, azimuth swings wildly (on days the sun passes almost
   // overhead it sweeps ~180° in minutes). Pull x toward centre above 60°
   // so the path stays continuous through the top of the sky.
   if(alt > 60) rel *= Math.cos(alt*DEG) / Math.cos(60*DEG);
-  const horizonY = (L.h - L.reserve)*CONFIG.horizonFrac;
+  const horizonY = L.horizonY;
   // 6.60: the zenith lands right at the top edge (was 95 % of the way up, which left a starless band above it — the sky
   // past the zenith, where there is nothing to draw)
   return { x: L.w/2 + rel/Proj.fov()*L.w, y: horizonY - altToPx(alt, horizonY), horizonY };
@@ -2816,7 +2825,7 @@ function bvColor(bv){
   return Color.mix(stops[i], stops[i+1], f-i);
 }
 function clipAboveHorizon(){
-  const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+  const hy = L.horizonY;
   ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
 }
 
@@ -2825,7 +2834,7 @@ function clipAboveHorizon(){
    (don't draw); one that is partly outside is nudged inside, 3 px margin.
    The visible sky is the stage above the horizon.                          */
 function fitLabel(x, y, w, h){
-  const M = 3, top = M, bottom = (L.h - L.reserve)*CONFIG.horizonFrac - M, left = M, right = L.w - M;
+  const M = 3, top = M, bottom = L.horizonY - M, left = M, right = L.w - M;
   if(x + w < 0 || x > L.w || y + h/2 < 0 || y - h/2 > bottom + M) return null;   // entirely off screen
   return [ Math.max(left, Math.min(right - w, x)), Math.max(top + h/2, Math.min(bottom - h/2, y)) ];
 }
@@ -3082,7 +3091,7 @@ const GRS = (()=>{
   setTimeout(refresh, 20000); setInterval(refresh, 6*3600e3);
   /** Jupiter's System II central-meridian longitude at time t (ms), degrees */
   function cm2(t){
-    const d = t/864e5 + 2440587.5 - 2451545.0;
+    const d = j2000d(t);
     const V = 172.74 + 0.00111588*d, M = 357.529 + 0.9856003*d;
     const N = 20.020 + 0.0830853*d + 0.329*sd(V), J = 66.115 + 0.9025179*d - 0.329*sd(V);
     const A = 1.915*sd(M) + 0.020*sd(2*M), B = 5.555*sd(N) + 0.168*sd(2*N), K = J + A - B;
@@ -3218,7 +3227,7 @@ function drawMoon(st){
   }
   const sky = skyPaints(st);
   const cres = clamp01(1 - k/0.5), esAmt = es*cres*cres*(3 - 2*cres);   // night × crescent thinness
-  const daysFromFull = Math.abs(((m.age - 180 + 540) % 360) - 180)/360*29.53;
+  const daysFromFull = Math.abs(wrap180(m.age - 180))/360*29.53;
   const hu = clamp01((2 - daysFromFull)/0.5), halo = hu*hu*(3 - 2*hu);   // 1 within ±1.5 d → 0 at ±2 d
   for(const x of Proj.xs(p.x, r*6)){
   if(x < -r*6 || x > L.w + r*6) continue;
@@ -3381,13 +3390,13 @@ const GeoData = (()=>{
     },
     /** sub-solar unit vector (Earth-fixed) at time t */
     sunVec(t){
-      const d = (t - Date.UTC(2000,0,1,12))/86400000;
+      const d = j2000d(t);
       const M = ((356.047 + 0.98560028*d) % 360)*DEG, w = ((282.9404 + 4.70935e-5*d) % 360)*DEG, e = 0.016709;
       const E = M + e*Math.sin(M)*(1 + e*Math.cos(M));
       const lam = Math.atan2(Math.sqrt(1-e*e)*Math.sin(E), Math.cos(E) - e) + w;
       const eps = (23.4393 - 3.563e-7*d)*DEG;
       const dec = Math.asin(Math.sin(eps)*Math.sin(lam)), ra = Math.atan2(Math.cos(eps)*Math.sin(lam), Math.cos(lam));
-      const gmst = (280.46061837 + 360.98564736629*d)*DEG, lon = ra - gmst;
+      const lon = ra - gmstDeg(t)*DEG;
       return [Math.cos(dec)*Math.cos(lon), Math.cos(dec)*Math.sin(lon), Math.sin(dec)];
     }
   };
@@ -3565,7 +3574,7 @@ const Wx = (()=>{
     const e = u*u*(3 - 2*u), lerp = (a, b) => a == null || b == null ? b : a + (b - a)*e;
     const out = Object.assign({}, raw);
     for(const f of ['cloud', 'cloudLow', 'cloudMid', 'cloudHigh', 'vis', 'wind', 'gust', 'rh']) out[f] = lerp(from[f], raw[f]);
-    if(from.dir != null && raw.dir != null){ const dd = ((raw.dir - from.dir + 540) % 360) - 180; out.dir = (from.dir + dd*e + 360) % 360; }
+    if(from.dir != null && raw.dir != null){ const dd = wrap180(raw.dir - from.dir); out.dir = (from.dir + dd*e + 360) % 360; }
     const fadeOf = x => x.fade == null ? 1 : x.fade;
     if(group(from.code) === group(raw.code)){
       out.code = u < 0.5 ? from.code : raw.code; out.precip = lerp(from.precip, raw.precip); out.fade = fadeOf(from) + (1 - fadeOf(from))*e;
@@ -3679,7 +3688,7 @@ const LocGadget = (()=>{
       const loc = st.loc; if(!loc){ box = null; return; }
       maybeWx(loc);
       const s = Math.max(1, Math.min(1.5, L.skyR/150));
-      const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+      const hy = L.horizonY;
       /* Margins: everything (globe + its glow, flag, text incl. descenders) stays
          at least MARGIN px from the stage's left and bottom edges, plus the
          device safe-area inset (notch / home indicator) where the stage meets
@@ -3893,12 +3902,17 @@ const SGP4 = (()=>{
    used to make the ISS and Starlink demo passes from the animations menu.
    ════════════════════════════════════════════════════════════════════ */
 const Orbit = (()=>{
-  const DEG = Math.PI/180, RE84 = 6378.137, F84 = 1/298.257223563, MU = 398600.4418;
+  const RE84 = WGS84.a, F84 = WGS84.f, MU = WGS84.mu;
   const WE = 360.98564736629/86400000;                      // Earth's rotation, ° per ms
-  const gmst = t => { const d = (t - Date.UTC(2000,0,1,12))/86400000; return ((280.46061837 + 360.98564736629*d) % 360)*DEG; };
+  const gmst = t => gmstDeg(t)*DEG;
+  /** 7.00: a satellite's Earth-fixed position (km) at t: SGP4's TEME frame turned by sidereal time */
+  function ecef(sat, t){ const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
+    return [cg*r[0] + sg*r[1], -sg*r[0] + cg*r[1], r[2]]; }
+  /** 7.00: the point under it: [lat°, lon°] (geodetic) */
+  function sub(sat, t){ const [x, y, z] = ecef(sat, t), e2 = F84*(2 - F84);
+    return [Math.atan2(z, Math.hypot(x, y)*(1 - e2))/DEG, Math.atan2(y, x)/DEG]; }
   function look(sat, t, lat, lon){
-    const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
-    const x = cg*r[0] + sg*r[1], y = -sg*r[0] + cg*r[1], z = r[2];           // TEME → Earth-fixed
+    const [x, y, z] = ecef(sat, t);
     const la = lat*DEG, lo = lon*DEG, e2 = F84*(2 - F84), sl = Math.sin(la), cl = Math.cos(la);
     const N = RE84/Math.sqrt(1 - e2*sl*sl), ox = N*cl*Math.cos(lo), oy = N*cl*Math.sin(lo), oz = N*(1 - e2)*sl;
     const dx = x - ox, dy = y - oy, dz = z - oz, so = Math.sin(lo), co = Math.cos(lo);
@@ -3916,11 +3930,13 @@ const Orbit = (()=>{
     const d = new Date(epochMs), y0 = Date.UTC(d.getUTCFullYear(), 0, 1), doy = (epochMs - y0)/86400000 + 1;
     const l1 = '1 ' + String(id).padStart(5, '0') + 'U 26999A   ' + String(d.getUTCFullYear() % 100).padStart(2, '0')
       + doy.toFixed(8).padStart(12, '0') + '  .00000000  00000-0  00000-0 0  9990';
-    const l2 = '2 ' + String(id).padStart(5, '0') + ' ' + f(inc, 8, 4) + ' ' + f(((raan % 360) + 360) % 360, 8, 4) + ' 0001000   0.0000 '
-      + f(((M % 360) + 360) % 360, 8, 4) + ' ' + f(n, 11, 8) + '    10';
+    const l2 = '2 ' + String(id).padStart(5, '0') + ' ' + f(inc, 8, 4) + ' ' + f(wrap360(raan), 8, 4) + ' 0001000   0.0000 '
+      + f(wrap360(M), 8, 4) + ' ' + f(n, 11, 8) + '    10';
     return [l1, l2];
   }
-  const meanMotion = hKm => 86400/(2*Math.PI*Math.sqrt(Math.pow(6378.137 + hKm, 3)/MU));   // rev/day
+  const meanMotion = hKm => 86400/(2*Math.PI*Math.sqrt(Math.pow(RE84 + hKm, 3)/MU));   // rev/day
+  /** 7.00: circular-orbit speed (km/h) and period (min) at a height */
+  const speedKmh = hKm => Math.sqrt(MU/(RE84 + hKm))*3600, periodMin = hKm => 2*Math.PI*Math.sqrt(Math.pow(RE84 + hKm, 3)/MU)/60;
   /** orbit elements that put a satellite at (alt A, az Z) for an observer at (lat, lon) at time T */
   function through(T, lat, lon, A, Z, hKm, inc, asc){
     const Re = 6371, lam = (90 - A)*DEG - Math.asin(Re*Math.cos(A*DEG)/(Re + hKm));   // Earth angle to the sub-point
@@ -3951,11 +3967,10 @@ const Orbit = (()=>{
     }
     return null;
   }
-  return { look, tle, through, demoPass, meanMotion, gmst };
+  return { look, ecef, sub, tle, through, demoPass, meanMotion, speedKmh, periodMin };
 })();
 
 const ISS = (()=>{
-  const DEG = Math.PI/180, RE84 = 6378.137, F84 = 1/298.257223563;
   const OFFSETS = [60, 30, 10, 5];                 // minutes: 15 s labels; 2 min → live countdown
   let sat = null, tleAt = 0, passes = [], passKey = '', passFrom = 0, passTo = 0;
   let demo = null, real = null, screen = null;        // 4.44: demo pass from the animations menu; last drawn spot (taps)
@@ -3982,32 +3997,13 @@ const ISS = (()=>{
   }
   refresh(); setInterval(refresh, 3600e3);
 
-  const gmst = t => { const d = (t - Date.UTC(2000,0,1,12))/86400000;
-    return ((280.46061837 + 360.98564736629*d) % 360)*DEG; };
-  /** ISS geometry for an observer at time t */
+  /** ISS geometry for an observer at time t (7.00: Orbit.look, plus its brightness — a diffuse sphere, −1.8 mag at
+      1000 km and 90° phase; the demo pass is always lit) */
   function look(t, lat, lon){
-    if(demo){ const o = Orbit.look(sat, t, lat, lon), b = Math.acos(Math.max(-1, Math.min(1, o.cosb)));
-      const F = (Math.sin(b) + (Math.PI - b)*Math.cos(b))/Math.PI;
-      return { alt:o.alt, az:o.az, range:o.range, lit:1, height:o.height, mag: -1.8 + 5*Math.log10(o.range/1000) - 2.5*Math.log10(Math.max(1e-3, F)/(1/Math.PI)) }; }
-    const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
-    const x = cg*r[0] + sg*r[1], y = -sg*r[0] + cg*r[1], z = r[2];           // TEME → Earth-fixed
-    const la = lat*DEG, lo = lon*DEG, e2 = F84*(2 - F84), sl = Math.sin(la), cl = Math.cos(la);
-    const N = RE84/Math.sqrt(1 - e2*sl*sl);
-    const ox = N*cl*Math.cos(lo), oy = N*cl*Math.sin(lo), oz = N*(1 - e2)*sl;
-    const dx = x - ox, dy = y - oy, dz = z - oz;
-    const so = Math.sin(lo), co = Math.cos(lo);
-    const east = -so*dx + co*dy, north = -sl*co*dx - sl*so*dy + cl*dz, up = cl*co*dx + cl*so*dy + sl*dz;
-    const range = Math.hypot(dx, dy, dz);
-    const alt = Math.asin(up/range)/DEG, az = (Math.atan2(east, north)/DEG + 360) % 360;
-    // sunlight: distance from the Earth's shadow axis (cylinder), softened ~60 km
-    const sv = GeoData.sunVec(t), s = x*sv[0] + y*sv[1] + z*sv[2];
-    let lit = 1;
-    if(s < 0){ const perp = Math.sqrt(Math.max(0, x*x + y*y + z*z - s*s)); lit = Math.max(0, Math.min(1, (perp - RE84 + 30)/60)); }
-    // brightness: diffuse sphere, −1.8 mag at 1000 km and 90° phase
-    const cosb = -(dx*sv[0] + dy*sv[1] + dz*sv[2])/range, b = Math.acos(Math.max(-1, Math.min(1, cosb)));
+    const o = Orbit.look(sat, t, lat, lon), b = Math.acos(Math.max(-1, Math.min(1, o.cosb)));
     const F = (Math.sin(b) + (Math.PI - b)*Math.cos(b))/Math.PI;
-    const mag = -1.8 + 5*Math.log10(range/1000) - 2.5*Math.log10(Math.max(1e-3, F)/(1/Math.PI));
-    return { alt, az, range, lit, mag, height: Math.hypot(x, y, z) - RE84 };
+    return { alt: o.alt, az: o.az, range: o.range, lit: demo ? 1 : o.lit, height: o.height,
+      mag: -1.8 + 5*Math.log10(o.range/1000) - 2.5*Math.log10(Math.max(1e-3, F)/(1/Math.PI)) };
   }
   /** 0..1: how visible the ISS is (above horizon × sunlit × dark sky) */
   function vis(t, lat, lon, L_){
@@ -4118,7 +4114,7 @@ const ISS = (()=>{
   }
   /** where the ISS will appear, kept on screen: horizon / left / right edge */
   function entryPoint(p, st){
-    const hy = (L.h - L.reserve)*CONFIG.horizonFrac, P = apparentXY(p.startAlt, p.startAz, st), m = 24;
+    const hy = L.horizonY, P = apparentXY(p.startAlt, p.startAz, st), m = 24;
     return { x: Math.max(m, Math.min(L.w - m, P.x)), y: Math.max(m, Math.min(hy - m, P.y)), off: P.x < m ? -1 : P.x > L.w - m ? 1 : 0 };
   }
   function drawAlert(st, t){
@@ -4162,7 +4158,7 @@ const ISS = (()=>{
     let bx = e.off < 0 ? e.x : e.off > 0 ? e.x - bw : e.x - bw/2;
     let by = e.y - bh - 8*s;
     if(e.off) by = e.y - bh/2;
-    const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const hy = L.horizonY;
     bx = Math.max(6, Math.min(L.w - bw - 6, bx)); by = Math.max(6, Math.min(hy - bh - 6, by));
     // 4.20: never over the city name / temperature (or the globe above them): lift it clear
     const ob = LocGadget.box;
@@ -4184,10 +4180,7 @@ const ISS = (()=>{
     ctx.restore();
   }
   /** 6.77: the point on the Earth under the station at time t: [lat°, lon°] (geodetic) */
-  function sub(t){ if(!sat) return null;
-    const r = SGP4.pos(sat, t), g = gmst(t), cg = Math.cos(g), sg = Math.sin(g);
-    const x = cg*r[0] + sg*r[1], y = -sg*r[0] + cg*r[1], z = r[2], e2 = F84*(2 - F84);
-    return [Math.atan2(z, Math.hypot(x, y)*(1 - e2))/DEG, Math.atan2(y, x)/DEG]; }
+  function sub(t){ return sat ? Orbit.sub(sat, t) : null; }
   return {
     draw, sub,
     drawAlert: st => { if(sat && st.loc){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
@@ -4333,7 +4326,7 @@ const Starlink = (()=>{
       const st = State; if(!st.loc) return;
       // 4.45: the lead satellite starts well up in a part of the sky that's on screen, climbing,
       // with the rest of the train following it up from the horizon
-      const { lat, lon } = st.loc, t = st.now, hy = (L.h - L.reserve)*CONFIG.horizonFrac, n = Orbit.meanMotion(340);
+      const { lat, lon } = st.loc, t = st.now, hy = L.horizonY, n = Orbit.meanMotion(340);
       for(let tries = 0; tries < 120; tries++){
         const A = 22 + Math.random()*25, Z = Math.random()*360, p = apparentXY(A, Z, st);
         if(!(p.x > L.w*0.12 && p.x < L.w*0.88 && p.y > hy*0.25 && p.y < hy*0.8)) continue;
@@ -5101,11 +5094,10 @@ const AstroPanel = (()=>{
       parts.push(sec(h));
     }
     // ── 4.44: tap cards for the ISS and a Starlink train
-    const MU = 398600.4418, RE = 6378.137;
     const height = km => Units.metric() ? `${Math.round(km)} km` : `${Math.round(km/MI)} mi`;
-    const speed = hKm => { const kmh = Math.sqrt(MU/(RE + hKm))*3600;
+    const speed = hKm => { const kmh = Orbit.speedKmh(hKm);
       return Units.metric() ? `${(Math.round(kmh/100)*100).toLocaleString('en-US')} km/h` : `${(Math.round(kmh/MI/100)*100).toLocaleString('en-US')} mph`; };
-    const period = hKm => Math.round(2*Math.PI*Math.sqrt(Math.pow(RE + hKm, 3)/MU)/60);
+    const period = hKm => Math.round(Orbit.periodMin(hKm));
     const when = t => t == null ? '—' : `${fdate(t)}, ${f(t)}`;
     if(only === 'iss'){
       const i = ISS.info(now, loc);
@@ -5186,10 +5178,10 @@ const BodyPopup = (()=>{
   const el = $('astroPopup'), content = $('astroPopupContent');
   let open = null, down = null;
   const stageRect = ()=>{ const r = canvas.getBoundingClientRect();
-    return { left:r.left, top:r.top, right:r.left + L.w, bottom:r.top + (L.h - L.reserve)*CONFIG.horizonFrac }; };
+    return { left:r.left, top:r.top, right:r.left + L.w, bottom:r.top + L.horizonY }; };
   /** on-screen bodies: name, x, y (stage px), drawn radius */
   function bodies(st){
-    const out = [], hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const out = [], hy = L.horizonY;
     if(!st.sun || !st.sky || !st.day) return out;           // before the first frame
     const add = (name, p, r)=>{ for(const x of Proj.xs(p.x, r)) if(x > -r && x < L.w + r && p.y < hy + r) out.push({ name, x, y:p.y, r }); };
     if(st.sun.app > -2*SUN_SEMI_DIAM) add('sun', skyXY(st.sun.app, st.sun.az, st.face), sunRadiusPx());
@@ -5433,7 +5425,7 @@ const LocPicker = (()=>{
   /* ── geometry ───────────────────────────────────────────────────────── */
   function layout(){
     const c = canvas.getBoundingClientRect();
-    let x0 = c.left, y0 = c.top, x1 = c.left + L.w, y1 = c.top + (L.h - L.reserve)*CONFIG.horizonFrac;
+    let x0 = c.left, y0 = c.top, x1 = c.left + L.w, y1 = c.top + L.horizonY;
     // 4.18: with the info panel open (beside or below the clock), cover it too
     if(!document.body.classList.contains('side-closed')){
       const p = $('panel').getBoundingClientRect();
@@ -7292,7 +7284,7 @@ const IssMap = (()=>{
   /** the map into canvas context g at x, y, w × h (CSS px) */
   /** c: the longitude at the map's centre (0: the usual Greenwich-centred map; 6.78: the tracker can follow the ISS) */
   function draw(g, x, y, w, h, t, c = 0){
-    const wrap = v => ((v + 540) % 360) - 180, P = (la, lo) => [x + w/2 + wrap(lo - c)/360*w, y + (90 - la)/180*h]; P.W = w;
+    const wrap = v => wrap180(v), P = (la, lo) => [x + w/2 + wrap(lo - c)/360*w, y + (90 - la)/180*h]; P.W = w;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     const sh = x + w/2 + wrap(-180 - c)/360*w;                                       // where longitude −180 falls; the pictures repeat
     const lp = landPic(); g.imageSmoothingEnabled = true;
@@ -7406,7 +7398,7 @@ const IssPage = (()=>{
     if(mode === 'free') return freeLon != null ? freeLon : (freeLon = loc ? loc.lon : 0);
     return loc ? loc.lon : 0; }
   // 6.84: switching what stays still glides both views to the new centre, easing in to land (0.9 s, ease-out)
-  const wrap = v => ((v + 540) % 360) - 180;
+  const wrap = v => wrap180(v);
   let shown = null, glide = null;
   function centre(t){ const to = target(t);
     if(glide){ const p = Math.min(1, (performance.now() - glide.t0)/900), e = 1 - Math.pow(1 - p, 3);
@@ -7487,7 +7479,7 @@ const IssPage = (()=>{
       g.translate(p[0], p[1]); ISS.icon(g, r*0.8, 'rgba(255,225,140,0.98)'); g.restore(); }
     // a line of facts under the views (6.82: digits held in place; "miles" in full)
     if(s){ const i = ISS.info(t, loc), ns = (v, p, n) => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? p : n}`;
-      const hkm = i ? i.height : 420, kmh = Math.sqrt(398600.4418/(6378.137 + hkm))*3600, met = Units.metric();
+      const hkm = i ? i.height : 420, kmh = Orbit.speedKmh(hkm), met = Units.metric();
       const behind = P(s[0], s[1])[2] < 0;
       const far = Math.abs(t - Date.now()) > 3*86400e3;   // 6.97: the orbit is only known for days ahead; further out it's a guess
       const txt = `${far ? 'Estimated · ' : ''}${behind ? 'Far side · ' : ''}${ns(s[0], 'N', 'S')}, ${ns(s[1], 'E', 'W')}  ·  ${met ? Math.round(hkm) + ' km' : Math.round(hkm/1.609344) + ' miles'} up  ·  ${met ? (Math.round(kmh/100)*100).toLocaleString('en-US') + ' km/h' : (Math.round(kmh/1.609344/100)*100).toLocaleString('en-US') + ' mph'}`;
@@ -8690,7 +8682,7 @@ const AlarmPage = (()=>{
   }
   const angleAt = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left - r.width/2, y = e.clientY - r.top - r.height/2;
     return { deg: (Math.atan2(y, x)/DEG + 90 + 360) % 360, rr: Math.hypot(x, y)/(r.width/2) }; };
-  const wrap = d => ((d + 540) % 360) - 180;
+  const wrap = d => wrap180(d);
   cv.addEventListener('pointerdown', e => {
     const p = angleAt(e), hA = (T % 720)/2, mA = (T % 60)*6, dh = Math.abs(wrap(p.deg - hA)), dm = Math.abs(wrap(p.deg - mA));
     { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5, R = 0.5 - 6/r.width;
@@ -9045,13 +9037,13 @@ const Facing = (()=>{
   return {
     step(st){
       const tg = target(st), now = performance.now();
-      if(shown == null){ shown = tg; last = now; return ((shown % 360) + 360) % 360; }
+      if(shown == null){ shown = tg; last = now; return wrap360(shown); }
       const dt = Math.min(2000, now - last); last = now;      // (4.90: frames can be a second apart now)
-      let d = ((tg - shown + 540) % 360) - 180;           // shortest way
+      let d = wrap180(tg - shown);           // shortest way
       // keep the swing on the west side: if both ways are equal (exactly 180°), go via +
       const maxStep = MAX_DEG_PER_S*dt/1000;
       shown += Math.max(-maxStep, Math.min(maxStep, d));
-      return ((shown % 360) + 360) % 360;
+      return wrap360(shown);
     }
   };
 })();
@@ -9705,7 +9697,7 @@ const Whimsy = (()=>{
   let on = Store.get('anims', true) !== false;
   function setOn(v){ on = !!v; Store.set('anims', on); if(!on){ bird = null; ufo = null; sats = []; FW.stop(); sunburst = noonburst = null; } }
   function drawBehind(st){
-    const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const hy = L.horizonY;
     sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
     const now = wallNow();
     if(on && st.sun.alt < DARK_SUN){
@@ -9719,7 +9711,7 @@ const Whimsy = (()=>{
   }
   /** The rest (hummingbird, fireworks, bursts) in front of the clouds; before labels and the dial. */
   function draw(st){
-    const hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const hy = L.horizonY;
     sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
     sunPos = null;
     if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
@@ -9769,6 +9761,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.00', ['Behind the scenes: the astronomy maths now has one copy of each piece — sidereal time, days since 2000, the satellite position, orbit speed, angle wrapping and the horizon line — instead of up to five. Nothing on screen changes.']],
   ['6.99', ['The tracker diagrams are drawn flat, like the sky: each planet and moon a plain disc, its sunlit half bright and the far half dim (no 3D shine). Behind the scenes: retired code removed, including hand-shadow work that ran every frame for nothing.']],
   ['6.98', ['New: the solar system. Tap the Sun’s card for the view from above: the Sun, the eight planets, Ceres and Pluto where they are, on faint lines for their orbits. Inner shows Mercury, Venus, the Earth and its Moon; All reaches out to Pluto. Aa turns the names on or off, and Time travel picks any date or plays a time-lapse.']],
   ['6.97', ['The Earth and Moon page now shows the Moon as you see it from where you are — its real face (NASA’s map), lit by the Sun, tilted as in your sky, with earthshine on a crescent — above the view of the two from above.',
@@ -10201,7 +10194,7 @@ const Clouds = (()=>{
   let has = false;
   function draw(st){
     if(!CONFIG.weatherDraw) return;
-    const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const W = L.w, hy = L.horizonY;
     const now = performance.now();
     // 5.81: rebuilt 5 times a second (was ~12; slower still when frames run slow) — clouds drift a pixel or so in that time —
     // and scaled up to full size once per build, so each frame just copies it (the smooth scale-up was the costly part)
@@ -10284,7 +10277,7 @@ const Storm = (()=>{
     if(!CONFIG.weatherDraw) return;
     const w = Wx.current(); if(!w || w.code == null || w.code < 95){ flash = null; return; }
     Render.mark(flash ? 30 : 10);
-    const now = performance.now(), W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const now = performance.now(), W = L.w, hy = L.horizonY;
     if(!flash && now >= next){
       const isBolt = Math.random() < 0.35, cx = W*(0.1 + Math.random()*0.8);
       flash = { t0: now, cx, cy: hy*(0.15 + Math.random()*0.35), pulses: 2 + Math.floor(Math.random()*2), strength: 0.6 + Math.random()*0.4,
@@ -10359,7 +10352,7 @@ const Rain = (()=>{
     const now = performance.now(), dt = Math.min(0.1, (now - lastWall)/1000); lastWall = now;
     if(!k){ drops.length = 0; hail.length = 0; return; }
     Render.mark(dimFps(20));                            // 5.78: 20 a second, with the second hand (was 24); 5.87: 10 when dimmed
-    const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const W = L.w, hy = L.horizonY;
     const mm = Math.max(0.1, w.precip || (k === 'drizzle' ? 0.5 : 3));
     // how many drops on screen (scaled by sky area)
     const area = Math.min(1.4, W*hy/(390*560));   // 5.72: capped on big screens
@@ -10473,7 +10466,7 @@ const Snow = (()=>{
     active = !!k;
     if(!k){ flakes.length = 0; return; }
     Render.mark(dimFps(20));                            // 5.87: 10 when dimmed
-    const W = L.w, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const W = L.w, hy = L.horizonY;
     const mm = Math.max(0.1, w.precip || 1);
     const big = sstep(0.5, 4, mm);                                            // heavy snow: bigger, faster flakes
     const area = Math.min(1.4, W*hy/(390*560));   // 5.72: capped on big screens
@@ -10944,7 +10937,7 @@ const Fireflies = (()=>{
     draw(st){
       const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
       const dm = demoUntil - now, s = this.test ? 1 : Math.max(strength(st), dm > 0 ? Math.min(1, dm/3000) : 0), want = Math.round(14*s);
-      const hy = (L.h - L.reserve)*CONFIG.horizonFrac, k = L.skyR/100;
+      const hy = L.horizonY, k = L.skyR/100;
       while(flies.length < want) flies.push({ x: Math.random()*L.w, y: hy*(0.8 + Math.random()*0.18), vx: (Math.random() - 0.5)*8*k, vy: (Math.random() - 0.5)*4*k,
                                               per: 2.4 + Math.random()*3.2, ph: Math.random()*6, z: 0.6 + Math.random()*0.8 });
       if(flies.length > want) flies.length = want;
@@ -11009,7 +11002,7 @@ const Drifters = (()=>{
       const wx = CONFIG.weatherDraw ? Wx.current() : null, mph = wx ? Math.max(wx.wind || 0, 0.6*(wx.gust || 0)) : 0;
       if(demo && now > demo.until) demo = null;
       const forced = this.test || (demo && demo.kind);
-      const sea = forced ? { kind: forced, s: 1 } : season(st), k = L.skyR/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+      const sea = forced ? { kind: forced, s: 1 } : season(st), k = L.skyR/100, hy = L.horizonY;
       const to = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (st.face || 0))*DEG, side = Math.sin(to) >= 0 ? 1 : -1;
       const wf = forced ? 1 : Math.max(0, Math.min(1, (mph - 9)/20));
       if(sea.s > 0 && wf > 0 && (forced || !(wx && wx.code >= 51))){
@@ -11120,7 +11113,7 @@ const Meteors = (()=>{
   function spawnDemo(st, S, fire){
     const rad = Sky.altAz(S[3], S[4], st.now, st.loc.lat, st.loc.lon);
     if(rad.alt > 5) return spawn(st, S, fire);
-    const k = L.skyR/100, hy = (L.h - L.reserve)*CONFIG.horizonFrac;
+    const k = L.skyR/100, hy = L.horizonY;
     // 5.01: one radiant for the whole demo — a point high in the sky — so every streak fans out from it
     if(!demoR) demoR = { x: L.w*(0.3 + Math.random()*0.4), y: hy*(0.08 + Math.random()*0.1) };
     const ra = Math.random()*Math.PI*2, rd = (0.12 + Math.random()*0.35)*Math.max(L.w, hy);
