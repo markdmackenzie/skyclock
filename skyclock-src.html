@@ -253,16 +253,17 @@ html.lt .ssSeg button,html.lt .ssLbl{font-size:15px}
   background:var(--pill-bg);border:var(--pill-line);border-radius:16px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
 .tc .tcFull{display:none;position:relative}
 .tc.open .tcFull{display:block} .tc.open .tcMini{display:none}
-.tc:not(.open){width:auto;max-width:calc(100% - 16px);padding:0;background:none;border:none;box-shadow:none}   /* 7.70: folded: just the words and the button, no wrapper */
-.tcMini{display:flex;align-items:baseline;gap:8px;white-space:nowrap}   /* 7.74: every word on one baseline, whatever the button around it */
+.tc:not(.open){padding:0 8px;background:none;border-color:transparent;box-shadow:none}   /* 7.70: folded: no wrapper; 7.75: as wide as the open panel, so its edges line up with it */
+.tcMini{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}   /* 7.74: one baseline; 7.75: Now or the date and time at the left edge, the TIME TRAVEL lockup at the right */
+.tcLock{display:flex;align-items:baseline;gap:8px}
 .tcState{font-family:Oswald,sans-serif;font-weight:300;font-size:16px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 7.73: condensed, so the row fits */
 .tcState.sim{display:inline-block}
-.tcMini .tcDiv{width:1px;height:18px;background:rgba(255,255,255,0.3);margin:0 2px;align-self:center}
 .tcTT{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 .tc .tcPlayM,.tc .tcSet{width:34px;height:32px;padding:0;font-size:13px;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center}
 .tc .tcSet{width:auto;padding:0 12px}
-.tcMini > *{flex:none}
-@media (max-width:360px){ .tcMini{gap:5px} .tcState{font-size:14px} .tc .tcSet{padding:0 8px} .tc .tcPlayM{width:30px} }   /* (a 320-wide phone) */
+.tcMini > *,.tcLock > *{flex:none}
+@media (max-width:389px){ .tcMini,.tcLock{gap:4px} .tcState{font-size:14px} .tcTT{font-size:10px;letter-spacing:.04em} .tc .tcSet{padding:0 7px;font-size:12px} .tc .tcPlayM{width:30px} }   /* (narrower phones) */
+@media (max-width:340px){ .tcState{font-size:13px} .tcTT{letter-spacing:.02em} .tc .tcSet{padding:0 6px} .tc .tcPlayM{width:28px} }   /* (a 320-wide phone) */
 .tc .tcMin{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:44px;height:20px;padding:0;border-radius:10px 10px 0 0;
   border:var(--pill-line);border-bottom:none;background:var(--pill-bg);color:rgba(255,255,255,0.8)}   /* ⌄ on the panel's top edge */
 .tc.lifted{background:rgba(8,12,20,0.95)}   /* over the view: solid enough to read */
@@ -1130,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.74 · 2026-12-16';
+const BUILD = '7.75 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7753,7 +7754,7 @@ const DTRow = (()=>{
     return w > 0 ? (slotW[k] = Math.ceil(w + 1)) : 0; }
   const slot = (w, html, al) => `<span class="tbSl" style="display:inline-block;white-space:nowrap;width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
   const dg2 = 'calc(2*var(--dgw,0.58em))', two = html => `<span class="tbSl" style="display:inline-block;width:${dg2};text-align:right">${html}</span>`;
-  const lockDate = (el, w) => slot(widest(el, 'mo', Cal.MONTHS.map(m => m.slice(0, 3))), escHTML(Cal.MONTHS[w.mo].slice(0, 3)), 'right') + ' '
+  const lockDate = (el, w, moAlign = 'right') => slot(widest(el, 'mo', Cal.MONTHS.map(m => m.slice(0, 3))), escHTML(Cal.MONTHS[w.mo].slice(0, 3)), moAlign) + ' '
     + two(fixedDigits(String(w.d))) + ', ' + fixedDigits(String(w.y));
   function lockTime(el, tm){
     const m = /^(\d+)(:\d\d)(.*)$/.exec(tm); if(!m) return fixedDigits(tm);
@@ -7945,7 +7946,7 @@ const TimeCtl = (()=>{
       const el = document.createElement('div'); el.className = 'tc tbUI';
       // 7.73: folded, it's one row: Now (or the date and time shown) │ TIME TRAVEL ▶ Settings — play runs the time-lapse at
       // this tracker's last speed; Settings opens the panel (speed, date, time)
-      el.innerHTML = `<div class="tcMini"><span class="tcState">Now</span><span class="tcDiv"></span><span class="tcTT">TIME TRAVEL</span><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time">Settings</button></div>`
+      el.innerHTML = `<div class="tcMini"><span class="tcState">Now</span><span class="tcLock"><span class="tcTT">TIME TRAVEL</span><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time">Settings</button></span></div>`
         + '<div class="tcFull"><button class="tcMin" aria-label="Minimize the time controls"><svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 6.5l5.5-5"/></svg></button></div>';
       host.appendChild(el);
       const full = el.querySelector('.tcFull'), state = el.querySelector('.tcState');
@@ -7981,10 +7982,12 @@ const TimeCtl = (()=>{
         if(playM.dataset.p !== String(playing)){ playM.dataset.p = String(playing); playM.textContent = playing ? '❚❚' : '▶'; playM.classList.toggle('on', playing); playM.setAttribute('aria-label', playing ? 'Pause' : 'Play the time-lapse'); }
         const w = Time.wall(tz(), t), tm = Time.fmtTime(tz(), t), st = live ? 'Now' : `${w.y}-${w.mo}-${w.d} ${tm}`;
         if(state.dataset.t !== st){ state.dataset.t = st; state.classList.toggle('sim', !live);   // 7.70: every part held in place (the AM/PM was jumping)
-          state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w) + ' · ' + DTRow.lockTime(state, tm); }
+          state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w, 'left') + ' · ' + DTRow.lockTime(state, tm); }   // (7.75: the month flush with the left edge)
       }
       return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
-        get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? TAB : 0); },   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
+        get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? TAB : 0); },
+        /** 7.75: the left and right edges of the controls' content — a page lines its own rows up with them */
+        get edges(){ const r = el.getBoundingClientRect(); return [r.left + 9, r.right - 9]; },   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
         reset(){ live = true; playing = false; dt.close(false); el.classList.remove('open');
           if(BENCH && Sim.t != null){ live = false; base = nowMs(); wall = Date.now(); }   // 7.38: in the test bench, the tracker starts at the bench's time
           const v = savedSpeed(SPD); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate;   // 7.71: this tracker's own last speed
@@ -8264,7 +8267,7 @@ const EmPage = (()=>{
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
     const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 14, factsH = 26;
-    const bot = sf.b + 10 + tc.height + 8 + factsH;
+    const bot = sf.b + 10 + tc.height + 18 + factsH;   // 7.75: more air between the facts and the time controls
     const aw = W - sf.l - sf.r - 2*pad, ah = H - top - bot - pad, x0 = sf.l + pad, land = W >= H*1.15;
     let A, B;
     // 7.12: landscape — the Earth and Moon from above on the left (the Sun's glow at the page's left edge, where it belongs),
@@ -8328,20 +8331,28 @@ const EmPage = (()=>{
       g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('SEEN FROM ABOVE THE SOUTH POLE', cx, y + 2); g.restore(); }
   }
   const PHASES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => Sky.moonPhaseName(a + 1));
-  function facts(mo, m){
-    const dist = `${Units.dist(mo.dist, 100, true)} away`;
-    const parts = [[Sky.moonPhaseName(mo.age), PHASES, 'right'], '  ·  ', [`${Math.round(mo.illum*100)}% lit`, '100% lit', 'center'], '  ·  ',   // 7.34: every field in
-      [m.alt > 0 ? Math.round(m.alt) + '° up' : 'below the horizon', 'below the horizon', 'center'], '  ·  ', [dist, dist.replace(/\d/g, '0'), 'left']];   // its own slot
-    let fs = lay.W < 400 ? 13 : 15; g.font = `300 ${fs}px Oswald, sans-serif`;
-    const w = slotsWidth(g, parts); if(w > lay.W - 24){ fs *= (lay.W - 24)/w; g.font = `300 ${fs}px Oswald, sans-serif`; }   // (shrinks to fit)
-    g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top';
-    fillSlots(g, parts, lay.W/2, lay.factsY);   // 7.19: digits held in place; 7.34: and every field
+  // 7.75: phase · % lit · age · distance (no altitude: it's for a place the page doesn't show), spread across the
+  // time controls' own edges — the phase from the left edge, the distance to the right one, lit and age between —
+  // each field in a fixed slot, so the dots never move as the values change
+  function facts(mo){
+    const dist = `${Units.dist(mo.dist, 100, true)} away`, age = (mo.age/360*29.53).toFixed(1);
+    const F = [[Sky.moonPhaseName(mo.age), PHASES, 'left'], [`${Math.round(mo.illum*100)}% lit`, ['100% lit'], 'center'],
+               [`${age} days old`, ['00.0 days old'], 'center'], [dist, [dist.replace(/\d/g, '0')], 'right']];
+    const [L, R] = tc.edges; let fs = lay.W < 400 ? 13 : 15;
+    const widths = ()=> F.map(([t, tm]) => Math.max(fixedWidth(g, t), ...tm.map(x => fixedWidth(g, x))));
+    g.font = `300 ${fs}px Oswald, sans-serif`; let ws = widths(), free = (R - L) - ws.reduce((a, b) => a + b, 0);
+    if(free < 3*18){ fs *= (R - L - 3*18)/(R - L - free); g.font = `300 ${fs}px Oswald, sans-serif`; ws = widths(); free = (R - L) - ws.reduce((a, b) => a + b, 0); }   // (shrinks to fit)
+    const gap = free/3; g.fillStyle = 'rgba(255,255,255,0.75)'; g.textBaseline = 'top';
+    let x = L;
+    F.forEach(([t, , al], i) => { const w = ws[i];
+      fillFixed(g, t, al === 'left' ? x : al === 'right' ? x + w - fixedWidth(g, t) : x + w/2, lay.factsY, al === 'center' ? 'center' : 'left');
+      x += w; if(i < 3){ g.textAlign = 'center'; g.fillText('·', x + gap/2, lay.factsY); g.textAlign = 'left'; x += gap; } });
   }
   function draw(force){
     if(!lay) return;
     const t = tc.now(), fast = tc.playing, mo = Sky.moonGeoEq(t);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, lay.W, lay.H);
-    const m = moonView(t, fast); above(t, mo, fast); facts(mo, m);
+    const m = moonView(t, fast); above(t, mo, fast); facts(mo);
     if(tc.playing || Date.now() - lastDraw > 900 || force){ tc.paint(); }
     lastDraw = Date.now();
   }
