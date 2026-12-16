@@ -9663,11 +9663,11 @@ const Panel = (()=>{
     // 6.09: a History link beside the build opens the full list of updates
     $('build').innerHTML = 'build ' + escHTML(BUILD) + ' · <a href="#" id="buildHist">History</a> · <a href="#" id="buildCheck">Check for updates</a>';
     $('buildHist').addEventListener('click', e => { e.preventDefault(); Updater.history(); });
-    // 7.78: look for a newer build now — it's offered straight away; otherwise the link says so for a few seconds
+    // 7.78: look for a newer build now — the answer comes in the update notice
     { const a = $('buildCheck'), say = (t, ms) => { a.textContent = t; clearTimeout(a._t); if(ms) a._t = setTimeout(()=> { a.textContent = 'Check for updates'; }, ms); };
       a.addEventListener('click', async e => { e.preventDefault(); if(a.dataset.busy) return; a.dataset.busy = '1'; say('Checking…');
         const r = await Updater.checkNow(); delete a.dataset.busy;
-        say(r === 'current' ? 'Up to date' : r === 'error' ? 'Couldn’t check — try again' : 'Check for updates', r === 'new' ? 0 : 4000); }); }
+        say('Check for updates'); }); }   // (the answer comes in the update notice: Update ready, Up to date, or Couldn't check)
     About.wire();   // 6.58
     { const y = new Date().getFullYear(); $('credit').textContent = `© ${y > 2026 ? '2026–' + y : '2026'} Mark MacKenzie`; }   // 5.09: the years run on by themselves
     Settings.init();
@@ -10460,7 +10460,10 @@ const Updater = (()=>{
     if(m === 'done'){ $('unTitle').textContent = 'UPDATED'; main.textContent = 'Sky Clock ' + ver(BUILD).split(' ')[0]; b1.textContent = 'OK'; b2.textContent = 'What’s new'; }
     if(m === 'news'){ $('unTitle').textContent = 'WHAT’S NEW'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; b2.textContent = 'Full history'; }
     if(m === 'history'){ $('unTitle').textContent = 'FULL HISTORY'; main.style.display = 'none'; list.style.display = 'block'; b1.textContent = 'OK'; }
-    b2.style.display = m === 'history' ? 'none' : ''; list.scrollTop = 0; note.classList.toggle('hist', m === 'history'); note.classList.add('open'); }
+    // 7.78: Check for updates, answered in the same notice
+    if(m === 'current'){ $('unTitle').textContent = 'UP TO DATE'; main.textContent = 'Sky Clock ' + ver(BUILD).split(' ')[0]; b1.textContent = 'OK'; }
+    if(m === 'nocheck'){ $('unTitle').textContent = 'COULDN’T CHECK'; main.textContent = 'Check the connection and try again.'; b1.textContent = 'OK'; }
+    b2.style.display = m === 'history' || m === 'current' || m === 'nocheck' ? 'none' : ''; list.scrollTop = 0; note.classList.toggle('hist', m === 'history'); note.classList.add('open'); }
   function hide(){ note.classList.remove('open', 'hist'); mode = ''; }
   $('unX').addEventListener('click', ()=> hide());   // 6.82
   let from = null;
@@ -10523,8 +10526,8 @@ const Updater = (()=>{
   /** 7.78: Check for updates (Settings, by the build number): look now, whatever the timers say; a newer build is
       offered at once (even one put off with Later). → 'new', 'current' or 'error' */
   async function checkNow(){
-    const want = await latest(); if(!want) return 'error';
-    if(want.split(' ')[0] === ver(BUILD).split(' ')[0]) return 'current';
+    const want = await latest(); if(!want){ if(!mode) show('nocheck'); return 'error'; }
+    if(want.split(' ')[0] === ver(BUILD).split(' ')[0]){ if(!mode) show('current'); return 'current'; }
     pending = want.split(' ')[0]; ls('skyclock.updLater', null); if(!mode) show('ready'); return 'new'; }
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ last = 0; check(); } });   // on return, check now
   setInterval(check, 10*60000);                                     // and every 10 min while left open

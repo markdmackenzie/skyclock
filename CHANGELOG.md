@@ -5,7 +5,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 ## 2026-12-16
 
 **7.78**
-- Settings: a Check for updates link by the build number — it looks for a newer build right away and offers it, or says you’re up to date.
+- Settings: a Check for updates link by the build number — it looks right away and answers in the update notice: the update, or “Up to date” with the build number.
 
 **7.77**
 - Trackers: during a time-lapse, the AM/PM after the time is smaller and lighter, like the clock’s digital readout.
