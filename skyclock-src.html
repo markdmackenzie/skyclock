@@ -1130,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.66 · 2026-12-16';
+const BUILD = '7.67 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10075,6 +10075,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.67', ['Test bench, Weather tab: choosing Fine-tuned in the weather list opens the sliders, starting from the weather that was showing.']],
   ['7.66', ['Test bench, Weather tab: the picker fills the row up to Fine-tune; Lightning and the separate temperature button are gone.', 'Fine-tune works again (it did nothing on Live): sliders for temperature, cloud, visibility, rain or snow, wind and humidity — on Live they start from the real readings — and Back to live resets everything.']],
   ['7.65', ['Test bench, Weather tab: no date and time row, no meteor shower menu, and no conditions line at the bottom.']],
   ['7.64', ['Test bench: the close button lines up with the other buttons in its row again.']],
@@ -12316,7 +12317,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <div class="tbRow tbLapse"><span class="tbLapseL">TIME-LAPSE</span><button id="tbPlay" class="tbPlay" aria-label="Play the time-lapse">▶</button><div id="tbSpd" class="tbSpdBox"></div></div>
     </div>
     <div id="tbPaneWx" style="display:none">
-      <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option><option value="custom" hidden>Fine-tuned</option>${
+      <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option><option value="custom">Fine-tuned</option>${
         Wx.PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}</select><button id="tbWxNext" aria-label="Next condition">›</button>
         <button id="tbWxAdj">Fine-tune</button></div>
       <div id="tbWxPanel" class="tbWxPanel" style="display:none"></div>
@@ -12631,22 +12632,23 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       if(document.activeElement !== i) i.value = v[k]; adj.querySelector(`[data-v="${k}"]`).innerHTML = fixedDigits(String(r1(k, v[k]))); });
     showTemp(); lastPanel = 0;
   };
-  const choose = v => {
-    if(v === 'live' || v === 'custom' && !cur){ cur = null; Wx.set(null); sel.value = 'live'; }
-    else if(v !== 'custom'){ cur = Object.assign({ dir: 270 }, Wx.PRESETS[+v]); Wx.set(cur); }
-    sel.querySelector('[value="custom"]').hidden = sel.value !== 'custom';
+  const openAdj = open => { adj.style.display = open ? 'grid' : 'none'; $b('#tbWxAdj').classList.toggle('on', open); if(open) showWx(); requestLayout(); };
+  const choose = (v, picked) => {
+    if(v === 'live'){ cur = null; Wx.set(null); }
+    else if(v === 'custom'){ if(!cur) cur = liveVals(); Wx.set(cur); if(picked) openAdj(true); }   // 7.67: picking Fine-tuned opens the sliders, from what was showing
+    else { cur = Object.assign({ dir: 270 }, Wx.PRESETS[+v]); Wx.set(cur); }
     Store.set('wxTest', sel.value === 'custom' ? 'live' : sel.value); showWx();
   };
-  sel.addEventListener('change', () => choose(sel.value));
+  sel.addEventListener('change', () => choose(sel.value, true));
   const step = d => { const n = Wx.PRESETS.length + 1, i = sel.value === 'live' || sel.value === 'custom' ? 0 : +sel.value + 1;
     const j = (i + d + n) % n; sel.value = j === 0 ? 'live' : String(j - 1); choose(sel.value); };
   $b('#tbWxPrev').addEventListener('click', () => step(-1));
   $b('#tbWxNext').addEventListener('click', () => step(1));
-  $b('#tbWxAdj').addEventListener('click', () => { const open = adj.style.display !== 'grid'; adj.style.display = open ? 'grid' : 'none';
-    $b('#tbWxAdj').classList.toggle('on', open); if(open) showWx(); requestLayout(); });
+  $b('#tbWxAdj').addEventListener('click', () => openAdj(adj.style.display !== 'grid'));
   adj.addEventListener('input', e => { const k = e.target.dataset.k; if(!k) return;
     if(k === 'temp'){ testF = +e.target.value; Wx.testTemp = testF; Frost.testF = testF; showTemp(); Render.kick(); return; }
-    if(!cur){ cur = liveVals(); sel.value = 'custom'; sel.querySelector('[value="custom"]').hidden = false; }   // live → a fine-tuned test
+    if(!cur) cur = liveVals();
+    if(sel.value !== 'custom') sel.value = 'custom';                               // any slider move makes it Fine-tuned
     cur[k] = +e.target.value; Wx.set(cur); showWx(); Render.kick(); });
   $b('#tbWxLive').addEventListener('click', ()=>{ testF = null; Wx.testTemp = null; Frost.testF = null; choose('live'); Render.kick(); });
   setInterval(showWx, 15000);

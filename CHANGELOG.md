@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.67**
+- Test bench, Weather tab: choosing Fine-tuned in the weather list opens the sliders, starting from the weather that was showing.
+
 **7.66**
 - Test bench, Weather tab: the picker fills the row up to Fine-tune; Lightning and the separate temperature button are gone.
 - Fine-tune works again (it did nothing on Live): sliders for temperature, cloud, visibility, rain or snow, wind and humidity — on Live they start from the real readings — and Back to live resets everything.

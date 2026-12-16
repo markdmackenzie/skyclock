@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.67",
+"items": [
+"Test bench, Weather tab: choosing Fine-tuned in the weather list opens the sliders, starting from the weather that was showing."
+]
+},
+{
 "build": "7.66",
 "items": [
 "Test bench, Weather tab: the picker fills the row up to Fine-tune; Lightning and the separate temperature button are gone.",
