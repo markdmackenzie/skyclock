@@ -4,6 +4,12 @@
 "summary": "A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).",
 "builds": [
 {
+"build": "7.17",
+"items": [
+"Jupiter’s moons tracker: each moon’s name sits on its own line, straight under its moon — Io, Europa, Ganymede, Callisto from the top — so they never collide."
+]
+},
+{
 "build": "7.16",
 "items": [
 "Jupiter’s moons tracker: in the view from Earth, Jupiter stays in the middle and the moons swing back and forth around it."
