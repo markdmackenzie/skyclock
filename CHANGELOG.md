@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.37**
+- The orbit lines in the views from above (Jupiter’s moons, the Earth and Moon, and the solar system to come) are thinner and fainter.
+
 **7.36**
 - Fixed a dead screen after turning the phone: with a tracker open, turning to landscape and back could leave the page laid out for the wrong orientation, so taps landed in the wrong place. The trackers now lay themselves out again as the turn settles, and nothing can push the page sideways.
 - Earth and Moon tracker: just a hint of the Sun’s glow at the left edge (it filled the left side).

@@ -1014,7 +1014,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.36 · 2026-12-15';
+const BUILD = '7.37 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3376,7 +3376,7 @@ function drawMoon(st){
 /** 6.97: the orbits in every tracker view: just enough to read the path, not a thing in space */
 /** 7.33: the red “you are here” dot, one shared drawing (it was four copies in three reds) */
 function youDot(g, x, y, r, lw = Math.max(1, r*0.38)){ g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = lw; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke(); }
-const ORBIT_INK = 'rgba(255,255,255,0.14)';
+const ORBIT_INK = 'rgba(255,255,255,0.09)', ORBIT_W = 0.6;   // 7.37: thinner and fainter (was 0.14 at 1 px)
 /** 6.99: a body in the tracker diagrams — drawn flat, like the sky (no 3D shine): a dim disc with its sunlit half in
     full colour, facing the Sun at canvas angle `toSun`. rgb arrays; dark defaults to the colour at 28 %. */
 /** 7.34: a Moon colour in the Earth's shadow — dimmer in the penumbra, coppery red in the umbra (shade from Sky.moonGeoEq) */
@@ -7754,7 +7754,7 @@ const GalPage = (()=>{
     const jr = Math.max(4, K);
     g.fillStyle = 'rgba(0,0,0,0.38)'; g.fillRect(C - jr, 0, 2*jr, C);
     // the orbits, faint
-    g.strokeStyle = ORBIT_INK; g.lineWidth = 1;
+    g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W;
     for(const m of moons){ g.beginPath(); g.arc(C, C, m.r*K, 0, Math.PI*2); g.stroke(); }
     // 6.86: toward the Earth (ψ from the Sun's direction): a slim arrow just outside Callisto's orbit (the Earth itself is
     // far too far away to draw at this scale)
@@ -7842,7 +7842,7 @@ const EmPage = (()=>{
     const { x, y, s } = lay.B, cx = x + s/2, cy = y + s/2, Re = s*0.11, Ro = s*0.40*(mo.dist/384400), mr = Math.max(4, Re*0.273);
     // 7.34: no shadow band (it looked like an eclipse every month); the Moon darkens only when it is really in the
     // Earth's shadow — dimmer in the penumbra, coppery in the umbra (mo.shade, from its angle to the shadow's axis)
-    g.strokeStyle = ORBIT_INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, Ro, 0, Math.PI*2); g.stroke();
+    g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W; g.beginPath(); g.arc(cx, cy, Ro, 0, Math.PI*2); g.stroke();
     // the Moon: angle from the Sun's side = its age; counter-clockwise seen from the north, clockwise from the south
     const a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - (south ? -1 : 1)*Math.sin(a)*Ro;
     flatBody(g, mx, my, mr, eclipseTint([232,230,222], mo.shade), Math.PI, [62,64,72]);   // 6.99: flat; the Sun is to the left
@@ -7888,7 +7888,7 @@ const EmPage = (()=>{
     const mo = Sky.moonGeoEq(t), W = 220, H = 86, cx = W/2, cy = H/2, Ro = 32, a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - Math.sin(a)*Ro, id = 'emg';   // 7.26: fixed id
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The Earth and Moon from above"><defs><radialGradient id="${id}" cx="0" cy="0.5" r="0.6"><stop offset="0" stop-color="rgba(255,205,130,0.35)"/><stop offset="1" stop-color="rgba(255,190,110,0)"/></radialGradient></defs>`
       + `<rect width="${W}" height="${H}" rx="8" fill="#0a1222"/><rect width="${W}" height="${H}" rx="8" fill="url(#${id})"/>`
-      + `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="rgba(255,255,255,0.14)"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="${ORBIT_INK}" stroke-width="${ORBIT_W}"/>`
       + `<circle cx="${cx}" cy="${cy}" r="9" fill="#2c4a7a"/><path d="M${cx} ${cy - 9}A9 9 0 0 0 ${cx} ${cy + 9}Z" fill="#6c9ff0"/>`
       + `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.6" fill="#45474f"/><path d="M${mx.toFixed(1)} ${(my - 3.6).toFixed(1)}A3.6 3.6 0 0 0 ${mx.toFixed(1)} ${(my + 3.6).toFixed(1)}Z" fill="#eeece4"/></svg>`;
   }
@@ -7951,7 +7951,7 @@ const SolPage = (()=>{
     g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, 34, 0, Math.PI*2); g.fill();
     g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI*2); g.fill();
     // the orbits, faint
-    g.strokeStyle = ORBIT_INK; g.lineWidth = 1;
+    g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W;
     for(const n of BODIES){ const pts = orbits[n]; if(pts[0].r*k < 7) continue;
       g.beginPath(); pts.forEach((o, i) => { const [x, y] = xy(o, k); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
     // the bodies, then their names (kept apart; the Sun's glow kept clear)
@@ -9965,6 +9965,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.37', ['The orbit lines in the views from above (Jupiter’s moons, the Earth and Moon, and the solar system to come) are thinner and fainter.']],
   ['7.36', ['Fixed a dead screen after turning the phone: with a tracker open, turning to landscape and back could leave the page laid out for the wrong orientation, so taps landed in the wrong place. The trackers now lay themselves out again as the turn settles, and nothing can push the page sideways.', 'Earth and Moon tracker: just a hint of the Sun’s glow at the left edge (it filled the left side).', 'The page showing every clock face also lays itself out again after a turn.']],
   ['7.35', ['LCD’s Sputnik now tumbles slowly as it orbits, as the real one did (it had no way to keep any side facing one way), instead of always facing the clock.']],
   ['7.34', ['Fixed a freeze: on coming back to the app the clock could stop drawing for good, so taps seemed dead until it was restarted. The clock and the tracker pages now notice a stalled screen and start again by themselves; About → Diagnostics keeps the last few errors on this device.',
