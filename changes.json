@@ -1,5 +1,13 @@
 [
  {
+  "build": "7.91",
+  "items": [
+   "Solar system: the zoom buttons are now the location picker’s own tray (+, −, reset), upper left of the main view.",
+   "The reset arrow’s head points the way it turns (it looked like a tail).",
+   "During a time-lapse, zooming in slows it and zooming out speeds it up — easing over about two seconds — so the motion feels the same at every zoom."
+  ]
+ },
+ {
   "build": "7.90",
   "items": [
    "Solar system: views from above always in the square spots, edge-on views in the long ones — they trade places as you swap.",

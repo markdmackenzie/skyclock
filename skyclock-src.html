@@ -236,17 +236,13 @@ html.lt .issMapHint{font-size:14px}
 #ipHead .apX,#gpHead .apX,#emHead .apX,#ssHead .apX,#asHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
 body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.45: no INFO tab or info panel in the test bench */
 #ipCv,#emCv,#ssCv{position:absolute;left:0;top:0;display:block}
-/* 7.89: the solar system page — four views on one canvas; zoom buttons and the full-screen button over the main view */
+/* 7.89: the solar system page — four views on one canvas; the full-screen button over the main view (7.91: the zoom tray is drawn on the canvas, as in the location picker) */
 .ssTap{cursor:pointer;padding-top:10px;text-align:center}
 .ssTap svg{display:inline-block}
 #ssCv{touch-action:none}
-#ssZoom{position:absolute;z-index:2;display:flex;flex-direction:column;gap:6px}
-#ssZoom[hidden]{display:none}
-#ssZoom.row{flex-direction:row}
-#ssZoom button,#ssFull{width:36px;height:36px;padding:0;border-radius:18px;background:var(--pill-bg);border:var(--pill-line);color:rgba(255,255,255,0.85);
+#ssFull{width:36px;height:36px;padding:0;border-radius:18px;background:var(--pill-bg);border:var(--pill-line);color:rgba(255,255,255,0.85);
   font:300 22px/1 Oswald,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #ssFull{position:absolute;z-index:2;width:34px;height:34px}
-#ssZoom button:disabled{opacity:.3;cursor:default}
 .ssNts{font-size:10px;letter-spacing:.2em;margin-left:.7em;opacity:.85}
 /* 7.89: a feature still being built — a yellow bar with black text under the page's title, until Marco calls it done */
 .devBar{position:absolute;left:0;right:0;top:calc(var(--sat,0px) + 48px);height:20px;z-index:1;background:#ffd400;color:#000;
@@ -967,7 +963,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
   </div>
 </div>
-<div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><div class="devBar">UNDER DEVELOPMENT</div><canvas id="ssCv"></canvas><div id="ssZoom" role="group" aria-label="Zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="reset" aria-label="Back to the whole system"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5A5.5 5.5 0 1 1 2.5 8"/><path d="M0.5 6l2 2.2 2-2.2"/></svg></button></div><button id="ssFull"></button></div>
+<div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><div class="devBar">UNDER DEVELOPMENT</div><canvas id="ssCv"></canvas><button id="ssFull"></button></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
 <div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
@@ -1023,7 +1019,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.90 · 2026-12-16';
+const BUILD = '7.91 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5346,6 +5342,46 @@ const AstroPanel = (()=>{
       overlay sits beside the body (right, left, below, above — first that
       fits inside the sky), refreshes every second with the panel, and
       closes with ×, Esc, or a tap anywhere else.                          */
+/* 7.91: THE ZOOM TRAY — the location picker's column of square buttons (4.08: 45 px cells, thin dividers, a dark
+   rounded tray, upper left), drawn the same way wherever a view zooms: the picker (+, −, re-centre, search, favorites,
+   current location) and the solar system (+, −, back to the whole system). ZoomTray.draw(g, ox, oy, items) — items
+   [{ key, icon, dim, on }] top to bottom — returns the hit circles by key, in the canvas's own px (ox, oy added). */
+const ZoomTray = (()=>{
+  const M = 6, C = 45, S = 13.5;
+  const col = a => `rgba(220,220,220,${(0.75*a).toFixed(2)})`;
+  const ICON = {
+    in(g, x, y){ g.beginPath(); g.moveTo(x, y - S*0.55); g.lineTo(x, y + S*0.55); g.moveTo(x - S*0.55, y); g.lineTo(x + S*0.55, y); g.stroke(); },
+    out(g, x, y){ g.beginPath(); g.moveTo(x - S*0.55, y); g.lineTo(x + S*0.55, y); g.stroke(); },
+    recentre(g, x, y){ g.beginPath(); g.arc(x, y, S*0.55, 0, Math.PI*2); g.stroke(); g.beginPath(); g.arc(x, y, S*0.18, 0, Math.PI*2); g.fill(); },
+    /** ¾ of a circle, clockwise from the top round to the left, with its head at the end pointing the way it's going (up) */
+    reset(g, x, y){ const r = S*0.5, w = S*0.26; g.beginPath(); g.arc(x, y, r, -Math.PI/2, Math.PI); g.stroke();
+      g.beginPath(); g.moveTo(x - r - w, y + w); g.lineTo(x - r, y); g.lineTo(x - r + w, y + w); g.stroke(); },
+    search(g, x, y){ g.beginPath(); g.arc(x - S*0.12, y - S*0.12, S*0.42, 0, Math.PI*2); g.stroke();
+      g.beginPath(); g.moveTo(x + S*0.2, y + S*0.2); g.lineTo(x + S*0.62, y + S*0.62); g.stroke(); },
+    favs(g, x, y, on){ const hs = S*0.62, y0 = y + hs*0.15;
+      g.beginPath(); g.moveTo(x, y0 + hs*0.75);
+      g.bezierCurveTo(x - hs*1.25, y0 - hs*0.05, x - hs*0.75, y0 - hs*1.05, x, y0 - hs*0.45);
+      g.bezierCurveTo(x + hs*0.75, y0 - hs*1.05, x + hs*1.25, y0 - hs*0.05, x, y0 + hs*0.75); g.closePath();
+      if(on) g.fill(); g.stroke(); },
+    home(g, x, y){ const k = S*0.6, rot = Math.PI/4, P = [[0, -1.05], [0.72, 0.78], [0, 0.38], [-0.72, 0.78]].map(([a, b]) =>
+        [x + k*(a*Math.cos(rot) - b*Math.sin(rot)) - k*0.08, y + k*(a*Math.sin(rot) + b*Math.cos(rot)) + k*0.08]);
+      g.beginPath(); g.moveTo(...P[0]); for(let i = 1; i < 4; i++) g.lineTo(...P[i]); g.closePath(); g.stroke(); }
+  };
+  function draw(g, ox, oy, items){
+    const n = items.length, ix = M + C/2, hits = {};
+    g.save(); g.translate(ox, oy);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(M, M, C, C*n, 7) : g.rect(M, M, C, C*n); g.fill();
+    g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
+    items.forEach((it, k) => { const y = M + C*k + C/2, c = col(it.dim ? (it.dimA || 0.3) : 1);
+      g.strokeStyle = c; g.fillStyle = c; ICON[it.icon || it.key](g, ix, y, it.on);
+      hits[it.key] = { x: ox + ix, y: oy + y, r: C/2 }; });
+    g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.6;
+    for(let k = 1; k < n; k++){ const y = M + C*k; g.beginPath(); g.moveTo(M + 5, y); g.lineTo(M + C - 5, y); g.stroke(); }
+    g.restore(); return hits;
+  }
+  return { draw, M, C, /** the tray's box for n buttons */ box: (ox, oy, n) => ({ x: ox, y: oy, w: M + C + 4, h: M + C*n + 4 }) };
+})();
+
 const BodyPopup = (()=>{
   const el = $('astroPopup'), content = $('astroPopupContent');
   let open = null, down = null;
@@ -6022,47 +6058,15 @@ const LocPicker = (()=>{
   }
   /** + / − / ◎ pill, upper left */
   function drawZoomPill(){
-    /* 4.08: one tray of five square buttons, 50 % larger than before (45 px):
-       zoom in, zoom out, re-centre, search, home — thin dividers between.  */
-    const m = 6, C = 45, s = 13.5, ix = m + C/2;
-    const yc = k => m + C*k + C/2;                                  // centre of cell k
-    const ys = [yc(0), yc(1), yc(2)], syC = yc(3), fyC = yc(4), hyC = yc(5);   // 4.30: ♥ favorites under 🔍
+    /* 4.08: one tray of square buttons (45 px): zoom in, zoom out, re-centre, search, favorites, current location —
+       7.91: drawn by the shared ZoomTray (the solar system uses the same one) */
+    const m = ZoomTray.M, C = ZoomTray.C;
     // keep clear of the iPhone status bar / Dynamic Island (top) and the notch (left in landscape)
-    const ox = SL, oy = ST, r = C/2;
-    hits = { in:{ x:ox+ix, y:oy+ys[0], r }, out:{ x:ox+ix, y:oy+ys[1], r }, reset:{ x:ox+ix, y:oy+ys[2], r }, search:{ x:ox+ix, y:oy+syC, r }, favs:{ x:ox+ix, y:oy+fyC, r }, home:{ x:ox+ix, y:oy+hyC, r } };
+    const ox = SL, oy = ST;
     Search.place(ox + m, oy + m + C*3, C, C, ox + m + C + 8, oy + m);
     Favs.place(ox + m, oy + m + C*4, C, C, ox + m + C + 8, oy + m);
-    g.save(); g.translate(ox, oy);
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(m, m, C, C*6, 7) : g.rect(m, m, C, C*6); g.fill();
-    g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
-    const col = a => `rgba(220,220,220,${(0.75*a).toFixed(2)})`;
-    // + / −
-    g.strokeStyle = col(zoom >= Z_MAX ? 0.3 : 1);
-    g.beginPath(); g.moveTo(ix, ys[0] - s*0.55); g.lineTo(ix, ys[0] + s*0.55); g.moveTo(ix - s*0.55, ys[0]); g.lineTo(ix + s*0.55, ys[0]); g.stroke();
-    g.strokeStyle = col(zoom <= Z_MIN ? 0.3 : 1);
-    g.beginPath(); g.moveTo(ix - s*0.55, ys[1]); g.lineTo(ix + s*0.55, ys[1]); g.stroke();
-    // re-centre
-    g.strokeStyle = col(1); g.fillStyle = col(1);
-    g.beginPath(); g.arc(ix, ys[2], s*0.55, 0, Math.PI*2); g.stroke();
-    g.beginPath(); g.arc(ix, ys[2], s*0.18, 0, Math.PI*2); g.fill();
-    // search: magnifying glass
-    g.beginPath(); g.arc(ix - s*0.12, syC - s*0.12, s*0.42, 0, Math.PI*2); g.stroke();
-    g.beginPath(); g.moveTo(ix + s*0.2, syC + s*0.2); g.lineTo(ix + s*0.62, syC + s*0.62); g.stroke();
-    // favorites: heart (filled while the list is open)
-    { const hs = s*0.62, x0 = ix, y0 = fyC + hs*0.15;
-      g.beginPath(); g.moveTo(x0, y0 + hs*0.75);
-      g.bezierCurveTo(x0 - hs*1.25, y0 - hs*0.05, x0 - hs*0.75, y0 - hs*1.05, x0, y0 - hs*0.45);
-      g.bezierCurveTo(x0 + hs*0.75, y0 - hs*1.05, x0 + hs*1.25, y0 - hs*0.05, x0, y0 + hs*0.75); g.closePath();
-      if(Favs.isOn){ g.fillStyle = col(1); g.fill(); } g.stroke(); }
-    // current location (4.49: the usual location arrow, pointing up and to the right, instead of a house)
-    g.strokeStyle = col(homeBusy ? 0.45 : 1);
-    { const k = s*0.6, rot = Math.PI/4, P = [[0, -1.05], [0.72, 0.78], [0, 0.38], [-0.72, 0.78]].map(([x, y]) =>
-        [ix + k*(x*Math.cos(rot) - y*Math.sin(rot)) - k*0.08, hyC + k*(x*Math.sin(rot) + y*Math.cos(rot)) + k*0.08]);
-      g.beginPath(); g.moveTo(...P[0]); for(let i = 1; i < 4; i++) g.lineTo(...P[i]); g.closePath(); g.stroke(); }
-    // five dividers
-    g.strokeStyle = 'rgba(220,220,220,0.15)'; g.lineWidth = 0.6;
-    for(let n = 1; n < 6; n++){ const y = m + C*n; g.beginPath(); g.moveTo(m + 5, y); g.lineTo(m + C - 5, y); g.stroke(); }
-    g.restore();
+    hits = ZoomTray.draw(g, ox, oy, [{ key: 'in', dim: zoom >= Z_MAX }, { key: 'out', dim: zoom <= Z_MIN }, { key: 'reset', icon: 'recentre' },
+      { key: 'search' }, { key: 'favs', on: Favs.isOn }, { key: 'home', dim: homeBusy, dimA: 0.45 }]);
   }
 
   /* ── Place search (3.86) ──────────────────────────────────────────────
@@ -7853,9 +7857,9 @@ const TimeCtl = (()=>{
         + '<div class="tcFull"><button class="tcMin" aria-label="Minimize the time controls"><svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 6.5l5.5-5"/></svg></button></div>';
       host.appendChild(el);
       const full = el.querySelector('.tcFull'), state = el.querySelector('.tcState');
-      let live = true, playing = false, base = 0, wall = 0, rate = 60;
+      let live = true, playing = false, base = 0, wall = 0, rate = 60, scale = 1;   // 7.91: scale — a page's own multiplier on the speed (the solar system's zoom)
       const tz = ()=> (Location.get() || {}).tz || 'UTC';
-      const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*rate : 0);
+      const now = ()=> live ? Date.now() : base + (playing ? (Date.now() - wall)*rate*scale : 0);
       const rebase = ()=>{ base = now(); wall = Date.now(); };
       const changed = ()=>{ paint(); onChange && onChange(); };
       function togglePlay(){ if(live){ base = Date.now(); live = false; } else rebase(); playing = !playing; wall = Date.now();
@@ -7898,6 +7902,8 @@ const TimeCtl = (()=>{
           requestAnimationFrame(fit); paint(); },
         /** 7.89: switch to another remembered speed (the solar system: the whole system or the inner planets) — the
             time keeps running from where it is, at the new speed */
+        /** 7.91: run the time-lapse at m × the chosen speed (the time carries on from where it is) */
+        setScale(m){ if(m === scale) return; if(playing) rebase(); scale = m; },
         useSpeed(key){ const k = 'tcSpd.' + key; if(k === SPD) return; if(playing) rebase(); SPD = k;
           const v = savedSpeed(SPD, UN); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate; requestAnimationFrame(fit); paint(); } };
     }
@@ -8305,8 +8311,8 @@ const EmPage = (()=>{
    back to the main spot — from above and edge-on (whole system) start at 1 year per second, the inner planets at
    1 week per second. Play while zoomed in eases back out first. */
 const SolPage = (()=>{
-  const el = $('ssPage'), cv = $('ssCv'), g = cv.getContext('2d'), zb = $('ssZoom'), fullB = $('ssFull');
-  const zIn = zb.querySelector('[data-z=in]'), zOut = zb.querySelector('[data-z=out]');
+  const el = $('ssPage'), cv = $('ssCv'), g = cv.getContext('2d'), fullB = $('ssFull');
+  let trayHits = null;                                                // 7.91: the location picker's zoom tray, upper left of the main view
   const BODIES = ['mercury','venus','earth','mars','ceres','jupiter','saturn','uranus','neptune','pluto'], INNER = ['mercury','venus','earth','mars'];
   const PERIOD = { mercury:87.97, venus:224.7, earth:365.256, mars:686.98, ceres:1681.6, jupiter:4332.6, saturn:10759, uranus:30687, neptune:60190, pluto:90560 };
   const SEMI = { mercury:0.387, venus:0.723, earth:1, mars:1.524, ceres:2.77, jupiter:5.20, saturn:9.54, uranus:19.2, neptune:30.1, pluto:39.5 };   // AU (for the room between orbits)
@@ -8364,10 +8370,7 @@ const SolPage = (()=>{
     const m = R[0];
     Object.assign(fullB.style, { left: (m.x + m.w - 40) + 'px', top: (m.y + 6) + 'px' });
     fullB.innerHTML = solo ? ICON_SHRINK : ICON_GROW; fullB.setAttribute('aria-label', solo ? 'Back to all four views' : 'Show this view alone');
-    zb.hidden = mainKind !== 'main';
-    const row = m.h < 200; zb.classList.toggle('row', row);           // a short main view (a phone on its side): the buttons in a row
-    Object.assign(zb.style, row ? { left: (m.x + m.w - 6 - 3*36 - 2*6) + 'px', top: (m.y + m.h - 42) + 'px' } : { left: (m.x + m.w - 42) + 'px', top: (m.y + m.h - 6 - 3*36 - 2*6) + 'px' });
-    zbBox = row ? { x: m.x + m.w - 134, y: m.y + m.h - 46, w: 134, h: 46 } : { x: m.x + m.w - 46, y: m.y + m.h - 130, w: 46, h: 130 };
+    zbBox = mainKind === 'main' ? ZoomTray.box(m.x, m.y, 3) : null;   // (names keep clear of it)
   }
   const ICON_GROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4M6 14H2v-4M14 2l-5 5M2 14l5-5"/></svg>';
   const ICON_SHRINK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7H9V3M3 9h4v4M9 7l5-5M7 9l-5 5"/></svg>';
@@ -8393,14 +8396,11 @@ const SolPage = (()=>{
     const ax = pan[0] + (sx - cx)/k0, ay = pan[1] - (sy - cy)/k0;     // the AU point under the finger
     zoom = z; pan = clampPan(z, [ax - (sx - cx)/k1, ay + (sy - cy)/k1]); }
   const kOf = (r, z) => (Math.min(r.w, r.h)/2 - 8)/reachAt(z);
-  // 7.90: + greyed out all the way in, − all the way out (where they're heading, mid-glide)
-  function zoomButtons(){ const z = anim ? anim.z1 : zoom;
-    zIn.disabled = z >= STEPS - 1e-3; zOut.disabled = z <= 1e-3; }
-  zb.addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if(!b || b.disabled) return; anim = null;
-    if(b.dataset.z === 'in') easeTo(Math.floor(zoom + 1e-6) + 1, pan);
-    else if(b.dataset.z === 'out') easeTo(Math.ceil(zoom - 1e-6) - 1, pan);
-    else easeTo(0, [0, 0], 600);
-    zoomButtons(); });
+  /** 7.91: a tap on the zoom tray (+ greyed out all the way in, − all the way out, as the picker's) */
+  function trayTap(key){ anim = null;
+    if(key === 'in'){ if(zoom < STEPS - 1e-3) easeTo(Math.floor(zoom + 1e-6) + 1, pan); }
+    else if(key === 'out'){ if(zoom > 1e-3) easeTo(Math.ceil(zoom - 1e-6) - 1, pan); }
+    else easeTo(0, [0, 0], 600); }
   fullB.addEventListener('click', ()=>{ solo = !solo; FX.clear(); layout(); draw(true); });
 
   /* ── drawing ── */
@@ -8433,7 +8433,7 @@ const SolPage = (()=>{
       else { g.fillStyle = `rgb(${c})`; g.beginPath(); g.arc(x, y, dr, 0, Math.PI*2); g.fill(); }
       const rad = Math.max(dr, tr); placed.push({ x: x - rad, y: y - rad, w: 2*rad, h: 2*rad }); items.push({ n, x, y, rad }); }
     if(big){ placed.push({ x: r.x + r.w - 46, y: r.y, w: 46, h: 44 });        // the full-screen button
-      if(!zb.hidden && zbBox) placed.push(zbBox); }                           // the zoom buttons
+      if(zbBox) placed.push(zbBox); }                                         // the zoom tray
     // zoomed in: the whole system in a corner, the part in view outlined (tap to go there)
     inset = null;
     if(big && z > 0.05){ const s = Math.max(70, Math.min(116, Math.min(r.w, r.h)*0.3)), ix = r.x + 8, iy = r.y + r.h - s - 8, ki = (s/2 - 4)/R_FULL, icx = ix + s/2, icy = iy + s/2;
@@ -8531,6 +8531,20 @@ const SolPage = (()=>{
     g.textAlign = 'left';
   }
 
+  /* 7.91: the time-lapse kept in proportion to the zoom — zoomed in on smaller orbits, slower; out, faster. A planet's
+     orbit takes (its size)^1.5 (Kepler), so the speed goes as (the view's reach)^1.5: the outermost orbit in view
+     always takes about as long to go round as Pluto's does in the whole system (1 year per second: about 4 minutes).
+     The change eases in over about 2 s (no snapping). The views that don't zoom run at their speed as set. */
+  // (a critically damped spring on the log of the multiplier: starts and stops gently, settled in about 2 s)
+  let scaleLog = 0, scaleV = 0, scaleT = 0; const SPRING = 3;
+  function speedScale(now){
+    const want = mainKind === 'main' ? 1.5*Math.log(reachAt(zoom)/R_FULL) : 0; let dt = Math.min(0.1, Math.max(0, (now - (scaleT || now))/1000)); scaleT = now;
+    if(!tc.playing){ scaleLog = want; scaleV = 0; }                     // (paused: nothing to ease)
+    else { while(dt > 0){ const h = Math.min(dt, 1/120); scaleV += (SPRING*SPRING*(want - scaleLog) - 2*SPRING*scaleV)*h; scaleLog += scaleV*h; dt -= h; }
+      if(Math.abs(want - scaleLog) < 0.002 && Math.abs(scaleV) < 0.01){ scaleLog = want; scaleV = 0; } }
+    if(scaleLog !== want) fxBusy = true;
+    tc.setScale(Math.exp(scaleLog));
+  }
   function draw(force){
     if(!lay) return;
     stepAnim(); fxBusy = false;
@@ -8542,7 +8556,11 @@ const SolPage = (()=>{
       frameBox(r); g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip();
       if(kind === 'main') drawMain(r, P, big, now); else if(kind === 'inner') drawInner(r, P, t, big); else drawSide(r, P, kind === 'wide', big, now);
       g.restore(); });
-    zoomButtons();
+    // 7.91: the zoom tray, upper left of the main view (from above, zoomable)
+    trayHits = null;
+    if(S[0] === 'main'){ const m = R[0], z = anim ? anim.z1 : zoom;
+      trayHits = ZoomTray.draw(g, m.x, m.y, [{ key: 'in', dim: z >= STEPS - 1e-3 }, { key: 'out', dim: z <= 1e-3 }, { key: 'reset' }]); }
+    speedScale(now);
     if(tc.playing || Date.now() - lastDraw > 900 || force) tc.paint();
     lastDraw = Date.now();
   }
@@ -8569,12 +8587,13 @@ const SolPage = (()=>{
     if(gest.pinch && ptrs.size >= 2){ const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
       zoomAbout(gest.z0 + STEPS*Math.log(d/gest.d0)/Math.log(R_FULL/R_MERC), (a.x + b.x)/2, (a.y + b.y)/2); kick(); return; }
     if(Math.hypot(e.clientX - gest.x, e.clientY - gest.y) >= TAP_SLOP) gest.moved = true;
-    if(gest.moved && zoomable() && zoom >= 1 - 1e-6 && inR(m, gest.x, gest.y) && !(inset && inR({ x: inset.x, y: inset.y, w: inset.s, h: inset.s }, gest.x, gest.y))){
+    if(gest.moved && zoomable() && zoom >= 1 - 1e-6 && inR(m, gest.x, gest.y) && !(zbBox && inR(zbBox, gest.x, gest.y)) && !(inset && inR({ x: inset.x, y: inset.y, w: inset.s, h: inset.s }, gest.x, gest.y))){
       const k = kOf(m, zoom); anim = null; pan = clampPan(zoom, [gest.pan0[0] - (e.clientX - gest.x)/k, gest.pan0[1] + (e.clientY - gest.y)/k]); kick(); } });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest;
     if(ptrs.size === 0) gest = null; else if(gs && gs.pinch){ const [p] = [...ptrs.values()]; gest = { pinch: false, moved: true, pan0: pan.slice(), x: p.x, y: p.y }; }
     if(e.type !== 'pointerup' || !gs || gs.pinch || gs.moved) return;
     const x = e.clientX, y = e.clientY;
+    if(trayHits){ const k = Object.keys(trayHits).find(k => Math.hypot(x - trayHits[k].x, y - trayHits[k].y) <= trayHits[k].r); if(k){ trayTap(k); return; } }
     if(inset && mainKind === 'main' && inR({ x: inset.x, y: inset.y, w: inset.s, h: inset.s }, x, y)){   // the inset: go there
       easeTo(zoom, [(x - inset.cx)/inset.k, -(y - inset.cy)/inset.k], 500); return; }
     const i = lay.R.findIndex(r => inR(r, x, y)); if(i > 0) swap(i); };
@@ -8597,7 +8616,7 @@ const SolPage = (()=>{
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The inner planets from above">${parts.join('')}</svg>`;
   }
   return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; },
-    /** test hooks */ get state(){ return { slots: slots(), zoom, pan: pan.slice(), solo, rects: lay && lay.R, inset, fx: FX.size, fxBusy }; }, swap, easeTo };
+    /** test hooks */ get state(){ return { scale: Math.exp(scaleLog), slots: slots(), zoom, pan: pan.slice(), solo, rects: lay && lay.R, inset, fx: FX.size, fxBusy }; }, swap, easeTo };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
