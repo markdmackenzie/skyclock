@@ -488,6 +488,16 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 #testBar .tcGrid button{padding:5px 0;font-size:13px;border-color:transparent;background:none}
 #testBar .tcGrid button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar .tcGrid button.today{border-color:rgba(255,255,255,0.35)}
+#testBar .tcHead .tcBack{display:none}
+#testBar .tcHead.my .tcBack{display:inline-flex} #testBar .tcHead.my .tcStep,#testBar .tcHead.my .tcX{display:none}   /* 7.53: the month-and-year layer */
+#testBar .tcMY{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
+#testBar .tcMY button{font-size:16px;height:32px;padding:0 14px}
+#testBar .tcMY button.on{border-color:rgba(255,201,60,0.9);color:#ffc93c}
+#testBar .tcYearCols{display:flex;justify-content:center;gap:10px}
+#testBar .tcCol{display:flex;flex-direction:column;gap:2px;height:168px;width:64px;overflow-y:auto;overscroll-behavior:contain;padding:2px;border-radius:10px;background:rgba(255,255,255,0.05);scrollbar-width:none}
+#testBar .tcCol::-webkit-scrollbar{display:none}
+#testBar .tcCol button{flex:none;height:30px;font-size:16px;border-color:transparent;background:none}
+#testBar .tcCol button.on{background:rgba(255,201,60,0.9);color:#111}
 #testBar .tcYears{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;font-size:16px}
 #testBar .tcYears span{min-width:52px;text-align:center}
 #testBar .tcMonths{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
@@ -1097,7 +1107,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.52 · 2026-12-16';
+const BUILD = '7.53 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10071,6 +10081,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.53', ['Test bench date: the calendar stays open while you pick a day; tap its title for a month-and-year chooser (the month from a grid, the year from two columns — its first two digits and its last two) and Back; ✕ sets the date.']],
   ['7.52', ['Test bench: a SHOW row of switches — Weather (on), Labels and Daylight stars (off).']],
   ['7.51', ['Daylight stars and Labels start off in the test bench, and the time-lapse starts at 1 minute per second.', 'Test bench: the date, its dial, the time and its dial now share one row; the time-lapse row starts with TIME-LAPSE, and its wheel is the same size as the time dial, lined up under it.']],
   ['7.50', ['Test bench speed: the units are now minutes, hours and days (up to 30 days a second).']],
@@ -12216,7 +12227,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <button id="tbDateB" class="tbDTb" aria-label="Date — tap to choose">—</button><canvas id="tbDateS" class="tbStrip" aria-label="Slide to change the date (about two months across)"></canvas>
       <button id="tbTimeB" class="tbDTb" aria-label="Time — tap to set">—</button><canvas id="tbTimeS" class="tbStrip" aria-label="Slide to change the time (a day across)"></canvas></div>
     <div id="tbCal" class="tbCal" role="dialog" aria-label="Choose a date" hidden>
-      <div class="tcHead"><button data-cd="-1" aria-label="Previous">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" aria-label="Next">›</button><button id="tcX" class="tcX" aria-label="Close">✕</button></div>
+      <div class="tcHead"><button id="tcBack" class="tcBack" aria-label="Back to the calendar">‹ Back</button><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button id="tcTitle" class="tcTitle"></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button id="tcX" class="tcX" aria-label="Set this date">✕</button></div>
       <div id="tcBody"></div></div>
     <div id="tbPaneTime">
       <div class="tbRow tbLights"><button id="tbNow">Now</button><span class="tbDiv"></span>
@@ -12351,35 +12362,49 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   timeB.addEventListener('click', ()=>{
     const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
     AlarmPage.pickTime(w.h*60 + w.m, mins => { manual(); goTo(Time.localMidnight(tz(), base) + mins*60000); if(was) play(); }); });
-  // the date: a month calendar; its title opens months and years (picking one goes back to the days, to pick the day)
-  let calY = 0, calM = 0, calView = 'days';
-  function openCal(){ const w = Time.wall(tz(), sim ? nowMs() : Date.now()); calY = w.y; calM = w.mo; calView = 'days'; calEl.hidden = false; drawCal(); requestLayout(); }
-  function closeCal(){ calEl.hidden = true; requestLayout(); }
+  // 7.53: THE DATE — a month calendar: ‹ › step the months, a tap picks the day (and stays open); the title lays a
+  // month-and-year chooser over it (the month: a 4×3 grid; the year: two columns — its first two digits and its last
+  // two), with Back to the calendar; ✕ sets the chosen date and closes.
+  let dY = 0, dM = 0, dD = 1, calView = 'days', mySub = 'month';
+  const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  function openCal(){ const w = Time.wall(tz(), sim ? nowMs() : Date.now()); dY = w.y; dM = w.mo; dD = w.d; calView = 'days'; calEl.hidden = false; drawCal(); requestLayout(); }
+  function setFromCal(){
+    const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
+    const ymd = `${String(dY).padStart(4, '0')}-${String(dM + 1).padStart(2, '0')}-${String(dD).padStart(2, '0')}`, t = atLocal(ymd, w.h*60 + w.m);
+    if(t != null && !(w.y === dY && w.mo === dM && w.d === dD)){ manual(); goTo(t + w.s*1000); if(was) play(); } }   // (same day: nothing changes — Now stays Now)
+  function closeCal(set){ if(set) setFromCal(); calEl.hidden = true; requestLayout(); }
+  function col(cls, from, to, cur, fmt){   // a column to scroll and tap (the year's halves)
+    let h = `<div class="tcCol ${cls}">`; for(let v = from; v <= to; v++) h += `<button data-${cls}="${v}" class="${v === cur ? 'on' : ''}">${fmt(v)}</button>`; return h + '</div>'; }
   function drawCal(){
-    const w = Time.wall(tz(), sim ? nowMs() : Date.now()), tw = Time.wall(tz(), Date.now()), title = $b('#tcTitle'), body = $b('#tcBody');
+    const tw = Time.wall(tz(), Date.now()), title = $b('#tcTitle'), body = $b('#tcBody'), head = calEl.querySelector('.tcHead');
+    head.classList.toggle('my', calView === 'my');
     if(calView === 'days'){
-      title.textContent = `${Cal.MONTHS[calM]} ${calY}`; title.setAttribute('aria-label', 'Choose the month and year');
-      const lead = new Date(Date.UTC(calY, calM, 1)).getUTCDay(), n = new Date(Date.UTC(calY, calM + 1, 0)).getUTCDate();
+      title.textContent = `${Cal.MONTHS[dM]} ${dY}`; title.setAttribute('aria-label', 'Choose the month and year');
+      const lead = new Date(Date.UTC(dY, dM, 1)).getUTCDay(), n = dim(dY, dM);
       let h = '<div class="tcWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="tcGrid">';
       for(let i = 0; i < lead; i++) h += '<span></span>';
-      for(let d = 1; d <= n; d++) h += `<button data-day="${d}" class="${w.y === calY && w.mo === calM && w.d === d ? 'on' : ''}${tw.y === calY && tw.mo === calM && tw.d === d ? ' today' : ''}">${d}</button>`;
+      for(let d = 1; d <= n; d++) h += `<button data-day="${d}" class="${d === dD ? 'on' : ''}${tw.y === dY && tw.mo === dM && tw.d === d ? ' today' : ''}">${d}</button>`;
       body.innerHTML = h + '</div>';
     } else {
-      title.textContent = String(calY); title.setAttribute('aria-label', 'Back to the days');
-      body.innerHTML = '<div class="tcYears"><button data-yd="-10">− 10 years</button><button data-yd="10">+ 10 years</button></div><div class="tcMonths">'   // (‹ › above step a year)
-        + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === calM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>';
+      title.textContent = 'Month and year'; title.setAttribute('aria-label', 'Month and year');
+      let h = `<div class="tcMY"><button data-sub="month" class="${mySub === 'month' ? 'on' : ''}">${Cal.MONTHS[dM]}</button><button data-sub="year" class="${mySub === 'year' ? 'on' : ''}">${dY}</button></div>`;
+      if(mySub === 'month') h += '<div class="tcMonths">' + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === dM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>';
+      else h += '<div class="tcYearCols">' + col('cc', 16, 25, Math.floor(dY/100), v => String(v)) + col('yy', 0, 99, dY % 100, v => String(v).padStart(2, '0')) + '</div>';
+      body.innerHTML = h;
+      body.querySelectorAll('.tcCol .on').forEach(b => b.scrollIntoView({ block: 'center' }));
     } }
-  dateB.addEventListener('click', ()=> calEl.hidden ? openCal() : closeCal());
+  dateB.addEventListener('click', ()=> calEl.hidden ? openCal() : closeCal(false));
   calEl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
-    if(b.id === 'tcX'){ closeCal(); return; }
-    if(b.id === 'tcTitle'){ calView = calView === 'days' ? 'months' : 'days'; drawCal(); return; }
-    if(b.dataset.cd){ const d = +b.dataset.cd; if(calView === 'days'){ calM += d; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } } else calY += d; calY = Math.max(1600, Math.min(2500, calY)); drawCal(); return; }
-    if(b.dataset.yd){ calY = Math.max(1600, Math.min(2500, calY + +b.dataset.yd)); drawCal(); return; }
-    if(b.dataset.mo){ calM = +b.dataset.mo; calView = 'days'; drawCal(); return; }   // back to the days, to pick the day
-    if(b.dataset.day){ const base = sim ? nowMs() : Date.now(), w = Time.wall(tz(), base), was = playing;
-      const ymd = `${calY}-${String(calM + 1).padStart(2, '0')}-${String(+b.dataset.day).padStart(2, '0')}`, t = atLocal(ymd, w.h*60 + w.m);
-      if(t != null){ manual(); goTo(t + w.s*1000); if(was) play(); } closeCal(); } });
-  Esc.on(calEl, ()=> !calEl.hidden, closeCal);
+    if(b.id === 'tcX'){ closeCal(true); return; }                                       // ✕ sets the date
+    if(b.id === 'tcBack'){ calView = 'days'; drawCal(); return; }
+    if(b.id === 'tcTitle'){ if(calView === 'days'){ calView = 'my'; mySub = 'month'; drawCal(); } return; }
+    if(b.dataset.cd){ dM += +b.dataset.cd; if(dM < 0){ dM = 11; dY--; } if(dM > 11){ dM = 0; dY++; } dY = Math.max(1600, Math.min(2599, dY)); dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
+    if(b.dataset.sub){ mySub = b.dataset.sub; drawCal(); return; }
+    if(b.dataset.mo){ dM = +b.dataset.mo; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
+    if(b.dataset.cc){ dY = +b.dataset.cc*100 + dY % 100; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
+    if(b.dataset.yy){ dY = Math.floor(dY/100)*100 + +b.dataset.yy; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
+    if(b.dataset.day){ dD = +b.dataset.day; drawCal(); return; } });                // a day: picked, still open
+  Esc.on(calEl, ()=> !calEl.hidden, ()=> calView === 'my' ? (calView = 'days', drawCal()) : closeCal(true));
   // hands: no second hand while time runs or is dragged; no minute hand while the date moves or time runs fast
   const held = { date:false, hour:false }; let scrubTimer = null, scrubKind = null;
   function updateHands(){

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-16
 
+**7.53**
+- Test bench date: the calendar stays open while you pick a day; tap its title for a month-and-year chooser (the month from a grid, the year from two columns — its first two digits and its last two) and Back; ✕ sets the date.
+
 **7.52**
 - Test bench: a SHOW row of switches — Weather (on), Labels and Daylight stars (off).
 
