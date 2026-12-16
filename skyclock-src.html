@@ -1011,7 +1011,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.08 · 2026-12-15';
+const BUILD = '7.09 · 2026-12-15';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5087,13 +5087,13 @@ const AstroPanel = (()=>{
       let len = '—';
       if(d.polar==='day') len = '24 h'; else if(d.polar==='night') len = '0 h';
       else if(d.rise!=null && d.set!=null){ const m = Math.round(((d.set-d.rise+86400000)%86400000)/60000); len = `${Math.floor(m/60)} h ${m%60} min`; }
-      parts.push(sec(`<div class="ssTap">${hdr(ICONS.sun(), 'Sun', sub('sun', sunEq.ra, sunEq.dec))}</div>` + grid([
+      parts.push(sec(hdr(ICONS.sun(), 'Sun', sub('sun', sunEq.ra, sunEq.dec)) + grid([   // 7.09: no way into the solar system yet (Marco: later)
         ['Rise', d.polar==='day' ? 'Up all day' : d.polar==='night' ? 'Down all day' : f(d.rise), 'Set', d.polar ? '—' : f(d.set)],
         ['Transit', f(d.noon), 'Max altitude', deg(d.noonAlt)],
         ['Altitude', alt(st.sun.alt), 'Azimuth', azs(st.sun.az)],
         ['Day length', len, 'Sky', Astro.phaseName(st.sun.alt)],
         ['Civil dawn', f(d.dawn), 'Civil dusk', f(d.dusk)],
-        ['Distance', fmtDistance(sunEq.distKm)] ]) + '<div class="issMapHint ssTap" style="padding:6px 0 2px">Tap for the solar system</div>'));   // 6.98
+        ['Distance', fmtDistance(sunEq.distKm)] ])));
     }
     // ── Moon
     if(!only || only === 'moon'){
@@ -7301,10 +7301,10 @@ const IssMap = (()=>{
     const w = Time.wall(tz, t0); let tb = t0 + ((60 - w.m)*60 - w.s)*1000, h = (w.h + 1) % 24; const out = [];
     for(; tb <= t1; tb += 3600000, h = (h + 1) % 24) out.push({ t: tb, big: h % 3 === 0 }); return out; }
   /** a tick across the path at time tt: P(lat, lon) → [x, y, …]; len in px; skip(p) to leave one out */
-  function tick(g, tt, P, len, skip){ const a = ISS.sub(tt - 20000), b = ISS.sub(tt + 20000), m = ISS.sub(tt); if(!a || !b || !m) return;
-    const pa = P(a[0], a[1]), pb = P(b[0], b[1]), pm = P(m[0], m[1]); if(skip && skip(pm)) return;
-    let dx = pb[0] - pa[0], dy = pb[1] - pa[1]; const n = Math.hypot(dx, dy); if(!n || n > 200) return; dx /= n; dy /= n;
-    g.beginPath(); g.moveTo(pm[0] - dy*len, pm[1] + dx*len); g.lineTo(pm[0] + dy*len, pm[1] - dx*len); g.stroke(); }
+  /** 7.09: an hour marker — a heavy dot on the path at time tt, radius r (the line's width: twice as wide as the line);
+      skip(p) to leave one out */
+  function dot(g, tt, P, r, skip){ const m = ISS.sub(tt); if(!m) return; const p = P(m[0], m[1]); if(skip && skip(p)) return;
+    g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI*2); g.fill(); }
   /** the map into canvas context g at x, y, w × h (CSS px) */
   /** c: the longitude at the map's centre (0: the usual Greenwich-centred map; 6.78: the tracker can follow the ISS) */
   function draw(g, x, y, w, h, t, c = 0){
@@ -7318,7 +7318,7 @@ const IssMap = (()=>{
     for(let la = -60; la <= 60; la += 30){ const b = P(la, 0)[1]; g.strokeStyle = la ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(x, b); g.lineTo(x + w, b); g.stroke(); }
     const lw = Math.max(1.2, w/320); g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = 'rgba(255,201,60,0.92)'; g.lineWidth = lw; line(g, track(t, t + ORBIT, P));   // 6.79: one orbit — from now, the next one only
-    for(const hh of hours(t, t + ORBIT)) tick(g, hh.t, P, (hh.big ? 5 : 3)*Math.max(1, w/360), null);   // 6.82: a tick at each hour
+    g.fillStyle = 'rgba(255,201,60,0.95)'; for(const hh of hours(t, t + ORBIT)) dot(g, hh.t, P, lw, null);   // 7.09: a dot at each hour
     const loc = State.loc; if(loc){ const [hx, hy] = P(loc.lat, loc.lon), r = Math.max(3, w/150);   // you
       g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = Math.max(1, r*0.35); g.beginPath(); g.arc(hx, hy, r, 0, Math.PI*2); g.fill(); g.stroke(); }
     const s = ISS.sub(t); if(s){ const [ix, iy] = P(s[0], s[1]), r = Math.max(6, w/42);                    // the station now
@@ -7330,14 +7330,15 @@ const IssMap = (()=>{
     const r = cv.getBoundingClientRect(); if(r.width < 20) return;
     const d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
     if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
-    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); draw(g, 0, 0, r.width, r.height, nowMs()); }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+    const t = nowMs(), s = ISS.sub(t); draw(g, 0, 0, r.width, r.height, t, s ? s[1] : 0); }   // 7.09: the station stays in the middle; the map moves behind it
   const all = ()=> document.querySelectorAll('canvas.issMap');
   setInterval(()=>{ for(const cv of all()) if(cv.offsetParent) paint(cv); }, 1000);
   new MutationObserver(()=>{ for(const cv of all()) if(!cv.dataset.p && cv.offsetParent){ cv.dataset.p = 1; paint(cv); } })
     .observe(document.body, { childList:true, subtree:true });
   // a tap on the map opens the full tracker (pointerup: the first tap on iOS must act)
   Tap.on('canvas.issMap', ()=> IssPage.open());   // 7.05
-  return { draw, paint, hours, tick, track, ORBIT, html: '<canvas class="issMap" aria-label="ISS ground track — tap for the full tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
+  return { draw, paint, hours, dot, track, ORBIT, html: '<canvas class="issMap" aria-label="ISS ground track — tap for the full tracker"></canvas><div class="issMapHint">Tap the map for the tracker</div>' };
 })();
 
 /* 6.96: TIME CONTROL — shared by the trackers. Collapsed it is one chip ("Now · Time travel", or the date being shown);
@@ -7425,7 +7426,7 @@ const IssPage = (()=>{
   //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it.
   // 6.82: 'free' — drag the globe or the map; both turn together (one centre longitude for both views, in every mode)
   let mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home', freeLon = null;
-  // 6.87: tilt — pull the globe down or push it up (any mode), as in the location picker: up to 23.5° either way, with a
+  // 6.87: tilt — pull the globe down or push it up (7.09: with the hand chosen), as in the location picker: up to 23.5° either way, with a
   // 4° notch at level that holds it there for a moment (and a bump on a phone that can)
   const TILT_MAX = 23.5, NOTCH = 4; let tiltV = 0, tilt = 0, notchHeld = true;
   function setTiltV(v){ tiltV = Math.max(-(TILT_MAX + NOTCH), Math.min(TILT_MAX + NOTCH, v)); const a = Math.abs(tiltV), held = a <= NOTCH;
@@ -7489,8 +7490,6 @@ const IssPage = (()=>{
     // 6.90: no halo — the globe clipped at its edge, with a thin atmosphere line (a hairline, a touch of glow just outside it)
     g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.clip();
     g.drawImage(gc, cx - S/dpr/2, cy - S/dpr/2, S/dpr, S/dpr); g.restore();
-    { const at = g.createRadialGradient(cx, cy, R*0.995, cx, cy, R*1.018); at.addColorStop(0, 'rgba(150,190,255,0.55)'); at.addColorStop(1, 'rgba(150,190,255,0)');
-      g.fillStyle = at; g.beginPath(); g.arc(cx, cy, R*1.018, 0, Math.PI*2); g.arc(cx, cy, R*0.995, 0, Math.PI*2, true); g.fill(); }
     const l0 = cLon*DEG, f0 = tq*DEG, sf0 = Math.sin(f0), cf0 = Math.cos(f0);       // orthographic, centred on (tilt, cLon)
     const P = (la, lo) => { const a = la*DEG, b = lo*DEG - l0, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b);
       return [cx + R*ca*Math.sin(b), cy - R*(cf0*sa - sf0*ca*cb), sf0*sa + cf0*ca*cb]; };
@@ -7502,10 +7501,10 @@ const IssPage = (()=>{
         if(on || prevOn){ pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pen = on; } else pen = false; }
       g.stroke(); };
     g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(255,201,60,0.5)'; g.lineWidth = lw; g.setLineDash([0.01, lw*3.2]); run(false); g.setLineDash([]);
+    g.strokeStyle = 'rgba(150,150,150,0.85)'; g.lineWidth = lw; g.setLineDash([0.01, lw*3.2]); run(false); g.setLineDash([]);   // 7.09: medium grey round the back
     g.strokeStyle = 'rgba(255,201,60,0.95)'; g.lineWidth = lw; run(true);
-    g.strokeStyle = 'rgba(255,201,60,0.95)'; g.lineWidth = Math.max(1.2, lw*0.8);
-    for(const hh of IssMap.hours(t, t + ORB)) IssMap.tick(g, hh.t, P, (hh.big ? 7 : 4.5)*Math.max(1, R/170), p => p[2] < 0);   // hour ticks (near side)
+    g.fillStyle = 'rgba(255,201,60,0.95)';
+    for(const hh of IssMap.hours(t, t + ORB)) IssMap.dot(g, hh.t, P, lw, p => p[2] < 0);   // 7.09: a heavy dot (twice the line's width) at each hour, near side
     { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
       if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
       g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(h[0], h[1], r, 0, Math.PI*2); g.fill(); g.stroke(); } }
@@ -7538,14 +7537,25 @@ const IssPage = (()=>{
   cv.addEventListener('pointerdown', e => { if(!lay) return;
     const onGlobe = Math.hypot(e.clientX - lay.gx, e.clientY - lay.gy) <= lay.gr*1.05,
           onMap = e.clientX >= lay.mx && e.clientX <= lay.mx + lay.mw && e.clientY >= lay.my && e.clientY <= lay.my + lay.mh;
-    if(!onGlobe && !(onMap && mode === 'free')) return;                               // the globe tilts in any mode; turning needs the hand
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: freeLon, tv: tiltV, globe: onGlobe, per: onGlobe ? 1/(lay.gr*DEG) : 360/lay.mw };
+    if(!onGlobe && !(onMap && mode === 'free')) return;                               // 7.09: dragging (turn and tilt) needs the hand; a tap on the globe brings you home
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: freeLon, tv: tiltV, globe: onGlobe, moved: false, per: onGlobe ? 1/(lay.gr*DEG) : 360/lay.mw };
     try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
   cv.addEventListener('pointermove', e => { if(!drag || e.pointerId !== drag.id) return;
-    if(mode === 'free') freeLon = ((drag.lon - (e.clientX - drag.x)*drag.per) % 360 + 540) % 360 - 180;
-    if(drag.globe) setTiltV(drag.tv + (e.clientY - drag.y)/(lay.gr*DEG));          // pull down → tilt toward the north (as the picker)
+    if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= TAP_SLOP) drag.moved = true;
+    if(mode !== 'free') return;
+    freeLon = ((drag.lon - (e.clientX - drag.x)*drag.per) % 360 + 540) % 360 - 180;
+    if(drag.globe) setTiltV(drag.tv + (e.clientY - drag.y)/(lay.gr*DEG));          // pull down → tilt toward the north (as the picker; with the hand only)
     kick(); });
-  const end = e => { if(drag && e.pointerId === drag.id) drag = null; };
+  const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
+    if(e.type === 'pointerup' && d.globe && !d.moved) home(); };
+  /** 7.09: a tap on the globe — you back in the middle, the globe level (Earth lock), gliding there */
+  function home(){
+    if(mode !== 'home' && shown != null) glide = { from: shown, t0: performance.now() };
+    const tv0 = tiltV, t0 = performance.now();
+    mode = 'home'; Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', false);
+    const step = ()=>{ const p = Math.min(1, (performance.now() - t0)/600), e = 1 - Math.pow(1 - p, 3);
+      tiltV = tv0*(1 - e); setTiltV(tiltV); draw(); if((glide || p < 1) && page.isOpen) requestAnimationFrame(step); };
+    requestAnimationFrame(step); }
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   const page = makePage({ el, closeBtn: $('ipClose'), layout, draw: ()=>{ draw(); tc.paint(); }, idleMs: 500, busy: ()=> tc.playing,   // 7.05
     onOpen: ()=>{ tabUI(); cv.classList.toggle('drag', mode === 'free'); tc.reset(); }, ready: icons });
@@ -7615,7 +7625,7 @@ const GalPage = (()=>{
     if(tc.playing || Date.now() - lastDraw > 900) tc.paint(); lastDraw = Date.now(); }
   const page = makePage({ el, closeBtn: $('gpClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing, onOpen: ()=> tc.reset() });   // 7.05
   // a tap on the moon strip (the Jupiter card, the panel) opens it
-  Tap.on('.galStrip', ()=> open(), el);   // 7.05
+  Tap.on('.galStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; } };
 })();
 
@@ -7700,7 +7710,7 @@ const EmPage = (()=>{
     lastDraw = Date.now();
   }
   const page = makePage({ el, closeBtn: $('emClose'), layout, draw, idleMs: 1000, busy: ()=> tc.playing, onOpen: ()=> tc.reset() });   // 7.05
-  Tap.on('.emStrip', ()=> open(), el);   // 7.05
+  Tap.on('.emStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   /** the little picture in the Moon's card: the pair from above, the Sun to the left */
   let sid = 0;
   function svg(t){
@@ -7814,7 +7824,7 @@ const SolPage = (()=>{
   bar.querySelector('.ssLbl').addEventListener('click', ()=>{ labels = !labels; Store.set('ssLabels', labels); tabs(); draw(); });
   const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing || !!glide,   // 7.05
     onOpen: ()=>{ tc.reset(); orbits = null; tabs(); } });
-  Tap.on('.ssTap', ()=> open(), el);   // 7.05
+  Tap.on('.ssTap', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; } };
 })();
 
@@ -9770,6 +9780,10 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.09', ['Fixed: tapping the Jupiter moons or the Earth and Moon picture opened an empty browser tab instead of the tracker (since 7.05).',
+    'The ISS map in its card keeps the station in the middle; the map moves behind it.',
+    'ISS tracker: a tap on the globe brings you back to the middle, level; the globe tilts and turns only with the hand chosen; no blue band round the globe; the path round the back is grey; a dot marks each hour along the path.',
+    'The solar system link is gone from the Sun’s card for now.']],
   ['7.08', ['Behind the scenes: the location picker now draws its globe with the same code as every other globe (it had its own copy); the picture is identical, pixel for pixel.']],
   ['7.07', ['Full history: each day’s summary now says what got done that day, across all its kinds of work, instead of naming one thing.']],
   ['7.06', ['Fix: the day/night line on every globe was about 1.5° (six minutes) off — the globes now use the app’s one precise Sun, checked against an independent ephemeris to 0.01°. The ISS map’s twilight matches the globe’s; the small Meridian copies (style picker, weather thumbnails) use the clock’s own hand sizes; All clock styles darkens the status bar like the other pages.']],

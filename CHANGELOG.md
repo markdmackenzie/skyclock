@@ -6,6 +6,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *A big day. Added four astronomy trackers — the ISS, Jupiter's moons, the Earth and Moon, and the solar system — each with time travel and time-lapse; put NASA's real Moon on the clock; added the Arc face and new second hands and polish across many faces; added an About page, auto-dim and wiper settings, and a page of every clock style; then did a full code audit and consolidation — one copy of each piece of maths and drawing, dead code removed — which also fixed real bugs (the globes' day/night line was six minutes off; haptics that would have missed the iPhone app).*
 
+**7.09**
+- Fixed: tapping the Jupiter moons or the Earth and Moon picture opened an empty browser tab instead of the tracker (since 7.05).
+- The ISS map in its card keeps the station in the middle; the map moves behind it.
+- ISS tracker: a tap on the globe brings you back to the middle, level; the globe tilts and turns only with the hand chosen; no blue band round the globe; the path round the back is grey; a dot marks each hour along the path.
+- The solar system link is gone from the Sun’s card for now.
+
 **7.08**
 - Behind the scenes: the location picker now draws its globe with the same code as every other globe (it had its own copy); the picture is identical, pixel for pixel.
 
