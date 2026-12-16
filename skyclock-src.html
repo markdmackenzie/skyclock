@@ -475,6 +475,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 /* 7.42: the date and the time — a readout to tap over a strip to slide — and Now */
 #testBar .tbDT{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;margin:2px 0 8px}   /* 7.51: date · dial · time · dial */
 #testBar .tbDTb{font-size:15px;padding:3px 2px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
+#testBar .tbDTb .tbSl{display:inline-block;white-space:nowrap}   /* 7.61 */
 #testBar .tbDTb:hover,#testBar .tbDTb:active{background:rgba(255,255,255,0.08)}
 #testBar .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:ew-resize}
 #testBar .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
@@ -1129,7 +1130,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.60 · 2026-12-16';
+const BUILD = '7.61 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10074,6 +10075,7 @@ const Whimsy = (()=>{
 /* 6.07: what's new, newest first — shown after an update, for every build since the one the person had. Plain words for
    testers; a handful of recent builds is enough. */
 const CHANGES = [
+  ['7.61', ['Test bench: the date and time beside the wheels no longer shift as they change — the month, day, hour and AM/PM each hold a fixed space, and every digit is locked.']],
   ['7.60', ['Number wheels: digits 30% smaller (the rows and width shrink to suit).']],
   ['7.59', ['One number wheel everywhere: the alarm’s hours and minutes, the test bench’s time, year and time-lapse number are now the same control with the same look.', 'The number now sits exactly in the middle of the wheel’s gold band.', 'Date picker: the year shows as two big digit pairs, like the alarm’s time; tap either for its wheel.']],
   ['7.58', ['Date picker: the weekday letters row is gone, so the calendar is a little shorter.']],
@@ -12380,11 +12382,29 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   const DATE_SPAN = 60;                                                // days across the date strip
   /** the same time of day, n days on (clocks changing or not) */
   const daysOn = (t, n) => { const w = Time.wall(tz(), t); return Time.localMidnight(tz(), Time.localMidnight(tz(), t) + n*DAY + 12*3600e3) + (w.h*60 + w.m)*60000 + w.s*1000; };
+  // 7.61: nothing in the date or time moves as it changes — the month in a slot as wide as the widest month, the day
+  // and the hour in two-digit slots (right-aligned), AM/PM in a slot as wide as the wider of the two; every digit held
+  const slotW = {};                                  // text width of the widest of each set, measured in the button's own font
+  function widest(btn, key, list){
+    if(slotW[key]) return slotW[key];
+    const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; btn.appendChild(m);
+    let w = 0; for(const t of list){ m.textContent = t; w = Math.max(w, m.getBoundingClientRect().width); } m.remove();
+    return w > 0 ? (slotW[key] = Math.ceil(w + 1)) : 0; }
+  const slot = (w, html, al) => `<span class="tbSl" style="width:${w ? w + 'px' : 'auto'};text-align:${al}">${html}</span>`;
+  const dg2 = 'calc(2*var(--dgw,0.58em))';
+  function lockedDate(w){
+    const mo = Cal.MONTHS[w.mo].slice(0, 3), mw = widest(dateB, 'mo', Cal.MONTHS.map(m => m.slice(0, 3)));
+    return slot(mw, escHTML(mo), 'right') + ' ' + `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(String(w.d))}</span>, ` + fixedDigits(String(w.y)); }
+  function lockedTime(tm){
+    const m = /^(\d+)(:\d\d)(.*)$/.exec(tm); if(!m) return fixedDigits(tm);
+    const ap = m[3].trim(), apW = ap ? widest(timeB, 'ap', ['AM', 'PM', 'am', 'pm']) : 0;
+    return `<span class="tbSl" style="width:${dg2};text-align:right">${fixedDigits(m[1])}</span>${fixedDigits(m[2])}` + (ap ? ' ' + slot(apW, escHTML(ap), 'left') : ''); }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> { for(const k in slotW) delete slotW[k]; dateB.dataset.t = timeB.dataset.t = ''; });
   function paintDT(t){
     const w = Time.wall(tz(), t);
     const dt = `${Cal.MONTHS[w.mo].slice(0, 3)} ${w.d}, ${w.y}`, tm = Time.fmtTime(tz(), t);
-    if(dateB.dataset.t !== dt){ dateB.dataset.t = dt; dateB.innerHTML = fixedDigits(dt); }
-    if(timeB.dataset.t !== tm){ timeB.dataset.t = tm; timeB.innerHTML = fixedDigits(tm); }
+    if(dateB.dataset.t !== dt){ dateB.dataset.t = dt; dateB.innerHTML = lockedDate(w); }
+    if(timeB.dataset.t !== tm){ timeB.dataset.t = tm; timeB.innerHTML = lockedTime(tm); }
     strip(dateS, 'date', t); strip(timeS, 'time', t); }
   /** 7.43: a thumbwheel seen edge-on — ridges round a cylinder that turn with the value; no labels (plainer than 7.42's tape) */
   function strip(cv, kind, t){

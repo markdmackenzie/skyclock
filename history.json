@@ -4,6 +4,12 @@
 "summary": "",
 "builds": [
 {
+"build": "7.61",
+"items": [
+"Test bench: the date and time beside the wheels no longer shift as they change — the month, day, hour and AM/PM each hold a fixed space, and every digit is locked."
+]
+},
+{
 "build": "7.60",
 "items": [
 "Number wheels: digits 30% smaller (the rows and width shrink to suit)."
