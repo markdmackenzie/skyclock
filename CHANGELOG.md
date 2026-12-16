@@ -6,6 +6,13 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.*
 
+**7.90**
+- Solar system: views from above always in the square spots, edge-on views in the long ones — they trade places as you swap.
+- Title reads Solar system (not to scale); the view captions, scale notes and “To viewer” arrows are gone.
+- Initials in the small views (no names on the inner planets in the small square); in the zoomable view, full names, initials or none depending on the room at each zoom; a name that has to move fades out and back in.
+- Inner planets: the Moon a third closer to the Earth; names fixed under their planets (the Earth’s below the Moon’s orbit), so nothing jumps during a time-lapse.
+- + and − grey out at the ends of the zoom; each view remembers its own time-lapse speed.
+
 **7.89**
 - The solar system tracker, rebuilt and opened at last: tap the picture in the Sun’s card (in the panel, or after tapping the Sun in the sky).
 - Four views at once — the whole system from above (zoom in eight steps from Pluto’s orbit to Mercury’s, pinch, drag, a corner map of where you are), the inner planets from above with the Earth’s Moon, and two edge-on views like Jupiter’s view from Earth. Tap a small view to swap it into the main spot; one button shows a view alone.

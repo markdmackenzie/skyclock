@@ -1,5 +1,15 @@
 [
  {
+  "build": "7.90",
+  "items": [
+   "Solar system: views from above always in the square spots, edge-on views in the long ones — they trade places as you swap.",
+   "Title reads Solar system (not to scale); the view captions, scale notes and “To viewer” arrows are gone.",
+   "Initials in the small views (no names on the inner planets in the small square); in the zoomable view, full names, initials or none depending on the room at each zoom; a name that has to move fades out and back in.",
+   "Inner planets: the Moon a third closer to the Earth; names fixed under their planets (the Earth’s below the Moon’s orbit), so nothing jumps during a time-lapse.",
+   "+ and − grey out at the ends of the zoom; each view remembers its own time-lapse speed."
+  ]
+ },
+ {
   "build": "7.89",
   "items": [
    "The solar system tracker, rebuilt and opened at last: tap the picture in the Sun’s card (in the panel, or after tapping the Sun in the sky).",
