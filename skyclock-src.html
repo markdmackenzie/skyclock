@@ -582,7 +582,7 @@ body.bench-full #testBar,body.bench-full #handle{display:none !important}
 #tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));pointer-events:none;
   font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9);white-space:nowrap;line-height:32px;transition:top .2s ease}   /* 8.05: white by night, black by day (body.bench-day); the middle of the row's 32 px */
 body.bench-full #tbMini{display:block}
-body.bench-full.bench-stack #tbMini{top:calc(10px + var(--sat) + 36px)}   /* 8.05: when the date can't clear it on a narrow screen, it sits just under the row */
+body.bench-full.bench-stack #tbFsBar .tcState,body.bench-full.bench-stack #tbFsBar .tcTT{position:fixed;left:calc(12px + var(--sal));top:calc(10px + var(--sat) + 34px);transform:none;margin:0;white-space:nowrap;z-index:21}   /* 8.08: on a narrow screen the date (or TIME TRAVEL) drops under TEST BENCH, left-aligned with it; the TEST BENCH label and the buttons stay in the top row */
 /* 8.05: full screen — ONE row along the top: TEST BENCH at the left, the date (and time) centred, then ↻ ❚❚ Settings and the exit button
    to its right (the exit button is the last, in the corner). The time bar is the trackers' shared one; the exit button joins its row. */
 #tbFsBar{display:none;position:fixed;top:calc(10px + var(--sat));bottom:auto;left:calc(12px + var(--sal));right:calc(12px + var(--sar));width:auto;transform:none;padding:0;border:0;z-index:21}
@@ -1059,7 +1059,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.07 · 2026-12-16';
+const BUILD = '8.08 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6702,8 +6702,10 @@ const ClockStyles = (()=>{
   const PLATE_PAD = 7, PLATE_H = 22;
   function digitsPlate(widest, x, y){
     const w = fixedWidth(g, widest) + 2*PLATE_PAD*k, h = PLATE_H*k;
-    g.save(); g.globalAlpha = A; rrect(x - w/2, y + 0.7*k - h/2, w, h, 6*k, 'rgba(0,0,0,0.15)', '#4b4b4b');   // 8.07: 15 % black fill (was 50 %) g.restore();   // (+0.7 k: Oswald's digits sit a little below the line's middle)
-  }
+    g.save(); g.globalAlpha = A; rrect(x - w/2, y - h/2, w, h, 6*k, col(['#ffffff','#ffffff'], 0.14), col(['#ffffff','#1a1a1a'], 0.55));   // 8.08: the Arc face's box (white 14 %, a 55 % edge)
+    g.restore(); }
+  /** 8.08: the baseline that puts the digits' ink (not the em box) on the centre y. Measured on a reference reading, so it never moves as the time changes. */
+  function inkBase(g, y, ref){ const m = g.measureText(ref); return y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)/2; }
   /** 6.47: a smooth neon glow — many thin layers whose alphas add up to a soft falloff (it was 3 steps you could see)
       [width multiple, alpha] from the widest in; `peak` is the glow's strength next to the tube */
   const GLOW = (()=>{ const n = 14, out = []; let prev = 0;
@@ -6993,7 +6995,14 @@ const ClockStyles = (()=>{
       second(a){ stick(a, 80, 14, 0.6, ['#7cf29a','#1d8a3e'], 'butt'); },
       cap(){ g.strokeStyle = col(['#7cf29a','#1d8a3e']); g.lineWidth = 0.8*k; g.beginPath(); g.arc(cx, cy, 3.2*k, 0, Math.PI*2); g.stroke(); } },
     { id:'candy', name:'Candy', note:'Playful pastels, rounded hands', face:'SCCandy',
-      markers(){ numerals(N12, 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'] }); },
+      markers(){ numerals(N12.map(t => t === '7' ? '' : t), 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'] });
+        // 8.08: the 7 is a candy corn, upright at the numeral's spot: yellow tip, orange middle, cream base
+        const a = ang(7*30), x = cx + Math.cos(a)*82*k, y = cy + Math.sin(a)*82*k, H = 14*k, W = 5.2*k;
+        g.save(); g.globalAlpha = A; g.beginPath(); g.moveTo(x - W, y + H/2); g.lineTo(x, y - H/2); g.lineTo(x + W, y + H/2); g.closePath(); g.clip();
+        g.fillStyle = '#ffe66d'; g.fillRect(x - W, y - H/2, 2*W, H/3);
+        g.fillStyle = '#ffa43a'; g.fillRect(x - W, y - H/6, 2*W, H/3);
+        g.fillStyle = '#fff8ec'; g.fillRect(x - W, y + H/6, 2*W, H/2);
+        g.restore(); },
       hour(a){ stick(a, 46, 0, 7, '#ff6b8b'); }, minute(a){ stick(a, 72, 0, 5, '#5ec8f2'); },
       second(a){ stick(a, 92, 0, 1.5, '#f4f1ea'); lolly(a, 98, 7.2); }, cap(){ hub(5, '#ffffff'); hub(2.4, '#a78bfa'); } },   // 5.00: a swirl lollipop (6.20: its centre rides the dial's edge)
     { id:'celestial', name:'Celestial', note:'Stars, a crescent moon, Apollo in orbit',
@@ -7237,12 +7246,12 @@ const ClockStyles = (()=>{
       cap(){ hub(3.2, ['#f4f1ea','#1c1c1c']); hub(1.4, '#ff8a3d'); },
       // 5.04: with the labels awake, the time in digits just below the dial, in the numerals' colour
       after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
-        g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
+        g.fillStyle = col(['#f4f1ea','#151515']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${13*k}px Oswald, sans-serif`;   // 8.08: the Arc face's type
         const bR = AlarmBell.dialReach(), txt = `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`, plate = !!this.window;   // 8.06: Sundial has a plate behind the digits
         const ty = digitsY(txt, cy + Math.max(112*k, bR ? bR + 9*k : 0),   // 7.28: clear of any alarm bells outside the dial
           this.window ? null : { a: (w.h*60 + w.m + w.s/60)/4, len: 86, w: 7 }, plate);   // 8.03: on the dial when there's no room below
         if(plate) digitsPlate(txt, cx, ty);
-        fillFixed(g, txt, cx, ty); A = A0; } },   // 7.26: digits held in place
+        g.textBaseline = 'alphabetic'; fillFixed(g, txt, cx, inkBase(g, ty, '00:00')); A = A0; } },   // 7.26: digits held in place; 8.08: ink centred on the plate
     // ---- 4.92: digital faces (no hands: draw() is the whole face) ----
     { id:'led', name:'LED', note:'1970s red LED, with the Space Shuttle in orbit', digital:true, seconds:true,
       draw(w){ const hm = hhmm(w), on = '#ff3a1c';
@@ -7371,12 +7380,12 @@ const ClockStyles = (()=>{
       cap(){ hub(3, '#ff8a3d'); hub(1.1, 'rgba(0,0,0,0.35)'); },
       // with the labels awake, the time in digits just below the dial (in the chosen time format)
       after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
-        g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
+        g.fillStyle = col(['#f4f1ea','#151515']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${13*k}px Oswald, sans-serif`;   // 8.08: the Arc face's type
         const bR = AlarmBell.dialReach(), txt = TimeFmt.hm(w.h, w.m), widest = TimeFmt.hm(0, 0);   // 8.06: the plate fits the widest reading (12:00 AM, or 00:00), whatever the time
         const ty = digitsY(widest, cy + Math.max(112*k, bR ? bR + 9*k : 0),   // 7.28: clear of any alarm bells outside the dial
           { a: ((w.h % 12)*60 + w.m + w.s/60)/2, len: 58, w: 9 }, true);       // 8.03: on the dial when there's no room below
         digitsPlate(widest, cx, ty);
-        fillFixed(g, txt, cx, ty); A = A0; } })); }   // 7.26
+        g.textBaseline = 'alphabetic'; fillFixed(g, txt, cx, inkBase(g, ty, widest)); A = A0; } })); }   // 7.26; 8.08: ink centred on the plate
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
   ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
@@ -8021,6 +8030,7 @@ const TimeBar = (()=>{
     resetB.addEventListener('click', toNow);
     playM.addEventListener('click', ()=> o.onPlay());
     setB.addEventListener('click', ()=> o.onSettings());
+    tt.style.cursor = 'pointer'; tt.addEventListener('click', ()=> o.onSettings());   // 8.08: the words open the time-travel panel; only ▶ plays
     /** while playing: the buttons show, then fade after 3 s left alone */
     function wake(){ mini.classList.remove('calm'); clearTimeout(calmTO);
       if(o.playing()) calmTO = setTimeout(()=>{ if(o.playing()) mini.classList.add('calm'); }, 3000); }
@@ -9838,10 +9848,25 @@ const AlarmPage = (()=>{
     back.slice().reverse().forEach(([p, par, nx]) => par.insertBefore(p, nx && nx.parentNode === par ? nx : null));
     if(set) done(T); }
   function pickTime(mins, done){
+    fitAlarmSoon();
     tonly = done; editing = -1; if(W) wClose(); T = ((Math.round(mins) % 1440) + 1440) % 1440; draftDate = null; draftRep = null;
     el.classList.add('open', 'editing', 'tonly'); document.body.classList.add('ap-open');
     $('apTitle').textContent = 'TIME'; $('apSave').textContent = 'Set'; digital(); paint(); requestAnimationFrame(()=> paint()); }
+  /** 8.08: the alarm editor shrinks to fit the screen (a landscape phone is too short for it): a centred scale, never a scroll */
+  function fitAlarmEditor(){
+    const box = $('apBox'); if(!box) return;
+    box.style.transform = ''; box.style.maxHeight = '';
+    if(!el.classList.contains('open') || !el.classList.contains('editing')) return;
+    box.style.maxHeight = 'none';                                  // measure the natural height, not the scrolling cap
+    const vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = vv ? vv.width : innerWidth;
+    const s = Math.min(1, (H - 16)/box.offsetHeight, (W - 16)/box.offsetWidth);
+    if(s < 1) box.style.transform = `scale(${s.toFixed(3)})`;
+  }
+  const fitAlarmSoon = () => requestAnimationFrame(fitAlarmEditor);
+  addEventListener('resize', fitAlarmSoon); addEventListener('orientationchange', fitAlarmSoon);
+  if(window.visualViewport) visualViewport.addEventListener('resize', fitAlarmSoon);
   function showEdit(i){
+    fitAlarmSoon();
     editing = i; if(W) wClose(); el.classList.toggle('editing', i >= 0); cal.classList.remove('open'); $('apRep').classList.remove('open');
     if(i < 0) return;
     const a = Alarms.list[i]; T = a.h*60 + a.m; draftDate = a.date || null; draftRep = a.rep ? JSON.parse(JSON.stringify(a.rep)) : null; digital(); paint();
@@ -12874,8 +12899,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     <div id="tbDTHost"></div>
     <div id="tbPaneTime">
       <div class="tbRow tbLights">
-        <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button><span class="tbDiv"></span>
-        <button id="tbISS" title="An ISS pass: the next one you can see, or a made-up one if none is coming">ISS</button></div>
+        <button data-light="day">Day</button><button data-light="twilight">Twilight</button><button data-light="night">Night</button><button data-light="moon">Moonlit</button></div>
       <div class="tbRow tbShow"><span class="tbLapseL">SHOW</span>
         <label class="tbTog"><span>Weather</span><span class="apSw sm"><input type="checkbox" id="tbWxOn" role="switch"><span></span></span></label>
         <label class="tbTog"><span>Labels</span><span class="apSw sm"><input type="checkbox" id="tbLabels" role="switch"><span></span></span></label>
@@ -12996,7 +13020,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // 7.48: the speed — "1 day per second", the number and unit each a tap for a menu, a wheel beside them (SpeedCtl)
   let playing = false, lastTick = 0;
   // 7.69: the shared time-lapse row (the trackers use it too)
-  const lapse = LapseRow.make({ start: { n: 1, u: 'minute' }, onPlay: ()=> playing ? stop() : play(), onSpeed: ()=>{ updateHands(); show(); } });   // 7.51: starts at 1 minute per second
+  const lapse = LapseRow.make({ start: Store.get('tcSpd.bench', null) || { n: 1, u: 'minute' }, onPlay: ()=> playing ? stop() : play(),
+    onSpeed: ()=>{ Store.set('tcSpd.bench', lapse.spd.nu); updateHands(); show(); } });   // 7.51: starts at 1 minute per second; 8.08: the last speed chosen is kept
   const spd = lapse.spd; lapse.play.id = 'tbPlay'; $b('#tbLapseHost').replaceWith(lapse.el);
   const fitLapse = ()=> lapse.fit(dt.timeS);
   if(window.ResizeObserver) new ResizeObserver(fitLapse).observe(dt.timeS);
@@ -13058,23 +13083,6 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   Sim.showAll = !!Store.get('testShowAll', false); allSw.checked = Sim.showAll;
   allSw.addEventListener('change', ()=>{ Sim.showAll = allSw.checked; Store.set('testShowAll', Sim.showAll); Render.kick(); });
   setInterval(()=>{ if(!sim){ sync(Date.now()); show(); } else if(Sim.follow){ sync(nowMs()); show(); } else if(isFull) show(); }, 1000);
-  // Next ISS pass: just before the next pass you can see, then real time (each tap, the one after)
-  const issBtn = $b('#tbISS');
-  issBtn.addEventListener('click', ()=>{
-    const base = sim ? nowMs() : Date.now(); manual();
-    const p = ISS.nextPass(base + 90000);
-    // 8.03: none coming here (or none visible for days) — make one up, as the Animations menu does: in a dark sky (the
-    // next time the Sun is 12° down, if it's light now), rising 10 s later, alert and all
-    if(!p){ const loc = State.loc; if(!loc) return;
-      let t0 = base; for(let i = 0; i < 1440 && Astro.sunAltAz(t0, loc.lat, loc.lon).alt > -12; i++) t0 += 60000;
-      sim = true; Sim.t = t0; Sim.follow = { t0, w0: Date.now() }; sync(t0); apply();
-      State.now = nowMs(); ISS.demo(true); Render.kick();   // 8.04: anywhere — near the poles too
-      return; }
-    const target = p.start - 12000;   // 8.01: 12 s before (was 2 min) — the countdown starts at once
-    sim = true; Sim.t = target; Sim.follow = { t0: target, w0: Date.now() };
-    sync(target); apply();
-  });
-
   // ── weather
   const adj = $b('#tbWxPanel'), sel = $b('#tbWx');
   // 7.66: ADJUST (Fine-tune) — the temperature and every part of the weather on sliders. It always opens: on Live it
