@@ -249,12 +249,13 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
   font:500 11px/20px Oswald,sans-serif;letter-spacing:.2em;text-align:center}
 /* 6.96: the time control shared by the trackers. 7.69: the test bench's two rows (date · wheel · time · wheel · Now,
    then TIME-LAPSE · ▶ · speed) on a panel along the bottom; the look comes from .tbUI (the bench's own rules) */
+.pgDiv{position:absolute;z-index:1;background:rgba(255,255,255,0.16);pointer-events:none}   /* 8.04: between two views */
 .tc{position:absolute;left:50%;transform:translateX(-50%);z-index:2;width:min(460px, calc(100% - 16px));box-sizing:border-box;font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;   /* (the bench's own type) */
   
   background:var(--pill-bg);border:var(--pill-line);border-radius:16px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
 .tc .tcFull{display:none;position:relative}
 .tc.open .tcFull{display:block} .tc.open .tcMini{display:none}
-.tc:not(.open){padding:0 8px;background:none;border-color:transparent;box-shadow:none}   /* 7.70: folded: no wrapper; 7.75: as wide as the open panel, so its edges line up with it */
+.tc:not(.open){padding:0 8px;background:none;border-color:transparent;box-shadow:none;width:calc(100% - 16px)}   /* 8.04: folded, the page's width (the date centred on the screen, room for Settings) */   /* 7.70: folded: no wrapper; 7.75: as wide as the open panel, so its edges line up with it */
 .tcMini{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}   /* 7.74: one baseline; 7.75: Now or the date and time at the left edge, the TIME TRAVEL lockup at the right */
 .tcLock{display:flex;align-items:baseline;gap:8px}
 .tcState{font-family:Oswald,sans-serif;font-weight:300;font-size:16px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 7.73: condensed, so the row fits */
@@ -578,10 +579,16 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .tbUnit{color:rgba(255,255,255,0.45)}
 /* full screen: the controls go; a faint readout in a corner says it's the bench; a tap anywhere brings them back */
 body.bench-full #testBar,body.bench-full #handle{display:none !important}
-#tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;
-  color:rgba(255,200,120,0.55);pointer-events:none;line-height:1.5}
-#tbMini span{color:rgba(255,255,255,0.3);letter-spacing:.04em;font-size:10px}
+#tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));pointer-events:none;
+  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);white-space:nowrap;line-height:28px}   /* 8.04: the panel's TEST BENCH title, as is */
 body.bench-full #tbMini{display:block}
+/* 8.04: full screen — the trackers' time bar along the bottom, and their exit button upper right (fading when left alone) */
+#tbFsBar{display:none;position:fixed;top:auto;bottom:calc(10px + var(--sab));z-index:21}
+body.bench-full #tbFsBar{display:block}
+#tbFsExit{display:none;position:fixed;z-index:21;top:calc(10px + var(--sat));right:calc(12px + var(--sar));width:34px;height:34px;padding:0;border-radius:18px;
+  background:var(--pill-bg);border:var(--pill-line);color:rgba(255,255,255,0.85);align-items:center;justify-content:center;transition:opacity .4s ease}
+body.bench-full #tbFsExit{display:flex}
+#tbFsExit.calm{opacity:0;pointer-events:none;transition-duration:.75s}
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
@@ -1044,7 +1051,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.03 · 2026-12-16';
+const BUILD = '8.04 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4335,8 +4342,8 @@ const ISS = (()=>{
     if(dt <= 125 && dt > -2) Render.mark(dt <= 6 ? 30 : 4);
     let a = 0, text = '';
     let clock_; const CLK = ()=> clock_ || (clock_ = Time.fmtTime(st.loc.tz, p.start));
-    if(dt <= 120 && dt > 3){                           // live countdown, fading out 5 s → 3 s (8.02: 8.01's change undone)
-      a = Math.min(1, (120 - dt)/0.6)*clamp01((dt - 3)/2);
+    if(dt <= 120 && dt > 0){                           // live countdown — 8.04: fading out 3 s → 0 (it was 5 s → 3 s)
+      a = Math.min(1, (120 - dt)/0.6)*clamp01(dt/3);
       const s = Math.ceil(dt); text = `ISS in ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;
     } else {
       for(const m of OFFSETS){
@@ -4398,9 +4405,13 @@ const ISS = (()=>{
     drawAlert: st => { if(sat && st.loc && st.now >= ISS_FIRST){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
     get passes(){ return demo ? [] : passes; },
     /** 4.44: the animations menu — a random pass that rises 10 s from now, alert and all */
-    demo(){
+    demo(anywhere){
       const st = State; if(!st.loc || !sat) return;
-      const sats = Orbit.demoPass(st.now + 10000, st.loc.lat, st.loc.lon, 420, 51.64, 1, 0, 99001, 0.75);   // 0.75°: where a pass counts as begun (vis > 0.5)
+      // 8.04: anywhere (the test bench) — where the real orbit (51.6°) never reaches, a made-up one tilted enough to
+      // pass overhead, so there's always a pass to watch
+      const inc = anywhere ? Math.min(98, Math.max(51.64, Math.abs(st.loc.lat) + 12)) : 51.64;
+      let sats = Orbit.demoPass(st.now + 10000, st.loc.lat, st.loc.lon, 420, inc, 1, 0, 99001, 0.75);   // 0.75°: where a pass counts as begun (vis > 0.5)
+      if(!sats && anywhere) sats = Orbit.demoPass(st.now + 10000, st.loc.lat, st.loc.lon, 420, 90, 1, 0, 99001, 0.75);
       if(!sats) return;                             // (no pass reaches far-north / far-south places)
       if(!demo) real = sat;
       sat = sats[0]; demo = { from: st.now }; passKey = '';
@@ -5413,10 +5424,10 @@ const ZoomTray = (()=>{
     recentre(g, x, y){ g.beginPath(); g.arc(x, y, S*0.55, 0, Math.PI*2); g.stroke(); g.beginPath(); g.arc(x, y, S*0.18, 0, Math.PI*2); g.fill(); },
     /** ¾ of a circle, clockwise from the top round to the left, with its head at the end pointing the way it's going —
         7.93: the head turned 30° counterclockwise about its tip, so its two sides sit evenly either side of the curve */
-    // 8.03: RESET_SVG's shape — ¾ of a circle turning counter-clockwise, the arrowhead at 2 o'clock
+    // RESET_SVG's shape — 8.04: ¾ of a circle turning clockwise (from 5 o'clock), the arrowhead at 2 o'clock
     reset(g, x, y){ const r = S*0.5, w = S*0.27, a1 = -30*DEG, tx = x + r*Math.cos(a1), ty = y + r*Math.sin(a1);
-      const d = [Math.sin(a1), -Math.cos(a1)], n = [Math.cos(a1), Math.sin(a1)];   // the way it's heading; outward
-      g.beginPath(); g.arc(x, y, r, a1, 240*DEG); g.stroke();
+      const d = [-Math.sin(a1), Math.cos(a1)], n = [Math.cos(a1), Math.sin(a1)];   // the way it's heading (clockwise); outward
+      g.beginPath(); g.arc(x, y, r, 60*DEG, a1); g.stroke();
       g.beginPath(); g.moveTo(tx - w*d[0] + 0.9*w*n[0], ty - w*d[1] + 0.9*w*n[1]); g.lineTo(tx, ty);
       g.lineTo(tx - w*d[0] - 0.9*w*n[0], ty - w*d[1] - 0.9*w*n[1]); g.stroke(); },
     search(g, x, y){ g.beginPath(); g.arc(x - S*0.12, y - S*0.12, S*0.42, 0, Math.PI*2); g.stroke();
@@ -7622,7 +7633,15 @@ const NumWheel = (()=>{
       settle(Math.round(W.pos + Math.max(-14, Math.min(14, -v*260/WI)))); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('click', e => e.stopPropagation());
-    el.addEventListener('wheel', e => { e.preventDefault(); settle(Math.round(W.pos) + Math.sign(e.deltaY), 160); }, { passive: false });
+    // 8.04: the mouse wheel and trackpad — one row per wheel notch (or per row's height of trackpad scroll), counted
+    // toward a target that only moves on (each event used to restart from the half-turned position and round back)
+    let wTgt = null, wAcc = 0, wT = 0;
+    el.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation();
+      const now = performance.now(), px = e.deltaY*(e.deltaMode === 1 ? WI : e.deltaMode === 2 ? WI*WN : 1);
+      if(wTgt == null || now - wT > 350){ wTgt = Math.round(W.pos); wAcc = 0; } wT = now;
+      if(e.deltaMode !== 0 || Math.abs(px) >= 40){ wTgt += Math.sign(px); wAcc = 0; }   // a mouse notch
+      else { wAcc += px; const n = Math.trunc(wAcc/WI); if(!n) return; wTgt += n; wAcc -= n*WI; }   // a trackpad
+      wTgt = clampP(wTgt); settle(wTgt, 160); }, { passive: false });
     draw();
     return { el, draw, stop(){ cancelAnimationFrame(W.anim); }, get value(){ return W.last; } };
   }
@@ -7950,13 +7969,69 @@ const LapseRow = (()=>{
 /* 6.96: TIME CONTROL — shared by the trackers. 7.69: rebuilt from the test bench's own pieces, always showing two rows:
    date · wheel · time · wheel · Now (DTRow: tap the date for a calendar, the time for the alarm's clock), then
    TIME-LAPSE · ▶ · "1 minute per second" (LapseRow). Time only runs forward. Each tracker keeps its own speed (7.71). */
-/** 8.03: THE RESET ICON — ¾ of a circle turning counter-clockwise, its arrowhead at 2 o'clock. The time bar's back-to-
+/** 8.03: THE RESET ICON — 8.04: ¾ of a circle turning clockwise (from 5 o'clock round by 6, 9 and 12), its arrowhead at 2 o'clock. The time bar's back-to-
     now button uses this SVG; the zoom tray (location picker, solar system) draws the same shape on canvas (ZoomTray). */
 const RESET_SVG = '<svg width="18" height="18" viewBox="-1 -1 19 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-  + '<path d="M5 2.8A6 6 0 1 0 13.2 5"/><path d="M17 6.25L13.2 5L12.4 8.95"/></svg>';
+  + '<path d="M11 13.2A6 6 0 1 1 13.2 5"/><path d="M9.4 3.75L13.2 5L14.05 1.05"/></svg>';   // 8.04: clockwise
 /** 8.03: a small gear (the time bar's Settings when the word won't fit) */
 const GEAR_SVG = '<svg class="tcGear" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">'
   + '<circle cx="8" cy="8" r="5.3" stroke-width="2.6" stroke-dasharray="2.08 2.08"/><circle cx="8" cy="8" r="4.1" stroke-width="1.3"/><circle cx="8" cy="8" r="1.7" stroke-width="1.3"/></svg>';
+/** 8.04: the full-screen icons (solar system, test bench) */
+const ICON_GROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4M6 14H2v-4M14 2l-5 5M2 14l5-5"/></svg>';
+const ICON_SHRINK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7H9V3M3 9h4v4M9 7l5-5M7 9l-5 5"/></svg>';
+/* 8.04: THE TIME BAR — the folded time control's one row (8.03, from TimeCtl), shared with the test bench's full
+   screen. States (data-m): idle — TIME TRAVEL ▶; run — the date (and time) centred on the screen, then ↻ ❚❚ Settings to
+   its right, fading after 3 s left alone (a touch or the mouse brings them back); paused — the same with ▶, nothing
+   fading; now — after ↻: "Now" for 5 s, then back to idle. ▶/❚❚ never moves.
+   TimeBar.make({ root (gets .gear), host (wake events), tz(), now(), live(), playing(), dateOnly, onPlay, onReset, onSettings }) */
+const TimeBar = (()=>{
+  function make(o){
+    const mini = document.createElement('div'); mini.className = 'tcMini'; mini.dataset.m = 'idle';
+    mini.innerHTML = `<span class="tcTT">TIME TRAVEL</span><span class="tcState">Now</span><button class="tcReset" aria-label="Back to now">${RESET_SVG}</button><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time"><span class="tcSetW">Settings</span>${GEAR_SVG}</button><span class="tcState tcMeasure" aria-hidden="true"></span>`;
+    const q = c => mini.querySelector(c), state = q('.tcState'), resetB = q('.tcReset'), playM = q('.tcPlayM'), setB = q('.tcSet'), tt = q('.tcTT'), meas = q('.tcMeasure');
+    let nowUntil = 0, nowTO = 0, calmTO = 0;
+    const mode = ()=> o.playing() ? 'run' : !o.live() ? 'paused' : Date.now() < nowUntil ? 'now' : 'idle';
+    /** back to now: stops the time-lapse; "Now" for 5 s, then the bar settles back to TIME TRAVEL ▶ */
+    function toNow(){ nowUntil = Date.now() + 5000; clearTimeout(nowTO); nowTO = setTimeout(paint, 5060); o.onReset(); paint(); }
+    resetB.addEventListener('click', toNow);
+    playM.addEventListener('click', ()=> o.onPlay());
+    setB.addEventListener('click', ()=> o.onSettings());
+    /** while playing: the buttons show, then fade after 3 s left alone */
+    function wake(){ mini.classList.remove('calm'); clearTimeout(calmTO);
+      if(o.playing()) calmTO = setTimeout(()=>{ if(o.playing()) mini.classList.add('calm'); }, 3000); }
+    for(const t of ['pointerdown', 'pointermove', 'keydown']) o.host.addEventListener(t, wake, true);
+    /** the date (and time) centred on the screen at its widest (the digits are in fixed slots), the buttons to its right;
+        Settings as a gear when the word won't fit; if even that won't, the lockup moves left just enough */
+    function place(){
+      const W = mini.clientWidth; if(!W) return;
+      const t = o.now(), w = Time.wall(o.tz(), t);
+      meas.innerHTML = DTRow.lockDate(meas, w, 'left') + (o.dateOnly ? '' : ' · ' + DTRow.lockTime(meas, Time.fmtTime(o.tz(), t)));
+      const lockW = Math.ceil(meas.getBoundingClientRect().width), gap = W < 380 ? 6 : 10, g2 = gap*0.6;
+      o.root.classList.remove('gear');
+      const rw = resetB.offsetWidth || 32, pw = playM.offsetWidth || 34, room = sw => W/2 - (lockW/2 + gap + rw + g2 + pw + g2 + sw);
+      let sw = setB.offsetWidth || 80;
+      if(room(sw) < 0){ o.root.classList.add('gear'); sw = setB.offsetWidth || 34; }
+      const L0 = Math.max(0, W/2 - lockW/2 + Math.min(0, room(sw)));
+      Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' });
+      let x = L0 + lockW + gap; resetB.style.left = x + 'px'; x += rw + g2; playM.style.left = x + 'px';
+      tt.style.right = (W - x + gap) + 'px'; x += pw + g2; setB.style.left = x + 'px';
+    }
+    if(window.ResizeObserver) new ResizeObserver(()=> place()).observe(mini);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> place());
+    function paint(){
+      const t = o.now(), live = o.live(), playing = o.playing(), m = mode();
+      if(mini.dataset.m !== m){ mini.dataset.m = m;
+        if(m === 'run') wake(); else { clearTimeout(calmTO); mini.classList.remove('calm'); }
+        requestAnimationFrame(place); }
+      if(playM.dataset.p !== String(playing)){ playM.dataset.p = String(playing); playM.textContent = playing ? '❚❚' : '▶'; playM.classList.toggle('on', playing); playM.setAttribute('aria-label', playing ? 'Pause' : 'Play the time-lapse'); }
+      const w = Time.wall(o.tz(), t), tm = Time.fmtTime(o.tz(), t), st = live ? 'Now' : `${w.y}-${w.mo}-${w.d} ${tm}`;
+      if(state.dataset.t !== st){ state.dataset.t = st; state.classList.toggle('sim', !live);   // 7.70: every part held in place
+        state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w, 'left') + (o.dateOnly ? '' : ' · ' + DTRow.lockTime(state, tm)); }   // 8.01: dateOnly — the date alone
+    }
+    return { el: mini, paint, place, wake, toNow, clearNow(){ nowUntil = 0; clearTimeout(nowTO); } };
+  }
+  return { make };
+})();
 const TimeCtl = (()=>{
   // (6.96's five-stop scale, kept for anything that still reads it)
   const STOPS = [60, 3600, 86400, 604800, 2629800], NAMES = ['Slow', 'Medium', 'Fast', 'Very fast', 'Super fast'];
@@ -7969,7 +8044,7 @@ const TimeCtl = (()=>{
   // 7.71: each tracker keeps its own speed (keyed by its page), and opens at the last one it used
   // 7.74: each tracker's starting speed, until it's changed there (then the last one used, always)
   // 7.89: the solar system's views — the whole system a year per second, the inner planets a week per second (7.90: one each)
-  const DEFAULT = { issPage: { n: 2, u: 'minute' }, galPage: { n: 2, u: 'hour' }, emPage: { n: 6, u: 'hour' }, ssMain: { n: 1, u: 'year' }, ssWide: { n: 1, u: 'year' }, ssInner: { n: 1, u: 'week' }, ssIside: { n: 1, u: 'week' } };
+  const DEFAULT = { issPage: { n: 2, u: 'minute' }, galPage: { n: 2, u: 'hour' }, emPage: { n: 6, u: 'hour' }, ssMain: { n: 1, u: 'year' }, ssWide: { n: 1, u: 'month' }, ssInner: { n: 1, u: 'week' }, ssIside: { n: 1, u: 'week' } };
   const savedSpeed = (key, units = SpeedCtl.UNITS) => { const v = Store.get(key, null); return v && v.n >= 1 && units.some(x => x[0] === v.u) ? v : (DEFAULT[key.replace('tcSpd.', '')] || { n: 1, u: 'minute' }); };
   return { STOPS, NAMES, rateOf, rateText,
     /** opts (7.89): units — the speed's units (default minutes, hours, days); onPlay() — called as play starts;
@@ -7985,10 +8060,10 @@ const TimeCtl = (()=>{
       // 8.03: the folded bar's states (data-m on .tcMini): idle — TIME TRAVEL ▶; run — the date (and time) centred on the
       // screen, then ↺ ❚❚ Settings to its right, which fade after 3 s left alone (a touch brings them back); paused — the
       // same with ▶, nothing fading; now — after ↺: "Now" with the buttons for 5 s, then back to idle. ▶/❚❚ never moves.
-      el.innerHTML = `<div class="tcMini" data-m="idle"><span class="tcTT">TIME TRAVEL</span><span class="tcState">Now</span><button class="tcReset" aria-label="Back to now">${RESET_SVG}</button><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time"><span class="tcSetW">Settings</span>${GEAR_SVG}</button><span class="tcState tcMeasure" aria-hidden="true"></span></div>`
+      el.innerHTML = ''
         + '<div class="tcFull"><button class="tcMin" aria-label="Minimize the time controls"><svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 6.5l5.5-5"/></svg></button></div>';
       host.appendChild(el);
-      const full = el.querySelector('.tcFull'), state = el.querySelector('.tcState');
+      const full = el.querySelector('.tcFull');
       let live = true, playing = false, base = 0, wall = 0, rate = 60, scale = 1;   // 7.91: scale — a page's own multiplier on the speed (the solar system's zoom)
       const tz = ()=> (Location.get() || {}).tz || 'UTC';
       // 7.96: rate is the speed as set for scale 1 (what's remembered); what runs — and what the speed control shows — is
@@ -8019,59 +8094,25 @@ const TimeCtl = (()=>{
       rate = lapse.spd.rate;
       full.append(dt.row, dt.cal, dt.timeG, lapse.el);
       const setOpen = on => { if(!on) dt.close(false); el.classList.toggle('open', on); changed(); if(on) requestAnimationFrame(fit); };
-      el.querySelector('.tcSet').addEventListener('click', ()=> setOpen(true));
-      const playM = el.querySelector('.tcPlayM'); playM.addEventListener('click', ()=> togglePlay());
       el.querySelector('.tcMin').addEventListener('click', ()=> setOpen(false));
-      /* 8.03: the bar's states and layout */
-      const mini = el.querySelector('.tcMini'), resetB = el.querySelector('.tcReset'), setB = el.querySelector('.tcSet'), tt = el.querySelector('.tcTT'), meas = el.querySelector('.tcMeasure');
-      let nowUntil = 0, nowTO = 0, calmTO = 0;
-      const mode = ()=> playing ? 'run' : !live ? 'paused' : Date.now() < nowUntil ? 'now' : 'idle';
-      /** back to now: stops the time-lapse; "Now" for 5 s, then the bar settles back to TIME TRAVEL ▶ */
-      const toNow = ()=>{ dt.close(false); live = true; playing = false; nowUntil = Date.now() + 5000;
-        clearTimeout(nowTO); nowTO = setTimeout(paint, 5060); changed(); };
-      resetB.addEventListener('click', toNow);
-      dt.nowB.addEventListener('click', toNow);
-      /** while playing: the buttons show, then fade after 3 s left alone */
-      function wakeBar(){ mini.classList.remove('calm'); clearTimeout(calmTO);
-        if(playing) calmTO = setTimeout(()=>{ if(playing) mini.classList.add('calm'); }, 3000); }
-      host.addEventListener('pointerdown', wakeBar, true); host.addEventListener('pointermove', wakeBar, true);
-      host.addEventListener('keydown', wakeBar, true);
-      /** the date (and time) centred on the screen at its widest (the digits are in fixed slots), the buttons to its right;
-          Settings as a gear when the word won't fit; if even that won't, the lockup moves left just enough */
-      function place(){
-        const W = mini.clientWidth; if(!W) return;
-        const t = now(), w = Time.wall(tz(), t);
-        meas.innerHTML = DTRow.lockDate(meas, w, 'left') + (opts.dateOnly ? '' : ' · ' + DTRow.lockTime(meas, Time.fmtTime(tz(), t)));
-        const lockW = Math.ceil(meas.getBoundingClientRect().width), gap = W < 380 ? 6 : 10, g2 = gap*0.6;
-        el.classList.remove('gear');
-        const rw = resetB.offsetWidth || 32, pw = playM.offsetWidth || 34, room = sw => W/2 - (lockW/2 + gap + rw + g2 + pw + g2 + sw);
-        let sw = setB.offsetWidth || 80;
-        if(room(sw) < 0){ el.classList.add('gear'); sw = setB.offsetWidth || 34; }
-        const L0 = Math.max(0, W/2 - lockW/2 + Math.min(0, room(sw)));
-        Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' });
-        let x = L0 + lockW + gap; resetB.style.left = x + 'px'; x += rw + g2; playM.style.left = x + 'px';
-        tt.style.right = (W - x + gap) + 'px'; x += pw + g2; setB.style.left = x + 'px';
-      }
-      if(window.ResizeObserver) new ResizeObserver(()=> place()).observe(mini);
-      if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> place());
+      // 8.04: the folded row is the shared TimeBar (the test bench's full screen uses it too)
+      const bar = TimeBar.make({ root: el, host, tz, now, dateOnly: !!opts.dateOnly, live: ()=> live, playing: ()=> playing,
+        onPlay: ()=> togglePlay(), onSettings: ()=> setOpen(true),
+        onReset: ()=>{ dt.close(false); live = true; playing = false; changed(); } });
+      el.prepend(bar.el);
+      dt.nowB.addEventListener('click', ()=> bar.toNow());
       const fit = ()=> lapse.fit(opts.dateOnly ? dt.row.querySelector('.dtDateS') : dt.timeS);   // 8.02: date only — the date wheel
       if(window.ResizeObserver) new ResizeObserver(fit).observe(el);
       function paint(){
         const t = now();
-        { const m = mode(); if(mini.dataset.m !== m){ mini.dataset.m = m;   // 8.03
-            if(m === 'run') wakeBar(); else { clearTimeout(calmTO); mini.classList.remove('calm'); }
-            requestAnimationFrame(place); } }
+        bar.paint();   // 8.04: the folded row
         if(el.classList.contains('open')){ dt.paint(t); lapse.setPlaying(playing); dt.nowB.classList.toggle('on', live); }
-        if(playM.dataset.p !== String(playing)){ playM.dataset.p = String(playing); playM.textContent = playing ? '❚❚' : '▶'; playM.classList.toggle('on', playing); playM.setAttribute('aria-label', playing ? 'Pause' : 'Play the time-lapse'); }
-        const w = Time.wall(tz(), t), tm = Time.fmtTime(tz(), t), st = live ? 'Now' : `${w.y}-${w.mo}-${w.d} ${tm}`;
-        if(state.dataset.t !== st){ state.dataset.t = st; state.classList.toggle('sim', !live);   // 7.70: every part held in place (the AM/PM was jumping)
-          state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w, 'left') + (opts.dateOnly ? '' : ' · ' + DTRow.lockTime(state, tm)); }   // 8.01: dateOnly — the date alone   // (7.75: the month flush with the left edge)
       }
       return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
         get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? TAB : 0); },
         /** 7.75: the left and right edges of the controls' content — a page lines its own rows up with them */
-        get edges(){ const r = el.getBoundingClientRect(); return [r.left + 9, r.right - 9]; },   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
-        reset(){ live = true; playing = false; nowUntil = 0; dt.close(false); el.classList.remove('open');
+        get edges(){ const r = el.getBoundingClientRect(), w = Math.min(r.width, 460), c = r.left + r.width/2; return [c - w/2 + 9, c + w/2 - 9]; },   // 8.04: the open panel's span (the folded bar now spans the page)   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
+        reset(){ live = true; playing = false; bar.clearNow(); dt.close(false); el.classList.remove('open');
           if(BENCH && Sim.t != null){ live = false; base = nowMs(); wall = Date.now(); }   // 7.38: in the test bench, the tracker starts at the bench's time
           const v = savedSpeed(SPD, UN); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate; showSpeed();   // 7.71: this tracker's own last speed
           requestAnimationFrame(fit); paint(); },
@@ -8280,11 +8321,20 @@ const IssPage = (()=>{
    seen from below the orbit plane (so left and right match the view from Earth) — the four orbits drawn faintly, the moons where they are, Jupiter with its
    lit side and its shadow, the Sun's glow coming from the top and a mark toward the Earth; below, the strip as seen
    from Earth, larger. Positions from Meeus ch. 44 (the same as the strip). Time controls come next. */
+/** 8.04: a thin divider between a tracker's two views (vertical side by side, horizontal stacked), spanning only the
+    drawn views — the ISS tracker's faint line, as an element on the page. divider(host) → set(x0, y0, x1, y1) */
+function pageDivider(host){
+  const d = document.createElement('div'); d.className = 'pgDiv'; host.appendChild(d);
+  return (x0, y0, x1, y1) => { const v = Math.abs(x1 - x0) < 0.5;
+    Object.assign(d.style, v ? { left: Math.round(x0) + 'px', top: Math.round(y0) + 'px', width: '1px', height: Math.round(y1 - y0) + 'px' }
+                             : { left: Math.round(x0) + 'px', top: Math.round(y0) + 'px', width: Math.round(x1 - x0) + 'px', height: '1px' }); };
+}
 const GalPage = (()=>{
   const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d'), face = $('gpFace');
   const COL = AstroPanel.MOON_COL;   // 7.03: one table
   let lastDraw = 0, lay = null, dpr = 1;
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(); });   // 6.97: any date, or a time-lapse
+  const divide = pageDivider(el);   // 8.04
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
     const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 14, tcH = tc.height + 18, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad - tcH, x0 = sf.l + pad;
@@ -8296,6 +8346,8 @@ const GalPage = (()=>{
       const fh = Math.min(aw*0.32, 150), side = Math.min(aw, ah - fh - 2*cap - pad), y0 = top + Math.max(0, (ah - side - fh - 2*cap - pad)/2);
       f = { x: x0, y: y0, w: aw, h: fh }; o = { x: x0 + (aw - side)/2, y: y0 + fh + cap + pad, s: side }; }
     lay = { o, f };
+    if(land){ const x = o.x + o.s + pad/2; divide(x, Math.min(o.y, f.y), x, Math.max(o.y + o.s, f.y + f.h)); }   // 8.04: a line between the views
+    else { const y = (f.y + f.h + o.y)/2; divide(x0, y, x0 + aw, y); }
     Object.assign(cv.style, { left: o.x + 'px', top: o.y + 'px', width: o.s + 'px', height: o.s + 'px' }); cv.width = cv.height = Math.round(o.s*dpr);
     // 6.97: the Sun, off the bottom of the overhead view (on Earth's side): a warm glow on the page itself —
     // 7.34: at the very bottom edge of the screen, far from the system (it sat just under the view)
@@ -8357,6 +8409,7 @@ const EmPage = (()=>{
   const el = $('emPage'), cv = $('emCv'), g = cv.getContext('2d');
   let lay = null, dpr = 1, lastDraw = 0, stars = null;
   const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); });
+  const divide = pageDivider(el);   // 8.04
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
     const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 14, factsH = 26;
@@ -8369,6 +8422,8 @@ const EmPage = (()=>{
     else { const sa = Math.min(aw, ah*0.42), sb = Math.min(aw, ah - sa - pad), y0 = top + Math.max(0, (ah - sa - sb - pad)/2);
       A = { x: x0 + (aw - sa)/2, y: y0, s: sa }; B = { x: x0 + (aw - sb)/2, y: y0 + sa + pad, s: sb }; }
     lay = { W, H, A, B, factsY: H - bot + 6, tcY: H - sf.b - 10 - tc.height };
+    if(land){ const x = B.x + B.s + pad/2; divide(x, A.y, x, A.y + A.s); }   // 8.04: a line between the views
+    else { const y = (A.y + A.s + B.y)/2; divide(Math.min(A.x, B.x), y, Math.max(A.x + A.s, B.x + B.s), y); }
     tc.el.style.top = lay.tcY + 'px';
     cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     // the Sun, off to the left of the view from above: a warm glow on the page itself — 7.36: its centre well off the
@@ -8547,9 +8602,11 @@ const SolPage = (()=>{
     else if(ABOVE(mainKind)){ const s = Math.min(aw*0.38, ah*0.32), sh = (s - gap)/2, mh = ah - s - gap;   // main · square │ two strips
       R = [{ x: x0, y: top, w: aw, h: mh }, { x: x0, y: top + mh + gap, w: s, h: s },
            { x: x0 + s + gap, y: top + mh + gap, w: aw - s - gap, h: sh }, { x: x0 + s + gap, y: top + mh + gap + sh + gap, w: aw - s - gap, h: sh }]; }
-    else { const sh = (Math.min(aw*0.38, ah*0.32) - gap)/2, sq = Math.min((aw - gap)/2, ah*0.36), mh = ah - sh - sq - 2*gap, sx = x0 + (aw - 2*sq - gap)/2;   // main · strip · two squares
+    else { const sh = (Math.min(aw*0.38, ah*0.32) - gap)/2, sq = Math.min((aw - gap)/2, ah*0.36), mh = ah - sh - sq - 2*gap, bw = (aw - gap)/2;   // main · strip · two squares
+      // 8.04: the bottom pair spans the full width (edges lined up with the rows above) — as tall as before, so a little
+      // wider than square where the window is tall and narrow
       R = [{ x: x0, y: top, w: aw, h: mh }, { x: x0, y: top + mh + gap, w: aw, h: sh },
-           { x: sx, y: top + mh + sh + 2*gap, w: sq, h: sq }, { x: sx + sq + gap, y: top + mh + sh + 2*gap, w: sq, h: sq }]; }
+           { x: x0, y: top + mh + sh + 2*gap, w: bw, h: sq }, { x: x0 + bw + gap, y: top + mh + sh + 2*gap, w: bw, h: sq }]; }
     lay = { W, H, R, grid: !solo && W >= H*1.15 };                     // 8.02: the 2 × 2 grid
     // 7.95: the canvas resized only when its size changes (a change of speed lays the page out again: reallocating the
     // whole canvas each time made the speed dial stutter and drop most of a swipe)
@@ -8561,8 +8618,6 @@ const SolPage = (()=>{
     fullB.innerHTML = solo ? ICON_SHRINK : ICON_GROW; fullB.setAttribute('aria-label', solo ? 'Back to all four views' : 'Show this view alone');
     zbBox = mainKind === 'main' && !lay.grid ? ZoomTray.box(m.x, m.y, 3) : null;   // (names keep clear of it; 8.02: none in the grid)
   }
-  const ICON_GROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4M6 14H2v-4M14 2l-5 5M2 14l5-5"/></svg>';
-  const ICON_SHRINK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7H9V3M3 9h4v4M9 7l5-5M7 9l-5 5"/></svg>';
 
   /* ── positions ── */
   const vec = o => { const c = Math.cos(o.lat*DEG); return [o.r*c*Math.cos(o.lon*DEG), o.r*c*Math.sin(o.lon*DEG), o.r*Math.sin(o.lat*DEG)]; };
@@ -8850,7 +8905,7 @@ const SolPage = (()=>{
     zoomAbout(zoom - e.deltaY*0.004, e.clientX, e.clientY); kick(); }, { passive: false });
 
   const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing || !!anim || fxBusy,   // 7.05
-    onOpen: ()=>{ solo = false; anim = null; wakeT = -1e9; ctrlA = 0; ctrlT = 0;   /* 8.02: controls hidden as it opens */ FX.clear(); zoom = 0; pan = [0, 0]; scaleLog = 0; scaleV = 0; /* 7.92: always opens on the whole system, at its own speed */ tc.useSpeed(speedKey(mainKind)); tc.reset(); orbits = null; } });
+    onOpen: ()=>{ solo = false; anim = null; ctrlA = 1; ctrlT = 0; wake();   /* 8.04: the zoom tray shown as it opens, then fading */ FX.clear(); zoom = 0; pan = [0, 0]; scaleLog = 0; scaleV = 0; /* 7.92: always opens on the whole system, at its own speed */ tc.useSpeed(speedKey(mainKind)); tc.reset(); orbits = null; } });
   Tap.on('.ssTap', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
 
   /** 7.89: the little picture in the Sun's card — the inner planets from above (tap it for the tracker) */
@@ -12756,7 +12811,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   const DAY = 86400000;
   const bar = document.createElement('div'); bar.id = 'testBar'; bar.className = 'tbUI';   // 7.69: tbUI — the look it shares with the trackers' time control
   const CHART = '<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="5.5" y="3" width="3" height="9" rx=".6"/><rect x="11" y="0" width="3" height="12" rx=".6"/></svg>';
-  const FULL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg>';
+  const FULL = ICON_GROW;   // 8.04: the trackers' full-screen icon
   bar.innerHTML = `<div class="tbRow tbHead"><span class="tbTitle">TEST BENCH</span><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
       <span class="tbSp"></span>${BENCH ? `<button id="tbPerf" class="tbIco" aria-label="Performance chart" title="Performance chart · ${BUILD}">${CHART}</button>`
         + `<button id="tbFull" class="tbIco" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button>`
@@ -12794,10 +12849,28 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     $b('#tbFull').addEventListener('click', e => { e.stopPropagation(); full(true); });
   }
 
-  // ── full screen: the controls fade away; a faint readout in a corner says this is the bench; a tap anywhere brings them back
+  // ── full screen (8.04, as on the trackers): TEST BENCH in the corner (it stays); the trackers' time bar along the
+  // bottom (TIME TRAVEL ▶, or while playing the date and time with ↻ ❚❚ Settings, the buttons fading after 3 s); the
+  // exit button upper right, shown at first, fading after 3 s. A touch or the mouse brings them back; Settings or the
+  // exit button bring the bench back.
   let isFull = false;
-  function full(on){ isFull = on; document.body.classList.toggle('bench-full', on); requestLayout(); show(); }
-  window.addEventListener('pointerdown', e => { if(!isFull) return; e.stopPropagation(); e.preventDefault(); try{ Ghost.arm(e); }catch(_){} full(false); }, { capture:true });
+  const fsRoot = document.createElement('div'); fsRoot.id = 'tbFsBar'; fsRoot.className = 'tc tbUI'; document.body.appendChild(fsRoot);
+  const fsExit = document.createElement('button'); fsExit.id = 'tbFsExit'; fsExit.innerHTML = ICON_SHRINK; fsExit.setAttribute('aria-label', 'Leave full screen');
+  document.body.appendChild(fsExit);
+  let exitTO = 0;
+  const fsWake = ()=>{ if(!isFull) return; fsExit.classList.remove('calm'); clearTimeout(exitTO); exitTO = setTimeout(()=> fsExit.classList.add('calm'), 3000); };
+  const fsBar = TimeBar.make({ root: fsRoot, host: document.documentElement, tz: ()=> Location.get().tz, now: ()=> sim ? nowMs() : Date.now(),
+    live: ()=> !sim, playing: ()=> playing, onPlay: ()=> playing ? stop() : play(), onSettings: ()=> full(false),
+    onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); } });
+  fsRoot.appendChild(fsBar.el);
+  fsExit.addEventListener('click', e => { e.stopPropagation(); full(false); });
+  function full(on){ isFull = on; document.body.classList.toggle('bench-full', on); requestLayout(); show();
+    if(on){ fsWake(); fsBar.wake(); requestAnimationFrame(fsBar.place); } }
+  // a touch on the clock in full screen wakes the controls (it no longer leaves full screen)
+  window.addEventListener('pointerdown', e => { if(!isFull) return; fsWake(); fsBar.wake();
+    if(fsRoot.contains(e.target) || fsExit.contains(e.target)) return;
+    e.stopPropagation(); e.preventDefault(); try{ Ghost.arm(e); }catch(_){} }, { capture:true });
+  window.addEventListener('pointermove', ()=>{ if(isFull) fsWake(); }, { capture:true, passive:true });
   Esc.on(bar, ()=> isFull, ()=> full(false));
 
   // ── tabs
@@ -12837,9 +12910,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     show();
   }
   function show(){
-    const t = nowMs(), when = Time.fmtDate(tz(), t).replace(/^\w+, /,'') + ' · ' + Time.fmtTime(tz(), t);   // 7.41
-    const whenL = DTRow.lockDate(mini, Time.wall(tz(), t), 'left') + ' · ' + DTRow.lockTime(mini, Time.fmtTime(tz(), t));   // 8.01: nothing shifts as it runs: (the bar's readout line is gone; the full-screen corner keeps this)
-    if(isFull) mini.innerHTML = 'TEST BENCH · ' + whenL + (playing ? ' · ▶ ' + fixedDigits(spd.label.replace(' per second', '/s')) : '') + '<br><span>Tap to show the controls</span>';
+    if(isFull){ if(mini.textContent !== 'TEST BENCH') mini.textContent = 'TEST BENCH'; fsBar.paint(); }   // 8.04: just the label; the time bar below
   }
   const manual = ()=>{ stop(); light = null; Sim.follow = null; };
   function goTo(t){ sim = true; Sim.t = t; sync(t); apply(); }
@@ -12929,8 +13000,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     if(!p){ const loc = State.loc; if(!loc) return;
       let t0 = base; for(let i = 0; i < 1440 && Astro.sunAltAz(t0, loc.lat, loc.lon).alt > -12; i++) t0 += 60000;
       sim = true; Sim.t = t0; Sim.follow = { t0, w0: Date.now() }; sync(t0); apply();
-      State.now = nowMs(); ISS.demo(); Render.kick();
-      if(!ISS.demoing){ issBtn.textContent = 'No pass here'; setTimeout(()=>{ issBtn.textContent = 'ISS'; }, 1500); }   // (the ISS never reaches the far north or south)
+      State.now = nowMs(); ISS.demo(true); Render.kick();   // 8.04: anywhere — near the poles too
       return; }
     const target = p.start - 12000;   // 8.01: 12 s before (was 2 min) — the countdown starts at once
     sim = true; Sim.t = target; Sim.follow = { t0: target, w0: Date.now() };
