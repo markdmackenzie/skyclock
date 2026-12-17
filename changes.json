@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.11",
+    "items": [
+      "Candy style: the candy corn 7 follows the reference candy corn: a cream point, an orange middle and a yellow base, with the colours blended softly, and a little shading across its width."
+    ]
+  },
+  {
     "build": "8.10",
     "items": [
       "Candy style: the candy corn 7 has rounded corners and a rounded tip, and a little shading across its width for dimension."

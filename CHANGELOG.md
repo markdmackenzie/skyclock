@@ -6,11 +6,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.11**
+- Candy style: the candy corn 7 follows the reference candy corn: a cream point, an orange middle and a yellow base, with the colours blended softly, and a little shading across its width.
+
 **8.10**
 - Candy style: the candy corn 7 has rounded corners and a rounded tip, and a little shading across its width for dimension.
-
-**8.09**
-- Candy style: the 7 is a candy corn that sits in the numeral's spot and points at the centre of the clock, its white back following the dial's own arc (white back, orange middle, yellow tip).
 
 ## 2026-12-01
 

@@ -1059,7 +1059,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.10 · 2026-12-17';
+const BUILD = '8.11 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6996,8 +6996,9 @@ const ClockStyles = (()=>{
       cap(){ g.strokeStyle = col(['#7cf29a','#1d8a3e']); g.lineWidth = 0.8*k; g.beginPath(); g.arc(cx, cy, 3.2*k, 0, Math.PI*2); g.stroke(); } },
     { id:'candy', name:'Candy', note:'Playful pastels, rounded hands', face:'SCCandy',
       markers(){ numerals(N12.map(t => t === '7' ? '' : t), 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'] });
-        // 8.10: the 7 is a candy corn in the numeral's spot, its tip at the centre: rounded tip and corners, a white back on the
-        // dial's own arc, orange middle, yellow tip, and a little shading across its width for dimension
+        // 8.11: the 7 is a candy corn in the numeral's spot, its point at the centre (the reference photo's colours: a cream
+        // point, an orange middle, a yellow base), rounded at the point and the corners, the back on the dial's own arc, the
+        // bands blended softly, and a little shading across its width
         const a = ang(7*30), H = 14*k, R = 82*k, Rb = R + H/2, Rt = R - H/2, half = 5.6*k/Rb, e = half*0.22;
         const P = (r, t) => [cx + Math.cos(t)*r, cy + Math.sin(t)*r], lerp = (p, q, f) => [p[0] + (q[0] - p[0])*f, p[1] + (q[1] - p[1])*f];
         const T = P(Rt, a), A0 = P(Rb, a - half), A1 = P(Rb, a + half);
@@ -7007,19 +7008,21 @@ const ClockStyles = (()=>{
         body.arc(cx, cy, Rb, a - half + e, a + half - e);                  // the back: the dial's own arc
         body.quadraticCurveTo(A1[0], A1[1], S1a[0], S1a[1]);              // rounded back corner
         body.lineTo(S1b[0], S1b[1]);
-        body.quadraticCurveTo(T[0], T[1], S0b[0], S0b[1]);                // rounded tip
+        body.quadraticCurveTo(T[0], T[1], S0b[0], S0b[1]);                // rounded point
         body.lineTo(S0a[0], S0a[1]);
         body.quadraticCurveTo(A0[0], A0[1], ...P(Rb, a - half + e));       // rounded back corner
         body.closePath();
         g.save(); g.globalAlpha = A; g.clip(body);
-        g.fillStyle = '#fff8ec'; g.fillRect(cx - Rb - 2*k, cy - Rb - 2*k, 2*Rb + 4*k, 2*Rb + 4*k);
-        g.fillStyle = '#ffa43a'; g.beginPath(); g.arc(cx, cy, R + H/6, 0, Math.PI*2); g.fill();
-        g.fillStyle = '#ffe66d'; g.beginPath(); g.arc(cx, cy, R - H/6, 0, Math.PI*2); g.fill();
+        // the bands blend softly along the radius: cream at the point, orange in the middle, yellow at the back
+        const band = g.createRadialGradient(cx, cy, Rt, cx, cy, Rb);
+        band.addColorStop(0, '#f8f0d2'); band.addColorStop(0.22, '#f6ecc6'); band.addColorStop(0.42, '#f08a34');
+        band.addColorStop(0.58, '#ec7f2a'); band.addColorStop(0.74, '#f4cd2a'); band.addColorStop(1, '#f2d01e');
+        g.fillStyle = band; g.fillRect(cx - Rb - 2*k, cy - Rb - 2*k, 2*Rb + 4*k, 2*Rb + 4*k);
         const M = P(R, a), tx = -Math.sin(a)*5.6*k, ty = Math.cos(a)*5.6*k, sh = g.createLinearGradient(M[0] - tx, M[1] - ty, M[0] + tx, M[1] + ty);
-        sh.addColorStop(0, 'rgba(255,255,255,0.5)'); sh.addColorStop(0.42, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.24)');
+        sh.addColorStop(0, 'rgba(255,255,255,0.28)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(90,30,0,0.22)');
         g.fillStyle = sh; g.fillRect(cx - Rb - 2*k, cy - Rb - 2*k, 2*Rb + 4*k, 2*Rb + 4*k);   // shading across the width
         g.restore();
-        g.save(); g.globalAlpha = A; g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 0.5*k; g.lineJoin = 'round'; g.stroke(body); g.restore(); },
+        g.save(); g.globalAlpha = A; g.strokeStyle = 'rgba(120,60,20,0.18)'; g.lineWidth = 0.4*k; g.lineJoin = 'round'; g.stroke(body); g.restore(); },
       hour(a){ stick(a, 46, 0, 7, '#ff6b8b'); }, minute(a){ stick(a, 72, 0, 5, '#5ec8f2'); },
       second(a){ stick(a, 92, 0, 1.5, '#f4f1ea'); lolly(a, 98, 7.2); }, cap(){ hub(5, '#ffffff'); hub(2.4, '#a78bfa'); } },   // 5.00: a swirl lollipop (6.20: its centre rides the dial's edge)
     { id:'celestial', name:'Celestial', note:'Stars, a crescent moon, Apollo in orbit',
