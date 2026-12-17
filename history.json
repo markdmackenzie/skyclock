@@ -6,6 +6,15 @@
 "summary": "The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.",
 "builds": [
 {
+"build": "8.05",
+"items": [
+"Test bench, full screen: one row along the top — TEST BENCH at the left, the date and time centered, then reset, play/pause, Settings and the exit button (last). If the date needs the room, it moves left just enough; on a narrow phone TEST BENCH drops to just under the row.",
+"Test bench, full screen: the four buttons look alike whether the time-lapse is playing or paused — white on a dark overlay by night, black on a light one by day. TEST BENCH and the date and time are black by day and white by night.",
+"Test bench output window (the performance readout): a fixed size now — every figure sits in its own fixed field, so the numbers no longer change the box’s width or the type size.",
+"Test bench output window: its × is bigger and closes the window the moment you lift your finger. It also works after turning the phone and turning it back (it stopped responding then)."
+]
+},
+{
 "build": "8.04",
 "items": [
 "Test bench, full screen: TEST BENCH stays in the corner (styled as in the panel), the trackers’ time bar runs along the bottom, and the exit button (upper right, the trackers’ icon) fades after 3 seconds; a touch brings everything back instead of leaving full screen. The full-screen button uses the trackers’ icon.",

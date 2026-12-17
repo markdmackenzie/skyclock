@@ -580,15 +580,22 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 /* full screen: the controls go; a faint readout in a corner says it's the bench; a tap anywhere brings them back */
 body.bench-full #testBar,body.bench-full #handle{display:none !important}
 #tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));pointer-events:none;
-  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);white-space:nowrap;line-height:28px}   /* 8.04: the panel's TEST BENCH title, as is */
+  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9);white-space:nowrap;line-height:32px;transition:top .2s ease}   /* 8.05: white by night, black by day (body.bench-day); the middle of the row's 32 px */
 body.bench-full #tbMini{display:block}
-/* 8.04: full screen — the trackers' time bar along the bottom, and their exit button upper right (fading when left alone) */
-#tbFsBar{display:none;position:fixed;top:auto;bottom:calc(10px + var(--sab));z-index:21}
+body.bench-full.bench-stack #tbMini{top:calc(10px + var(--sat) + 36px)}   /* 8.05: when the date can't clear it on a narrow screen, it sits just under the row */
+/* 8.05: full screen — ONE row along the top: TEST BENCH at the left, the date (and time) centred, then ↻ ❚❚ Settings and the exit button
+   to its right (the exit button is the last, in the corner). The time bar is the trackers' shared one; the exit button joins its row. */
+#tbFsBar{display:none;position:fixed;top:calc(10px + var(--sat));bottom:auto;left:calc(12px + var(--sal));right:calc(12px + var(--sar));width:auto;transform:none;padding:0;border:0;z-index:21}
 body.bench-full #tbFsBar{display:block}
-#tbFsExit{display:none;position:fixed;z-index:21;top:calc(10px + var(--sat));right:calc(12px + var(--sar));width:34px;height:34px;padding:0;border-radius:18px;
-  background:var(--pill-bg);border:var(--pill-line);color:rgba(255,255,255,0.85);align-items:center;justify-content:center;transition:opacity .4s ease}
-body.bench-full #tbFsExit{display:flex}
-#tbFsExit.calm{opacity:0;pointer-events:none;transition-duration:.75s}
+/* 8.05: all four buttons alike, whatever they're doing (▶ and ❚❚ used to differ): white on a dark overlay by night, black on a light one by day */
+#tbFsBar .tcReset,#tbFsBar .tcPlayM,#tbFsBar .tcPlayM.on,#tbFsBar .tcSet,#tbFsBar .tcTail{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:8px;box-shadow:none}
+#tbFsBar .tcReset:active,#tbFsBar .tcPlayM:active,#tbFsBar .tcSet:active,#tbFsBar .tcTail:active{background:rgba(0,0,0,0.75)}
+#tbFsBar .tcState,#tbFsBar .tcTT{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
+body.bench-day #tbMini,body.bench-day #tbFsBar .tcState,body.bench-day #tbFsBar .tcTT{color:#000;text-shadow:0 1px 4px rgba(255,255,255,0.6)}
+body.bench-day #tbFsBar .tcReset,body.bench-day #tbFsBar .tcPlayM,body.bench-day #tbFsBar .tcPlayM.on,body.bench-day #tbFsBar .tcSet,body.bench-day #tbFsBar .tcTail{background:rgba(255,255,255,0.6);border-color:rgba(0,0,0,0.45);color:#000}
+body.bench-day #tbFsBar .tcReset:active,body.bench-day #tbFsBar .tcPlayM:active,body.bench-day #tbFsBar .tcSet:active,body.bench-day #tbFsBar .tcTail:active{background:rgba(255,255,255,0.85)}
+.tc .tcTail{width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--pill-bg);border:var(--pill-line);color:rgba(255,255,255,0.88)}
+.tc .tcMini.calm .tcTail{opacity:0;pointer-events:none}
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
@@ -671,10 +678,11 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
 #apDigi button.wOpen{visibility:hidden}
 /* 5.75: tap the hour or the minutes for a wheel: a short vertical list, current value centred, drag it and it settles */
-#perfHud{position:fixed;left:calc(var(--sal,0px) + 6px);top:calc(var(--sat,0px) + 4px);z-index:60;white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,0.72);padding:6px 30px 6px 8px;border-radius:7px;display:none}
+#perfHud{position:fixed;left:calc(var(--sal,0px) + 6px);top:calc(var(--sat,0px) + 4px);z-index:60;white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;color:#fff;background:rgba(0,0,0,0.72);padding:6px 34px 6px 8px;border-radius:7px;display:none;
+  box-sizing:content-box;width:33ch;overflow:hidden;-webkit-text-size-adjust:none;text-size-adjust:none;touch-action:manipulation}   /* 8.05: a fixed box (33 characters wide) and no iOS text autosizing — the readout used to change width, and its type size with it, as the numbers changed */
 #perfHud.open{display:block}
-/* 6.21: hidden until opened from the test bench; its own × */
-#perfHud button{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;font:13px/1 sans-serif}
+/* 6.21: hidden until opened from the test bench; its own × (8.05: 30 px, was 22 — easier to hit) */
+#perfHud button{position:absolute;top:2px;right:2px;width:30px;height:30px;padding:0;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;font:13px/1 sans-serif;touch-action:manipulation}
 #tbPerf{display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
 #tbPerf.on{background:rgba(255,200,120,0.3)}
 /* 6.07: update notices — centred, never automatic */
@@ -1051,7 +1059,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.04 · 2026-12-16';
+const BUILD = '8.05 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7988,6 +7996,7 @@ const TimeBar = (()=>{
   function make(o){
     const mini = document.createElement('div'); mini.className = 'tcMini'; mini.dataset.m = 'idle';
     mini.innerHTML = `<span class="tcTT">TIME TRAVEL</span><span class="tcState">Now</span><button class="tcReset" aria-label="Back to now">${RESET_SVG}</button><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time"><span class="tcSetW">Settings</span>${GEAR_SVG}</button><span class="tcState tcMeasure" aria-hidden="true"></span>`;
+    if(o.tail){ o.tail.classList.add('tcTail'); mini.appendChild(o.tail); }   // 8.05: a last button after Settings (the test bench's exit from full screen)
     const q = c => mini.querySelector(c), state = q('.tcState'), resetB = q('.tcReset'), playM = q('.tcPlayM'), setB = q('.tcSet'), tt = q('.tcTT'), meas = q('.tcMeasure');
     let nowUntil = 0, nowTO = 0, calmTO = 0;
     const mode = ()=> o.playing() ? 'run' : !o.live() ? 'paused' : Date.now() < nowUntil ? 'now' : 'idle';
@@ -8008,13 +8017,16 @@ const TimeBar = (()=>{
       meas.innerHTML = DTRow.lockDate(meas, w, 'left') + (o.dateOnly ? '' : ' · ' + DTRow.lockTime(meas, Time.fmtTime(o.tz(), t)));
       const lockW = Math.ceil(meas.getBoundingClientRect().width), gap = W < 380 ? 6 : 10, g2 = gap*0.6;
       o.root.classList.remove('gear');
-      const rw = resetB.offsetWidth || 32, pw = playM.offsetWidth || 34, room = sw => W/2 - (lockW/2 + gap + rw + g2 + pw + g2 + sw);
+      const tw = o.tail ? (o.tail.offsetWidth || 34) + g2 : 0;   // 8.05
+      const rw = resetB.offsetWidth || 32, pw = playM.offsetWidth || 34, room = sw => W/2 - (lockW/2 + gap + rw + g2 + pw + g2 + sw + tw);
       let sw = setB.offsetWidth || 80;
       if(room(sw) < 0){ o.root.classList.add('gear'); sw = setB.offsetWidth || 34; }
       const L0 = Math.max(0, W/2 - lockW/2 + Math.min(0, room(sw)));
       Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' });
       let x = L0 + lockW + gap; resetB.style.left = x + 'px'; x += rw + g2; playM.style.left = x + 'px';
       tt.style.right = (W - x + gap) + 'px'; x += pw + g2; setB.style.left = x + 'px';
+      if(o.tail){ x += sw + g2; o.tail.style.left = x + 'px'; }   // 8.05: the last button, right after Settings
+      if(o.onPlace) o.onPlace();
     }
     if(window.ResizeObserver) new ResizeObserver(()=> place()).observe(mini);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> place());
@@ -12623,14 +12635,28 @@ const Perf = (()=>{
       if(zone > 0 && level < 2 && now - since > 2000){ level++; since = now; }
       else if(zone < 0 && level > 0 && now - since > 6000){ level--; since = now; }
       if(!BENCH) return;
-      if(!hud){ hud = document.createElement('div'); hud.id = 'perfHud'; hud.innerHTML = '<span></span><button aria-label="Close readout">✕</button>'; document.body.appendChild(hud);
-        hud.querySelector('button').addEventListener('click', e => { e.stopPropagation(); Perf.show(false); }); }
+      if(!hud){ hud = document.createElement('div'); hud.id = 'perfHud'; hud.setAttribute('role', 'dialog'); hud.setAttribute('aria-label', 'Performance readout');
+        hud.innerHTML = '<span></span><button aria-label="Close readout">✕</button>'; document.body.appendChild(hud);
+        // 8.05: the × closes on the lift of the finger (pointerup) as well as on the click, whichever arrives first. After the phone was
+        // turned and turned back the click never came (iOS dropped it), so the × did nothing. role=dialog keeps the touch from waking
+        // the clock's labels (that change is what iOS counts as a hover and drops the click for).
+        const x = hud.querySelector('button'); let closedAt = 0;
+        const close = e => { e.stopPropagation(); if(e.type === 'pointerup' && e.button > 0) return; const t = performance.now(); if(t - closedAt < 600) return; closedAt = t; if(e.type === 'pointerup'){ try{ Ghost.arm(e); }catch(_){} } Perf.show(false); };
+        x.addEventListener('pointerdown', e => e.stopPropagation());
+        x.addEventListener('pointerup', close); x.addEventListener('click', close);
+        // …and, after a turn, the readout is put back in the page afresh (iOS can keep a fixed box's touch area where it was)
+        const reseat = ()=>{ for(const ms of [0, 200, 700, 1300]) setTimeout(()=>{ if(hud.isConnected){ hud.remove(); document.body.appendChild(hud); } }, ms); };
+        addEventListener('resize', reseat); addEventListener('orientationchange', reseat); }
       if(!hud.classList.contains('open')) return;                      // 6.21: worked out only while it's open
       if(now - shown > 500){ const span = (now - last)/1000; last = now; shown = now;
-        const f = v => (v/Math.max(1, frames)).toFixed(1), E = Object.entries(acc);
-        const main = E.filter(([k]) => !k.startsWith('g.')).map(([k, v]) => `${k} ${f(v)}`), gl = E.filter(([k]) => k.startsWith('g.')).map(([k, v]) => `${k.slice(2)} ${f(v)}`);
-        hud.firstChild.textContent = `${(frames/span).toFixed(0)} fps · ${ms.toFixed(1)} ms · level ${level}\n` + main.slice(0, 3).join(' · ') + '\n' + main.slice(3).join(' · ')
-          + (gl.length ? '\nglass: ' + gl.slice(0, 4).join(' · ') + '\n       ' + gl.slice(4).join(' · ') : '');
+        // 8.05: every figure sits in a fixed field, in a fixed order, so no digit moves and the box never changes size.
+        // A part that isn't being timed right now shows "-" in its place.
+        const cell = (name, key) => name.padEnd(10) + (key in acc ? (acc[key]/Math.max(1, frames)).toFixed(1) : '-').padStart(5),
+              row = (a, b) => cell(...a) + ' · ' + (b ? cell(...b) : ' '.repeat(15));
+        hud.firstChild.textContent = `${(frames/span).toFixed(0).padStart(3)} fps · ${ms.toFixed(1).padStart(5)} ms · level ${level}\n`
+          + row(['sky', 'sky'], ['clouds', 'clouds']) + '\n' + row(['rain/snow', 'rain/snow'], ['clock', 'clock']) + '\n' + row(['glass', 'glass']) + '\n'
+          + row(['  beadmask', 'g.beadmask'], ['blurread', 'g.blurread']) + '\n' + row(['  lens', 'g.lens'], ['mask', 'g.mask']) + '\n'
+          + row(['  sprites', 'g.sprites'], ['step', 'g.step']) + '\n' + row(['  snow', 'g.snow'], ['wetlayer', 'g.wetlayer']);
         frames = 0; for(const k in acc) acc[k] = 0; }
     }
   };
@@ -12856,16 +12882,30 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   let isFull = false;
   const fsRoot = document.createElement('div'); fsRoot.id = 'tbFsBar'; fsRoot.className = 'tc tbUI'; document.body.appendChild(fsRoot);
   const fsExit = document.createElement('button'); fsExit.id = 'tbFsExit'; fsExit.innerHTML = ICON_SHRINK; fsExit.setAttribute('aria-label', 'Leave full screen');
-  document.body.appendChild(fsExit);
-  let exitTO = 0;
-  const fsWake = ()=>{ if(!isFull) return; fsExit.classList.remove('calm'); clearTimeout(exitTO); exitTO = setTimeout(()=> fsExit.classList.add('calm'), 3000); };
+  // 8.05: the exit button is the time bar's last button (same row, same look, fading with the others); the bar wakes them all
+  const fsWake = ()=>{};
+  // 8.05: day or night — dark type and light buttons over a bright sky, white and dark over a dark one (read from the sky behind the row)
+  let dayNow = false, toneTO = 0;
+  const skyTone = ()=>{ try{ const cv = document.getElementById('stage'); if(!cv || !cv.width) return;
+      const h = Math.max(1, Math.min(cv.height, Math.round(60*(cv.width/(document.documentElement.clientWidth || cv.width))))), d = cv.getContext('2d').getImageData(0, 0, cv.width, h).data;
+      let r = 0, g = 0, b = 0, n = 0; for(let i = 0; i < d.length; i += 64){ r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      if(!n) return; const lin = v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4); };
+      const Y = 0.2126*lin(r/n) + 0.7152*lin(g/n) + 0.0722*lin(b/n);
+      if(Y > 0.2 && !dayNow) dayNow = true; else if(Y < 0.13 && dayNow) dayNow = false;   // (a band between: no flicker at dawn and dusk)
+      document.body.classList.toggle('bench-day', isFull && dayNow); }catch(_){} };
+  /** the date can't clear TEST BENCH on a narrow screen: the label drops just under the row */
+  const stackCheck = ()=>{ if(!isFull) return; const lab = document.getElementById('tbMini'), m = fsBar.el, idle = m.dataset.m === 'idle',
+      lead = m.querySelector(idle ? '.tcTT' : '.tcState'); if(!lab || !lead) return;
+    document.body.classList.remove('bench-stack');
+    if(lead.getBoundingClientRect().left < lab.getBoundingClientRect().right + 10) document.body.classList.add('bench-stack'); };
   const fsBar = TimeBar.make({ root: fsRoot, host: document.documentElement, tz: ()=> Location.get().tz, now: ()=> sim ? nowMs() : Date.now(),
     live: ()=> !sim, playing: ()=> playing, onPlay: ()=> playing ? stop() : play(), onSettings: ()=> full(false),
-    onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); } });
+    onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); }, tail: fsExit, onPlace: ()=> stackCheck() });
   fsRoot.appendChild(fsBar.el);
   fsExit.addEventListener('click', e => { e.stopPropagation(); full(false); });
   function full(on){ isFull = on; document.body.classList.toggle('bench-full', on); requestLayout(); show();
-    if(on){ fsWake(); fsBar.wake(); requestAnimationFrame(fsBar.place); } }
+    clearInterval(toneTO); if(!on){ document.body.classList.remove('bench-day', 'bench-stack'); }
+    if(on){ skyTone(); toneTO = setInterval(skyTone, 500); fsWake(); fsBar.wake(); requestAnimationFrame(fsBar.place); } }
   // a touch on the clock in full screen wakes the controls (it no longer leaves full screen)
   window.addEventListener('pointerdown', e => { if(!isFull) return; fsWake(); fsBar.wake();
     if(fsRoot.contains(e.target) || fsExit.contains(e.target)) return;
