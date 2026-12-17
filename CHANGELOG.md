@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.09**
+- Candy style: the 7 is a candy corn that sits in the numeral's spot and points at the centre of the clock, its white back following the dial's own arc (white back, orange middle, yellow tip).
+
 **8.08**
 - The alarm editor fits the screen: on a landscape phone it shrinks to fit (its time and buttons all show, no scrolling); portrait is unchanged.
 - Candy style: the 7 is a candy corn — a yellow tip, an orange middle and a cream base — in the same spot as the numeral.
