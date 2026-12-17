@@ -6,11 +6,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.12**
+- Test bench: the weather conditions picker opens the same short vertical menu as the time-lapse unit picker (the current condition highlighted), instead of the browser's own dropdown.
+
 **8.11**
 - Candy style: the candy corn 7 follows the reference candy corn: a cream point, an orange middle and a yellow base, with the colours blended softly, and a little shading across its width.
-
-**8.10**
-- Candy style: the candy corn 7 has rounded corners and a rounded tip, and a little shading across its width for dimension.
 
 ## 2026-12-01
 

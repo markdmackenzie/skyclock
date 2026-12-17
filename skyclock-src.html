@@ -568,7 +568,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
   box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:center;font-family:inherit;white-space:nowrap}
 .spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
-#testBar #tbWx{flex:1;min-width:0;width:0;max-width:none}   /* 7.66: the picker fills the row up to Fine-tune */
+#testBar #tbWx{flex:1;min-width:0;width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}   /* 8.12: a button now */   /* 7.66: the picker fills the row up to Fine-tune */
 #testBar #tbWxAdj{flex:none}
 .tbUI .tbWxPanel input[type=range]{accent-color:#ffc93c;min-width:0}
 .tbUI .tbWxPanel .tbVal{font-variant-numeric:tabular-nums}
@@ -1059,7 +1059,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.11 · 2026-12-17';
+const BUILD = '8.12 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7822,7 +7822,7 @@ const SpeedCtl = (()=>{
       nearest(r){ let b = steps[1]; for(const x of steps) if(x.r > 0 && Math.abs(Math.log(x.r/r)) < Math.abs(Math.log(b.r/r))) b = x; return { n: b.n, u: b.u }; },
       get max(){ return steps[steps.length - 1].r; } };
   }
-  return { make, UNITS, LONG_UNITS, LADDER };
+  return { make, UNITS, LONG_UNITS, LADDER, openMenu };   // 8.12: openMenu — the test bench's weather picker uses the same menu
 })();
 
 /* 7.69: THE DATE-AND-TIME ROW — built for the test bench (7.42–7.63), now one control shared with the trackers.
@@ -12928,8 +12928,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <div class="tbNote tbLapseNote">Weather doesn’t change during a time-lapse.</div>
     </div>
     <div id="tbPaneWx" style="display:none">
-      <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option><option value="custom">Fine-tuned</option>${
-        Wx.PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}</select><button id="tbWxNext" aria-label="Next condition">›</button>
+      <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><button id="tbWx" aria-haspopup="listbox" aria-label="Weather — tap to choose"></button><button id="tbWxNext" aria-label="Next condition">›</button>
         <button id="tbWxAdj">Fine-tune</button></div>
       <div id="tbWxPanel" class="tbWxPanel" style="display:none"></div>
     </div>`;
@@ -13104,7 +13103,13 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   allSw.addEventListener('change', ()=>{ Sim.showAll = allSw.checked; Store.set('testShowAll', Sim.showAll); Render.kick(); });
   setInterval(()=>{ if(!sim){ sync(Date.now()); show(); } else if(Sim.follow){ sync(nowMs()); show(); } else if(isFull) show(); }, 1000);
   // ── weather
-  const adj = $b('#tbWxPanel'), sel = $b('#tbWx');
+  const adj = $b('#tbWxPanel'), wxBtn = $b('#tbWx');
+  // 8.12: the weather picker is a button that opens the same short vertical menu as the speed's unit (it was the browser's own
+  // dropdown). `sel` keeps the old select's .value, so the code below is unchanged.
+  const WX_OPTS = [['Live (real weather)', 'live'], ['Fine-tuned', 'custom'], ...Wx.PRESETS.map((p, i) => [p.name, String(i)])];
+  let selV = 'live';
+  const sel = { get value(){ return selV; }, set value(v){ selV = String(v); const o = WX_OPTS.find(x => x[1] === selV); wxBtn.textContent = o ? o[0] : ''; } };
+  sel.value = 'live';
   // 7.66: ADJUST (Fine-tune) — the temperature and every part of the weather on sliders. It always opens: on Live it
   // shows the live readings, and moving a slider makes them a test ("Fine-tuned" in the picker). Back to live resets all.
   const F = [['temp','Temperature','°F',-20,110,1],['cloudLow','Low cloud','%',0,100,1],['cloudMid','Mid cloud','%',0,100,1],['cloudHigh','High cloud','%',0,100,1],
@@ -13136,7 +13141,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     else { cur = Object.assign({ dir: 270 }, Wx.PRESETS[+v]); Wx.set(cur); }
     Store.set('wxTest', sel.value === 'custom' ? 'live' : sel.value); showWx();
   };
-  sel.addEventListener('change', () => choose(sel.value, true));
+  wxBtn.addEventListener('click', () => SpeedCtl.openMenu(wxBtn, WX_OPTS, sel.value, v => { sel.value = v; choose(v, true); }));
   const step = d => { const n = Wx.PRESETS.length + 1, i = sel.value === 'live' || sel.value === 'custom' ? 0 : +sel.value + 1;
     const j = (i + d + n) % n; sel.value = j === 0 ? 'live' : String(j - 1); choose(sel.value); };
   $b('#tbWxPrev').addEventListener('click', () => step(-1));
