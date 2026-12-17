@@ -6,6 +6,14 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.*
 
+**8.02**
+- Two faces renamed: 24 Hour Simple is now Sundial, and 12 Hour Simple is now Essential. Sundial’s hand and hub are gone: an orange triangle just outside the dial points in at the hour.
+- Clock styles are in alphabetical order, in the style picker and in View all clock styles.
+- The ISS alert counts down as it did before 8.01 (“ISS in 0:12”, fading out between 5 and 3 seconds); the test bench’s Next ISS still starts 12 seconds before the pass.
+- ISS tracker: behind the globe the station still shows, as a faint ghost moving along the dotted path.
+- Solar system: the 2 × 2 grid is always whole system from above and edge-on on top, inner planets from above and edge-on below; tap a tile to see it full screen. Full screen, the controls fade away after a few seconds (the title, the planets and the date stay) and come back with a touch; the zoom buttons appear only when you touch the screen. A light zoom going in and out of full screen. Time travel’s settings are narrower, with the date wheel lined up over the speed wheel.
+- Info + Weather opens already filled in (no blank moment first); Settings’ build line wraps between items, not inside them.
+
 **8.01**
 - AM/PM looks the same everywhere: small, lighter capitals beside the time — now also in the test bench’s time, the info cards’ rise and set times, the alarm alert and repeat summary, the clock’s time under the dial, and the ISS alert.
 - The year picker’s digits stay put as you turn either wheel, and the test bench’s full-screen corner readout no longer shifts as the time runs.

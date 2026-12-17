@@ -272,6 +272,11 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .tc .tbDT{margin:0 0 8px}
 .tc .tbCal{margin:0 auto 8px}
 .tc .tbLapse{margin-top:0}
+/* 8.02: date only (the solar system) — the date wheel the time-lapse wheel's size, right above it (same left and right
+   edges), space between the date and its wheel; open, the panel only as wide as the time-lapse row needs */
+.tc.dateOnly.open{width:auto;max-width:calc(100% - 16px)}
+.tc.dateOnly .tbDT.dateOnly{grid-template-columns:auto auto minmax(16px,1fr) 104px}
+.tc.dateOnly .tbDT.dateOnly .dtDateS{grid-column:4}
 /* 6.83: Jupiter's moons tracker */
 .galStrip{cursor:pointer}
 #gpCv{position:absolute;display:block}
@@ -408,6 +413,7 @@ button.busy{opacity:.6;pointer-events:none}
 button.on{background:rgba(120,170,255,0.3);border-color:rgba(150,190,255,0.6)}
 select{max-width:100%}
 select option{color:#000}
+.sepList .slI{white-space:nowrap} .sepList > .slI:first-child > .slS, .sepList .slBrk > .slS{display:none}   /* 8.02: SepList */
 .build{font-size:10px;color:rgba(255,255,255,0.3);text-align:center;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace}
 #aboutLink{white-space:nowrap}
 #build,#credit{line-height:18px} #credit{margin-top:0}   /* 7.81: the footer's lines evenly spaced, 18 px apart */
@@ -1023,7 +1029,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.01 · 2026-12-16';
+const BUILD = '8.02 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1090,6 +1096,27 @@ const Repaint = { gen: 0 };
   addEventListener('pageshow', bump); addEventListener('focus', bump); }
 /** the DOM by id (7.01: one alias, declared first) */
 const $ = id => document.getElementById(id);
+/** 8.02 · STYLE RULE — "·"-separated lists (e.g. Settings' "build 8.02 · date · History · Check for updates"): when the
+    line is too narrow they wrap between items, never inside one, and the "·" at a line break is dropped. Use
+    SepList.fill(el, [html, …]) for any such list. Items are nowrap spans; after layout (and whenever the element's size
+    changes) an item that starts a new line hides its leading "·". */
+const SepList = (()=>{
+  function fix(el){
+    const it = [...el.querySelectorAll(':scope > .slI')];
+    for(let pass = 0; pass < 4; pass++){ let changed = false;
+      for(let i = 1; i < it.length; i++){ const brk = it[i].offsetTop > it[i - 1].offsetTop + 2;
+        if(brk !== it[i].classList.contains('slBrk')){ it[i].classList.toggle('slBrk', brk); changed = true; } }
+      if(!changed) break; }
+  }
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => fix(e.target))) : null;
+  function fill(el, items){
+    el.classList.add('sepList');
+    el.innerHTML = items.map(h => `<span class="slI"><span class="slS">·\u00a0</span>${h}</span>`).join(' ');
+    if(ro) ro.observe(el);
+    requestAnimationFrame(()=> fix(el));
+  }
+  return { fill, fix };
+})();
 /** inside a sandboxed frame (the Claude preview): no location, no network (7.01: one copy) */
 const inFrame = (()=>{ try{ return window.self !== window.top; }catch(_){ return true; } })();
 /** 0…1 */
@@ -4293,9 +4320,9 @@ const ISS = (()=>{
     if(dt <= 125 && dt > -2) Render.mark(dt <= 6 ? 30 : 4);
     let a = 0, text = '';
     let clock_; const CLK = ()=> clock_ || (clock_ = Time.fmtTime(st.loc.tz, p.start));
-    if(dt <= 120 && dt > 0){                           // live countdown — 8.01: to zero (it faded out 5 s → 3 s before)
-      a = Math.min(1, (120 - dt)/0.6)*clamp01(dt/0.6);
-      const s = Math.ceil(dt); text = s < 60 ? `ISS in ${s}` : `ISS in ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;   // 8.01: under a minute, plain seconds: 12, 11, 10 …
+    if(dt <= 120 && dt > 3){                           // live countdown, fading out 5 s → 3 s (8.02: 8.01's change undone)
+      a = Math.min(1, (120 - dt)/0.6)*clamp01((dt - 3)/2);
+      const s = Math.ceil(dt); text = `ISS in ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;
     } else {
       for(const m of OFFSETS){
         const since = m*60 - dt;                       // seconds since this alert began
@@ -7228,7 +7255,7 @@ const ClockStyles = (()=>{
      centred on the time. Only through it do you see the dial: its disc, ticks and numbers. The pointer at the rim
      and the silver ball remain. */
   { const base = ST.find(x => x.id === 'h24');
-    ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h24s', name:'24 Hour Simple', note:'A two-hour window that turns once a day', window:true,
+    ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h24s', name:'Sundial', note:'A two-hour window that turns once a day', window:true,
       markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
         const a = (w.h*60 + w.m + w.s/60)/4, a0 = ang(a - 15), a1 = ang(a + 15);
         g.save(); g.globalAlpha = A*0.14; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;   /* 5.39: fainter still */   // 5.34: the rim, along the ball's path (5.37: a hairline, one device pixel)
@@ -7243,13 +7270,16 @@ const ClockStyles = (()=>{
           text(h === 0 ? '24' : String(h), cx + Math.cos(t)*r*k, cy + Math.sin(t)*r*k + 0.5*k); }
         g.restore();
       },
-      hour(a){ stick(a, 93.5, 0, 1.1, '#ff8a3d', 'butt'); },          // 5.12: a thin orange hand, centre to the tick ends
-      cap(){ hub(1.8, '#ff8a3d'); } })); }                          // 5.40: just the orange hub, no white ring
+      // 8.02: no hand and no hub — an orange equilateral triangle outside the dial, pointing in, its tip just touching
+      //       the outer ends of the quarter-hour ticks (r 93.5); a little larger than the numerals (13 across)
+      hour(a){ const s = 13, h = s*Math.sqrt(3)/2, r = 93.5;
+        poly(a, [[0, -r], [s/2, -r - h], [-s/2, -r - h]], '#ff8a3d'); },
+      cap(){} })); }
   /* 5.67: 12 Hour Simple — the same idea on an ordinary 12-hour dial: a 45° window (an hour and a half) turning with
      the hour hand, showing only that part of the dial; a short, stout hour hand with an elongated spade tip, stopping
      well short of the numbers, as an old hour hand does. The silver ball keeps the seconds. */
   { const base = ST.find(x => x.id === 'h24s');
-    ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h12s', name:'12 Hour Simple', note:'A window on the dial that turns with the hour hand',
+    ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h12s', name:'Essential', note:'A window on the dial that turns with the hour hand',
       day24: false, window: true, winHalf: 22.5,
       ballCols: ['#fff1e4', '#ffb57a', '#ff8a3d', '#b4541a'],      // 6.20: an orange ball, the hour hand's colour
       markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
@@ -7275,6 +7305,8 @@ const ClockStyles = (()=>{
         const bR = AlarmBell.dialReach(), ty = cy + Math.max(112*k, bR ? bR + 9*k : 0);   // 7.28: clear of any alarm bells outside the dial
         fillFixed(g, TimeFmt.hm(w.h, w.m), cx, ty); A = A0; } })); }   // 7.26
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
+  // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
+  ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
 
   let cur = Store.get('clockStyle', 'bubble'); if(!ST.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
   let preview = null;
@@ -7902,7 +7934,7 @@ const TimeCtl = (()=>{
       // two rows; a ⌄ tab on the panel's top edge folds it back (time keeps running)
       let SPD = 'tcSpd.' + (host.id || 'tracker');
       const UN = opts.units || SpeedCtl.UNITS;
-      const el = document.createElement('div'); el.className = 'tc tbUI';
+      const el = document.createElement('div'); el.className = 'tc tbUI' + (opts.dateOnly ? ' dateOnly' : '');   // 8.02
       // 7.73: folded, it's one row: Now (or the date and time shown) │ TIME TRAVEL ▶ Settings — play runs the time-lapse at
       // this tracker's last speed; Settings opens the panel (speed, date, time)
       el.innerHTML = `<div class="tcMini"><span class="tcState">Now</span><span class="tcLock"><span class="tcTT">TIME TRAVEL</span><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time">Settings</button></span></div>`
@@ -7943,7 +7975,7 @@ const TimeCtl = (()=>{
       const playM = el.querySelector('.tcPlayM'); playM.addEventListener('click', ()=> togglePlay());
       el.querySelector('.tcMin').addEventListener('click', ()=> setOpen(false));
       dt.nowB.addEventListener('click', ()=>{ dt.close(false); live = true; playing = false; changed(); });
-      const fit = ()=> lapse.fit(dt.timeS);
+      const fit = ()=> lapse.fit(opts.dateOnly ? dt.row.querySelector('.dtDateS') : dt.timeS);   // 8.02: date only — the date wheel
       if(window.ResizeObserver) new ResizeObserver(fit).observe(el);
       function paint(){
         const t = now();
@@ -8096,11 +8128,14 @@ const IssPage = (()=>{
       if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
       youDot(g, h[0], h[1], r, 1.4); } }
     const s = ISS.sub(t);
-    if(s && P(s[0], s[1])[2] >= 0){ const p = P(s[0], s[1]), r = Math.max(9, R/14);   // (behind the Earth: not drawn — the facts line says “Far side”)
-      g.save();
-      const gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r*1.9); gl.addColorStop(0, 'rgba(255,225,140,0.45)'); gl.addColorStop(1, 'rgba(255,225,140,0)');
-      g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r*1.9, 0, Math.PI*2); g.fill();
-      g.translate(p[0], p[1]); ISS.icon(g, r*0.8, 'rgba(255,225,140,0.98)'); g.restore(); }
+    // 8.02: behind the Earth the station is still shown, as a faint grey ghost moving along the dotted far-side path
+    //       (it cross-fades with the real one over a few degrees at the limb, so it never pops)
+    if(s){ const p = P(s[0], s[1]), r = Math.max(9, R/14), w = clamp01((p[2] + 0.04)/0.08);
+      if(w < 1){ g.save(); g.translate(p[0], p[1]); ISS.icon(g, r*0.8, `rgba(150,150,150,${(0.55*(1 - w)).toFixed(3)})`); g.restore(); }
+      if(w > 0){ g.save(); g.globalAlpha = w;
+        const gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r*1.9); gl.addColorStop(0, 'rgba(255,225,140,0.45)'); gl.addColorStop(1, 'rgba(255,225,140,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], r*1.9, 0, Math.PI*2); g.fill();
+        g.translate(p[0], p[1]); ISS.icon(g, r*0.8, 'rgba(255,225,140,0.98)'); g.restore(); } }
     // a line of facts under the views (6.82: digits held in place; "miles" in full)
     if(s){ const i = ISS.look(t, loc.lat, loc.lon);
       const hkm = i ? i.height : 420, kmh = Orbit.speedKmh(hkm), met = Units.metric();
@@ -8388,8 +8423,11 @@ const SolPage = (()=>{
   const reachAt = z => R_FULL*Math.pow(R_MERC/R_FULL, z/STEPS);
   let mainKind = (v => KINDS.includes(v) ? v : 'main')(Store.get('ssMainView', null));
   let zbBox = null, solo = false, zoom = 0, pan = [0, 0], anim = null, lay = null, dpr = 1, lastDraw = 0, orbits = null, orbitsAt = 0, inset = null;
+  /** 8.02: the 2 × 2 grid (landscape): always the same places — columns from above / edge-on, rows whole system / inner
+      planets. A tap on a tile shows that view full screen */
+  const GRID = ['main', 'wide', 'inner', 'iside'];
   /** the kinds in each slot (slot 0 the main spot): views from above in the squares, edge-on views in the strips */
-  const slots = ()=> ABOVE(mainKind) ? [mainKind, mainKind === 'main' ? 'inner' : 'main', 'wide', 'iside']
+  const slots = ()=> lay && lay.grid ? GRID : ABOVE(mainKind) ? [mainKind, mainKind === 'main' ? 'inner' : 'main', 'wide', 'iside']
                                      : [mainKind, mainKind === 'wide' ? 'iside' : 'wide', 'main', 'inner'];
   // 7.90: each view's own time-lapse speed
   const speedKey = k => ({ main: 'ssMain', inner: 'ssInner', wide: 'ssWide', iside: 'ssIside' })[k];
@@ -8430,15 +8468,16 @@ const SolPage = (()=>{
     else { const sh = (Math.min(aw*0.38, ah*0.32) - gap)/2, sq = Math.min((aw - gap)/2, ah*0.36), mh = ah - sh - sq - 2*gap, sx = x0 + (aw - 2*sq - gap)/2;   // main · strip · two squares
       R = [{ x: x0, y: top, w: aw, h: mh }, { x: x0, y: top + mh + gap, w: aw, h: sh },
            { x: sx, y: top + mh + sh + 2*gap, w: sq, h: sq }, { x: sx + sq + gap, y: top + mh + sh + 2*gap, w: sq, h: sq }]; }
-    lay = { W, H, R };
+    lay = { W, H, R, grid: !solo && W >= H*1.15 };                     // 8.02: the 2 × 2 grid
     // 7.95: the canvas resized only when its size changes (a change of speed lays the page out again: reallocating the
     // whole canvas each time made the speed dial stutter and drop most of a swipe)
     const cw = Math.round(W*dpr), ch = Math.round(H*dpr);
     if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     const m = R[0];
     Object.assign(fullB.style, { left: (m.x + m.w - 40) + 'px', top: (m.y + 6) + 'px' });
+    fullB.style.display = lay.grid ? 'none' : '';                        // 8.02: no full-screen buttons in the grid (a tap on a tile does it)
     fullB.innerHTML = solo ? ICON_SHRINK : ICON_GROW; fullB.setAttribute('aria-label', solo ? 'Back to all four views' : 'Show this view alone');
-    zbBox = mainKind === 'main' ? ZoomTray.box(m.x, m.y, 3) : null;   // (names keep clear of it)
+    zbBox = mainKind === 'main' && !lay.grid ? ZoomTray.box(m.x, m.y, 3) : null;   // (names keep clear of it; 8.02: none in the grid)
   }
   const ICON_GROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4M6 14H2v-4M14 2l-5 5M2 14l5-5"/></svg>';
   const ICON_SHRINK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7H9V3M3 9h4v4M9 7l5-5M7 9l-5 5"/></svg>';
@@ -8469,7 +8508,20 @@ const SolPage = (()=>{
     if(key === 'in'){ if(zoom < STEPS - 1e-3) easeTo(Math.floor(zoom + 1e-6) + 1, pan); }
     else if(key === 'out'){ if(zoom > 1e-3) easeTo(Math.ceil(zoom - 1e-6) - 1, pan); }
     else easeTo(0, [0, 0], 600); }
-  fullB.addEventListener('click', ()=>{ solo = !solo; FX.clear(); layout(); draw(true); });
+  /** 8.02: into or out of full screen, with a wisp of a zoom: the new view starts a little off its final size, centred
+      on the tile it came from (or goes back to), and settles into place over the last few frames — a transform of the
+      canvas, so nothing is redrawn for it */
+  function setSolo(on, from){
+    if(on === solo) return;
+    const tile = r => r ? `${(r.x + r.w/2).toFixed(1)}px ${(r.y + r.h/2).toFixed(1)}px` : '50% 50%';
+    solo = on; FX.clear(); layout();
+    const r = on ? from : lay.R[slots().indexOf(mainKind)];
+    cv.style.transformOrigin = tile(r);
+    try{ cv.animate([{ transform: `scale(${on ? 0.88 : 1.12})`, opacity: 0.55 }, { transform: 'scale(1)', opacity: 1 }],
+      { duration: 230, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }); }catch(_){}
+    wake(); draw(true);
+  }
+  fullB.addEventListener('click', ()=> setSolo(!solo, lay && lay.R[0]));
 
   /* ── drawing ── */
   function frameBox(r){ g.fillStyle = 'rgba(255,255,255,0.025)'; g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
@@ -8486,8 +8538,8 @@ const SolPage = (()=>{
     return { lx, ly, box: { x: lx - 2, y: ly - fs*0.6, w: w + 4, h: fs*1.2 } }; }
 
   /** the whole system from above (zoomable in the main spot) */
-  function drawMain(r, P, big, now){
-    const z = big ? zoom : 0, p = big ? pan : [0, 0], k = kOf(r, z), cx = r.x + r.w/2, cy = r.y + r.h/2;
+  function drawMain(r, P, big, now, zm = big){                         // 8.02: zm — the zoomable spot (not the grid)
+    const z = zm ? zoom : 0, p = zm ? pan : [0, 0], k = kOf(r, z), cx = r.x + r.w/2, cy = r.y + r.h/2;
     const X = v => cx + (v[0] - p[0])*k, Y = v => cy - (v[1] - p[1])*k, sx = X([0, 0]), sy = Y([0, 0]);
     g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W;
     for(const n of BODIES){ const pts = orbits[n]; if(Math.hypot(pts[0][0], pts[0][1])*k < 3) continue;
@@ -8500,11 +8552,11 @@ const SolPage = (()=>{
       if(tr > dr) flatBody(g, x, y, tr, c, Math.atan2(sy - y, sx - x));   // its true size is bigger than the dot: a disc, lit toward the Sun
       else { g.fillStyle = `rgb(${c})`; g.beginPath(); g.arc(x, y, dr, 0, Math.PI*2); g.fill(); }
       const rad = Math.max(dr, tr); placed.push({ x: x - rad, y: y - rad, w: 2*rad, h: 2*rad }); items.push({ n, x, y, rad }); }
-    if(big){ placed.push({ x: r.x + r.w - 46, y: r.y, w: 46, h: 44 });        // the full-screen button
+    if(zm){ placed.push({ x: r.x + r.w - 46, y: r.y, w: 46, h: 44 });         // the full-screen button
       if(zbBox) placed.push(zbBox); }                                         // the zoom tray
     // zoomed in: the whole system in a corner, the part in view outlined (tap to go there)
     inset = null;
-    if(big && z > 0.05){ const s = Math.max(70, Math.min(116, Math.min(r.w, r.h)*0.3)), ix = r.x + 8, iy = r.y + r.h - s - 8, ki = (s/2 - 4)/R_FULL, icx = ix + s/2, icy = iy + s/2;
+    if(zm && z > 0.05){ const s = Math.max(70, Math.min(116, Math.min(r.w, r.h)*0.3)), ix = r.x + 8, iy = r.y + r.h - s - 8, ki = (s/2 - 4)/R_FULL, icx = ix + s/2, icy = iy + s/2;
       inset = { x: ix, y: iy, s, cx: icx, cy: icy, k: ki };
       g.fillStyle = 'rgba(4,7,14,0.88)'; g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1;
       g.beginPath(); g.roundRect ? g.roundRect(ix + 0.5, iy + 0.5, s - 1, s - 1, 8) : g.rect(ix, iy, s, s); g.fill(); g.stroke();
@@ -8626,6 +8678,26 @@ const SolPage = (()=>{
     if(scaleLog !== want) fxBusy = true;
     tc.setScale(Math.exp(scaleLog));
   }
+  /* 8.02: controls that keep out of the way of someone watching — the zoom tray (wherever the zoomable view is big) and,
+     full screen, the exit button and the time control's TIME TRAVEL ▶ Settings (the date stays). Hidden as the page
+     opens; any touch, click or mouse move brings them in (¼ s) and they fade off (¾ s) after 3 s left alone. The full-
+     screen button with all four views showing never fades. One shared pattern: wake() on input, ctrlA eased toward it. */
+  const WAKE_MS = 3000; let wakeT = -1e9, ctrlA = 0, ctrlT = 0, wakeTO = 0;
+  const lockEl = tc.el.querySelector('.tcLock');
+  function wake(){ wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
+  function ctrlStep(now){
+    const held = ptrs.size > 0 || tc.el.classList.contains('open'), want = held || now - wakeT < WAKE_MS ? 1 : 0;
+    const dt = Math.min(100, Math.max(0, now - (ctrlT || now))); ctrlT = now;
+    ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/250) : Math.max(0, ctrlA - dt/750);
+    if(ctrlA !== want) fxBusy = true;
+    const a = solo ? ctrlA : 1, pe = a > 0.5 ? '' : 'none', op = a >= 1 ? '' : a.toFixed(3);   // (only full screen fades these)
+    for(const e of [fullB, lockEl]) if(e.style.opacity !== op){ e.style.opacity = op; e.style.pointerEvents = pe; }
+  }
+  el.addEventListener('pointerdown', wake, true);
+  el.addEventListener('pointermove', wake, true);
+  el.addEventListener('wheel', wake, { capture: true, passive: true });
+  el.addEventListener('keydown', wake, true);
+
   function draw(force){
     if(!lay) return;
     stepAnim(); fxBusy = false;
@@ -8633,14 +8705,17 @@ const SolPage = (()=>{
     if(!orbits || Math.abs(t - orbitsAt) > 20*365.25*86400000) buildOrbits(t);
     const P = {}; for(const n of BODIES) P[n] = vec(Sky.helio(n, t));
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    R.forEach((r, i) => { const kind = S[i], big = i === 0;
+    R.forEach((r, i) => { const kind = S[i], big = i === 0 || lay.grid;   // 8.02: the grid's tiles all alike
       frameBox(r); g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip();
-      if(kind === 'main') drawMain(r, P, big, now); else if(kind === 'inner') drawInner(r, P, t, big); else drawSide(r, P, kind === 'wide', big, now);
+      if(kind === 'main') drawMain(r, P, big, now, i === 0 && !lay.grid); else if(kind === 'inner') drawInner(r, P, t, big); else drawSide(r, P, kind === 'wide', big, now);
       g.restore(); });
     // 7.91: the zoom tray, upper left of the main view (from above, zoomable)
-    trayHits = null;
-    if(S[0] === 'main'){ const m = R[0], z = anim ? anim.z1 : zoom;
-      trayHits = ZoomTray.draw(g, m.x, m.y, [{ key: 'in', dim: z >= STEPS - 1e-3 }, { key: 'out', dim: z <= 1e-3 }, { key: 'reset' }]); }
+    // 8.02: hidden as the page opens; a touch or the mouse brings it in, and it fades away again when left alone
+    trayHits = null; ctrlStep(now);
+    if(S[0] === 'main' && !lay.grid && ctrlA > 0.005){ const m = R[0], z = anim ? anim.z1 : zoom;
+      g.save(); g.globalAlpha = ctrlA;
+      const h = ZoomTray.draw(g, m.x, m.y, [{ key: 'in', dim: z >= STEPS - 1e-3 }, { key: 'out', dim: z <= 1e-3 }, { key: 'reset' }]);
+      g.restore(); if(ctrlA > 0.6) trayHits = h; }
     speedScale(now);
     if(tc.playing || Date.now() - lastDraw > 900 || force) tc.paint();
     lastDraw = Date.now();
@@ -8656,7 +8731,7 @@ const SolPage = (()=>{
         tap the inset to go there ── */
   const ptrs = new Map(); let gest = null;
   const inR = (r, x, y) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-  const zoomable = ()=> mainKind === 'main' && lay && lay.R[0];
+  const zoomable = ()=> mainKind === 'main' && lay && !lay.grid && lay.R[0];
   const insetAU = (x, y) => [(x - inset.cx)/inset.k, -(y - inset.cy)/inset.k];   // a point on the inset → AU
   cv.addEventListener('pointerdown', e => { if(!lay) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try{ cv.setPointerCapture(e.pointerId); }catch(_){}
@@ -8681,13 +8756,17 @@ const SolPage = (()=>{
     if(e.type !== 'pointerup' || !gs || gs.inset || gs.pinch || gs.moved) return;
     const x = e.clientX, y = e.clientY;
     if(trayHits){ const k = Object.keys(trayHits).find(k => Math.hypot(x - trayHits[k].x, y - trayHits[k].y) <= trayHits[k].r); if(k){ trayTap(k); return; } }
-    const i = lay.R.findIndex(r => inR(r, x, y)); if(i > 0) swap(i); };
+    const i = lay.R.findIndex(r => inR(r, x, y));
+    if(lay.grid && i >= 0){ const r = lay.R[i];                       // 8.02: in the grid, a tap shows that view full screen
+      mainKind = GRID[i]; Store.set('ssMainView', mainKind); anim = null; zoom = 0; pan = [0, 0]; tc.useSpeed(speedKey(mainKind));
+      setSolo(true, r); return; }
+    if(i > 0) swap(i); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('wheel', e => { if(!zoomable() || !inR(lay.R[0], e.clientX, e.clientY)) return; e.preventDefault(); anim = null;
     zoomAbout(zoom - e.deltaY*0.004, e.clientX, e.clientY); kick(); }, { passive: false });
 
   const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing || !!anim || fxBusy,   // 7.05
-    onOpen: ()=>{ solo = false; anim = null; FX.clear(); zoom = 0; pan = [0, 0]; scaleLog = 0; scaleV = 0; /* 7.92: always opens on the whole system, at its own speed */ tc.useSpeed(speedKey(mainKind)); tc.reset(); orbits = null; } });
+    onOpen: ()=>{ solo = false; anim = null; wakeT = -1e9; ctrlA = 0; ctrlT = 0;   /* 8.02: controls hidden as it opens */ FX.clear(); zoom = 0; pan = [0, 0]; scaleLog = 0; scaleV = 0; /* 7.92: always opens on the whole system, at its own speed */ tc.useSpeed(speedKey(mainKind)); tc.reset(); orbits = null; } });
   Tap.on('.ssTap', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
 
   /** 7.89: the little picture in the Sun's card — the inner planets from above (tap it for the tracker) */
@@ -8910,6 +8989,7 @@ const Settings = (()=>{
     document.body.classList.toggle('show-settings', on);
     $('panelTabs').querySelectorAll('button').forEach(b => { const me = (b.dataset.tab === 'settings') === on; b.classList.toggle('on', me); b.setAttribute('aria-selected', me); });   // 6.17
     if(on) render();
+    else Panel.fill();                                   // 8.02: the info cards drawn now, not on the next 1-second tick
     $('panel').scrollTop = 0;
   }
   return { init, show, refresh(){ if(document.body.classList.contains('show-settings')) render(); }, get secondHand(){ return second; },
@@ -9872,9 +9952,13 @@ const KnobMenu = (()=>{
 
 const Panel = (()=>{
   const el = $('panel');
-  const open  = ()=> Side.open();
+  /** 8.02: fill the info cards right away (before the panel shows, or on switching to its tab) — they were
+      refreshed only once a second, so the panel first appeared empty, then filled in a moment later */
+  const fill  = ()=> { if(document.body.classList.contains('show-settings') || !State.loc) return;
+    try{ update(State); lastPanel = State.now; }catch(_){} };
+  const open  = ()=> { fill(); Side.open(); };
   const close = ()=> { Side.close(); setTimeout(()=> Settings.show(false), 400); };   // next open shows INFO
-  const toggle= ()=> Side.toggle();
+  const toggle= ()=> { if(!Side.isOpen()) fill(); Side.toggle(); };
 
   function initGestures(){
     // 6.37: tapping the word SETTINGS opens the panel on Settings; anywhere else on the tab, on Info + Weather
@@ -9892,10 +9976,12 @@ const Panel = (()=>{
     // (Location and Time sections removed from the panel in 3.51 — location is chosen with the globe)
     // (4.03: the "Layout (test)" section was removed; the build line stays at the bottom)
     // 6.09: a History link beside the build opens the full list of updates
-    $('build').innerHTML = 'build ' + escHTML(BUILD) + ' · <a href="#" id="buildHist">History</a> · <a href="#" id="buildCheck">Check for updates</a>';
+    // 8.02: wraps between items, never inside one (SepList)
+    SepList.fill($('build'), [...BUILD.split(' · ').map((t, i) => (i ? '' : 'build ') + escHTML(t)),
+      '<a href="#" id="buildHist">History</a>', '<a href="#" id="buildCheck">Check for updates</a>']);
     $('buildHist').addEventListener('click', e => { e.preventDefault(); Updater.history(); });
     // 7.78: look for a newer build now — the answer comes in the update notice
-    { const a = $('buildCheck'), say = (t, ms) => { a.textContent = t; clearTimeout(a._t); if(ms) a._t = setTimeout(()=> { a.textContent = 'Check for updates'; }, ms); };
+    { const a = $('buildCheck'), say = (t, ms) => { a.textContent = t; clearTimeout(a._t); if(ms) a._t = setTimeout(()=> { a.textContent = 'Check for updates'; SepList.fix($('build')); }, ms); SepList.fix($('build')); };
       a.addEventListener('click', async e => { e.preventDefault(); if(a.dataset.busy) return; a.dataset.busy = '1'; say('Checking…');
         const r = await Updater.checkNow(); delete a.dataset.busy;
         say('Check for updates'); }); }   // (the answer comes in the update notice: Update ready, Up to date, or Couldn't check)
@@ -9911,7 +9997,7 @@ const Panel = (()=>{
   function update(st){
     AstroPanel.render(st);
   }
-  return { initGestures, initControls, update, open, close };
+  return { initGestures, initControls, update, open, close, fill };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
