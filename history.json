@@ -6,6 +6,15 @@
 "summary": "The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.",
 "builds": [
 {
+"build": "8.06",
+"items": [
+"Essential clock: the window on the dial is wider — 2 hours 15 minutes (it was 1½ hours) — so at least two numerals are always in view. The faint white fill of the dial shows only inside the window, and widens with it.",
+"Sundial and Essential: the digital time (shown when you tap, hover or show labels) sits on a small rounded plate — black at 50 % with a thin dark-gray edge. It is sized for the widest reading and never changes size as the time does.",
+"Test bench, full screen: the four buttons (reset, play/pause, Settings, exit) are one group against the upper-right corner at every screen shape, so the exit button is always in the same place. The date stays centered where it clears them, and otherwise moves left.",
+"ISS: passes, alerts and the station itself are only predicted within about six weeks of today. Far-future time travel (October 2040, say) used to show pass after pass from a decayed model orbit; now there are none."
+]
+},
+{
 "build": "8.05",
 "items": [
 "Test bench, full screen: one row along the top — TEST BENCH at the left, the date and time centered, then reset, play/pause, Settings and the exit button (last). If the date needs the room, it moves left just enough; on a narrow phone TEST BENCH drops to just under the row.",

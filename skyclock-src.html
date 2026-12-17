@@ -1059,7 +1059,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.05 · 2026-12-16';
+const BUILD = '8.06 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4224,6 +4224,12 @@ const ISS = (()=>{
   }
   refresh(); setInterval(refresh, 3600e3);
 
+  /** 8.06: how far from today (or from the orbit's own date) the ISS can be predicted. Its orbit comes from one two-line set, which knows
+      nothing of the station's reboosts: a month or two out the passes are already off, and years out the modelled orbit has decayed into
+      the Earth (the bench in 2040 showed a pass after pass). Beyond this window there are no passes, no alerts and no dot. A made-up
+      demo pass is always in range. */
+  const VALID_MS = 45*86400e3;
+  const inRange = t => !!demo || Math.abs(t - Date.now()) <= VALID_MS || (!!sat && Math.abs(t - sat.epochMs) <= VALID_MS);
   /** ISS geometry for an observer at time t (7.00: Orbit.look, plus its brightness — a diffuse sphere, −1.8 mag at
       1000 km and 90° phase; the demo pass is always lit) */
   function look(t, lat, lon){
@@ -4235,6 +4241,7 @@ const ISS = (()=>{
   /** 0..1: how visible the ISS is (above horizon × sunlit × dark sky) */
   function vis(t, lat, lon, L_){
     if(demo){ const l = L_ || look(t, lat, lon); return l.alt <= 0 ? 0 : Math.min(1, l.alt/1.5); }   // demo: shown day or night
+    if(!inRange(t)) return 0;                          // 8.06: too far from today to predict
     const sun = Astro.sunAltAz(t, lat, lon).alt;
     if(sun >= -4 && !L_) return 0;                     // sky too bright: skip the orbit maths (3.69)
     const l = L_ || look(t, lat, lon); if(l.alt <= 0) return 0;
@@ -4407,7 +4414,7 @@ const ISS = (()=>{
   }
   /** 6.77: the point on the Earth under the station at time t: [lat°, lon°] (geodetic) */
   /* 7.38: none before the first module (Zarya) went up, 20 Nov 1998 — time travel to 1969 shows no ISS */
-  function sub(t){ return sat && t >= ISS_FIRST ? Orbit.sub(sat, t) : null; }
+  function sub(t){ return sat && t >= ISS_FIRST && inRange(t) ? Orbit.sub(sat, t) : null; }   // 8.06: and none too far from today
   return {
     draw, sub, look,   // 7.26: look — for the tracker's height readout (no pass search)
     drawAlert: st => { if(sat && st.loc && st.now >= ISS_FIRST){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
@@ -4429,7 +4436,7 @@ const ISS = (()=>{
     get screen(){ return screen; },
     /** for the info card */
     info(t, loc){
-      if(!sat || !loc || t < ISS_FIRST) return null;
+      if(!sat || !loc || t < ISS_FIRST || !inRange(t)) return null;   // 8.06
       ensurePasses(t, loc);
       const l = look(t, loc.lat, loc.lon), cur = passes.find(p => p.start <= t && p.end >= t);
       const next = passes.find(p => p.start > (cur ? cur.end : t) && p.maxAlt >= 10);
@@ -6677,10 +6684,10 @@ const ClockStyles = (()=>{
       (a landscape window), on the dial's vertical axis — as low as it can sit inside the numerals' ring without touching
       the hour hand (hand: its angle in degrees from the top, its reach and width in dial units; none for Sundial) or
       the hub. g.font must already be set for the text. */
-  function digitsY(text, below, hand){
+  function digitsY(text, below, hand, plate){
     const bot = L.h - ((L.safe && L.safe.b) || 0) - 4;
-    if(below + 9*k <= bot) return below;
-    const hw = g.measureText(text).width/2 + 3*k, hh = 8.5*k, rIn = 66*k;
+    const hw = plate ? fixedWidth(g, text)/2 + PLATE_PAD*k : g.measureText(text).width/2 + 3*k, hh = plate ? PLATE_H/2*k : 8.5*k, rIn = 66*k;   // 8.06: with a plate, the plate's size (text: the widest reading)
+    if(below + hh + 0.5*k <= bot) return below;
     const maxD = Math.sqrt(Math.max(0, rIn*rIn - hw*hw)) - hh;
     const hits = y => { if(!hand) return false;
       const t = hand.a*DEG2, ux = Math.sin(t), uy = -Math.cos(t), m = (hand.w/2 + 3)*k;
@@ -6689,6 +6696,13 @@ const ClockStyles = (()=>{
       return false; };
     for(let d = maxD; d >= -maxD; d -= 2*k) if(!hits(cy + d)) return cy + d;
     return cy + maxD;
+  }
+  /** 8.06: the backing plate behind the digital time (Sundial, Essential): a small rounded rectangle, black at 50 %, a thin dark-gray edge.
+      Sized for the widest reading (`widest`, e.g. 12:00 AM), so it never changes size as the time does. g.font must be set. */
+  const PLATE_PAD = 7, PLATE_H = 22;
+  function digitsPlate(widest, x, y){
+    const w = fixedWidth(g, widest) + 2*PLATE_PAD*k, h = PLATE_H*k;
+    g.save(); g.globalAlpha = A; rrect(x - w/2, y + 0.7*k - h/2, w, h, 6*k, 'rgba(0,0,0,0.5)', '#4b4b4b'); g.restore();   // (+0.7 k: Oswald's digits sit a little below the line's middle)
   }
   /** 6.47: a smooth neon glow — many thin layers whose alphas add up to a soft falloff (it was 3 steps you could see)
       [width multiple, alpha] from the widest in; `peak` is the glow's strength next to the tube */
@@ -7224,9 +7238,10 @@ const ClockStyles = (()=>{
       // 5.04: with the labels awake, the time in digits just below the dial, in the numerals' colour
       after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
         g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
-        const bR = AlarmBell.dialReach(), txt = `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`;
+        const bR = AlarmBell.dialReach(), txt = `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`, plate = !!this.window;   // 8.06: Sundial has a plate behind the digits
         const ty = digitsY(txt, cy + Math.max(112*k, bR ? bR + 9*k : 0),   // 7.28: clear of any alarm bells outside the dial
-          this.window ? null : { a: (w.h*60 + w.m + w.s/60)/4, len: 86, w: 7 });   // 8.03: on the dial when there's no room below
+          this.window ? null : { a: (w.h*60 + w.m + w.s/60)/4, len: 86, w: 7 }, plate);   // 8.03: on the dial when there's no room below
+        if(plate) digitsPlate(txt, cx, ty);
         fillFixed(g, txt, cx, ty); A = A0; } },   // 7.26: digits held in place
     // ---- 4.92: digital faces (no hands: draw() is the whole face) ----
     { id:'led', name:'LED', note:'1970s red LED, with the Space Shuttle in orbit', digital:true, seconds:true,
@@ -7330,17 +7345,17 @@ const ClockStyles = (()=>{
       hour(a){ const s = 13, h = s*Math.sqrt(3)/2, r = 93.5;
         poly(a, [[0, -r], [s/2, -r - h], [-s/2, -r - h]], '#ff8a3d'); },
       cap(){} })); }
-  /* 5.67: 12 Hour Simple — the same idea on an ordinary 12-hour dial: a 45° window (an hour and a half) turning with
+  /* 5.67: 12 Hour Simple — the same idea on an ordinary 12-hour dial: a 67.5° window (two hours and a quarter; 8.06, was an hour and a half) turning with
      the hour hand, showing only that part of the dial; a short, stout hour hand with an elongated spade tip, stopping
      well short of the numbers, as an old hour hand does. The silver ball keeps the seconds. */
   { const base = ST.find(x => x.id === 'h24s');
     ST.splice(ST.indexOf(base) + 1, 0, Object.assign({}, base, { id:'h12s', name:'Essential', note:'A window on the dial that turns with the hour hand',
-      day24: false, window: true, winHalf: 22.5,
+      day24: false, window: true, winHalf: 33.75,   // 8.06: 2 h 15 min on the 12-hour dial (was 45°, 1½ hours): two numerals are always in view
       ballCols: ['#fff1e4', '#ffb57a', '#ff8a3d', '#b4541a'],      // 6.20: an orange ball, the hour hand's colour
       markers(){ const c = ['#f4f1ea','#1c1c1c'], w = State.wall; if(!w) return;
         g.save(); g.globalAlpha = A*0.14; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;       // the rim, a hairline, as on 24 Hour Simple
         g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke(); g.restore();
-        const a = ((w.h % 12)*60 + w.m + w.s/60)/2, a0 = ang(a - 22.5), a1 = ang(a + 22.5);
+        const a = ((w.h % 12)*60 + w.m + w.s/60)/2, hw = this.winHalf, a0 = ang(a - hw), a1 = ang(a + hw);   // 8.06: 67.5° wide (2 h 15 min) — always at least two numerals
         g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 100*k, a0, a1); g.closePath(); g.clip();
         ticks(60, 90.5, 93.5, 0.45, c, i => i % 5 === 0);              // minutes
         ticks(12, 86, 93.5, 1.3, c, i => i % 3 === 0);                 // hours
@@ -7357,9 +7372,10 @@ const ClockStyles = (()=>{
       // with the labels awake, the time in digits just below the dial (in the chosen time format)
       after(w){ const u = UI.t; if(u < 0.01) return; const A0 = A; A = A0*u;
         g.fillStyle = col(['#f4f1ea','#1c1c1c']); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
-        const bR = AlarmBell.dialReach(), txt = TimeFmt.hm(w.h, w.m);
-        const ty = digitsY(txt, cy + Math.max(112*k, bR ? bR + 9*k : 0),   // 7.28: clear of any alarm bells outside the dial
-          { a: ((w.h % 12)*60 + w.m + w.s/60)/2, len: 58, w: 9 });       // 8.03: on the dial when there's no room below
+        const bR = AlarmBell.dialReach(), txt = TimeFmt.hm(w.h, w.m), widest = TimeFmt.hm(0, 0);   // 8.06: the plate fits the widest reading (12:00 AM, or 00:00), whatever the time
+        const ty = digitsY(widest, cy + Math.max(112*k, bR ? bR + 9*k : 0),   // 7.28: clear of any alarm bells outside the dial
+          { a: ((w.h % 12)*60 + w.m + w.s/60)/2, len: 58, w: 9 }, true);       // 8.03: on the dial when there's no room below
+        digitsPlate(widest, cx, ty);
         fillFixed(g, txt, cx, ty); A = A0; } })); }   // 7.26
   // 'IIII' is the traditional watch-dial 4; the list above already spells it
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
@@ -7438,7 +7454,7 @@ const ClockStyles = (()=>{
     /** 5.11: the 24 Hour Simple window's centre (degrees from the top), or null */
     get windowAt(){ const s = active(); if(!s.window || !State.wall) return null; const w = State.wall;
       return s.day24 ? (w.h*60 + w.m + w.s/60)/4 : ((w.h % 12)*60 + w.m + w.s/60)/2; },   // 5.67: the 12-hour window turns twice a day
-    /** half the window's width, in degrees (24 Hour Simple: 15; 12 Hour Simple: 22.5) */
+    /** half the window's width, in degrees (24 Hour Simple: 15; 12 Hour Simple: 33.75) */
     get windowHalf(){ return active().winHalf || 15; },
     /** 4.96: the digital faces' shared box (CSS px, with its corner radius), or null on analog faces */
     get digitalBox(){ const s = active(); if(!s.digital) return null; const kk = L.R/100;
@@ -8020,6 +8036,18 @@ const TimeBar = (()=>{
       const tw = o.tail ? (o.tail.offsetWidth || 34) + g2 : 0;   // 8.05
       const rw = resetB.offsetWidth || 32, pw = playM.offsetWidth || 34, room = sw => W/2 - (lockW/2 + gap + rw + g2 + pw + g2 + sw + tw);
       let sw = setB.offsetWidth || 80;
+      if(o.anchorRight){
+        // 8.06: the buttons are one lockup against the right edge (the test bench's full screen: its exit button is always in the corner, at any
+        // aspect ratio); the date stays centred where it clears them, and otherwise moves left just enough
+        const group = w2 => rw + g2 + pw + g2 + w2 + tw;
+        if(lockW + gap + group(sw) > W){ o.root.classList.add('gear'); sw = setB.offsetWidth || 34; }
+        const left = W - group(sw), L0 = Math.max(0, Math.min(W/2 - lockW/2, left - gap - lockW));
+        Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' });
+        let x = left; resetB.style.left = x + 'px'; x += rw + g2; playM.style.left = x + 'px';
+        tt.style.right = (W - x + gap) + 'px'; x += pw + g2; setB.style.left = x + 'px';
+        if(o.tail){ x += sw + g2; o.tail.style.left = x + 'px'; }
+        if(o.onPlace) o.onPlace(); return;
+      }
       if(room(sw) < 0){ o.root.classList.add('gear'); sw = setB.offsetWidth || 34; }
       const L0 = Math.max(0, W/2 - lockW/2 + Math.min(0, room(sw)));
       Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' });
@@ -12900,7 +12928,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     if(lead.getBoundingClientRect().left < lab.getBoundingClientRect().right + 10) document.body.classList.add('bench-stack'); };
   const fsBar = TimeBar.make({ root: fsRoot, host: document.documentElement, tz: ()=> Location.get().tz, now: ()=> sim ? nowMs() : Date.now(),
     live: ()=> !sim, playing: ()=> playing, onPlay: ()=> playing ? stop() : play(), onSettings: ()=> full(false),
-    onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); }, tail: fsExit, onPlace: ()=> stackCheck() });
+    onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); }, tail: fsExit, anchorRight: true, onPlace: ()=> stackCheck() });
   fsRoot.appendChild(fsBar.el);
   fsExit.addEventListener('click', e => { e.stopPropagation(); full(false); });
   function full(on){ isFull = on; document.body.classList.toggle('bench-full', on); requestLayout(); show();
