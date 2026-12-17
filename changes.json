@@ -1,5 +1,17 @@
 [
  {
+  "build": "8.03",
+  "items": [
+   "Trackers: a calmer time travel bar. At first just TIME TRAVEL ▶. While it plays: the date (and time) in the middle, with ↺ back to now, pause and Settings beside it — the buttons fade after 3 seconds and come back with a touch. Paused, everything stays. Back to now stops the time-lapse, says Now for 5 seconds, then settles back to TIME TRAVEL ▶. Play and pause never move; Settings becomes a gear where the word won’t fit.",
+   "The new ↺ icon is also the zoom buttons’ reset (location picker and solar system).",
+   "24 Hour, Sundial and Essential: when there’s no room for the digital time below the dial (a wide window), it sits on the dial instead, low on the line from 12 to 6, clear of the hand and the numbers.",
+   "Solar system: the 2 × 2 grid is whole system on the left, inner planets on the right, from above on top and edge-on below. Zoomed in, the small map keeps clear of the zoom buttons.",
+   "ISS tracker: the three lock buttons are smaller, and the chosen one has a thin gold outline instead of a gold fill.",
+   "Settings in a new order: Clock style, Random style daily, Test bench, weather, labels, time and units, then the rest.",
+   "Test bench: the ISS button (was Next ISS) always shows a pass — the next real one, or a made-up one in a dark sky if none is coming."
+  ]
+ },
+ {
   "build": "8.02",
   "items": [
    "Two faces renamed: 24 Hour Simple is now Sundial, and 12 Hour Simple is now Essential. Sundial’s hand and hub are gone: an orange triangle just outside the dial points in at the hour.",
