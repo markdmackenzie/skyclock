@@ -1,5 +1,11 @@
 [
  {
+  "build": "8.00",
+  "items": [
+   "Test bench, Time tab: a note under the time-lapse controls — weather doesn’t change during a time-lapse; your current selection is kept."
+  ]
+ },
+ {
   "build": "7.99",
   "items": [
    "The solar system tracker is no longer marked UNDER DEVELOPMENT."

@@ -463,6 +463,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 .tbUI .tbNote{font-size:10.5px;letter-spacing:.04em;color:rgba(255,255,255,0.45);margin:-2px 0 6px;white-space:nowrap}
 /* 7.40: too narrow for one line — the two halves take turns in the same place, cross-fading every 5 s */
 .tbUI .tbNote.wrap{position:relative;height:1.4em}
+.tbUI .tbLapseNote{white-space:normal;margin:6px 0 0;line-height:1.35}   /* 8.00: under the time-lapse row; wraps on a narrow phone */
 .tbUI .tbNote.wrap .tbNoteSep{display:none}
 .tbUI .tbNote.wrap .tbNote1,.tbUI .tbNote.wrap .tbNote2{position:absolute;left:0;top:0;transition:opacity .8s ease}
 .tbUI .tbNote.wrap .tbNote2{display:block;opacity:0} .tbUI .tbNote.wrap .tbNote2::first-letter{text-transform:uppercase}
@@ -1019,7 +1020,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '7.99 · 2026-12-16';
+const BUILD = '8.00 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -12579,6 +12580,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         <label class="tbTog"><span>Labels</span><span class="apSw sm"><input type="checkbox" id="tbLabels" role="switch"><span></span></span></label>
         <label class="tbTog"><span>Daylight stars</span><span class="apSw sm"><input type="checkbox" id="tbAll" role="switch"><span></span></span></label></div>
       <div id="tbLapseHost"></div>
+      <div class="tbNote tbLapseNote">Weather doesn’t change during a time-lapse; your current selection is kept.</div>
     </div>
     <div id="tbPaneWx" style="display:none">
       <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option><option value="custom">Fine-tuned</option>${
