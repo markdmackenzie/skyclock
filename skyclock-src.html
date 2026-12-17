@@ -259,7 +259,7 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .tcLock{display:flex;align-items:baseline;gap:8px}
 .tcState{font-family:Oswald,sans-serif;font-weight:300;font-size:16px;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 7.73: condensed, so the row fits */
 .tcState.sim{display:inline-block}
-.tcState .apm{font-size:.6em;font-weight:400;letter-spacing:.04em;color:rgba(255,255,255,0.6)}   /* 7.77: a small, lighter AM/PM, as on the clock's digital readout */
+.apm{font-size:.6em;font-weight:400;letter-spacing:.04em;opacity:.7}   /* 7.77: a small, lighter AM/PM, as on the clock's digital readout — 8.01: everywhere (apmHTML for HTML, fillFixed for canvas) */
 .tcTT{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 .tc .tcPlayM,.tc .tcSet{width:34px;height:32px;padding:0;font-size:13px;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center}
 .tc .tcSet{width:auto;padding:0 12px}
@@ -478,6 +478,8 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 /* 7.42: the date and the time — a readout to tap over a strip to slide — and Now */
 .tbUI .tbDT.withNow{grid-template-columns:auto auto 1fr auto 1fr}   /* 7.70: Now · date · wheel · time · wheel */
 .tbUI .tbDT{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;margin:2px 0 8px}   /* 7.51: date · dial · time · dial */
+.tbUI .tbDT.dateOnly{grid-template-columns:auto auto 1fr}   /* 8.01: the solar system — Now · date · wheel (no time of day) */
+.tbUI .tbDT.dateOnly .dtTime,.tbUI .tbDT.dateOnly .dtTimeS{display:none}
 .tbUI .tbDTb{font-size:15px;padding:3px 2px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
 .tbUI .tbDTb .tbSl{display:inline-block;white-space:nowrap}   /* 7.61 */
 .tbUI .tbDTb:hover,.tbUI .tbDTb:active{background:rgba(255,255,255,0.08)}
@@ -518,6 +520,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .tcYr{display:flex;justify-content:center;align-items:center;gap:6px;height:100%}
 .tbUI .tcYr button{font-family:Oswald,sans-serif;font-size:44px;font-weight:300;height:auto;padding:0 6px;line-height:1.15;border:none;background:none;font-variant-numeric:tabular-nums}
 .tbUI .tcYr button.wOpen{visibility:hidden}
+.tbUI .tcYr button .dgr{display:inline-block;min-width:calc(2*var(--dgw,0.58em))}   /* 8.01: each half two digit slots wide — the other half never moves */
 .tbUI .tcYearCols{display:flex;justify-content:center;align-items:center;gap:10px;height:100%}
 .tbUI .tcCol{display:flex;flex-direction:column;gap:2px;height:168px;width:64px;overflow-y:auto;overscroll-behavior:contain;padding:2px;border-radius:10px;background:rgba(255,255,255,0.05);scrollbar-width:none}
 .tbUI .tcCol::-webkit-scrollbar{display:none}
@@ -1020,7 +1023,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.00 · 2026-12-16';
+const BUILD = '8.01 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1139,10 +1142,21 @@ const Store = (()=>{
 const slotDigits = html => String(html).replace(/(<[^>]*>|&#?\w+;)|(\d(?:[\d.,:]*\d)?)/g, (m, keep, run) => keep ||
   `<span class="dgr" role="text">${run.replace(/\d/g, d => `<span class="dg">${d}</span>`)}</span>`);   // (tags and entities untouched)
 const fixedDigits = t => slotDigits(escHTML(t));
+/** 8.01: AM/PM in the app's one style (small caps-size, lighter — the .apm class) inside HTML that already holds a time */
+const apmHTML = html => String(html).replace(/(\d)\s?(AM|PM)\b/g, '$1 <span class="apm">$2</span>');
 /** 7.19: canvas text, centred on x (or from x, align 'left'), every digit in a slot as wide as the widest digit */
 /** the width fillFixed will draw str (every digit as wide as the widest) */
-function fixedWidth(g, str){ const dw = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width)); return [...str].reduce((a, c) => a + (/\d/.test(c) ? dw : g.measureText(c).width), 0); }
+/** 8.01: a time's trailing AM/PM on canvas: the app's one style — 0.6 the size, a lighter weight, a little dimmer */
+const APM_RX = /\s(AM|PM)$/;
+function apmFont(g){ return g.font.replace(/(\d+(?:\.\d+)?)px/, (m, n) => (n*0.6).toFixed(2) + 'px').replace(/^\s*\d00\s/, '400 '); }
+function apmWidth(g, ap){ const f = g.font; g.font = apmFont(g); const w = g.measureText(' ' + ap).width; g.font = f; return w; }
+function fixedWidth(g, str){ const am = APM_RX.exec(str); if(am) return fixedWidth(g, str.slice(0, am.index)) + apmWidth(g, am[1]);
+  const dw = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width)); return [...str].reduce((a, c) => a + (/\d/.test(c) ? dw : g.measureText(c).width), 0); }
 function fillFixed(g, str, x, y, align = 'center'){
+  const am = APM_RX.exec(str);
+  if(am){ const head = str.slice(0, am.index), hw = fixedWidth(g, head), aw = apmWidth(g, am[1]), x0 = align === 'left' ? x : x - (hw + aw)/2;
+    fillFixed(g, head, x0, y, 'left'); const f = g.font, ga = g.globalAlpha, ta = g.textAlign;
+    g.font = apmFont(g); g.globalAlpha = ga*0.75; g.textAlign = 'left'; g.fillText(' ' + am[1], x0 + hw, y); g.font = f; g.globalAlpha = ga; g.textAlign = ta; return; }
   const dw = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width)), ws = [...str].map(c => /\d/.test(c) ? dw : g.measureText(c).width);
   let px = align === 'left' ? x : x - ws.reduce((a, b) => a + b, 0)/2; const ta = g.textAlign; g.textAlign = 'center';
   [...str].forEach((c, i) => { g.fillText(c, px + ws[i]/2, y); px += ws[i]; }); g.textAlign = ta;
@@ -4279,9 +4293,9 @@ const ISS = (()=>{
     if(dt <= 125 && dt > -2) Render.mark(dt <= 6 ? 30 : 4);
     let a = 0, text = '';
     let clock_; const CLK = ()=> clock_ || (clock_ = Time.fmtTime(st.loc.tz, p.start));
-    if(dt <= 120 && dt > 3){                           // live countdown, fading out 5 s → 3 s
-      a = Math.min(1, (120 - dt)/0.6)*clamp01((dt - 3)/2);
-      const s = Math.ceil(dt); text = `ISS in ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;
+    if(dt <= 120 && dt > 0){                           // live countdown — 8.01: to zero (it faded out 5 s → 3 s before)
+      a = Math.min(1, (120 - dt)/0.6)*clamp01(dt/0.6);
+      const s = Math.ceil(dt); text = s < 60 ? `ISS in ${s}` : `ISS in ${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}`;   // 8.01: under a minute, plain seconds: 12, 11, 10 …
     } else {
       for(const m of OFFSETS){
         const since = m*60 - dt;                       // seconds since this alert began
@@ -4303,8 +4317,8 @@ const ISS = (()=>{
     // 3.72: digits drawn in fixed-width cells (Oswald's figures are proportional),
     // so the countdown never shifts; the text is centred on its real ink height.
     const cell = Math.max(...'0123456789'.split('').map(d => ctx.measureText(d).width));
-    const runs = text.split(/(\d)/).filter(Boolean);
-    const tw = runs.reduce((w, r) => w + (/\d/.test(r) ? cell : ctx.measureText(r).width), 0);
+    const runs = text.split(/(\d|\s[AP]M$)/).filter(Boolean), isAp = r => /^\s[AP]M$/.test(r);   // 8.01: AM/PM small and lighter
+    const tw = runs.reduce((w, r) => w + (/\d/.test(r) ? cell : isAp(r) ? apmWidth(ctx, r.trim()) : ctx.measureText(r).width), 0);
     const ink = ctx.measureText('ISS0123456789'), capMid = (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent)/2;
     // 4.19: no edge arrow; tighter box; the icon cell is the icon's real width (±1.05 × 5s),
     // so icon + text sit centred with equal margins
@@ -4328,6 +4342,7 @@ const ISS = (()=>{
     let tx = ix + ic + gap; const ty = by + bh/2 + capMid;
     for(const r of runs){
       if(/\d/.test(r)){ ctx.textAlign = 'center'; ctx.fillText(r, tx + cell/2, ty); tx += cell; }
+      else if(isAp(r)){ const f = ctx.font, ga = ctx.globalAlpha; ctx.textAlign = 'left'; ctx.font = apmFont(ctx); ctx.globalAlpha = ga*0.75; ctx.fillText(r, tx, ty); tx += ctx.measureText(r).width; ctx.font = f; ctx.globalAlpha = ga; }
       else { ctx.textAlign = 'left'; ctx.fillText(r, tx, ty); tx += ctx.measureText(r).width; }
     }
     // 7.54: no ring under the alert any more (it marked the spot where the ISS will appear — Marco: not needed)
@@ -5148,7 +5163,7 @@ const AstroPanel = (()=>{
   /** 5.73: 'just now', '3 min ago', '1 h 5 min ago' */
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t)/60000)); return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : `${Math.floor(m/60)} h ${m % 60} min ago`; };
   function cityHTML(c, now, cur, f, sun, split){
-    const tz = c.tz, ft = t => t == null ? '—' : Time.fmtTime(tz, t);
+    const tz = c.tz, ft = t => t == null ? '—' : apmHTML(Time.fmtTime(tz, t));   // 8.01
     const sub = [ esc([c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', ')), coord(c.lat, c.lon) ].filter(Boolean).join(' · ');   // 5.85: escaped
     const date = new Date(now).toLocaleDateString('en-US', { timeZone:tz, weekday:'long', month:'long', day:'numeric', year:'numeric' });
     const head = hdr(flagImg(c.cc), c.name, '');
@@ -5193,7 +5208,7 @@ const AstroPanel = (()=>{
   function render(st, target, only){
     const { loc } = st, tz = loc.tz, now = st.now, d = st.day;
     const box = target || $('astro');
-    const f = t => t==null ? '—' : Time.fmtTime(tz, t);
+    const f = t => t==null ? '—' : apmHTML(Time.fmtTime(tz, t));   // 8.01
     const yearOf = t => new Date(t).toLocaleDateString('en-US', { timeZone:tz, year:'numeric' });
     const fdate = t => t==null ? '—' : new Date(t).toLocaleDateString('en-US', { timeZone:tz, month:'short', day:'numeric', ...(yearOf(t) !== yearOf(now) ? { year:'numeric' } : {}) });
     const alt = a => num(a + Astro.refraction(a), 1) + '°';
@@ -7701,7 +7716,7 @@ const DTRow = (()=>{
   const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   function make(o){
     const tz = o.tz, relayout = o.relayout || (()=>{}), I = (id, cls) => o.ids ? `id="${id}" class="${cls}"` : `class="${cls}"`;
-    const row = document.createElement('div'); row.className = 'tbDT' + (o.now ? ' withNow' : '');
+    const row = document.createElement('div'); row.className = 'tbDT' + (o.now ? ' withNow' : '') + (o.dateOnly ? ' dateOnly' : '');   // 8.01: dateOnly
     row.innerHTML = (o.now ? `<button ${I('tbNow', 'dtNow')}>Now</button>` : '') + `<button ${I('tbDateB', 'tbDTb dtDate')} aria-label="Date — tap to choose">—</button><canvas ${I('tbDateS', 'tbStrip dtDateS')} aria-label="Slide to change the date (about two months across)"></canvas>
       <button ${I('tbTimeB', 'tbDTb dtTime')} aria-label="Time — tap to set">—</button><canvas ${I('tbTimeS', 'tbStrip dtTimeS')} aria-label="Slide to change the time (a day across)"></canvas>`
       ;   // 7.70: Now leads the row
@@ -7808,10 +7823,10 @@ const DTRow = (()=>{
         for(let i = lead + n; i < 42; i++) h += '<button class="tcPad" tabindex="-1" aria-hidden="true" style="visibility:hidden">0</button>';   // always six weeks: the footprint never changes
         body.style.height = ''; title.classList.remove('on'); body.innerHTML = h + '</div>'; bodyH = body.offsetHeight;
       } else {
-        title.textContent = String(dY); title.setAttribute('aria-label', mySub === 'year' ? 'Back to the months' : 'Choose the year'); title.classList.toggle('on', mySub === 'year');
+        title.innerHTML = fixedDigits(String(dY)); title.setAttribute('aria-label', mySub === 'year' ? 'Back to the months' : 'Choose the year'); title.classList.toggle('on', mySub === 'year');
         if(bodyH) body.style.height = bodyH + 'px';
         if(mySub === 'month'){ body.innerHTML = '<div class="tcMonths">' + Cal.MONTHS.map((m, i) => `<button data-mo="${i}" class="${i === dM ? 'on' : ''}">${m.slice(0, 3)}</button>`).join('') + '</div>'; return; }
-        body.innerHTML = `<div class="tcYr"><button data-yh="cc">${Math.floor(dY/100)}</button><button data-yh="yy">${String(dY % 100).padStart(2, '0')}</button></div>`;
+        body.innerHTML = `<div class="tcYr"><button data-yh="cc">${fixedDigits(String(Math.floor(dY/100)))}</button><button data-yh="yy">${fixedDigits(String(dY % 100).padStart(2, '0'))}</button></div>`;   // 8.01: digits locked
       } }
     dateB.addEventListener('click', ()=> cal.hidden ? openCal() : closeCal(false));
     cal.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
@@ -7819,7 +7834,7 @@ const DTRow = (()=>{
       if(b.classList.contains('tcTitle')){ if(calView === 'days'){ calView = 'my'; mySub = 'month'; } else mySub = mySub === 'year' ? 'month' : 'year'; drawCal(); return; }
       if(b.dataset.cd){ dM += +b.dataset.cd; if(dM < 0){ dM = 11; dY--; } if(dM > 11){ dM = 0; dY++; } dY = Math.max(1600, Math.min(2599, dY)); dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
       if(b.dataset.mo){ dM = +b.dataset.mo; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
-      if(b.dataset.yh){ const cc = b.dataset.yh === 'cc', fit = () => { dD = Math.min(dD, dim(dY, dM)); title.textContent = String(dY); b.textContent = cc ? Math.floor(dY/100) : String(dY % 100).padStart(2, '0'); };
+      if(b.dataset.yh){ const cc = b.dataset.yh === 'cc', fit = () => { dD = Math.min(dD, dim(dY, dM)); title.innerHTML = fixedDigits(String(dY)); b.innerHTML = fixedDigits(cc ? String(Math.floor(dY/100)) : String(dY % 100).padStart(2, '0')); };   // 8.01: digits locked
         if(cc) PopWheel.open(b, Array.from({ length: 10 }, (_, i) => String(16 + i)), String(Math.floor(dY/100)), v => { dY = +v*100 + dY % 100; fit(); }, { loop: false });
         else PopWheel.open(b, Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0')), String(dY % 100).padStart(2, '0'), v => { dY = Math.floor(dY/100)*100 + +v; fit(); });
         return; }
@@ -7880,7 +7895,8 @@ const TimeCtl = (()=>{
   const DEFAULT = { issPage: { n: 2, u: 'minute' }, galPage: { n: 2, u: 'hour' }, emPage: { n: 6, u: 'hour' }, ssMain: { n: 1, u: 'year' }, ssWide: { n: 1, u: 'year' }, ssInner: { n: 1, u: 'week' }, ssIside: { n: 1, u: 'week' } };
   const savedSpeed = (key, units = SpeedCtl.UNITS) => { const v = Store.get(key, null); return v && v.n >= 1 && units.some(x => x[0] === v.u) ? v : (DEFAULT[key.replace('tcSpd.', '')] || { n: 1, u: 'minute' }); };
   return { STOPS, NAMES, rateOf, rateText,
-    /** opts (7.89): units — the speed's units (default minutes, hours, days); onPlay() — called as play starts */
+    /** opts (7.89): units — the speed's units (default minutes, hours, days); onPlay() — called as play starts;
+        dateOnly (8.01) — no time of day, in the row or the readout (the solar system) */
     make(host, onChange, opts = {}){
       // 7.70: collapsed (as it opens) it's a pill — "Now" or the date and time being shown, and Time travel to open the
       // two rows; a ⌄ tab on the panel's top edge folds it back (time keeps running)
@@ -7908,7 +7924,7 @@ const TimeCtl = (()=>{
       const TAB = 22;   // 7.72: room kept above the open panel for its ⌄ tab — the pages count it in height, and the panel moves back down by it (7.70 counted it and moved up with it, so the tab still sat on the facts line)
       const lift = ()=>{ const x = [dt.cal, dt.timeG].reduce((a, e) => a + (e.hidden ? 0 : e.offsetHeight + 8), 0), open = el.classList.contains('open');
         el.style.transform = `translateX(-50%) translateY(${(open ? TAB : 0) - x}px)`; el.classList.toggle('lifted', x > 0); return x; };
-      const dt = DTRow.make({ tz, now: true, get: now, relayout: ()=>{ lift(); onChange && onChange(); },
+      const dt = DTRow.make({ tz, now: true, dateOnly: !!opts.dateOnly, get: now, relayout: ()=>{ lift(); onChange && onChange(); },
         grab: ()=>{ if(live){ base = Date.now(); live = false; wall = Date.now(); } stop(); },
         set: (t, how) => { const was = playing && how !== 'drag'; stop(); live = false; base = t; wall = Date.now(); if(was) playing = true; changed(); } });
       let lapse = null;
@@ -7935,7 +7951,7 @@ const TimeCtl = (()=>{
         if(playM.dataset.p !== String(playing)){ playM.dataset.p = String(playing); playM.textContent = playing ? '❚❚' : '▶'; playM.classList.toggle('on', playing); playM.setAttribute('aria-label', playing ? 'Pause' : 'Play the time-lapse'); }
         const w = Time.wall(tz(), t), tm = Time.fmtTime(tz(), t), st = live ? 'Now' : `${w.y}-${w.mo}-${w.d} ${tm}`;
         if(state.dataset.t !== st){ state.dataset.t = st; state.classList.toggle('sim', !live);   // 7.70: every part held in place (the AM/PM was jumping)
-          state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w, 'left') + ' · ' + DTRow.lockTime(state, tm); }   // (7.75: the month flush with the left edge)
+          state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w, 'left') + (opts.dateOnly ? '' : ' · ' + DTRow.lockTime(state, tm)); }   // 8.01: dateOnly — the date alone   // (7.75: the month flush with the left edge)
       }
       return { el, now, paint, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
         get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? TAB : 0); },
@@ -8378,7 +8394,7 @@ const SolPage = (()=>{
   // 7.90: each view's own time-lapse speed
   const speedKey = k => ({ main: 'ssMain', inner: 'ssInner', wide: 'ssWide', iside: 'ssIside' })[k];
   // 7.94: play no longer eases back out to the whole system (the speed follows the zoom instead, 7.91)
-  const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); }, { units: SpeedCtl.LONG_UNITS });
+  const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); }, { units: SpeedCtl.LONG_UNITS, dateOnly: true });   // 8.01: no time of day at this scale
   tc.useSpeed(speedKey(mainKind));
 
   /* ── names that fade (7.90): each name (per view and body) shows one placement; when the wanted one changes — another
@@ -9285,7 +9301,7 @@ const Alarms = (()=>{
     if(!queue.length){ if(shown){ shown = null; stopSound(); clearInterval(clockTimer);
         ov.classList.remove('open'); document.body.classList.remove('alarm-ringing'); NightDim.hold(false); Render.kick(); } return; }
     const a = queue[0].a; if(shown === a) return; shown = a;
-    $('arLabel').textContent = (a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : '');
+    $('arLabel').innerHTML = apmHTML(escHTML((a.snoozed ? 'Snoozed · ' : '') + (a.name || 'Alarm') + ' · ' + fmt(a.h, a.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : '')));   // 8.01
     { const rb = ov.querySelector('button[data-a="reset"] small'); if(rb) rb.textContent = a.rep ? 'next one' : dayLabel(next(a.h, a.m)); }   // 5.92: 'tomorrow', or 'today' when it rang early; 5.97: a series goes on to its next time
     const upd = ()=>{ const d = new Date(); $('arTime').innerHTML = fixedDigits(fmt(d.getHours(), d.getMinutes()));   // 7.19
       if(queue.length && queue[0].a === shown) $('arLabel').textContent = (shown.snoozed ? 'Snoozed · ' : '') + (shown.name || 'Alarm') + ' · ' + fmt(shown.h, shown.m) + (queue.length > 1 ? `  (+${queue.length - 1} more)` : ''); };
@@ -9480,6 +9496,8 @@ const AlarmBell = (()=>{
     if(!Alarms.upcoming().some(al => al.at - now <= (ClockStyles.is24 ? 1 : 2)*lap)) return 0;
     const bh = 12*geo.s*(geo.TB || geo.T || 1)*0.85/1.6;           // as draw(): its middle on the 108 point, clapper to +0.51 bh
     return 108*L.R/100 + 0.51*bh; }
+  // 8.01: none of it in the test bench (it saves nothing, so an alarm set there would vanish): no bells, nothing to tap
+  if(BENCH) return { draw(){}, hit: ()=> false, dialReach: ()=> 0, get box(){ return null; }, reserve(){}, get downHit(){ return false; }, clear(){} };
   return { draw, hit, dialReach, get box(){ return box; },
     /** 5.30: keep the sky labels off the bell and its times (last frame's box, registered before the labels are laid out) */
     reserve(){ if(box && (Alarms.any || UI.t > 0.01)) LabelLayer.obstacle(box); }, get downHit(){ return downHit; }, clear(){ downHit = false; } };
@@ -9520,7 +9538,7 @@ const AlarmPage = (()=>{
   const dayText = ()=>{ const t = Alarms.when({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate, rep: draftRep }); return t ? Alarms.dayLabel(t) : 'no more dates'; };
   function renderList(){
     const rows = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}${a.rep ? `<span class="apRepTag">${esc(Repeat.summary(a.rep))}</span>` : ''}</div>`
-      + `<div class="apTime"><span class="apHM">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '</span><small>$1</small>')}${/ (AM|PM)/.test(Alarms.fmt(a.h, a.m)) ? '' : '</span>'}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
+      + `<div class="apTime"><span class="apHM">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '</span> <small class="apm">$1</small>')}${/ (AM|PM)/.test(Alarms.fmt(a.h, a.m)) ? '' : '</span>'}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
       + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
     listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
     $('apMenu').classList.remove('open');
@@ -9534,7 +9552,8 @@ const AlarmPage = (()=>{
     if(!KeepAwake.supported) return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. This browser can’t keep the screen awake: turn Auto-Lock off (Settings › Display &amp; Brightness) while you rely on an alarm.</div>';
     return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
-  function open(){ renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
+  function open(){ if(BENCH) return;   // 8.01: no alarms in the test bench
+    renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
   function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick();
     if(tonly){ tonly = null; el.classList.remove('tonly', 'editing'); $('apTitle').textContent = 'ALARMS'; $('apSave').textContent = 'Save'; } }
   /** 7.42: the editor's clock and digits alone, to set a time for someone else (the test bench): mins after midnight;
@@ -9738,7 +9757,7 @@ const AlarmPage = (()=>{
       const r = Repeat.clean(R);
       if(!r){ sum.innerHTML = R.kind === 'weekly' ? 'Pick at least one day.' : 'Pick at least one date.'; return; }
       const nx = Repeat.next(r, H(), M()), left = Repeat.left(r, H(), M(), Date.now(), 1000);
-      sum.innerHTML = `<b>${escHTML(Repeat.summary(r))}</b> at ${escHTML(Alarms.fmt(H(), M()))}<br>`
+      sum.innerHTML = `<b>${escHTML(Repeat.summary(r))}</b> at ${apmHTML(escHTML(Alarms.fmt(H(), M())))}<br>`
         + (nx ? `Next: ${escHTML(new Date(nx).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }))}` + (left < 1000 ? ` · ${left} to go` : '') : 'No dates left in this series.');
     }
     // 6.13: no Once tab — a one-off alarm opens as Dates with its one date picked
@@ -12580,7 +12599,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
         <label class="tbTog"><span>Labels</span><span class="apSw sm"><input type="checkbox" id="tbLabels" role="switch"><span></span></span></label>
         <label class="tbTog"><span>Daylight stars</span><span class="apSw sm"><input type="checkbox" id="tbAll" role="switch"><span></span></span></label></div>
       <div id="tbLapseHost"></div>
-      <div class="tbNote tbLapseNote">Weather doesn’t change during a time-lapse; your current selection is kept.</div>
+      <div class="tbNote tbLapseNote">Weather doesn’t change during a time-lapse.</div>
     </div>
     <div id="tbPaneWx" style="display:none">
       <div class="tbRow"><button id="tbWxPrev" aria-label="Previous condition">‹</button><select id="tbWx" aria-label="Weather"><option value="live">Live (real weather)</option><option value="custom">Fine-tuned</option>${
@@ -12645,8 +12664,9 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     show();
   }
   function show(){
-    const t = nowMs(), when = Time.fmtDate(tz(), t).replace(/^\w+, /,'') + ' · ' + Time.fmtTime(tz(), t);   // 7.41: (the bar's readout line is gone; the full-screen corner keeps this)
-    if(isFull) mini.innerHTML = 'TEST BENCH · ' + fixedDigits(when) + (playing ? ' · ▶ ' + fixedDigits(spd.label.replace(' per second', '/s')) : '') + '<br><span>Tap to show the controls</span>';
+    const t = nowMs(), when = Time.fmtDate(tz(), t).replace(/^\w+, /,'') + ' · ' + Time.fmtTime(tz(), t);   // 7.41
+    const whenL = DTRow.lockDate(mini, Time.wall(tz(), t), 'left') + ' · ' + DTRow.lockTime(mini, Time.fmtTime(tz(), t));   // 8.01: nothing shifts as it runs: (the bar's readout line is gone; the full-screen corner keeps this)
+    if(isFull) mini.innerHTML = 'TEST BENCH · ' + whenL + (playing ? ' · ▶ ' + fixedDigits(spd.label.replace(' per second', '/s')) : '') + '<br><span>Tap to show the controls</span>';
   }
   const manual = ()=>{ stop(); light = null; Sim.follow = null; };
   function goTo(t){ sim = true; Sim.t = t; sync(t); apply(); }
@@ -12732,7 +12752,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     const base = sim ? nowMs() : Date.now(); manual();
     const p = ISS.nextPass(base + 90000);
     if(!p){ issBtn.textContent = 'No pass'; setTimeout(()=>{ issBtn.textContent = 'Next ISS'; }, 1500); return; }
-    const target = p.start - 2*60000;
+    const target = p.start - 12000;   // 8.01: 12 s before (was 2 min) — the countdown starts at once
     sim = true; Sim.t = target; Sim.follow = { t0: target, w0: Date.now() };
     sync(target); apply();
   });

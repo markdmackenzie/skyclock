@@ -6,6 +6,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.*
 
+**8.01**
+- AM/PM looks the same everywhere: small, lighter capitals beside the time — now also in the test bench’s time, the info cards’ rise and set times, the alarm alert and repeat summary, the clock’s time under the dial, and the ISS alert.
+- The year picker’s digits stay put as you turn either wheel, and the test bench’s full-screen corner readout no longer shifts as the time runs.
+- Test bench: Next ISS goes to 12 seconds before the pass and counts down 12, 11, 10 … to the moment it appears; the weather note is shorter; alarms are hidden there (nothing set in the bench is saved). Real alarms still ring.
+- Solar system: the time control goes by the date alone — no time of day in its readout or its settings.
+
 **8.00**
 - Test bench, Time tab: a note under the time-lapse controls — weather doesn’t change during a time-lapse; your current selection is kept.
 
