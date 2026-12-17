@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *The test bench rebuilt and finished (date and time wheels, calendar and clock pickers, one shared number wheel, a time-lapse speed control, a Fine-tune weather panel), then the same time controls brought to the ISS, Jupiter and Earth–Moon trackers; release notes and About moved out of the page; Check for updates; a run of fixes for flashing, jumping digits, alignment and capitals; and the solar system tracker rebuilt with four views, deep zoom and year-per-second time-lapses.*
 
+**8.07**
+- The small plate behind the digital time on Sundial and Essential is lighter: its black fill is 15 % (was 50 %). Its thin dark-gray edge is unchanged.
+
 **8.06**
 - Essential clock: the window on the dial is wider — 2 hours 15 minutes (it was 1½ hours) — so at least two numerals are always in view. The faint white fill of the dial shows only inside the window, and widens with it.
 - Sundial and Essential: the digital time (shown when you tap, hover or show labels) sits on a small rounded plate — black at 50 % with a thin dark-gray edge. It is sized for the widest reading and never changes size as the time does.

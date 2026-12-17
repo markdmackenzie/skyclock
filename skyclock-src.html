@@ -1059,7 +1059,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.06 · 2026-12-16';
+const BUILD = '8.07 · 2026-12-16';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6702,7 +6702,7 @@ const ClockStyles = (()=>{
   const PLATE_PAD = 7, PLATE_H = 22;
   function digitsPlate(widest, x, y){
     const w = fixedWidth(g, widest) + 2*PLATE_PAD*k, h = PLATE_H*k;
-    g.save(); g.globalAlpha = A; rrect(x - w/2, y + 0.7*k - h/2, w, h, 6*k, 'rgba(0,0,0,0.5)', '#4b4b4b'); g.restore();   // (+0.7 k: Oswald's digits sit a little below the line's middle)
+    g.save(); g.globalAlpha = A; rrect(x - w/2, y + 0.7*k - h/2, w, h, 6*k, 'rgba(0,0,0,0.15)', '#4b4b4b');   // 8.07: 15 % black fill (was 50 %) g.restore();   // (+0.7 k: Oswald's digits sit a little below the line's middle)
   }
   /** 6.47: a smooth neon glow — many thin layers whose alphas add up to a soft falloff (it was 3 steps you could see)
       [width multiple, alpha] from the widest in; `peak` is the glow's strength next to the tube */
