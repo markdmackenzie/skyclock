@@ -1,5 +1,17 @@
 [
   {
+    "build": "8.20",
+    "items": [
+      "Candy clock: the white spot in the middle of the licorice 6 is filled in with red."
+    ]
+  },
+  {
+    "build": "8.19",
+    "items": [
+      "Test bench: the “can’t change the location” message now appears just above the location name you tapped, clear of it, and stays on screen about twice as long."
+    ]
+  },
+  {
     "build": "8.18",
     "items": [
       "Candy clock: the 6 is 20% smaller."

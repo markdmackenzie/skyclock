@@ -6,42 +6,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.20**
+- Candy clock: the white spot in the middle of the licorice 6 is filled in with red.
+
 **8.18**
 - Candy clock: the 6 is 20% smaller.
-
-**8.17**
-- Candy clock: the LifeSaver in the centre is half its size.
-
-**8.16**
-- Candy clock: the 9 (vanilla caramel), the 6 (red licorice with its strand) and the centre (a raspberry LifeSaver you can see through) are now illustrations, sized to match the other numerals.
-
-**8.15**
-- Test bench: TEST BENCH is gold in the night sky and fades to black in the daytime sky; the corner close button fades to about 15% with the time-lapse controls; the Test bench no longer opens the location picker (tapping the location says so).
-- Test bench, time-lapse with labels on: the label colour follows the time of day faster.
-- Test bench, Time tab: the time sits closer to its dial.
-- Location picker: the globe leaves room under the LOCATION title in both orientations.
-- Candy clock: the centre is a raspberry LifeSaver you can see through (the hands start outside it); the 9 is a vanilla caramel swirl and the 6 a red licorice swirl with a strand rising from it; the lollipop spins counterclockwise, six turns a minute.
-
-**8.14**
-- Test bench: the title TEST BENCH stays over the clock's upper-left corner, panel open or full screen; full screen and close sit in the upper-right corner.
-- Test bench, full screen: the date and time and the reset, pause and settings buttons are along the bottom, as on the tracker pages.
-- Test bench, Time tab: the Now button has the reset icon to the left of the word.
-- Time-lapse: the pause button stays faintly visible after the controls fade.
-- Alarm list in landscape: the list is cut partway through the fourth alarm, so there's a cue that more can be scrolled to.
-- Location picker: the title LOCATION sits above the globe, gold; in portrait the close button moves to the screen's upper-right corner.
-- Earth and Moon: the Sun's glow stays inside the overhead view and no longer spills past the divider into the big Moon view.
-- Jupiter's moons: the Sun's glow stays inside its own view.
-- International Space Station: the tracker's title is now INTERNATIONAL SPACE STATION.
-- Wiper settings: the first sentence now reads: You can also wipe the glass with your finger at any time.
-
-**8.13**
-- Great Lakes and other large lakes as water on the globes; sun glows kept clear of the moons (Earth and Moon, Jupiter's moons)
-
-**8.12**
-- Test bench: the weather conditions picker opens the same short vertical menu as the time-lapse unit picker (the current condition highlighted), instead of the browser's own dropdown.
-
-**8.11**
-- Candy style: the candy corn 7 follows the reference candy corn: a cream point, an orange middle and a yellow base, with the colours blended softly, and a little shading across its width.
 
 ## 2026-12-01
 
