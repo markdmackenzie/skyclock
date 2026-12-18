@@ -6,6 +6,12 @@
 "summary": "Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.",
 "builds": [
 {
+"build": "8.25",
+"items": [
+"Large text: the alarm list and the alarm editor stay at their fixed size; the notices and the ringing screen still follow it."
+]
+},
+{
 "build": "8.24",
 "items": [
 "Consistency pass (from the UI audit): sky labels, the time control, its calendar and clock pop-ups, and the whole test bench now use the same condensed font as the rest of the app.",
