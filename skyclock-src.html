@@ -463,6 +463,8 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 /* ── Test bar (time scrubber) — only built when CONFIG.testBar ── */
 /* 8.24: one font for the time control, its calendar and clock pop-ups and the whole test bench: Oswald (they used the system font) */
 #testBar,#tbFsBar,#tbMini,.tc,.tbCal{font-family:Oswald,sans-serif}
+/* 8.27: the glyph buttons keep the system font: Oswald has no ▶ ❚❚ ✕ ‹ ›, and iOS drew substitutes (▶ as a boxed emoji, ❚❚ short and thick) */
+.tbPlay,.tcPlayM,.tcX,.tcStep,#tbWxPrev,#tbWxNext{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 #testBar{position:fixed;z-index:20;left:0;bottom:0;width:var(--stageW,100%);
   padding:6px calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));
   background:rgba(0,0,0,0.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -1078,7 +1080,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.26 · 2026-12-17';
+const BUILD = '8.27 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
