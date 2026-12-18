@@ -1076,7 +1076,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.21 · 2026-12-17';
+const BUILD = '8.22 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3391,9 +3391,12 @@ function planetR(pl, sunR = BODY_BASE_R()){
 function drawPlanets(st){
   const sc = bodyScale(), sunR = BODY_BASE_R();          // planets keep their size
   ctx.save(); clipAboveHorizon();
-  // brighter planets get first pick of label positions
+  // 8.22: drawn farthest first, so when two planets overlap the nearer one is on top (Mars over Ceres over Jupiter over
+  // Saturn over Uranus over Neptune over Pluto — and Venus/Mercury in whichever order they really stand). The distance is
+  // the true Earth distance, so it also holds on the rare days the usual order flips. (Labels pick their spots by `prio`
+  // = magnitude, so brighter planets still get first pick; the order here doesn't affect that.)
   const occ = occluders(st);
-  for(const pl of [...st.sky.planets].sort((a,b) => a.mag - b.mag)){
+  for(const pl of [...st.sky.planets].sort((a,b) => b.distAU - a.distAU)){
     if(pl.alt < -1) continue;
     { const q = apparentXY(pl.alt, pl.az, st); if(hiddenBy(occ, q.x, q.y, pl.distAU, pl.name)) continue; }   // 5.90: behind the Moon, or a farther planet behind Venus/Mercury
     // Planets are shown day and night (design decision): full strength in the dark,

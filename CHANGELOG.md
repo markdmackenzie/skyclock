@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.22**
+- Planets that overlap in the sky are now drawn in true distance order: the nearer planet is always on top (for example Jupiter in front of Saturn at their conjunctions), including Venus and Mercury, whichever is closer.
+
 **8.21**
 - Candy clock: the LifeSaver in the centre is 25% larger, matching the creamy part of the caramel in the 9.
 

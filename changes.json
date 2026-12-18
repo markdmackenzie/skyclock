@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.22",
+    "items": [
+      "Planets that overlap in the sky are now drawn in true distance order: the nearer planet is always on top (for example Jupiter in front of Saturn at their conjunctions), including Venus and Mercury, whichever is closer."
+    ]
+  },
+  {
     "build": "8.21",
     "items": [
       "Candy clock: the LifeSaver in the centre is 25% larger, matching the creamy part of the caramel in the 9."
