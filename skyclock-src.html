@@ -510,6 +510,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 .tbUI .tbDT.dateOnly .dtTime,.tbUI .tbDT.dateOnly .dtTimeS{display:none}
 .tbUI .tbDTb{font-size:15px;padding:3px 2px;letter-spacing:.02em;background:none;border-color:transparent;color:var(--ink);white-space:nowrap}
 .tbUI .tbDTb .tbSl{display:inline-block;white-space:nowrap}   /* 7.61 */
+.tbUI .tbDTb.dtTime{text-align:right;padding-right:0}   /* 8.15: the time sits against its dial on the right (AM/PM to the dial's edge) */
 .tbUI .tbDTb:hover,.tbUI .tbDTb:active{background:rgba(255,255,255,0.08)}
 .tbUI .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:ew-resize}
 .tbUI .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
@@ -587,7 +588,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 body.bench-full #testBar,body.bench-full #handle{display:none !important}
 body.in-bench #tbMini{display:block}
 #tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));pointer-events:none;
-  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9);white-space:nowrap;line-height:32px}   /* 8.14: TEST BENCH always sits over the clock's upper-left corner, panel open or full screen; white by night, black by day (body.bench-day) */
+  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,201,60,0.85);text-shadow:0 1px 4px rgba(0,0,0,0.9);white-space:nowrap;line-height:32px;transition:color .6s linear}   /* 8.14: TEST BENCH always sits over the clock's upper-left corner, panel open or full screen; white by night, black by day (body.bench-day) */
 /* 8.14: the buttons over the clock's upper-right corner: full screen (or leave it) and close. Landscape with the panel open: just full screen at the
    clock's corner, the close button is in the panel (right of Test output); full screen: both in the screen's corner, close last */
 #tbCorner{position:fixed;z-index:21;top:calc(10px + var(--sat));right:calc(12px + var(--sar));display:flex;gap:6px;transition:opacity .4s ease}
@@ -598,7 +599,7 @@ body.portrait #testBar #tbExit{display:none}   /* portrait: the close button is 
 #tbCorner button:active{background:rgba(0,0,0,0.75)}
 body.bench-day #tbCorner button{background:rgba(255,255,255,0.6);border-color:rgba(0,0,0,0.45);color:#000}
 body.bench-day #tbCorner button:active{background:rgba(255,255,255,0.85)}
-body.bench-full #tbCorner.calm{opacity:0;pointer-events:none}   /* (full screen, playing, left alone: they fade with the time bar) */
+body.bench-full #tbCorner.calm{opacity:0.15;pointer-events:none}   /* 8.15: as faint as the pause button (about 15%)   /* (full screen, playing, left alone: they fade with the time bar) */
 /* 8.14: full screen — the trackers' time bar along the bottom (TIME TRAVEL ▶, or the date and time with ↻ ❚❚ Settings); TEST BENCH upper left; leave-full-screen and close upper right */
 #tbFsBar{display:none;position:fixed;top:auto;bottom:calc(10px + var(--sab));left:calc(12px + var(--sal));right:calc(12px + var(--sar));width:auto;transform:none;padding:0;border:0;z-index:21}   /* 8.14: along the bottom, as on the trackers */
 body.bench-full #tbFsBar{display:block}
@@ -606,7 +607,7 @@ body.bench-full #tbFsBar{display:block}
 #tbFsBar .tcReset,#tbFsBar .tcPlayM,#tbFsBar .tcPlayM.on,#tbFsBar .tcSet,#tbFsBar .tcTail{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:8px;box-shadow:none}
 #tbFsBar .tcReset:active,#tbFsBar .tcPlayM:active,#tbFsBar .tcSet:active,#tbFsBar .tcTail:active{background:rgba(0,0,0,0.75)}
 #tbFsBar .tcState,#tbFsBar .tcTT{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
-body.bench-day #tbMini,body.bench-day #tbFsBar .tcState,body.bench-day #tbFsBar .tcTT{color:#000;text-shadow:0 1px 4px rgba(255,255,255,0.6)}
+body.bench-day #tbFsBar .tcState,body.bench-day #tbFsBar .tcTT{color:#000;text-shadow:0 1px 4px rgba(255,255,255,0.6)}
 body.bench-day #tbFsBar .tcReset,body.bench-day #tbFsBar .tcPlayM,body.bench-day #tbFsBar .tcPlayM.on,body.bench-day #tbFsBar .tcSet,body.bench-day #tbFsBar .tcTail{background:rgba(255,255,255,0.6);border-color:rgba(0,0,0,0.45);color:#000}
 body.bench-day #tbFsBar .tcReset:active,body.bench-day #tbFsBar .tcPlayM:active,body.bench-day #tbFsBar .tcSet:active,body.bench-day #tbFsBar .tcTail:active{background:rgba(255,255,255,0.85)}
 .tc .tcTail{width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--pill-bg);border:var(--pill-line);color:rgba(255,255,255,0.88)}
@@ -3923,7 +3924,7 @@ const LocGadget = (()=>{
     get box(){ return UI.t > 0.02 ? box : tbox; },
     /** 4.23: a tap on the city name / temperature (always shown) — a generous 10 px margin for fingers */
     hitLabel(x, y){ return !!tbox && x > tbox.x - 10 && x < tbox.x + tbox.w + 10 && y > tbox.y - 10 && y < tbox.y + tbox.h + 10; },
-    hit(x, y){ return !!geo && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // 6.43: always — like the city name beside it, the first tap opens the picker (it used to need the labels awake, so a first tap only woke them)
+    hit(x, y){ return !BENCH && !!geo && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // 8.15: not in the test bench   // 6.43: always — like the city name beside it, the first tap opens the picker (it used to need the labels awake, so a first tap only woke them)
     /** compute geometry and reserve the area (before labels are placed) */
     layout(st){
       const loc = st.loc; if(!loc){ box = null; return; }
@@ -3980,7 +3981,7 @@ const LocGadget = (()=>{
          fades in with the rest of the overlay on a touch, and out again with it. */
       const u = UI.t;
       ctx.save();
-      if(u > 0.005){
+      if(u > 0.005 && !BENCH){   // 8.15: no globe in the test bench (its location picker is off there)
       ctx.globalAlpha = u*NightDim.sky;
       // Globe (offscreen at device resolution)
       const D = (gR + 1)*2*19/18, gc = Globe.canvas(loc, D*L.dpr, st.now);
@@ -4745,7 +4746,8 @@ const Ink = (()=>{
     if(!tone) return;
     if(inkGen !== Repaint.gen){ inkGen = Repaint.gen; force = true; }   // 7.26: back from the background — the tone map is painted again
     const now = performance.now(); if(!force && now - eased < 100) return;
-    const dt = eased ? Math.min(1000, now - eased) : 100; eased = now;
+    // 8.15: in the time-lapse the sky moves faster than the colours can ease, so the ease runs faster too (it tracks the time of day)
+    const dt0 = eased ? Math.min(1000, now - eased) : 100; eased = now; const dt = dt0*(1 + (window.SkyLapse || 0)/20);
     const kG = 1 - Math.pow(1 - 0.12, dt/100), kT = 1 - Math.pow(1 - 0.35, dt/100);
     gTone += (gTarget - gTone)*kG;
     if(washTgt >= 0) wash += (washTgt - wash)*(1 - Math.pow(0.85, dt/100));
@@ -5553,7 +5555,13 @@ const BodyPopup = (()=>{
     down = null;
     { const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
-      if(LocGadget.hit(x, y) || LocGadget.hitLabel(x, y)){ close(); LocPicker.open(); return; }
+      if(LocGadget.hit(x, y) || LocGadget.hitLabel(x, y)){
+        if(BENCH){ let n = document.getElementById('benchNote');   // 8.15: the test bench doesn't change the location; say so
+          if(!n){ n = document.createElement('div'); n.id = 'benchNote'; n.setAttribute('role', 'status');
+            n.style.cssText = 'position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:40;background:rgba(0,0,0,0.82);color:#fff;font:13px Oswald,sans-serif;letter-spacing:.04em;padding:8px 14px;border-radius:10px;pointer-events:none;transition:opacity .6s ease;white-space:nowrap';
+            document.body.appendChild(n); }
+          n.textContent = "You can't change the location in the test bench."; n.style.opacity = '1'; clearTimeout(n._t); n._t = setTimeout(()=>{ n.style.opacity = '0'; }, 2600); return; }
+        close(); LocPicker.open(); return; }
       if(AlarmBell.downHit && AlarmBell.hit(x, y)){ AlarmBell.clear(); close(); AlarmPage.open(); return; } }   // 5.03
     const b = hit(e);
     if(b){ if(b.name === open) close(); else show(b.name, b); }
@@ -5812,8 +5820,10 @@ const LocPicker = (()=>{
     const zw = port ? W : W - PW, zh = port ? H - PH : H;
     if(zw === ZW && zh === ZH && R0) return;
     ZH = zh; ZW = zw;
-    R0 = Math.max(20, Math.floor(Math.min(zw, zh - (port ? st : 0))/2) - 10);
-    GCX = zw/2; GCY = port ? st/2 + zh/2 : zh/2;
+    // 8.15: the globe keeps a band under the LOCATION title (both orientations), so its top never runs into the word
+    const top = st + 34, avail = Math.max(40, zh - top);
+    R0 = Math.max(20, Math.floor(Math.min(zw, avail)/2) - 10);
+    GCX = zw/2; GCY = top + avail/2;
     lat = clampLat(lat); dirty = true;
   }
   const fitSoon = ()=> fitPanel(false);
@@ -7012,7 +7022,7 @@ const ClockStyles = (()=>{
       second(a){ stick(a, 80, 14, 0.6, ['#7cf29a','#1d8a3e'], 'butt'); },
       cap(){ g.strokeStyle = col(['#7cf29a','#1d8a3e']); g.lineWidth = 0.8*k; g.beginPath(); g.arc(cx, cy, 3.2*k, 0, Math.PI*2); g.stroke(); } },
     { id:'candy', name:'Candy', note:'Playful pastels, rounded hands', face:'SCCandy',
-      markers(){ numerals(N12.map(t => t === '7' ? '' : t), 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'] });
+      markers(){ numerals(N12.map(t => (t === '7' || t === '6' || t === '9') ? '' : t), 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'] });
         // 8.11: the 7 is a candy corn in the numeral's spot, its point at the centre (the reference photo's colours: a cream
         // point, an orange middle, a yellow base), rounded at the point and the corners, the back on the dial's own arc, the
         // bands blended softly, and a little shading across its width
@@ -7039,9 +7049,24 @@ const ClockStyles = (()=>{
         sh.addColorStop(0, 'rgba(255,255,255,0.28)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(90,30,0,0.22)');
         g.fillStyle = sh; g.fillRect(cx - Rb - 2*k, cy - Rb - 2*k, 2*Rb + 4*k, 2*Rb + 4*k);   // shading across the width
         g.restore();
-        g.save(); g.globalAlpha = A; g.strokeStyle = 'rgba(120,60,20,0.18)'; g.lineWidth = 0.4*k; g.lineJoin = 'round'; g.stroke(body); g.restore(); },
+        g.save(); g.globalAlpha = A; g.strokeStyle = 'rgba(120,60,20,0.18)'; g.lineWidth = 0.4*k; g.lineJoin = 'round'; g.stroke(body); g.restore();
+        // 9: a vanilla caramel swirl (cream and tan spiral), 6: a red licorice swirl with a short strand off its top
+        const a9 = ang(9*30), p9 = [cx + Math.cos(a9)*82*k, cy + Math.sin(a9)*82*k], r9 = 6.2*k;
+        g.save(); g.globalAlpha = A; g.beginPath(); g.arc(p9[0], p9[1], r9, 0, Math.PI*2); g.clip();
+        g.fillStyle = '#f6ecd0'; g.fillRect(p9[0]-r9, p9[1]-r9, 2*r9, 2*r9);
+        for(let i = 0; i < 4; i++){ const s0 = a9 + i*Math.PI/2, s1 = s0 + Math.PI/2*0.7;
+          g.beginPath(); g.moveTo(p9[0], p9[1]); g.arc(p9[0], p9[1], r9*1.2, s0, s1); g.closePath(); g.fillStyle = '#c98a3c'; g.fill(); }
+        g.restore();
+        g.save(); g.globalAlpha = A; g.strokeStyle = 'rgba(120,60,20,0.35)'; g.lineWidth = 0.6*k; g.beginPath(); g.arc(p9[0], p9[1], r9, 0, Math.PI*2); g.stroke(); g.restore();
+        const a6 = ang(6*30), p6 = [cx + Math.cos(a6)*82*k, cy + Math.sin(a6)*82*k];
+        g.save(); g.globalAlpha = A; g.lineCap = 'round';
+        g.strokeStyle = '#c8102e'; g.lineWidth = 2.4*k; g.beginPath(); g.arc(p6[0], p6[1], 4.6*k, 0, Math.PI*1.7, false); g.stroke();
+        g.strokeStyle = '#8a0a20'; g.lineWidth = 1.4*k; g.beginPath(); g.arc(p6[0], p6[1], 2.0*k, Math.PI*0.2, Math.PI*1.9, false); g.stroke();
+        const tip = [p6[0] + Math.cos(a6 - Math.PI/2)*0 , p6[1] - 6.4*k];
+        g.strokeStyle = '#c8102e'; g.lineWidth = 2.2*k; g.beginPath(); g.moveTo(p6[0] + 4.6*k*Math.cos(-Math.PI/2+0.3), p6[1] - 4.6*k); g.lineTo(tip[0], tip[1] - 2.2*k); g.stroke();
+        g.restore(); },
       hour(a){ stick(a, 46, 0, 7, '#ff6b8b'); }, minute(a){ stick(a, 72, 0, 5, '#5ec8f2'); },
-      second(a){ stick(a, 92, 0, 1.5, '#f4f1ea'); lolly(a, 98, 7.2); }, cap(){ hub(5, '#ffffff'); hub(2.4, '#a78bfa'); } },   // 5.00: a swirl lollipop (6.20: its centre rides the dial's edge)
+      second(a){ stick(a, 92, 0, 1.5, '#f4f1ea'); lolly(a, 98, 7.2); }, cap(){ g.save(); g.globalAlpha = A; g.strokeStyle = '#ff6b8b'; g.lineWidth = 2.6*k; g.beginPath(); g.arc(cx, cy, 3.6*k, 0, Math.PI*2); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 0.7*k; g.beginPath(); g.arc(cx, cy, 5.0*k, 0, Math.PI*2); g.stroke(); g.beginPath(); g.arc(cx, cy, 2.3*k, 0, Math.PI*2); g.stroke(); g.restore(); } },   // 5.00: a swirl lollipop (6.20: its centre rides the dial's edge)
     { id:'celestial', name:'Celestial', note:'Stars, a crescent moon, Apollo in orbit',
       markers(){ const c = ['#f0cf7f','#6b4a10'];
         for(let i = 0; i < 12; i++){ const a = ang(i*30), x = cx + Math.cos(a)*86*k, y = cy + Math.sin(a)*86*k;
@@ -13006,7 +13031,10 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       if(!n) return; const lin = v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4); };
       const Y = 0.2126*lin(r/n) + 0.7152*lin(g/n) + 0.0722*lin(b/n);
       if(Y > 0.2 && !dayNow) dayNow = true; else if(Y < 0.13 && dayNow) dayNow = false;   // (a band between: no flicker at dawn and dusk)
-      document.body.classList.toggle('bench-day', dayNow); }catch(_){} };
+      document.body.classList.toggle('bench-day', dayNow);
+      // 8.15: TEST BENCH is gold where the sky is dark and fades to black as the sky brightens (it crosses over between the two bands)
+      const mini = document.getElementById('tbMini'); if(mini){ const t = Math.max(0, Math.min(1, (Y - 0.13)/(0.2 - 0.13))), w = 1 - t;
+        mini.style.color = `rgba(${Math.round(255*w)},${Math.round(201*w)},${Math.round(60*w)},0.85)`; } }catch(_){} };
   const fsBar = TimeBar.make({ root: fsRoot, host: document.documentElement, tz: ()=> Location.get().tz, now: ()=> sim ? nowMs() : Date.now(),
     live: ()=> !sim, playing: ()=> playing, onPlay: ()=> playing ? stop() : play(), onSettings: ()=> full(false),
     onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); } });
@@ -13090,6 +13118,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   function tick(now){
     if(!playing) return;
     const dt = Math.min(100, now - lastTick); lastTick = now;
+    window.SkyLapse = rate();                                            // 8.15: the sky's speed (the labels' colour ease follows it)
     Sim.t += rate()*dt;                                                  // rate: seconds of sky per second
     sync(Sim.t); apply();
     requestAnimationFrame(tick);
@@ -13100,7 +13129,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     playing = true; lapse.setPlaying(true); updateHands();
     lastTick = performance.now(); requestAnimationFrame(tick);
   }
-  function stop(){ if(!playing) return; playing = false; lapse.setPlaying(false); updateHands(); show(); }
+  function stop(){ if(!playing) return; playing = false; window.SkyLapse = 0; lapse.setPlaying(false); updateHands(); show(); }
   $b('#tbNow').addEventListener('click', ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); });   // 7.42: Now (was Live)
   // Day / Twilight / Night / Moonlit: today's moment at this place (Moonlit: the next dark night with a bright moon high
   // up), then real speed
