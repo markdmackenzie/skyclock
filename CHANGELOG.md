@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.32**
+- Pop-ups no longer close from Escape or from a tap outside them. They close only with their own buttons or X: the alarm page, update notices, the location picker, the style picker, and the options dialogs.
+
 **8.31**
 - Auto dim and wiper options: they close only with Cancel or Save. A tap outside them or Escape no longer dismisses them.
 

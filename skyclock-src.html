@@ -1083,7 +1083,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.31 · 2026-12-17';
+const BUILD = '8.32 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1360,7 +1360,7 @@ const Esc = (()=>{
       const a = z(el), b = z(top.el);
       if(a > b || (a === b && (top.el.contains(el) || !el.contains(top.el)))) top = { r, el }; }
     if(!top) return;
-    e.preventDefault(); e.stopImmediatePropagation(); top.r.close();
+    e.preventDefault(); e.stopImmediatePropagation();   // 8.32: Escape no longer closes pop-ups (the user uses Cancel, Save, OK, Done or X)
   });
   return { on(el, isOpen, close){ list.push({ el, isOpen, close }); },
     /** 7.26: is any registered layer other than el open? (for the I key) */
@@ -5605,7 +5605,7 @@ const BodyPopup = (()=>{
     canvas.style.cursor = (hit(e) || LocGadget.hit(e.clientX - r.left, e.clientY - r.top) || LocGadget.hitLabel(e.clientX - r.left, e.clientY - r.top)) ? 'pointer' : '';
   });
   // Close on a press anywhere outside the overlay and the sky (sky taps handled above)
-  window.addEventListener('pointerdown', e=>{ if(open && !el.contains(e.target) && e.target !== canvas) close(); }, true);
+  // 8.32: a press outside the location picker no longer closes it (its X does)
   Esc.on(el, ()=> open, close);   // 7.22
   /* 4.11: close on the press's release, not on 'click'. When the overlay UI is asleep, the
      same touch wakes it (the INFO tab appears), and iOS Safari treats a tap that changes
