@@ -16,7 +16,7 @@ _Started 2026-12-16 (build 8.01) by merging the old backlog, design doc roadmap 
 ## Clock and sky
 - **Paragliders (Marco, Dec 16):** a rare animation — on a clear day with light to medium wind, 3 or 4 paragliders appear in the sky: small, but recognizable (canopy, lines, pilot). They float and hover for a while (gentle bobbing, slow turns), then drift slowly off screen downwind, following the real wind direction from the weather. Joins the Whimsy animations (hummingbird, UFO and the rest), with a trigger in the Animations menu for testing.
 - **Tap a star's name for an info overlay (Marco, Dec 18):** planets open an info panel when you tap their names (Saturn, say), but stars like Sirius do nothing, and people don't know the difference. Wanted: tap a star name, get an overlay with minimal information. What to show is open and needs definition from Marco.
-- **Pinch to zoom the sky and clock face, paired with the compass (Marco, Dec 18):** people try to pinch-zoom the astronomy and the clock face and can't. Zooming in and panning means you're no longer facing the original direction, so build it together with bringing the compass back. Compass notes: scroll/lock view; phone-direction needs the native app. Conflicts with "Decided against: sky panning and the 360° view" below, to be settled with Marco before any work.
+- **Pinch to zoom the sky and clock face, paired with the compass (Marco, Dec 18):** people try to pinch-zoom the astronomy and the clock face and can't. Zooming in and panning means you're no longer facing the original direction, so build it together with bringing the compass back. Compass notes: scroll/lock view; phone-direction needs the native app. The earlier compass/sky-pan view was removed and is being reconsidered (see "Tried, removed, now being reconsidered" at the end).
 - **Rain on glass** look based on a photo of a real rainy windshield.
 - **"Be the astronaut":** the front camera in the Flip face's visor.
 - **Lightning** trigger in the test bench (code kept; how to expose it is open).
@@ -50,4 +50,7 @@ _Started 2026-12-16 (build 8.01) by merging the old backlog, design doc roadmap 
 - Presentation work: project doc claude/sky-clock-presentation-handoff.md (video script, case study, timeline, screenshots).
 
 ## Decided against (don't re-propose)
-Rainbows, halos and sundogs, aurora in the sky; red/amber night tints; terrain/horizon imagery and city night lights; tick sounds; recent places in the location picker; sky panning and the 360° view.
+Rainbows, halos and sundogs, aurora in the sky; red/amber night tints; terrain/horizon imagery and city night lights; tick sounds; recent places in the location picker.
+
+## Tried, removed, now being reconsidered
+- **Sky panning / the compass scroll view.** The clock face once let you scroll left to right through the sky (the compass); it was taken out and decided against (About stopped listing it in 6.61, "not shown at present"). Marco is now considering bringing it back, paired with pinch-to-zoom (see Clock and sky). Not scheduled; needs definition first.
