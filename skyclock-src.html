@@ -579,6 +579,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
   box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:center;font-family:inherit;white-space:nowrap}
 .spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
+.spMenu.left button{text-align:left;justify-content:flex-start}   /* 8.28 */
 #testBar #tbWx{flex:1;min-width:0;width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}   /* 8.12: a button now */   /* 7.66: the picker fills the row up to Fine-tune */
 #testBar #tbWxAdj{flex:none}
 .tbUI .tbWxPanel input[type=range]{accent-color:#ffc93c;min-width:0}
@@ -1080,7 +1081,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.27 · 2026-12-17';
+const BUILD = '8.28 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7821,8 +7822,8 @@ const SpeedCtl = (()=>{
   let menu = null;
   function closeMenu(){ if(menu){ menu.remove(); menu = null; } }
   /** a short vertical menu above (or below) the button: options [label, value], the current one marked */
-  function openMenu(btn, options, cur, pick){
-    closeMenu(); const m = document.createElement('div'); m.className = 'spMenu'; m.setAttribute('role', 'listbox');
+  function openMenu(btn, options, cur, pick, left){   // 8.28: left: the items read left to right (the weather conditions); the short unit menu stays centred
+    closeMenu(); const m = document.createElement('div'); m.className = 'spMenu' + (left ? ' left' : ''); m.setAttribute('role', 'listbox');
     m.innerHTML = options.map(([l, v]) => `<button role="option" data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${l}</button>`).join('');
     document.body.appendChild(m); menu = m;
     const r = btn.getBoundingClientRect(), h = m.offsetHeight, w = Math.max(r.width + 16, m.offsetWidth);
@@ -13238,7 +13239,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     else { cur = Object.assign({ dir: 270 }, Wx.PRESETS[+v]); Wx.set(cur); }
     Store.set('wxTest', sel.value === 'custom' ? 'live' : sel.value); showWx();
   };
-  wxBtn.addEventListener('click', () => SpeedCtl.openMenu(wxBtn, WX_OPTS, sel.value, v => { sel.value = v; choose(v, true); }));
+  wxBtn.addEventListener('click', () => SpeedCtl.openMenu(wxBtn, WX_OPTS, sel.value, v => { sel.value = v; choose(v, true); }, true));
   const step = d => { const n = Wx.PRESETS.length + 1, i = sel.value === 'live' || sel.value === 'custom' ? 0 : +sel.value + 1;
     const j = (i + d + n) % n; sel.value = j === 0 ? 'live' : String(j - 1); choose(sel.value); };
   $b('#tbWxPrev').addEventListener('click', () => step(-1));
