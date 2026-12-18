@@ -14,6 +14,7 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 | `strip.py` | Publish step: builds `index.html` and `version.json` from the source. Run `python3 strip.py`. |
 | `version.json` | The current build number. Open clocks check it to know a new build is out, so it must change with every publish (`strip.py` does this). |
 | `history.json` | Every published build, newest first, grouped by day — shown under What’s new → Full history. Rebuilt by `strip.py` on every publish; don't edit by hand. |
+| `WISHLIST.md` | **The wish list**: every feature or improvement for someday, unprioritized. "Put it on the wish list" / "backlog …" add here. Not a schedule. |
 | `CHANGELOG.md` | The same list as `history.json`, as a readable document. Rebuilt with every publish. |
 | `about.html` | The About this app text. Not in the page: `tools/history.py` puts it in `history.json` (beside the full history), fetched the first time About or History is opened. |
 | `changes.json` | The release notes, newest first (one entry per build). Not in the page: `tools/history.py` folds them into `history.json`, which the app fetches only for What’s new and Full history. |
