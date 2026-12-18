@@ -26,7 +26,8 @@ A living-sky clock: the real sky for your place and time (sun, moon, planets, st
 | `apple-touch-icon.png` | The icon used when the clock is added to a home screen. |
 | `_config.yml` | GitHub Pages setting that keeps `native/` out of the website. |
 | `cities/` | City names for the location picker's zoomed-in map, one small file per map tile, loaded only when needed. |
-| `coast/` | Detailed coastlines for the zoomed-in map, also loaded tile by tile. |
+| `coast/` | Detailed coastlines for the zoomed-in map, also loaded tile by tile. Large lakes (Natural Earth 1:10m, 300 km² and up) are extra rings in each tile's land list, so they draw as holes in the land. |
+| `tools/add_lakes.py` | One-time script that put those lakes into `coast/` and cleared the big ones (4,000 km² and up) from the built-in land mask in `skyclock-src.html`. Needs `ne_10m_lakes.geojson` from Natural Earth. Not part of publishing. |
 | `native/` | The iPhone app project (Capacitor, Xcode). Not part of the website. Setup steps in `native/README.md`. |
 | `archive/` | Earlier builds kept for comparison (`skyclock-5.82.html`: the build before the background-drawing rework). |
 | `skyclock-prototype.html` | The original first clock (Dec 4, 2026), kept for the project's history. |

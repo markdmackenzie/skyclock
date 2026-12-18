@@ -6,6 +6,14 @@
 "summary": "Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.",
 "builds": [
 {
+"build": "8.13",
+"items": [
+"Location picker and every globe: the Great Lakes and the world's other large lakes (Victoria, Baikal, Great Bear, Titicaca and about 500 more when zoomed in) are water, blue like the sea, instead of land.",
+"Earth and Moon: the Sun's glow at the left edge of the view from above now always shows, and fades out just before the Moon's orbit, so the Moon never passes through it.",
+"Jupiter's moons: the Sun's glow at the bottom of the view from above rises only as far as the lowest moon's name, so no moon passes through it."
+]
+},
+{
 "build": "8.12",
 "items": [
 "Test bench: the weather conditions picker opens the same short vertical menu as the time-lapse unit picker (the current condition highlighted), instead of the browser's own dropdown."
