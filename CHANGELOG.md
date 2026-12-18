@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-18
 
+**8.35**
+- Alarm editor in landscape: the clock face sits alone on the left, and everything else stacks on the right in the portrait order (label, time, day, repeat, sound, Cancel/Save, Delete). It fits at full size instead of being shrunk.
+
 **8.34**
 - Test bench: the time-lapse starts at 1 hour per second each time the bench is entered.
 - Alarm editor in landscape: the clock sits on the left with its digital time under it; the label, day, Repeat, Sound and Cancel/Save are on the right, with Delete alarm at the bottom.

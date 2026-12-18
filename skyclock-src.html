@@ -691,17 +691,18 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #alarmPage.tonly #apLbl,#alarmPage.tonly #apDay,#alarmPage.tonly #apRepBtn,#alarmPage.tonly .apSound,#alarmPage.tonly #apDel{display:none}   /* 7.42: the time alone (test bench) */
 #alarmPage.editing #apHead,#alarmPage.editing #apEdTitle{display:none}   /* 5.05: just the clock while setting a time */
 #alarmPage.editing #apBox{padding:12px 12px 12px;width:min(300px,calc(100vw - 28px))}
-/* 8.34: landscape editor — the clock on the left (its digital time under it), the controls on the right, Cancel/Save then Delete */
-body.landscape #alarmPage.editing #apBox{width:min(640px,calc(100vw - 28px));padding:12px 16px 14px}
-body.landscape #alarmPage.editing #apEdit{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);column-gap:18px;align-items:start;text-align:left}
-body.landscape #alarmPage.editing #apClock{grid-column:1;grid-row:1;width:min(180px,46vh);height:min(180px,46vh);margin:0 auto}
-body.landscape #alarmPage.editing #apDigi{grid-column:1;grid-row:2;justify-content:center;margin-top:4px}
-body.landscape #alarmPage.editing #apLbl{grid-column:2;grid-row:1;margin:0 0 8px}
-body.landscape #alarmPage.editing #apDay{grid-column:2;grid-row:2;justify-self:start;margin:2px 0 0}
-body.landscape #alarmPage.editing #apRepBtn{grid-column:2;grid-row:3;margin-top:4px}
-body.landscape #alarmPage.editing .apSound{grid-column:2;grid-row:4}
-body.landscape #alarmPage.editing #apBtns{grid-column:2;grid-row:5;margin-top:10px}
-body.landscape #alarmPage.editing #apDel{grid-column:2;grid-row:6;justify-self:center;margin:8px 0 0}
+/* 8.34: landscape editor — only the clock face moves to the left; everything else stacks on the right in the portrait order
+   (label, time, day, repeat, sound, Cancel/Save, Delete), so nothing needs shrinking to fit */
+body.landscape #alarmPage.editing #apBox{width:min(580px,calc(100vw - 28px));padding:14px 20px 14px}
+body.landscape #alarmPage.editing #apEdit{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:repeat(7,auto);column-gap:22px;row-gap:6px;align-content:center;align-items:center;text-align:center}
+body.landscape #alarmPage.editing #apClock{grid-column:1;grid-row:1 / span 7;align-self:center;width:min(240px,64vh);height:min(240px,64vh);margin:0 auto}
+body.landscape #alarmPage.editing #apLbl{grid-column:2;grid-row:1;margin:0 0 2px}
+body.landscape #alarmPage.editing #apDigi{grid-column:2;grid-row:2;margin-top:0}
+body.landscape #alarmPage.editing #apDay{grid-column:2;grid-row:3;margin:0 auto}
+body.landscape #alarmPage.editing #apRepBtn{grid-column:2;grid-row:4;margin-top:4px}
+body.landscape #alarmPage.editing .apSound{grid-column:2;grid-row:5;padding-top:2px}
+body.landscape #alarmPage.editing #apBtns{grid-column:2;grid-row:6;margin-top:6px}
+body.landscape #alarmPage.editing #apDel{grid-column:2;grid-row:7;margin:2px auto 0}
 #apEdTitle{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:2px 0 8px}
 #apClock{width:min(250px,64vw);height:min(250px,64vw);touch-action:none;display:block;margin:0 auto}
 #apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:6px;font-size:44px;font-weight:300}
@@ -1094,7 +1095,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.34 · 2026-12-18';
+const BUILD = '8.35 · 2026-12-18';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
