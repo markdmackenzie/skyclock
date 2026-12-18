@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.18",
+    "items": [
+      "Candy clock: the 6 is 20% smaller."
+    ]
+  },
+  {
     "build": "8.17",
     "items": [
       "Candy clock: the LifeSaver in the centre is half its size."

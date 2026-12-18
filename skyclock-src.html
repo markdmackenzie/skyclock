@@ -1076,7 +1076,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.17 · 2026-12-17';
+const BUILD = '8.18 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7059,7 +7059,7 @@ const ClockStyles = (()=>{
         // 8.16: the 9 and the 6 are illustrations; the hub (cap) is a LifeSaver
         { const a9 = ang(9*30), a6 = ang(6*30);
           candyDraw(CANDY9, cx + Math.cos(a9)*82*k, cy + Math.sin(a9)*82*k, 15*k);
-          candyDraw(CANDY6, cx + Math.cos(a6)*82*k, cy + Math.sin(a6)*82*k + 1.5*k, 18*k); }
+          candyDraw(CANDY6, cx + Math.cos(a6)*82*k, cy + Math.sin(a6)*82*k + 1.2*k, 14.4*k); }
         },
       hour(a){ stick(a, 46, -6, 7, '#ff6b8b'); }, minute(a){ stick(a, 72, -6, 5, '#5ec8f2'); },   // 8.15: the hands start under the LifeSaver's ring, so its hole shows only the dial
 

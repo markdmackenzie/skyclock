@@ -6,6 +6,12 @@
 "summary": "Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.",
 "builds": [
 {
+"build": "8.18",
+"items": [
+"Candy clock: the 6 is 20% smaller."
+]
+},
+{
 "build": "8.17",
 "items": [
 "Candy clock: the LifeSaver in the centre is half its size."
