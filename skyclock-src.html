@@ -1076,7 +1076,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.22 · 2026-12-17';
+const BUILD = '8.23 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7990,7 +7990,8 @@ const DTRow = (()=>{
       if(!cal.hidden) closeCal(false);
       const base = o.get(), w = Time.wall(tz(), base), m0 = w.h*60 + w.m;
       timeG.hidden = false; relayout();
-      AlarmPage.inlineTime(q(timeG, '.tgHost'), m0, mins => { if(mins === m0) return; o.set(Time.localMidnight(tz(), base) + mins*60000, 'time'); });
+      const apply = mins => { const w2 = Time.wall(tz(), o.get()); if(mins === w2.h*60 + w2.m) return; o.set(Time.localMidnight(tz(), base) + mins*60000, 'time'); };   // 8.23: compared with the time shown now, not the time it opened at
+      AlarmPage.inlineTime(q(timeG, '.tgHost'), m0, mins => { if(o.live) return; apply(mins); }, o.live ? apply : null);   // live (the bench): every change applies at once
       relayout(); requestAnimationFrame(relayout); }   // (again once the clock is in: the trackers lift the panel by its new height)
     function closeTime(set){ if(timeG.hidden) return; AlarmPage.inlineClose(set); timeG.hidden = true; relayout(); }
     timeB.addEventListener('click', ()=> timeG.hidden ? openTime() : closeTime(true));
@@ -8004,6 +8005,7 @@ const DTRow = (()=>{
       const base = o.get(), w = Time.wall(tz(), base);
       const ymd = `${String(dY).padStart(4, '0')}-${String(dM + 1).padStart(2, '0')}-${String(dD).padStart(2, '0')}`, t = atLocal(ymd, w.h*60 + w.m);
       if(t != null && !(w.y === dY && w.mo === dM && w.d === dD)) o.set(t + w.s*1000, 'cal'); }   // (the same day: nothing changes — Now stays Now)
+    const liveCal = ()=> { if(o.live) setFromCal(); };   // 8.23: the bench applies each calendar change at once
     function closeCal(set){ if(cal.hidden) return; if(set) setFromCal(); PopWheel.close(); cal.hidden = true; relayout(); }
     function drawCal(){
       const tw = Time.wall(tz(), Date.now());
@@ -8026,13 +8028,13 @@ const DTRow = (()=>{
     cal.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
       if(b.classList.contains('tcX')){ if(calView === 'my'){ calView = 'days'; drawCal(); } else closeCal(true); return; }   // ✕: back to the days, or set the date
       if(b.classList.contains('tcTitle')){ if(calView === 'days'){ calView = 'my'; mySub = 'month'; } else mySub = mySub === 'year' ? 'month' : 'year'; drawCal(); return; }
-      if(b.dataset.cd){ dM += +b.dataset.cd; if(dM < 0){ dM = 11; dY--; } if(dM > 11){ dM = 0; dY++; } dY = Math.max(1600, Math.min(2599, dY)); dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
-      if(b.dataset.mo){ dM = +b.dataset.mo; dD = Math.min(dD, dim(dY, dM)); drawCal(); return; }
-      if(b.dataset.yh){ const cc = b.dataset.yh === 'cc', fit = () => { dD = Math.min(dD, dim(dY, dM)); title.innerHTML = fixedDigits(String(dY)); b.innerHTML = fixedDigits(cc ? String(Math.floor(dY/100)) : String(dY % 100).padStart(2, '0')); };   // 8.01: digits locked
+      if(b.dataset.cd){ dM += +b.dataset.cd; if(dM < 0){ dM = 11; dY--; } if(dM > 11){ dM = 0; dY++; } dY = Math.max(1600, Math.min(2599, dY)); dD = Math.min(dD, dim(dY, dM)); drawCal(); liveCal(); return; }
+      if(b.dataset.mo){ dM = +b.dataset.mo; dD = Math.min(dD, dim(dY, dM)); drawCal(); liveCal(); return; }
+      if(b.dataset.yh){ const cc = b.dataset.yh === 'cc', fit = () => { dD = Math.min(dD, dim(dY, dM)); title.innerHTML = fixedDigits(String(dY)); b.innerHTML = fixedDigits(cc ? String(Math.floor(dY/100)) : String(dY % 100).padStart(2, '0')); liveCal(); };   // 8.01: digits locked   // 8.23: and applied
         if(cc) PopWheel.open(b, Array.from({ length: 10 }, (_, i) => String(16 + i)), String(Math.floor(dY/100)), v => { dY = +v*100 + dY % 100; fit(); }, { loop: false });
         else PopWheel.open(b, Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0')), String(dY % 100).padStart(2, '0'), v => { dY = Math.floor(dY/100)*100 + +v; fit(); });
         return; }
-      if(b.dataset.day){ dD = +b.dataset.day; drawCal(); return; } });   // a day: picked, still open
+      if(b.dataset.day){ dD = +b.dataset.day; drawCal(); liveCal(); return; } });   // a day: picked, still open
     Esc.on(cal, ()=> !cal.hidden, ()=> calView === 'my' ? (calView = 'days', drawCal()) : closeCal(true));
     if(window.ResizeObserver) new ResizeObserver(()=> paint()).observe(row);
     return { row, cal, timeG, dateS, timeS, nowB: q(row, '.dtNow'), paint,
@@ -9929,14 +9931,14 @@ const AlarmPage = (()=>{
   /** 7.55: the same clock and digits shown inside another surface (the test bench), smaller: moved into host while
       open, put back on close; close(true) hands the time (mins after midnight) to done */
   let inl = null;
-  function inlineTime(host, mins, done){
+  function inlineTime(host, mins, done, live){
     if(inl) inlineClose(false);
     const parts = [cv, $('apDigi')];
     inl = { done, back: parts.map(p => [p, p.parentNode, p.nextSibling]), host };
     parts.forEach(p => host.appendChild(p));
     T = ((Math.round(mins) % 1440) + 1440) % 1440; draftDate = null; draftRep = null;
     digital(); requestAnimationFrame(()=> paint());
-    inl.off = ()=> {};
+    inl.off = ()=> {}; inl.live = live || null;   // 8.23: live(T) on every change, when asked (the test bench applies the time at once)
   }
   function inlineClose(set){
     if(!inl) return; wClose(); const { done, back, host, off } = inl; inl = null; host.removeEventListener('pointerdown', off, true);
@@ -9970,6 +9972,7 @@ const AlarmPage = (()=>{
   }
   function digital(){
     const h = Math.floor(T/60) % 24, m = T % 60;
+    if(inl && inl.live) inl.live(T);   // 8.23
     const cells = t => [...t].map(ch => `<span class="dg">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');   // 5.05: one fixed-width cell per digit, so nothing shifts
     const h24 = TimeFmt.h24;                                  // 5.34: 24-hour digits when chosen (the dial above keeps its AM/PM)
     $('apH').innerHTML = cells(h24 ? String(h).padStart(2, '0') : String((h % 12) || 12).padStart(2, ' ')); $('apM').innerHTML = cells(String(m).padStart(2, '0'));
@@ -13079,7 +13082,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // ── time
   // 7.69: the date-and-time row is the shared DTRow (the trackers use it too)
   const held = { date:false, hour:false };   // a wheel under a finger
-  const dt = DTRow.make({ tz: ()=> Location.get().tz, ids: true, now: true,   // 7.70: Now at the head of the row
+  const dt = DTRow.make({ tz: ()=> Location.get().tz, ids: true, now: true, live: true,   // 8.23: live — every date or time change applies at once   // 7.70: Now at the head of the row
     relayout: ()=> requestLayout(),
     get: ()=> sim ? nowMs() : Date.now(),
     grab: ()=>{ const base = sim ? nowMs() : Date.now(); manual(); sim = true; Sim.t = base; },

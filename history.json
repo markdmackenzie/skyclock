@@ -6,6 +6,12 @@
 "summary": "Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.",
 "builds": [
 {
+"build": "8.23",
+"items": [
+"Test bench: changes made with the calendar or the time clock apply immediately, as you make them, instead of when you close the control."
+]
+},
+{
 "build": "8.22",
 "items": [
 "Planets that overlap in the sky are now drawn in true distance order: the nearer planet is always on top (for example Jupiter in front of Saturn at their conjunctions), including Venus and Mercury, whichever is closer."
