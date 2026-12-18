@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.17",
+    "items": [
+      "Candy clock: the LifeSaver in the centre is half its size."
+    ]
+  },
+  {
     "build": "8.16",
     "items": [
       "Candy clock: the 9 (vanilla caramel), the 6 (red licorice with its strand) and the centre (a raspberry LifeSaver you can see through) are now illustrations, sized to match the other numerals."

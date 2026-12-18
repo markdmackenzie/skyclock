@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.17**
+- Candy clock: the LifeSaver in the centre is half its size.
+
 **8.16**
 - Candy clock: the 9 (vanilla caramel), the 6 (red licorice with its strand) and the centre (a raspberry LifeSaver you can see through) are now illustrations, sized to match the other numerals.
 
