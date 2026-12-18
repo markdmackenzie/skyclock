@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.29**
+- Test bench: the clock now sits below a band reserved for the TEST BENCH title and the corner buttons, panel open or full screen, so they no longer collide with the clock's own controls.
+
 **8.28**
 - Test bench, Weather tab: the weather conditions menu is left-aligned.
 

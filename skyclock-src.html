@@ -1081,7 +1081,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.28 · 2026-12-17';
+const BUILD = '8.29 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2548,7 +2548,9 @@ function layout(){
   // Portrait web page: keep the clock out of the status bar and its blur
   // gradient (3.67). The canvas starts L.top px down; the strip above is
   // left plain black. Native app and landscape: whole window.
-  const cut = 0;   // 5.98: the sky now runs up behind the status bar on the web page too (the black strip above it looked empty)
+  // 8.29: in the test bench the clock starts below a band for the TEST BENCH title and the corner buttons (full screen, close), so they
+  // never sit over the clock's own controls; the band is the status-bar inset + 48 px (10 above, 32 for the buttons, 6 below)
+  const cut = BENCH ? Math.round((L.safe ? L.safe.t : 0) + 48) : 0;   // 5.98: the sky now runs up behind the status bar on the web page too (the black strip above it looked empty)
   L.top = cut;
   L.stageSafe = { ...L.safe, t: cut ? 0 : L.safe.t };
   document.documentElement.style.setProperty('--topCut', cut+'px');
