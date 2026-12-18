@@ -726,8 +726,10 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 .opRow.off{opacity:.4;pointer-events:none}
 #opBlurb{font-family:-apple-system,system-ui,sans-serif;font-size:14px;line-height:1.45;font-weight:300;color:rgba(255,255,255,0.72);
   padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.06)}
-#opDone{align-self:center;min-width:110px;height:38px;border-radius:10px;font-family:inherit;font-size:16px;letter-spacing:.08em;color:#1a1204;
+#opBtns{display:flex;justify-content:center;gap:12px}   /* 8.30: Cancel / Save */
+#opCancel,#opSave{min-width:110px;height:38px;border-radius:10px;font-family:inherit;font-size:16px;letter-spacing:.08em;color:#1a1204;
   background:#ffc93c;border:none;cursor:pointer}
+#opCancel{background:rgba(255,255,255,0.12);color:#fff}
 .setNote a{color:rgba(255,201,60,0.85);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px} html.lt #opBlurb{font-size:18px}
 #unBox,#cfBox{width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 80px);display:flex;flex-direction:column;padding:20px 18px 16px;border-radius:18px;text-align:center;
@@ -1002,7 +1004,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="optNote" role="dialog" aria-label="Options"><div id="opBox"><div id="opTitle"></div>
   <div class="opRow"><span id="opOnLbl"></span><label class="apSw"><input type="checkbox" id="opOn"><span></span></label></div>
   <div class="opRow" id="opMinRow"><span id="opMinLbl"></span><select id="opMin"></select></div>
-  <div id="opBlurb"></div><button id="opDone">Done</button></div></div>
+  <div id="opBlurb"></div><div id="opBtns"><button id="opCancel">Cancel</button><button id="opSave">Save</button></div></div></div>
 <div id="cfNote" role="alertdialog" aria-label="Confirm"><div id="cfBox"><div id="cfTitle"></div><div id="cfMain"></div><div id="cfBtns"><button id="cfNo"></button><button id="cfYes" class="go"></button></div></div></div>
 <div id="updNote" role="alertdialog" aria-label="Update">
   <div id="unBox"><button id="unX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button><div id="unTitle">UPDATE</div><div id="unMain"></div><ul id="unList"></ul>
@@ -1021,7 +1023,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="spSizeRow"><span>Size</span><div id="spSize" class="spSeg" role="group" aria-label="Clock size"><button data-sz="regular">Large</button><button data-sz="small">Small</button></div></div>
     <div id="spAutoRow" class="spRow2"><span>Random style daily</span><label class="apSw"><input type="checkbox" id="spAuto"><span></span></label></div>
     <div id="spSecRow" class="spRow2"><span>Seconds</span><div id="spSec" class="spSeg" role="group" aria-label="Second hand"><button data-sh="sweep">Sweep</button><button data-sh="tick">Tick</button><button data-sh="off">Off</button></div></div>
-    <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">Choose</button></div>
+    <div id="spBtns"><button id="spCancel">Cancel</button><button id="spUse">OK</button></div>
   </div>
 </div>
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="ssCv"></canvas><button id="ssFull"></button></div>
@@ -1081,7 +1083,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.29 · 2026-12-17';
+const BUILD = '8.30 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1290,7 +1292,7 @@ const Confirm = (()=>{
   let done = null;
   function close(v){ $('cfNote').classList.remove('open'); const d = done; done = null; if(d) d(v); }
   setTimeout(()=>{ $('cfYes').addEventListener('click', ()=> close(true)); $('cfNo').addEventListener('click', ()=> close(false));
-    $('cfNote').addEventListener('click', e => { if(e.target.id === 'cfNote') close(false); }); }, 0);
+    }, 0);   // 8.30: tapping outside a confirm does nothing (Cancel or OK only)
   return { ask(o){ return new Promise(res => { if(done) done(false); done = res;
     $('cfTitle').textContent = o.title || ''; $('cfMain').textContent = o.text || '';
     $('cfYes').textContent = o.yes || 'OK'; $('cfNo').textContent = o.no || 'Cancel'; $('cfYes').className = o.danger ? 'danger' : 'go';
@@ -2554,7 +2556,11 @@ function layout(){
   L.top = cut;
   L.stageSafe = { ...L.safe, t: cut ? 0 : L.safe.t };
   document.documentElement.style.setProperty('--topCut', cut+'px');
-  L.fullW = vw; L.fullH = vh - cut;
+  // 8.30: in full screen the time bar sits along the bottom, so the clock stops above it (a band as tall as the bar, plus its inset)
+  const fsBar = document.getElementById('tbFsBar'), cutB = BENCH && document.body.classList.contains('bench-full')
+    ? Math.round((fsBar && fsBar.offsetHeight ? fsBar.offsetHeight : 56) + 20 + (L.safe ? L.safe.b : 0)) : 0;
+  L.cutB = cutB;
+  L.fullW = vw; L.fullH = vh - cut - cutB;
   // 5.72: a pixel budget — a big screen (iPad) would draw 4× an iPhone's pixels every frame; cap the backing store at
   // about 3.2 million pixels (an iPhone is ~1.3 M at 2×; an iPad Pro full screen lands near 1.5×)
   L.dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr, Math.max(1, Math.sqrt(3.2e6/Math.max(1, vw*(vh - cut)))));
@@ -6219,8 +6225,9 @@ const LocPicker = (()=>{
       const k = `${bx}|${by}|${sx}|${sy}|${ZW}|${ZH}`; if(k === geom) return; geom = k;
       Object.assign(btn.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
       const right = 10 + (ZW < W ? 0 : (L.safe ? L.safe.r : 0));
-      Object.assign(box.style, { left: sx + 'px', top: sy + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
-      list.style.maxHeight = Math.max(120, ZH - sy - 34 - 20) + 'px';
+      const py = Math.max(sy, 52);   // 8.30: both panels start below the page's X (search and favorites share this spot)
+      Object.assign(box.style, { left: sx + 'px', top: py + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
+      list.style.maxHeight = Math.max(120, ZH - py - 34 - 20) + 'px';
     }
     function show(){
       Favs.hide(); isOn = true; box.classList.add('open');
@@ -6322,8 +6329,9 @@ const LocPicker = (()=>{
       const k = `${bx}|${by}|${sx}|${sy}|${ZW}|${ZH}`; if(k === geom) return; geom = k;
       Object.assign(btn.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
       const right = 10 + (ZW < W ? 0 : (L.safe ? L.safe.r : 0));
-      Object.assign(box.style, { left: sx + 'px', top: sy + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
-      list.style.maxHeight = Math.max(120, ZH - sy - 34 - 20) + 'px';
+      const py = Math.max(sy, 52);   // 8.30: both panels start below the page's X (search and favorites share this spot)
+      Object.assign(box.style, { left: sx + 'px', top: py + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
+      list.style.maxHeight = Math.max(120, ZH - py - 34 - 20) + 'px';
     }
     function render(dragI){
       const a = all();
@@ -8489,7 +8497,9 @@ const GalPage = (()=>{
     const gRy = Math.max(30, Math.min(o.s*0.9, pH + 6 - limitY));
     // 8.14: in landscape it is cut at the divider, so it doesn't spread across into the view from Earth
     const gBw = Math.round(land ? o.x + o.s + pad/2 : pageW());
-    el.style.background = `radial-gradient(${Math.round(o.s*1.1)}px ${Math.round(gRy)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 6)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 0 / ${gBw}px ${pH}px no-repeat, #04070e`;
+    // 8.30: the glow's own width now stops short of the divider (its fade reaches zero before the line), so it is never cut off
+    const gRx = land ? Math.max(24, Math.min(o.s*1.1, (o.s/2 + pad/2)*0.9)) : o.s*1.1;
+    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(gRy)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 6)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 0 / ${gBw}px ${pH}px no-repeat, #04070e`;
     Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
     // (6.86: no captions under the views)
   }
@@ -8703,7 +8713,7 @@ const SolPage = (()=>{
   // the zoom: 0 = Pluto's whole orbit to the view's edge, 8 = Mercury's
   const R_FULL = 49.4, R_MERC = 0.467, STEPS = 8, R_INNER = 1.85;    // AU to the edge (Pluto's, Mercury's aphelia; Mars's with room for its name)
   const reachAt = z => R_FULL*Math.pow(R_MERC/R_FULL, z/STEPS);
-  let mainKind = (v => KINDS.includes(v) ? v : 'main')(Store.get('ssMainView', null));
+  let mainKind = 'main';                                              // 8.30: always the whole system in the hero spot on open (not remembered)
   let zbBox = null, solo = false, zoom = 0, pan = [0, 0], anim = null, lay = null, dpr = 1, lastDraw = 0, orbits = null, orbitsAt = 0, inset = null;
   /** 8.02: the 2 × 2 grid (landscape): always the same places — 8.03: columns whole system / inner planets, rows from
       above / edge-on. A tap on a tile shows that view full screen */
@@ -9007,7 +9017,7 @@ const SolPage = (()=>{
   let raf = 0; const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); }); };
 
   /** a small view tapped: it swaps into the main spot, and the time-lapse takes up that view's own speed */
-  function swap(i){ mainKind = slots()[i]; Store.set('ssMainView', mainKind); anim = null; FX.clear();
+  function swap(i){ mainKind = slots()[i]; anim = null; FX.clear();
     if(mainKind !== 'main'){ zoom = 0; pan = [0, 0]; }                // 7.92: leaving the zoomable view puts it back to the whole system
     tc.useSpeed(speedKey(mainKind)); layout(); draw(true); }
 
@@ -9042,7 +9052,7 @@ const SolPage = (()=>{
     if(trayHits){ const k = Object.keys(trayHits).find(k => Math.hypot(x - trayHits[k].x, y - trayHits[k].y) <= trayHits[k].r); if(k){ trayTap(k); return; } }
     const i = lay.R.findIndex(r => inR(r, x, y));
     if(lay.grid && i >= 0){ const r = lay.R[i];                       // 8.02: in the grid, a tap shows that view full screen
-      mainKind = GRID[i]; Store.set('ssMainView', mainKind); anim = null; zoom = 0; pan = [0, 0]; tc.useSpeed(speedKey(mainKind));
+      mainKind = GRID[i]; anim = null; zoom = 0; pan = [0, 0]; tc.useSpeed(speedKey(mainKind));
       setSolo(true, r); return; }
     if(i > 0) swap(i); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -9102,7 +9112,9 @@ const AllStyles = (()=>{
   }
   function loop(ts){ if(!isOpen) return; raf = requestAnimationFrame(loop);
     if(ts - last < (Settings.secondHand === 'sweep' ? 40 : 200)) return; last = ts; draw(); }
-  function open(id){ focus = id || null; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true); layout(); last = 0; raf = requestAnimationFrame(loop); }   // 7.06: dark status bar, like the other pages
+  function open(id){ focus = id || null; isOpen = true; el.classList.add('open'); StatusBarTone.dark(true);
+    if(!id){ mainKind = 'main'; solo = false; anim = null; zoom = 0; pan = [0, 0]; FX.clear(); tc.useSpeed(speedKey(mainKind)); }   // 8.30: each visit starts on the whole system
+    layout(); last = 0; raf = requestAnimationFrame(loop); }   // 7.06: dark status bar, like the other pages
   function close(){ isOpen = false; el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false); }
   // pointerup, not click (the first tap on iOS must act, see 4.11); a drag that moved isn't a tap
   let down = null;
@@ -9167,18 +9179,20 @@ const OptDialog = (()=>{
     wipe: { title:'WIPER', on:'Wipe the glass automatically', min:'Every',
       blurb:'You can also wipe the glass with your finger at any time. The wiper only comes out when there’s rain or snow on the glass to clear.',
       get: ()=> Glass.autoWipe, set: v => Glass.setAutoWipe(v), getMin: ()=> Glass.wipeMin, setMin: m => Glass.setWipeMin(m) } };
-  let k = null;
-  function sync(){ const K = KINDS[k]; $('opOn').checked = K.get(); $('opMinRow').classList.toggle('off', !K.get()); }
+  let k = null, pend = null;   // 8.30: Cancel / Save — a change waits in pend until Save
+  function sync(){ $('opOn').checked = pend.on; $('opMinRow').classList.toggle('off', !pend.on); }
   function open(kind){ k = kind; const K = KINDS[k];
     $('opTitle').textContent = K.title; $('opOnLbl').textContent = K.on; $('opMinLbl').textContent = K.min; $('opBlurb').textContent = K.blurb;
     const cur = K.getMin(), list = MINS.includes(cur) ? MINS : [...MINS, cur].sort((a, b) => a - b);
     $('opMin').innerHTML = list.map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${m} min</option>`).join('');
-    sync(); $('optNote').classList.add('open'); }
-  function close(){ $('optNote').classList.remove('open'); k = null; Settings.refresh(); }
+    pend = { on: K.get(), min: cur }; sync(); $('optNote').classList.add('open'); }
+  function close(){ $('optNote').classList.remove('open'); k = null; pend = null; Settings.refresh(); }
+  function save(){ const K = KINDS[k]; K.set(pend.on); K.setMin(pend.min); close(); }
   setTimeout(()=>{
-    $('opOn').addEventListener('change', e => { KINDS[k].set(e.target.checked); sync(); Settings.refresh(); });
-    $('opMin').addEventListener('change', e => { KINDS[k].setMin(+e.target.value); Settings.refresh(); });
-    $('opDone').addEventListener('click', close);
+    $('opOn').addEventListener('change', e => { pend.on = e.target.checked; sync(); });
+    $('opMin').addEventListener('change', e => { pend.min = +e.target.value; });
+    $('opCancel').addEventListener('click', close);
+    $('opSave').addEventListener('click', save);
     $('optNote').addEventListener('click', e => { if(e.target.id === 'optNote') close(); });
     Esc.on($('optNote'), ()=> !!k, close);   // 7.22
   }, 0);
@@ -9925,7 +9939,8 @@ const AlarmPage = (()=>{
   function fitList(){
     listEl.style.maxHeight = '';
     const rows = listEl.querySelectorAll('.apRow'); if(rows.length < 4 || innerWidth <= innerHeight || !listEl.offsetHeight) return;
-    const r4 = rows[3], h = r4.getBoundingClientRect().top - listEl.getBoundingClientRect().top + listEl.scrollTop + r4.offsetHeight/3;
+    // 8.30: the cut now falls 12 px into the fourth alarm's time numerals (its name alone used to be all that showed)
+    const r4 = rows[3], hm = r4.querySelector('.apHM') || r4, h = hm.getBoundingClientRect().top - listEl.getBoundingClientRect().top + listEl.scrollTop + 12;
     listEl.style.maxHeight = Math.round(Math.min(h, innerHeight - 120)) + 'px'; }
   window.addEventListener('resize', ()=>{ if(el.classList.contains('open') && !el.classList.contains('editing')) fitList(); });
   /* 5.85: alarms ring only while the clock is open with the screen on — said plainly when an alarm is on and the
