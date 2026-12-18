@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.26",
+    "items": [
+      "Large text: the notices and the ringing screen stay at their own (already large) size too. The setting only makes small text larger."
+    ]
+  },
+  {
     "build": "8.25",
     "items": [
       "Large text: the alarm list and the alarm editor stay at their fixed size; the notices and the ringing screen still follow it."

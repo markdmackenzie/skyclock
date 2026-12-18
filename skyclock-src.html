@@ -950,27 +950,6 @@ html.lt table.bodies{font-size:19.5px}
 html.lt table.bodies th{font-size:15px}
 html.lt button,html.lt select{font-size:19.5px}
 html.lt .build{font-size:15px}
-/* 8.24: Large text now reaches the notices (update, confirm, missed alarm) and the ringing screen; the alarm list and editor stay fixed: each size ×1.25. The trackers and the clock's own drawings stay fixed. */
-html.lt #unTitle{font-size:16px}
-html.lt #cfTitle{font-size:16px}
-html.lt #unMain{font-size:32.5px}
-html.lt #cfMain{font-size:32.5px}
-html.lt #unList{font-size:19px}
-html.lt #unList .unB{font-size:14px}
-html.lt #unList .unD{font-size:16px}
-html.lt #unList .unS{font-size:16px}
-html.lt #unBtns button{font-size:20px}
-html.lt #cfBtns button{font-size:20px}
-html.lt #cfMain{font-size:21px}
-html.lt #arTitle{font-size:17.5px}
-html.lt #arLabel{font-size:16px}
-html.lt #arBtns button{font-size:20px}
-html.lt #arBtns button small{font-size:12.5px}
-html.lt #amTitle{font-size:16px}
-html.lt #amList{font-size:32.5px}
-html.lt #amList small{font-size:16px}
-html.lt #amNote{font-size:15px}
-html.lt #amOk{font-size:20px}
 html.lt #testBar{font-size:18px}
 html.lt #testBar button,html.lt #testBar select{font-size:18px}
 html.lt #testBar .tbNote{font-size:13px}
@@ -1099,7 +1078,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.25 · 2026-12-17';
+const BUILD = '8.26 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
