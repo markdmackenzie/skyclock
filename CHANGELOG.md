@@ -6,6 +6,13 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.15**
+- Test bench: TEST BENCH is gold in the night sky and fades to black in the daytime sky; the corner close button fades to about 15% with the time-lapse controls; the Test bench no longer opens the location picker (tapping the location says so).
+- Test bench, time-lapse with labels on: the label colour follows the time of day faster.
+- Test bench, Time tab: the time sits closer to its dial.
+- Location picker: the globe leaves room under the LOCATION title in both orientations.
+- Candy clock: the centre is a raspberry LifeSaver you can see through (the hands start outside it); the 9 is a vanilla caramel swirl and the 6 a red licorice swirl with a strand rising from it; the lollipop spins counterclockwise, six turns a minute.
+
 **8.14**
 - Test bench: the title TEST BENCH stays over the clock's upper-left corner, panel open or full screen; full screen and close sit in the upper-right corner.
 - Test bench, full screen: the date and time and the reset, pause and settings buttons are along the bottom, as on the tracker pages.
