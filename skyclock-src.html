@@ -1083,7 +1083,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.32 · 2026-12-17';
+const BUILD = '8.33 · 2026-12-18';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -12770,7 +12770,7 @@ const HandWx = (()=>{
      level, and where the time goes (sky · clouds · rain/snow · clock and ink · glass).            */
 const Bg = (()=>{
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  let at = 0, key = '', simAt = 0, pageCol = '', skyCol = '';
+  let at = 0, key = '', simAt = 0, pageCol = '', skyCol = '', topCol = '';   // 8.33: topCol = the sky at the top of the canvas (the test bench's top band)
   /* 6.04: any strip the browser shows below the page matches what sits above it: the info panel's colour while the panel is up
      (portrait), otherwise the bottom of the sky */
   function pageBg(){ const col = (L.landscape || document.body.classList.contains('side-closed')) ? skyCol : '#070c18';
@@ -12791,7 +12791,14 @@ const Bg = (()=>{
       // reports (the strip over the home indicator in Safari), it reads as more sky, not a black band. Five samples, the median.
       try{ const y = c.height - 2, px = [0.1, 0.3, 0.5, 0.7, 0.9].map(f => { const d = g.getImageData(Math.floor(c.width*f), y, 1, 1).data; return [d[0], d[1], d[2]]; })
           .sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]))[2], col = `rgb(${px[0]},${px[1]},${px[2]})`;
-        skyCol = col; pageBg(); }catch(_){} },
+        skyCol = col; pageBg();
+        // 8.33: the test bench's top band (above the canvas) takes the sky's colour at the top, as the bottom strip takes the bottom's
+        const tp = [0.1, 0.3, 0.5, 0.7, 0.9].map(f => { const d = g.getImageData(Math.floor(c.width*f), 2, 1, 1).data; return [d[0], d[1], d[2]]; })
+          .sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]))[2];
+        topCol = `rgb(${tp[0]},${tp[1]},${tp[2]})`;
+        const cutPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topCut')) || 0;
+        document.body.style.backgroundImage = BENCH && cutPx ? `linear-gradient(${topCol},${topCol}) 0 0 / 100% ${cutPx}px no-repeat` : 'none';
+      }catch(_){} },
     blit(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'copy'; ctx.drawImage(c, 0, 0); ctx.restore(); },
     /** 6.74: the stored sky (for the All styles tiles) */ get canvas(){ return c; }
   };

@@ -2,6 +2,11 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-18
+
+**8.33**
+- Test bench: the band above the clock (with the TEST BENCH title and the corner buttons) takes the colour of the sky at the top, as the strip below the clock already matches the sky at the bottom.
+
 ## 2026-12-17
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
