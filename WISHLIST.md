@@ -10,9 +10,7 @@ _Started 2026-12-16 (build 8.01) by merging the old backlog, design doc roadmap 
 - **Clean up the About page (Marco, Dec 16):** needs Marco's goals (length, order, tone, what to cut). Related: V1 must add a Credits section to About (release plan, item 3) — doing both together saves a pass.
 
 ## Trackers
-- **Time travel control: a "return to now" icon** — the folded bar's part is now to-do item 7 (reset icon); still open: the same icon in the full (open) Settings panel, where Now is a text button.
 - **Explore replacements for the time travel thumbwheels (Marco, Dec 16):** the horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic — they look like physical objects. Wanted: visual explorations of a more authentically digital control (e.g. a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and bench may want the same look.
-- **Haptics on the time travel wheels (Marco, Dec 16):** a tick as the horizontal wheels (date, time, time-lapse speed) pass each step — through the shared `Haptic` helper, so the native app gets Capacitor Haptics. (iPhone Safari has no web vibration; the web app ticks only where the browser allows it.)
 - **ISS tracker — location and upcoming passes (Marco, Dec 16):** from the ISS tracker page, a way to change the current location, and a list of the next 5 visible passes for that location.
 
 ## Clock and sky
