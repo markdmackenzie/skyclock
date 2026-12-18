@@ -4,6 +4,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-18
 
+**8.34**
+- Test bench: the time-lapse starts at 1 hour per second each time the bench is entered.
+- Alarm editor in landscape: the clock sits on the left with its digital time under it; the label, day, Repeat, Sound and Cancel/Save are on the right, with Delete alarm at the bottom.
+- Earth–Moon tracker: the Sun's glow is half as tall in portrait (still centred), and in landscape it sits further left so about half as much of the Sun shows.
+- Jupiter's moons tracker: the Sun's glow is pulled down so about half as much of the Sun shows, in portrait and landscape.
+
 **8.33**
 - Test bench: the band above the clock (with the TEST BENCH title and the corner buttons) takes the colour of the sky at the top, as the strip below the clock already matches the sky at the bottom.
 

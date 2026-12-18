@@ -691,6 +691,17 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 #alarmPage.tonly #apLbl,#alarmPage.tonly #apDay,#alarmPage.tonly #apRepBtn,#alarmPage.tonly .apSound,#alarmPage.tonly #apDel{display:none}   /* 7.42: the time alone (test bench) */
 #alarmPage.editing #apHead,#alarmPage.editing #apEdTitle{display:none}   /* 5.05: just the clock while setting a time */
 #alarmPage.editing #apBox{padding:12px 12px 12px;width:min(300px,calc(100vw - 28px))}
+/* 8.34: landscape editor — the clock on the left (its digital time under it), the controls on the right, Cancel/Save then Delete */
+body.landscape #alarmPage.editing #apBox{width:min(640px,calc(100vw - 28px));padding:12px 16px 14px}
+body.landscape #alarmPage.editing #apEdit{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);column-gap:18px;align-items:start;text-align:left}
+body.landscape #alarmPage.editing #apClock{grid-column:1;grid-row:1;width:min(180px,46vh);height:min(180px,46vh);margin:0 auto}
+body.landscape #alarmPage.editing #apDigi{grid-column:1;grid-row:2;justify-content:center;margin-top:4px}
+body.landscape #alarmPage.editing #apLbl{grid-column:2;grid-row:1;margin:0 0 8px}
+body.landscape #alarmPage.editing #apDay{grid-column:2;grid-row:2;justify-self:start;margin:2px 0 0}
+body.landscape #alarmPage.editing #apRepBtn{grid-column:2;grid-row:3;margin-top:4px}
+body.landscape #alarmPage.editing .apSound{grid-column:2;grid-row:4}
+body.landscape #alarmPage.editing #apBtns{grid-column:2;grid-row:5;margin-top:10px}
+body.landscape #alarmPage.editing #apDel{grid-column:2;grid-row:6;justify-self:center;margin:8px 0 0}
 #apEdTitle{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:2px 0 8px}
 #apClock{width:min(250px,64vw);height:min(250px,64vw);touch-action:none;display:block;margin:0 auto}
 #apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:6px;font-size:44px;font-weight:300}
@@ -1083,7 +1094,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.33 · 2026-12-18';
+const BUILD = '8.34 · 2026-12-18';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8499,7 +8510,7 @@ const GalPage = (()=>{
     const gBw = Math.round(land ? o.x + o.s + pad/2 : pageW());
     // 8.30: the glow's own width now stops short of the divider (its fade reaches zero before the line), so it is never cut off
     const gRx = land ? Math.max(24, Math.min(o.s*1.1, (o.s/2 + pad/2)*0.9)) : o.s*1.1;
-    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(gRy)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 6)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 0 / ${gBw}px ${pH}px no-repeat, #04070e`;
+    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(gRy)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 0.3*gRy)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 0 / ${gBw}px ${pH}px no-repeat, #04070e`;
     Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
     // (6.86: no captions under the views)
   }
@@ -8583,7 +8594,8 @@ const EmPage = (()=>{
     // 8.14: and it stays inside its own view: the glow is a layer cut to the overhead view's band (between the divider and the page's other
     // half), and fades out by the divider, so it never reaches into the big Moon's view (in portrait it had spilled up over the divider)
     const gBy = Math.round(B.y - pad/2), gBh = Math.round(B.s + pad), gBw = Math.round(land ? B.x + B.s + pad/2 : W);
-    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(B.s*0.62)}px at ${Math.round(-gRx*0.25)}px ${Math.round(B.y + B.s/2 - gBy)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 ${gBy}px / ${gBw}px ${gBh}px no-repeat, #04070e`;
+    const gRy = land ? B.s*0.62 : B.s*0.31;   /* 8.34: portrait: half the height, still centred; landscape: the same height */
+    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(gRy)}px at ${Math.round(-gRx*(land ? 0.46 : 0.25))}px ${Math.round(B.y + B.s/2 - gBy)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 ${gBy}px / ${gBw}px ${gBh}px no-repeat, #04070e`;
     stars = null;
   }
   const home = ()=> Location.get();
@@ -13159,8 +13171,9 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // 7.48: the speed — "1 day per second", the number and unit each a tap for a menu, a wheel beside them (SpeedCtl)
   let playing = false, lastTick = 0;
   // 7.69: the shared time-lapse row (the trackers use it too)
-  const lapse = LapseRow.make({ start: Store.get('tcSpd.bench', null) || { n: 1, u: 'minute' }, onPlay: ()=> playing ? stop() : play(),
-    onSpeed: ()=>{ Store.set('tcSpd.bench', lapse.spd.nu); updateHands(); show(); } });   // 7.51: starts at 1 minute per second; 8.08: the last speed chosen is kept
+  // 8.34: every time the bench is entered, the time-lapse starts at 1 hour per second (the last speed chosen isn't kept)
+  const lapse = LapseRow.make({ start: { n: 1, u: 'hour' }, onPlay: ()=> playing ? stop() : play(),
+    onSpeed: ()=>{ updateHands(); show(); } });
   const spd = lapse.spd; lapse.play.id = 'tbPlay'; $b('#tbLapseHost').replaceWith(lapse.el);
   const fitLapse = ()=> lapse.fit(dt.timeS);
   if(window.ResizeObserver) new ResizeObserver(fitLapse).observe(dt.timeS);
