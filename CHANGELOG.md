@@ -6,6 +6,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.31**
+- Auto dim and wiper options: they close only with Cancel or Save. A tap outside them or Escape no longer dismisses them.
+
 **8.30**
 - Solar System Tracker: each visit opens with the whole system in the hero spot (portrait); the last choice is no longer remembered.
 - Jupiter's moons tracker, landscape: the sun glow under the Galilean system is narrowed so it fades out before the divider instead of being cut off at it.

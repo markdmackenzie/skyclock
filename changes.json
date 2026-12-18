@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.31",
+    "items": [
+      "Auto dim and wiper options: they close only with Cancel or Save. A tap outside them or Escape no longer dismisses them."
+    ]
+  },
+  {
     "build": "8.30",
     "items": [
       "Solar System Tracker: each visit opens with the whole system in the hero spot (portrait); the last choice is no longer remembered.",
