@@ -6,6 +6,14 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
+**8.24**
+- Consistency pass (from the UI audit): sky labels, the time control, its calendar and clock pop-ups, and the whole test bench now use the same condensed font as the rest of the app.
+- Every solid button and switch uses the same gold; the style picker's Choose button is gold; the test bench's peach is now gold.
+- Settings: the On/Off choices are switches, as in the alarms and the style picker.
+- The time control's Settings button is always the gear icon.
+- “Style” is the word for a clock's design everywhere (Random style daily, Random clock style, About).
+- Large text now reaches the alarms and the notices (update, confirm, missed alarm, alarm ringing).
+
 **8.23**
 - Test bench: changes made with the calendar or the time clock apply immediately, as you make them, instead of when you close the control.
 

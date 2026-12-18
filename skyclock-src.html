@@ -280,7 +280,7 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .tc .tcMini .tcState{text-align:center}
 .tc .tcMini .tcMeasure{left:0;visibility:hidden;pointer-events:none;width:auto}
 .tc .tcReset{width:32px;height:32px;padding:0;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.88)}
-.tc .tcSet .tcGear{display:none} .tc.gear .tcSet .tcSetW{display:none} .tc.gear .tcSet .tcGear{display:block} .tc.gear .tcSet{width:34px;padding:0}
+.tc .tcSet .tcSetW{display:none} .tc .tcSet .tcGear{display:block} .tc .tcSet{width:34px;padding:0}   /* 8.24: always the gear icon, never the word */
 .tc .tcMini .tcTT,.tc .tcMini .tcState,.tc .tcMini .tcReset,.tc .tcMini .tcSet{opacity:0;pointer-events:none}
 .tc .tcMini[data-m=idle] .tcTT{opacity:1}
 .tc .tcMini:not([data-m=idle]) .tcState{opacity:1}
@@ -461,13 +461,15 @@ select option{color:#000}
 #aboutPage .abFoot{margin-top:24px;text-align:center;font-size:12px;letter-spacing:1px;color:rgba(255,255,255,0.4)}
 html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px} html.lt #aboutPage h3{font-size:16px}
 /* ── Test bar (time scrubber) — only built when CONFIG.testBar ── */
+/* 8.24: one font for the time control, its calendar and clock pop-ups and the whole test bench: Oswald (they used the system font) */
+#testBar,#tbFsBar,#tbMini,.tc,.tbCal{font-family:Oswald,sans-serif}
 #testBar{position:fixed;z-index:20;left:0;bottom:0;width:var(--stageW,100%);
   padding:6px calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));
   background:rgba(0,0,0,0.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border-top:1px solid var(--line);font-size:12px}
 .tbUI .tbRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tbUI .tbHead{margin-bottom:6px}
-.tbUI .tbTitle{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,200,120,0.9);margin-right:4px;white-space:nowrap}
+.tbUI .tbTitle{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(255,201,60,0.9);margin-right:4px;white-space:nowrap}
 /* 6.31: the bench closes with the same × box as the other panels, top right */
 #tbExit.apX{position:static;flex:none;margin:0}   /* 7.64: in the header row in portrait too (it was pinned 28 px down and drifted off the row) */
 .tbUI .tbHead{padding-right:0;flex-wrap:nowrap}   /* 7.64: (the × is in the row now) */
@@ -561,7 +563,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .tcMonths button{padding:0;height:auto}
 .tbUI .tcMonths button.on{background:rgba(255,201,60,0.9);color:#111}
 .tbUI .tbLapse{margin-top:6px;flex-wrap:nowrap;align-items:center;gap:5px}
-.tbUI .tbLapseL{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(255,200,120,0.9);white-space:nowrap}   /* 7.51 */
+.tbUI .tbLapseL{font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(255,201,60,0.9);white-space:nowrap}   /* 7.51 */
 .tbUI .tbLapse .spWheel{flex:none;min-width:0;width:var(--dialW,100px);margin-left:auto;margin-right:var(--dialR,0px)}   /* as wide as the time dial, right edges lined up */
 .tbUI .tbPlay{flex:none;width:32px;font-size:13px;padding:0}
 /* 7.48: the speed row — ▶ · number · unit · per second · wheel */
@@ -678,7 +680,7 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 .apSw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
 .apSw span{position:absolute;inset:0;border-radius:15px;background:rgba(255,255,255,0.18);transition:background .2s}
 .apSw span::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,0.4)}
-.apSw input:checked + span{background:#e0a91c}
+.apSw input:checked + span{background:#ffc93c}
 .apSw input:checked + span::after{transform:translateX(22px)}
 #apEdit{display:none;text-align:center}
 #alarmPage.editing #apList{display:none}
@@ -700,7 +702,7 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 /* 6.21: hidden until opened from the test bench; its own × (8.05: 30 px, was 22 — easier to hit) */
 #perfHud button{position:absolute;top:2px;right:2px;width:30px;height:30px;padding:0;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;font:13px/1 sans-serif;touch-action:manipulation}
 #tbPerf{display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
-#tbPerf.on{background:rgba(255,200,120,0.3)}
+#tbPerf.on{background:rgba(255,201,60,0.3)}
 /* 6.07: update notices — centred, never automatic */
 #updNote,#cfNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
@@ -746,7 +748,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #updNote.hist #unBtns{display:none}
 #updNote.hist #unList{flex:1;min-height:0;margin-bottom:0}
 #unBtns button,#cfBtns button{flex:1;height:50px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer;color:#fff;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.22)}
-#unBtns button.go,#cfBtns button.go{background:#e0a91c;border-color:#e0a91c;color:#111}
+#unBtns button.go,#cfBtns button.go{background:#ffc93c;border-color:#ffc93c;color:#111}
 #cfBtns button.danger{background:#c0392b;border-color:#c0392b;color:#fff}
 #cfMain{font-size:17px}
 .pWheel{display:none;position:absolute;z-index:6;border-radius:12px;background:rgba(16,22,34,0.97);border:1px solid rgba(255,255,255,0.16);
@@ -799,7 +801,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 .rpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .rpHead span{font-size:13px;letter-spacing:.3em;color:rgba(255,255,255,0.6)}
 #alarmPage .rpHead button{height:32px;padding:0 12px;border-radius:8px;font-size:15px;color:#fff}
-#alarmPage #rpDone{background:#e0a91c;border-color:#e0a91c;color:#111}
+#alarmPage #rpDone{background:#ffc93c;border-color:#ffc93c;color:#111}
 .rpTabs{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:12px}
 #alarmPage .rpTabs button{flex:1;height:30px;border-radius:7px;border:none !important;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,0.75);padding:0}
 #alarmPage .rpTabs button.on{background:rgba(255,201,60,0.22);color:#ffc93c}
@@ -831,7 +833,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #rpSum{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;line-height:1.4;color:rgba(255,255,255,0.7);font-weight:300}
 #rpSum b{color:#ffc93c;font-weight:400}
 #apBtns button{flex:1;height:40px;border-radius:10px;font-size:15px;letter-spacing:.08em;border:1px solid rgba(255,255,255,0.18) !important}
-#apSave{background:#e0a91c !important;color:#111 !important;border-color:#e0a91c !important}
+#apSave{background:#ffc93c !important;color:#111 !important;border-color:#ffc93c !important}
 #alarmRing{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
 #alarmRing.open{display:flex;animation:ntIn .3s ease-out}
@@ -845,7 +847,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #arBtns button{flex:1;height:58px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.06em;cursor:pointer;color:#fff;
   background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #arBtns button small{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.5);margin-top:1px}
-#arBtns button[data-a="dismiss"]{background:#e0a91c;border-color:#e0a91c;color:#111}
+#arBtns button[data-a="dismiss"]{background:#ffc93c;border-color:#ffc93c;color:#111}
 /* 5.86: the missed-alarm notice */
 #alarmMissed{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
@@ -856,7 +858,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #amList small{display:block;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,0.55)}
 #amList div + div{margin-top:8px}
 #amNote{font-size:12px;line-height:1.4;color:rgba(255,255,255,0.55);font-weight:300;margin:6px 4px 14px}
-#amOk{width:100%;height:50px;border-radius:12px;background:#e0a91c;border:1px solid #e0a91c;color:#111;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer}
+#amOk{width:100%;height:50px;border-radius:12px;background:#ffc93c;border:1px solid #ffc93c;color:#111;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer}
 #alarmToast{position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 70px);display:none;padding:9px 16px;border-radius:10px;
   background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);font-family:Oswald,sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;
   color:rgba(255,255,255,0.9);transition:opacity .8s;opacity:1;white-space:nowrap}
@@ -899,7 +901,7 @@ body.sp-open #handle,body.sp-open #nightTip{display:none !important}
 #spSize button,#spSec button{display:flex;align-items:center;justify-content:center;padding:0 0 1px;line-height:1}   /* 5.50: words centred in their pills (Oswald sits low) */
 #spBtns button{flex:1;height:34px;border-radius:9px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
-#spBtns #spUse{color:#101418;background:rgba(240,232,212,0.92);border-color:transparent}
+#spBtns #spUse{color:#101418;background:#ffc93c;border-color:transparent}   /* 8.24: gold, like every primary button */
 #nightTip{position:fixed;z-index:15;display:none;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));padding:12px 14px 10px;
   background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.03em;
@@ -948,6 +950,62 @@ html.lt table.bodies{font-size:19.5px}
 html.lt table.bodies th{font-size:15px}
 html.lt button,html.lt select{font-size:19.5px}
 html.lt .build{font-size:15px}
+/* 8.24: Large text now reaches the alarms and the notices (update, confirm, missed alarm, alarm ringing): each size ×1.25. The trackers and the clock's own drawings stay fixed. */
+html.lt #apTitle{font-size:16px}
+html.lt #alarmPage .apName{font-size:15px}
+html.lt #alarmPage .apWarn button{font-size:17.5px}
+html.lt #alarmPage .apAdd{font-size:19px}
+html.lt #alarmPage #apMenu button{font-size:20px}
+html.lt #apLbl{font-size:21px}
+html.lt #alarmPage #apDel{font-size:17.5px}
+html.lt .apSound span{font-size:16px}
+html.lt .apSound select{font-size:20px}
+html.lt #unTitle{font-size:16px}
+html.lt #cfTitle{font-size:16px}
+html.lt #unMain{font-size:32.5px}
+html.lt #cfMain{font-size:32.5px}
+html.lt #unList{font-size:19px}
+html.lt #unList .unB{font-size:14px}
+html.lt #unList .unD{font-size:16px}
+html.lt #unList .unS{font-size:16px}
+html.lt #unBtns button{font-size:20px}
+html.lt #cfBtns button{font-size:20px}
+html.lt #cfMain{font-size:21px}
+html.lt #alarmPage .apDay{font-size:19px}
+html.lt #alarmPage .apTime .apDay{font-size:21px}
+html.lt #alarmPage #apCal .acNav{font-size:30px}
+html.lt #alarmPage #acGrid button{font-size:20px}
+html.lt .apRepBtn span{font-size:16px}
+html.lt .apRepBtn b{font-size:19px}
+html.lt .rpHead span{font-size:16px}
+html.lt #alarmPage .rpHead button{font-size:19px}
+html.lt #alarmPage .rpTabs button{font-size:16px}
+html.lt .rpRow{font-size:19px}
+html.lt .rpRow > label{font-size:15px}
+html.lt #alarmPage .rpStep button{font-size:22.5px}
+html.lt .rpStep b{font-size:21px}
+html.lt #alarmPage .rpDays button{font-size:17.5px}
+html.lt #alarmPage .rpQuick button{font-size:16px}
+html.lt #alarmPage .rpOpt{font-size:16px}
+html.lt #alarmPage .rpDate{font-size:16px}
+html.lt #alarmPage .rpDate{font-size:17.5px}
+html.lt .rpRow select{font-size:19px}
+html.lt .rpHint{font-size:15px}
+html.lt .rpCal .rcHead span{font-size:19px}
+html.lt #alarmPage .rpCal .rcNav{font-size:27.5px}
+html.lt .rpCal .rcWk span{font-size:12.5px}
+html.lt #alarmPage .rpCal .rcGrid button{font-size:19px}
+html.lt #alarmPage .rpChips button{font-size:15px}
+html.lt #rpSum{font-size:16px}
+html.lt #arTitle{font-size:17.5px}
+html.lt #arLabel{font-size:16px}
+html.lt #arBtns button{font-size:20px}
+html.lt #arBtns button small{font-size:12.5px}
+html.lt #amTitle{font-size:16px}
+html.lt #amList{font-size:32.5px}
+html.lt #amList small{font-size:16px}
+html.lt #amNote{font-size:15px}
+html.lt #amOk{font-size:20px}
 html.lt #testBar{font-size:18px}
 html.lt #testBar button,html.lt #testBar select{font-size:18px}
 html.lt #testBar .tbNote{font-size:13px}
@@ -1076,7 +1134,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.23 · 2026-12-17';
+const BUILD = '8.24 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3060,7 +3118,7 @@ function fitLabel(x, y, w, h){
    free spot are still shown (nudged on screen); star names are dropped.      */
 const LabelLayer = (()=>{
   let queue = [], placed = [], hitBoxes = [];      // hitBoxes: where body labels were drawn last frame (3.87: tappable)
-  const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif', PAD = 2;
+  const FONT = 'Oswald, sans-serif', PAD = 2;   // 8.24: Oswald, like the city name beside them (was the system font)
   const overlaps = b => placed.some(o => b.x < o.x + o.w + PAD && b.x + b.w + PAD > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
   return {
     reset(){ queue = []; placed = []; },
@@ -3083,7 +3141,7 @@ const LabelLayer = (()=>{
       // (a label's own body never blocks it: its spots all sit off the body's edge)
       for(const l of queue) if(l.r > 0){ const r = Math.max(2.5, l.r) + 1.5; placed.push({ x:l.x - r, y:l.y - r, w:2*r, h:2*r, body:true }); }
       for(const l of queue.sort((a, b) => a.prio - b.prio)){
-        ctx.font = `${Math.round(l.size*TextSize.canvas())}px ${FONT}`;
+        ctx.font = `400 ${Math.round(l.size*TextSize.canvas())}px ${FONT}`;
         const w = ctx.measureText(l.text).width, h = l.size*1.15, o = l.off, d = o*0.75;
         const cands = [ [l.x + o, l.y], [l.x - o - w, l.y], [l.x - w/2, l.y + o + h/2], [l.x - w/2, l.y - o - h/2],
                         [l.x + d, l.y - d - h/2], [l.x + d, l.y + d + h/2], [l.x - d - w, l.y - d - h/2], [l.x - d - w, l.y + d + h/2] ];
@@ -9197,7 +9255,7 @@ const Settings = (()=>{
       get: ()=> Glass.on ? 'on' : 'off', set: v => Glass.set(v === 'on') },
     { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
-    { key:'autoStyle', name:'Random style daily', note:'At 3 AM, a new face and size, chosen at random', opts:[['on','On'], ['off','Off']],
+    { key:'autoStyle', name:'Random style daily', note:'At 3 AM, a new style and size, chosen at random', opts:[['on','On'], ['off','Off']],
       get: ()=> AutoStyle.on ? 'on' : 'off', set: v => AutoStyle.set(v === 'on') },
     { key:'style', name:'Clock style', button:true, label:'Choose', get note(){ return ClockStyles.current.name + (ClockSize.small ? ' · Small' : ' · Large'); }, act: ()=> StylePicker.open() },
     { key:'timefmt', name:'Time format', get note(){ return this.get() === 'system' ? (TimeFmt.h24 ? 'Following this device: 24-hour' : 'Following this device: 12-hour') : ''; },
@@ -9241,6 +9299,9 @@ const Settings = (()=>{
         + it.opts.map(([v, t]) => `<button class="radio${v === cur ? ' on' : ''}" role="radio" aria-checked="${v === cur}" data-k="${it.key}" data-v="${v}">`
           + `<span class="dot"></span><span><span class="setOpt">${t}</span>${it.notes && it.notes[v] ? `<span class="setNote">${it.notes[v]}</span>` : ''}</span></button>`).join('')
         + '</div></div>';
+      if(it.opts.length === 2 && it.opts[0][0] === 'on' && it.opts[1][0] === 'off')   // 8.24: an On/Off choice is a switch, as in the alarms, options and style picker
+        return `<div class="setRow"><div><div class="setName">${it.name}</div>${note ? `<div class="setNote">${note}</div>` : ''}</div>`
+          + `<label class="apSw"><input type="checkbox" role="switch" data-k="${it.key}" data-sw="1" aria-label="${it.name}"${cur === 'on' ? ' checked' : ''}><span></span></label></div>`;
       return `<div class="setRow"><div><div class="setName">${it.name}</div>${note ? `<div class="setNote">${note}</div>` : ''}</div>`
         + `<div class="seg" role="group" aria-label="${it.name}">` + it.opts.map(([v, t]) =>
             `<button data-k="${it.key}" data-v="${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${t}</button>`).join('') + '</div></div>';
@@ -9249,12 +9310,18 @@ const Settings = (()=>{
   function init(){
     $('settings').addEventListener('click', e => {
       const o = e.target.closest('a[data-opt]'); if(o){ e.preventDefault(); OptDialog.open(o.dataset.opt); return; }   // 6.62
+      if(e.target.closest('input[data-sw]')) return;                    // 8.24: a switch reports on 'change', below
       const b = e.target.closest('button[data-k]'); if(!b) return;
       const it = ITEMS.find(i => i.key === b.dataset.k);
       if(it.button){ it.act(); return; }
       it.set(b.dataset.v);
       render(); lastPanel = 0;                                          // re-render the info cards with the new choice
     });
+    $('settings').addEventListener('change', e => {   // 8.24: the On/Off switches
+      const sw = e.target.closest('input[data-sw]'); if(!sw) return;
+      const it = ITEMS.find(i => i.key === sw.dataset.k); if(!it) return;
+      it.set(sw.checked ? 'on' : 'off');
+      render(); lastPanel = 0; });
     $('panelTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if(b) show(b.dataset.tab === 'settings'); });   // 6.17
     // 6.37: stack the tabs when they'd run into the × (a narrow panel, large text)
     { const tabs = $('panelTabs'), head = $('panelHead'), btns = $('panelBtns');
@@ -9262,7 +9329,7 @@ const Settings = (()=>{
         if(need > room) tabs.classList.add('stack'); };
       if(window.ResizeObserver) new ResizeObserver(fit).observe(head); addEventListener('resize', fit); setTimeout(fit, 0); }
     setInterval(()=>{ if(!document.body.classList.contains('show-settings')) return;   // wake-lock status: just that note (4.94: a full re-render could eat a tap)
-      const b = $('settings').querySelector('button[data-k="awake"]'), row = b && b.closest('.setRow'), n = row && row.querySelector('.setNote');
+      const b = $('settings').querySelector('[data-k="awake"]'), row = b && b.closest('.setRow'), n = row && row.querySelector('.setNote');
       const t = awakeNote(); if(n){ if(n.textContent !== t) n.textContent = t; } else render(); }, 2000);
   }
   function show(on){
@@ -10209,7 +10276,7 @@ const KnobMenu = (()=>{
     return `<img src="${c.toDataURL()}" style="width:22px;height:18px;vertical-align:middle" alt="">`; })();
   menu.innerHTML = '<div class="wmHead">Animations</div>' + ITEMS.map(([k, ic, t]) =>
     `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('')
-    + '<div class="wmDiv"></div><button role="menuitem" data-a="randomface"><span>🎲</span>Random clock face</button>'   // 5.72: its own group
+    + '<div class="wmDiv"></div><button role="menuitem" data-a="randomface"><span>🎲</span>Random clock style</button>'   // 5.72: its own group
     + `<button role="menuitem" data-a="bench"><span>🧪</span>${BENCH ? 'Exit test bench' : 'Test bench'}</button>`;   // 6.95: also in Settings
   let press = null, opened = false, swallowId = null;
   const onKnob = e => { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, b = ClockStyles.digitalBox;
