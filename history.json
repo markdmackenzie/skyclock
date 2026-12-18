@@ -6,11 +6,24 @@
 "summary": "Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.",
 "builds": [
 {
+"build": "8.14",
+"items": [
+"Test bench: the title TEST BENCH stays over the clock's upper-left corner, panel open or full screen; full screen and close sit in the upper-right corner.",
+"Test bench, full screen: the date and time and the reset, pause and settings buttons are along the bottom, as on the tracker pages.",
+"Test bench, Time tab: the Now button has the reset icon to the left of the word.",
+"Time-lapse: the pause button stays faintly visible after the controls fade.",
+"Alarm list in landscape: the list is cut partway through the fourth alarm, so there's a cue that more can be scrolled to.",
+"Location picker: the title LOCATION sits above the globe, gold; in portrait the close button moves to the screen's upper-right corner.",
+"Earth and Moon: the Sun's glow stays inside the overhead view and no longer spills past the divider into the big Moon view.",
+"Jupiter's moons: the Sun's glow stays inside its own view.",
+"International Space Station: the tracker's title is now INTERNATIONAL SPACE STATION.",
+"Wiper settings: the first sentence now reads: You can also wipe the glass with your finger at any time."
+]
+},
+{
 "build": "8.13",
 "items": [
-"Location picker and every globe: the Great Lakes and the world's other large lakes (Victoria, Baikal, Great Bear, Titicaca and about 500 more when zoomed in) are water, blue like the sea, instead of land.",
-"Earth and Moon: the Sun's glow at the left edge of the view from above now always shows, and fades out just before the Moon's orbit, so the Moon never passes through it.",
-"Jupiter's moons: the Sun's glow at the bottom of the view from above rises only as far as the lowest moon's name, so no moon passes through it."
+"Great Lakes and other large lakes as water on the globes; sun glows kept clear of the moons (Earth and Moon, Jupiter's moons)"
 ]
 },
 {

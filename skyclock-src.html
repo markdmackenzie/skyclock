@@ -152,6 +152,11 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #locPicker.lpPortrait #lpBtns{height:0;padding:0}
 #lpBtns{height:var(--sat);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 !important;flex:none}   /* 7.33: one rule (the later padding:0 !important always won) */
 #lpClose.apX:active{background:rgba(255,255,255,0.22)}
+/* 8.14: the title LOCATION over the globe (gold, all caps, like the other pages); in portrait the close X moves to the screen's upper-right corner, on the title's line */
+#lpHead{position:absolute;left:0;top:0;width:100%;height:48px;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none;
+  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,201,60,0.85)}
+#locPicker.lpPortrait #lpHeart.apX{right:calc(10px + var(--lpsr, var(--sar)))}   /* 8.14: the panel's own corner now (the X left it for the screen's corner) */
+#locPicker.lpPortrait #lpClose.apX{position:fixed;top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px);z-index:4}
 /* 4.31: name, ♡ and × stay pinned; the rest scrolls when it doesn't fit */
 #lpPanel{display:flex;flex-direction:column}
 #lpInfo{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
@@ -281,6 +286,7 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .tc .tcMini:not([data-m=idle]) .tcState{opacity:1}
 .tc .tcMini:not([data-m=idle]) .tcReset,.tc .tcMini:not([data-m=idle]) .tcSet{opacity:1;pointer-events:auto}
 .tc .tcMini.calm .tcReset,.tc .tcMini.calm .tcPlayM,.tc .tcMini.calm .tcSet{opacity:0;pointer-events:none}
+.tc .tcMini.calm .tcPlayM{opacity:0.15}   /* 8.14: the pause button stays barely there (about 15%) */
 .tc .tcMin{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:44px;height:20px;padding:0;border-radius:10px 10px 0 0;
   border:var(--pill-line);border-bottom:none;background:var(--pill-bg);color:rgba(255,255,255,0.8)}   /* ⌄ on the panel's top edge */
 .tc.lifted{background:rgba(8,12,20,0.95)}   /* over the view: solid enough to read */
@@ -579,13 +585,22 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .tbUnit{color:rgba(255,255,255,0.45)}
 /* full screen: the controls go; a faint readout in a corner says it's the bench; a tap anywhere brings them back */
 body.bench-full #testBar,body.bench-full #handle{display:none !important}
+body.in-bench #tbMini{display:block}
 #tbMini{display:none;position:fixed;z-index:21;left:calc(12px + var(--sal));top:calc(10px + var(--sat));pointer-events:none;
-  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9);white-space:nowrap;line-height:32px;transition:top .2s ease}   /* 8.05: white by night, black by day (body.bench-day); the middle of the row's 32 px */
-body.bench-full #tbMini{display:block}
-body.bench-full.bench-stack #tbFsBar .tcState,body.bench-full.bench-stack #tbFsBar .tcTT{position:fixed;left:calc(12px + var(--sal));top:calc(10px + var(--sat) + 34px);transform:none;margin:0;white-space:nowrap;z-index:21}   /* 8.08: on a narrow screen the date (or TIME TRAVEL) drops under TEST BENCH, left-aligned with it; the TEST BENCH label and the buttons stay in the top row */
-/* 8.05: full screen — ONE row along the top: TEST BENCH at the left, the date (and time) centred, then ↻ ❚❚ Settings and the exit button
-   to its right (the exit button is the last, in the corner). The time bar is the trackers' shared one; the exit button joins its row. */
-#tbFsBar{display:none;position:fixed;top:calc(10px + var(--sat));bottom:auto;left:calc(12px + var(--sal));right:calc(12px + var(--sar));width:auto;transform:none;padding:0;border:0;z-index:21}
+  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.14em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9);white-space:nowrap;line-height:32px}   /* 8.14: TEST BENCH always sits over the clock's upper-left corner, panel open or full screen; white by night, black by day (body.bench-day) */
+/* 8.14: the buttons over the clock's upper-right corner: full screen (or leave it) and close. Landscape with the panel open: just full screen at the
+   clock's corner, the close button is in the panel (right of Test output); full screen: both in the screen's corner, close last */
+#tbCorner{position:fixed;z-index:21;top:calc(10px + var(--sat));right:calc(12px + var(--sar));display:flex;gap:6px;transition:opacity .4s ease}
+body.landscape:not(.bench-full) #tbCorner{right:calc(var(--sideW,0px) + var(--benchW,340px) + 12px)}
+body.landscape:not(.bench-full) #tbClose{display:none}
+body.portrait #testBar #tbExit{display:none}   /* portrait: the close button is over the clock, not in the panel */
+#tbCorner button{width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:8px;box-shadow:none}
+#tbCorner button:active{background:rgba(0,0,0,0.75)}
+body.bench-day #tbCorner button{background:rgba(255,255,255,0.6);border-color:rgba(0,0,0,0.45);color:#000}
+body.bench-day #tbCorner button:active{background:rgba(255,255,255,0.85)}
+body.bench-full #tbCorner.calm{opacity:0;pointer-events:none}   /* (full screen, playing, left alone: they fade with the time bar) */
+/* 8.14: full screen — the trackers' time bar along the bottom (TIME TRAVEL ▶, or the date and time with ↻ ❚❚ Settings); TEST BENCH upper left; leave-full-screen and close upper right */
+#tbFsBar{display:none;position:fixed;top:auto;bottom:calc(10px + var(--sab));left:calc(12px + var(--sal));right:calc(12px + var(--sar));width:auto;transform:none;padding:0;border:0;z-index:21}   /* 8.14: along the bottom, as on the trackers */
 body.bench-full #tbFsBar{display:block}
 /* 8.05: all four buttons alike, whatever they're doing (▶ and ❚❚ used to differ): white on a dark overlay by night, black on a light one by day */
 #tbFsBar .tcReset,#tbFsBar .tcPlayM,#tbFsBar .tcPlayM.on,#tbFsBar .tcSet,#tbFsBar .tcTail{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:8px;box-shadow:none}
@@ -1006,11 +1021,12 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="ssCv"></canvas><button id="ssFull"></button></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
-<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">ISS TRACKER<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
   <canvas id="lpGlobe"></canvas>
+  <div id="lpHead">LOCATION</div>   <!-- 8.14: the page title, gold, over the globe -->
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
   <button id="lpFavBtn" aria-label="Favorites"></button>
   <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button></div><div id="lpFavList"></div></div>
@@ -1059,7 +1075,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.13 · 2026-12-17';
+const BUILD = '8.14 · 2026-12-17';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5773,6 +5789,7 @@ const LocPicker = (()=>{
     { const pin = $('lpPin'), cs = getComputedStyle(pin);
       const room = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 84 - 30;   // beside the buttons, after the flag
       el.classList.toggle('lpNarrowHead', room < 110); }
+    { const hd = $('lpHead'); hd.style.top = ST + 'px'; hd.style.width = (below ? W : W - PW) + 'px'; }   // 8.14: over the globe's part only
     c2check(); zone();
     if(sel){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); }
   }
@@ -7859,7 +7876,7 @@ const DTRow = (()=>{
   function make(o){
     const tz = o.tz, relayout = o.relayout || (()=>{}), I = (id, cls) => o.ids ? `id="${id}" class="${cls}"` : `class="${cls}"`;
     const row = document.createElement('div'); row.className = 'tbDT' + (o.now ? ' withNow' : '') + (o.dateOnly ? ' dateOnly' : '');   // 8.01: dateOnly
-    row.innerHTML = (o.now ? `<button ${I('tbNow', 'dtNow')}>Now</button>` : '') + `<button ${I('tbDateB', 'tbDTb dtDate')} aria-label="Date — tap to choose">—</button><canvas ${I('tbDateS', 'tbStrip dtDateS')} aria-label="Slide to change the date (about two months across)"></canvas>
+    row.innerHTML = (o.now ? `<button ${I('tbNow', 'dtNow')}>${RESET_SVG.replace('width="18" height="18"', 'width="14" height="14" style="margin-right:4px;flex:none"')}Now</button>` : '') + `<button ${I('tbDateB', 'tbDTb dtDate')} aria-label="Date — tap to choose">—</button><canvas ${I('tbDateS', 'tbStrip dtDateS')} aria-label="Slide to change the date (about two months across)"></canvas>
       <button ${I('tbTimeB', 'tbDTb dtTime')} aria-label="Time — tap to set">—</button><canvas ${I('tbTimeS', 'tbStrip dtTimeS')} aria-label="Slide to change the time (a day across)"></canvas>`
       ;   // 7.70: Now leads the row
     const cal = document.createElement('div'); cal.className = 'tbCal'; if(o.ids) cal.id = 'tbCal';
@@ -8426,7 +8443,9 @@ const GalPage = (()=>{
     // name, so no moon ever passes through it (it still shows at the page's foot, on the Sun's side)
     const limitY = o.y + o.s/2 + (26.9*o.s*0.45/27.5) + Math.max(3.5, o.s/90) + 3 + (o.s < 340 ? 7.5 : 9) + 6;
     const gRy = Math.max(30, Math.min(o.s*0.9, pH + 6 - limitY));
-    el.style.background = `radial-gradient(${Math.round(o.s*1.1)}px ${Math.round(gRy)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 6)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    // 8.14: in landscape it is cut at the divider, so it doesn't spread across into the view from Earth
+    const gBw = Math.round(land ? o.x + o.s + pad/2 : pageW());
+    el.style.background = `radial-gradient(${Math.round(o.s*1.1)}px ${Math.round(gRy)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 6)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 0 / ${gBw}px ${pH}px no-repeat, #04070e`;
     Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
     // (6.86: no captions under the views)
   }
@@ -8507,7 +8526,10 @@ const EmPage = (()=>{
     // as the Sun's side (7.36 had pushed it so far off the screen that it vanished)
     const orbitL = B.x + B.s/2 - B.s*0.40*(406700/384400) - Math.max(4, B.s*0.11*0.273) - 8;
     const gRx = Math.max(24, Math.min(B.s*0.6, orbitL/0.75));          // the centre sits a quarter of its width off the edge: it reaches orbitL
-    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(B.s*0.8)}px at ${Math.round(-gRx*0.25)}px ${Math.round(B.y + B.s/2)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    // 8.14: and it stays inside its own view: the glow is a layer cut to the overhead view's band (between the divider and the page's other
+    // half), and fades out by the divider, so it never reaches into the big Moon's view (in portrait it had spilled up over the divider)
+    const gBy = Math.round(B.y - pad/2), gBh = Math.round(B.s + pad), gBw = Math.round(land ? B.x + B.s + pad/2 : W);
+    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(B.s*0.62)}px at ${Math.round(-gRx*0.25)}px ${Math.round(B.y + B.s/2 - gBy)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 ${gBy}px / ${gBw}px ${gBh}px no-repeat, #04070e`;
     stars = null;
   }
   const home = ()=> Location.get();
@@ -9099,7 +9121,7 @@ const OptDialog = (()=>{
       blurb:'You can always dim the clock yourself: just double-tap it any time after dark. Double-tap again, or wait for dawn, to bring it back.',
       get: ()=> NightDim.auto, set: v => NightDim.setAuto(v), getMin: ()=> NightDim.autoMin, setMin: m => NightDim.setAutoMin(m) },
     wipe: { title:'WIPER', on:'Wipe the glass automatically', min:'Every',
-      blurb:'You can wipe the glass whenever you like: just swipe across the clock. The wiper only comes out when there’s rain or snow on the glass to clear.',
+      blurb:'You can also wipe the glass with your finger at any time. The wiper only comes out when there’s rain or snow on the glass to clear.',
       get: ()=> Glass.autoWipe, set: v => Glass.setAutoWipe(v), getMin: ()=> Glass.wipeMin, setMin: m => Glass.setWipeMin(m) } };
   let k = null;
   function sync(){ const K = KINDS[k]; $('opOn').checked = K.get(); $('opMinRow').classList.toggle('off', !K.get()); }
@@ -9843,7 +9865,16 @@ const AlarmPage = (()=>{
       + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
     listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
     $('apMenu').classList.remove('open');
+    fitList();
   }
+  /* 8.14: in landscape the list is cut to show three alarms and a third of the fourth, so it's plain there are more to scroll to
+     (it used to end exactly after the third) */
+  function fitList(){
+    listEl.style.maxHeight = '';
+    const rows = listEl.querySelectorAll('.apRow'); if(rows.length < 4 || innerWidth <= innerHeight || !listEl.offsetHeight) return;
+    const r4 = rows[3], h = r4.getBoundingClientRect().top - listEl.getBoundingClientRect().top + listEl.scrollTop + r4.offsetHeight/3;
+    listEl.style.maxHeight = Math.round(Math.min(h, innerHeight - 120)) + 'px'; }
+  window.addEventListener('resize', ()=>{ if(el.classList.contains('open') && !el.classList.contains('editing')) fitList(); });
   /* 5.85: alarms ring only while the clock is open with the screen on — said plainly when an alarm is on and the
      screen could lock, with a one-tap switch for Keep screen awake */
   function awakeWarn(){
@@ -9854,7 +9885,7 @@ const AlarmPage = (()=>{
     return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
   function open(){ if(BENCH) return;   // 8.01: no alarms in the test bench
-    renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); }
+    renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); fitList(); }
   function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick();
     if(tonly){ tonly = null; el.classList.remove('tonly', 'editing'); $('apTitle').textContent = 'ALARMS'; $('apSave').textContent = 'Save'; } }
   /** 7.42: the editor's clock and digits alone, to set a time for someone else (the test bench): mins after midnight;
@@ -9897,7 +9928,7 @@ const AlarmPage = (()=>{
   function showEdit(i){
     fitAlarmSoon();
     editing = i; if(W) wClose(); el.classList.toggle('editing', i >= 0); cal.classList.remove('open'); $('apRep').classList.remove('open');
-    if(i < 0) return;
+    if(i < 0){ fitList(); return; }
     const a = Alarms.list[i]; T = a.h*60 + a.m; draftDate = a.date || null; draftRep = a.rep ? JSON.parse(JSON.stringify(a.rep)) : null; digital(); paint();
     $('apLbl').value = a.name || '';
     $('apSnd').innerHTML = Alarms.sounds.map(x => `<option value="${x.id}"${x.id === a.sound ? ' selected' : ''}>${x.name}</option>`).join('');
@@ -12920,9 +12951,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   const bar = document.createElement('div'); bar.id = 'testBar'; bar.className = 'tbUI';   // 7.69: tbUI — the look it shares with the trackers' time control
   const CHART = '<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx=".6"/><rect x="5.5" y="3" width="3" height="9" rx=".6"/><rect x="11" y="0" width="3" height="12" rx=".6"/></svg>';
   const FULL = ICON_GROW;   // 8.04: the trackers' full-screen icon
-  bar.innerHTML = `<div class="tbRow tbHead"><span class="tbTitle">TEST BENCH</span><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
+  bar.innerHTML = `<div class="tbRow tbHead"><button data-tab="time">Time</button><button data-tab="wx">Weather</button>
       <span class="tbSp"></span>${BENCH ? `<button id="tbPerf" class="tbIco" aria-label="Performance chart" title="Performance chart · ${BUILD}">${CHART}</button>`
-        + `<button id="tbFull" class="tbIco" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button>`
         + '<button id="tbExit" class="apX" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>' : ''}</div>
     <div class="tbNote"><span class="tbNote1">Weather simulation, time travel, time-lapse</span><span class="tbNoteSep"> · </span><span class="tbNote2">changes aren’t saved</span></div>
     <div id="tbDTHost"></div>
@@ -12942,7 +12972,11 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       <div id="tbWxPanel" class="tbWxPanel" style="display:none"></div>
     </div>`;
   document.getElementById('stageWrap').after(bar);
-  const mini = document.createElement('div'); mini.id = 'tbMini'; mini.setAttribute('aria-live', 'off'); document.body.appendChild(mini);
+  const mini = document.createElement('div'); mini.id = 'tbMini'; mini.setAttribute('aria-live', 'off'); mini.textContent = 'TEST BENCH'; document.body.appendChild(mini);   // 8.14: always shown (it was full screen's only)
+  // 8.14: over the clock's upper-right corner: full screen (leave full screen, when it is) and close
+  const corner = document.createElement('div'); corner.id = 'tbCorner';
+  corner.innerHTML = `<button id="tbFull" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button><button id="tbClose" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>`;
+  if(BENCH) document.body.appendChild(corner);
   const $b = q => bar.querySelector(q);
   // 7.39: the note on one line when it fits; 7.40: otherwise its two halves take turns, cross-fading every 5 s
   const fitNote = ()=>{ const n = $b('.tbNote'); n.classList.remove('wrap'); if(n.scrollWidth > n.clientWidth + 0.5) n.classList.add('wrap'); };
@@ -12952,7 +12986,8 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   if(BENCH){
     $b('#tbExit').addEventListener('click', ()=> Bench.exit());
     $b('#tbPerf').addEventListener('click', ()=> Perf.show(!Perf.shown));   // 6.21 (7.38: left in view — Marco)
-    $b('#tbFull').addEventListener('click', e => { e.stopPropagation(); full(true); });
+    corner.querySelector('#tbClose').addEventListener('click', e => { e.stopPropagation(); Bench.exit(); });
+    corner.querySelector('#tbFull').addEventListener('click', e => { e.stopPropagation(); full(!isFull); });
   }
 
   // ── full screen (8.04, as on the trackers): TEST BENCH in the corner (it stays); the trackers' time bar along the
@@ -12961,8 +12996,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   // exit button bring the bench back.
   let isFull = false;
   const fsRoot = document.createElement('div'); fsRoot.id = 'tbFsBar'; fsRoot.className = 'tc tbUI'; document.body.appendChild(fsRoot);
-  const fsExit = document.createElement('button'); fsExit.id = 'tbFsExit'; fsExit.innerHTML = ICON_SHRINK; fsExit.setAttribute('aria-label', 'Leave full screen');
-  // 8.05: the exit button is the time bar's last button (same row, same look, fading with the others); the bar wakes them all
+  const fsFull = corner.querySelector('#tbFull');   // 8.14: the corner's full-screen button is also the way out of it
   const fsWake = ()=>{};
   // 8.05: day or night — dark type and light buttons over a bright sky, white and dark over a dark one (read from the sky behind the row)
   let dayNow = false, toneTO = 0;
@@ -12972,23 +13006,22 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       if(!n) return; const lin = v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4); };
       const Y = 0.2126*lin(r/n) + 0.7152*lin(g/n) + 0.0722*lin(b/n);
       if(Y > 0.2 && !dayNow) dayNow = true; else if(Y < 0.13 && dayNow) dayNow = false;   // (a band between: no flicker at dawn and dusk)
-      document.body.classList.toggle('bench-day', isFull && dayNow); }catch(_){} };
-  /** the date can't clear TEST BENCH on a narrow screen: the label drops just under the row */
-  const stackCheck = ()=>{ if(!isFull) return; const lab = document.getElementById('tbMini'), m = fsBar.el, idle = m.dataset.m === 'idle',
-      lead = m.querySelector(idle ? '.tcTT' : '.tcState'); if(!lab || !lead) return;
-    document.body.classList.remove('bench-stack');
-    if(lead.getBoundingClientRect().left < lab.getBoundingClientRect().right + 10) document.body.classList.add('bench-stack'); };
+      document.body.classList.toggle('bench-day', dayNow); }catch(_){} };
   const fsBar = TimeBar.make({ root: fsRoot, host: document.documentElement, tz: ()=> Location.get().tz, now: ()=> sim ? nowMs() : Date.now(),
     live: ()=> !sim, playing: ()=> playing, onPlay: ()=> playing ? stop() : play(), onSettings: ()=> full(false),
-    onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); }, tail: fsExit, anchorRight: true, onPlace: ()=> stackCheck() });
+    onReset: ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); } });
   fsRoot.appendChild(fsBar.el);
-  fsExit.addEventListener('click', e => { e.stopPropagation(); full(false); });
+  // 8.14: the corner buttons fade with the time bar while it plays, left alone
+  if(window.MutationObserver) new MutationObserver(()=> corner.classList.toggle('calm', fsBar.el.classList.contains('calm'))).observe(fsBar.el, { attributes:true, attributeFilter:['class'] });
   function full(on){ isFull = on; document.body.classList.toggle('bench-full', on); requestLayout(); show();
-    clearInterval(toneTO); if(!on){ document.body.classList.remove('bench-day', 'bench-stack'); }
-    if(on){ skyTone(); toneTO = setInterval(skyTone, 500); fsWake(); fsBar.wake(); requestAnimationFrame(fsBar.place); } }
+    fsFull.innerHTML = on ? ICON_SHRINK : FULL; fsFull.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen — hide the controls (tap to bring them back)');
+    if(!on) corner.classList.remove('calm');
+    if(on){ fsWake(); fsBar.wake(); requestAnimationFrame(fsBar.place); } }
+  // 8.14: TEST BENCH and the corner buttons take their colour (white by night, black by day) from the sky behind them, panel open or full screen
+  if(BENCH){ skyTone(); toneTO = setInterval(skyTone, 500); }
   // a touch on the clock in full screen wakes the controls (it no longer leaves full screen)
   window.addEventListener('pointerdown', e => { if(!isFull) return; fsWake(); fsBar.wake();
-    if(fsRoot.contains(e.target) || fsExit.contains(e.target)) return;
+    if(fsRoot.contains(e.target) || corner.contains(e.target)) return;
     e.stopPropagation(); e.preventDefault(); try{ Ghost.arm(e); }catch(_){} }, { capture:true });
   window.addEventListener('pointermove', ()=>{ if(isFull) fsWake(); }, { capture:true, passive:true });
   Esc.on(bar, ()=> isFull, ()=> full(false));
