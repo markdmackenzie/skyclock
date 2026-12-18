@@ -6,8 +6,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 *Alarm editor fits landscape screens; candy corn 7 in the Candy style; digital time centred and restyled on Sundial and Essential; bench speed kept, ISS button removed, narrow-screen layout.*
 
-**8.20**
-- Candy clock: the white spot in the middle of the licorice 6 is filled in with red.
+**8.21**
+- Candy clock: the LifeSaver in the centre is 25% larger, matching the creamy part of the caramel in the 9.
+
+**8.19**
+- Test bench: the “can’t change the location” message now appears just above the location name you tapped, clear of it, and stays on screen about twice as long.
 
 **8.18**
 - Candy clock: the 6 is 20% smaller.
