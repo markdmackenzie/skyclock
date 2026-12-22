@@ -4,6 +4,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.45**
+- Floating clock: drag the large clock, or the small one in the corner, anywhere on the screen (press on the dial and move). Its perimeter stays on the screen; a second hand's tail may go past the edge. The place is remembered for each size. A tap, the long press on the center and the wipe swipe work as before.
+- The place and temperature and the alarm bell drift with the clock (not with a drag).
+- New Settings item Floating clock, below Keep screen awake: Float (default) — drifts slowly, a few pixels over about half an hour; Move — steps a little every 15 minutes, eased over 3 seconds; Off — stays put. Each has a one-line note.
+- New Settings button Center the clock, which puts a dragged clock back in the middle.
+
 **8.44**
 - Portrait: the clock is centered on the phone's own screen height (on an iPhone home-screen app the page's reported height ran longer than the screen and the dial sat about 30 pt low), and in the test bench on the whole screen rather than the canvas under the title band. Landscape is unchanged.
 - Alarm bell in the lower-right corner: 50 % larger, the same in all four states (none, outline, filled gray, filled gold). The times beside it shift left to make room.

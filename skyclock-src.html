@@ -1117,7 +1117,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.44 · 2026-12-22';
+const BUILD = '8.45 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2614,6 +2614,37 @@ function layout(){
   Side.apply();
 }
 
+/* ── 8.45: FLOATING CLOCK ─────────────────────────────────────────────
+   The clock can be dragged anywhere on the screen (its perimeter stays on it; a second hand's tail may poke past), and it
+   slowly moves by itself against burn-in. Two parts: where the person put it (kept as a fraction of the screen, one place per
+   size) and the drift on top of that (a mode: Float — a slow loop of a few pixels over half an hour; Move — a small step
+   every 15 minutes, eased over 3 s; Off). The location text and the alarm bell drift with it (not with a drag). */
+const Float = (()=>{
+  const MODES = ['float', 'move', 'off']; let mode = Store.get('floatMode', 'float'); if(!MODES.includes(mode)) mode = 'float';
+  let u = { x: 0, y: 0 }, uKey = '', dragging = false, movedAt = 0;
+  const key = ()=> ClockSize.small ? 'clockOffS' : 'clockOffL';
+  const load = ()=>{ const k = key(); if(k === uKey) return; uKey = k; const v = Store.get(k, null); u = v && isFinite(v.x) && isFinite(v.y) ? { x: v.x, y: v.y } : { x: 0, y: 0 }; };
+  const TAU = Math.PI*2, ease = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3 - 2*x); };
+  return {
+    get mode(){ return mode; }, set(m){ if(!MODES.includes(m)) return; mode = m; Store.set('floatMode', m); try{ stageGeometry(); Render.kick(); }catch(_){} },
+    /** the drift now, in px (and its size A, for the corner text) */
+    drift(){ const A = Math.max(5, 0.06*(L.R || 100)), t = Date.now()/1000;
+      if(mode === 'float') return { x: A*Math.sin(TAU*t/1800), y: A*Math.sin(TAU*t/2300 + 1.3), A };
+      if(mode === 'move'){ const B = A*1.3, slot = Math.floor(t/900), pos = n => [B*Math.cos(n*2.39996), B*Math.sin(n*2.39996)], a = pos(slot - 1), b = pos(slot), e = ease((t - slot*900)/3);
+        return { x: a[0] + (b[0] - a[0])*e, y: a[1] + (b[1] - a[1])*e, A: B }; }
+      return { x: 0, y: 0, A: 0 }; },
+    /** where the person put the clock, in px from its home spot */
+    user(){ load(); return { x: u.x*L.fullW, y: u.y*L.fullH }; },
+    setUser(px, py){ load(); u = { x: px/Math.max(1, L.fullW), y: py/Math.max(1, L.fullH) }; },
+    save(){ load(); Store.set(key(), u); },
+    center(){ load(); u = { x: 0, y: 0 }; Store.set(key(), u); try{ stageGeometry(); Render.kick(); }catch(_){} },
+    get dragging(){ return dragging; }, set dragging(v){ dragging = v; if(!v) movedAt = performance.now(); },
+    get justDragged(){ return dragging || performance.now() - movedAt < 400; },
+    /** the corner text and bell: the same drift, held inside their margins by the caller */
+    tick(){ const d = this.drift(), k = d.x.toFixed(1) + ',' + d.y.toFixed(1); if(k !== this.last){ this.last = k; try{ stageGeometry(); }catch(_){} } }, last: ''
+  };
+})();
+
 /** Stage width + dial geometry. Cheap; runs every frame while the side
     panel animates or is dragged.                                           */
 function stageGeometry(){
@@ -2654,6 +2685,15 @@ function stageGeometry(){
       if(L.cy + ext > top){ const avail = top - sy;
         if(ClockSize.small){ L.cy = Math.max(sy + ext, top - ext); }
         else { L.R = Math.min(L.R, Math.min(sw, avail)*CONFIG.dialFill/2); L.cy = sy + avail/2; } } } }
+  // 8.45: the floating clock — where the person put it, plus the drift; the dial's perimeter (or the digital box) stays on the stage
+  L.homeCx = L.cx; L.homeCy = L.cy;
+  if(!document.body.classList.contains('sp-open')){
+    const d = Float.drift(), us = Float.user(), db = (()=>{ try{ return ClockStyles.digitalBox; }catch(_){ return null; } })();
+    const hw = db ? db.w/2 : L.R, hh = db ? db.h/2 : L.R, x0 = sx + hw, x1 = sx + sw - hw, y0 = sy + hh, y1 = sy + shR - hh;
+    const nx = x0 > x1 ? (x0 + x1)/2 : Math.max(x0, Math.min(x1, L.homeCx + us.x + d.x)), ny = y0 > y1 ? (y0 + y1)/2 : Math.max(y0, Math.min(y1, L.homeCy + us.y + d.y));
+    if(Float.dragging) Float.setUser(nx - d.x - L.homeCx, ny - d.y - L.homeCy);   // (what was kept, not what was asked for past the edge)
+    L.cx = nx; L.cy = ny; L.fdx = d.x; L.fdy = d.y; L.fA = d.A;
+  } else { L.fdx = 0; L.fdy = 0; L.fA = 0; }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
@@ -4025,7 +4065,8 @@ const LocGadget = (()=>{
          device safe-area inset (notch / home indicator) where the stage meets
          the screen edge — at any window size or aspect ratio.              */
       const MARGIN = 12;
-      const padL = MARGIN + (L.safe ? L.safe.l : 0);
+      const cA = L.fA || 0, cdx = Math.max(-(MARGIN - 3), Math.min(MARGIN, L.fdx || 0)), cdy = (L.fdy || 0) - cA;   // 8.45: the corner text drifts with the clock (and rests a little higher, so it never reaches the INFO tab)
+      const padL = MARGIN + (L.safe ? L.safe.l : 0) + cdx;
       const padB = MARGIN + (!L.reserve && L.h >= L.fullH - 0.5 && L.safe ? L.safe.b : 0)
         + (L.landscape ? 0 : tabH());                          // 5.41: portrait: sit above the INFO tab's row, clear of it
       const gR = 16*s, glowR = (gR + 1)*19/18;
@@ -4035,7 +4076,7 @@ const LocGadget = (()=>{
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
       ctx.restore();
-      const gBot = Math.min(hy - padB, tabTop() - 6) - desc, gY = gBot - (11*T + 3)*s - gR - 2*s;   // 8.43: 6 px (×s) higher than before, clear of the twilight box behind the text
+      const gBot = Math.min(hy - padB, tabTop() - 6) - desc + cdy, gY = gBot - (11*T + 3)*s - gR - 2*s;   // 8.43: 6 px (×s) higher than before, clear of the twilight box behind the text
       const flagH = 10*s, flagW = flagH*1.33, flagTop = gY - gR - 2*s - flagH*1.1;
       const live = Math.abs(nowMs() - Date.now()) < 30*60000;
       let temp = '', unit = '';
@@ -9405,6 +9446,10 @@ const Settings = (()=>{
     // 6.62: the double-tap always works; this is automatic dimming (minutes in its own dialog, kept in step with this switch)
     { key:'autoDim', name:'Auto-dim clock at night', get note(){ return (NightDim.auto ? `After ${NightDim.autoMin} min without a touch` : 'Double-tap the clock at night to dim it') + ' · <a href="#" data-opt="dim">Auto-dim settings</a>'; }, opts:[['on','On'], ['off','Off']],
       get: ()=> NightDim.auto ? 'on' : 'off', set: v => NightDim.setAuto(v === 'on') },
+    { key:'float', name:'Floating clock', radio:true, opts:[['float','Float'], ['move','Move'], ['off','Off']],
+      notes:{ float:'Drifts slowly, to protect the screen from burn-in.', move:'Steps a little every 15 minutes, to protect the screen from burn-in.', off:'Stays put. Some screens can burn in.' },
+      get: ()=> Float.mode, set: v => Float.set(v) },
+    { key:'centerClock', name:'Center the clock', button:true, note:'Puts it back in the middle after you’ve dragged it', label:'Center', act: ()=> Float.center() },
     { key:'awake', name:'Keep screen awake', note:'', opts:[['on','On'], ['off','Off']],   // 5.82: On first, like the others
       get: ()=> KeepAwake.on ? 'on' : 'off', set: v => KeepAwake.set(v === 'on') },
     { key:'start', name:'When the clock opens', radio:true,
@@ -9421,7 +9466,7 @@ const Settings = (()=>{
         location.reload(); } },
   ];
   // 8.03: Marco's order (the list above stays grouped by kind; the page shows them in this order)
-  const ORDER = ['style', 'autoStyle', 'bench', 'weather', 'glass', 'labels', 'timefmt', 'units', 'text', 'anims', 'autoDim', 'awake', 'start', 'reset'];
+  const ORDER = ['style', 'autoStyle', 'bench', 'weather', 'glass', 'labels', 'timefmt', 'units', 'text', 'anims', 'autoDim', 'awake', 'float', 'centerClock', 'start', 'reset'];
   ITEMS.sort((a, b) => (ORDER.indexOf(a.key) + 1 || 99) - (ORDER.indexOf(b.key) + 1 || 99));
   const armed = false;
   const awakeNote = ()=> !KeepAwake.supported ? 'Not available in this browser'
@@ -10006,7 +10051,7 @@ const AlarmBell = (()=>{
     if(!any && u < 0.01) return;
     // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
     const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.TB || geo.T || 1),   // 7.27: the bell keeps its larger size; the times follow the text (lh)
-      rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset, hB = h*1.5, x = right - hB*0.46;   // 8.43: hB — the corner bell, half as big again (all four of its states)
+      rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset + Math.min(6, L.fdx || 0), hB = h*1.5, x = right - hB*0.46;   // 8.43: hB — the corner bell, half as big again (all four of its states)
     const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
     // then '+N more' below them (6.05: two lines at most, see below). Measured first, so the block can step up clear of the INFO tab when they'd overlap.
@@ -10487,6 +10532,20 @@ const KnobMenu = (()=>{
   const cancel = e => { if(press && e.pointerId === press.id){ clearTimeout(press.timer); press = null; if(e.type === 'pointerup') UI.wake(); } };
   canvas.addEventListener('pointerup', cancel); canvas.addEventListener('pointercancel', cancel);
   canvas.addEventListener('contextmenu', e => { if(onKnob(e)) e.preventDefault(); });
+  /* 8.45: drag the clock anywhere (a press on the dial that moves more than 10 px); a tap or the long press are unaffected */
+  { let dr = null;
+    canvas.addEventListener('pointerdown', e => {
+      if(e.button > 0 || document.body.classList.contains('sp-open') || Float.dragging) return;
+      const b = ClockStyles.digitalBox, r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const on = b ? x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h : Math.hypot(x - L.cx, y - L.cy) <= L.R*1.04;
+      if(!on) return; const us = Float.user(); dr = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: us.x, uy: us.y, moved: false }; });
+    canvas.addEventListener('pointermove', e => {
+      if(!dr || e.pointerId !== dr.id) return;
+      const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
+      if(!dr.moved){ if(Math.hypot(dx, dy) <= 10) return; dr.moved = true; Float.dragging = true; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
+      Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
+    const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ Float.dragging = false; Float.save(); Render.kick(); } };
+    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); }
   // 5.91: the finger that opened the menu (long press) lifts over it, and its click must not pick an item: only a
   // tap that starts on the menu counts
   let armed = false;
@@ -12335,6 +12394,7 @@ const Glass = (()=>{
   let sw = null;
   window.addEventListener('pointerdown', e => { sw = e.target === canvas && e.button <= 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, { passive: true, capture: true });
   window.addEventListener('pointerup', e => { if(!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = performance.now() - sw.t; sw = null;
+    if(Float.justDragged) return;                              // 8.45: a drag of the clock isn't a wipe
     if(Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.7 && dt < 1500) wipe(dx > 0 ? 1 : -1); }, { passive: true, capture: true });
   window.addEventListener('pointercancel', ()=>{ sw = null; }, { capture: true });
   return { draw, wipe, /** test hook: coat the glass (0–1 water, 0–1 snow) */ _coat(w, sv){ grid(); if(wet) wet.fill(w); if(sn) sn.fill(sv); maxWet = w; maxSnow = sv; },
@@ -13127,6 +13187,7 @@ function frame(ts){
   if(needLayout){ needLayout = false; layout(); }
   if(needSide){ needSide = false; Side.apply(); }
   Side.step(performance.now());
+  Float.tick();                                          // 8.45: the drift
   UI.step(performance.now());
   State.now  = nowMs();
   State.wall = Time.wall(State.loc.tz, State.now);
