@@ -22,9 +22,9 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 
    - Two images are enough: plane moving forward, plane moving back (flip horizontally if needed). Make them from the existing second-hand plane. The cruising planes carry the same lights: red, green and strobe.
    - Add an airplane entry to the animations menu.
 
-3. **Aviator clock: windsock.** A realistic illustration with a 2- or 3-frame animation showing wind direction and relative speed. The pole extends upward from just above the 6, with the flag blowing comfortably below the watermark text. The flag fully extended is no longer than two thirds of the distance between the numbers on the clock.
+3. **Aviator clock: windsock.** **Built 8.50; see below.** A realistic illustration with a 2- or 3-frame animation showing wind direction and relative speed. The pole extends upward from just above the 6, with the flag blowing comfortably below the watermark text. The flag fully extended is no longer than two thirds of the distance between the numbers on the clock.
 
-4. **Minutes clock face: anemometer.** In the top half of the dial, its pole extending upward from the clock hub. Metallic look, animated.
+4. **Minutes clock face: anemometer.** **Built 8.51; see below.** In the top half of the dial, its pole extending upward from the clock hub. Metallic look, animated.
 
 5. **New clock style: Gradient.** The hour and minute hands sweep out gradients from 100% back to 20%, going counterclockwise.
 
@@ -44,8 +44,8 @@ _Pulled in from the wish list, Dec 22:_
 
 12. **Replace the time-travel thumbwheels.** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
 
-13. **Tap a star's name for an info overlay.** Planets open an info panel when you tap their names, but stars like Sirius do nothing, and people don't know the difference. Wanted: tap a star name, get an overlay with minimal information. **Defined Dec 22 (first wave):**
-    - Name; "Star · in <constellation>" (as the planet panels read, "Planet · in Leo"); brightness (magnitude); distance in light-years; diameter relative to the Sun ("about 700 × the Sun"). No "up now" line.
+13. **Tap a star's name for an info overlay.** **Built 8.49; see below.** Planets open an info panel when you tap their names, but stars like Sirius do nothing, and people don't know the difference. Wanted: tap a star name, get an overlay with minimal information. **Defined Dec 22 (first wave):**
+    - Name; "Star · in <constellation>" (as the planet panels read, "Planet · in Leo"); brightness (magnitude); distance in light-years; diameter relative to the Sun (as "about 660 million miles – 760 × the Sun" (km when units are metric). No "up now" line.
     - A small to-scale drawing of the Sun beside the star.
     - One decimal under 10, round numbers above. Double stars give the main star's size.
     - Facts built in (95 named stars), no network; check against a reliable catalog when building.
@@ -61,3 +61,8 @@ _Pulled in from the wish list, Dec 22:_
 18. **Update the "Sky Clock: app description" doc** (it still describes 5.98).
 
 19. **Data export** for exact Dec 10 prompt and word counts.
+
+## Built, waiting for Marco's device test (sandbox branch, not on main)
+- **8.49, item 13.** Only stars brighter than magnitude 1.6 get a name on the sky, so 22 stars have cards (`STAR_FACTS`). The star's dot is tappable too, like a planet's. Distances from the HYG catalog, rounded. Diameters: Canopus, Betelgeuse, Antares, Deneb, Rigel, Aldebaran, Arcturus, Capella and Achernar were checked against web sources; the other 13 are from Claude's own knowledge and need a catalog check before release. Tested headless.
+- **8.50, item 3.** Windsock: hangs when calm, straight out at about 17 mph, points downwind relative to the way the sky faces. Hangs limp with no weather reading. Not in the style picker tiles. Tested headless with test-bench wind values.
+- **8.51, item 4.** Anemometer: still when calm, up to 2.5 turns a second. Not in the style picker tiles. Tested headless (stills only; motion not watched).
