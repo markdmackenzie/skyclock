@@ -26,7 +26,7 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 
 
 4. **Minutes clock face: anemometer.** **Built 8.51; see below.** In the top half of the dial, its pole extending upward from the clock hub. Metallic look, animated.
 
-5. **New clock style: Gradient.** The hour and minute hands sweep out gradients from 100% back to 20%, going counterclockwise.
+5. **New clock style: Gradient.** Spec from Marco, Dec 22 (replaces 100% to 20%): three plain line hands and a hub (hour thick and short, minute medium, second thin and long). Each hand fills a disc of its own radius with an angular gradient, 50% to 15% opacity, "wiping it away" as it goes; three colors that work together; decide how overlaps combine. Sketches in `tools/style_sketches.html`; not built into the app. Open: wipe (strongest just ahead of the hand) or trail (strongest just behind); stacked or unstacked overlaps.
 
 6. **Cursor scrub across the app.** Check every control and make cursor changes consistent (pointing hand, open hand and default arrow are mixed now). The zoom-control cursors are fixed earlier in `TODO.md` item 39.
 
