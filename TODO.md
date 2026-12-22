@@ -35,7 +35,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **26. Deco clock numerals.** Redraw the numbers in the style of the photo Marco attached on Dec 22 (a set of "Art Deco Numbers: Aged Gold" from the Second Life Marketplace): thin, geometric, monoline numerals with a round-top 2, flat-topped angular 3, open 4, straight 7, stacked-circle 8, 9 with a straight tail, and a plain ring 0. Draw our own numerals in that style; don't trace the product's artwork.
 - **37. Neon second hand.** Replace the smoothly moving ball with 60 unlit lights, one per second. Each second, the current light fires up brightly, then fades steadily to zero over the next 5 seconds, so a trail of lights circles the dial.
 
-### Batch 5 — Animations menu (2)
+### Batch 5 — Animations menu: BUILT in 8.40 (see "Built, waiting for Marco's device test")
 - **27. Animations menu order.** First "Choose clock style", then "Choose random style" (existing), then the test bench, then a divider, then the animations. Choosing "Choose clock style" opens the style picker; closing the picker returns to the clock with no stop at Settings.
 - **35. Animations setting subtext.** Replace the current subtext (the sample animation list) with: "See a menu anytime with a long press on the center of a clock face."
 
@@ -90,6 +90,8 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
   - 32: bells dim to 12 % (was 50 %). 24/25: Aviator and Candy numerals dim further (`dimTo` 0.7 and 0.6, by eye from headless renders; tune if still off). 30: Aurora hour and minute hands ignore the dim.
 - **8.39** (branch `sandbox`; not published to main): items 29, 26, 37.
   - 29: Bauhaus hub takes the numerals' colour. 26: Deco 12, 3, 6, 9 are drawn strokes (`decoNum`, our own shapes in the photo's style). 37: Neon second hand is 60 lights, the current one fading over 5 s. Checked in headless renders only.
+- **8.40** (branch `sandbox`; not published to main): items 27, 35.
+  - 27: the long-press menu is Choose clock style, Choose random style, Test bench, divider, animations (the old "Animations" heading is gone). Choose clock style opens the picker over the clock; closing returns to the clock. 35: new Animations note. Checked headless (menu order, picker opens and closes with the panel staying shut).
 
 ## Open questions
 - **Item 36:** needs the full moon map file (see above).
