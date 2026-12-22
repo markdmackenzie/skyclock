@@ -1,5 +1,15 @@
 [
   {
+    "build": "8.43",
+    "items": [
+      "Solar System tracker: each of the four panels has a medium-gray title centered along its top (SOLAR SYSTEM FROM ABOVE, SOLAR SYSTEM SIDE VIEW, INNER SOLAR SYSTEM FROM ABOVE, INNER SOLAR SYSTEM SIDE VIEW), kept clear of the zoom tray, full-screen button and planet names.",
+      "Solar System zoom tray: the reset button is grayed out when the view is fully zoomed out and not panned.",
+      "Solar System and Jupiter's moons: while a time-lapse plays, the names (and the Solar System panel titles) fade out after a few seconds with the other controls, and come back on a tap or mouse move or while the time panel is open. In the two Solar System side views the lineup then slides slowly down to the middle of its panel, and moves back up quickly when the names return. The Jupiter moons strip stays put.",
+      "New last line in the time-travel panel of those two trackers: Fade out labels during playback (on by default, remembered). Off keeps the names and the side views up.",
+      "Solar System tracker: a pointing hand over the zoom tray, the inset map and the small views (an open hand to drag when zoomed in)."
+    ]
+  },
+  {
     "build": "8.42",
     "items": [
       "Alarm list: swipe a row to the left, or press and hold it, to edit the list. Each row gets a grip to drag it to a new place and a red − to delete it, and a Done button replaces Add alarm. This replaces the Edit and Delete pop-up.",
