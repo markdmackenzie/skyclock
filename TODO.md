@@ -52,7 +52,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **41. Lakes: smaller lakes in the location picker's detailed tiles.** `tools/add_lakes.py` carves Natural Earth 1:10m lakes into the detailed tiles (`coast/a`, `coast/b`) at 300 km² and above, and into the land mask at 4,000 km² and above. Marco wants the cutoff lowered until Lake Washington (about 87 km²) and Lake Sammamish (about 20 km²) show, then to judge whether the level of detail and the drawing cost are right. Tiles load on demand, so size isn't the concern; draw and parse time on a phone is. Needs a lake source that has lakes that small (Natural Earth 1:10m may stop short of them). Measure tile size and draw time before and after.
 - **39. Zoom-control cursors (picker part).** A pointing-hand cursor on the zoom controls in the location picker (and the Solar System tracker, see Batch 8). Some controls now show an open hand, some a pointing hand and some the default arrow.
 
-### Batch 8 — Solar System and Jupiter trackers (6)
+### Batch 8 — Solar System and Jupiter trackers (6) — BUILT in 8.43
 - **3. Panel titles.** Four medium-gray all-caps titles, centered at the top of each Solar System panel: SOLAR SYSTEM FROM ABOVE, SOLAR SYSTEM SIDE VIEW, INNER SOLAR SYSTEM FROM ABOVE, INNER SOLAR SYSTEM SIDE VIEW. Clear of the zoom tray, full-screen button and planet names.
 - **4. Zoom tray reset** is disabled and grayed when the view is fully zoomed out and not panned.
 - **11. Label fade during playback (Solar System and Jupiter moons).** Labels show at first, then fade out with the other interface elements after a few seconds, and return on tap or hover, then fade out again after the timeout. In the two Solar System side views only, once the labels finish fading, the lineup slides down (slow, ease in and out) to vertically center in its panel; when labels return it moves up out of the way much faster, still eased, while the labels fade in. The Jupiter moons strip does not move; only its labels fade.
@@ -100,6 +100,11 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
   - 41: `tools/add_small_lakes.py` adds lakes of 20–300 km² to `coast/b` from Natural Earth's main, north_america and europe 1:10m files (2,385 lakes, 83k vertices); detailed tiles 5.07 → 5.59 MB, largest tile 160 → 177 KB; picker frames in headless Chrome no slower than before. Lake Washington is in the data and draws (a thin sliver under the Seattle dot at the 36× maximum); **Lake Sammamish is not in Natural Earth**, so it needs another source.
 
 ## Open questions
+- **8.43** (branch `sandbox`; not published to main): items 3, 4, 11, 13, 39 (Solar System part). Tested headless only.
+  - 3: titles drawn centered along each panel's top (shrunk to fit between the zoom tray and the full-screen button, left off if too narrow); the side views start 16 px lower so the title is clear. **Judgment call:** the titles fade with the labels during playback; say if you want them to stay.
+  - 4: reset dims at zoom 0 with no pan.
+  - 11/13: names fade after 3 s of no touch while playing (¼ s in, ¾ s out); the time panel open or the toggle off keeps them. Side views slide to the middle over 2.5 s once names are gone, back in 0.45 s. Jupiter: names on the canvas and in the view from Earth fade; nothing moves. Toggle is a checkbox line at the bottom of the panel (one shared setting, saved).
+  - 39: pointing hand over the zoom tray, inset and the small views; open hand to drag when zoomed in.
 - **Item 36:** needs the full moon map file (see above).
 
 ## Sandbox builds (agreed Dec 22)
