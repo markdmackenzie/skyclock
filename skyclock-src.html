@@ -1100,7 +1100,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.39 · 2026-12-22';
+const BUILD = '8.40 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9263,7 +9263,7 @@ const Settings = (()=>{
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
     { key:'glass', name:'Rain and snow accumulate on clock face', get note(){ return 'Swipe across the clock to wipe it · <a href="#" data-opt="wipe">Wiper settings</a>'; }, opts:[['on','On'], ['off','Off']],
       get: ()=> Glass.on ? 'on' : 'off', set: v => Glass.set(v === 'on') },
-    { key:'anims', name:'Animations', note:'Fireworks, hummingbirds, and others', opts:[['on','On'], ['off','Off']],
+    { key:'anims', name:'Animations', note:'See a menu anytime with a long press on the center of a clock face.', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
     { key:'autoStyle', name:'Random style daily', note:'At 3 AM, a new style and size, chosen at random', opts:[['on','On'], ['off','Off']],
       get: ()=> AutoStyle.on ? 'on' : 'off', set: v => AutoStyle.set(v === 'on') },
@@ -10304,10 +10304,12 @@ const KnobMenu = (()=>{
   const issPic = (()=>{ const c = document.createElement('canvas'), d = 3; c.width = 22*d; c.height = 18*d;
     const g = c.getContext('2d'); g.scale(d, d); g.translate(11, 9); ISS.icon(g, 8, 'rgba(255,225,140,0.95)');
     return `<img src="${c.toDataURL()}" style="width:22px;height:18px;vertical-align:middle" alt="">`; })();
-  menu.innerHTML = '<div class="wmHead">Animations</div>' + ITEMS.map(([k, ic, t]) =>
-    `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('')
-    + '<div class="wmDiv"></div><button role="menuitem" data-a="randomface"><span>🎲</span>Random clock style</button>'   // 5.72: its own group
-    + `<button role="menuitem" data-a="bench"><span>🧪</span>${BENCH ? 'Exit test bench' : 'Test bench'}</button>`;   // 6.95: also in Settings
+  // 8.39: the menu opens on the clock's own choices (the style picker, a random style, the test bench), a divider, then the animations
+  menu.innerHTML = '<button role="menuitem" data-a="style"><span>🕰️</span>Choose clock style</button>'
+    + '<button role="menuitem" data-a="randomface"><span>🎲</span>Choose random style</button>'   // 5.72: fade out, a new face and size, fade in
+    + `<button role="menuitem" data-a="bench"><span>🧪</span>${BENCH ? 'Exit test bench' : 'Test bench'}</button>`   // 6.95: also in Settings
+    + '<div class="wmDiv"></div>'
+    + ITEMS.map(([k, ic, t]) => `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('');
   let press = null, opened = false, swallowId = null;
   const onKnob = e => { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, b = ClockStyles.digitalBox;
     if(b) return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;   // 4.99: digital faces — anywhere on the box
@@ -10338,6 +10340,7 @@ const KnobMenu = (()=>{
     const b = e.target.closest('button[data-a]'); if(!b || !armed) return; armed = false;
     close(); const name = b.dataset.a; if(name === 'randomface'){ AutoStyle.now(); return; }   // 5.72: fade out, a new face and size, fade in
     if(name === 'bench'){ BENCH ? Bench.exit() : Bench.enter(); return; }   // 6.95
+    if(name === 'style'){ StylePicker.open(); return; }   // 8.39: the picker opens over the clock; closing it returns to the clock (the panel isn't opened)
     setTimeout(()=> Whimsy.trigger(name), 2000);
   });
   // anything outside the menu closes it (that touch does nothing else)

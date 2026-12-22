@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.40**
+- Long-press menu: it now opens with Choose clock style, then Choose random style, then Test bench, a divider, and then the animations. Choose clock style opens the style picker over the clock, and closing the picker returns to the clock without going through Settings.
+- Settings: the Animations setting's note now reads "See a menu anytime with a long press on the center of a clock face."
+
 **8.39**
 - Bauhaus: the hub at the center of the dial takes the numerals' color.
 - Deco: the numbers 12, 3, 6 and 9 are redrawn in a thin, even-line Art Deco style (round-topped 2, flat-topped angular 3, ring-and-stem 6 and 9, a 1 with a small flag), drawn from scratch.
