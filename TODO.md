@@ -66,7 +66,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **28. Watermark vs labels.** Don't fade the watermark in when a label is in its way. If it's showing and a tap brings up labels that would collide with it, fade it out until there's room again.
 - **15. Galilean moons beside Jupiter** on the clock face. Io, Europa, Ganymede and Callisto as small dots at real positions, spacing about two thirds of the info panel preview's, no labels, shown and hidden with Jupiter, passing in front of or behind it.
 
-### Batch 10 — Floating clock (1, large)
+### Batch 10 — Floating clock (1, large) — BUILT in 8.45
 - **23. Draggable, drifting clocks.**
   - The large center clock and the small upper-right clock can be dragged anywhere. The clock's perimeter can't leave the screen; second-hand elements that stick out past the perimeter may go off screen.
   - Companions (location and temperature, the alarm bell, and later the timer and stopwatch icons) drift with the clock at the same pace.
@@ -111,6 +111,11 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
   - 7: `TwBox` — a light rounded plate (white 14 % like the Arc box, edge follows the ink tone) behind the place and temperature, and one behind the alarm times, fading with sun altitude (−10° to −2° in, +2° to +10° out). The globe moved up 6 px.
   - 28: `LabelLayer.clashes()`; the watermark's own eased fade (0.6 s in, 0.5 s out) is multiplied into its alpha.
   - 15: `jupMoons()` in `drawPlanets`: dots along Jupiter's equator (same orientation as the disc), spacing (5.3/11)·⅔ of Jupiter's radius per radius, dot radius 0.19 r (min 1 px), behind or in front of the disc. **Judgment call:** "two thirds of the preview's" read as relative to Jupiter's drawn size.
+- **8.45** (branch `sandbox`; not published to main): item 23. Tested headless with the mouse (drag, clamp to the edge, saved place, Center, modes); not on a touch screen.
+  - Drag: a press on the dial (or the digital box) that moves more than 10 px drags the clock; a tap, the long press and the wipe swipe still work (the swipe is skipped after a drag). The place is saved as a fraction of the screen, one for Large and one for Small (`clockOffL`, `clockOffS`). Perimeter = the dial radius (the digital box for digital faces), kept inside the safe stage; it can't go under the status bar or home strip.
+  - Drift (`Float` module): Float — a slow loop, amplitude 6 % of the dial radius (about 10 px), periods 30 and 38 min (under 0.04 px/s); Move — a step of about 8 % of the radius every 15 min, eased over 3 s; Off. The place/temperature and the bell drift too, held inside their margins and resting a little higher, so they never reach the INFO tab. A drag moves only the clock; the corner text stays put.
+  - Settings: Floating clock (radio with a note per choice) and a Center the clock button, below Keep screen awake. **Wording is mine:** Float "Drifts slowly, to protect the screen from burn-in." Move "Steps a little every 15 minutes, to protect the screen from burn-in." Off "Stays put. Some screens can burn in."
+  - Not done: other things tied to the clock (the Frost box, rain wiper arc) simply follow `L.cx`/`L.cy`; I did not check each animation with a moved clock.
 - **Item 36:** needs the full moon map file (see above).
 
 ## Sandbox builds (agreed Dec 22)
