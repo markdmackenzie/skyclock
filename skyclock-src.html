@@ -1117,7 +1117,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.43 · 2026-12-22';
+const BUILD = '8.44 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2594,7 +2594,7 @@ function layout(){
   const fsBar = document.getElementById('tbFsBar'), cutB = BENCH && document.body.classList.contains('bench-full')
     ? Math.round((fsBar && fsBar.offsetHeight ? fsBar.offsetHeight : 56) + 20 + (L.safe ? L.safe.b : 0)) : 0;
   L.cutB = cutB;
-  L.fullW = vw; L.fullH = vh - cut - cutB;
+  L.fullW = vw; L.fullH = vh - cut - cutB; L.vh = vh;
   // 5.72: a pixel budget — a big screen (iPad) would draw 4× an iPhone's pixels every frame; cap the backing store at
   // about 3.2 million pixels (an iPhone is ~1.3 M at 2×; an iPad Pro full screen lands near 1.5×)
   L.dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr, Math.max(1, Math.sqrt(3.2e6/Math.max(1, vw*(vh - cut)))));
@@ -2630,7 +2630,10 @@ function stageGeometry(){
   L.R = Math.min(sw, shR) * CONFIG.dialFill / 2;
   // 6.06: the dial centred on the screen itself, not on the space between the status bar and the home-indicator strip
   // (that put it ~12 pt low in portrait) — as long as it still clears both
-  L.cy = Math.max(sy + L.R, Math.min(sy + shR - L.R, (L.h - Math.max(0, L.reserve - botInset))/2));
+  // 8.43: in portrait, with the panel shut, the middle of the whole screen — in the test bench the canvas starts below its title band, so the
+  // middle of the canvas sat that band's half-height too high (it still clears the top and bottom)
+  const mid = !L.landscape && sideH === 0 ? (L.vh - Math.max(0, L.reserve - botInset))/2 - L.top : (L.h - Math.max(0, L.reserve - botInset))/2;
+  L.cy = Math.max(sy + L.R, Math.min(sy + shR - L.R, mid));
   L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
   // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
   // (5.42: digital faces shrink too — everything scales from L.R, and the dial-sized circle also holds the Flip astronaut's orbit)
@@ -3106,7 +3109,7 @@ function fitLabel(x, y, w, h){
    on screen and overlaps nothing already placed. Planet labels that find no
    free spot are still shown (nudged on screen); star names are dropped.      */
 const LabelLayer = (()=>{
-  let queue = [], placed = [], hitBoxes = [];      // hitBoxes: where body labels were drawn last frame (3.87: tappable)
+  let queue = [], placed = [], hitBoxes = [], drawn = [];   // 8.43: drawn — the names drawn last frame (the watermark keeps clear of them)      // hitBoxes: where body labels were drawn last frame (3.87: tappable)
   const FONT = 'Oswald, sans-serif', PAD = 2;   // 8.24: Oswald, like the city name beside them (was the system font)
   const overlaps = b => placed.some(o => b.x < o.x + o.w + PAD && b.x + b.w + PAD > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
   return {
@@ -3118,11 +3121,13 @@ const LabelLayer = (()=>{
       return b ? b.body : null;
     },
     obstacle(box){ placed.push(Object.assign({ hard:true }, box)); },
+    /** 8.43: would this box (stage px) touch a label that's showing? */
+    clashes(b){ return labelFade() > 0.02 && drawn.some(o => b.x < o.x + o.w + 4 && b.x + b.w + 4 > o.x && b.y < o.y + o.h + 2 && b.y + b.h + 2 > o.y); },
     /** 5.91: something labels keep clear of when they can (not a hard stop) */
     block(box){ placed.push(Object.assign({}, box)); },   // 4.81: hard = never drawn over, even as a last resort
     add(l){ queue.push(l); },
     draw(){
-      hitBoxes = [];
+      hitBoxes = []; drawn = [];
       const fade = labelFade(); if(fade <= 0) return;
       const ctx = Ink.g;                                      // 4.63: label text is ink (coloured by the sky behind it)
       ctx.save(); ctx.globalAlpha = fade*NightDim.sky; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
@@ -3155,7 +3160,7 @@ const LabelLayer = (()=>{
             if(best && placed.some(o => o.hard && best[0] < o.x + o.w + PAD && best[0] + w + PAD > o.x && best[1] - h/2 < o.y + o.h && best[1] + h/2 > o.y)) best = null; }
           if(!best) continue;
         }
-        placed.push({ x:best[0], y:best[1] - h/2, w, h });
+        placed.push({ x:best[0], y:best[1] - h/2, w, h }); drawn.push({ x:best[0], y:best[1] - h/2, w, h });
         if(l.body) hitBoxes.push({ body:l.body, x:best[0], y:best[1] - h/2, w, h });
         ctx.fillStyle = Ink.w(l.color); ctx.fillText(l.text, best[0], best[1]);
       }
@@ -3435,6 +3440,20 @@ function planetR(pl, sunR = BODY_BASE_R()){
   if(INNER_SIZE[pl.name] && pl.distAU > 0) return Math.max(2.2, PLANET_DISC[pl.name]*sunR*Math.pow(INNER_SIZE[pl.name]/pl.distAU, 0.625));
   return Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
 }
+/** 8.43: Jupiter's four Galilean moons as small dots at their true places (the same layout as the info panel's strip, two thirds
+    as far apart), along the planet's equator, no names; they ride with Jupiter, passing behind it or in front. Returns a drawer for the
+    far side (true) or the near side (false), in the planet-centred frame. */
+function jupMoons(pl, r, a, st){
+  const moons = Sky.galilean(st.now), K = (5.3/11)*(2/3)*r, MR = Math.max(1, 0.19*r), COL = AstroPanel.MOON_COL;
+  const north = parallacticAt(pl.ra, pl.dec, st);
+  const mx = v => Math.abs(v) <= 1 ? v*r : Math.sign(v)*(r + (Math.abs(v) - 1)*K);
+  return back => {
+    ctx.save(); rotatePoleUp(north, pl.polePA);
+    for(const m of moons){ if(!!m.behind !== back || m.occulted) continue;
+      ctx.globalAlpha = (m.eclipsed ? 0.12 : 0.85)*Math.min(1, a + 0.1);
+      ctx.fillStyle = COL[m.name]; ctx.beginPath(); ctx.arc(mx(m.x), -m.y*r, MR, 0, Math.PI*2); ctx.fill(); }
+    ctx.restore(); };
+}
 function drawPlanets(st){
   const sc = bodyScale(), sunR = BODY_BASE_R();          // planets keep their size
   ctx.save(); clipAboveHorizon();
@@ -3456,7 +3475,12 @@ function drawPlanets(st){
     }
     for(const x of Proj.xs(p.x, 60*sc)){
       // (no glow halo around planets — removed in 3.41)
-      ctx.save(); ctx.translate(x, p.y); drawPlanetBody(pl, r, a, st); ctx.restore();
+      ctx.save(); ctx.translate(x, p.y);
+      const gm = pl.name === 'jupiter' ? jupMoons(pl, r, a, st) : null;
+      if(gm) gm(true);                                          // 8.43: the moons behind the planet…
+      drawPlanetBody(pl, r, a, st);
+      if(gm) gm(false);                                         // …and the ones in front
+      ctx.restore();
       {
         LabelLayer.add({ text:S.label, x, y:p.y, r:r*(pl.name === 'saturn' ? 2.2 : 1), off:r*(pl.name === 'saturn' ? 2.4 : 1.2) + 5*sc, size:10*sc,
                          color:`rgba(255,255,255,${0.7*a})`, prio: pl.mag, optional:false, body: pl.name });
@@ -3879,6 +3903,16 @@ const Wx = (()=>{
   }
 })();
 
+/** 8.43: at twilight only, a small dark plate behind the corner text (place + temperature, and the alarm times), like the plate behind the
+    digital time on Sundial/Essential. It fades in and out with the sky's twilight colors (the sun between about −10° and +10°). */
+const TwBox = {
+  amt(st){ const a = st && st.sun ? st.sun.alt : 90; return sstep(-10, -2, a)*(1 - sstep(2, 10, a)); },
+  draw(c, x, y, w, h, a, s){ if(a < 0.01) return; const r = 6*s; c.save(); c.globalAlpha = a;
+    c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h);
+    c.fillStyle = 'rgba(255,255,255,0.14)'; c.fill();   // (as the plate behind the digital time: a light veil, an edge in the ink's own tone)
+    let dk = 0; try{ dk = Ink.toneAt(x + w/2, y + h/2); }catch(_){}
+    c.strokeStyle = dk > 0.5 ? 'rgba(26,26,26,0.55)' : 'rgba(255,255,255,0.45)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+};
 const LocGadget = (()=>{
   const WX_EVERY = 15*60000, WX_RETRY = 60000;
   let wx = null, wxKey = '', wxLast = 0, wxBusy = false, wxFailed = false, box = null, tbox = null, geo = null;
@@ -3998,7 +4032,7 @@ const LocGadget = (()=>{
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
       ctx.restore();
-      const gBot = Math.min(hy - padB, tabTop() - 6) - desc, gY = gBot - (11*T + 3)*s - gR + 4*s;
+      const gBot = Math.min(hy - padB, tabTop() - 6) - desc, gY = gBot - (11*T + 3)*s - gR - 2*s;   // 8.43: 6 px (×s) higher than before, clear of the twilight box behind the text
       const flagH = 10*s, flagW = flagH*1.33, flagTop = gY - gR - 2*s - flagH*1.1;
       const live = Math.abs(nowMs() - Date.now()) < 30*60000;
       let temp = '', unit = '';
@@ -4048,6 +4082,8 @@ const LocGadget = (()=>{
       ctx.beginPath(); ctx.arc(gX, tipY, 1.0*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(210,30,30,0.97)'; ctx.fill();
       }
       ctx.restore();
+      { const tw = TwBox.amt(st), pd = 4*s, wd = geo.textR - lockX, T = geo.T || 1;   // 8.43: the twilight plate behind the place and temperature
+        TwBox.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, tw*NightDim.sky, s); }
       // City + temperature lockup: ink (4.63), at the dial's numeral opacity
       { const ctx = Ink.g; ctx.save();
       ctx.fillStyle = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
@@ -5069,6 +5105,13 @@ function drawDial(st){
   });
   // Brand — alternates between watermarks (see brandCycle)
   const bc = brandCycle(Date.now(), F.brands.length);
+  // 8.43: the watermark never fades in over a label, and fades out if a label comes up where it is (and back when there's room)
+  { const bf = `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, by = cy + (ClockStyles.digitalBox ? 32 : 22)*k; ctx.save(); ctx.font = bf;
+    const bw = ctx.measureText(F.brands[bc.index]).width, hh = Math.max(8*k, 7.5)*1.3; ctx.restore();
+    const nowB = performance.now(), dtB = Math.min(100, nowB - (brandT || nowB)); brandT = nowB;
+    const wantB = LabelLayer.clashes({ x: cx - bw/2, y: by - hh/2, w: bw, h: hh }) ? 0 : 1;
+    brandVis = wantB > brandVis ? Math.min(1, brandVis + dtB/600) : Math.max(0, brandVis - dtB/500);
+    bc.alpha *= brandVis; }
   if(bc.alpha > 0 && ClockStyles.windowAt == null){                    // 5.11: not on 24 Hour Simple — only its window shows
     Ink.brandReq = { a: F.brandAlpha * bc.alpha * nk, font: `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, text: F.brands[bc.index], x: cx, y: cy + (ClockStyles.digitalBox ? 32 : 22)*k };
   }
@@ -5083,6 +5126,7 @@ const withAlpha = (css, f) => css.replace(/rgba?\(([^)]+)\)/, (_, p)=>{
   const v = p.split(',').map(x => x.trim()); const a = v.length > 3 ? +v[3] : 1;
   return `rgba(${v[0]},${v[1]},${v[2]},${(a*f).toFixed(3)})`;
 });
+let brandVis = 1, brandT = 0;   // 8.43: the watermark's own fade for the labels
 function walnutHand(angleDeg, len, tail, w, color, isSec, alpha = 1){
   const { cx, cy, R } = L, k = R/100, r = (angleDeg-90)*DEG, d = L.dpr;
   if(alpha < 1) color = withAlpha(color, alpha);
@@ -9959,11 +10003,11 @@ const AlarmBell = (()=>{
     if(!any && u < 0.01) return;
     // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
     const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.TB || geo.T || 1),   // 7.27: the bell keeps its larger size; the times follow the text (lh)
-      rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset, x = right - h*0.46;
+      rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset, hB = h*1.5, x = right - hB*0.46;   // 8.43: hB — the corner bell, half as big again (all four of its states)
     const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
     // then '+N more' below them (6.05: two lines at most, see below). Measured first, so the block can step up clear of the INFO tab when they'd overlap.
-    let lines = [], wmax = 0; const gap = h*0.35, tx = x - h*0.75, lh = 12*s*(geo.T || 1);
+    let lines = [], wmax = 0; const gap = h*0.35, tx = x - hB*0.75, lh = 12*s*(geo.T || 1);
     if(any && u > 0.01){ const all = Alarms.upcoming();
       // 6.05: two lines at most — both alarms when there are two, otherwise the next one and '+N more'
       lines = all.slice(0, all.length > 2 ? 1 : 2).map(a => ({ day: a.snoozed ? 'snoozed' : Alarms.dayLabel(a.at), time: a.label }));
@@ -9979,12 +10023,12 @@ const AlarmBell = (()=>{
     // alarm set: filled grey, turning gold while the labels are awake
     // 6.06: the bell's rim sits on the baseline (the city's and the times'); the clapper hangs below it like a descender
     const yb = y + h*0.16;
-    const shape = c => { bellPath(c, x, yb, h); c.moveTo(x + h*0.1, yb - h*0.06); c.arc(x, yb - h*0.06, h*0.1, 0, Math.PI*2);
-      c.moveTo(x + h*0.06, yb - h*0.94); c.arc(x, yb - h*0.94, h*0.06, 0, Math.PI*2); };
+    const shape = c => { bellPath(c, x, yb, hB); c.moveTo(x + hB*0.1, yb - hB*0.06); c.arc(x, yb - hB*0.06, hB*0.1, 0, Math.PI*2);
+      c.moveTo(x + hB*0.06, yb - hB*0.94); c.arc(x, yb - hB*0.94, hB*0.06, 0, Math.PI*2); };
     ctx.save(); ctx.globalAlpha = (any ? 1 : u)*NightDim.bell; ctx.lineJoin = 'round';
     if(any){
       ctx.fillStyle = 'rgba(118,123,133,0.92)'; shape(ctx); ctx.fill();
-      if(u > 0.01){ ctx.globalAlpha = u*NightDim.bell; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.5)'; ctx.shadowBlur = 5*s;
+      if(u > 0.01){ ctx.globalAlpha = u*NightDim.bell; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.5)'; ctx.shadowBlur = 7*s;
         shape(ctx); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = NightDim.bell; }
     }
     ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.15*s); shape(ctx); ctx.stroke();
@@ -10007,9 +10051,11 @@ const AlarmBell = (()=>{
       }
       ctx.restore();
     }
-    let left = x - h*0.5, top = yb - h;
+    let left = x - hB*0.5, top = yb - hB;
     // the times, with the labels awake
     if(lines.length){
+      { const pd = 4*s, tw = TwBox.amt(st)*u*NightDim.sky, wx = tx - wmax - pd, top0 = y - (lines.length - 1)*lh - 11*s*(geo.T || 1) - pd;   // 8.43: the twilight plate behind the times
+        TwBox.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, tw, s); }
       ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = tone;
       lines.forEach((l, j) => { const yy = y - (lines.length - 1 - j)*lh;
         ink.globalAlpha = 0.78*u; ink.fillText(l.more || l.time, tx, yy);
@@ -10017,7 +10063,7 @@ const AlarmBell = (()=>{
       ink.restore();
       left = tx - wmax; top = Math.min(top, y - (lines.length - 1)*lh - lh*0.8);
     }
-    box = { x: left - 4, y: top - 4, w: right - left + 8, h: yb + h*0.04 - top + 8 };   // (reserved for the sky labels before they're placed: reserve())
+    box = { x: left - 4, y: top - 4, w: right - left + 8, h: yb + hB*0.04 - top + 8 };   // (reserved for the sky labels before they're placed: reserve())
   }
   const hit = (x, y) => !!box && x >= box.x - 8 && x <= box.x + box.w + 8 && y >= box.y - 8 && y <= box.y + box.h + 10;
   // a touch on the bell (when it's showing) doesn't wake the labels: it opens the alarm page on release

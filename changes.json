@@ -1,5 +1,15 @@
 [
   {
+    "build": "8.44",
+    "items": [
+      "Portrait: the clock is centered on the whole screen (in the test bench it had been centered on the canvas below the title band, so it sat too high). Landscape is unchanged.",
+      "Alarm bell in the lower-right corner: 50 % larger, the same in all four states (none, outline, filled gray, filled gold). The times beside it shift left to make room.",
+      "Twilight only: a light rounded plate behind the place and temperature text and another behind the alarm times, like the plate behind the digital time. It fades in and out as the sky's colors change. The tap-to-show globe sits about 6 px higher so it clears the text with or without the plate.",
+      "Watermark: it does not fade in where a sky label is, and fades out if a tap brings up labels that would touch it, returning when there is room.",
+      "Jupiter on the clock face has its four Galilean moons beside it as small dots at their real places, no names, two thirds as far apart as in the info panel strip. They pass in front of and behind the planet."
+    ]
+  },
+  {
     "build": "8.43",
     "items": [
       "Solar System tracker: each of the four panels has a medium-gray title centered along its top (SOLAR SYSTEM FROM ABOVE, SOLAR SYSTEM SIDE VIEW, INNER SOLAR SYSTEM FROM ABOVE, INNER SOLAR SYSTEM SIDE VIEW), kept clear of the zoom tray, full-screen button and planet names.",
