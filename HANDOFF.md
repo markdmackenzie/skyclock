@@ -8,8 +8,8 @@ Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzi
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 22)
-- Branch `sandbox` is at **build 8.54**; `main` holds the docs. Local `main` and `sandbox` are kept in sync by merging **main into sandbox**.
-- **First-wave V1 items 13, 3, 4, 2 are built** (8.49 star card, 8.50 windsock, 8.51 anemometer, 8.52 and 8.53 adjustments, 8.54 passing plane) and waiting for Marco's device test. Notes at the end of `V1-NEXT.md`. Still to build in the first wave: 7 (stopwatch, timers, world clock; mockups first).
+- Branch `sandbox` is at **build 8.55**; `main` holds the docs. Local `main` and `sandbox` are kept in sync by merging **main into sandbox**.
+- **First-wave V1 items 13, 3, 4, 2 are built** (8.49 star card, 8.50 windsock, 8.51 anemometer, 8.52 and 8.53 adjustments, 8.54 passing plane, 8.55 plane four times faster) and waiting for Marco's device test. Notes at the end of `V1-NEXT.md`. Still to build in the first wave: 7 (stopwatch, timers, world clock; mockups first).
 - **All 41 queued to-dos are built** (8.36–8.48) and waiting for Marco's single big device test. Details, judgment calls and untested points: `TODO.md`, "Built, waiting for Marco's device test". Per-build release text: `changes.json`.
 - A draft email of his device-test checklist for 8.30–8.35 was given to him on Dec 22. A draft email of his device-test checklist (for 8.36–8.48) was produced on Dec 22 11:10 a.m.; the same list can be rebuilt from `changes.json`.
 - Marco has **not tested as he goes** (his decision). When he says the to-dos are done, he wants **one checklist he can email to himself**; build it from the "Built, waiting" entries and `changes.json`.
