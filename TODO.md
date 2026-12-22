@@ -14,12 +14,7 @@ _Bucket 1 of 3. The other two are `V1-NEXT.md` (V1 items built after these) and 
 ## Batches, in the order to do them
 Each item keeps its number. Batch order is Claude's suggestion: bugs first, then work Marco sees every day, then the bigger layout changes.
 
-### Batch 1 — Alarm bug and pop-ups/menus (5)
-- **33. BUG — missed-alarm alert.** On a laptop, the page had been running in a background tab. Back in focus, a missed-alarm alert showed Reset, Snooze and Dismiss. Clicking Reset started the alarm sound, none of the buttons worked, and only a page refresh stopped it. A missed-alarm alert should have only an OK button, and OK must dismiss it silently.
-- **16. Alarm editor: clock overlaps the controls in a narrow window.** The dial spills into the right column (3, 4 and 5 sit behind REPEAT and SOUND). Shrink the clock to its column whenever it would reach the controls; full size when there's room. Test several window shapes and phone portrait.
-- **17. Repeat pop-up, Dates tab: no scrolling.** The calendar is cut off at the 27–31 row and the panel scrolls. Shrink the contents to fit the window height so all six possible week rows show. Same sizing rule as item 16; check the Series tab and other pop-ups too.
-- **1. Done buttons.** Calendar and time pop-ups: replace the ✕ with a Done button that sets the date or time and closes. Applies in the time-travel bar and the test bench. (Must also pause the time-lapse, see item 9.)
-- **2. Menu alignment.** Left-align the time-lapse unit menu (minutes, hours, days) and any other menu with centered items. The numerals in the number slider stay centered.
+### Batch 1 — Alarm bug and pop-ups/menus: BUILT in 8.36 (see "Built, waiting for Marco's device test")
 
 ### Batch 2 — Time-lapse and time travel controls (4)
 - **9. Changing the date or time, or tapping Now, pauses the time-lapse** at once, from every control (wheels, calendar and time pop-ups, every Now button, time-travel bar, Settings panel, test bench). The folded bar's ↺ already stops the time-lapse (8.03); check the other Now buttons.
@@ -82,8 +77,15 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **14. ISS passes view.** A fourth tab (simple calendar icon) in the ISS tracker. No ISS path or dot. On opening, the message "Tap anywhere on the globe to see a list of upcoming ISS passes." shows about 8 seconds and fades; any tap hides it. Tapping the globe or map anywhere (land or sea) drops a yellow dot with a white ring (not red) and opens a panel like the one for tapping the ISS on the clock face: the next up to 5 visible passes, in the tapped place's local time, with the line "All times are local." and an X that closes the panel and removes the dot. Fewer than 5: show what's found with a line saying so. Selecting this tab stops a running time-lapse and hides the time-lapse interface; it shows only on the other three tabs. Uses the tracker's existing orbit data (no new network request). Replaces the wish-list line about ISS passes.
 - **36. Earth–Moon tracker: north view of the moon,** looking down from above the Moon's north pole. The moon art comes from NASA's CGI Moon Kit color map (https://svs.gsfc.nasa.gov/4720; LRO camera). The map embedded in the app covers only the near side (longitude −105° to +105°), so a view from the north needs the full map. _Blocked: the sandbox can't reach svs.gsfc.nasa.gov. Marco to attach `lroc_color_2k.jpg` from that page, or allow the host._
 
+## Built, waiting for Marco's device test
+- **8.36** (branch `sandbox`, commit d5c1118; not published to main): items 33, 16, 17, 1, 2.
+  - 33: the alarm sound no longer queues while the browser holds sound back, stopping a ring silences scheduled notes, an alarm that came due while the page was hidden and silent is a missed alarm (OK only) when you return, and the missed notice closes only from OK.
+  - 16: the alarm editor's clock shrinks to its column. 17: the Repeat pop-up scales to fit the screen, no scrolling. 1: gold Done buttons replace ✕ on the calendar and time pop-ups (time-travel bar and test bench). 2: value menus (including the time-lapse unit menu) read left to right.
+  - Tested in a headless browser at narrow, phone-landscape and phone-portrait sizes. Not yet tested on a device.
+
 ## Open questions
 - **Item 36:** needs the full moon map file (see above).
 
 ## Sandbox builds (agreed Dec 22)
+The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
 Builds are committed to a branch other than main and delivered as a sandbox link. Not publishing keeps cost down. A sandboxed page may block weather and ISS network fetches (the CSP `fetch()` limit), so it shows layout and look, not live data. When Marco needs the full behavior he asks for a publish.
