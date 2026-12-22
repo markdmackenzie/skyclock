@@ -22,7 +22,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **12. Tapping the words TIME TRAVEL** at the bottom of a tracker page opens the time-lapse panel without starting playback. The ▶ still starts playback. Marco thought this was done earlier; check what that work covered and test every tracker page.
 - **38. Announce speed changes from zooming.** When zooming the solar system view from north during a time-lapse, the speed is normalized at each step. Every time zoom changes the speed, show the new speed in white text to the left of the date at the bottom of the screen.
 
-### Batch 3 — Dimming and auto-dim (6)
+### Batch 3 — Dimming and auto-dim: BUILT in 8.38 (see "Built, waiting for Marco's device test")
 - **31. Returning to focus from dim.** When the screen is dim and the clock returns to focus, go bright and restart the dim timer. Also check the case where the clock was in the background and comes to the foreground already dimmed: bringing it to the foreground should start the dim timer.
 - **40. Double-tap and auto-dim.** If auto dim is on and the screen auto-dims after its timeout, a double tap to undim disables auto dim for the rest of that night or session, whichever comes first. A double tap to dim again returns auto dim to its setting.
 - **32. Alarm icon dims more.** It dims a little now; it needs to dim much more.
@@ -85,6 +85,9 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **8.37** (branch `sandbox`; not published to main): items 9, 34, 12, 38.
   - 9: any date or time change (calendar, clock pop-up, wheels, Now) pauses the time-lapse, in the time-travel bar and the bench. 34: the faded pause button now takes the tap, so it pauses while the controls return. 12: the TIME TRAVEL words were `pointer-events:none`; now tappable and open the panel without playing (checked headless on the ISS tracker). 38: a zoom that changes the running speed shows it in white left of the date for about 3 s.
   - Only 12 was exercised headless; 9, 34 and 38 are untested.
+- **8.38** (branch `sandbox`; not published to main): items 31, 40, 32, 24, 25, 30.
+  - 31: returning to the foreground (or the screen waking) brightens a dim screen and restarts the timer. 40: double-tap undim of an auto-dim turns auto-dim off for the rest of the night or session; a double-tap to dim restores it. Both checked headless with a faked night sun.
+  - 32: bells dim to 12 % (was 50 %). 24/25: Aviator and Candy numerals dim further (`dimTo` 0.7 and 0.6, by eye from headless renders; tune if still off). 30: Aurora hour and minute hands ignore the dim.
 
 ## Open questions
 - **Item 36:** needs the full moon map file (see above).
