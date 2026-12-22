@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.53**
+- Minutes clock: the anemometer is smaller, about 60% of its size.
+
 **8.52**
 - The windsock and anemometer stand beside the hub, across the dial from the hour hand, and fade over when it passes 12 or 6.
 - Anemometer: the inside of each cup is a softer gray.

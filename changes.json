@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.53",
+    "items": [
+      "Minutes clock: the anemometer is smaller, about 60% of its size."
+    ]
+  },
+  {
     "build": "8.52",
     "items": [
       "The windsock and anemometer stand beside the hub, across the dial from the hour hand, and fade over when it passes 12 or 6.",
