@@ -1,55 +1,62 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clock style sketches</title>
-<style>body{margin:0;background:#0a0d14;color:#e8ebf2;font:15px system-ui,sans-serif;text-align:center}h2{font-size:15px;font-weight:500;color:#ffc93c;margin:20px 8px 6px}p{margin:0 12px 8px;color:#9aa2b4;font-size:13px}canvas{width:min(92vw,380px);aspect-ratio:1;border-radius:16px;display:block;margin:0 auto}</style></head><body>
-<div id="list"></div>
+<style>body{margin:0;background:#0a0d14;color:#e8ebf2;font:15px system-ui,sans-serif;text-align:center}h2{font-size:15px;font-weight:500;color:#ffc93c;margin:20px 8px 6px}p{margin:0 12px 8px;color:#9aa2b4;font-size:13px}canvas{width:min(92vw,380px);aspect-ratio:1;border-radius:16px;display:block;margin:0 auto}.bar{position:sticky;top:0;background:#0a0d14;padding:8px 4px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;z-index:2}button{font:13px system-ui;color:#e8ebf2;background:#1a2030;border:1px solid #ffffff33;border-radius:9px;padding:7px 10px}button.on{background:#ffc93c;color:#111}</style></head><body>
+<div class="bar" id="skies"></div><div class="bar" style="position:static" id="cols"></div>
+<h2>Gradient</h2><canvas id="g1"></canvas><h2>Radar</h2><canvas id="rg"></canvas>
 <script>
-const TAU=Math.PI*2, S=380;
-const items=[
- ['g1','Gradient A: wipe','Strongest just ahead of each hand, faintest just behind.'],
- ['g2','Gradient B: trail','Strongest just behind each hand, faintest just ahead.'],
- ['g3','Gradient A, no stacking','The smaller disc covers the larger one, so colors never mix.'],
- ['rg','Radar: green','The sweep relights the hands and finds targets.'],
- ['rr','Radar: red','Same, in LED red with an amber intruder.']];
-const list=document.getElementById('list');
-const cv={}; for(const [id,h,p] of items){ list.insertAdjacentHTML('beforeend',`<h2>${h}</h2><p>${p}</p><canvas id="${id}"></canvas>`); const c=document.getElementById(id); c.width=c.height=S*2; cv[id]=c.getContext('2d'); cv[id].scale(2,2); }
-const ang=f=>f*TAU-TAU/4, C=S/2;
+const TAU=Math.PI*2, S=380, C=S/2;
+const SKIES={night:{n:'Night',stops:['#050a18','#101c3d'],veil:.28,stars:1},twilight:{n:'Twilight',stops:['#2b3f74','#8d6f8f','#f0a070'],veil:.48},
+  day:{n:'Day',stops:['#3a7fc8','#a5cdec'],veil:.62},overcast:{n:'Overcast day',stops:['#8c959f','#c3c9cf'],veil:.62,clouds:1}};
+const COLS={green:'70,255,130',red:'255,70,55'};
+let sky='night', col='green';
+const cv={}; for(const id of ['g1','rg']){ const c=document.getElementById(id); c.width=c.height=S*2; cv[id]=c.getContext('2d'); cv[id].scale(2,2); }
+function paintSky(g){ const k=SKIES[sky], bg=g.createLinearGradient(0,0,0,S); k.stops.forEach((c,i)=>bg.addColorStop(i/(k.stops.length-1),c)); g.fillStyle=bg; g.fillRect(0,0,S,S);
+  if(k.stars) for(let i=0;i<90;i++){ g.fillStyle=`rgba(255,255,255,${.3+(i%7)/10})`; g.fillRect((i*137.5)%S,(i*89.3+i*i*7.1)%S,1.4,1.4); }
+  if(k.clouds) for(let i=0;i<14;i++){ const x=(i*97)%S, y=(i*61)%S, r=50+(i*23)%60, q=g.createRadialGradient(x,y,0,x,y,r), l=i%2?'235,238,242':'105,112,124'; q.addColorStop(0,`rgba(${l},.45)`); q.addColorStop(1,`rgba(${l},0)`); g.fillStyle=q; g.fillRect(0,0,S,S); } }
+const ang=f=>f*TAU-TAU/4;
 function hands(t){ return {h:ang((t%43200)/43200), m:ang((t%3600)/3600), s:ang((t%60)/60)}; }
-function line(g,a,len,w,col){ g.strokeStyle=col; g.lineWidth=w; g.lineCap='round'; g.beginPath(); g.moveTo(C,C); g.lineTo(C+Math.cos(a)*len,C+Math.sin(a)*len); g.stroke(); }
-function gradient(g,t,trail,solo){
-  const bg=g.createLinearGradient(0,0,0,S); bg.addColorStop(0,'#0b1330'); bg.addColorStop(1,'#1d2a52'); g.fillStyle=bg; g.fillRect(0,0,S,S);
-  const a=hands(t), list=[[a.s,176,'177,92,255'],[a.m,138,'46,196,182'],[a.h,94,'255,166,61']];
-  for(const [an,r,col] of list){
-    if(solo){ g.fillStyle='#14204a'; g.beginPath(); g.arc(C,C,r,0,TAU); g.fill(); }
-    const cg=g.createConicGradient(an,C,C), hi=`rgba(${col},.5)`, lo=`rgba(${col},.15)`;
-    cg.addColorStop(0,trail?lo:hi); cg.addColorStop(1,trail?hi:lo); g.fillStyle=cg; g.beginPath(); g.arc(C,C,r,0,TAU); g.fill(); }
+function line(g,a,len,w,c){ g.strokeStyle=c; g.lineWidth=w; g.lineCap='round'; g.beginPath(); g.moveTo(C,C); g.lineTo(C+Math.cos(a)*len,C+Math.sin(a)*len); g.stroke(); }
+function gradient(g,t){
+  paintSky(g); const a=hands(t);
+  // rings, so no disc stacks on another; strongest (50%) just behind each hand, down to 3% just ahead
+  for(const [an,r,r0,c] of [[a.s,176,138,'150,70,255'],[a.m,138,94,'0,190,170'],[a.h,94,0,'255,140,30']]){
+    const cg=g.createConicGradient(an,C,C); cg.addColorStop(0,`rgba(${c},.03)`); cg.addColorStop(1,`rgba(${c},.5)`); g.fillStyle=cg;
+    g.beginPath(); g.arc(C,C,r,0,TAU); if(r0) g.arc(C,C,r0,0,TAU,true); g.fill(); }
+  g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=5;
   line(g,a.h,94,9,'#fff'); line(g,a.m,138,5,'#fff'); line(g,a.s,176,1.6,'#fff');
-  g.fillStyle='#fff'; g.beginPath(); g.arc(C,C,8,0,TAU); g.fill(); g.fillStyle='#1d2a52'; g.beginPath(); g.arc(C,C,3,0,TAU); g.fill();
+  g.fillStyle='#fff'; g.beginPath(); g.arc(C,C,8,0,TAU); g.fill(); g.shadowBlur=0; g.fillStyle='#223'; g.beginPath(); g.arc(C,C,3,0,TAU); g.fill();
 }
-// seconds since the sweep last passed an angle
 const since=(a,t)=>{ const f=((a+TAU/4)/TAU%1+1)%1*60; return ((t%60)-f+60)%60; };
 const decay=u=>u<4?1:Math.max(0,1-(u-4)/56);
-const targets=[[.7,.62,.0021,0],[2.5,.80,-.0013,0],[4.1,.45,.0017,0],[5.3,.72,.0009,0],[3.3,.86,-.0024,1]];
-function radar(g,t,main,alert){
-  const R=182, a=hands(t), rgba=(c,o)=>`rgba(${c},${o.toFixed(3)})`;
-  g.fillStyle='#000'; g.fillRect(0,0,S,S);
-  g.strokeStyle=rgba(main,.16); g.lineWidth=1;
+const targets=[[.7,.62,.0021],[2.5,.80,-.0013],[4.1,.45,.0017],[5.3,.72,.0009]];
+function radar(g,t){
+  paintSky(g);
+  const R=182, a=hands(t), main=COLS[col], rgba=o=>`rgba(${main},${o.toFixed(3)})`, veil=SKIES[sky].veil;
+  g.fillStyle=`rgba(0,${col==='green'?14:0},${col==='green'?6:0},${veil})`; g.beginPath(); g.arc(C,C,R,0,TAU); g.fill();
+  // the scope's grid: rings, spokes every 30 degrees, and a stronger crosshair with range ticks
+  g.lineWidth=1; g.strokeStyle=rgba(.34);
   for(const k of [.25,.5,.75,1]){ g.beginPath(); g.arc(C,C,R*k,0,TAU); g.stroke(); }
-  for(let i=0;i<4;i++){ const q=i*TAU/8; g.beginPath(); g.moveTo(C-Math.cos(q)*R,C-Math.sin(q)*R); g.lineTo(C+Math.cos(q)*R,C+Math.sin(q)*R); g.stroke(); }
-  for(let i=0;i<60;i++){ const q=ang(i/60), big=i%5===0; g.strokeStyle=rgba(main,.2+.5*decay(since(q,t))*(big?1:.6)); g.lineWidth=big?2.5:1;
+  g.strokeStyle=rgba(.2); for(let i=0;i<12;i++){ if(i%3===0) continue; const q=i*TAU/12; g.beginPath(); g.moveTo(C+Math.cos(q)*R*.25,C+Math.sin(q)*R*.25); g.lineTo(C+Math.cos(q)*R,C+Math.sin(q)*R); g.stroke(); }
+  g.strokeStyle=rgba(.55); g.lineWidth=1.2; g.beginPath(); g.moveTo(C-R,C); g.lineTo(C+R,C); g.moveTo(C,C-R); g.lineTo(C,C+R); g.stroke();
+  g.beginPath(); for(let d=R/16; d<R-4; d+=R/16){ g.moveTo(C+d,C-3); g.lineTo(C+d,C+3); g.moveTo(C-d,C-3); g.lineTo(C-d,C+3); g.moveTo(C-3,C+d); g.lineTo(C+3,C+d); g.moveTo(C-3,C-d); g.lineTo(C+3,C-d); } g.stroke();
+  for(let i=0;i<60;i++){ const q=ang(i/60), big=i%5===0; g.strokeStyle=rgba(.3+.55*decay(since(q,t))*(big?1:.6)); g.lineWidth=big?2.5:1;
     g.beginPath(); g.moveTo(C+Math.cos(q)*(R-(big?11:5)),C+Math.sin(q)*(R-(big?11:5))); g.lineTo(C+Math.cos(q)*R,C+Math.sin(q)*R); g.stroke(); }
-  const cg=g.createConicGradient(a.s,C,C); cg.addColorStop(0,rgba(main,0)); cg.addColorStop(.72,rgba(main,0)); cg.addColorStop(.93,rgba(main,.12)); cg.addColorStop(1,rgba(main,.45));
+  const cg=g.createConicGradient(a.s,C,C); cg.addColorStop(0,rgba(0)); cg.addColorStop(.72,rgba(0)); cg.addColorStop(.93,rgba(.14)); cg.addColorStop(1,rgba(.5));
   g.fillStyle=cg; g.beginPath(); g.arc(C,C,R,0,TAU); g.fill();
-  for(const [a0,d,v,isAlert] of targets){
-    // a target is drawn where it was when the sweep last found it
-    let q=a0+v*t; for(let i=0;i<3;i++){ q=a0+v*(t-since(q-TAU/4,t)); } const u=since(q-TAU/4,t), o=Math.pow(1-u/60,1.6), col=isAlert?alert:main;
-    const x=C+Math.cos(q-TAU/4)*R*d, y=C+Math.sin(q-TAU/4)*R*d;
-    g.shadowColor=rgba(col,o); g.shadowBlur=12; g.fillStyle=rgba(col,.12+.88*o); g.beginPath(); g.arc(x,y,isAlert?4.5:3.5,0,TAU); g.fill(); g.shadowBlur=0; }
+  for(const [a0,d,v] of targets){
+    let q=a0+v*t; for(let i=0;i<3;i++) q=a0+v*(t-since(q-TAU/4,t)); const o=Math.pow(1-since(q-TAU/4,t)/60,1.6);
+    g.shadowColor=rgba(o); g.shadowBlur=12; g.fillStyle=rgba(.12+.88*o); g.beginPath(); g.arc(C+Math.cos(q-TAU/4)*R*d,C+Math.sin(q-TAU/4)*R*d,3.5,0,TAU); g.fill(); g.shadowBlur=0; }
   for(const [an,len,w] of [[a.h,100,17],[a.m,152,10]]){
-    const k=decay(since(an,t)), o=.55+.45*k;
-    g.save(); g.translate(C,C); g.rotate(an); g.shadowColor=rgba(main,k); g.shadowBlur=4+18*k; g.fillStyle=rgba(main,o); g.fillRect(8,-w/2,len,w); g.restore(); }
-  line(g,a.s,R,1.8,rgba(main,1));
-  g.fillStyle=rgba(main,1); g.beginPath(); g.arc(C,C,7,0,TAU); g.fill();
+    const k=decay(since(an,t)); g.save(); g.translate(C,C); g.rotate(an);
+    g.shadowColor='rgba(0,0,0,.7)'; g.shadowBlur=6; g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(8,-w/2,len,w);
+    g.shadowColor=rgba(k); g.shadowBlur=4+18*k; g.fillStyle=rgba(.65+.35*k); g.fillRect(8,-w/2,len,w); g.restore(); }
+  line(g,a.s,R,1.8,rgba(1)); g.fillStyle=rgba(1); g.beginPath(); g.arc(C,C,7,0,TAU); g.fill();
 }
-function draw(t){ gradient(cv.g1,t,false,false); gradient(cv.g2,t,true,false); gradient(cv.g3,t,false,true); radar(cv.rg,t,'70,255,130','255,70,60'); radar(cv.rr,t,'255,62,48','255,190,40'); }
-const fixed=location.hash.slice(1);
-(function loop(){ const d=new Date(); draw(fixed?+fixed:d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000); if(!fixed) requestAnimationFrame(loop); })();
+function draw(t){ gradient(cv.g1,t); radar(cv.rg,t); }
+const now=()=>{ const d=new Date(); return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000; };
+function bar(id,map,get,set){ const el=document.getElementById(id); for(const k in map){ const b=document.createElement('button'); b.textContent=map[k]; b.dataset.k=k; b.onclick=()=>{ set(k); mark(); }; el.appendChild(b); }
+  const mark=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===get())); mark(); }
+bar('skies',Object.fromEntries(Object.entries(SKIES).map(([k,v])=>[k,v.n])),()=>sky,k=>sky=k);
+bar('cols',{green:'Green radar',red:'Red radar'},()=>col,k=>col=k);
+window.shot=(k,t)=>{ sky=k; draw(t); return [document.getElementById('g1').toDataURL(),document.getElementById('rg').toDataURL()]; };
+(function loop(){ if(!location.hash) { draw(now()); requestAnimationFrame(loop); } })();
 </script></body></html>
