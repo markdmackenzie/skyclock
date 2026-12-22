@@ -1,5 +1,16 @@
 [
   {
+    "build": "8.38",
+    "items": [
+      "Dimming: coming back to the clock (to the foreground, or the screen waking) while it is dim brightens it and restarts the auto-dim timer. This also covers a clock that was dimmed by the timer while it was in the background.",
+      "Auto-dim: double-tapping to undim a screen that auto-dim dimmed turns auto-dim off for the rest of that night, or until the app is reloaded. A double-tap to dim again returns it to your setting.",
+      "Dimming: the alarm bells (the corner bell and the small bells on the dial) now dim to about an eighth of their brightness, down from half.",
+      "Aviator: the numerals now dim as far as the triangle at 12.",
+      "Candy: the numbers now dim as far as the 6, 7 and 9 pictures.",
+      "Aurora: the hour and minute hands no longer dim."
+    ]
+  },
+  {
     "build": "8.37",
     "items": [
       "Time-lapse: changing the date or time with any control (a calendar day, the clock pop-up, the wheels) pauses it at once. This holds in the time-travel bar and in the test bench. It used to carry on after a calendar or clock change.",

@@ -1100,7 +1100,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.37 · 2026-12-22';
+const BUILD = '8.38 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6718,6 +6718,10 @@ const ClockStyles = (()=>{
   function text(t, x, y, rot){ g.save(); g.translate(x, y); if(rot) g.rotate(rot); g.fillText(t, 0, 0); g.restore(); }
   function numerals(labels, r, c, fam, size, opt = {}){
     if(!font(opt.face)) return;
+    const A0 = A; if(opt.dimTo != null) A = A*(1 - (1 - opt.dimTo)*NightDim.d);   // 8.38: a face's numerals can dim further than its other marks
+    try{ numeralsIn(labels, r, c, fam, size, opt); } finally { A = A0; }
+  }
+  function numeralsIn(labels, r, c, fam, size, opt){
     g.fillStyle = col(c); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `${opt.italic ? 'italic ' : ''}${opt.weight || 400} ${size*k}px ${fam}`;
     labels.forEach((t, i) => {
@@ -6995,7 +6999,7 @@ const ClockStyles = (()=>{
       cap(){ hub(3.4, ['#d9b26a','#5c3f10']); hub(1.5, '#1a1a1a'); } },
     { id:'aviator', name:'Aviator', note:'Every hour, triangle at 12, lume', face:'SCAviator', dial: 0.8,   // 6.47: a smaller dial, so the bigger jet has room
       markers(){ const c = ['#f6f6f2','#161616'];
-        numerals(['','1','2','3','4','5','6','7','8','9','10','11'], 80, c, 'SCAviator', 17, { face:'SCAviator', weight:700 });
+        numerals(['','1','2','3','4','5','6','7','8','9','10','11'], 80, c, 'SCAviator', 17, { face:'SCAviator', weight:700, dimTo:0.7 });   // 8.38: dimTo — the numerals now dim as far as the triangle
         poly(0, [[-6, -96], [6, -96], [0, -84]], c, false);
         g.fillStyle = col(c); for(const s of [-1, 1]){ g.beginPath(); g.arc(cx + s*9*k, cy - 92*k, 1.2*k, 0, Math.PI*2); g.fill(); }
         ticks(60, 94, 97.5, 0.7, c, i => i % 5 === 0); },
@@ -7072,7 +7076,7 @@ const ClockStyles = (()=>{
       second(a){ stick(a, 80, 14, 0.6, ['#7cf29a','#1d8a3e'], 'butt'); },
       cap(){ g.strokeStyle = col(['#7cf29a','#1d8a3e']); g.lineWidth = 0.8*k; g.beginPath(); g.arc(cx, cy, 3.2*k, 0, Math.PI*2); g.stroke(); } },
     { id:'candy', name:'Candy', note:'Playful pastels, rounded hands', face:'SCCandy',
-      markers(){ numerals(N12.map(t => (t === '7' || t === '6' || t === '9') ? '' : t), 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'] });
+      markers(){ numerals(N12.map(t => (t === '7' || t === '6' || t === '9') ? '' : t), 82, '#ffffff', 'SCCandy', 15, { face:'SCCandy', weight:700, colors:['#ff6b8b','#ffb347','#ffe66d','#7bd389','#5ec8f2','#a78bfa'], dimTo:0.6 });   // 8.38: dimTo — the numbers now dim as far as the 6, 7 and 9
         // 8.11: the 7 is a candy corn in the numeral's spot, its point at the centre (the reference photo's colours: a cream
         // point, an orange middle, a yellow base), rounded at the point and the corners, the back on the dial's own arc, the
         // bands blended softly, and a little shading across its width
@@ -7125,8 +7129,10 @@ const ClockStyles = (()=>{
     { id:'aurora', name:'Aurora', note:'The northern lights swirling in the dial',
       markers(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.42 + 0.2*T); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
         [['12', 0], ['3', 3], ['6', 6], ['9', 9]].forEach(([t, h]) => { const a = ang(h*30); text(t, cx + Math.cos(a)*82*k, cy + Math.sin(a)*82*k); }); },
-      hour(a){ at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T); g.lineWidth = 1.6*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
-      minute(a){ at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T); g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
+      hour(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T);   // 8.38: the hands don't dim
+        A = A0; g.lineWidth = 1.6*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
+      minute(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T);
+        A = A0; g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
       // 6.64: the second hand is a shooting star — an outlined five-point star riding just inside the rim, three gently
       // arced trails streaming behind it (following its orbit, staggered in length), fading out
       second(a){ const c = ['#d6fff0','#0f3a2a'], R = 91, N = 18;
@@ -9349,7 +9355,7 @@ const DIM_GAIN = {meridian: 0.53, station: 0.5, regent: 0.63, pebble: 0.53, bauh
 const NightDim = (()=>{
   const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;            // SKY: sky labels' share when dimmed (the sky itself goes to 20 %, see frame)
   // 6.62: the double-tap always works; the setting is now automatic dimming after a few minutes untouched at night
-  let enabled = true, auto = Store.get('autoDim', false) === true,   /* 7.29: off unless chosen */ autoMin = +Store.get('autoDimMin', 4) || 4, lastTouch = performance.now(), on = false, byAuto = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
+  let enabled = true, autoOff = false, auto = Store.get('autoDim', false) === true,   /* 7.29: off unless chosen */ autoMin = +Store.get('autoDimMin', 4) || 4, lastTouch = performance.now(), on = false, byAuto = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
   const night = ()=> State.sun && State.sun.alt < 0;
   function set(v, auto_ = false){ on = !!v; byAuto = on && auto_; if(on){ UI.sleep(); Tip.hide(true); } }   // 7.29: byAuto — dimmed by the timer, not by a double-tap   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
   function tap(e){
@@ -9357,7 +9363,8 @@ const NightDim = (()=>{
     const t = performance.now();
     if(last && t - last.t < DOUBLE_MS && Math.hypot(e.clientX - last.x, e.clientY - last.y) < DOUBLE_PX){
       last = null;
-      if(on) set(false); else if(night()) set(true);
+      if(on){ if(byAuto) autoOff = true; set(false); }   // 8.38: undimming what the timer dimmed turns auto-dim off for the rest of the night (or the session)
+      else if(night()){ autoOff = false; set(true); }      // …and a double-tap to dim returns it to its setting
       Tip.hide(true);
       return;
     }
@@ -9368,12 +9375,17 @@ const NightDim = (()=>{
   const busy = ()=>{ lastTouch = performance.now(); };
   addEventListener('pointermove', e => { if(e.pointerType === 'mouse') busy(); }, { capture:true, passive:true });
   addEventListener('wheel', busy, { capture:true, passive:true }); addEventListener('keydown', busy, { capture:true, passive:true });
-  document.addEventListener('visibilitychange', ()=>{ lastTouch = performance.now(); });
+  /* 8.38: coming back to the clock (to the foreground, or the screen waking) brightens a dimmed screen and starts the dim
+     timer afresh — whether it was dimmed before it left or the timer dimmed it while it was away */
+  const back = ()=>{ lastTouch = performance.now(); if(on) set(false); };
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') back(); else lastTouch = performance.now(); });
+  addEventListener('pageshow', back);
   function step(now){
     const dt = lastStep ? Math.max(0, Math.min(100, now - lastStep)) : 16; lastStep = now;   // 4.89: never negative
     const sun = State.sun;
     // 6.62: auto-dim — at night, after autoMin minutes without a touch (a touch restarts the wait; a double-tap brightens)
-    if(auto && !on && night() && now - lastTouch > autoMin*60000 && !(sun && sun.az < 180 && sun.alt >= -2)) set(true, true);
+    if(!night()) autoOff = false;                                      // 8.38: the night is over
+    if(auto && !autoOff && !on && night() && now - lastTouch > autoMin*60000 && !(sun && sun.az < 180 && sun.alt >= -2)) set(true, true);
     // dawn: in the morning (sun in the east) brighten over −10° → −2°, then switch off
     dawn = (sun && sun.az < 180) ? 1 - sstep(-10, -2, sun.alt) : 1;
     if(on && sun && sun.az < 180 && sun.alt >= -2) on = false;
@@ -9431,6 +9443,8 @@ const NightDim = (()=>{
     get d(){ return d; },
     /** multipliers for the sky overlay UI and the dial ink */
     get sky(){ return 1 - (1 - SKY)*d; },
+    /** 8.38: the alarm bells dim much further than the other sky labels (to 12 %) */
+    get bell(){ return 1 - 0.88*d; },
     get fading(){ return (on ? amt < 0.999 : amt > 0.001) || (held ? hold < 0.999 : hold > 0.001); },
     // 6.31: each face dims to the same low level — DIM_GAIN scales the 25 % per face, measured so the brightest marks of
     // every face land at about the same brightness in a dark room (Aviator's white lume was three times LED's)
@@ -9865,11 +9879,11 @@ const AlarmBell = (()=>{
     const yb = y + h*0.16;
     const shape = c => { bellPath(c, x, yb, h); c.moveTo(x + h*0.1, yb - h*0.06); c.arc(x, yb - h*0.06, h*0.1, 0, Math.PI*2);
       c.moveTo(x + h*0.06, yb - h*0.94); c.arc(x, yb - h*0.94, h*0.06, 0, Math.PI*2); };
-    ctx.save(); ctx.globalAlpha = (any ? 1 : u)*NightDim.sky; ctx.lineJoin = 'round';
+    ctx.save(); ctx.globalAlpha = (any ? 1 : u)*NightDim.bell; ctx.lineJoin = 'round';
     if(any){
       ctx.fillStyle = 'rgba(118,123,133,0.92)'; shape(ctx); ctx.fill();
-      if(u > 0.01){ ctx.globalAlpha = u*NightDim.sky; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.5)'; ctx.shadowBlur = 5*s;
-        shape(ctx); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = NightDim.sky; }
+      if(u > 0.01){ ctx.globalAlpha = u*NightDim.bell; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.5)'; ctx.shadowBlur = 5*s;
+        shape(ctx); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = NightDim.bell; }
     }
     ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.15*s); shape(ctx); ctx.stroke();
     ctx.restore();
@@ -9881,7 +9895,7 @@ const AlarmBell = (()=>{
       for(const al of Alarms.upcoming()){
         if(al.at - now > (d24 ? 1 : 2)*lap) continue;           // 5.34: further out (a date days away): no bell on the dial
         const far = al.at - now > lap;                       // 5.33: rings on the hour hand's second pass, not the next — grey instead of gold
-        ctx.globalAlpha = u*NightDim.sky;
+        ctx.globalAlpha = u*NightDim.bell;
         const w = Time.wall(st.loc.tz, al.at), deg = d24 ? (w.h*60 + w.m)/4 : ((w.h % 12) + w.m/60)*30, t = (deg - 90)*DEG;
         const bx = L.cx + Math.cos(t)*108*k, by = L.cy + Math.sin(t)*108*k + bh*0.47;   // the bell's middle on the point
         const sh = c => { bellPath(c, bx, by, bh); c.moveTo(bx + bh*0.1, by - bh*0.06); c.arc(bx, by - bh*0.06, bh*0.1, 0, Math.PI*2);
