@@ -64,6 +64,8 @@ _Pulled in from the wish list, Dec 22:_
 
 ## Built, waiting for Marco's device test (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
+- **8.53.** Anemometer drawn at 60% of its size.
+- **Item 2, not built yet.** Draft art for the passing plane is a small 3D model in `tools/plane_draft.js` (two views, mirrored for the other direction; lights placed per wing). Waiting for Marco's OK on the look.
 - **8.49, item 13.** Only stars brighter than magnitude 1.6 get a name on the sky, so 22 stars have cards (`STAR_FACTS`). The star's dot is tappable too, like a planet's. Distances from the HYG catalog, rounded. Diameters: Canopus, Betelgeuse, Antares, Deneb, Rigel, Aldebaran, Arcturus, Capella and Achernar were checked against web sources; the other 13 are from Claude's own knowledge and need a catalog check before release. Tested headless.
 - **8.50, item 3.** Windsock: hangs when calm, straight out at about 17 mph, points downwind relative to the way the sky faces. Hangs limp with no weather reading. Not in the style picker tiles. Tested headless with test-bench wind values.
 - **8.51, item 4.** Anemometer: still when calm, up to 2.5 turns a second. Not in the style picker tiles. Tested headless (stills only; motion not watched).
