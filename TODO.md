@@ -81,6 +81,8 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ## Queued, not built (wait for Marco's go; he may add more and batch them)
 - **42. Moon card: too much sun glow.** In the small Earth and Moon diagram on the Moon's card, the glow from the Sun on the left reaches far too far. Scale it back so it doesn't approach the Moon's orbit. (Added Dec 22, from an iPhone landscape screenshot.)
+- **43. Snow cover stops short of the screen edges (iPad).** In a snowstorm the twilight color shows as bands above and below the snow. Cover the whole screen; where that isn't possible (likely the system status bar), shift that color toward the snow so it doesn't clash. (Added Dec 22, iPad screenshot.)
+- **44. Repeating patterns in snow and rain on the glass.** Snow shows a repeated vertical wave, rain a repeated diagonal. Likely cause (from the source, not yet tested): the unevenness in `Glass` is a fixed sum of sine waves (`stepSnow` and `step`), so the same stripes build up every time. Replace with smooth random noise, new for each accumulation. (Added Dec 22.)
 
 ## Queue status (Dec 22)
 Nothing is left to build from this file: all 41 items are built (8.36–8.48) and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
