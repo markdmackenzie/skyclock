@@ -62,6 +62,8 @@ _Pulled in from the wish list, Dec 22:_
 
 19. **Data export** for exact Dec 10 prompt and word counts.
 
+20. **ISS tracker: landscape layout tweak.** Marco wants to adjust it; the changes are not yet defined. (Added Dec 22.)
+
 ## Built, waiting for Marco's device test (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
 - **8.53.** Anemometer drawn at 60% of its size.
