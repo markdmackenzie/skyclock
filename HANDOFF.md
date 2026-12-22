@@ -8,8 +8,8 @@ Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzi
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 22)
-- Branch `sandbox` is at **build 8.52**; `main` holds the docs. Local `main` and `sandbox` are kept in sync by merging **main into sandbox**.
-- **First-wave V1 items 13, 3, 4 are built** (8.49 star card, 8.50 windsock, 8.51 anemometer, 8.52 adjustments) and waiting for Marco's device test. Notes at the end of `V1-NEXT.md`. Still to build in the first wave: 2 (plane) and 7 (stopwatch, timers, world clock; mockups first).
+- Branch `sandbox` is at **build 8.53**; `main` holds the docs. Local `main` and `sandbox` are kept in sync by merging **main into sandbox**.
+- **First-wave V1 items 13, 3, 4 are built** (8.49 star card, 8.50 windsock, 8.51 anemometer, 8.52 and 8.53 adjustments) and waiting for Marco's device test. Notes at the end of `V1-NEXT.md`. Still to build in the first wave: 2 (plane; draft art in `tools/plane_draft.js`, waiting for his OK) and 7 (stopwatch, timers, world clock; mockups first).
 - **All 41 queued to-dos are built** (8.36–8.48) and waiting for Marco's single big device test. Details, judgment calls and untested points: `TODO.md`, "Built, waiting for Marco's device test". Per-build release text: `changes.json`.
 - A draft email of his device-test checklist for 8.30–8.35 was given to him on Dec 22. A draft email of his device-test checklist (for 8.36–8.48) was produced on Dec 22 11:10 a.m.; the same list can be rebuilt from `changes.json`.
 - Marco has **not tested as he goes** (his decision). When he says the to-dos are done, he wants **one checklist he can email to himself**; build it from the "Built, waiting" entries and `changes.json`.
@@ -40,7 +40,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1797968392-094d`** (build 8.52). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1797969503-d440`** (build 8.53). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
