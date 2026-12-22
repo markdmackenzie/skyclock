@@ -1131,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.57 · 2026-12-22';
+const BUILD = '8.58 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9175,7 +9175,7 @@ const EmPage = (()=>{
   /** the little picture in the Moon's card: the pair from above, the Sun to the left */
   function svg(t){
     const mo = Sky.moonGeoEq(t), W = PREVIEW.W, H = PREVIEW.H, cx = W/2, cy = H/2, Ro = 32, a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - Math.sin(a)*Ro, id = 'emg';   // 7.26: fixed id
-    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The Earth and Moon from above"><defs><radialGradient id="${id}" cx="0" cy="0.5" r="0.6"><stop offset="0" stop-color="rgba(255,205,130,0.35)"/><stop offset="1" stop-color="rgba(255,190,110,0)"/></radialGradient></defs>`
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The Earth and Moon from above"><defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="${cy}" r="${cx - Ro - 8}"><stop offset="0" stop-color="rgba(255,205,130,0.35)"/><stop offset="1" stop-color="rgba(255,190,110,0)"/></radialGradient></defs>`
       + `<rect width="${W}" height="${H}" rx="8" fill="#0a1222"/><rect width="${W}" height="${H}" rx="8" fill="url(#${id})"/>`
       + `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="${ORBIT_INK}" stroke-width="${ORBIT_W}"/>`
       + `<circle cx="${cx}" cy="${cy}" r="9" fill="#2c4a7a"/><path d="M${cx} ${cy - 9}A9 9 0 0 0 ${cx} ${cy + 9}Z" fill="#6c9ff0"/>`
@@ -12425,7 +12425,22 @@ const Glass = (()=>{
     if(old && ow > 0 && (ow !== w || oh !== h)) setTimeout(()=> wipe(1), 350);   // 5.71: after turning the phone, a fresh wipe
     if(!mx){ mx = mk(); mg = mx.getContext('2d'); smx = mk(); smg = smx.getContext('2d'); } mx.width = w; mx.height = h; img = mg.createImageData(w, h);
     smx.width = w; smx.height = h; simg = smg.createImageData(w, h);
+    reseed();
   }
+  /* 8.58: how unevenly water and snow build: smooth random noise (-1 … 1), a value for each cell, new for each storm and after
+     each wipe. It used to be a few fixed sine waves, which piled up into the same stripes every time. */
+  let nzW = null, nzS = null;
+  function noise(){
+    const out = new Float32Array(gw*gh);
+    for(const [step2, amp] of [[14, 0.95], [6, 0.55]]){
+      const nx = Math.ceil(gw/step2) + 2, ny = Math.ceil(gh/step2) + 2, v = Float32Array.from({ length: nx*ny }, () => Math.random()*2 - 1), ox = Math.random(), oy = Math.random();
+      for(let y = 0; y < gh; y++){ const fy = y/step2 + oy, y0 = fy | 0, ty = fy - y0, sy = ty*ty*(3 - 2*ty);
+        for(let x = 0; x < gw; x++){ const fx = x/step2 + ox, x0 = fx | 0, tx = fx - x0, sx = tx*tx*(3 - 2*tx), i = y0*nx + x0;
+          out[y*gw + x] += amp*((v[i]*(1 - sx) + v[i + 1]*sx)*(1 - sy) + (v[i + nx]*(1 - sx) + v[i + nx + 1]*sx)*sy); } } }
+    for(let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, out[i]));
+    return out;
+  }
+  const reseed = ()=>{ nzW = noise(); nzS = noise(); };
   const at = (x, y) => { const i = Math.floor(y/CELL)*gw + Math.floor(x/CELL); return i >= 0 && i < wet.length ? i : -1; };
   /** how hard it's raining on the glass now: 0 … ~1.5 */
   function rainRate(){
@@ -12452,10 +12467,10 @@ const Glass = (()=>{
     const g = q.createRadialGradient(m, m, 0, m, m, m*0.4); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     q.fillStyle = g; q.beginPath(); q.arc(m, m, m*0.4, 0, Math.PI*2); q.fill(); return c; })();
   // packed snow: white with a fine grain and faint blue-grey shadows, tiled
-  const snowTex = (()=>{ const S = 128, c = mk(); c.width = c.height = S; const q = c.getContext('2d');
+  const snowTex = (()=>{ const S = 256, c = mk(); c.width = c.height = S; const q = c.getContext('2d');
     q.fillStyle = 'rgb(244,247,252)'; q.fillRect(0, 0, S, S);
     let seed = 11; const rnd = ()=> (seed = (seed*16807) % 2147483647)/2147483647;
-    for(let i = 0; i < 900; i++){ const x = rnd()*S, y = rnd()*S, r = 0.4 + rnd()*1.6, sh = rnd() < 0.5;
+    for(let i = 0; i < 3600; i++){ const x = rnd()*S, y = rnd()*S, r = 0.4 + rnd()*1.6, sh = rnd() < 0.5;
       q.fillStyle = sh ? `rgba(160,175,200,${(0.08 + rnd()*0.14).toFixed(2)})` : `rgba(255,255,255,${(0.5 + rnd()*0.5).toFixed(2)})`;
       for(const dx of [-S, 0, S]) for(const dy of [-S, 0, S]){ q.beginPath(); q.arc(x + dx, y + dy, r, 0, Math.PI*2); q.fill(); } }
     return c; })();
@@ -12467,6 +12482,7 @@ const Glass = (()=>{
   function stepSnow(dt){
     const S = snowRate(), W = L.w, H = L.h;
     if(S > 0){
+      if(cold === 0 && maxSnow === 0) reseed();   // a new storm
       cold = Math.min(1, cold + dt*S/90);
       const area = Math.min(1.4, (W*H)/(390*700)), size = 0.9 + 2.8*Math.min(1.3, S);          // lighter snow, smaller flakes
       let n = dt*S*22*area;
@@ -12479,7 +12495,7 @@ const Glass = (()=>{
       // the cover: builds with the cold, faster low on the glass, piled at the very bottom
       const k = dt*S*0.0032*cold*cold;   // (heavy snow: thickest after some four minutes)
       for(let y = 0; y < gh; y++){ const fy = (y + 0.5)/gh, wgt = 0.3 + 0.9*Math.pow(fy, 1.6) + (fy > 0.93 ? 3.5*(fy - 0.93)/0.07 : 0);
-        for(let x = 0; x < gw; x++){ const i = y*gw + x; sn[i] = Math.min(1, sn[i] + k*wgt*(0.9 + 0.12*Math.sin(x*0.31 + Math.sin(y*0.17)*2.1) + 0.08*Math.sin(y*0.23 - x*0.11))); } }   // gently uneven, no stripes
+        for(let x = 0; x < gw; x++){ const i = y*gw + x; sn[i] = Math.min(1, sn[i] + k*wgt*(0.9 + 0.22*nzS[i])); } }   // gently uneven
       // it settles: heavy cover creeps down a little
       for(let y = gh - 2; y >= 0; y--) for(let x = 0; x < gw; x++){ const i = y*gw + x, j = i + gw; if(sn[i] > 0.55 && sn[j] < 1){ const m = Math.min(sn[i] - 0.55, 1 - sn[j], dt*0.01); sn[i] -= m; sn[j] += m; } }
     } else {
@@ -12499,7 +12515,7 @@ const Glass = (()=>{
     if(R > 0){
       // wetting: about 90 % wet after ~150 s of steady rain (more in a downpour, less in drizzle)
       const k = 1 - Math.pow(1 - 0.024, dt*R);   // 5.59: thicker sooner (~90 % in about 95 s of steady rain)
-      for(let i = 0; i < wet.length; i++){ const x = i % gw, y = (i/gw) | 0; wet[i] += (1 - wet[i])*k*(0.8 + 0.2*Math.sin(x*0.7 + y*0.31) + 0.15*Math.sin(y*0.53 - x*0.23)); }   // a little uneven (smooth)
+      for(let i = 0; i < wet.length; i++) wet[i] += (1 - wet[i])*k*(0.8 + 0.35*nzW[i]);   // a little uneven (smooth)
       // new drops: more as it rains harder, fewer once the glass is crowded
       // 5.59: like a windshield — a dense crowd of drops of every size, each landing with a little splash of droplets
       const area = Math.min(1.4, (L.w*L.h)/(390*700)), want = Math.min(520, 120 + 280*R)*area*(1 - 0.2*Perf.level);   // 5.72: capped — big screens get a few more drops, not 5×
@@ -12562,7 +12578,7 @@ const Glass = (()=>{
       // the end of a stroke: throw the load off
       const atEnd = (el >= SW && !wiper.thrown1) || t >= 1;
       if(atEnd){ if(el >= SW) wiper.thrown1 = true; throwOff(wiper, a); }
-      if(t >= 1) wiper = null;
+      if(t >= 1){ wiper = null; reseed(); }
     }
     const Sn = stepSnow(dt);
     maxWet = 0; for(let i = 0; i < wet.length; i++) if(wet[i] > maxWet) maxWet = wet[i];
@@ -12719,7 +12735,10 @@ const Glass = (()=>{
     if(Float.justDragged) return;                              // 8.45: a drag of the clock isn't a wipe
     if(Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.7 && dt < 1500) wipe(dx > 0 ? 1 : -1); }, { passive: true, capture: true });
   window.addEventListener('pointercancel', ()=>{ sw = null; }, { capture: true });
-  return { draw, wipe, /** test hook: coat the glass (0–1 water, 0–1 snow) */ _coat(w, sv){ grid(); if(wet) wet.fill(w); if(sn) sn.fill(sv); maxWet = w; maxSnow = sv; },
+  return { draw, wipe,
+    /** 8.58: how solid the snow is along the bottom edge (0 … 1) */
+    get bottomSnow(){ if(!sn || !gw || maxSnow < 0.01) return 0; let a = 0; for(let i = (gh - 1)*gw; i < gh*gw; i++) a += Math.min(1, sn[i]*1.15); return a/gw*Math.max(0, 1 - 2*NightDim.d); },
+    /** test hook: coat the glass (0–1 water, 0–1 snow) */ _coat(w, sv){ grid(); if(wet) wet.fill(w); if(sn) sn.fill(sv); maxWet = w; maxSnow = sv; },
     get on(){ return on; }, set(v){ on = !!v; Store.set('glassRain', on); Render.kick(); },
     /** test hook: make the glass this wet (0…1) with a scatter of beads */
     soak(v = 0.85, n = 420){ grid(); wet.fill(v); for(let i = 0; i < n; i++) beads.push(newBead(Math.random()*L.w, Math.random()*L.h, 0.8 + Math.pow(Math.random(), 2.4)*6.2)); Render.kick(); },
@@ -13380,7 +13399,11 @@ const Bg = (()=>{
   let at = 0, key = '', simAt = 0, pageCol = '', skyCol = '', topCol = '';   // 8.33: topCol = the sky at the top of the canvas (the test bench's top band)
   /* 6.04: any strip the browser shows below the page matches what sits above it: the info panel's colour while the panel is up
      (portrait), otherwise the bottom of the sky */
-  function pageBg(){ const col = (L.landscape || document.body.classList.contains('side-closed')) ? skyCol : '#070c18';
+  function pageBg(){ const sky = (L.landscape || document.body.classList.contains('side-closed'));
+    let col = sky ? skyCol : '#070c18';
+    // 8.58: where the screen is larger than the canvas (iPad), that strip whitens with the snow lying next to it
+    const a = sky && col && typeof Glass !== 'undefined' ? Glass.bottomSnow : 0;
+    if(a > 0.02){ const c0 = col.match(/\d+/g).map(Number); col = `rgb(${[244,247,252].map((v, i) => Math.round(c0[i] + (v - c0[i])*a)).join(',')})`; }
     if(col && col !== pageCol){ pageCol = col; document.documentElement.style.backgroundColor = col; document.body.style.backgroundColor = col; } }
   setInterval(pageBg, 200);
   return {

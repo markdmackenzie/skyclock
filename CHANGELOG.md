@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.58**
+- Snow and rain build up on the glass in random patches, without repeating stripes.
+- The screen's edge beyond the sky whitens as the snow builds.
+- Moon card: a smaller Sun glow, clear of the Moon's orbit.
+
 **8.57**
 - ISS tracker, passes tab: a larger message across the globe says to tap a location, and stays until you do.
 

@@ -6,6 +6,14 @@
 "summary": "",
 "builds": [
 {
+"build": "8.58",
+"items": [
+"Snow and rain build up on the glass in random patches, without repeating stripes.",
+"The screen's edge beyond the sky whitens as the snow builds.",
+"Moon card: a smaller Sun glow, clear of the Moon's orbit."
+]
+},
+{
 "build": "8.57",
 "items": [
 "ISS tracker, passes tab: a larger message across the globe says to tap a location, and stays until you do."
