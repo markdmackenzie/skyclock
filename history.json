@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.54",
+"items": [
+"Aviator clock: an airliner crosses the sky every 15 minutes, going away or coming closer. The second hand's jet waits for it if their paths would cross. Long-press the clock's center and choose Airplane to see it any time."
+]
+},
+{
 "build": "8.53",
 "items": [
 "Minutes clock: the anemometer is smaller, about 60% of its size."
