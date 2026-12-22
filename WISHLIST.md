@@ -25,9 +25,6 @@ _Started 2026-12-16 (build 8.01) by merging the old backlog, design doc roadmap 
 - **Meteor shower preview** in the test bench (e.g. "Preview the Geminids") — was in the first bench, taken out.
 - **Reduced-motion** support.
 
-## Time tools
-- **Stopwatch, timers and a world clock (Marco, Dec 22):** stopwatches and timers, and a way to look at favorite places and their times, matching the World Clock in the iPhone Clock app. The world clock list is the same list as the favorites in the location picker. (The clock-drift item in `TODO.md` already plans for timer and stopwatch icons beside the clock.)
-
 ## Platforms
 - **iPad** (first of the ambient screens).
 - **Android app** (Capacitor): AlarmManager, full-screen alarm, re-register after reboot; widgets.

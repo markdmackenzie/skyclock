@@ -50,10 +50,11 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **22. 10-day forecast: rain vs snow.** Snow days now look like rain days (cloud with small dots). If it's actually snowing, replace the cloud with a snowflake. For flurries, keep the cloud but make the snow dots larger than raindrops. On the right, where a raindrop with the % chance shows, use the most severe precipitation that day: raindrop for rain, snowflake for heavy snow, several small snowflakes for flurries. The right icon reinforces what the left shows.
 - **10. ISS preview size.** The info panel's ISS preview (live, not static) matches the other three trackers' preview size. Use the shared size value so they can't drift apart.
 
-### Batch 7 — Location picker and lists (4)
+### Batch 7 — Location picker and lists (5)
 - **18. Alarm list and favorites list work the same way.** Swipe left or long press an item to get a delete icon and a reorder icon.
 - **20. Location picker panel.** Remove the 10-day forecast (not needed there, takes too much space). In portrait, make the globe bigger.
 - **5. Picker tray.** The third button (a circle with a dot) uses the three-quarter circular-arrow reset icon used elsewhere.
+- **41. Lakes: smaller lakes in the location picker's detailed tiles.** `tools/add_lakes.py` carves Natural Earth 1:10m lakes into the detailed tiles (`coast/a`, `coast/b`) at 300 km² and above, and into the land mask at 4,000 km² and above. Marco wants the cutoff lowered until Lake Washington (about 87 km²) and Lake Sammamish (about 20 km²) show, then to judge whether the level of detail and the drawing cost are right. Tiles load on demand, so size isn't the concern; draw and parse time on a phone is. Needs a lake source that has lakes that small (Natural Earth 1:10m may stop short of them). Measure tile size and draw time before and after.
 - **39. Zoom-control cursors (picker part).** A pointing-hand cursor on the zoom controls in the location picker (and the Solar System tracker, see Batch 8). Some controls now show an open hand, some a pointing hand and some the default arrow.
 
 ### Batch 8 — Solar System and Jupiter trackers (6)
@@ -65,7 +66,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ### Batch 9 — Clock face layout and overlays (5)
 - **8. Portrait: center the clock on the full screen,** not on the canvas below the status bar. Landscape stays as it is. Check what the earlier fix changed.
-- **6. Alarm bells** just outside the dial are **50% larger when labels show** (revised Dec 22 from 60%; confirm). Check for collisions with numerals and labels.
+- **6. Alarm bell: 50% larger, all four states the same size.** The bell just outside the dial is about 50% larger than now in every state: none (no alarms, labels off), outline (no alarms, labels on), filled gray (alarms set, labels off), filled gold (alarms set, labels on). Keep the four states as they are. Check for collisions with numerals and labels.
 - **7. Twilight text box.** A box behind the location, temperature and alarm-time text during twilight only, like the digital-time box under the sundial clock. It fades in and out with the sky color change and fits the text. Nudge the tap-to-show globe up a few pixels so it clears the text with or without the box.
 - **28. Watermark vs labels.** Don't fade the watermark in when a label is in its way. If it's showing and a tap brings up labels that would collide with it, fade it out until there's room again.
 - **15. Galilean moons beside Jupiter** on the clock face. Io, Europa, Ganymede and Callisto as small dots at real positions, spacing about two thirds of the info panel preview's, no labels, shown and hidden with Jupiter, passing in front of or behind it.
@@ -79,12 +80,10 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ### Batch 11 — ISS and Earth–Moon trackers (2, large)
 - **14. ISS passes view.** A fourth tab (simple calendar icon) in the ISS tracker. No ISS path or dot. On opening, the message "Tap anywhere on the globe to see a list of upcoming ISS passes." shows about 8 seconds and fades; any tap hides it. Tapping the globe or map anywhere (land or sea) drops a yellow dot with a white ring (not red) and opens a panel like the one for tapping the ISS on the clock face: the next up to 5 visible passes, in the tapped place's local time, with the line "All times are local." and an X that closes the panel and removes the dot. Fewer than 5: show what's found with a line saying so. Selecting this tab stops a running time-lapse and hides the time-lapse interface; it shows only on the other three tabs. Uses the tracker's existing orbit data (no new network request). Replaces the wish-list line about ISS passes.
-- **36. Earth–Moon tracker: north view of the moon,** looking down, drawn from NASA's drawing instructions. _Open: which NASA instructions or source? Ask Marco._
+- **36. Earth–Moon tracker: north view of the moon,** looking down from above the Moon's north pole. The moon art comes from NASA's CGI Moon Kit color map (https://svs.gsfc.nasa.gov/4720; LRO camera). The map embedded in the app covers only the near side (longitude −105° to +105°), so a view from the north needs the full map. _Blocked: the sandbox can't reach svs.gsfc.nasa.gov. Marco to attach `lroc_color_2k.jpg` from that page, or allow the host._
 
 ## Open questions
-- **Item 6:** 50% when labels show, replacing the earlier 60%? Confirm before building.
-- **Item 36:** the NASA source for the moon's north view.
-- **Sandbox build link** (see below).
+- **Item 36:** needs the full moon map file (see above).
 
-## Sandbox build link (proposal, not yet agreed)
-With publishing off, a build would be committed to a branch other than main and offered as a link. The tracker pages need network access for weather and ISS data, which a sandboxed page may block (the CSP `fetch()` limit). So the sandbox link is good for layout and look, not live data. Marco to confirm the delivery method.
+## Sandbox builds (agreed Dec 22)
+Builds are committed to a branch other than main and delivered as a sandbox link. Not publishing keeps cost down. A sandboxed page may block weather and ISS network fetches (the CSP `fetch()` limit), so it shows layout and look, not live data. When Marco needs the full behavior he asks for a publish.
