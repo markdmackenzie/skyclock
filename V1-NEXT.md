@@ -1,6 +1,6 @@
 # Sky Clock — V1 items built after the to-dos
 
-_Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches. The others: `TODO.md` (queued fixes, in batches) and `WISHLIST.md` (triage later). Nothing here gets built until Marco says go. Publishing is off unless Marco asks (see TODO.md)._
+_Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 41 of those are now built and waiting for Marco's device test). Items 1–7 were here first; items 8–19 were pulled in from the wish list on Dec 22 (Marco's triage). Items marked **needs definition** need Marco's input before any work. The others: `TODO.md` (queued fixes, in batches) and `WISHLIST.md` (triage later). Nothing here gets built until Marco says go. Publishing is off unless Marco asks (see TODO.md)._
 
 1. **Immersive test bench, full screen** (built alone). Marco wanted design ideas from Claude first.
    - Only the clock face, the date and time, and a TEST BENCH label are visible. The label is always present, playing or paused, perhaps in a small semi-transparent box over the sky.
@@ -25,3 +25,29 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches. The 
 6. **Cursor scrub across the app.** Check every control and make cursor changes consistent (pointing hand, open hand and default arrow are mixed now). The zoom-control cursors are fixed earlier in `TODO.md` item 39.
 
 7. **Stopwatch, timers and a world clock** (moved from the wish list Dec 22). Stopwatches and timers, and a way to look at favorite places and their times, matching the World Clock in the iPhone Clock app. The world clock list is the same list as the favorites in the location picker. TODO item 23 (floating clock) already plans for timer and stopwatch icons beside the clock.
+
+_Pulled in from the wish list, Dec 22:_
+
+8. **Style pass.** One look and one shared component for pop-up menus (the vertical lists, some scrollable), then the other control families. Do it with the UI consistency audit from 7.86 (~70 findings, 19 style rules, 12 decisions; project doc claude/sky-clock-ui-consistency.md). Suggested timing: after the native-app work, before the App Store screenshots. **Needs definition.**
+
+9. **Alarms and time zones.** Alarms already use floating local time (a noon alarm set in Seattle rings at noon in Boston; 5.85). Open: (a) the native app re-schedules dated alarms on app open and on a time-change notification (required for V1, see the release plan); (b) the alarm screen says "Rings at 12:00 PM your phone's time — 3:00 PM in Boston" when the clock shows another zone, plus a line in About; (c) optionally pin an alarm to a city's time. **Needs definition.**
+
+10. **About page cleanup, with a Credits section.** V1 must add a Credits section to About (release plan, item 3); do both in one pass. **Needs Marco's goals:** length, order, tone, what to cut.
+
+11. **Refactor the Solar System tracker.** Four views is too many. Marco has ideas; go into detail when the time comes. **Needs definition.**
+
+12. **Replace the time-travel thumbwheels.** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
+
+13. **Tap a star's name for an info overlay.** Planets open an info panel when you tap their names, but stars like Sirius do nothing, and people don't know the difference. Wanted: tap a star name, get an overlay with minimal information. **What to show needs definition.**
+
+14. **iPad** (first of the ambient screens).
+
+15. **Android app** (Capacitor): AlarmManager, full-screen alarm, re-register after reboot.
+
+16. **Performance pass.** Glass rework; Safari composite slow paths; skip redrawing still ink; slower background repaint.
+
+17. **Finish the consolidation pass.** Open items in project doc claude/sky-clock-consolidation-audit.md (network: shared forecast fetch, one geolocation flow; medium risk: one rise/set solver, Escape/overlay stack, shared orthographic projection, label placer, glow helper; low-value helpers), then a second independent audit of the cleaned code.
+
+18. **Update the "Sky Clock: app description" doc** (it still describes 5.98).
+
+19. **Data export** for exact Dec 10 prompt and word counts.
