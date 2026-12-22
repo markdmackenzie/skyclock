@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.56**
+- The Aviator's passing airliner flies 30% faster.
+
 **8.55**
 - The Aviator's passing airliner flies four times as fast, and picks a path clear of the second-hand plane.
 
