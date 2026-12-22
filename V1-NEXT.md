@@ -14,7 +14,7 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 
    - The date and time always show.
    - The sky runs edge to edge, with no mismatched top or bottom banners. The clock fills the screen without colliding with the status bar or the home indicator.
 
-2. **Aviator clock: cruising plane every 15 minutes.** (Changed from 5, Dec 22.)
+2. **Aviator clock: cruising plane every 15 minutes.** **Built 8.54; see below.** (Changed from 5, Dec 22.)
    - When the second hand passes 3, every 15 minutes, a plane crosses the screen as seen from just above its plane of travel, left to right or right to left, with very little change in altitude. It moves from deep foreground into the far distance, or from the far distance toward the viewer, sometimes vanishing in the distance. One of the four variations at random each time.
    - The topmost point of its path is between 15% and 35% of the way down the screen.
    - If it's on a collision course with the second-hand plane, the second-hand plane slows to a stop, lets it pass, then speeds up to double speed to catch up to where it should be, easing back to normal.
@@ -65,7 +65,7 @@ _Pulled in from the wish list, Dec 22:_
 ## Built, waiting for Marco's device test (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
 - **8.53.** Anemometer drawn at 60% of its size.
-- **Item 2, not built yet.** Draft art for the passing plane is a small 3D model in `tools/plane_draft.js` (two views, mirrored for the other direction; lights placed per wing). Marco (Dec 22): heading 25° off straight away (0° = flying straight into the screen); coming closer is 25° off straight toward the viewer (yaw 155°), camera 13° above. Waiting for his OK on the redraw.
+- **8.54, item 2.** Every 15 minutes at second 15 (`CruisePlane`): a 3-D-drawn airliner, four variations at random, heading 25° off the line of sight, camera 6.5° above, 22 s crossing, top of its path 15–35% down; half fade out in the distance, half leave the screen. The second-hand jet waits and catches up if they would meet (can wait up to about 20 s). Not while dimmed, during test-bench playback, or with Animations off. Long-press menu has Airplane (Aviator only). Tested headless with stills.
 - **8.49, item 13.** Only stars brighter than magnitude 1.6 get a name on the sky, so 22 stars have cards (`STAR_FACTS`). The star's dot is tappable too, like a planet's. Distances from the HYG catalog, rounded. Diameters: Canopus, Betelgeuse, Antares, Deneb, Rigel, Aldebaran, Arcturus, Capella and Achernar were checked against web sources; the other 13 are from Claude's own knowledge and need a catalog check before release. Tested headless.
 - **8.50, item 3.** Windsock: hangs when calm, straight out at about 17 mph, points downwind relative to the way the sky faces. Hangs limp with no weather reading. Not in the style picker tiles. Tested headless with test-bench wind values.
 - **8.51, item 4.** Anemometer: still when calm, up to 2.5 turns a second. Not in the style picker tiles. Tested headless (stills only; motion not watched).
