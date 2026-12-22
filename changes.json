@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.49",
+    "items": [
+      "Tap a bright star, or its name, for its card: constellation, magnitude, distance, diameter, and a drawing of the star beside the Sun to scale."
+    ]
+  },
+  {
     "build": "8.48",
     "items": [
       "Earth–Moon tracker: in the Southern Hemisphere (view from above the South Pole) the small Moon is now the Moon as seen from below its south pole, in the same way, turning once per orbit with one face toward the Earth."

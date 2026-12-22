@@ -1131,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.48 · 2026-12-22';
+const BUILD = '8.49 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3226,6 +3226,15 @@ const LabelLayer = (()=>{
   };
 })();
 
+/** 8.49: facts for the stars whose names show on the sky (brighter than magnitude 1.6): [light-years, diameter in Suns].
+    Distances: HYG catalog (Hipparcos), rounded. Diameters are approximate; double stars give the main star. */
+const STAR_FACTS = {
+  'Sirius':[8.6, 1.7], 'Canopus':[310, 71], 'Arcturus':[37, 25], 'Rigil Kent':[4.3, 1.2], 'Vega':[25, 2.5],
+  'Capella':[43, 12], 'Rigel':[860, 79], 'Procyon':[11, 2.0], 'Achernar':[140, 8], 'Betelgeuse':[500, 760],
+  'Hadar':[390, 9], 'Altair':[17, 1.8], 'Aldebaran':[67, 45], 'Antares':[550, 680], 'Spica':[250, 7.5],
+  'Pollux':[34, 9], 'Fomalhaut':[25, 1.8], 'Mimosa':[280, 8.4], 'Deneb':[1400, 200], 'Acrux':[320, 7.8],
+  'Regulus':[79, 3.8], 'Adhara':[410, 14]
+};
 function drawStars(st, mode){                                // 5.83: mode 'still' | 'twinkle' (low stars) | all
   const dark = Sim.showAll ? 1 : skyDarkness(st.sun.alt);
   if(dark <= 0) return;
@@ -3248,7 +3257,7 @@ function drawStars(st, mode){                                // 5.83: mode 'stil
     ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
     if(s.name && s.mag < 1.6 && dark > 0.5)
       LabelLayer.add({ text:s.name, x:p.x, y:p.y, r, off:r + 4*sc, size:9*sc, color:`rgba(200,210,235,${0.45*dark})`,
-                       prio: 100 + s.mag, optional:true });
+                       prio: 100 + s.mag, optional:true, body: STAR_FACTS[s.name] ? 'star:' + s.name : undefined });
   });
   ctx.restore();
 }
@@ -5501,6 +5510,22 @@ const AstroPanel = (()=>{
   /* Daily cache: next planet events (scan ~800 days) */
   let evKey = '', events = {};
 
+  /** 8.49: the card for a tapped star */
+  function starCard(name){
+    const [ra, dec, mag, bv] = STARS.find(q => q[4] === name), [ly, d] = STAR_FACTS[name];
+    const col = Color.css(bvColor(bv), 1), metric = Units.metric();
+    const sig2 = v => Number(v.toPrecision(2)).toLocaleString('en-US');
+    const far = d*(metric ? 1391400 : 864600), farTxt = (far >= 1e6 ? sig2(far/1e6) + ' million ' : sig2(far) + ' ') + (metric ? 'km' : 'miles');
+    const times = d < 10 ? d.toFixed(1) : d.toLocaleString('en-US');
+    const R = 40, sunR = Math.max(0.6, R/d), lbl = (x, t) => `<text x="${x}" y="98" text-anchor="middle" font-size="12" fill="currentColor">${t}</text>`;
+    const pic = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="${col}"/></svg>`;
+    const scale = `<svg viewBox="0 0 220 102" width="220" height="102" role="img" aria-label="${esc(name)} and the Sun, drawn to scale" style="display:block;margin:10px auto 0"><circle cx="70" cy="44" r="${R}" fill="${col}"/><circle cx="170" cy="${(84 - sunR).toFixed(2)}" r="${sunR.toFixed(2)}" fill="#ffd257"/>${lbl(70, esc(name))}${lbl(170, 'Sun')}</svg>`;
+    // the constellation, from the catalog's J2000 position
+    return hdr(pic, name, `Star · in ${Constellation.of(ra, dec, 946728000000)}`)
+      + grid([['Magnitude', num(mag, 1), 'Distance', `${ly < 10 ? ly.toFixed(1) : ly.toLocaleString('en-US')} light-years`],
+              ['Diameter', `about ${farTxt} – ${times} × the Sun`]]) + scale;
+  }
+
   /** Renders every body into the panel, or — with `only` — one body into `target` (the tap popup). */
   function render(st, target, only){
     const { loc } = st, tz = loc.tz, now = st.now, d = st.day;
@@ -5553,6 +5578,8 @@ const AstroPanel = (()=>{
         ['Next new', nextNew ? fdate(nextNew.t) : '—', 'Next full', nextFull ? fdate(nextFull.t) : '—'],
         ['Distance', fmtDistance(mo.distKm)] ]) + `<div class="emStrip" role="button" tabindex="0" aria-label="Earth and Moon tracker">${EmPage.svg(now)}</div><div class="issMapHint">Tap for the Earth and Moon tracker</div>`));   // 6.96
     }
+    // ── 8.49: a named star
+    if(only && only.startsWith('star:')) parts.push(sec(starCard(only.slice(5))));
     // ── Planets
     for(const pl of st.sky.planets){
       if(only && only !== pl.name) continue;
@@ -5718,6 +5745,10 @@ const BodyPopup = (()=>{
     if(mo && mo.alt > -2) add('moon', apparentXY(mo.alt, mo.az, st), sunRadiusPx()*mo.semiDiam/SUN_SEMI_DIAM);
     for(const pl of st.sky.planets) if(pl.alt > -1)
       add(pl.name, apparentXY(pl.alt, pl.az, st), Math.max(2.2, PLANET_DISC[pl.name]*BODY_BASE_R()));
+    // 8.49: the named stars, when they're dark enough to be drawn with a name
+    const dark = Sim.showAll ? 1 : skyDarkness(st.sun.alt);
+    if(dark > 0.5) for(const s of st.sky.stars) if(s.alt > -1 && s.mag < 1.6 && STAR_FACTS[s.name])
+      add('star:' + s.name, apparentXY(s.alt, s.az, st), Math.max(0.45, (4.6 - s.mag)*0.42)*bodyScale());
     const iss = ISS.screen; if(iss) out.push({ name:'iss', x:iss.x, y:iss.y, r:iss.r });          // 4.44
     for(const o of Starlink.screens) out.push(o);
     return out;
