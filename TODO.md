@@ -45,7 +45,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **22. 10-day forecast: rain vs snow.** Snow days now look like rain days (cloud with small dots). If it's actually snowing, replace the cloud with a snowflake. For flurries, keep the cloud but make the snow dots larger than raindrops. On the right, where a raindrop with the % chance shows, use the most severe precipitation that day: raindrop for rain, snowflake for heavy snow, several small snowflakes for flurries. The right icon reinforces what the left shows.
 - **10. ISS preview size.** The info panel's ISS preview (live, not static) matches the other three trackers' preview size. Use the shared size value so they can't drift apart.
 
-### Batch 7 — Location picker and lists (5)
+### Batch 7 — Location picker and lists: BUILT in 8.42 (see "Built, waiting for Marco's device test")
 - **18. Alarm list and favorites list work the same way.** Swipe left or long press an item to get a delete icon and a reorder icon.
 - **20. Location picker panel.** Remove the 10-day forecast (not needed there, takes too much space). In portrait, make the globe bigger.
 - **5. Picker tray.** The third button (a circle with a dot) uses the three-quarter circular-arrow reset icon used elsewhere.
@@ -95,6 +95,9 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **8.41** (branch `sandbox`; not published to main): items 19, 21, 22, 10.
   - 19: "Live weather on the clock" switch above the forecast, same setting as Settings (relabelled "Live weather on clock"). 22: snow day = snowflake, flurries = cloud with big dots, right icon by most severe kind (drop / snowflake / three small flakes); by weather code only. 10: ISS map is now 220×86 like the solar system and Earth–Moon previews, from one shared `PREVIEW` value; the Jupiter strip (320×60) is not on it.
   - **21 was a guess:** I read "info weather settings panel" as the side panel (INFO + WEATHER / SETTINGS) and lined its X up with the cards' right edge (it stuck out 6 px). Marco to confirm that is the panel he meant.
+- **8.42** (branch `sandbox`; not published to main): items 18, 20, 5, 41, 39 (picker part).
+  - 18: alarm list edit mode by swipe-left or long press (grip to reorder, − to delete, Done); favorites list also starts editing on a swipe left. Tested headless with the mouse (swipe, drag reorder, delete, long press). 20: no forecast in the picker; portrait globe 72 % until the divider is dragged. 5: tray's third button uses the reset arrow. 39: pointing hand over every tray button (the Solar System tracker's cursors are in batch 8).
+  - 41: `tools/add_small_lakes.py` adds lakes of 20–300 km² to `coast/b` from Natural Earth's main, north_america and europe 1:10m files (2,385 lakes, 83k vertices); detailed tiles 5.07 → 5.59 MB, largest tile 160 → 177 KB; picker frames in headless Chrome no slower than before. Lake Washington is in the data and draws (a thin sliver under the Seattle dot at the 36× maximum); **Lake Sammamish is not in Natural Earth**, so it needs another source.
 
 ## Open questions
 - **Item 36:** needs the full moon map file (see above).
