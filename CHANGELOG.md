@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.52**
+- The windsock and anemometer stand beside the hub, across the dial from the hour hand, and fade over when it passes 12 or 6.
+- Anemometer: the inside of each cup is a softer gray.
+- The hummingbird visits a fifth as often.
+
 **8.51**
 - Minutes clock: a three-cup anemometer above the hub, turning with the wind speed. Try it in the test bench: Weather, Fine-tune, Wind.
 

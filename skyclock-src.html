@@ -1131,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.51 · 2026-12-22';
+const BUILD = '8.52 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7238,13 +7238,14 @@ const ClockStyles = (()=>{
       /* 8.50: a windsock above the 6. It points downwind as you'd see it facing the way the sky faces, hangs in a calm,
          stands straight out from about 17 mph (15 knots, a real sock's full extension), and ripples faster in more wind.
          Its length stays under two thirds of the gap between numbers, and it flies below the watermark. */
-      under(){ const wx = Wx.current(), mph = wx ? (wx.wind || 0) : 0, th = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (State.face ?? 180))*DEG;
+      under(w){ const wx = Wx.current(), mph = wx ? (wx.wind || 0) : 0, th = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (State.face ?? 180))*DEG;
         const now = performance.now(), dt = Math.min(0.1, (now - (this.t0 || now))/1000); this.t0 = now;
         this.ph = ((this.ph || 0) + dt*Math.min(14, mph*0.6)) % (Math.PI*200);
         const ext = clamp01(mph/17), sx = Math.sin(th) < 0 ? -1 : 1, fore = 0.5 + 0.5*Math.abs(Math.sin(th));
         const droop = (1 - ext)*84*DEG, ux = sx*Math.cos(droop)*fore, uy = Math.sin(droop), ul = Math.hypot(ux, uy), nx = -uy/ul, ny = ux/ul;
         const X = v => cx + v*k, Y = v => cy + v*k, px = 0, py = 42, len = 26, N = 5;
-        g.save(); g.globalAlpha = A;
+        const at = acrossFromHour(this, w, dt);
+        g.save(); g.globalAlpha = A*at.f; g.translate(at.side*48*k, -52*k);   // 8.52: beside the hub, not on the 12–6 line
         // the pole, a round metal tube with a knob
         const pg = g.createLinearGradient(X(-1.2), 0, X(1.2), 0); pg.addColorStop(0, '#5b626b'); pg.addColorStop(0.45, '#e9edf2'); pg.addColorStop(1, '#474d55');
         g.fillStyle = pg; g.fillRect(X(px - 1), Y(py - 5), 2*k, 32*k);
@@ -7336,21 +7337,23 @@ const ClockStyles = (()=>{
       second(a){ stick(a, 80, 14, 0.6, ['#7cf29a','#1d8a3e'], 'butt'); },
       /* 8.51: a three-cup anemometer standing on the hub, in the top half of the dial: polished metal, seen from a
          little above, turning with the wind (still in a calm; faster as it rises, up to 2½ turns a second) */
-      under(){ const wx = Wx.current(), mph = wx ? (wx.wind || 0) : 0;
+      under(w){ const wx = Wx.current(), mph = wx ? (wx.wind || 0) : 0;
         const now = performance.now(), dt = Math.min(0.1, (now - (this.t0 || now))/1000); this.t0 = now;
         this.turn = ((this.turn || 0.5) + dt*(mph < 1 ? 0 : Math.min(2.5, mph*0.09))*Math.PI*2) % (Math.PI*2);
         const X = v => cx + v*k, Y = v => cy + v*k, H = -42, ARM = 17, SQ = 0.3, r = 5.6;
         const metal = (x0, x1) => { const gr = g.createLinearGradient(X(x0), 0, X(x1), 0);
-          gr.addColorStop(0, '#59616b'); gr.addColorStop(0.3, '#f4f7fa'); gr.addColorStop(0.55, '#aab2bc'); gr.addColorStop(1, '#3d434b'); return gr; };
+          gr.addColorStop(0, '#848c96'); gr.addColorStop(0.3, '#eef1f5'); gr.addColorStop(0.55, '#b9c0c9'); gr.addColorStop(1, '#767e88'); return gr; };
         const cups = [0, 1, 2].map(i => { const a = this.turn + i*Math.PI*2/3; return { a, x: Math.cos(a)*ARM, y: H + Math.sin(a)*ARM*SQ, z: Math.sin(a) }; }).sort((p, q) => p.z - q.z);
         const cup = c => { g.strokeStyle = '#8d96a1'; g.lineWidth = 1.1*k; g.beginPath(); g.moveTo(X(0), Y(H)); g.lineTo(X(c.x), Y(c.y)); g.stroke();
           // turning anticlockwise seen from above: each cup's mouth faces the way it came
           const m = Math.sin(c.a), w = r*(0.45 + 0.55*Math.abs(m)), side = m >= 0 ? 1 : -1, face = Math.cos(c.a);
           g.fillStyle = metal(c.x - w, c.x + w); g.beginPath(); g.ellipse(X(c.x), Y(c.y), w*k, r*k, 0, -Math.PI/2, Math.PI/2, side < 0); g.closePath(); g.fill();
-          if(face > 0){ g.fillStyle = '#2b3037'; g.strokeStyle = '#dfe4ea'; g.lineWidth = 0.6*k;
+          if(face > 0){ g.fillStyle = '#8b939d'; g.strokeStyle = '#dfe4ea';   // 8.52: the hollow, a mid gray (was near black)
+            g.lineWidth = 0.6*k;
             g.beginPath(); g.ellipse(X(c.x), Y(c.y), Math.max(0.6, r*0.8*face)*k, r*k, 0, 0, Math.PI*2); g.fill(); g.stroke(); }
           else { g.fillStyle = metal(c.x - r, c.x + r); g.beginPath(); g.ellipse(X(c.x), Y(c.y), Math.max(0.6, r*0.8*-face)*k, r*k, 0, 0, Math.PI*2); g.fill(); } };
-        g.save(); g.globalAlpha = A; g.lineCap = 'round';
+        const at = acrossFromHour(this, w, dt);
+        g.save(); g.globalAlpha = A*at.f; g.lineCap = 'round'; g.translate(at.side*50*k, 24*k);
         g.fillStyle = metal(-1.3, 1.3); g.fillRect(X(-1.1), Y(H), 2.2*k, -H*k);
         cups.filter(c => c.z < 0).forEach(cup);
         g.fillStyle = metal(-2.6, 2.6); g.beginPath(); g.ellipse(X(0), Y(H), 2.6*k, 2.2*k, 0, 0, Math.PI*2); g.fill();
@@ -7785,6 +7788,16 @@ const ClockStyles = (()=>{
   let cur = Store.get('clockStyle', 'bubble'); if(!ST.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
   let preview = null;
   const active = ()=> ST.find(s => s.id === (preview || cur)) || ST[0];
+  /** 8.52: which side a face's wind instrument stands on (−1 the 9 side, 1 the 3 side): always across the dial from the
+      hour hand. When the hand passes 12 or 6 it fades out, moves over, and fades back in. */
+  function acrossFromHour(o, w, dt){
+    const want = ((w.h % 12) + w.m/60)*30 < 180 ? -1 : 1;
+    if(o.side === undefined){ o.side = want; o.f = 1; }
+    if(o.side !== want){ o.f = Math.max(0, o.f - dt/0.8); if(!o.f) o.side = want; }
+    else o.f = Math.min(1, o.f + dt/0.8);
+    if(o.f < 1) Render.mark(20);
+    return o;
+  }
   /** draws the hour marks and hands for any style but Meridian; returns false for Meridian */
   function draw(st){
     const s = active(); if(s.id === 'meridian') return false;
@@ -10881,7 +10894,7 @@ const nowMs = ()=> Sim.t ?? Date.now();
    with their automatic triggers. No manual triggers yet (Marco will
    decide where they go); Whimsy.trigger(name) is the hook for them.
 
-     hummingbird  — by day (sun up), every 45 s – 2½ min; darts between
+     hummingbird  — by day (sun up), every 4 – 12½ min (8.52); darts between
                     2–6 hover stops, always visits the sun if it's in view;
                     1 in 4 brings a buddy a few seconds later.
      shootingstar — dark sky (sun < −4°), every 1½–2½ min (3.73).
@@ -11002,7 +11015,7 @@ const Whimsy = (()=>{
     }
     if((ufo && ufo.abduct) || !on){ nextBird = null; }            // 4.59: none while the UFO is hunting; 4.60: none on their own when Animations is off
     else if(ok && !bird){
-      if(nextBird === null) nextBird = now + rnd(45, 150)*1000;
+      if(nextBird === null) nextBird = now + rnd(225, 750)*1000;   // 8.52: a fifth as often
       else if(now >= nextBird){ triggerHummingbird(); nextBird = null; }
     }
     if(!bird) return;
@@ -11032,7 +11045,7 @@ const Whimsy = (()=>{
         if(h.i < h.stops.length){
           h.phase = 'hover'; h.arrLook = h.look;               // 4.62: keeps facing the way it came in
           if(h.i === 0 && !h.buddy){ h.buddy = true; if(Math.random() < 0.25) nextBird = now + rnd(4, 8)*1000; }
-        } else { bird = null; if(nextBird === null) nextBird = now + rnd(45, 150)*1000; return; }
+        } else { bird = null; if(nextBird === null) nextBird = now + rnd(225, 750)*1000; return; }
       }
     } else {
       const s = h.stops[h.i]; h.x = s.x; h.y = s.y;
