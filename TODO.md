@@ -86,6 +86,15 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 **8.58 notes:** 42: glow radius now ends 8 px short of the Moon's orbit. 43: the page color beyond the canvas blends to snow white as the bottom drift builds; not reproduced on an iPad, so check the top strip there (it may still clash, or the canvas may need to reach further). 44: value noise, reseeded each storm and after each wipe; the packed-snow grain tile is doubled. Snow checked headless; rain stripes not watched long enough to judge.
 
+## Queued, not built (wait for Marco's go)
+- **45. World clock in the favorites list** (V1 item 7). Next to each favorite city in the location picker: its local time, and whether that is today, tomorrow or yesterday. No separate world clock screen.
+- **46. Timers and stopwatch** (V1 item 7; big). Spec from Marco, Dec 22:
+  - **Entry icon, lower right:** with nothing set, a generic icon (Marco to pick from six drawn Dec 22: speed lines, wiggle, orbit arrow, crown, sweep, three dots). With an alarm set, the alarm icon. Either opens one dialog with three tabs: Alarms, Timers, Stopwatch. Alarms is in focus the first time, then whichever was used last (Marco said he will come back to this).
+  - **Timers:** work like alarms: a list, add, delete, name, play/pause in the list, no repeats. While running, a timer icon and time in the upper right; more than one is handled like alarms (up to 2 shown, top to bottom; more than 2 shows the first and "+X more").
+  - **Stopwatch:** one only; counts up; Stop (holds in place), Reset (to 0), Lap (list with the newest on top). While running, icon and time in the upper left.
+  - **On the face:** running timers and the stopwatch stay visible when labels are hidden. Paused or stopped: no icon. Both, like the alarm, follow the clock face float setting.
+  - **Open:** see the questions asked Dec 22 (count direction, what a finished timer does, which tab the corner icon opens).
+
 ## Queue status (Dec 22)
 Nothing is left to build from this file: all 41 items are built (8.36–8.48) and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
 
