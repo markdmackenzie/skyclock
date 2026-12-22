@@ -79,10 +79,12 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 **8.57 (Dec 22, "do it now"):** the ISS passes message now reads "Tap a location to see a list of upcoming ISS passes.", sits across the globe (the map in landscape) and stays until a place is picked; it returns when the card is closed. It used to sit at the top and fade after 8 s.
 
-## Queued, not built (wait for Marco's go; he may add more and batch them)
+## Built in 8.58, waiting for Marco's device test
 - **42. Moon card: too much sun glow.** In the small Earth and Moon diagram on the Moon's card, the glow from the Sun on the left reaches far too far. Scale it back so it doesn't approach the Moon's orbit. (Added Dec 22, from an iPhone landscape screenshot.)
 - **43. Snow cover stops short of the screen edges (iPad).** In a snowstorm the twilight color shows as bands above and below the snow. Cover the whole screen; where that isn't possible (likely the system status bar), shift that color toward the snow so it doesn't clash. (Added Dec 22, iPad screenshot.)
 - **44. Repeating patterns in snow and rain on the glass.** Snow shows a repeated vertical wave, rain a repeated diagonal. Likely cause (from the source, not yet tested): the unevenness in `Glass` is a fixed sum of sine waves (`stepSnow` and `step`), so the same stripes build up every time. Replace with smooth random noise, new for each accumulation. (Added Dec 22.)
+
+**8.58 notes:** 42: glow radius now ends 8 px short of the Moon's orbit. 43: the page color beyond the canvas blends to snow white as the bottom drift builds; not reproduced on an iPad, so check the top strip there (it may still clash, or the canvas may need to reach further). 44: value noise, reseeded each storm and after each wipe; the packed-snow grain tile is doubled. Snow checked headless; rain stripes not watched long enough to judge.
 
 ## Queue status (Dec 22)
 Nothing is left to build from this file: all 41 items are built (8.36–8.48) and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
