@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.47**
+- Earth–Moon tracker: the small Moon in the view from above is now the Moon as seen from above its north pole (a picture cut from NASA's Moon map), lit from the Sun's side, instead of a plain disc. It keeps one face toward the Earth, so it turns once for every trip around the Earth. From the Southern Hemisphere (view from above the South Pole) the Moon is still the plain disc.
+
 **8.46**
 - ISS tracker: a fourth tab (a small calendar icon). It shows the Earth and the map with no path and no station, and the time-lapse controls go away (a running time-lapse stops). A message, “Tap anywhere on the globe to see a list of upcoming ISS passes.”, shows for about 8 seconds, or until you touch the screen.
 - Tap the globe or the map anywhere, land or sea: a yellow dot with a white ring marks the spot, and a card lists the next visible passes there (up to 5, from the orbit already loaded), in the place's local time, with “All times are local.” If fewer than 5 are found, the card says how many. The X closes the card and removes the dot. Leaving the tab does too.

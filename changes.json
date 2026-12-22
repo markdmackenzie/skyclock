@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.47",
+    "items": [
+      "Earth–Moon tracker: the small Moon in the view from above is now the Moon as seen from above its north pole (a picture cut from NASA's Moon map), lit from the Sun's side, instead of a plain disc. It keeps one face toward the Earth, so it turns once for every trip around the Earth. From the Southern Hemisphere (view from above the South Pole) the Moon is still the plain disc."
+    ]
+  },
+  {
     "build": "8.46",
     "items": [
       "ISS tracker: a fourth tab (a small calendar icon). It shows the Earth and the map with no path and no station, and the time-lapse controls go away (a running time-lapse stops). A message, “Tap anywhere on the globe to see a list of upcoming ISS passes.”, shows for about 8 seconds, or until you touch the screen.",
