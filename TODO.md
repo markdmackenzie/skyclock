@@ -89,11 +89,12 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 ## Queued, not built (wait for Marco's go)
 - **45. World clock in the favorites list** (V1 item 7). Next to each favorite city in the location picker: its local time, and whether that is today, tomorrow or yesterday. No separate world clock screen.
 - **46. Timers and stopwatch** (V1 item 7; big). Spec from Marco, Dec 22:
-  - **Entry icon, lower right:** with nothing set, a generic icon (Marco to pick from six drawn Dec 22: speed lines, wiggle, orbit arrow, crown, sweep, three dots). With an alarm set, the alarm icon. Either opens one dialog with three tabs: Alarms, Timers, Stopwatch. Alarms is in focus the first time, then whichever was used last (Marco said he will come back to this).
-  - **Timers:** work like alarms: a list, add, delete, name, play/pause in the list, no repeats. While running, a timer icon and time in the upper right; more than one is handled like alarms (up to 2 shown, top to bottom; more than 2 shows the first and "+X more").
+  - **Entry icon, lower right:** with no alarm set, the generic icon: **4, Crown** (a small clock with a stopwatch crown, drawn Dec 22; Marco's pick). With an alarm set, the alarm icon. Either opens one dialog with three tabs: Alarms, Timers, Stopwatch. The lower right icon opens Alarms when an alarm is set, otherwise the last tab used (Alarms the first time). The timer and stopwatch icons on the face open their own tabs.
+  - **Timers:** work like alarms: a list, add, delete, name, play/pause in the list, no repeats. They count down. A finished timer offers Dismiss and Reset; Reset starts it over. A timer icon and the time left go in the upper right; more than one is handled like alarms (up to 2 shown, top to bottom; more than 2 shows the first and "+X more").
   - **Stopwatch:** one only; counts up; Stop (holds in place), Reset (to 0), Lap (list with the newest on top). While running, icon and time in the upper left.
-  - **On the face:** running timers and the stopwatch stay visible when labels are hidden. Paused or stopped: no icon. Both, like the alarm, follow the clock face float setting.
-  - **Open:** see the questions asked Dec 22 (count direction, what a finished timer does, which tab the corner icon opens).
+  - **On the face:** a running timer or stopwatch stays visible when labels are hidden. A paused timer shows only while labels show (after a tap on the face), as its icon and the unmoving time, with no pause symbol; when labels fade it goes. A stopped stopwatch never shows an icon. Both follow the clock face float setting, like the alarm.
+  - **Get back to a paused timer or stopped stopwatch** through the lower right icon and its tab.
+  - **Claude's reading, say if wrong:** "elapsed time" on a timer means the time left, since timers count down. Dismiss leaves the timer in the list, not running, at its full length.
 
 ## Queue status (Dec 22)
 Nothing is left to build from this file: all 41 items are built (8.36–8.48) and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
