@@ -30,7 +30,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **25. Candy clock, dim.** The 6, 7 and 9 (graphics) dim much further than the numbers. The numbers should dim as far as the 6, 7 and 9.
 - **30. Aurora clock, dim.** The hands shouldn't dim (they're faint enough already).
 
-### Batch 4 — Clock style tweaks (3)
+### Batch 4 — Clock style tweaks: BUILT in 8.39 (see "Built, waiting for Marco's device test")
 - **29. Bauhaus clock.** The hub at the center of the dial takes the numerals' color.
 - **26. Deco clock numerals.** Redraw the numbers in the style of the photo Marco attached on Dec 22 (a set of "Art Deco Numbers: Aged Gold" from the Second Life Marketplace): thin, geometric, monoline numerals with a round-top 2, flat-topped angular 3, open 4, straight 7, stacked-circle 8, 9 with a straight tail, and a plain ring 0. Draw our own numerals in that style; don't trace the product's artwork.
 - **37. Neon second hand.** Replace the smoothly moving ball with 60 unlit lights, one per second. Each second, the current light fires up brightly, then fades steadily to zero over the next 5 seconds, so a trail of lights circles the dial.
@@ -88,6 +88,8 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **8.38** (branch `sandbox`; not published to main): items 31, 40, 32, 24, 25, 30.
   - 31: returning to the foreground (or the screen waking) brightens a dim screen and restarts the timer. 40: double-tap undim of an auto-dim turns auto-dim off for the rest of the night or session; a double-tap to dim restores it. Both checked headless with a faked night sun.
   - 32: bells dim to 12 % (was 50 %). 24/25: Aviator and Candy numerals dim further (`dimTo` 0.7 and 0.6, by eye from headless renders; tune if still off). 30: Aurora hour and minute hands ignore the dim.
+- **8.39** (branch `sandbox`; not published to main): items 29, 26, 37.
+  - 29: Bauhaus hub takes the numerals' colour. 26: Deco 12, 3, 6, 9 are drawn strokes (`decoNum`, our own shapes in the photo's style). 37: Neon second hand is 60 lights, the current one fading over 5 s. Checked in headless renders only.
 
 ## Open questions
 - **Item 36:** needs the full moon map file (see above).
