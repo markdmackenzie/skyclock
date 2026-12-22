@@ -1,6 +1,6 @@
 # Sky Clock — To-do queue
 
-_Bucket 1 of 3. The other two are `V1-NEXT.md` (V1 items built after these) and `WISHLIST.md` (unprioritized; Marco triages it later). Every Claude session can read and edit these files._
+_Bucket 1 of 3. The other two are `V1-NEXT.md` (V1 items built after these) and `WISHLIST.md` (post V1, postponed and undecided items; triaged Dec 22). Every Claude session can read and edit these files._
 
 ## How we work
 - Marco tests on his iPhone, reports discrepancies and stacks to-dos here. Claude builds a batch when Marco says "go". "Do it now" means build immediately.
@@ -77,6 +77,9 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **14. ISS passes view.** A fourth tab (simple calendar icon) in the ISS tracker. No ISS path or dot. On opening, the message "Tap anywhere on the globe to see a list of upcoming ISS passes." shows about 8 seconds and fades; any tap hides it. Tapping the globe or map anywhere (land or sea) drops a yellow dot with a white ring (not red) and opens a panel like the one for tapping the ISS on the clock face: the next up to 5 visible passes, in the tapped place's local time, with the line "All times are local." and an X that closes the panel and removes the dot. Fewer than 5: show what's found with a line saying so. Selecting this tab stops a running time-lapse and hides the time-lapse interface; it shows only on the other three tabs. Uses the tracker's existing orbit data (no new network request). Replaces the wish-list line about ISS passes.
 - **36. Earth–Moon tracker: north view of the moon,** looking down from above the Moon's north pole. The moon art comes from NASA's CGI Moon Kit color map (https://svs.gsfc.nasa.gov/4720; LRO camera). The map embedded in the app covers only the near side (longitude −105° to +105°), so a view from the north needs the full map. _Blocked: the sandbox can't reach svs.gsfc.nasa.gov. Marco to attach `lroc_color_2k.jpg` from that page, or allow the host._
 
+## Queue status (Dec 22)
+Nothing is left to build from this file: all 41 items are built (8.36–8.48) and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
+
 ## Built, waiting for Marco's device test
 - **8.36** (branch `sandbox`, commit d5c1118; not published to main): items 33, 16, 17, 1, 2.
   - 33: the alarm sound no longer queues while the browser holds sound back, stopping a ring silences scheduled notes, an alarm that came due while the page was hidden and silent is a missed alarm (OK only) when you return, and the missed notice closes only from OK.
@@ -99,7 +102,6 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
   - 18: alarm list edit mode by swipe-left or long press (grip to reorder, − to delete, Done); favorites list also starts editing on a swipe left. Tested headless with the mouse (swipe, drag reorder, delete, long press). 20: no forecast in the picker; portrait globe 72 % until the divider is dragged. 5: tray's third button uses the reset arrow. 39: pointing hand over every tray button (the Solar System tracker's cursors are in batch 8).
   - 41: `tools/add_small_lakes.py` adds lakes of 20–300 km² to `coast/b` from Natural Earth's main, north_america and europe 1:10m files (2,385 lakes, 83k vertices); detailed tiles 5.07 → 5.59 MB, largest tile 160 → 177 KB; picker frames in headless Chrome no slower than before. Lake Washington is in the data and draws (a thin sliver under the Seattle dot at the 36× maximum); **Lake Sammamish is not in Natural Earth**, so it needs another source.
 
-## Open questions
 - **8.43** (branch `sandbox`; not published to main): items 3, 4, 11, 13, 39 (Solar System part). Tested headless only.
   - 3: titles drawn centered along each panel's top (shrunk to fit between the zoom tray and the full-screen button, left off if too narrow); the side views start 16 px lower so the title is clear. **Judgment call:** the titles fade with the labels during playback; say if you want them to stay.
   - 4: reset dims at zoom 0 with no pan.
