@@ -31,6 +31,7 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 
 6. **Cursor scrub across the app.** Check every control and make cursor changes consistent (pointing hand, open hand and default arrow are mixed now). The zoom-control cursors are fixed earlier in `TODO.md` item 39.
 
 7. **Stopwatch, timers and a world clock** (moved from the wish list Dec 22). Stopwatches and timers, and a way to look at favorite places and their times, matching the World Clock in the iPhone Clock app. The world clock list is the same list as the favorites in the location picker. TODO item 23 (floating clock) already plans for timer and stopwatch icons beside the clock.
+   - **World clock, decided Dec 22 (not built):** no separate screen or icon. The location picker's favorites are the world clock list: each shows its local time next to the city name, and whether that is today, tomorrow or yesterday. The entry point is the location name. Entry point for timers and stopwatch: still open.
 
 _Pulled in from the wish list, Dec 22:_
 
