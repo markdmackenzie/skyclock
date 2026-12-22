@@ -8,6 +8,7 @@ _Triaged by Marco on Dec 22: everything he marked V1 moved to `V1-NEXT.md` (item
 
 ## Post V1
 ### Clock and sky
+- **Radar clock style:** a new clock style based on radar. Needs definition. (Added Dec 22.)
 - **Watch-style clock face:** a clock style that looks like a real physical watch with a clear case, so you can see the gears inside. Needs exploration.
 - **Searchlights animation:** searchlights sweeping the sky, in some places. Needs definition (where, when).
 - **Paragliders animation:** a rare animation. On a clear day with light to medium wind, 3 or 4 paragliders appear in the sky: small, but recognizable (canopy, lines, pilot). They float and hover for a while (gentle bobbing, slow turns), then drift slowly off screen downwind, following the real wind direction from the weather. Joins the Whimsy animations, with a trigger in the Animations menu for testing.
