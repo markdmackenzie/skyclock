@@ -40,7 +40,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1797969798-ccf8`** (build 8.54). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1797970133-97a6`** (build 8.55). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
