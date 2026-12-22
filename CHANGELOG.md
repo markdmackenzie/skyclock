@@ -4,6 +4,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.37**
+- Time-lapse: changing the date or time with any control (a calendar day, the clock pop-up, the wheels) pauses it at once. This holds in the time-travel bar and in the test bench. It used to carry on after a calendar or clock change.
+- Trackers: after a time-lapse has faded its controls, tapping the faded pause button now pauses as the controls come back. It used to only wake them.
+- Trackers: tapping the words TIME TRAVEL opens the time-lapse panel without starting playback. The tap was being ignored.
+- Solar system: while a time-lapse plays, zooming the view from the north changes the running speed, and the new speed now appears in white to the left of the date (for example, 2 months/sec) for a few seconds.
+
 **8.36**
 - Alarms: fixed a missed alarm that could start sounding when you clicked a button and then wouldn't stop. A browser holds sound back in a hidden tab, and the alarm used to queue every round of its sound and play them all at once on your first click. Now nothing queues while sound is held back, and stopping a ring silences notes already scheduled.
 - Alarms: an alarm that came due while the page was hidden, and never made a sound, is now a missed alarm (the notice with its one OK button) when you come back, not a ringing screen with Snooze, Reset and Dismiss.

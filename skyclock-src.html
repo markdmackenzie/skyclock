@@ -278,15 +278,17 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .tc .tcMini.calm > *{transition-duration:.75s}
 .tc .tcMini .tcTT,.tc .tcMini .tcState{line-height:32px;white-space:nowrap}
 .tc .tcMini .tcState{text-align:center}
+.tc .tcMini .tcSpd{opacity:0;pointer-events:none;line-height:32px;white-space:nowrap;text-align:right;font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.04em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 8.37 */
+.tc .tcMini .tcSpd.on{opacity:1}
 .tc .tcMini .tcMeasure{left:0;visibility:hidden;pointer-events:none;width:auto}
 .tc .tcReset{width:32px;height:32px;padding:0;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.88)}
 .tc .tcSet .tcSetW{display:none} .tc .tcSet .tcGear{display:block} .tc .tcSet{width:34px;padding:0}   /* 8.24: always the gear icon, never the word */
 .tc .tcMini .tcTT,.tc .tcMini .tcState,.tc .tcMini .tcReset,.tc .tcMini .tcSet{opacity:0;pointer-events:none}
-.tc .tcMini[data-m=idle] .tcTT{opacity:1}
+.tc .tcMini[data-m=idle] .tcTT{opacity:1;pointer-events:auto}   /* 8.37: the words are tappable (they open the time-travel panel) */
 .tc .tcMini:not([data-m=idle]) .tcState{opacity:1}
 .tc .tcMini:not([data-m=idle]) .tcReset,.tc .tcMini:not([data-m=idle]) .tcSet{opacity:1;pointer-events:auto}
 .tc .tcMini.calm .tcReset,.tc .tcMini.calm .tcPlayM,.tc .tcMini.calm .tcSet{opacity:0;pointer-events:none}
-.tc .tcMini.calm .tcPlayM{opacity:0.15}   /* 8.14: the pause button stays barely there (about 15%) */
+.tc .tcMini.calm .tcPlayM{opacity:0.15;pointer-events:auto}   /* 8.14: the pause button stays barely there (about 15%); 8.37: and still takes the tap, so it pauses while the controls come back */
 .tc .tcMin{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:44px;height:20px;padding:0;border-radius:10px 10px 0 0;
   border:var(--pill-line);border-bottom:none;background:var(--pill-bg);color:rgba(255,255,255,0.8)}   /* ⌄ on the panel's top edge */
 .tc.lifted{background:rgba(8,12,20,0.95)}   /* over the view: solid enough to read */
@@ -1098,7 +1100,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.36 · 2026-12-22';
+const BUILD = '8.37 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8125,6 +8127,7 @@ const TimeBar = (()=>{
   function make(o){
     const mini = document.createElement('div'); mini.className = 'tcMini'; mini.dataset.m = 'idle';
     mini.innerHTML = `<span class="tcTT">TIME TRAVEL</span><span class="tcState">Now</span><button class="tcReset" aria-label="Back to now">${RESET_SVG}</button><button class="tcPlayM" aria-label="Play the time-lapse">▶</button><button class="tcSet" aria-label="Time travel settings — speed, date and time"><span class="tcSetW">Settings</span>${GEAR_SVG}</button><span class="tcState tcMeasure" aria-hidden="true"></span>`;
+    const spdEl = document.createElement('span'); spdEl.className = 'tcSpd'; mini.appendChild(spdEl);   // 8.37: the speed announced when a zoom changes it
     if(o.tail){ o.tail.classList.add('tcTail'); mini.appendChild(o.tail); }   // 8.05: a last button after Settings (the test bench's exit from full screen)
     const q = c => mini.querySelector(c), state = q('.tcState'), resetB = q('.tcReset'), playM = q('.tcPlayM'), setB = q('.tcSet'), tt = q('.tcTT'), meas = q('.tcMeasure');
     let nowUntil = 0, nowTO = 0, calmTO = 0;
@@ -8156,7 +8159,7 @@ const TimeBar = (()=>{
         const group = w2 => rw + g2 + pw + g2 + w2 + tw;
         if(lockW + gap + group(sw) > W){ o.root.classList.add('gear'); sw = setB.offsetWidth || 34; }
         const left = W - group(sw), L0 = Math.max(0, Math.min(W/2 - lockW/2, left - gap - lockW));
-        Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' });
+        Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' }); spdEl.style.right = (W - L0 + gap) + 'px';
         let x = left; resetB.style.left = x + 'px'; x += rw + g2; playM.style.left = x + 'px';
         tt.style.right = (W - x + gap) + 'px'; x += pw + g2; setB.style.left = x + 'px';
         if(o.tail){ x += sw + g2; o.tail.style.left = x + 'px'; }
@@ -8164,7 +8167,7 @@ const TimeBar = (()=>{
       }
       if(room(sw) < 0){ o.root.classList.add('gear'); sw = setB.offsetWidth || 34; }
       const L0 = Math.max(0, W/2 - lockW/2 + Math.min(0, room(sw)));
-      Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' });
+      Object.assign(state.style, { left: L0 + 'px', width: lockW + 'px' }); spdEl.style.right = (W - L0 + gap) + 'px';
       let x = L0 + lockW + gap; resetB.style.left = x + 'px'; x += rw + g2; playM.style.left = x + 'px';
       tt.style.right = (W - x + gap) + 'px'; x += pw + g2; setB.style.left = x + 'px';
       if(o.tail){ x += sw + g2; o.tail.style.left = x + 'px'; }   // 8.05: the last button, right after Settings
@@ -8182,7 +8185,10 @@ const TimeBar = (()=>{
       if(state.dataset.t !== st){ state.dataset.t = st; state.classList.toggle('sim', !live);   // 7.70: every part held in place
         state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w, 'left') + (o.dateOnly ? '' : ' · ' + DTRow.lockTime(state, tm)); }   // 8.01: dateOnly — the date alone
     }
-    return { el: mini, paint, place, wake, toNow, clearNow(){ nowUntil = 0; clearTimeout(nowTO); } };
+    let spdTO = 0;
+    /** 8.37: say a new speed in white to the left of the date, for a few seconds */
+    function announce(text){ spdEl.textContent = text; spdEl.classList.add('on'); clearTimeout(spdTO); spdTO = setTimeout(()=> spdEl.classList.remove('on'), 2800); }
+    return { el: mini, paint, place, wake, toNow, announce, clearNow(){ nowUntil = 0; clearTimeout(nowTO); } };
   }
   return { make };
 })();
@@ -8235,12 +8241,13 @@ const TimeCtl = (()=>{
         el.style.transform = `translateX(-50%) translateY(${(open ? TAB : 0) - x}px)`; el.classList.toggle('lifted', x > 0); return x; };
       const dt = DTRow.make({ tz, now: true, dateOnly: !!opts.dateOnly, get: now, relayout: ()=>{ lift(); onChange && onChange(); },
         grab: ()=>{ if(live){ base = Date.now(); live = false; wall = Date.now(); } stop(); },
-        set: (t, how) => { const was = playing && how !== 'drag'; stop(); live = false; base = t; wall = Date.now(); if(was) playing = true; changed(); } });
+        set: (t, how) => { stop(); live = false; base = t; wall = Date.now(); changed(); } });   // 8.37: any date or time change pauses a time-lapse (it used to carry on after a calendar or clock change)
       let lapse = null;
       /** 7.96: the speed control shows the speed actually running (it changes as the solar system zooms) */
-      const showSpeed = ()=>{ if(!lapse) return; const e = eff(); if(Math.abs(lapse.spd.rate - e) <= e*1e-9) return;   // (already says it: keep its words)
+      const showSpeed = (say)=>{ if(!lapse) return; const e = eff(); if(Math.abs(lapse.spd.rate - e) <= e*1e-9) return;   // (already says it: keep its words)
         const v = lapse.spd.nearest(e), c = lapse.spd.nu;
-        if(v.n !== c.n || v.u !== c.u){ lapse.spd.set(v.n, v.u, true); fit(); } };
+        if(v.n !== c.n || v.u !== c.u){ lapse.spd.set(v.n, v.u, true); fit();
+          if(say && playing) bar.announce(`${v.n} ${v.u}${v.n === 1 ? '' : 's'}/sec`); } };   // 8.37: a zoom changed the speed that's running: say so
       lapse = LapseRow.make({ start: savedSpeed(SPD, UN), units: UN,
         onPlay: ()=> togglePlay(),
         // a speed chosen is the speed that runs, now; what's remembered is that speed at scale 1 (7.96)
@@ -8273,7 +8280,7 @@ const TimeCtl = (()=>{
         /** 7.89: switch to another remembered speed (the solar system: the whole system or the inner planets) — the
             time keeps running from where it is, at the new speed */
         /** 7.91: run the time-lapse at m × the chosen speed (the time carries on from where it is) */
-        setScale(m){ if(m === scale) return; if(playing) rebase(); scale = m; showSpeed(); },
+        setScale(m){ if(m === scale) return; if(playing) rebase(); scale = m; showSpeed(true); },
         useSpeed(key){ const k = 'tcSpd.' + key; if(k === SPD) return; if(playing) rebase(); SPD = k;
           const v = savedSpeed(SPD, UN); lapse.spd.set(v.n, v.u, true); rate = lapse.spd.rate; showSpeed(); requestAnimationFrame(fit); paint(); },
         /** test hook: the speed running now (sky s per s) */ get effRate(){ return eff(); } };
@@ -13150,7 +13157,7 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
     relayout: ()=> requestLayout(),
     get: ()=> sim ? nowMs() : Date.now(),
     grab: ()=>{ const base = sim ? nowMs() : Date.now(); manual(); sim = true; Sim.t = base; },
-    set: (t, how) => { if(how === 'drag'){ goTo(t); return; } const was = playing; manual(); goTo(t); if(was) play(); },
+    set: (t, how) => { if(how === 'drag'){ goTo(t); return; } manual(); goTo(t); },   // 8.37: a date or time change pauses the time-lapse (it used to resume)
     held: (k, on) => { held[k] = on; updateHands(); } });
   $b('#tbDTHost').replaceWith(dt.row, dt.cal, dt.timeG);
   let sim = false, light = null;
