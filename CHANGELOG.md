@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.57**
+- ISS tracker, passes tab: a larger message across the globe says to tap a location, and stays until you do.
+
 **8.56**
 - The Aviator's passing airliner flies 30% faster.
 

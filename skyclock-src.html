@@ -326,9 +326,9 @@ html.lt .gpCap{font-size:15px}
 #ipTabs button.on{background:transparent;box-shadow:inset 0 0 0 1.25px #ffc93c;color:rgba(255,255,255,0.92)}
 #ipTabs canvas{width:23px;height:23px;display:block;color:rgba(255,225,140,0.95)}
 #ipTabs svg{width:17px;height:18px}
-#ipHint{position:absolute;z-index:2;left:50%;top:calc(var(--sat,0px) + 58px);transform:translateX(-50%);max-width:min(340px,calc(100vw - 48px));text-align:center;
-  font:300 14px Oswald,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,0.9);padding:8px 14px;border-radius:10px;
-  background:rgba(12,18,28,0.8);border:1px solid rgba(255,255,255,0.12);opacity:0;pointer-events:none;transition:opacity .6s}
+#ipHint{position:absolute;z-index:2;transform:translate(-50%,-50%);width:max-content;box-sizing:border-box;text-align:center;text-wrap:balance;
+  font:300 18px/1.4 Oswald,sans-serif;letter-spacing:.05em;color:#fff;padding:12px 18px;border-radius:12px;
+  background:rgba(12,18,28,0.86);border:1px solid rgba(255,255,255,0.18);opacity:0;pointer-events:none;transition:opacity .6s}
 #ipHint.on{opacity:1}
 /* 8.46: the Passes tab's list: the card of the sky-object overlay, at the top or the bottom (whichever is away from the dot) */
 #ipPass{display:none;position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 16px));box-sizing:border-box;
@@ -1077,7 +1077,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="ssCv"></canvas><button id="ssFull"></button></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
-<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHint" aria-live="polite">Tap anywhere on the globe to see a list of upcoming ISS passes.</div><div id="ipPass" role="dialog" aria-label="Upcoming ISS passes"><button id="ipPassX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button><div id="ipPassBody"></div></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHint" aria-live="polite">Tap a location to see a list of upcoming ISS passes.</div><div id="ipPass" role="dialog" aria-label="Upcoming ISS passes"><button id="ipPassX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button><div id="ipPassBody"></div></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
@@ -1131,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.56 · 2026-12-22';
+const BUILD = '8.57 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8776,7 +8776,7 @@ const IssPage = (()=>{
   //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it.
   // 6.82: 'free' — drag the globe or the map; both turn together (one centre longitude for both views, in every mode)
   let mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home', freeLon = null;
-  const hintEl = $('ipHint'), passEl = $('ipPass'), passBody = $('ipPassBody'); let sel = null, hintTO = 0, vLon = 0, vTq = 0;   // 8.46: the Passes tab
+  const hintEl = $('ipHint'), passEl = $('ipPass'), passBody = $('ipPassBody'); let sel = null, vLon = 0, vTq = 0;   // 8.46: the Passes tab
   // 6.87: tilt — pull the globe down or push it up (7.09: with the hand chosen), as in the location picker: up to 23.5° either way, with a
   // 4° notch at level that holds it there for a moment (and a bump on a phone that can)
   const TILT_MAX = 23.5, NOTCH = 4; let tiltV = 0, tilt = 0, notchHeld = true;
@@ -8800,9 +8800,10 @@ const IssPage = (()=>{
     if(mode === 'passes' && was !== 'passes') enterPasses(); else if(mode !== 'passes' && was === 'passes') leavePasses();
     draw(); if(mode !== 'free' && tiltV) level(); });
   /** 8.46: the Passes tab — no path, no station, no time-lapse: tap the globe or the map, get the next visible passes there */
-  function hideHint(){ clearTimeout(hintTO); hintTO = 0; hintEl.classList.remove('on'); }
+  function hideHint(){ hintEl.classList.remove('on'); }
+  function showHint(){ hintEl.classList.add('on'); }   // 8.57: it stays until a place is picked (it used to fade after 8 s)
   function enterPasses(){ tc.halt(); tc.reset(); tc.el.style.display = 'none'; closePass();
-    hintEl.classList.add('on'); clearTimeout(hintTO); hintTO = setTimeout(hideHint, 8000); }
+    showHint(); }
   function leavePasses(){ tc.el.style.display = ''; hideHint(); closePass(); }
   function closePass(){ sel = null; passEl.classList.remove('open'); }
   const zoneFor = (lat, lon) => { const n = Location.nearest(lat, lon); if(n.city && n.city.tz && n.km < 500) return n.city.tz;
@@ -8848,6 +8849,8 @@ const IssPage = (()=>{
     }
     // 6.80: a divider midway between the globe's edge and the map, with the tabs centred on it
     if(lay.vert) lay.tx = (lay.gx + lay.gr + lay.mx)/2; else lay.ty = (lay.gy + lay.gr + lay.my)/2;
+    hintEl.style.left = (lay.vert ? lay.mx + lay.mw/2 : lay.gx) + 'px'; hintEl.style.top = (lay.vert ? lay.my + lay.mh/2 : lay.gy) + 'px';   // 8.57: across the globe (landscape: the map, which is wider)
+    hintEl.style.maxWidth = Math.min(W - 32, 300) + 'px';
     tabs.style.left = lay.tx + 'px'; tabs.style.top = lay.ty + 'px'; tabs.classList.toggle('vert', lay.vert);
   }
   /** 6.82: text with every digit in a fixed slot (the widest digit's), centred on x — so the numbers don't jiggle */
@@ -8918,7 +8921,7 @@ const IssPage = (()=>{
   cv.addEventListener('pointerdown', e => { if(!lay) return;
     const onGlobe = Math.hypot(e.clientX - lay.gx, e.clientY - lay.gy) <= lay.gr*1.05,
           onMap = e.clientX >= lay.mx && e.clientX <= lay.mx + lay.mw && e.clientY >= lay.my && e.clientY <= lay.my + lay.mh;
-    if(mode === 'passes'){ hideHint(); if(!onGlobe && !onMap) return;
+    if(mode === 'passes'){ if(!onGlobe && !onMap) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pick: true, moved: false, globe: onGlobe }; try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); return; }
     if(!onGlobe && !(onMap && mode === 'free')) return;                               // 7.09: dragging (turn and tilt) needs the hand; a tap on the globe brings you home
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: freeLon, tv: tiltV, globe: onGlobe, moved: false, per: onGlobe ? 1/(lay.gr*DEG) : 360/lay.mw };
@@ -8933,9 +8936,9 @@ const IssPage = (()=>{
     if(d.pick){ if(e.type === 'pointerup' && !d.moved){ const x = e.clientX, y = e.clientY; let la, lo;
         if(d.globe){ const R = lay.gr, f = vTq*DEG; [la, lo] = Ortho.inv((x - lay.gx)/R, -(y - lay.gy)/R, vLon*DEG, Math.cos(f), Math.sin(f)); la /= DEG; lo = wrap180(lo/DEG); }
         else { lo = wrap180(vLon + (x - lay.mx - lay.mw/2)/lay.mw*360); la = Math.max(-90, Math.min(90, 90 - (y - lay.my)/lay.mh*180)); }
-        pick(la, lo, x, y); draw(); } return; }
+        hideHint(); pick(la, lo, x, y); draw(); } return; }
     if(e.type === 'pointerup' && d.globe && !d.moved) home(); };
-  $('ipPassX').addEventListener('click', ()=>{ closePass(); draw(); });
+  $('ipPassX').addEventListener('click', ()=>{ closePass(); showHint(); draw(); });
   /** 7.09: a tap on the globe — you back in the middle, the globe level (Earth lock), gliding there */
   function home(){
     if(mode !== 'home' && shown != null) glide = { from: shown, t0: performance.now() };
