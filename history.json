@@ -6,6 +6,14 @@
 "summary": "",
 "builds": [
 {
+"build": "8.39",
+"items": [
+"Bauhaus: the hub at the center of the dial takes the numerals' color.",
+"Deco: the numbers 12, 3, 6 and 9 are redrawn in a thin, even-line Art Deco style (round-topped 2, flat-topped angular 3, ring-and-stem 6 and 9, a 1 with a small flag), drawn from scratch.",
+"Neon: the moving ball is replaced by 60 lights round the ring, one per second. The current light fires up bright and fades to nothing over the next 5 seconds, leaving a short trail; the rest sit unlit and faint."
+]
+},
+{
 "build": "8.38",
 "items": [
 "Dimming: coming back to the clock (to the foreground, or the screen waking) while it is dim brightens it and restarts the auto-dim timer. This also covers a clock that was dimmed by the timer while it was in the background.",

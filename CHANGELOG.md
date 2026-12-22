@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.39**
+- Bauhaus: the hub at the center of the dial takes the numerals' color.
+- Deco: the numbers 12, 3, 6 and 9 are redrawn in a thin, even-line Art Deco style (round-topped 2, flat-topped angular 3, ring-and-stem 6 and 9, a 1 with a small flag), drawn from scratch.
+- Neon: the moving ball is replaced by 60 lights round the ring, one per second. The current light fires up bright and fades to nothing over the next 5 seconds, leaving a short trail; the rest sit unlit and faint.
+
 **8.38**
 - Dimming: coming back to the clock (to the foreground, or the screen waking) while it is dim brightens it and restarts the auto-dim timer. This also covers a clock that was dimmed by the timer while it was in the background.
 - Auto-dim: double-tapping to undim a screen that auto-dim dimmed turns auto-dim off for the rest of that night, or until the app is reloaded. A double-tap to dim again returns it to your setting.
