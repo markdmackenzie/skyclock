@@ -190,6 +190,12 @@ html.lt .lpSun .apV{font-size:18px}
 #lpCity .apNowRow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;margin-top:8px}
 #lpCity .apNowRow .apDate{white-space:nowrap}
 #lpCity .apNowRow .apNow{margin-top:0}
+/* 8.41: the info panel's 'Live weather on the clock' switch, and the forecast's flurry marks */
+.apLiveWx{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.09)}
+.apLiveWx > span:first-child{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55)}
+html.lt .apLiveWx > span:first-child{font-size:15px}
+.apFlurry{vertical-align:-0.2em}
+.apFlk{font-size:.55em;letter-spacing:-.05em;vertical-align:.15em}
 /* 4.68: 10-day forecast beside (two columns) or below the city block */
 #lpCity .lpB{margin-top:2px}
 #astro .ap > .apSec:first-child{padding-top:4px}
@@ -227,7 +233,7 @@ html.lt .lpSun .apV{font-size:18px}
 #lpHint{font-size:9px;color:rgba(255,255,255,0.25);margin-top:10px;letter-spacing:.06em;line-height:1.5}
 /* Tap a body → info overlay (styling from the original project's popup) */
 /* 6.77: the ISS ground-track map (in the ISS card and panel section) and the full tracker page */
-.issMap{display:block;width:100%;aspect-ratio:2/1;margin-top:10px;border-radius:8px;background:#10203a;cursor:pointer;touch-action:manipulation}
+.issMap{display:block;width:var(--pvW,220px);height:var(--pvH,86px);max-width:100%;margin:10px auto 0;border-radius:8px;background:#10203a;cursor:pointer;touch-action:manipulation}
 .issMapHint{font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,0.45);text-align:center;margin-top:4px;text-transform:uppercase}
 html.lt .issMapHint{font-size:14px}
 /* 6.96: Earth and Moon tracker */
@@ -372,7 +378,7 @@ body.portrait.splitting{cursor:ns-resize}
 /* 3.74: the header (INFO + ×) stays pinned at the top while the panel scrolls */
 #panelHead{display:flex;align-items:center;justify-content:space-between;
   font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.75);
-  position:sticky;top:0;z-index:2;background:#070c18;padding:10px 0 6px;margin-right:-6px;box-shadow:0 -2px 0 #070c18}   /* 4.26: × 10 px from the top and right */
+  position:sticky;top:0;z-index:2;background:#070c18;padding:10px 6px 6px 0;margin-right:-6px;box-shadow:0 -2px 0 #070c18}   /* 4.26: × 10 px from the top and right */
 body.landscape #panelHead{padding-top:calc(10px + var(--sat))}
 #btnClose{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;
   color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22)}
@@ -1100,7 +1106,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.40 · 2026-12-22';
+const BUILD = '8.41 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5125,6 +5131,9 @@ const Units = {
 };
 const regionNameOf = (()=>{ try{ const dn = new Intl.DisplayNames(['en'], { type:'region' }); return cc => { try{ return dn.of(cc); }catch(_){ return cc; } }; }catch(_){ return cc => cc; } })();
 
+/** 8.41: the size of the tracker previews in the info panel — the solar system, Earth and Moon and the ISS map all take it from here (CSS reads it as --pvW / --pvH) so they can't drift apart */
+const PREVIEW = { W: 220, H: 86 };
+document.documentElement.style.setProperty('--pvW', PREVIEW.W + 'px'); document.documentElement.style.setProperty('--pvH', PREVIEW.H + 'px');
 const AstroPanel = (()=>{
   const AU = 149597870.7, MI = Units.MI;
   /** 4.26: "8.99 AU · 836M mi" — AU (beyond the Moon) plus the chosen unit, 3 significant figures */
@@ -5271,14 +5280,23 @@ const AstroPanel = (()=>{
   /** City block — shared by the info panel and the location picker.
       c: {name, region, cc, lat, lon, tz};  cur: current weather (°F, mph, 15-min rain total in inches) or null;
       sun: {rise, set, polar}. */
+  /** 8.41: 'Live weather on the clock' — the same setting as Settings (clouds, rain, snow and fog drawn on the sky) */
+  const liveWxHTML = ()=> `<div class="apLiveWx"><span>Live weather on the clock</span><label class="apSw sm"><input type="checkbox" id="wxLiveSw"><span></span></label></div>`;
+  /** 8.41: what fell, for the forecast: 'snow' (snow, heavy snow, heavy snow showers), 'flurries' (light snow, grains, light snow showers), 'rain', or '' */
+  const wetKind = c => c === 73 || c === 75 || c === 86 ? 'snow' : c === 71 || c === 77 || c === 85 ? 'flurries' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? 'rain' : '';
+  /** 8.41: the forecast's left icon: a snowflake for real snow; a cloud with big snow dots for flurries (larger than the raindrops' dots); otherwise the usual weather emoji */
+  const FLURRY = '<svg class="apFlurry" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-label="Flurries"><path d="M7 15.5a4 4 0 0 1-.4-8 5.2 5.2 0 0 1 10 .9A3.6 3.6 0 0 1 17 15.5Z" fill="#b8c4d6"/><circle cx="8" cy="19" r="1.9" fill="#fff"/><circle cx="12.5" cy="21" r="1.9" fill="#fff"/><circle cx="17" cy="19" r="1.9" fill="#fff"/></svg>';
+  const dayIcon = dd => { const k = wetKind(dd.code); return k === 'snow' ? '❄️' : k === 'flurries' ? FLURRY : Weather.emoji(dd.code, true); };
+  /** the right-hand icon with the chance: the day's most severe precipitation — a drop for rain, a snowflake for snow, small snowflakes for flurries */
+  const popIcon = dd => { const k = wetKind(dd.code); return k === 'snow' ? '❄️' : k === 'flurries' ? '<span class="apFlk">❄️❄️❄️</span>' : '💧'; };
   /** 4.68: the 10-day forecast block (info panel and location picker) */
   function forecastHTML(days, n){
     if(n) days = days.slice(0, n);                                // 4.74: the picker shows 5 days
     return `<div class="apHead">${days.length}-day forecast</div><table class="apList">` + days.map((dd, i) => {
       const [y, m, dm] = dd.date.split('-').map(Number);
       const name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.UTC(y, m - 1, dm, 12)).toLocaleDateString('en-US', { timeZone:'UTC', weekday:'short', month:'short', day:'numeric' });
-      const pop = dd.pop != null && dd.pop >= 20 ? `💧${dd.pop}%` : '';
-      return `<tr><td class="apL">${nb(name)}</td><td class="apV">${Weather.emoji(dd.code, true)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
+      const pop = dd.pop != null && dd.pop >= 20 ? `${popIcon(dd)}${dd.pop}%` : '';
+      return `<tr><td class="apL">${nb(name)}</td><td class="apV">${dayIcon(dd)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
     }).join('') + '</table>';
   }
   /** 5.73: 'just now', '3 min ago', '1 h 5 min ago' */
@@ -5345,7 +5363,7 @@ const AstroPanel = (()=>{
     if(!only){
       const W = LocGadget.weather;
       let h = cityHTML(loc, now, W && W.cur ? W.cur : null, W ? W.f : null, { rise:d.rise, set:d.set, polar:d.polar, wxFailed: LocGadget.weatherFailed });
-      if(W && W.days && W.days.length) h += forecastHTML(W.days);
+      if(W && W.days && W.days.length) h += liveWxHTML() + forecastHTML(W.days);   // 8.41: the toggle sits just above the forecast
       parts.push(sec(h));
     }
     // ── Sun
@@ -5461,7 +5479,10 @@ const AstroPanel = (()=>{
       colsFit = over.length ? 2 : 4; if(colsFit === 2){ cols = 2; box.innerHTML = build(); } lastHTML = box.innerHTML; }
     else { cols = colsFit; const h = build(); if(h !== lastHTML){ Morph(box, h); lastHTML = h; } }   // 7.26: only what changed (a ticking altitude no longer rebuilds the panel)
     if(pn.scrollTop !== keep) pn.scrollTop = keep;
+    const lw = box.querySelector('#wxLiveSw'); if(lw && lw.checked !== !!CONFIG.weatherDraw) lw.checked = !!CONFIG.weatherDraw;   // 8.41: follows the Settings switch
   }
+  $('astro').addEventListener('change', e => { if(e.target.id !== 'wxLiveSw') return;   // 8.41: the same setting as Settings › Live weather on clock
+    CONFIG.weatherDraw = e.target.checked; Store.set('wxDraw', CONFIG.weatherDraw); Settings.refresh && Settings.refresh(); Render.kick(); });
   let colsW = -1, colsFit = 4, lastHTML = '';
   // Re-layout right away when the panel's width changes (splitter drag, rotation)
   if(window.ResizeObserver){
@@ -8712,7 +8733,7 @@ const EmPage = (()=>{
   Tap.on('.emStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   /** the little picture in the Moon's card: the pair from above, the Sun to the left */
   function svg(t){
-    const mo = Sky.moonGeoEq(t), W = 220, H = 86, cx = W/2, cy = H/2, Ro = 32, a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - Math.sin(a)*Ro, id = 'emg';   // 7.26: fixed id
+    const mo = Sky.moonGeoEq(t), W = PREVIEW.W, H = PREVIEW.H, cx = W/2, cy = H/2, Ro = 32, a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - Math.sin(a)*Ro, id = 'emg';   // 7.26: fixed id
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The Earth and Moon from above"><defs><radialGradient id="${id}" cx="0" cy="0.5" r="0.6"><stop offset="0" stop-color="rgba(255,205,130,0.35)"/><stop offset="1" stop-color="rgba(255,190,110,0)"/></radialGradient></defs>`
       + `<rect width="${W}" height="${H}" rx="8" fill="#0a1222"/><rect width="${W}" height="${H}" rx="8" fill="url(#${id})"/>`
       + `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="${ORBIT_INK}" stroke-width="${ORBIT_W}"/>`
@@ -9113,7 +9134,7 @@ const SolPage = (()=>{
 
   /** 7.89: the little picture in the Sun's card — the inner planets from above (tap it for the tracker) */
   function svg(t){
-    const W = 220, H = 86, cx = W/2, cy = H/2, k = (H/2 - 5)/1.70, parts = [];
+    const W = PREVIEW.W, H = PREVIEW.H, cx = W/2, cy = H/2, k = (H/2 - 5)/1.70, parts = [];
     parts.push(`<rect width="${W}" height="${H}" rx="8" fill="#0a1222"/>`);
     for(const n of INNER){ const o = Sky.helio(n, t);
       parts.push(`<circle cx="${cx}" cy="${cy}" r="${(SEMI[n]*k).toFixed(1)}" fill="none" stroke="${ORBIT_INK}" stroke-width="${ORBIT_W}"/>`);
@@ -9258,7 +9279,7 @@ const Settings = (()=>{
     { key:'labels', name:'Sky labels', note:'On: always shown. Off: shown when you tap the clock',
       opts:[['on','On'], ['off','Off']],
       get: ()=> labelsAlways ? 'on' : 'off', set: v => { labelsAlways = v === 'on'; Store.set('labelsAlways', labelsAlways); } },
-    { key:'weather', name:'Weather on clock', note:'Clouds, rain, snow and fog drawn on the sky',
+    { key:'weather', name:'Live weather on clock', note:'Clouds, rain, snow and fog drawn on the sky. Also in the info panel, above the forecast',
       opts:[['on','On'], ['off','Off']],
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
     { key:'glass', name:'Rain and snow accumulate on clock face', get note(){ return 'Swipe across the clock to wipe it · <a href="#" data-opt="wipe">Wiper settings</a>'; }, opts:[['on','On'], ['off','Off']],

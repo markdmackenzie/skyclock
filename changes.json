@@ -1,5 +1,14 @@
 [
   {
+    "build": "8.41",
+    "items": [
+      "Info panel: a \"Live weather on the clock\" switch sits just above the 10-day forecast. It is the same setting as Settings, which is now labeled \"Live weather on clock\".",
+      "Info panel: the X button lines up with the right edge of the cards below it (it stuck out 6 px).",
+      "10-day forecast: snow days show a snowflake in place of the cloud; flurry days keep a cloud but with big snow dots, larger than raindrops. The icon beside the chance of precipitation follows the day's most severe kind: a raindrop for rain, a snowflake for snow, three small snowflakes for flurries.",
+      "Info panel: the ISS map preview is the same size as the solar system and Earth and Moon previews, all taking one shared size value."
+    ]
+  },
+  {
     "build": "8.40",
     "items": [
       "Long-press menu: it now opens with Choose clock style, then Choose random style, then Test bench, a divider, and then the animations. Choose clock style opens the style picker over the clock, and closing the picker returns to the clock without going through Settings.",
