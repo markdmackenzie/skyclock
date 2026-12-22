@@ -6,6 +6,17 @@
 "summary": "",
 "builds": [
 {
+"build": "8.42",
+"items": [
+"Alarm list: swipe a row to the left, or press and hold it, to edit the list. Each row gets a grip to drag it to a new place and a red − to delete it, and a Done button replaces Add alarm. This replaces the Edit and Delete pop-up.",
+"Favorites list in the location picker: a swipe to the left starts editing too, the same as a long press, so it works like the alarm list.",
+"Location picker: the 10-day forecast is gone from the details, which leaves more room. In portrait the globe is bigger (72 % of the screen until you drag the divider; double-click the divider to go back to the default).",
+"Location picker: the third tray button uses the three-quarter circular-arrow reset icon.",
+"Location picker: the pointer becomes a pointing hand over every button in the tray (zoom, re-centre, search, favorites, home), and stays an open hand over the globe.",
+"Location picker: lakes down to about 20 km² now show on the detailed tiles (above 6× zoom), including Lake Washington. Lake Sammamish is not in the Natural Earth data, so it can't appear yet. The detailed tiles grew from 5.07 MB to 5.59 MB (the largest tile 160 KB to 177 KB)."
+]
+},
+{
 "build": "8.41",
 "items": [
 "Info panel: a \"Live weather on the clock\" switch sits just above the 10-day forecast. It is the same setting as Settings, which is now labeled \"Live weather on clock\".",

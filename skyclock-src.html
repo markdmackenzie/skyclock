@@ -669,6 +669,14 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 .apWarn{margin:2px 0 8px;padding:9px 11px;border-radius:10px;background:rgba(255,201,60,0.10);border:1px solid rgba(255,201,60,0.35);font-size:13px;line-height:1.35;color:rgba(255,255,255,0.85);font-weight:300}
 #alarmPage .apWarn button{display:block;margin-top:7px;height:32px;padding:0 12px;border-radius:8px;background:rgba(255,201,60,0.18);border:1px solid rgba(255,201,60,0.55);color:#ffc93c;font-size:14px}
 #alarmPage .apAdd{display:block;width:100%;height:42px;margin-top:6px;border-radius:10px;border:1px dashed rgba(255,255,255,0.28);font-size:15px;letter-spacing:.06em;color:#ffc93c}
+/* 8.42: the list in edit mode (swipe left or long-press a row): a grip to drag by, a red − to delete, no switches */
+.apGrip{display:none}
+#apList.edit .apGrip{display:block;flex:none;width:14px;height:10px;margin-right:12px;opacity:.55;
+  background:linear-gradient(#fff,#fff) 0 0/100% 1.5px no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 1.5px no-repeat,linear-gradient(#fff,#fff) 0 100%/100% 1.5px no-repeat}
+#apList.edit .apRow{touch-action:none}
+#apList.edit .apInfo{flex:1}
+.apDelBtn{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;margin-right:4px;border-radius:50%;border:none;background:#e5484d;color:#fff;font-size:20px;line-height:1}
+#apList .apRow.drag{background:rgba(255,255,255,0.1)}
 #apList{max-height:min(60vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #apMenu{display:none;position:absolute;right:16px;z-index:2;flex-direction:column;min-width:150px;padding:4px 0;border-radius:10px;background:rgba(28,36,52,0.98);
   border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 28px rgba(0,0,0,0.6)}
@@ -1106,7 +1114,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.41 · 2026-12-22';
+const BUILD = '8.42 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5850,6 +5858,7 @@ const LocPicker = (()=>{
     if(!force && key === fitKey) return; fitKey = key;
     // 4.76: the globe gets 60 % (drag the divider: 40–80 %), the details the rest, in one column (scrolls when it needs more)
     below = H > W; el.classList.toggle('lpPortrait', below);
+    if(!userSplit) split = below ? 0.72 : 0.6;
     const lo = below ? Math.min(0.8, Math.max(0.4, (ST + 6 + 45*6 + 8)/H)) : 0.4;   // 4.77: room for all six tray buttons
     if(split < lo) split = lo;
     const d = $('lpDiv'); d.classList.toggle('side', !below);
@@ -5864,6 +5873,8 @@ const LocPicker = (()=>{
     c2check(); zone();
     if(sel){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); }
   }
+  /* 8.42: until the divider has been dragged, the globe takes 72 % of a portrait screen (the forecast is gone from the details) and 60 % beside them */
+  let userSplit = Store.get('lpSplit', null) != null;
   let split = Math.max(0.4, Math.min(0.8, +Store.get('lpSplit', 0.6) || 0.6));
   { const d = $('lpDiv'); let dragId = null;
     d.addEventListener('pointerdown', e => { dragId = e.pointerId; try{ d.setPointerCapture(e.pointerId); }catch(_){} d.classList.add('drag'); e.preventDefault(); e.stopPropagation(); });
@@ -5874,9 +5885,9 @@ const LocPicker = (()=>{
       const v = Math.max(below ? Math.min(0.8, Math.max(0.4, (ST + 284)/H)) : 0.4, Math.min(0.8, f));
       if(Math.abs(v - split) > 0.002){ split = v; fitPanel(true); }
     });
-    const end = e => { if(e.pointerId !== dragId) return; dragId = null; d.classList.remove('drag'); Store.set('lpSplit', +split.toFixed(3)); };
+    const end = e => { if(e.pointerId !== dragId) return; dragId = null; d.classList.remove('drag'); userSplit = true; Store.set('lpSplit', +split.toFixed(3)); };
     d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
-    d.addEventListener('dblclick', () => { split = 0.6; Store.set('lpSplit', split); fitPanel(true); });   // double-click: back to 60 %
+    d.addEventListener('dblclick', () => { userSplit = false; split = below ? 0.72 : 0.6; Store.remove ? Store.remove('lpSplit') : Store.set('lpSplit', null); fitPanel(true); });   // double-click: back to 60 %
   }
   function zone(){
     const port = below, st = ST;
@@ -6244,7 +6255,7 @@ const LocPicker = (()=>{
     const ox = SL, oy = ST;
     Search.place(ox + m, oy + m + C*3, C, C, ox + m + C + 8, oy + m);
     Favs.place(ox + m, oy + m + C*4, C, C, ox + m + C + 8, oy + m);
-    hits = ZoomTray.draw(g, ox, oy, [{ key: 'in', dim: zoom >= Z_MAX }, { key: 'out', dim: zoom <= Z_MIN }, { key: 'reset', icon: 'recentre' },
+    hits = ZoomTray.draw(g, ox, oy, [{ key: 'in', dim: zoom >= Z_MAX }, { key: 'out', dim: zoom <= Z_MIN }, { key: 'reset', icon: 'reset' },
       { key: 'search' }, { key: 'favs', on: Favs.isOn }, { key: 'home', dim: homeBusy, dimA: 0.45 }]);
   }
 
@@ -6401,7 +6412,9 @@ const LocPicker = (()=>{
     });
     list.addEventListener('pointermove', e => {
       if(!g0 || e.pointerId !== g0.id) return;
-      if(!g0.drag){ if(Math.hypot(e.clientX - g0.x, e.clientY - g0.y) > 8 && g0.timer){ clearTimeout(g0.timer); g0.timer = null; } return; }
+      if(!g0.drag){ if(Math.hypot(e.clientX - g0.x, e.clientY - g0.y) > 8 && g0.timer){ clearTimeout(g0.timer); g0.timer = null; }
+        if(!edit && e.clientX - g0.x < -50 && Math.abs(e.clientY - g0.y) < 30){ if(g0.timer) clearTimeout(g0.timer); g0 = null; edit = true; render(); Haptic.bump(); }   // 8.42: a swipe left also starts editing, like the alarm list
+        return; }
       e.preventDefault();
       const steps = Math.trunc((e.clientY - g0.y)/g0.h), a = all();
       if(steps){ const j = Math.max(0, Math.min(a.length - 1, g0.i + steps));
@@ -6540,7 +6553,8 @@ const LocPicker = (()=>{
     }
   });
   cv.addEventListener('pointermove', e=>{
-    if(!ptrs.has(e.pointerId)){ cv.style.cursor = 'grab'; return; }
+    if(!ptrs.has(e.pointerId)){   // 8.42: a pointing hand over every tray button (zoom, re-centre, search, favorites, home); the open hand over the globe
+      const p = local(e); cv.style.cursor = Object.values(hits || {}).some(h => h && Math.hypot(p.x - h.x, p.y - h.y) < h.r) ? 'pointer' : 'grab'; return; }
     ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
     if(pinch && ptrs.size >= 2){
       const [a, b] = [...ptrs.values()];
@@ -6616,7 +6630,7 @@ const LocPicker = (()=>{
     const w = wx[c.lat.toFixed(2) + ',' + c.lon.toFixed(2)];
     const parts = AstroPanel.cityHTML(c, t, w && w.code != null ? w : null, w ? w.f : null, { rise:sun.rise, set:sun.set, polar:sun.polar, wxFailed: !!(w && w.failed) }, true);
     const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
-    const fc = w && w.days && w.days.length ? AstroPanel.forecastHTML(w.days, 10) : '';   // 4.68: forecast (4.74: 5 days; 4.89: back to 10)
+    const fc = '';   // 8.42: no forecast in the picker (it took too much room); it stays in the info panel
     const html = parts.body, box = $('lpCity'), wkey = html + '|' + fc + '|' + box.clientWidth + '|' + textLarge;
     if(box.dataset.h !== wkey){ box.dataset.h = wkey;
       box.innerHTML = '<div class="ap"><div class="lpCols"><div class="apSec lpA">' + html + '</div>' + (fc ? '<div class="apSec lpB">' + fc + '</div>' : '') + '</div></div>';
@@ -9863,6 +9877,8 @@ const Alarms = (()=>{
     toggle(i, on){ this.update(i, { on }); },
     /** a new alarm (off, 8:00 AM, Chime); returns its index */
     add(){ list.push({ name:'Alarm', h:8, m:0, on:false, sound:'chime', at:0 }); save(); return list.length - 1; },
+    /** 8.42: move alarm i to place j (the list's reorder) */
+    move(i, j){ if(!list[i] || j < 0 || j >= list.length || i === j) return false; const [a] = list.splice(i, 1); list.splice(j, 0, a); syncRinging(); save(); return true; },
     remove(i){ if(i === ringing || !list[i]) return false; const a = list[i]; queue = queue.filter(q => q.a !== a); list.splice(i, 1); syncRinging(); save(); Render.kick(); return true; },   // 5.92: false when it wasn't removed
     ringNow(i = 0){ if(list[i]) showRing(i); }, dismiss: act.dismiss, snooze: act.snooze, reset: act.reset, toast,
     sounds: SOUNDS.map(x => ({ id: x.id, name: x.name })), preview
@@ -10010,11 +10026,12 @@ const AlarmPage = (()=>{
     calFor.set(calFor.raw ? b.dataset.ymd : Alarms.ymd(new Date(next)) === b.dataset.ymd ? null : b.dataset.ymd);
     drawCal(); setTimeout(()=> cal.classList.remove('open'), 220); });
   const dayText = ()=>{ const t = Alarms.when({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate, rep: draftRep }); return t ? Alarms.dayLabel(t) : 'no more dates'; };
-  function renderList(){
-    const rows = Alarms.list.map((a, i) => `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}${a.rep ? `<span class="apRepTag">${esc(Repeat.summary(a.rep))}</span>` : ''}</div>`
+  function renderList(dragI){
+    listEl.classList.toggle('edit', editList);   // 8.42: swipe left or long-press a row: grips to reorder, − to delete, Done
+    const rows = Alarms.list.map((a, i) => `<div class="apRow${i === dragI ? ' drag' : ''}" data-i="${i}">${editList ? '<div class="apGrip"></div>' : ''}<div class="apInfo"><div class="apName">${esc(a.name || 'Alarm')}${a.rep ? `<span class="apRepTag">${esc(Repeat.summary(a.rep))}</span>` : ''}</div>`
       + `<div class="apTime"><span class="apHM">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '</span> <small class="apm">$1</small>')}${/ (AM|PM)/.test(Alarms.fmt(a.h, a.m)) ? '' : '</span>'}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
-      + `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`).join('');
-    listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + '<button class="apAdd" id="apAdd">+ Add alarm</button>';
+      + (editList ? `<button class="apDelBtn" data-del="${i}" aria-label="Delete ${esc(a.name || 'alarm')}">−</button></div>` : `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`)).join('');
+    listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + (editList ? '<button class="apAdd" id="apEditDone">Done</button>' : '<button class="apAdd" id="apAdd">+ Add alarm</button>');
     $('apMenu').classList.remove('open');
     fitList();
   }
@@ -10037,7 +10054,7 @@ const AlarmPage = (()=>{
     return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
   function open(){ if(BENCH) return;   // 8.01: no alarms in the test bench
-    renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); fitList(); }
+    editList = false; renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); fitList(); }
   function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick();
     if(tonly){ tonly = null; el.classList.remove('tonly', 'editing'); $('apTitle').textContent = 'ALARMS'; $('apSave').textContent = 'Save'; } }
   /** 7.42: the editor's clock and digits alone, to set a time for someone else (the test bench): mins after midnight;
@@ -10166,11 +10183,33 @@ const AlarmPage = (()=>{
   /* list: tap a row to edit; the switch turns it on/off */
   /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
   listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); if(!!listEl.querySelector('.apWarn') !== !!awakeWarn()) renderList(); });   // 5.85: show/hide the keep-awake note
-  let press = null, menuFor = -1;
-  listEl.addEventListener('pointerdown', e => { const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw') || e.target.closest('.apDay')) return;
-    press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, t: setTimeout(()=>{ press.long = true; showMenu(+r.dataset.i, r); }, 550) }; });
-  listEl.addEventListener('pointermove', e => { if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10){ clearTimeout(press.t); press = null; } });   // a scroll, not a press
+  let press = null, menuFor = -1, editList = false, rdrag = null;
+  /* 8.42: swipe a row left, or long-press it: the list goes into edit mode (a grip to rdrag a row to a new place, a − to delete,
+     Done) — the same as the favorites list in the location picker */
+  const enterEdit = ()=>{ editList = true; renderList(); Haptic.bump(); };
+  listEl.addEventListener('pointerdown', e => {
+    if(editList){ const r = e.target.closest('.apRow'); if(!r){ return; } const del = e.target.closest('.apDelBtn');
+      rdrag = { id: e.pointerId, x: e.clientX, y: e.clientY, i: +r.dataset.i, h: r.getBoundingClientRect().height, del: del ? +del.dataset.del : null };
+      if(rdrag.del == null){ try{ listEl.setPointerCapture(e.pointerId); }catch(_){} renderList(rdrag.i); }
+      return; }
+    const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw') || e.target.closest('.apDay')) return;
+    press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, moved: false, t: setTimeout(()=>{ if(!press) return; press.long = true; enterEdit(); }, 550) }; });
+  listEl.addEventListener('pointermove', e => {
+    if(rdrag && editList){
+      if(rdrag.del == null){ e.preventDefault(); const steps = Math.trunc((e.clientY - rdrag.y)/rdrag.h), j = Math.max(0, Math.min(Alarms.list.length - 1, rdrag.i + steps));
+        if(steps && j !== rdrag.i && Alarms.move(rdrag.i, j)){ rdrag.y += (j - rdrag.i)*rdrag.h; rdrag.i = j; renderList(j); } }
+      return; }
+    if(!press) return;
+    const dx = e.clientX - press.x, dy = e.clientY - press.y;
+    if(Math.hypot(dx, dy) > 10){ clearTimeout(press.t); press.moved = true;                       // a scroll, not a press…
+      if(dx < -50 && Math.abs(dy) < 30){ press = null; enterEdit(); } } });                        // …unless it is a swipe to the left
   listEl.addEventListener('pointerup', e => {
+    if(editList){
+      if(e.target.closest('#apEditDone')){ e.preventDefault(); editList = false; rdrag = null; renderList(); return; }
+      const d = rdrag; rdrag = null; if(!d) return;
+      if(d.del != null && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10){ e.preventDefault(); const n = Alarms.list[d.del] && Alarms.list[d.del].name; const ok = Alarms.remove(d.del);
+        if(!Alarms.list.length) editList = false; renderList(); Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); return; }
+      renderList(); return; }
     if(e.target.closest('.apSw')) return;                    // 6.15: a switch works by its click — don't arm the guard against it (switches were dead since 5.91)
     Ghost.arm(e);                                            // 5.91: this tap changes the view; its late click mustn't hit what appears
     if(e.target.closest('#apAwake')){ e.preventDefault(); KeepAwake.set(true); renderList(); return; }   // 5.85
@@ -10178,8 +10217,8 @@ const AlarmPage = (()=>{
     const dy = e.target.closest('.apDay'); if(dy){ e.preventDefault(); const i = +dy.dataset.i;   // 5.34: a date straight from the list (and it's switched on)
       openCal({ get: ()=> Alarms.list[i], set: v => { Alarms.update(i, { date: v, on: true }); renderList(); } }); return; }
     if(!press) return; clearTimeout(press.t); const p = press; press = null;
-    if(!p.long && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
-  listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } });
+    if(!p.long && !p.moved && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
+  listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } if(rdrag){ rdrag = null; if(editList) renderList(); } });
   listEl.addEventListener('contextmenu', e => e.preventDefault());
   function showMenu(i, row){ menuFor = i; const m = $('apMenu'), b = row.getBoundingClientRect(), box = $('apBox').getBoundingClientRect();
     m.style.top = Math.round(b.top - box.top + $('apBox').scrollTop + b.height*0.5) + 'px'; m.classList.add('open');
