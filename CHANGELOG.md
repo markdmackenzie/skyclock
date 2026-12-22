@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.48**
+- Earth–Moon tracker: in the Southern Hemisphere (view from above the South Pole) the small Moon is now the Moon as seen from below its south pole, in the same way, turning once per orbit with one face toward the Earth.
+
 **8.47**
 - Earth–Moon tracker: the small Moon in the view from above is now the Moon as seen from above its north pole (a picture cut from NASA's Moon map), lit from the Sun's side, instead of a plain disc. It keeps one face toward the Earth, so it turns once for every trip around the Earth. From the Southern Hemisphere (view from above the South Pole) the Moon is still the plain disc.
 
