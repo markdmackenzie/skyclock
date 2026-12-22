@@ -45,7 +45,7 @@ _Pulled in from the wish list, Dec 22:_
 12. **Replace the time-travel thumbwheels.** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
 
 13. **Tap a star's name for an info overlay.** Planets open an info panel when you tap their names, but stars like Sirius do nothing, and people don't know the difference. Wanted: tap a star name, get an overlay with minimal information. **Defined Dec 22 (first wave):**
-    - Name; "Star in <constellation>" (worded like the solar system panels); brightness (magnitude); distance in light-years; diameter relative to the Sun ("about 700 × the Sun"). No "up now" line.
+    - Name; "Star · in <constellation>" (as the planet panels read, "Planet · in Leo"); brightness (magnitude); distance in light-years; diameter relative to the Sun ("about 700 × the Sun"). No "up now" line.
     - A small to-scale drawing of the Sun beside the star.
     - One decimal under 10, round numbers above. Double stars give the main star's size.
     - Facts built in (95 named stars), no network; check against a reliable catalog when building.
