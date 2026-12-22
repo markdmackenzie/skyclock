@@ -39,7 +39,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **27. Animations menu order.** First "Choose clock style", then "Choose random style" (existing), then the test bench, then a divider, then the animations. Choosing "Choose clock style" opens the style picker; closing the picker returns to the clock with no stop at Settings.
 - **35. Animations setting subtext.** Replace the current subtext (the sample animation list) with: "See a menu anytime with a long press on the center of a clock face."
 
-### Batch 6 — Weather and info panel (5)
+### Batch 6 — Weather and info panel: BUILT in 8.41 (see "Built, waiting for Marco's device test"; item 21 was a guess, see note)
 - **19. Live weather on the clock toggle.** Add it in the weather section of the info panel, just above the 10-day forecast. Mirror the same setting in the Settings panel and relabel that one.
 - **21. Info weather settings panel.** The X button right-aligns with the other elements in that panel.
 - **22. 10-day forecast: rain vs snow.** Snow days now look like rain days (cloud with small dots). If it's actually snowing, replace the cloud with a snowflake. For flurries, keep the cloud but make the snow dots larger than raindrops. On the right, where a raindrop with the % chance shows, use the most severe precipitation that day: raindrop for rain, snowflake for heavy snow, several small snowflakes for flurries. The right icon reinforces what the left shows.
@@ -92,6 +92,9 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
   - 29: Bauhaus hub takes the numerals' colour. 26: Deco 12, 3, 6, 9 are drawn strokes (`decoNum`, our own shapes in the photo's style). 37: Neon second hand is 60 lights, the current one fading over 5 s. Checked in headless renders only.
 - **8.40** (branch `sandbox`; not published to main): items 27, 35.
   - 27: the long-press menu is Choose clock style, Choose random style, Test bench, divider, animations (the old "Animations" heading is gone). Choose clock style opens the picker over the clock; closing returns to the clock. 35: new Animations note. Checked headless (menu order, picker opens and closes with the panel staying shut).
+- **8.41** (branch `sandbox`; not published to main): items 19, 21, 22, 10.
+  - 19: "Live weather on the clock" switch above the forecast, same setting as Settings (relabelled "Live weather on clock"). 22: snow day = snowflake, flurries = cloud with big dots, right icon by most severe kind (drop / snowflake / three small flakes); by weather code only. 10: ISS map is now 220×86 like the solar system and Earth–Moon previews, from one shared `PREVIEW` value; the Jupiter strip (320×60) is not on it.
+  - **21 was a guess:** I read "info weather settings panel" as the side panel (INFO + WEATHER / SETTINGS) and lined its X up with the cards' right edge (it stuck out 6 px). Marco to confirm that is the panel he meant.
 
 ## Open questions
 - **Item 36:** needs the full moon map file (see above).
