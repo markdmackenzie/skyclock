@@ -16,7 +16,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ### Batch 1 — Alarm bug and pop-ups/menus: BUILT in 8.36 (see "Built, waiting for Marco's device test")
 
-### Batch 2 — Time-lapse and time travel controls (4)
+### Batch 2 — Time-lapse and time travel controls: BUILT in 8.37 (see "Built, waiting for Marco's device test")
 - **9. Changing the date or time, or tapping Now, pauses the time-lapse** at once, from every control (wheels, calendar and time pop-ups, every Now button, time-travel bar, Settings panel, test bench). The folded bar's ↺ already stops the time-lapse (8.03); check the other Now buttons.
 - **34. Tracker pause button.** During a time-lapse in a tracker, when the pause button has faded and Marco taps it, the interface returns to full brightness but the animation doesn't pause. It should pause while the interface brightens.
 - **12. Tapping the words TIME TRAVEL** at the bottom of a tracker page opens the time-lapse panel without starting playback. The ▶ still starts playback. Marco thought this was done earlier; check what that work covered and test every tracker page.
@@ -82,6 +82,9 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
   - 33: the alarm sound no longer queues while the browser holds sound back, stopping a ring silences scheduled notes, an alarm that came due while the page was hidden and silent is a missed alarm (OK only) when you return, and the missed notice closes only from OK.
   - 16: the alarm editor's clock shrinks to its column. 17: the Repeat pop-up scales to fit the screen, no scrolling. 1: gold Done buttons replace ✕ on the calendar and time pop-ups (time-travel bar and test bench). 2: value menus (including the time-lapse unit menu) read left to right.
   - Tested in a headless browser at narrow, phone-landscape and phone-portrait sizes. Not yet tested on a device.
+- **8.37** (branch `sandbox`; not published to main): items 9, 34, 12, 38.
+  - 9: any date or time change (calendar, clock pop-up, wheels, Now) pauses the time-lapse, in the time-travel bar and the bench. 34: the faded pause button now takes the tap, so it pauses while the controls return. 12: the TIME TRAVEL words were `pointer-events:none`; now tappable and open the panel without playing (checked headless on the ISS tracker). 38: a zoom that changes the running speed shows it in white left of the date for about 3 s.
+  - Only 12 was exercised headless; 9, 34 and 38 are untested.
 
 ## Open questions
 - **Item 36:** needs the full moon map file (see above).
