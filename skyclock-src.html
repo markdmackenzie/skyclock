@@ -6993,8 +6993,14 @@ function drawPlane(g,X,Y,size,yaw,elev,strobe){
     return best;
   }
   function start(sec0, k, away, rtl){
-    const p = path(away ?? Math.random() < 0.5, rtl ?? Math.random() < 0.5);
-    f = { p, t0: performance.now(), lag: k ? avoid(p, sec0, k) : null, w: L.w, h: L.h, t: 0 };
+    // at 5.5 s a flight, stopping can't always help (the jet may already be in the way): then take another path
+    let p, lag = null;
+    for(let i = 0; i < 20; i++){
+      p = path(away ?? Math.random() < 0.5, rtl ?? Math.random() < 0.5);
+      lag = k ? avoid(p, sec0, k) : null;
+      if(!k || clear(p, lag, sec0, k)) break;
+    }
+    f = { p, t0: performance.now(), lag, w: L.w, h: L.h, t: 0 };
     Render.kick();
   }
   return {

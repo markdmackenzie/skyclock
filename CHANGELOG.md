@@ -5,7 +5,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 ## 2026-12-22
 
 **8.55**
-- The Aviator's passing airliner flies four times as fast.
+- The Aviator's passing airliner flies four times as fast, and picks a path clear of the second-hand plane.
 
 **8.54**
 - Aviator clock: an airliner crosses the sky every 15 minutes, going away or coming closer. The second hand's jet waits for it if their paths would cross. Long-press the clock's center and choose Airplane to see it any time.
