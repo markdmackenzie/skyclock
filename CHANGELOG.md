@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.50**
+- Aviator clock: a windsock above the 6 shows the wind's direction and strength. Try it in the test bench: Weather, Fine-tune, Wind and Wind from.
+
 **8.49**
 - Tap a bright star, or its name, for its card: constellation, magnitude, distance, diameter, and a drawing of the star beside the Sun to scale.
 

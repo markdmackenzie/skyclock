@@ -1131,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.49 · 2026-12-22';
+const BUILD = '8.50 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7235,6 +7235,31 @@ const ClockStyles = (()=>{
         poly(0, [[-6, -96], [6, -96], [0, -84]], c, false);
         g.fillStyle = col(c); for(const s of [-1, 1]){ g.beginPath(); g.arc(cx + s*9*k, cy - 92*k, 1.2*k, 0, Math.PI*2); g.fill(); }
         ticks(60, 94, 97.5, 0.7, c, i => i % 5 === 0); },
+      /* 8.50: a windsock above the 6. It points downwind as you'd see it facing the way the sky faces, hangs in a calm,
+         stands straight out from about 17 mph (15 knots, a real sock's full extension), and ripples faster in more wind.
+         Its length stays under two thirds of the gap between numbers, and it flies below the watermark. */
+      under(){ const wx = Wx.current(), mph = wx ? (wx.wind || 0) : 0, th = ((wx && wx.dir != null ? wx.dir : 270) + 180 - (State.face ?? 180))*DEG;
+        const now = performance.now(), dt = Math.min(0.1, (now - (this.t0 || now))/1000); this.t0 = now;
+        this.ph = ((this.ph || 0) + dt*Math.min(14, mph*0.6)) % (Math.PI*200);
+        const ext = clamp01(mph/17), sx = Math.sin(th) < 0 ? -1 : 1, fore = 0.5 + 0.5*Math.abs(Math.sin(th));
+        const droop = (1 - ext)*84*DEG, ux = sx*Math.cos(droop)*fore, uy = Math.sin(droop), ul = Math.hypot(ux, uy), nx = -uy/ul, ny = ux/ul;
+        const X = v => cx + v*k, Y = v => cy + v*k, px = 0, py = 42, len = 26, N = 5;
+        g.save(); g.globalAlpha = A;
+        // the pole, a round metal tube with a knob
+        const pg = g.createLinearGradient(X(-1.2), 0, X(1.2), 0); pg.addColorStop(0, '#5b626b'); pg.addColorStop(0.45, '#e9edf2'); pg.addColorStop(1, '#474d55');
+        g.fillStyle = pg; g.fillRect(X(px - 1), Y(py - 5), 2*k, 32*k);
+        g.fillStyle = '#d9dee5'; g.beginPath(); g.arc(X(px), Y(py - 5.5), 1.5*k, 0, Math.PI*2); g.fill();
+        // the sock: five bands, orange and white, tapering, rippling more towards the tail
+        const pts = []; for(let i = 0; i <= N; i++){ const f = i/N, wave = Math.sin(this.ph - i*1.3)*(0.3 + 1.5*ext)*f*(mph >= 1 ? 1 : 0);
+          pts.push([px + ux*len*f + nx*wave, py + uy*len*f + ny*wave, 5 - 2.8*f]); }
+        const edge = (p, sg) => [X(p[0] + nx*p[2]*sg), Y(p[1] + ny*p[2]*sg)];
+        for(let i = 0; i < N; i++){ const a = pts[i], b = pts[i + 1], top = edge(a, -1), bot = edge(a, 1);
+          const gr = g.createLinearGradient(top[0], top[1], bot[0], bot[1]), odd = i % 2;
+          gr.addColorStop(0, odd ? '#d9d6d0' : '#d2510f'); gr.addColorStop(0.4, odd ? '#ffffff' : '#ff8a2a'); gr.addColorStop(1, odd ? '#a9a6a0' : '#a93c08');
+          g.fillStyle = gr; g.beginPath(); g.moveTo(...edge(a, -1)); g.lineTo(...edge(b, -1)); g.lineTo(...edge(b, 1)); g.lineTo(...edge(a, 1)); g.closePath(); g.fill(); }
+        // the mouth ring
+        g.strokeStyle = '#c8ced6'; g.lineWidth = 0.9*k; g.beginPath(); g.moveTo(...edge(pts[0], -1.1)); g.lineTo(...edge(pts[0], 1.1)); g.stroke();
+        g.restore(); if(mph >= 1) Render.mark(20); },
       hour(a){ poly(a, [[-4.2, 8], [4.2, 8], [4.2, -40], [0, -54], [-4.2, -40]], ['#f6f6f2','#161616']); poly(a, [[-2.4, -6], [2.4, -6], [2.4, -38], [0, -46], [-2.4, -38]], '#bfe8b0', false); },
       minute(a){ poly(a, [[-3, 8], [3, 8], [3, -66], [0, -84], [-3, -66]], ['#f6f6f2','#161616']); poly(a, [[-1.6, -8], [1.6, -8], [1.6, -64], [0, -76], [-1.6, -64]], '#bfe8b0', false); },
       // 6.25: the second hand is a jet, flying round the dial nose first where the hand's tip would be
@@ -7749,6 +7774,7 @@ const ClockStyles = (()=>{
     g.save();
     const kf = k, kd = kf*(s.dial || 1); k = kd;                // 6.47: a face may draw its dial smaller (Aviator); the second keeps full size
     s.markers();
+    if(s.under) s.under(w);                                   // 8.50: a face's instrument, under the hands
     const dimA = A; if(Sim.hideSec) A = dimA*0.16;
     s.hour(s.day24 ? (w.h*60 + min)/4 : hr*30);              // 5.03: the 24-hour face turns once a day
     if(!Sim.hideMin) s.minute(min*6);

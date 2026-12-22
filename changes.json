@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.50",
+    "items": [
+      "Aviator clock: a windsock above the 6 shows the wind's direction and strength. Try it in the test bench: Weather, Fine-tune, Wind and Wind from."
+    ]
+  },
+  {
     "build": "8.49",
     "items": [
       "Tap a bright star, or its name, for its card: constellation, magnitude, distance, diameter, and a drawing of the star beside the Sun to scale."
