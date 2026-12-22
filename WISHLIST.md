@@ -8,6 +8,7 @@ _Triaged by Marco on Dec 22: everything he marked V1 moved to `V1-NEXT.md` (item
 
 ## Post V1
 ### Clock and sky
+- **ISS tracker: zoom tray on the globe.** Add the location zoom tray, with all its interactivity, to the ISS tracker's globe. (Added Dec 22.)
 - **Radar clock style:** a new clock style based on radar. Needs definition. (Added Dec 22.)
 - **Watch-style clock face:** a clock style that looks like a real physical watch with a clear case, so you can see the gears inside. Needs exploration.
 - **Searchlights animation:** searchlights sweeping the sky, in some places. Needs definition (where, when).
