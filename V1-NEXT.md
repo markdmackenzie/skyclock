@@ -2,14 +2,20 @@
 
 _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 41 of those are now built and waiting for Marco's device test). Items 1–7 were here first; items 8–19 were pulled in from the wish list on Dec 22 (Marco's triage). Items marked **needs definition** need Marco's input before any work. The others: `TODO.md` (queued fixes, in batches) and `WISHLIST.md` (triage later). Nothing here gets built until Marco says go. Publishing is off unless Marco asks (see TODO.md)._
 
+## Waves (Marco, Dec 22; item numbers are unchanged)
+- **First wave:** 2, 3, 4, 7, 13 (sequence to be agreed)
+- **Second wave:** 1, 9, 11, 12, 17
+- **Third wave:** 5, 6, 8, 10, 15, 16, 18, 19
+- **Done:** 14 (iPad)
+
 1. **Immersive test bench, full screen** (built alone). Marco wanted design ideas from Claude first.
    - Only the clock face, the date and time, and a TEST BENCH label are visible. The label is always present, playing or paused, perhaps in a small semi-transparent box over the sky.
    - Controls (exit full screen, pause, close, speed) fade during time-lapse playback. A tap brings them back for a few seconds. When paused, all controls show.
    - The date and time always show.
    - The sky runs edge to edge, with no mismatched top or bottom banners. The clock fills the screen without colliding with the status bar or the home indicator.
 
-2. **Aviator clock: cruising plane every 5 minutes.**
-   - When the second hand passes 3, every 5 minutes, a plane crosses the screen as seen from just above its plane of travel, left to right or right to left, with very little change in altitude. It moves from deep foreground into the far distance, or from the far distance toward the viewer, sometimes vanishing in the distance. One of the four variations at random each time.
+2. **Aviator clock: cruising plane every 15 minutes.** (Changed from 5, Dec 22.)
+   - When the second hand passes 3, every 15 minutes, a plane crosses the screen as seen from just above its plane of travel, left to right or right to left, with very little change in altitude. It moves from deep foreground into the far distance, or from the far distance toward the viewer, sometimes vanishing in the distance. One of the four variations at random each time.
    - The topmost point of its path is between 15% and 35% of the way down the screen.
    - If it's on a collision course with the second-hand plane, the second-hand plane slows to a stop, lets it pass, then speeds up to double speed to catch up to where it should be, easing back to normal.
    - Doesn't run while the clock is dimmed.
@@ -40,7 +46,7 @@ _Pulled in from the wish list, Dec 22:_
 
 13. **Tap a star's name for an info overlay.** Planets open an info panel when you tap their names, but stars like Sirius do nothing, and people don't know the difference. Wanted: tap a star name, get an overlay with minimal information. **What to show needs definition.**
 
-14. **iPad** (first of the ambient screens).
+14. **iPad** (first of the ambient screens). **Done** (Marco, Dec 22).
 
 15. **Android app** (Capacitor): AlarmManager, full-screen alarm, re-register after reboot.
 

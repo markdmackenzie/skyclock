@@ -13,7 +13,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 - A draft email of his device-test checklist (for 8.36–8.48) was produced on Dec 22 11:10 a.m.; the same list can be rebuilt from `changes.json`.
 - Marco has **not tested as he goes** (his decision). When he says the to-dos are done, he wants **one checklist he can email to himself**; build it from the "Built, waiting" entries and `changes.json`.
 - **Open uncertainty, item 8 (8.44):** in portrait the clock sat ~30 pt low on his iPhone in the live build. I changed it to center on the full screen (`L.vh`, standalone screen height). The cause was never confirmed. If it still looks low, add a small on-screen readout of `innerHeight`, `clientHeight` and `screen.height`.
-- **Next work: `V1-NEXT.md`** (items 1–19), built after the to-dos, **one at a time, only when Marco says go**. Items marked "needs definition" need his input first. Open undecided question in `WISHLIST.md`: reduced-motion support (an explanation is in the file).
+- **Next work: `V1-NEXT.md`** (items 1–19, sorted into three waves at the top of that file; sequencing the first wave is under way), built after the to-dos, **one at a time, only when Marco says go**. Items marked "needs definition" need his input first. Open undecided question in `WISHLIST.md`: reduced-motion support (an explanation is in the file).
 - Three buckets: `TODO.md` (fixes, in batches; empty of unbuilt work), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided). "Backlog …" or "put it on the wish list" = add to `WISHLIST.md` and commit; **never act on it**.
 
 ## Standing rules (Marco's)
