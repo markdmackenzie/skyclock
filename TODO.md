@@ -59,7 +59,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - **13. Toggle "Fade out labels during playback"** in those two trackers, on by default, as a new bottom line of the time travel panel (panel stays bottom-aligned, so it grows taller and moves up). Off keeps labels visible and the side views in their upper position. Saved between visits. Build with item 11.
 - **39. Zoom-control cursors (Solar System part).** See Batch 7.
 
-### Batch 9 — Clock face layout and overlays (5)
+### Batch 9 — Clock face layout and overlays (5) — BUILT in 8.44
 - **8. Portrait: center the clock on the full screen,** not on the canvas below the status bar. Landscape stays as it is. Check what the earlier fix changed.
 - **6. Alarm bell: 50% larger, all four states the same size.** The bell just outside the dial is about 50% larger than now in every state: none (no alarms, labels off), outline (no alarms, labels on), filled gray (alarms set, labels off), filled gold (alarms set, labels on). Keep the four states as they are. Check for collisions with numerals and labels.
 - **7. Twilight text box.** A box behind the location, temperature and alarm-time text during twilight only, like the digital-time box under the sundial clock. It fades in and out with the sky color change and fits the text. Nudge the tap-to-show globe up a few pixels so it clears the text with or without the box.
@@ -105,6 +105,12 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
   - 4: reset dims at zoom 0 with no pan.
   - 11/13: names fade after 3 s of no touch while playing (¼ s in, ¾ s out); the time panel open or the toggle off keeps them. Side views slide to the middle over 2.5 s once names are gone, back in 0.45 s. Jupiter: names on the canvas and in the view from Earth fade; nothing moves. Toggle is a checkbox line at the bottom of the panel (one shared setting, saved).
   - 39: pointing hand over the zoom tray, inset and the small views; open hand to drag when zoomed in.
+- **8.44** (branch `sandbox`; not published to main): items 8, 6, 7, 28, 15. Tested headless only (twilight plate, bell size and the moons were looked at; the watermark collision and a filled-gold bell were not).
+  - 8: the earlier fix (6.06) already centered on the screen, but in the test bench the canvas starts below the title band, so the middle of the canvas sat too high. Portrait with the panel shut now centers on `L.vh` (the whole screen). **I could not reproduce a problem outside the bench, so if you saw it on the normal clock, tell me.**
+  - 6: the corner bell is drawn at 1.5× in every state; the times beside it moved left to match, and its reserved box for the sky labels grew with it. The little bells on the dial are unchanged.
+  - 7: `TwBox` — a light rounded plate (white 14 % like the Arc box, edge follows the ink tone) behind the place and temperature, and one behind the alarm times, fading with sun altitude (−10° to −2° in, +2° to +10° out). The globe moved up 6 px.
+  - 28: `LabelLayer.clashes()`; the watermark's own eased fade (0.6 s in, 0.5 s out) is multiplied into its alpha.
+  - 15: `jupMoons()` in `drawPlanets`: dots along Jupiter's equator (same orientation as the disc), spacing (5.3/11)·⅔ of Jupiter's radius per radius, dot radius 0.19 r (min 1 px), behind or in front of the disc. **Judgment call:** "two thirds of the preview's" read as relative to Jupiter's drawn size.
 - **Item 36:** needs the full moon map file (see above).
 
 ## Sandbox builds (agreed Dec 22)
