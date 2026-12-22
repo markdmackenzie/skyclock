@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.51",
+    "items": [
+      "Minutes clock: a three-cup anemometer above the hub, turning with the wind speed. Try it in the test bench: Weather, Fine-tune, Wind."
+    ]
+  },
+  {
     "build": "8.50",
     "items": [
       "Aviator clock: a windsock above the 6 shows the wind's direction and strength. Try it in the test bench: Weather, Fine-tune, Wind and Wind from."

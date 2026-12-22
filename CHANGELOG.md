@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.51**
+- Minutes clock: a three-cup anemometer above the hub, turning with the wind speed. Try it in the test bench: Weather, Fine-tune, Wind.
+
 **8.50**
 - Aviator clock: a windsock above the 6 shows the wind's direction and strength. Try it in the test bench: Weather, Fine-tune, Wind and Wind from.
 
