@@ -1100,7 +1100,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.38 · 2026-12-22';
+const BUILD = '8.39 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6731,6 +6731,22 @@ const ClockStyles = (()=>{
       text(t, cx + Math.cos(a)*r*k, cy + Math.sin(a)*r*k + (opt.dy || 0)*k, opt.radial ? hr*30*DEG2 : 0);
     });
   }
+  /** 8.39: Deco's own numerals — thin, geometric, one even line: a round-topped 2, a flat-topped angular 3, a 6 and 9 of a
+      ring and a straight stem, a 1 with a small flag. Drawn on a 6 × 10 grid (centre 0,0), u = one unit in pixels. */
+  const DECO_GLYPH = {
+    '1': p => { p.moveTo(0.6, 5); p.lineTo(0.6, -5); p.lineTo(-1.6, -3.4); },
+    '2': p => { p.arc(0, -2.6, 2.4, Math.PI, Math.PI*2.2); p.lineTo(-2.7, 5); p.lineTo(3, 5); },
+    '3': p => { p.moveTo(-2.5, -5); p.lineTo(2.3, -5); p.lineTo(-0.76, -0.43); p.arc(0.2, 2.2, 2.8, -110*DEG2, 150*DEG2); },
+    '6': p => { p.moveTo(1.9, -5); p.bezierCurveTo(-1.8, -4.2, -2.8, -0.6, -2.8, 2.2); p.moveTo(2.8, 2.2); p.arc(0, 2.2, 2.8, 0, Math.PI*2); },
+    '9': p => { p.moveTo(-1.9, 5); p.bezierCurveTo(1.8, 4.2, 2.8, 0.6, 2.8, -2.2); p.moveTo(2.8, -2.2); p.arc(0, -2.2, 2.8, 0, Math.PI*2); }
+  };
+  function decoNum(text, x, y, u, c){
+    g.save(); g.translate(x, y); g.strokeStyle = col(c); g.lineWidth = 0.85*u; g.lineCap = 'butt'; g.lineJoin = 'miter'; g.miterLimit = 4;
+    const adv = 5.6*u, x0 = -(text.length - 1)*adv/2;
+    for(let i = 0; i < text.length; i++){ const f = DECO_GLYPH[text[i]]; if(!f) continue;
+      const p = new Path2D(); f(p); g.save(); g.translate(x0 + i*adv, 0); g.scale(u, u); g.lineWidth = 0.85; g.stroke(p); g.restore(); }
+    g.restore();
+  }
   function ticks(n, r0, r1, w, c, skip, cap = 'butt'){
     g.strokeStyle = col(c); g.lineWidth = w*k; g.lineCap = cap; g.beginPath();
     for(let i = 0; i < n; i++){ if(skip && skip(i)) continue; const a = ang(i*360/n);
@@ -6977,7 +6993,7 @@ const ClockStyles = (()=>{
       hour(a){ poly(a, [[-3.4, 0], [3.4, 0], [3.4, -52], [-3.4, -52]], '#e23b2e'); },
       minute(a){ poly(a, [[-2.2, 0], [2.2, 0], [2.2, -84], [-2.2, -84]], '#2f6fd8'); },
       second(a){ disc(a, -92, 7.2, ['#f5c518','#d9a800']); },   // 6.47: twice the size   // 6.29: a filled yellow circle riding the ring of dots, no hand
-      cap(){ hub(4.6, '#111111'); } },
+      cap(){ hub(4.6, ['#f2efe6','#141414']); } },   // 8.39: the hub takes the numerals' colour
     { id:'kanji', name:'Kanji', note:'Japanese numerals, brush hands, vermilion seal', face:'SCKanji',
       markers(){ numerals(['十二','一','二','三','四','五','六','七','八','九','十','十一'], 82, ['#f3ece0','#2a1d12'], 'SCKanji', 13, { face:'SCKanji' }); },
       brush(a, Ln, w){ poly(a, [[-w*0.5, 8], [w*0.5, 8], [w*0.35, -Ln*0.7], [0, -Ln], [-w*0.35, -Ln*0.7]], ['#f3ece0','#2a1d12']); },
@@ -6985,7 +7001,7 @@ const ClockStyles = (()=>{
       second(a){ stick(a, 80, 16, 0.8, '#d9442b', 'butt'); poly(a, [[-3, -80], [3, -80], [3, -86], [-3, -86]], '#d9442b'); },
       cap(){ hub(2.6, '#d9442b'); } },
     { id:'deco', rim: 99, name:'Deco', note:'Tall numerals, stepped gold swords', face:'SCDeco',
-      markers(){ numerals(['12','3','6','9'], 78, ['#d9b26a','#5c3f10'], 'SCDeco', 24, { face:'SCDeco' });
+      markers(){ for(const [t, h] of [['12', 0], ['3', 3], ['6', 6], ['9', 9]]){ const a = ang(h*30); decoNum(t, cx + Math.cos(a)*78*k, cy + Math.sin(a)*78*k, 1.75*k, ['#d9b26a','#5c3f10']); }   // 8.39: drawn numerals, not the font
         ticks(12, 88, 96, 1.4, ['#d9b26a','#5c3f10'], i => i % 3 === 0);
         g.strokeStyle = col(['#d9b26a','#5c3f10'], 0.6); g.lineWidth = 0.6*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); },
       hour(a){ poly(a, [[-4, 6], [4, 6], [4, -30], [2.4, -34], [2.4, -48], [0, -56], [-2.4, -48], [-2.4, -34], [-4, -30]], ['#d9b26a','#5c3f10']); },
@@ -7038,10 +7054,13 @@ const ClockStyles = (()=>{
         glowLine(cx + Math.cos(a)*r0*k, cy + Math.sin(a)*r0*k, cx + Math.cos(a)*94*k, cy + Math.sin(a)*94*k, 1, ['#39e6ff','#0077a8']); } },
       neon(a, Ln, w, c){ const r = ang(a); glowLine(cx, cy, cx + Math.cos(r)*Ln*k, cy + Math.sin(r)*Ln*k, w, c); },
       hour(a){ this.neon(a, 50, 1, ['#ff4fd8','#b3007f']); }, minute(a){ this.neon(a, 80, 1, ['#ff4fd8','#b3007f']); },
-      second(a){ at(a); const c = ['#ff4fd8','#b3007f'];          // 5.00: no hand — a small neon ring orbiting at the tip
-        for(const [m, al] of GLOW){ g.fillStyle = col(c, al); g.beginPath(); g.arc(0, -98*k, 4.8*k + 0.9*(m - 1)*k, 0, Math.PI*2); g.fill(); }   // 6.47: twice the size, a smooth glow (6.48: centred on the dial's edge, 98)
-        g.fillStyle = col(c); g.beginPath(); g.arc(0, -98*k, 4.8*k, 0, Math.PI*2); g.fill();
-        g.restore(); }, cap(){ hub(2.2, ['#ffffff','#222222']); } },
+      // 8.39: sixty lights round the ring, one a second: the current one fires up bright and fades steadily to nothing over
+      // the next five seconds, so a short trail of lights follows the second round (the rest sit unlit, faint)
+      second(a){ const c = ['#ff4fd8','#b3007f'], sec = a/6, R = 98*k;
+        for(let i = 0; i < 60; i++){ const age = (((sec - i) % 60) + 60) % 60, b = age < 5 ? 1 - age/5 : 0, t = ang(i*6), x = cx + Math.cos(t)*R, y = cy + Math.sin(t)*R;
+          if(b > 0.01){ for(const [m, al] of GLOW){ g.fillStyle = col(c, al*b); g.beginPath(); g.arc(x, y, (2.3 + 0.55*(m - 1))*k, 0, Math.PI*2); g.fill(); }
+            g.fillStyle = col(c, b); g.beginPath(); g.arc(x, y, 2.3*k, 0, Math.PI*2); g.fill(); }
+          else { g.fillStyle = col(c, 0.14); g.beginPath(); g.arc(x, y, 1.3*k, 0, Math.PI*2); g.fill(); } } }, cap(){ hub(2.2, ['#ffffff','#222222']); } },
     /* 5.66: Neon Modern — no hands: the hour, minute and second are neon numerals riding round the dial, inside a neon
        ring. The colours run hot to cool in reading order, so the eye lands on the hour first: hot pink (biggest, brightest
        glow), then violet, then cyan (smallest, quietest); the ring is a faint deep blue — just a frame. */
