@@ -1,0 +1,90 @@
+# Sky Clock — To-do queue
+
+_Bucket 1 of 3. The other two are `V1-NEXT.md` (V1 items built after these) and `WISHLIST.md` (unprioritized; Marco triages it later). Every Claude session can read and edit these files._
+
+## How we work
+- Marco tests on his iPhone, reports discrepancies and stacks to-dos here. Claude builds a batch when Marco says "go". "Do it now" means build immediately.
+- **Do not publish unless Marco explicitly asks** (changed Dec 22). After each build, give Marco a link to the sandbox build instead. _Open: how the sandbox link is delivered; see the note at the end of this file._
+- Build flow: edit `skyclock-src.html`, bump `const BUILD`, add an entry at index 0 of `changes.json`, run `python3 strip.py`, `node --check` the inline scripts, smoke-test with Playwright on `index.html?bench`, commit with the `Co-Authored-By: Claude <noreply@anthropic.com>` trailer.
+- American spelling. The X is the convention for closing. No screenshots unless Marco asks (he asked for one before committing a layout change).
+- Pop-ups close only from an explicit button, never from Escape or an outside tap. Menus that pick a value (speed, weather, time-lapse unit) keep their outside-tap close.
+- Check claims against the source and `changes.json` before saying something is done or open.
+- Builds 8.30–8.35 still need Marco's iPhone test.
+
+## Batches, in the order to do them
+Each item keeps its number. Batch order is Claude's suggestion: bugs first, then work Marco sees every day, then the bigger layout changes.
+
+### Batch 1 — Alarm bug and pop-ups/menus (5)
+- **33. BUG — missed-alarm alert.** On a laptop, the page had been running in a background tab. Back in focus, a missed-alarm alert showed Reset, Snooze and Dismiss. Clicking Reset started the alarm sound, none of the buttons worked, and only a page refresh stopped it. A missed-alarm alert should have only an OK button, and OK must dismiss it silently.
+- **16. Alarm editor: clock overlaps the controls in a narrow window.** The dial spills into the right column (3, 4 and 5 sit behind REPEAT and SOUND). Shrink the clock to its column whenever it would reach the controls; full size when there's room. Test several window shapes and phone portrait.
+- **17. Repeat pop-up, Dates tab: no scrolling.** The calendar is cut off at the 27–31 row and the panel scrolls. Shrink the contents to fit the window height so all six possible week rows show. Same sizing rule as item 16; check the Series tab and other pop-ups too.
+- **1. Done buttons.** Calendar and time pop-ups: replace the ✕ with a Done button that sets the date or time and closes. Applies in the time-travel bar and the test bench. (Must also pause the time-lapse, see item 9.)
+- **2. Menu alignment.** Left-align the time-lapse unit menu (minutes, hours, days) and any other menu with centered items. The numerals in the number slider stay centered.
+
+### Batch 2 — Time-lapse and time travel controls (4)
+- **9. Changing the date or time, or tapping Now, pauses the time-lapse** at once, from every control (wheels, calendar and time pop-ups, every Now button, time-travel bar, Settings panel, test bench). The folded bar's ↺ already stops the time-lapse (8.03); check the other Now buttons.
+- **34. Tracker pause button.** During a time-lapse in a tracker, when the pause button has faded and Marco taps it, the interface returns to full brightness but the animation doesn't pause. It should pause while the interface brightens.
+- **12. Tapping the words TIME TRAVEL** at the bottom of a tracker page opens the time-lapse panel without starting playback. The ▶ still starts playback. Marco thought this was done earlier; check what that work covered and test every tracker page.
+- **38. Announce speed changes from zooming.** When zooming the solar system view from north during a time-lapse, the speed is normalized at each step. Every time zoom changes the speed, show the new speed in white text to the left of the date at the bottom of the screen.
+
+### Batch 3 — Dimming and auto-dim (6)
+- **31. Returning to focus from dim.** When the screen is dim and the clock returns to focus, go bright and restart the dim timer. Also check the case where the clock was in the background and comes to the foreground already dimmed: bringing it to the foreground should start the dim timer.
+- **40. Double-tap and auto-dim.** If auto dim is on and the screen auto-dims after its timeout, a double tap to undim disables auto dim for the rest of that night or session, whichever comes first. A double tap to dim again returns auto dim to its setting.
+- **32. Alarm icon dims more.** It dims a little now; it needs to dim much more.
+- **24. Aviator clock, dim.** The triangle at 12 dims far more than the numerals. The numerals should dim as far as the triangle.
+- **25. Candy clock, dim.** The 6, 7 and 9 (graphics) dim much further than the numbers. The numbers should dim as far as the 6, 7 and 9.
+- **30. Aurora clock, dim.** The hands shouldn't dim (they're faint enough already).
+
+### Batch 4 — Clock style tweaks (3)
+- **29. Bauhaus clock.** The hub at the center of the dial takes the numerals' color.
+- **26. Deco clock numerals.** Redraw the numbers in the style of the photo Marco attached on Dec 22 (a set of "Art Deco Numbers: Aged Gold" from the Second Life Marketplace): thin, geometric, monoline numerals with a round-top 2, flat-topped angular 3, open 4, straight 7, stacked-circle 8, 9 with a straight tail, and a plain ring 0. Draw our own numerals in that style; don't trace the product's artwork.
+- **37. Neon second hand.** Replace the smoothly moving ball with 60 unlit lights, one per second. Each second, the current light fires up brightly, then fades steadily to zero over the next 5 seconds, so a trail of lights circles the dial.
+
+### Batch 5 — Animations menu (2)
+- **27. Animations menu order.** First "Choose clock style", then "Choose random style" (existing), then the test bench, then a divider, then the animations. Choosing "Choose clock style" opens the style picker; closing the picker returns to the clock with no stop at Settings.
+- **35. Animations setting subtext.** Replace the current subtext (the sample animation list) with: "See a menu anytime with a long press on the center of a clock face."
+
+### Batch 6 — Weather and info panel (5)
+- **19. Live weather on the clock toggle.** Add it in the weather section of the info panel, just above the 10-day forecast. Mirror the same setting in the Settings panel and relabel that one.
+- **21. Info weather settings panel.** The X button right-aligns with the other elements in that panel.
+- **22. 10-day forecast: rain vs snow.** Snow days now look like rain days (cloud with small dots). If it's actually snowing, replace the cloud with a snowflake. For flurries, keep the cloud but make the snow dots larger than raindrops. On the right, where a raindrop with the % chance shows, use the most severe precipitation that day: raindrop for rain, snowflake for heavy snow, several small snowflakes for flurries. The right icon reinforces what the left shows.
+- **10. ISS preview size.** The info panel's ISS preview (live, not static) matches the other three trackers' preview size. Use the shared size value so they can't drift apart.
+
+### Batch 7 — Location picker and lists (4)
+- **18. Alarm list and favorites list work the same way.** Swipe left or long press an item to get a delete icon and a reorder icon.
+- **20. Location picker panel.** Remove the 10-day forecast (not needed there, takes too much space). In portrait, make the globe bigger.
+- **5. Picker tray.** The third button (a circle with a dot) uses the three-quarter circular-arrow reset icon used elsewhere.
+- **39. Zoom-control cursors (picker part).** A pointing-hand cursor on the zoom controls in the location picker (and the Solar System tracker, see Batch 8). Some controls now show an open hand, some a pointing hand and some the default arrow.
+
+### Batch 8 — Solar System and Jupiter trackers (6)
+- **3. Panel titles.** Four medium-gray all-caps titles, centered at the top of each Solar System panel: SOLAR SYSTEM FROM ABOVE, SOLAR SYSTEM SIDE VIEW, INNER SOLAR SYSTEM FROM ABOVE, INNER SOLAR SYSTEM SIDE VIEW. Clear of the zoom tray, full-screen button and planet names.
+- **4. Zoom tray reset** is disabled and grayed when the view is fully zoomed out and not panned.
+- **11. Label fade during playback (Solar System and Jupiter moons).** Labels show at first, then fade out with the other interface elements after a few seconds, and return on tap or hover, then fade out again after the timeout. In the two Solar System side views only, once the labels finish fading, the lineup slides down (slow, ease in and out) to vertically center in its panel; when labels return it moves up out of the way much faster, still eased, while the labels fade in. The Jupiter moons strip does not move; only its labels fade.
+- **13. Toggle "Fade out labels during playback"** in those two trackers, on by default, as a new bottom line of the time travel panel (panel stays bottom-aligned, so it grows taller and moves up). Off keeps labels visible and the side views in their upper position. Saved between visits. Build with item 11.
+- **39. Zoom-control cursors (Solar System part).** See Batch 7.
+
+### Batch 9 — Clock face layout and overlays (5)
+- **8. Portrait: center the clock on the full screen,** not on the canvas below the status bar. Landscape stays as it is. Check what the earlier fix changed.
+- **6. Alarm bells** just outside the dial are **50% larger when labels show** (revised Dec 22 from 60%; confirm). Check for collisions with numerals and labels.
+- **7. Twilight text box.** A box behind the location, temperature and alarm-time text during twilight only, like the digital-time box under the sundial clock. It fades in and out with the sky color change and fits the text. Nudge the tap-to-show globe up a few pixels so it clears the text with or without the box.
+- **28. Watermark vs labels.** Don't fade the watermark in when a label is in its way. If it's showing and a tap brings up labels that would collide with it, fade it out until there's room again.
+- **15. Galilean moons beside Jupiter** on the clock face. Io, Europa, Ganymede and Callisto as small dots at real positions, spacing about two thirds of the info panel preview's, no labels, shown and hidden with Jupiter, passing in front of or behind it.
+
+### Batch 10 — Floating clock (1, large)
+- **23. Draggable, drifting clocks.**
+  - The large center clock and the small upper-right clock can be dragged anywhere. The clock's perimeter can't leave the screen; second-hand elements that stick out past the perimeter may go off screen.
+  - Companions (location and temperature, the alarm bell, and later the timer and stopwatch icons) drift with the clock at the same pace.
+  - New Settings item "Floating clock", with a subhead per choice, placed low in Settings next to related settings (it's used rarely): **Float** (default) — "Slowly drifts, prevents screen burn-in." **Move** — "Moves every 15 minutes, prevents screen burn-in." (a small move each time) **Off** — "Clock doesn't move, risk of burn-in on some screens." Marco asked for better phrasing if Claude has it.
+  - Drift is imperceptibly slow.
+
+### Batch 11 — ISS and Earth–Moon trackers (2, large)
+- **14. ISS passes view.** A fourth tab (simple calendar icon) in the ISS tracker. No ISS path or dot. On opening, the message "Tap anywhere on the globe to see a list of upcoming ISS passes." shows about 8 seconds and fades; any tap hides it. Tapping the globe or map anywhere (land or sea) drops a yellow dot with a white ring (not red) and opens a panel like the one for tapping the ISS on the clock face: the next up to 5 visible passes, in the tapped place's local time, with the line "All times are local." and an X that closes the panel and removes the dot. Fewer than 5: show what's found with a line saying so. Selecting this tab stops a running time-lapse and hides the time-lapse interface; it shows only on the other three tabs. Uses the tracker's existing orbit data (no new network request). Replaces the wish-list line about ISS passes.
+- **36. Earth–Moon tracker: north view of the moon,** looking down, drawn from NASA's drawing instructions. _Open: which NASA instructions or source? Ask Marco._
+
+## Open questions
+- **Item 6:** 50% when labels show, replacing the earlier 60%? Confirm before building.
+- **Item 36:** the NASA source for the moon's north view.
+- **Sandbox build link** (see below).
+
+## Sandbox build link (proposal, not yet agreed)
+With publishing off, a build would be committed to a branch other than main and offered as a link. The tracker pages need network access for weather and ISS data, which a sandboxed page may block (the CSP `fetch()` limit). So the sandbox link is good for layout and look, not live data. Marco to confirm the delivery method.
