@@ -522,7 +522,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 .tbUI .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .tbUI .tcHead button{padding:0 10px;font-size:16px}
 .tbUI .tcTitle{flex:1;font-size:14px !important;letter-spacing:.06em;background:none;border-color:transparent}
-.tbUI .tcX{font-size:12px !important}
+.tbUI .tcX{font-size:14px !important;font-weight:500;letter-spacing:.02em;background:#ffc93c !important;border-color:#ffc93c !important;color:#111 !important;border-radius:8px}   /* 8.36: Done, not ✕ */
 .tbUI .tcWk,.tbUI .tcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .tbUI .tcWk span{font-size:10px;color:rgba(255,255,255,0.45)}
 .tbUI .tcGrid button{padding:5px 0;font-size:13px;border-color:transparent;background:none}
@@ -577,7 +577,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:ew-resize;display:block}
 .spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
-.spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:center;font-family:inherit;white-space:nowrap}
+.spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:left;justify-content:flex-start;font-family:inherit;white-space:nowrap}   /* 8.36: every value menu reads left to right */
 .spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
 .spMenu.left button{text-align:left;justify-content:flex-start}   /* 8.28 */
 #testBar #tbWx{flex:1;min-width:0;width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}   /* 8.12: a button now */   /* 7.66: the picker fills the row up to Fine-tune */
@@ -694,8 +694,8 @@ body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,bod
 /* 8.34: landscape editor — only the clock face moves to the left; everything else stacks on the right in the portrait order
    (label, time, day, repeat, sound, Cancel/Save, Delete), so nothing needs shrinking to fit */
 body.landscape #alarmPage.editing #apBox{width:min(580px,calc(100vw - 28px));padding:14px 20px 14px}
-body.landscape #alarmPage.editing #apEdit{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:repeat(7,auto);column-gap:22px;row-gap:6px;align-content:center;align-items:center;text-align:center}
-body.landscape #alarmPage.editing #apClock{grid-column:1;grid-row:1 / span 7;align-self:center;width:min(240px,64vh);height:min(240px,64vh);margin:0 auto}
+body.landscape #alarmPage.editing #apEdit{display:grid;grid-template-columns:minmax(96px,1fr) 270px;grid-template-rows:repeat(7,auto);column-gap:22px;row-gap:6px;align-content:center;align-items:center;text-align:center}
+body.landscape #alarmPage.editing #apClock{grid-column:1;grid-row:1 / span 7;align-self:center;width:min(240px,100%,64vh);height:auto;aspect-ratio:1;margin:0 auto}   /* 8.36: never wider than its column (it spilled into the controls in a narrow window) */
 body.landscape #alarmPage.editing #apLbl{grid-column:2;grid-row:1;margin:0 0 2px}
 body.landscape #alarmPage.editing #apDigi{grid-column:2;grid-row:2;margin-top:0}
 body.landscape #alarmPage.editing #apDay{grid-column:2;grid-row:3;margin:0 auto}
@@ -814,6 +814,9 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 .apRepTag{font-size:12px;letter-spacing:.06em;color:#ffc93c;font-weight:300;margin-left:6px;text-transform:none}
 #apRep{display:none;position:absolute;inset:0;z-index:5;padding:12px 12px 14px;border-radius:16px;background:rgba(16,22,34,0.985);box-sizing:border-box;overflow:auto;font-family:Oswald,sans-serif}
 #apRep.open{display:block}
+/* 8.36: while Repeat is open its sheet gives the box its height (the editor behind it is hidden) and the box scales to the screen, so the sheet never scrolls */
+#alarmPage.repOpen #apEdit{display:none !important}
+#alarmPage.repOpen #apRep.open{position:relative;inset:auto;overflow:visible}
 #apCal{z-index:6}
 .rpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .rpHead span{font-size:13px;letter-spacing:.3em;color:rgba(255,255,255,0.6)}
@@ -1095,7 +1098,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.35 · 2026-12-18';
+const BUILD = '8.36 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7943,11 +7946,11 @@ const DTRow = (()=>{
       ;   // 7.70: Now leads the row
     const cal = document.createElement('div'); cal.className = 'tbCal'; if(o.ids) cal.id = 'tbCal';
     cal.setAttribute('role', 'dialog'); cal.setAttribute('aria-label', 'Choose a date'); cal.hidden = true;
-    cal.innerHTML = `<div class="tcHead"><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button ${I('tcTitle', 'tcTitle')}></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button ${I('tcX', 'tcX')} aria-label="Set this date">✕</button></div>
+    cal.innerHTML = `<div class="tcHead"><button data-cd="-1" class="tcStep" aria-label="Previous month">‹</button><button ${I('tcTitle', 'tcTitle')}></button><button data-cd="1" class="tcStep" aria-label="Next month">›</button><button ${I('tcX', 'tcX')} aria-label="Done: set this date">Done</button></div>
       <div ${I('tcBody', 'tcBody')}></div>`;
     const timeG = document.createElement('div'); timeG.className = 'tbCal tbTimeG'; if(o.ids) timeG.id = 'tbTimeG';
     timeG.setAttribute('role', 'dialog'); timeG.setAttribute('aria-label', 'Set the time'); timeG.hidden = true;
-    timeG.innerHTML = `<button ${I('tgX', 'tcX tgX')} aria-label="Set this time">✕</button><div ${I('tgHost', 'tgHost')}></div>`;
+    timeG.innerHTML = `<button ${I('tgX', 'tcX tgX')} aria-label="Done: set this time">Done</button><div ${I('tgHost', 'tgHost')}></div>`;
     const q = (el, s) => el.querySelector(s), dateB = q(row, '.dtDate'), timeB = q(row, '.dtTime'), dateS = q(row, '.dtDateS'), timeS = q(row, '.dtTimeS');
     const title = q(cal, '.tcTitle'), body = q(cal, '.tcBody'), head = q(cal, '.tcHead');
     const held = { date: false, hour: false }, setHeld = (k, on) => { held[k] = on; o.held && o.held(k, on); };
@@ -9599,9 +9602,11 @@ const Alarms = (()=>{
       window.SkyClockNative.alarms(list.map((a, i) => a.on ? { id: i, at: a.at, name: a.name, label: fmt(a.h, a.m), sound: a.sound, snoozed: !!a.snoozed } : null).filter(Boolean)); }catch(_){}
   }
   /* ── sound ── */
-  let ac = null, sound = null;
+  let ac = null, sound = null, bus = null, soundHeard = false;   // 8.36: bus (master gain); soundHeard: this ring has actually been played
   function unlock(){
     try{ if(!ac){ const C = window.AudioContext || window.webkitAudioContext; if(C){ ac = new C();
+          /* 8.36: every alarm sound plays through one master bus, so stopping a ring silences notes already scheduled */
+          bus = ac.createGain(); bus.connect(ac.destination); Object.defineProperty(ac, 'destination', { value: bus });
           ac.onstatechange = ()=>{ if(ringing >= 0 && ac.state !== 'running') try{ ac.resume(); }catch(_){} }; } }   // 5.85: back after a call / Siri
       if(ac && ac.state !== 'running'){ ac.resume();                       // 5.85: 'interrupted' too, not just 'suspended'
         const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); }   // a silent sample primes it on iOS
@@ -9676,19 +9681,23 @@ const Alarms = (()=>{
     navigator.audioSession.type = on ? 'playback' : 'auto';
     if(on && ac && ac.state === 'running') ac.suspend().then(()=> ac.resume()).catch(()=>{}); } }catch(_){} }
   function startSound(soundId){
-    stopSound(); playMode(true); unlock(); if(!ac) return;
-    const S = soundOf(soundId), t0 = ac.currentTime;
-    const tick = ()=>{ if(!ac) return; const el = ac.currentTime - t0; S.play(ac.currentTime + 0.05, S.loud ? 0.9 : 0.08 + 0.32*Math.min(1, el/30)); };   // louder over 30 s (5.56: the loud one starts loud)
-    tick(); sound = setInterval(tick, S.every*1000);
+    stopSound(); playMode(true); unlock(); if(!ac) return; soundHeard = false; busOn();
+    const S = soundOf(soundId), t0 = ac.currentTime; let waking = false, me = null;
+    // 8.36: while the engine is suspended (a hidden tab, or sound not yet allowed) nothing is scheduled — it used to queue every
+    // round and play them all at once on the first click, a wall of sound the buttons couldn't stop
+    const tick = ()=>{ if(!ac) return; if(ac.state !== 'running'){ if(!waking){ waking = true; try{ ac.resume().then(()=>{ waking = false; if(sound && sound === me && ac.state === 'running') tick(); }).catch(()=>{ waking = false; }); }catch(_){ waking = false; } } return; } soundHeard = true; const el = ac.currentTime - t0; S.play(ac.currentTime + 0.05, S.loud ? 0.9 : 0.08 + 0.32*Math.min(1, el/30)); };   // louder over 30 s (5.56: the loud one starts loud)
+    tick(); sound = setInterval(tick, S.every*1000); me = sound;
     try{ if(navigator.vibrate) navigator.vibrate([400, 200, 400]); }catch(_){}
   }
   /** one round of a sound at a comfortable volume (the alarm page's preview) */
   let prevT = null;
-  function preview(id){ if(ringing >= 0) return; playMode(true); unlock(); if(!ac) return;
+  function preview(id){ if(ringing >= 0) return; playMode(true); unlock(); if(!ac) return; busOn();
     const go = ()=>{ const S = soundOf(id); S.play(ac.currentTime + 0.05, S.loud ? 0.45 : 0.3); };   // (a taste of the loud one, not the full blast)
     if(ac.state === 'running') go(); else ac.resume().then(go).catch(go);                            // 6.12: wait for the engine to wake
     clearTimeout(prevT); prevT = setTimeout(()=>{ if(ringing < 0 && !sound) playMode(false); }, 5000); }
-  function stopSound(){ if(sound){ clearInterval(sound); sound = null; } playMode(false); try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_){} }
+  const busOn = ()=>{ if(bus) bus.gain.value = 1; };
+  function stopSound(){ if(sound){ clearInterval(sound); sound = null; } if(bus) bus.gain.value = 0; playMode(false);   // 8.36: mute the bus: notes already scheduled go silent at once
+    try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_){} }
   /* ── ringing ── */
   /* 5.96: alarms stack. Each alarm fires at its own time, even while another is ringing; the one that fired first keeps
      the screen and its sound, and the next waits behind it. Acting on the one shown (Dismiss, Snooze, Reset) brings up
@@ -9712,7 +9721,7 @@ const Alarms = (()=>{
     NightDim.hold(true); UI.sleep(); Render.kick();
     startSound(a.sound);
   }
-  function showRing(i){ const a = list[i]; if(!a) return; if(!queue.some(q => q.a === a)) queue.push({ a, firedAt: Date.now() }); present(); }
+  function showRing(i){ const a = list[i]; if(!a) return; if(!queue.some(q => q.a === a)) queue.push({ a, firedAt: Date.now(), hid: document.hidden }); present(); }
   /** the alarm on screen has been dealt with: next one up */
   function endRing(){ queue.shift(); present(); }
   function toast(msg){
@@ -9741,10 +9750,9 @@ const Alarms = (()=>{
     missEl.classList.add('open'); Render.kick();
   }
   // 6.85: OK acts on the finger lifting (pointerup), as the app's other iPhone-sensitive buttons do (4.11) — on an iPhone
-  // the click from the first tap can be dropped, and the notice wouldn't close; a tap on the dimmed background closes it too
+  // the click from the first tap can be dropped, and the notice wouldn't close; OK is the only way to close it (8.36)
   const missOk = e => { if(e && e.button > 0) return; if(e) e.preventDefault(); missedNow = []; missEl.classList.remove('open'); Render.kick(); };
   $('amOk').addEventListener('pointerup', missOk); $('amOk').addEventListener('click', missOk);
-  missEl.addEventListener('pointerup', e => { if(e.target === missEl) missOk(e); });
   const miss = (a, at) => { const r = { name: a.name, h: a.h, m: a.m, snoozed: a.snoozed, at }; afterRing(a); return r; };
   /** 5.97: done with this ring — a one-off switches off; a series moves on to its next time (off when it's over) */
   function afterRing(a){ a.snoozed = false;
@@ -9753,10 +9761,13 @@ const Alarms = (()=>{
     const now = Date.now(), missed = [];
     // rings that have had their 15 minutes
     for(const q of queue.slice()) if(now - q.firedAt > RING_MS){ missed.push(miss(q.a, q.firedAt)); queue.splice(queue.indexOf(q), 1); }
+    // 8.36: an alarm that came due while the page was hidden and never made a sound (the browser holds sound back in a hidden tab)
+    // didn't ring: on coming back it's a missed alarm (the notice with its one OK button), not a ringing screen with a sound that starts on your first click
+    if(queue.length && !document.hidden && queue[0].hid && !soundHeard && now - queue[0].firedAt > GRACE_MS){ const q = queue.shift(); missed.push(miss(q.a, q.firedAt)); }
     // alarms coming due: fire (join the stack) if on time — or due while the clock was ringing, so it was running — else missed
     for(const a of list){
       if(!a.on || !a.at || now < a.at || queue.some(q => q.a === a)) continue;
-      if(now - a.at <= GRACE_MS || (queue.length && now - a.at <= RING_MS)) queue.push({ a, firedAt: queue.length ? a.at : now });
+      if(now - a.at <= GRACE_MS || (queue.length && now - a.at <= RING_MS)) queue.push({ a, firedAt: queue.length ? a.at : now, hid: document.hidden });
       else missed.push(miss(a, a.at));
     }
     queue.sort((p, q) => p.firedAt - q.firedAt);
@@ -10001,6 +10012,7 @@ const AlarmPage = (()=>{
     const vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = vv ? vv.width : innerWidth;
     const s = Math.min(1, (H - 16)/box.offsetHeight, (W - 16)/box.offsetWidth);
     if(s < 1) box.style.transform = `scale(${s.toFixed(3)})`;
+    try{ paint(); }catch(_){}                                       // 8.36: the dial follows its new size
   }
   const fitAlarmSoon = () => requestAnimationFrame(fitAlarmEditor);
   addEventListener('resize', fitAlarmSoon); addEventListener('orientationchange', fitAlarmSoon);
@@ -10222,6 +10234,8 @@ const AlarmPage = (()=>{
           set: v => { if(which === 'start') R.start = v; else R.end.until = v; render(); } }); return; }
     });
     sheet.addEventListener('change', e => { const sl = e.target.closest('select[data-sel]'); if(!sl) return; R[sl.dataset.sel] = +sl.value; render(); });
+    new MutationObserver(()=>{ el.classList.toggle('repOpen', sheet.classList.contains('open')); fitAlarmSoon(); }).observe(sheet, { attributes: true, attributeFilter: ['class'] });   // 8.36
+    new MutationObserver(()=> fitAlarmSoon()).observe(body, { childList: true, subtree: true });
     return { open, close(){ sheet.classList.remove('open'); } };
   })();
   $('apRepBtn').addEventListener('click', e => { if(W) wClose(); RepUI.open(); });

@@ -1,5 +1,17 @@
 [
   {
+    "build": "8.36",
+    "items": [
+      "Alarms: fixed a missed alarm that could start sounding when you clicked a button and then wouldn't stop. A browser holds sound back in a hidden tab, and the alarm used to queue every round of its sound and play them all at once on your first click. Now nothing queues while sound is held back, and stopping a ring silences notes already scheduled.",
+      "Alarms: an alarm that came due while the page was hidden, and never made a sound, is now a missed alarm (the notice with its one OK button) when you come back, not a ringing screen with Snooze, Reset and Dismiss.",
+      "Missed-alarm notice: it closes only from OK, not from a tap outside it.",
+      "Alarm editor: the clock face never spills into the controls in a narrow window; it shrinks to its column.",
+      "Repeat pop-up (Dates and Series): it shrinks to fit the screen, so it never needs to scroll.",
+      "Calendar and time pop-ups in the time-travel bar and the test bench: a gold Done button replaces the ✕. It sets the date or time and closes.",
+      "Menus: the time-lapse unit menu (minutes, hours, days) and the other value menus read left to right."
+    ]
+  },
+  {
     "build": "8.35",
     "items": [
       "Alarm editor in landscape: the clock face sits alone on the left, and everything else stacks on the right in the portrait order (label, time, day, repeat, sound, Cancel/Save, Delete). It fits at full size instead of being shrunk."
