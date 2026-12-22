@@ -326,6 +326,20 @@ html.lt .gpCap{font-size:15px}
 #ipTabs button.on{background:transparent;box-shadow:inset 0 0 0 1.25px #ffc93c;color:rgba(255,255,255,0.92)}
 #ipTabs canvas{width:23px;height:23px;display:block;color:rgba(255,225,140,0.95)}
 #ipTabs svg{width:17px;height:18px}
+#ipHint{position:absolute;z-index:2;left:50%;top:calc(var(--sat,0px) + 58px);transform:translateX(-50%);max-width:min(340px,calc(100vw - 48px));text-align:center;
+  font:300 14px Oswald,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,0.9);padding:8px 14px;border-radius:10px;
+  background:rgba(12,18,28,0.8);border:1px solid rgba(255,255,255,0.12);opacity:0;pointer-events:none;transition:opacity .6s}
+#ipHint.on{opacity:1}
+/* 8.46: the Passes tab's list: the card of the sky-object overlay, at the top or the bottom (whichever is away from the dot) */
+#ipPass{display:none;position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 16px));box-sizing:border-box;
+  background:rgba(12,18,28,0.88);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px 12px;box-shadow:0 4px 24px rgba(0,0,0,0.7);
+  font:300 12px Oswald,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,0.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#ipPass.open{display:block}
+#ipPass .apX{top:9px;right:9px}
+#ipPass .ipT{font-size:17px;color:#fff;padding-right:36px}
+#ipPass .ipS{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px}
+#ipPass .apList td{font-size:12px}
+#ipPass .ipN{font-size:11px;color:rgba(255,255,255,0.55);margin-top:8px}
 #ipCv{touch-action:none}
 #ipCv.drag{cursor:grab}
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
@@ -1063,7 +1077,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="ssCv"></canvas><button id="ssFull"></button></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
-<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHint" aria-live="polite">Tap anywhere on the globe to see a list of upcoming ISS passes.</div><div id="ipPass" role="dialog" aria-label="Upcoming ISS passes"><button id="ipPassX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button><div id="ipPassBody"></div></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
@@ -1117,7 +1131,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.45 · 2026-12-22';
+const BUILD = '8.46 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2526,7 +2540,7 @@ const Location = (()=>{
     watchPermission();
     request();
   }
-  return { init, request, set, get:()=>current, refine: loc => refineName(loc),   /* 6.36 */ status:()=>status, pending:()=>pending, perm:()=>perm,
+  return { init, request, set, nearest: nearestCity, get:()=>current, refine: loc => refineName(loc),   /* 6.36 */ status:()=>status, pending:()=>pending, perm:()=>perm,
            onChange:f=>listeners.push(f), deviceTz };
 })();
 
@@ -3596,6 +3610,8 @@ function drawMoon(st){
    through), with a faint earthshine `es` (0–1). One Moon everywhere: the sky, the Moon's card, the Earth and Moon page. */
 /** 6.97: the orbits in every tracker view: just enough to read the path, not a thing in space */
 /** 7.33: the red “you are here” dot, one shared drawing (it was four copies in three reds) */
+/** 8.46: the spot picked in the tracker's Passes tab: yellow, with a white ring */
+function markDot(g, x, y, r){ g.fillStyle = '#ffc93c'; g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = Math.max(1.4, r*0.4); g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke(); }
 function youDot(g, x, y, r, lw = Math.max(1, r*0.38)){ g.fillStyle = '#ff5a4a'; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = lw; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke(); }
 const ORBIT_INK = 'rgba(255,255,255,0.09)', ORBIT_W = 0.6;   // 7.37: thinner and fainter (was 0.14 at 1 px)
 /** 6.99: a body in the tracker diagrams — drawn flat, like the sky (no 3D shine): a dim disc with its sunlit half in
@@ -4426,6 +4442,7 @@ const ISS = (()=>{
   }
   /** next pass worth an alert (max altitude ≥ 10°) whose start is after t − 1 s */
   const nextPass = t => passes.find(p => p.start > t - 1000 && p.maxAlt >= 10);
+  const passesAt = { k: '', v: [] };   // 8.46
 
   /* ── drawing ──────────────────────────────────────────────────────── */
   /** Stylised ISS silhouette, from Marco's earlier ISS tracker project:
@@ -4568,6 +4585,12 @@ const ISS = (()=>{
     draw, sub, look,   // 7.26: look — for the tracker's height readout (no pass search)
     drawAlert: st => { if(sat && st.loc && st.now >= ISS_FIRST){ ensurePasses(st.now, st.loc); drawAlert(st, st.now); } },
     get passes(){ return demo ? [] : passes; },
+    /** 8.46: the next visible passes (up to n, max altitude ≥ 10°) from any spot on the Earth, from time t, over the next 10 days —
+        from the orbit already loaded; cached for the last spot asked about (the tracker's Passes tab) */
+    passesAt(t, lat, lon, n = 5){ if(!sat || t < ISS_FIRST || !inRange(t)) return null;
+      const k = `${lat.toFixed(2)},${lon.toFixed(2)}|${Math.floor(t/600000)}|${sat.epochMs}`;
+      if(passesAt.k !== k){ passesAt.k = k; passesAt.v = scan(t, t + 10*86400e3, lat, lon).filter(q => q.end > t && q.maxAlt >= 10); }
+      return passesAt.v.slice(0, n); },
     /** 4.44: the animations menu — a random pass that rises 10 s from now, alert and all */
     demo(anywhere){
       const st = State; if(!st.loc || !sat) return;
@@ -7849,7 +7872,7 @@ const IssMap = (()=>{
     g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI*2); g.fill(); }
   /** the map into canvas context g at x, y, w × h (CSS px) */
   /** c: the longitude at the map's centre (0: the usual Greenwich-centred map; 6.78: the tracker can follow the ISS) */
-  function draw(g, x, y, w, h, t, c = 0, fast = false){
+  function draw(g, x, y, w, h, t, c = 0, fast = false, o = {}){   // 8.46: o.bare — no station or path; o.mark — a chosen spot
     const P = (la, lo) => [x + w/2 + wrap180(lo - c)/360*w, y + (90 - la)/180*h]; P.W = w;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     const sh = x + w/2 + wrap180(-180 - c)/360*w;                                       // where longitude −180 falls; the pictures repeat
@@ -7859,11 +7882,12 @@ const IssMap = (()=>{
     for(let lo = -180; lo < 180; lo += 30){ const a = P(0, lo)[0]; g.beginPath(); g.moveTo(a, y); g.lineTo(a, y + h); g.stroke(); }
     for(let la = -60; la <= 60; la += 30){ const b = P(la, 0)[1]; g.strokeStyle = la ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(x, b); g.lineTo(x + w, b); g.stroke(); }
     const lw = Math.max(1.2, w/320); g.lineCap = 'round'; g.lineJoin = 'round';
-    const T1 = t + AHEAD*ORBIT; g.lineWidth = lw; fadeLine(g, track(t, T1, P), '255,201,60', 0.95);   // 7.34: 2¾ orbits ahead, fading out (6.79: it was one)
-    for(const hh of hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`; dot(g, hh.t, P, hh.big ? lw*1.7 : lw, null); }   // 7.10: every 15 min, bigger on the hour
+    const T1 = t + AHEAD*ORBIT; if(!o.bare){ g.lineWidth = lw; fadeLine(g, track(t, T1, P), '255,201,60', 0.95);   // 7.34: 2¾ orbits ahead, fading out (6.79: it was one)
+    for(const hh of hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`; dot(g, hh.t, P, hh.big ? lw*1.7 : lw, null); } }   // 7.10: every 15 min, bigger on the hour
     const loc = State.loc; if(loc){ const [hx, hy] = P(loc.lat, loc.lon), r = Math.max(3, w/150);   // you
       youDot(g, hx, hy, r, Math.max(1, r*0.35)); }
-    const s = ISS.sub(t); if(s){ const [ix, iy] = P(s[0], s[1]), r = Math.max(6, w/42);                    // the station now
+    if(o.mark){ const [mx, my] = P(o.mark.lat, o.mark.lon); markDot(g, mx, my, Math.max(4, w/110)); }
+    const s = o.bare ? null : ISS.sub(t); if(s){ const [ix, iy] = P(s[0], s[1]), r = Math.max(6, w/42);                    // the station now
       const gl = g.createRadialGradient(ix, iy, 0, ix, iy, r*1.8); gl.addColorStop(0, 'rgba(255,225,140,0.45)'); gl.addColorStop(1, 'rgba(255,225,140,0)');
       g.fillStyle = gl; g.beginPath(); g.arc(ix, iy, r*1.8, 0, Math.PI*2); g.fill();
       g.save(); g.translate(ix, iy); ISS.icon(g, r*0.8, 'rgba(255,225,140,0.98)'); g.restore(); }
@@ -8426,7 +8450,7 @@ const TimeCtl = (()=>{
         bar.paint();   // 8.04: the folded row
         if(el.classList.contains('open')){ dt.paint(t); lapse.setPlaying(playing); dt.nowB.classList.toggle('on', live); }
       }
-      return { el, now, paint, get fadeLbl(){ return fadeLbl; }, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
+      return { el, now, paint, halt(){ if(playing){ stop(); changed(); } }, get fadeLbl(){ return fadeLbl; }, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
         get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? TAB : 0); },
         /** 7.75: the left and right edges of the controls' content — a page lines its own rows up with them */
         get edges(){ const r = el.getBoundingClientRect(), w = Math.min(r.width, 460), c = r.left + r.width/2; return [c - w/2 + 9, c + w/2 - 9]; },   // 8.04: the open panel's span (the folded bar now spans the page)   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
@@ -8494,6 +8518,7 @@ const IssPage = (()=>{
   //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it.
   // 6.82: 'free' — drag the globe or the map; both turn together (one centre longitude for both views, in every mode)
   let mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home', freeLon = null;
+  const hintEl = $('ipHint'), passEl = $('ipPass'), passBody = $('ipPassBody'); let sel = null, hintTO = 0, vLon = 0, vTq = 0;   // 8.46: the Passes tab
   // 6.87: tilt — pull the globe down or push it up (7.09: with the hand chosen), as in the location picker: up to 23.5° either way, with a
   // 4° notch at level that holds it there for a moment (and a bump on a phone that can)
   const TILT_MAX = 23.5, NOTCH = 4; let tiltV = 0, tilt = 0, notchHeld = true;
@@ -8513,8 +8538,32 @@ const IssPage = (()=>{
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(tc.now());   // start from where the views are now
     else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && page.isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-    mode = b.dataset.m; Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free'); draw();
-    if(mode !== 'free' && tiltV) level(); });   // 7.26: the tilt goes with the hand
+    const was = mode; mode = b.dataset.m; if(mode !== 'passes') Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free');
+    if(mode === 'passes' && was !== 'passes') enterPasses(); else if(mode !== 'passes' && was === 'passes') leavePasses();
+    draw(); if(mode !== 'free' && tiltV) level(); });
+  /** 8.46: the Passes tab — no path, no station, no time-lapse: tap the globe or the map, get the next visible passes there */
+  function hideHint(){ clearTimeout(hintTO); hintTO = 0; hintEl.classList.remove('on'); }
+  function enterPasses(){ tc.halt(); tc.reset(); tc.el.style.display = 'none'; closePass();
+    hintEl.classList.add('on'); clearTimeout(hintTO); hintTO = setTimeout(hideHint, 8000); }
+  function leavePasses(){ tc.el.style.display = ''; hideHint(); closePass(); }
+  function closePass(){ sel = null; passEl.classList.remove('open'); }
+  const zoneFor = (lat, lon) => { const n = Location.nearest(lat, lon); if(n.city && n.city.tz && n.km < 500) return n.city.tz;
+    const h = Math.max(-12, Math.min(12, Math.round(lon/15))); return h === 0 ? 'Etc/GMT' : `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}`; };   // open sea: the sun's own hour
+  const spotName = (lat, lon) => { const n = Location.nearest(lat, lon); const ll = `${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}° ${lon >= 0 ? 'E' : 'W'}`;
+    return n.city && n.km < 150 ? { t: n.city.name, s: ll } : { t: ll, s: n.city ? `${Math.round(Units.metric() ? n.km : n.km/Units.MI).toLocaleString('en-US')} ${Units.metric() ? 'km' : 'mi'} from ${n.city.name}` : '' }; };
+  function pick(lat, lon, sx, sy){
+    const tz = zoneFor(lat, lon), now = Date.now(), ps = ISS.passesAt(now, lat, lon, 5), nm = spotName(lat, lon);
+    sel = { lat, lon, tz };
+    const day = t => new Date(t).toLocaleDateString('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' });
+    const dur = q => { const sec = Math.round((q.end - q.start)/1000); return `${Math.floor(sec/60)} min ${sec%60} s`; };
+    let h = `<div class="ipT">${nm.t}</div>` + (nm.s ? `<div class="ipS">${nm.s}</div>` : '');
+    if(!ps) h += '<div class="ipN">The station’s orbit isn’t available for this date.</div>';
+    else {
+      if(ps.length) h += '<table class="apList"><tr><td class="apL">Date</td><td class="apL">Time</td><td class="apL">Duration</td><td class="apL">Magnitude</td></tr>'
+        + ps.map(q => `<tr><td class="apV">${day(q.start)}</td><td class="apV">${Time.fmtTime(tz, q.start)}</td><td class="apV">${dur(q)}</td><td class="apV">${Number.isFinite(q.minMag) ? q.minMag.toFixed(1) : '—'}</td></tr>`).join('') + '</table>';
+      h += `<div class="ipN">${ps.length === 0 ? 'No visible passes here in the next 10 days.' : ps.length < 5 ? `Only ${ps.length} visible ${ps.length === 1 ? 'pass' : 'passes'} found in the next 10 days.` : ''}${ps.length ? (ps.length < 5 ? ' ' : '') + 'All times are local.' : ''}</div>`; }
+    passBody.innerHTML = h; passEl.classList.add('open');
+    passEl.style.top = sy > H/2 ? (48 + readSafe().t + 8) + 'px' : ''; passEl.style.bottom = sy > H/2 ? '' : (readSafe().b + 10) + 'px'; }   // 7.26: the tilt goes with the hand
   // 6.82: the tab icons look like what they lock — a little sunlit globe with your red dot, the station as drawn here, a hand
   function icons(){
     const t = tc.now(), loc = State.loc, d = Math.min(3, devicePixelRatio || 1);
@@ -8550,6 +8599,7 @@ const IssPage = (()=>{
     // one centre longitude for both views (the globe's picture is redrawn in 0.2° steps, so both use the stepped value)
     const cLon = glide ? Math.round(centre(t)) : Math.round(centre(t)/0.2)*0.2;   // (whole degrees while gliding: fewer fresh globe pictures)
     const tq = Math.round(tilt*2)/2;                                                   // (half-degree steps: each is a fresh picture)
+    vLon = cLon; vTq = tq; const pm = mode === 'passes';   // 8.46
     const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: cLon }, S, t, tq, tc.playing ? 2 : 1), R = L_.gr, cx = L_.gx, cy = L_.gy;
     // 6.90: no halo — the globe clipped at its edge, with a thin atmosphere line (a hairline, a touch of glow just outside it)
     g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.clip();
@@ -8559,16 +8609,17 @@ const IssPage = (()=>{
     // 6.82: the path — one orbit from now, as on the map: solid on the side facing us, dotted round the back
     // 7.34: 2¾ orbits ahead, fading from opaque now to nothing at the end
     const ORB = IssMap.ORBIT, T1 = t + IssMap.AHEAD*ORB, lw = Math.max(1.5, R/110), pts = [];
-    for(let tt = t; tt <= T1; tt += 20000){ const s1 = ISS.sub(tt); if(!s1) break; const p = P(s1[0], s1[1]); p.u = (tt - t)/(T1 - t); pts.push(p); }
+    for(let tt = t; !pm && tt <= T1; tt += 20000){ const s1 = ISS.sub(tt); if(!s1) break; const p = P(s1[0], s1[1]); p.u = (tt - t)/(T1 - t); pts.push(p); }
     g.lineCap = 'round'; g.lineJoin = 'round';
-    IssMap.fadeDots(g, [pts], '150,150,150', 0.85, lw*0.5, lw*3.2, (p, q) => p[2] < 0 && q[2] < 0);   // 7.09: medium grey dots round the back
-    g.lineWidth = lw; IssMap.fadeLine(g, [pts], '255,201,60', 0.95, (p, q) => p[2] >= 0 || q[2] >= 0);   // solid on the side facing us
-    for(const hh of IssMap.hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`;
+    if(!pm){ IssMap.fadeDots(g, [pts], '150,150,150', 0.85, lw*0.5, lw*3.2, (p, q) => p[2] < 0 && q[2] < 0);   // 7.09: medium grey dots round the back
+    g.lineWidth = lw; IssMap.fadeLine(g, [pts], '255,201,60', 0.95, (p, q) => p[2] >= 0 || q[2] >= 0); }   // solid on the side facing us
+    for(const hh of pm ? [] : IssMap.hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`;
       IssMap.dot(g, hh.t, P, hh.big ? lw*1.7 : lw, p => p[2] < 0); }   // 7.10: a dot every 15 min, bigger on the hour (near side)
     { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
       if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
       youDot(g, h[0], h[1], r, 1.4); } }
-    const s = ISS.sub(t);
+    if(sel){ const m = P(sel.lat, sel.lon); if(m[2] >= 0) markDot(g, m[0], m[1], Math.max(4, R/38)); }   // 8.46: the picked spot
+    const s = pm ? null : ISS.sub(t);
     // 8.02: behind the Earth the station is still shown, as a faint grey ghost moving along the dotted far-side path
     //       (it cross-fades with the real one over a few degrees at the limb, so it never pops)
     if(s){ const p = P(s[0], s[1]), r = Math.max(9, R/14), w = clamp01((p[2] + 0.04)/0.08);
@@ -8600,7 +8651,7 @@ const IssPage = (()=>{
     g.stroke();
     // the map, centred on the same longitude
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(L_.mx, L_.my, L_.mw, L_.mh, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.clip();
-    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, cLon, tc.playing); g.restore();
+    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, cLon, tc.playing, pm ? { bare: true, mark: sel } : {}); g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(L_.mx + 0.5, L_.my + 0.5, L_.mw - 1, L_.mh - 1, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.stroke();
   }
   const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); }); };
@@ -8609,17 +8660,24 @@ const IssPage = (()=>{
   cv.addEventListener('pointerdown', e => { if(!lay) return;
     const onGlobe = Math.hypot(e.clientX - lay.gx, e.clientY - lay.gy) <= lay.gr*1.05,
           onMap = e.clientX >= lay.mx && e.clientX <= lay.mx + lay.mw && e.clientY >= lay.my && e.clientY <= lay.my + lay.mh;
+    if(mode === 'passes'){ hideHint(); if(!onGlobe && !onMap) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pick: true, moved: false, globe: onGlobe }; try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); return; }
     if(!onGlobe && !(onMap && mode === 'free')) return;                               // 7.09: dragging (turn and tilt) needs the hand; a tap on the globe brings you home
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: freeLon, tv: tiltV, globe: onGlobe, moved: false, per: onGlobe ? 1/(lay.gr*DEG) : 360/lay.mw };
     try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
   cv.addEventListener('pointermove', e => { if(!drag || e.pointerId !== drag.id) return;
     if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= TAP_SLOP) drag.moved = true;
-    if(mode !== 'free') return;
+    if(mode !== 'free' || drag.pick) return;
     freeLon = ((drag.lon - (e.clientX - drag.x)*drag.per) % 360 + 540) % 360 - 180;
     if(drag.globe) setTiltV(drag.tv + (e.clientY - drag.y)/(lay.gr*DEG));          // pull down → tilt toward the north (as the picker; with the hand only)
     kick(); });
   const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
+    if(d.pick){ if(e.type === 'pointerup' && !d.moved){ const x = e.clientX, y = e.clientY; let la, lo;
+        if(d.globe){ const R = lay.gr, f = vTq*DEG; [la, lo] = Ortho.inv((x - lay.gx)/R, -(y - lay.gy)/R, vLon*DEG, Math.cos(f), Math.sin(f)); la /= DEG; lo = wrap180(lo/DEG); }
+        else { lo = wrap180(vLon + (x - lay.mx - lay.mw/2)/lay.mw*360); la = Math.max(-90, Math.min(90, 90 - (y - lay.my)/lay.mh*180)); }
+        pick(la, lo, x, y); draw(); } return; }
     if(e.type === 'pointerup' && d.globe && !d.moved) home(); };
+  $('ipPassX').addEventListener('click', ()=>{ closePass(); draw(); });
   /** 7.09: a tap on the globe — you back in the middle, the globe level (Earth lock), gliding there */
   function home(){
     if(mode !== 'home' && shown != null) glide = { from: shown, t0: performance.now() };
@@ -8631,7 +8689,7 @@ const IssPage = (()=>{
     requestAnimationFrame(step); }
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   const page = makePage({ el, closeBtn: $('ipClose'), layout, draw: ()=>{ draw(); tc.paint(); }, idleMs: 500, busy: ()=> tc.playing,   // 7.05
-    onOpen: ()=>{ tabUI(); cv.classList.toggle('drag', mode === 'free'); tc.reset(); }, ready: icons });
+    onOpen: ()=>{ if(mode === 'passes'){ mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home'; leavePasses(); } tabUI(); cv.classList.toggle('drag', mode === 'free'); tc.reset(); }, ready: icons });
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; }, /** test hook */ get shown(){ return shown; } };
 })();
 

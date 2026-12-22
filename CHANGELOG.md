@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.46**
+- ISS tracker: a fourth tab (a small calendar icon). It shows the Earth and the map with no path and no station, and the time-lapse controls go away (a running time-lapse stops). A message, “Tap anywhere on the globe to see a list of upcoming ISS passes.”, shows for about 8 seconds, or until you touch the screen.
+- Tap the globe or the map anywhere, land or sea: a yellow dot with a white ring marks the spot, and a card lists the next visible passes there (up to 5, from the orbit already loaded), in the place's local time, with “All times are local.” If fewer than 5 are found, the card says how many. The X closes the card and removes the dot. Leaving the tab does too.
+
 **8.45**
 - Floating clock: drag the large clock, or the small one in the corner, anywhere on the screen (press on the dial and move). Its perimeter stays on the screen; a second hand's tail may go past the edge. The place is remembered for each size. A tap, the long press on the center and the wipe swipe work as before.
 - The place and temperature and the alarm bell drift with the clock (not with a drag).
