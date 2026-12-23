@@ -1186,7 +1186,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.64 · 2026-12-22';
+const BUILD = '8.65 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -10590,7 +10590,7 @@ const Timers = (()=>{
   /* 8.63: a timer's icon is a board-game sand timer: straight glass, rounded ends, a waist in the middle. The sand is
      all on top at the start and all below at the end. */
   function hourglass(c, x, y, r, f, running){
-    const w = r*0.68, h = r*1.3, n = w*0.22, q = w*0.8, t = Math.max(0, Math.min(1, f));
+    const w = r*0.56, h = r*1.3, n = w*0.22, q = w*0.8, t = Math.max(0, Math.min(1, f));
     const glass = ()=>{ c.beginPath(); c.moveTo(x - w, y - h + w*0.7);
       c.quadraticCurveTo(x - w, y - h, x, y - h); c.quadraticCurveTo(x + w, y - h, x + w, y - h + w*0.7);
       c.lineTo(x + w, y - q); c.quadraticCurveTo(x + w, y - q*0.35, x + n, y); c.quadraticCurveTo(x + w, y + q*0.35, x + w, y + q);

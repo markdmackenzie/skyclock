@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.65**
+- The timer’s hourglass is a little narrower.
+
 **8.64**
 - Test bench: it now opens and closes without reloading. The panel slides in while the clock makes room, and grows back when you leave.
 

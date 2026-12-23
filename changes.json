@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.65",
+    "items": [
+      "The timer’s hourglass is a little narrower."
+    ]
+  },
+  {
     "build": "8.64",
     "items": [
       "Test bench: it now opens and closes without reloading. The panel slides in while the clock makes room, and grows back when you leave."
