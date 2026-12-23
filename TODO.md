@@ -194,6 +194,8 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 - **74. "Fade out labels" switch: to the right of the text** (8.62 put it on the left). The line stays left-aligned. (Built in 8.63.)
 - **69 again (reported after 8.62):** still a black flash and an ugly redraw going to and from the test bench. Covering the reload with a picture is not enough; open and close the bench without reloading the page. (Not built. Marco: do it after 8.63 is stable.)
 
+- **75. (to do, Marco, Dec 22, about 10:05 p.m.; not built)** Galilean moons on the clock face: compress their left-to-right spread. Cut the range in half, so the moons sit much closer to Jupiter.
+
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
 **Published:** 8.36–8.65 went to main on Dec 22, about 10 p.m. (the "not published to main" notes below are from before that). What's new now carries 40 builds' notes (was 20).
@@ -216,6 +218,8 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
   - Judgment call: the night-dimming tip is now hidden while in the bench.
   - Possible edge: view choices changed inside a tracker while in the bench are not saved, but may linger until the next reload.
 - **8.65** (branch `sandbox`; not published to main): timer hourglass narrower (asked Dec 22, about 9:50 p.m.). Glass width cut by about 18 %. Headless check only.
+- **8.66** (branch `sandbox`; not published to main): Airplane is in the long-press animation menu on every face. Headless checks only.
+  - Judgment calls: the quarter-hour flights stay Aviator only; on other faces the plane flies over the clock, in the same green.
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.

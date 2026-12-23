@@ -9,7 +9,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Where things stand (Dec 22, evening)
 - Branch `sandbox` is at **build 8.65** (narrower timer hourglass; to-dos 52–74; 8.64 is to-do 69, the test bench opening and closing without a reload). **8.65 is published**: `main` was given the sandbox files (`git restore --source=sandbox`, no merge) when he asked. Keep the branches in sync by merging **main into sandbox**.
-- **Now: Marco is testing** the published 8.65 (he reported 8.63 stable). He sends more to-dos as he goes. After publishing, remind him of the tests listed in `TODO.md`.
+- **Sandbox is at 8.66** (Airplane on every face); to-do 75 (Galilean moons spread) is queued, not built. **Now: Marco is testing** the published 8.65 (he reported 8.63 stable). He sends more to-dos as he goes. After publishing, remind him of the tests listed in `TODO.md`.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 (info panel shows orbit data age and warns after 7 days; "here" wording in offline location search remains), 23 (only "Primary colours" in the Bauhaus note). Not built: 1, 6 (audited; date, time and speed dials still show the resize arrow), 8, 10, 11 (spec questions all answered), 15, 16, 17, 18, 19, 20 (changes not defined), 21.
 - **Waiting on Marco:** the test pass; review of `ABOUT-DRAFT.md`.
 - **Open uncertainty (8.44):** in portrait the clock sat ~30 pt low on his iPhone in the live build. The fix centers on the full screen; cause never confirmed. If still low, add an on-screen readout of `innerHeight`, `clientHeight`, `screen.height`.
@@ -40,7 +40,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798005062-a5b5`** (build 8.65). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1798005974-0f7e`** (build 8.66). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
