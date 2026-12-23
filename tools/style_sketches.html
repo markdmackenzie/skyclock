@@ -34,7 +34,12 @@ const PALS=[['Ember and lagoon','255,140,30','0,190,170','150,70,255'],['Sunset'
 ['Aurora','80,255,150','0,200,220','170,90,255'],['Candy','255,90,170','90,210,255','255,215,70'],['Forest','230,180,60','90,180,90','20,140,130'],
 ['Primaries','255,60,60','255,205,0','30,120,255'],['Berry','255,80,110','200,50,160','100,60,220'],['Ice','255,255,255','150,215,255','60,140,230'],['Gold and ink','255,201,60','255,240,200','60,90,200']];
 const DEF={st:50,en:3,cu:0,pal:0,lh:0,lt:100};
-let cfg={...DEF}; try{ Object.assign(cfg,JSON.parse(localStorage.getItem('gradBed')||'{}')); }catch(e){}
+// one set of settings per lighting condition (Marco, Dec 22)
+const PRE={night:{st:50,en:3,cu:92,pal:2,lh:15,lt:15},twilight:{st:72,en:3,cu:100,pal:1,lh:40,lt:40},
+  day:{st:92,en:3,cu:100,pal:8,lh:100,lt:100},overcast:{st:92,en:3,cu:100,pal:6,lh:100,lt:100}};
+const sets=JSON.parse(JSON.stringify(PRE)); try{ const o=JSON.parse(localStorage.getItem('gradBed2')||'{}'); for(const k in sets) Object.assign(sets[k],o[k]); }catch(e){}
+let cfg=sets.night, fade=null; const FADE=2000;
+const over=document.createElement('canvas'); over.width=over.height=S*2; const og=over.getContext('2d'); og.setTransform(2,0,0,2,0,0);
 /** strength u of the way round behind the hand (0 = at the hand, 1 = a full turn) */
 function strength(u){ const c=cfg.cu/100, ex=(Math.exp(-5*u)-Math.exp(-5))/(1-Math.exp(-5)), f=(1-c)*(1-u)+c*ex; return (cfg.en+(cfg.st-cfg.en)*f)/100; }
 const cv={}; for(const id of ['g1','rg']){ const c=document.getElementById(id); c.width=c.height=S*2; cv[id]=c.getContext('2d'); cv[id].scale(2,2); }
@@ -92,11 +97,16 @@ function radar(g,t){
   swept(g,a.s,t,main,h=>{ needle(h,a.h,R*.5,13); needle(h,a.m,R*.75,9); });
   line(g,a.s,R,1.8,rgba(1)); g.fillStyle=rgba(1); g.beginPath(); g.arc(C,C,6.5,0,TAU); g.fill(); g.fillStyle='#04140a'; g.beginPath(); g.arc(C,C,2,0,TAU); g.fill();
 }
-function draw(t){ gradient(cv.g1,t); radar(cv.rg,t); }
+function draw(t){
+  const p=fade?Math.min(1,(performance.now()-fade.t0)/FADE):1;
+  if(p<1){ const k=sky, c=cfg; sky=fade.sky; cfg=sets[sky]; gradient(cv.g1,t); sky=k; cfg=c; gradient(og,t);
+    cv.g1.globalAlpha=p*p*(3-2*p); cv.g1.drawImage(over,0,0,S,S); cv.g1.globalAlpha=1; }
+  else { fade=null; gradient(cv.g1,t); }
+  radar(cv.rg,t); }
 const now=()=>{ const d=new Date(); return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000; };
 function bar(id,map,get,set){ const el=document.getElementById(id); for(const k in map){ const b=document.createElement('button'); b.textContent=map[k]; b.dataset.k=k; b.onclick=()=>{ set(k); mark(); }; el.appendChild(b); }
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===get())); mark(); }
-bar('skies',Object.fromEntries(Object.entries(SKIES).map(([k,v])=>[k,v.n])),()=>sky,k=>sky=k);
+bar('skies',Object.fromEntries(Object.entries(SKIES).map(([k,v])=>[k,v.n])),()=>sky,k=>{ if(k===sky) return; fade={sky,t0:performance.now()}; sky=k; cfg=sets[k]; ui(); });
 bar('cols',{green:'Green radar',red:'Red radar'},()=>col,k=>col=k);
 function ui(){
   const P=PALS[cfg.pal];
@@ -104,14 +114,14 @@ function ui(){
   for(const [id,unit] of [['st','%'],['en','%'],['cu','%'],['lh','%'],['lt','%']]){ const el=document.getElementById(id); el.value=cfg[id]; el.nextElementSibling.textContent=cfg[id]+unit; }
   const g=document.getElementById('curve').getContext('2d'); g.clearRect(0,0,712,112); g.strokeStyle='#ffc93c'; g.lineWidth=3; g.beginPath();
   for(let x=0;x<=712;x+=4) g[x?'lineTo':'moveTo'](x,108-104*strength(x/712)); g.stroke();
-  try{ localStorage.setItem('gradBed',JSON.stringify(cfg)); }catch(e){}
+  try{ localStorage.setItem('gradBed2',JSON.stringify(sets)); }catch(e){}
 }
 for(const id of ['st','en','cu','lh','lt']) document.getElementById(id).oninput=e=>{ cfg[id]=+e.target.value; ui(); };
 document.getElementById('prev').onclick=()=>{ cfg.pal=(cfg.pal+PALS.length-1)%PALS.length; ui(); };
 document.getElementById('next').onclick=()=>{ cfg.pal=(cfg.pal+1)%PALS.length; ui(); };
-document.getElementById('reset').onclick=()=>{ Object.assign(cfg,{st:DEF.st,en:DEF.en,cu:DEF.cu,lh:DEF.lh,lt:DEF.lt}); ui(); };
+document.getElementById('reset').onclick=()=>{ Object.assign(cfg,PRE[sky]); ui(); };
 if(!(cfg.pal>=0&&cfg.pal<PALS.length)) cfg.pal=0;
 ui();
-window.shot=(k,t)=>{ sky=k; draw(t); return [document.getElementById('g1').toDataURL(),document.getElementById('rg').toDataURL()]; };
+window.shot=(k,t)=>{ sky=k; cfg=sets[k]; fade=null; draw(t); return [document.getElementById('g1').toDataURL(),document.getElementById('rg').toDataURL()]; };
 (function loop(){ if(!location.hash) { draw(now()); requestAnimationFrame(loop); } })();
 </script></body></html>
