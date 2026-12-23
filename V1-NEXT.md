@@ -72,7 +72,7 @@ _Pulled in from the wish list, Dec 22:_
 
    **Open questions for Marco:**
    1. Answered (Dec 22): any touch skips the animation to its end.
-   2. Full animation every visit, or a quicker one after the first?
+   2. Answered (Dec 22): a shorter one after the first visit. The first shouldn't be long either: beautiful, elegant and efficient.
    3. Phone gestures: drag up and down to tilt, pinch to zoom? Visible controls too? Drop panning so the Sun stays centered?
    4. Earth–Moon: does the isolated Moon stay on top afterward, showing the current phase?
    5. Earth–Moon stays not to scale? (At true scale both would be tiny.)
