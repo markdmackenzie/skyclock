@@ -1,5 +1,12 @@
 [
   {
+    "build": "8.69",
+    "items": [
+      "Solar system tracker rebuilt: two views instead of four. The side view slides up and folds forward into a view from above.",
+      "One zoom drives both views. Drag up or down, or use the slider, to tilt the view from above."
+    ]
+  },
+  {
     "build": "8.68",
     "items": [
       "Settings: clearer wording under Animations."
