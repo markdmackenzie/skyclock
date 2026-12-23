@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.73",
+"items": [
+"Solar system animation: each planet and its name now arrive together."
+]
+},
+{
 "build": "8.72",
 "items": [
 "Solar system animation: names are much briefer."

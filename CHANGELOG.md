@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.73**
+- Solar system animation: each planet and its name now arrive together.
+
 **8.72**
 - Solar system animation: names are much briefer.
 
