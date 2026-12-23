@@ -1173,7 +1173,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.60 · 2026-12-22';
+const BUILD = '8.61 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7374,8 +7374,112 @@ const ClockStyles = (()=>{
   }
 
 
+  /* ── 8.61: GRADIENT AND RADAR (from the sketch page, with the settings Marco settled on Dec 22) ── */
+  /* How much each lighting condition applies now: from the sun's height, with cloud splitting the day. Eased over
+     time, so every change (dusk, a weather update, another place) crosses over gently. */
+  const light = { night:0, twilight:0, day:0, overcast:0, at:0 };
+  function lightNow(){
+    const alt = State.sun ? State.sun.alt : 30, wx = CONFIG.weatherDraw ? Wx.current() : null;
+    const n = 1 - sstep(-10, -5, alt), d = sstep(3, 8, alt), o = sstep(65, 90, wx ? (wx.cloud || 0) : 0);
+    const want = { night:n, twilight: Math.max(0, 1 - n - d), day: d*(1 - o), overcast: d*o };
+    const now = performance.now(), f = light.at && now - light.at < 3000 ? 1 - Math.exp(-(now - light.at)/700) : 1; light.at = now;
+    for(const key in want){ light[key] += (want[key] - light[key])*f; if(Math.abs(want[key] - light[key]) > 0.01) Render.mark(20); }
+    return light;
+  }
+  const TAU2 = Math.PI*2;
+  // one set per condition: Start / End / Curve, hand lines Hub / Tip, then the hour, minute and second colours
+  const GRAD = {
+    night:    { st:50, en:3, cu:92,  lh:15,  lt:15,  c:[[0,230,200],[0,150,255],[70,80,255]] },    // Ocean
+    twilight: { st:72, en:3, cu:100, lh:40,  lt:40,  c:[[255,94,58],[255,149,0],[255,45,120]] },   // Sunset
+    day:      { st:92, en:3, cu:100, lh:100, lt:100, c:[[255,255,255],[150,215,255],[60,140,230]] },   // Ice
+    overcast: { st:92, en:3, cu:100, lh:100, lt:100, c:[[255,60,60],[255,205,0],[30,120,255]] } };    // Primaries
+  const gradStrength = (p, u) => { const c = p.cu/100, ex = (Math.exp(-5*u) - Math.exp(-5))/(1 - Math.exp(-5)); return (p.en + (p.st - p.en)*((1 - c)*(1 - u) + c*ex))/100; };
+  /** one ring (outer r1, inner r0, dial units) sweeping to `deg`; j: 0 hour, 1 minute, 2 second */
+  function sweepRing(deg, r0, r1, j){
+    const W = lightNow(), keys = Object.keys(GRAD).filter(key => W[key] > 0.003), a = ang(deg);
+    const mix = u => { let al = 0, r = 0, gr = 0, b = 0;   // the crossfade: each set's colour weighted by its own strength
+      for(const key of keys){ const p = GRAD[key], v = W[key]*gradStrength(p, u); al += v; r += v*p.c[j][0]; gr += v*p.c[j][1]; b += v*p.c[j][2]; }
+      return al > 0 ? `rgba(${r/al | 0},${gr/al | 0},${b/al | 0},${(al*A).toFixed(3)})` : 'rgba(0,0,0,0)'; };
+    g.save();
+    if(g.createConicGradient){ const cg = g.createConicGradient(a, cx, cy); for(let i = 0; i <= 48; i++) cg.addColorStop(i/48, mix(1 - i/48)); g.fillStyle = cg; }
+    else g.fillStyle = mix(0.4);
+    g.beginPath(); g.arc(cx, cy, r1*k, 0, TAU2); if(r0) g.arc(cx, cy, r0*k, 0, TAU2, true); g.fill();
+    // the leading edge is the hand: a medium-gray hairline
+    let lh = 0, lt = 0; for(const key of keys){ lh += W[key]*GRAD[key].lh/100; lt += W[key]*GRAD[key].lt/100; }
+    const x1 = cx + Math.cos(a)*r1*k, y1 = cy + Math.sin(a)*r1*k, ln = g.createLinearGradient(cx, cy, x1, y1);
+    ln.addColorStop(0, `rgba(160,164,172,${(lh*A).toFixed(3)})`); ln.addColorStop(1, `rgba(160,164,172,${(lt*A).toFixed(3)})`);
+    g.strokeStyle = ln; g.lineWidth = 0.75; g.lineCap = 'butt'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x1, y1); g.stroke();
+    g.restore();
+  }
+  /* Radar: drawn in the sketch's own units (scope radius 182). The sweep turns once every 5 s, apart from the second
+     hand; the hands are needles lit as it passes, holding 0.75 s and easing down to 20 %. */
+  const RS = 182, SWEEP = 5, HOLD = 0.75, FLOOR = 0.2, FLASH = 0.45, RGB = '70,255,130';
+  const green = o => `rgba(${RGB},${o.toFixed(3)})`;
+  const radarT = ()=> performance.now()/1000;
+  const radarAng = f => f*TAU2 - TAU2/4;
+  const glow = (u, floor) => floor + (1 - floor)*Math.max(0, (Math.exp(-u/7) - Math.exp(-60/7))/(1 - Math.exp(-60/7)));
+  const fadeHand = u => 1 - (1 - FLOOR)*Math.pow(Math.max(0, (u - HOLD)/(SWEEP - HOLD)), 2);
+  const BLIPS = [[0.7, 0.62, 0.0021], [2.5, 0.80, -0.0013], [4.1, 0.45, 0.0017], [5.3, 0.72, 0.0009]];
+  let layer = null;
+  function radarScope(){
+    const t = radarT(), sw = radarAng((t % SWEEP)/SWEEP), R = RS, C = 0;
+    const since = q => { const f = ((q + TAU2/4)/TAU2 % 1 + 1) % 1*SWEEP; return ((t % SWEEP) - f + SWEEP) % SWEEP; };
+    const W = lightNow(), veil = 0.28*W.night + 0.48*W.twilight + 0.62*(W.day + W.overcast);
+    g.save(); g.translate(cx, cy); g.scale(100*k/RS, 100*k/RS); g.globalAlpha = A;
+    g.fillStyle = `rgba(0,14,6,${veil.toFixed(3)})`; g.beginPath(); g.arc(C, C, R, 0, TAU2); g.fill();
+    g.lineWidth = 1; g.strokeStyle = green(0.34);
+    for(const q of [0.25, 0.5, 0.75, 1]){ g.beginPath(); g.arc(C, C, R*q, 0, TAU2); g.stroke(); }
+    g.strokeStyle = green(0.2); g.beginPath();
+    for(let i = 0; i < 12; i++){ if(i % 3 === 0) continue; const q = i*TAU2/12; g.moveTo(Math.cos(q)*R*0.25, Math.sin(q)*R*0.25); g.lineTo(Math.cos(q)*R, Math.sin(q)*R); }
+    g.stroke();
+    g.strokeStyle = green(0.55); g.lineWidth = 1.2; g.beginPath(); g.moveTo(-R, 0); g.lineTo(R, 0); g.moveTo(0, -R); g.lineTo(0, R);
+    for(let d = R/16; d < R - 4; d += R/16){ g.moveTo(d, -3); g.lineTo(d, 3); g.moveTo(-d, -3); g.lineTo(-d, 3); g.moveTo(-3, d); g.lineTo(3, d); g.moveTo(-3, -d); g.lineTo(3, -d); }
+    g.stroke();
+    for(let i = 0; i < 60; i++){ const q = radarAng(i/60), big = i % 5 === 0; g.strokeStyle = green(0.3 + 0.55*glow(since(q)*60/SWEEP, 0.1)*(big ? 1 : 0.6)); g.lineWidth = big ? 2.5 : 1;
+      g.beginPath(); g.moveTo(Math.cos(q)*(R - (big ? 11 : 5)), Math.sin(q)*(R - (big ? 11 : 5))); g.lineTo(Math.cos(q)*R, Math.sin(q)*R); g.stroke(); }
+    if(g.createConicGradient){ const cg = g.createConicGradient(sw, 0, 0); cg.addColorStop(0, green(0)); cg.addColorStop(0.72, green(0)); cg.addColorStop(0.93, green(0.14)); cg.addColorStop(1, green(0.5));
+      g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R, 0, TAU2); g.fill(); }
+    // each target flashes once a turn, where it is when the sweep reaches it; until then it stays at its last seen spot
+    for(const [a0, d, v] of BLIPS){
+      const kk = 1 - SWEEP*v/TAU2, n = Math.floor(t*kk/SWEEP - a0/TAU2), tc = SWEEP*(n + a0/TAU2)/kk, q = a0 + v*tc - TAU2/4, u = t - tc;
+      const o = glow(u*60/SWEEP, 0.05), f = Math.max(0, 1 - u/FLASH), x = Math.cos(q)*R*d, y = Math.sin(q)*R*d;
+      g.fillStyle = green(o*0.25); g.beginPath(); g.arc(x, y, 8 + 6*f, 0, TAU2); g.fill();
+      g.fillStyle = green(o); g.beginPath(); g.arc(x, y, 3.5 + 1.8*f, 0, TAU2); g.fill();
+      if(f > 0){ g.fillStyle = `rgba(235,255,240,${f.toFixed(3)})`; g.beginPath(); g.arc(x, y, 3 + 1.5*f, 0, TAU2); g.fill(); } }
+    g.restore();
+  }
+  /** the needles on their own layer, each pixel lit by how long ago the sweep passed its bearing; then sweep and hub */
+  function radarHands(angles){
+    const t = radarT(), sw = radarAng((t % SWEEP)/SWEEP), R = RS;
+    const px = 100*k*Math.abs(g.getTransform ? g.getTransform().a : L.dpr), side = Math.max(2, Math.ceil(px*2.2)), sc = px/RS;
+    if(!layer) layer = document.createElement('canvas');
+    if(layer.width !== side){ layer.width = layer.height = side; }
+    const q = layer.getContext('2d');
+    const shape = ()=>{ for(const [deg, len, sh] of angles){ q.save(); q.rotate(ang(deg)); q.beginPath(); q.moveTo(0, -sh); q.lineTo(len - sh*2.6, -sh*0.85); q.lineTo(len, 0); q.lineTo(len - sh*2.6, sh*0.85); q.lineTo(0, sh); q.arc(0, 0, sh, TAU2/4, TAU2*0.75); q.closePath();
+      q.lineJoin = 'round'; q.globalAlpha = 0.16; q.lineWidth = 9; q.stroke(); q.globalAlpha = 0.3; q.lineWidth = 4; q.stroke(); q.globalAlpha = 1; q.fill(); q.restore(); } };
+    for(const [rgb, alpha] of [[RGB, fadeHand], ['235,255,240', u => Math.max(0, 1 - u/FLASH)]]){
+      q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, side, side);
+      q.setTransform(sc, 0, 0, sc, side/2, side/2); q.fillStyle = q.strokeStyle = `rgb(${rgb})`; shape();
+      if(q.createConicGradient){ const cg = q.createConicGradient(sw, 0, 0); for(let i = 0; i <= 120; i++){ const o = i/120; cg.addColorStop(o, `rgba(0,0,0,${alpha((1 - o)*SWEEP).toFixed(3)})`); }
+        q.globalCompositeOperation = 'destination-in'; q.fillStyle = cg; q.fillRect(-RS*1.2, -RS*1.2, RS*2.4, RS*2.4); }
+      const half = side/sc/2*(100*k/RS);
+      g.save(); g.globalAlpha = A; g.drawImage(layer, cx - half, cy - half, half*2, half*2); g.restore();
+    }
+    g.save(); g.translate(cx, cy); g.scale(100*k/RS, 100*k/RS); g.globalAlpha = A;
+    g.strokeStyle = green(1); g.lineWidth = 1.8; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(sw)*R, Math.sin(sw)*R); g.stroke();
+    g.fillStyle = green(1); g.beginPath(); g.arc(0, 0, 6.5, 0, TAU2); g.fill(); g.fillStyle = '#04140a'; g.beginPath(); g.arc(0, 0, 2, 0, TAU2); g.fill();
+    g.restore();
+    if(NightDim.d < 0.99) Render.mark(30); else Render.mark(12);
+  }
+
   // ---- the styles. Each: markers(), hour(a), minute(a), second(a), cap() ----
   const ST = [
+    { id:'gradient', name:'Gradient', note:'Three sweeps of color that change with the light', noDial:true,
+      markers(){}, hour(a){ sweepRing(a, 0, 53.4, 0); }, minute(a){ sweepRing(a, 53.4, 78.4, 1); }, second(a){ sweepRing(a, 78.4, 100, 2); }, cap(){} },
+    { id:'radar', name:'Radar', note:'A radar scope with its own five-second sweep', noDial:true,
+      markers(){ this._h = []; radarScope(); },
+      hour(a){ this._h.push([a, RS*0.52, 8.5]); }, minute(a){ this._h.push([a, RS*0.77, 6]); }, second(a){ this._h.push([a, RS*0.9, 3]); },
+      cap(){ radarHands(this._h); } },
     { id:'meridian', name:'Meridian', note:'The original: thin numerals, walnut and cream' },
     { id:'station', name:'Station', note:'Railway clarity, red second disc',
       markers(){ ticks(60, 91, 96, 1, ['#f4f1ea','#151515'], i => i % 5 === 0); ticks(12, 80, 96, 3.6, ['#f4f1ea','#151515']); },
@@ -7397,7 +7501,7 @@ const ClockStyles = (()=>{
       second(a){ g.save(); g.strokeStyle = col(['#e6c27a','#6e4c14']); g.lineWidth = 4*k;   // 6.47: gold, like the rest of the face (6.52: from the minute marks' inner end, 94, to the dial's edge, 98) g.lineCap = 'butt';
         g.beginPath(); g.arc(cx, cy, 96*k, ang(a - 3), ang(a + 3)); g.stroke(); g.restore(); },
       cap(){ hub(2.6, ['#e6c27a','#6e4c14']); } },
-    { id:'pebble', name:'Pebble', note:'Dots only, slim hands, orange second',
+    { id:'pebble', hidden:true, name:'Pebble', note:'Dots only, slim hands, orange second',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
       hour(a){ stick(a, 50, 0, 4.2, ['#ffffff','#1c1c1c']); }, minute(a){ stick(a, 78, 0, 2.6, ['#ffffff','#1c1c1c']); },
       second(a){ stick(a, 84, 16, 0.9, '#ff8a3d'); }, cap(){ hub(3.2, '#ff8a3d'); } },
@@ -7677,7 +7781,7 @@ const ClockStyles = (()=>{
         g.restore(); },
       second(a){ stick(a, 66, 0, 0.6, ['#ffffff','#1e1e1e'], 'round'); },
       cap(){ hub(1.6, ['#ffffff','#1e1e1e']); } },
-    { id:'statement', name:'Statement', note:'One big 12, bold batons, red tip', face:'SCStatement',
+    { id:'statement', hidden:true, name:'Statement', note:'One big 12, bold batons, red tip', face:'SCStatement',
       markers(){ numerals(['12'], 70, ['#ffffff','#141414'], 'SCStatement', 46, { face:'SCStatement' }); ticks(12, 90, 97, 2.6, ['#ffffff','#141414'], i => i === 0); },
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
       minute(a){ poly(a, [[-3.4, 10], [3.4, 10], [3.4, -86], [-3.4, -86]], ['#ffffff','#141414']); poly(a, [[-3.4, -76], [3.4, -76], [3.4, -86], [-3.4, -86]], '#ff3b30', false); },
@@ -7983,7 +8087,8 @@ const ClockStyles = (()=>{
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
   ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
 
-  let cur = Store.get('clockStyle', 'bubble'); if(!ST.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
+  const SHOWN = ST.filter(s => !s.hidden);                     // 8.61: Pebble and Statement stay in the build, out of sight
+  let cur = Store.get('clockStyle', 'bubble'); if(!SHOWN.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
   let preview = null;
   const active = ()=> ST.find(s => s.id === (preview || cur)) || ST[0];
   /** 8.52: which side a face's wind instrument stands on (−1 the 9 side, 1 the 3 side): always across the dial from the
@@ -8053,7 +8158,7 @@ const ClockStyles = (()=>{
     } finally { [g, cx, cy, k, T, A, preview] = sv; ClockSize.override(null); }
   }
   return {
-    list: ST, draw, drawInto,
+    list: SHOWN, draw, drawInto,
     get isMeridian(){ return active().id === 'meridian'; },
     get shownId(){ return active().id; },                     // 6.16: the face on screen (the picker's preview included)
     /** 4.94: [len, tail, width] of the hour and minute hands, for rain and snow landing on them */
@@ -9926,7 +10031,7 @@ const Settings = (()=>{
    it stays until answered (or the gesture is used).
    ════════════════════════════════════════════════════════════════════ */
 /** 6.31: per-face dimmed brightness (× the 25 % night level), from measuring each face dimmed */
-const DIM_GAIN = {meridian: 0.53, station: 0.5, regent: 0.63, pebble: 0.53, bauhaus: 0.72, kanji: 0.53, deco: 0.65, aviator: 0.36, neon: 0.89, neonmod: 0.68, folio: 0.62, minutes: 0.57, candy: 0.59, celestial: 0.93, aurora: 0.74, statement: 0.46, bubble: 0.98, h24: 0.53, h24s: 1.73, h12s: 1.34, led: 1.55, lcd: 0.68, flip: 0.56};
+const DIM_GAIN = {radar: 0.7, gradient: 0.7, meridian: 0.53, station: 0.5, regent: 0.63, pebble: 0.53, bauhaus: 0.72, kanji: 0.53, deco: 0.65, aviator: 0.36, neon: 0.89, neonmod: 0.68, folio: 0.62, minutes: 0.57, candy: 0.59, celestial: 0.93, aurora: 0.74, statement: 0.46, bubble: 0.98, h24: 0.53, h24s: 1.73, h12s: 1.34, led: 1.55, lcd: 0.68, flip: 0.56};
 const NightDim = (()=>{
   const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;            // SKY: sky labels' share when dimmed (the sky itself goes to 20 %, see frame)
   // 6.62: the double-tap always works; the setting is now automatic dimming after a few minutes untouched at night
@@ -13388,6 +13493,7 @@ const Frost = (()=>{
 
 /* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
 const HAND_GEO = {
+  radar:[[52,0,9],[77,0,6.6]], gradient:[[0,0,0],[0,0,0]],
   meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],

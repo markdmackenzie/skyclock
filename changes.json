@@ -1,5 +1,12 @@
 [
   {
+    "build": "8.61",
+    "items": [
+      "Two new clock styles: Gradient, three sweeps of color that change with the light, and Radar, a scope with a five-second sweep.",
+      "Pebble and Statement are put away for now."
+    ]
+  },
+  {
     "build": "8.60",
     "items": [
       "The location picker's weather card has the Update now link too."

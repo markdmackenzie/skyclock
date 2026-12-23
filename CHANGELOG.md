@@ -4,8 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
-**8.60**
-- The location picker's weather card has the Update now link too.
+**8.61**
+- Two new clock styles: Gradient, three sweeps of color that change with the light, and Radar, a scope with a five-second sweep.
+- Pebble and Statement are put away for now.
 
 **8.58**
 - Snow and rain build up on the glass in random patches, without repeating stripes.
