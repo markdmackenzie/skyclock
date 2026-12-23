@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.86**
+- Edge-on leader lines stop farther from their planet or moon.
+
 **8.85**
 - Edge-on leader lines no longer pulse, and are half as bright.
 

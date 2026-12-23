@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.86",
+"items": [
+"Edge-on leader lines stop farther from their planet or moon."
+]
+},
+{
 "build": "8.85",
 "items": [
 "Edge-on leader lines no longer pulse, and are half as bright."
