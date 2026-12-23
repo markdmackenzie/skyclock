@@ -4,6 +4,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.67**
+- ISS tracker: the calendar tab now carries an “Under development” banner.
+
+**8.66**
+- Airplane is now in the long-press animation menu on every clock face.
+
 **8.65**
 - The timer’s hourglass is a little narrower.
 

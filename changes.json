@@ -1,5 +1,17 @@
 [
   {
+    "build": "8.67",
+    "items": [
+      "ISS tracker: the calendar tab now carries an “Under development” banner."
+    ]
+  },
+  {
+    "build": "8.66",
+    "items": [
+      "Airplane is now in the long-press animation menu on every clock face."
+    ]
+  },
+  {
     "build": "8.65",
     "items": [
       "The timer’s hourglass is a little narrower."
