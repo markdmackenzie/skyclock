@@ -30,6 +30,9 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 
 
 6. **Cursor scrub across the app.** Check every control and make cursor changes consistent (pointing hand, open hand and default arrow are mixed now). The zoom-control cursors are fixed earlier in `TODO.md` item 39.
 
+   - **Audit, Dec 22 (no code changed; from source and a desktop headless check of each screen's first view).** Proposed rules: pointing hand = click; open hand, closed while held = drag or flick; resize arrows = dividers; arrow = nothing to do.
+     Mismatches: (1) date, time and speed dials show ew-resize, should be grab/grabbing (do with to-do 47); (2) alarm time dial's draggable hands: no grab; (3) floating clock can be dragged: no grab; (4) number popup wheel and Solar System view: open hand never closes; (5) ISS globe: never closes while dragging, and Passes mode shows an arrow over tappable globe and map; (6) location divider uses row/col-resize, side-panel divider ns/ew-resize: pick one pair; (7) weather sliders have no cursor rule.
+     Fine: buttons, rows, chips, toggles, close buttons, location globe. Not checked: menus, stats chart, popups.
 7. **Stopwatch, timers and a world clock** (moved from the wish list Dec 22). Stopwatches and timers, and a way to look at favorite places and their times, matching the World Clock in the iPhone Clock app. The world clock list is the same list as the favorites in the location picker. TODO item 23 (floating clock) already plans for timer and stopwatch icons beside the clock.
    - **World clock, decided Dec 22 (not built):** no separate screen or icon. The location picker's favorites are the world clock list: each shows its local time next to the city name, and whether that is today, tomorrow or yesterday. The entry point is the location name. Entry point for timers and stopwatch: still open.
 
