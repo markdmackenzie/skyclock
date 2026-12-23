@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.78**
+- Solar system: orbit paths dim to half when the controls fade out; names stay up while you zoom, tilt or drag.
+
 **8.77**
 - Solar system: fainter orbits; names show wherever they fit; after the opening the controls fade in, stay 5 seconds and fade out, and the map fades with them.
 - Tracker pages no longer outline the close button after a tap.

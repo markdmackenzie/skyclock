@@ -1188,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.77 · 2026-12-23';
+const BUILD = '8.78 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9421,7 +9421,7 @@ const SolPage = (()=>{
   // after the opening move: zoom (log of the scale against where it landed), tilt, the point of the plane in the middle
   let zoom = 0, tilt = LOOK, pan = [0, 0], anim = null, live = false;
   let pinned = Store.get('ssNames', false) === true, tapT = -1e9, wakeT = -1e9, ctrlA = 0, lastT = 0, wakeTO = 0, busyUI = false, lastPaint = 0;
-  let intro = null, introTOs = [];               // when the controls first come in (null once you've touched something)
+  let intro = null, introTOs = [], shownOnce = false, wheelT = -1e9;               // when the controls first come in (null once you've touched something)
   const fit = new Map();                         // the names' own state once it's yours: side and fade
   const tc = TimeCtl.make(el, ()=>{ draw(); kick(); }, { units: SpeedCtl.LONG_UNITS, dateOnly: true });
   tc.useSpeed('ssMain');
@@ -9484,7 +9484,7 @@ const SolPage = (()=>{
 
   /* ── the opening move, and after it ── */
   const END = HOLD + MOVE;
-  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; zoom = 0; tilt = LOOK; pan = [0, 0]; anim = null; tapT = wakeT = -1e9; ctrlA = 0; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
+  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; zoom = 0; tilt = LOOK; pan = [0, 0]; anim = null; tapT = wakeT = wheelT = -1e9; ctrlA = 0; shownOnce = false; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
   function endIntro(){ intro = null; introTOs.forEach(clearTimeout); introTOs = []; }
   function land(wait = INTRO_WAIT){ if(live) return; live = true; endIntro(); intro = performance.now() + wait;
     introTOs = [wait, wait + INTRO_IN + INTRO_ON].map(d => setTimeout(kick, d + 30)); kick(); }
@@ -9563,8 +9563,18 @@ const SolPage = (()=>{
     const at = v => { const q = project([v[0] - m[0], v[1] - m[1], v[2]], e, a); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
     // each orbit and planet fades in as the frame grows to take it
     const seen = {}; for(const n of BODIES) seen[n] = live ? 1 : Math.max(clamp01((half/k/Math.sqrt(SEMI[n]) - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0);
+    // the names don't start to go while you're at it: zooming, tilting, dragging or holding a button
+    if(live && !pinned && (ptrs.size > 0 || anim || now - wheelT < 250)){ const al = namesA(now); if(al > 0 && now - tapT > al*TAP_IN) tapT = now - al*TAP_IN; }
+    if(live){
+      const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
+      const want = held || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
+      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : Math.max(0, ctrlA - dt/750); if(ctrlA !== want) busyUI = true;
+      if(ctrlA >= 0.999) shownOnce = true;
+    }
+    // the orbits dim to half as the controls go (not before the controls have first been up)
+    const ink = 0.12*(shownOnce ? 0.5 + 0.5*ctrlA : 1);
     g.lineWidth = 0.8;
-    for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(0.12*seen[n]).toFixed(3)})`; g.beginPath();
+    for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(ink*seen[n]).toFixed(3)})`; g.beginPath();
       orbits[n].forEach((v, i) => { const q = at(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.closePath(); g.stroke(); }
     const pts = BODIES.map(n => ({ n, ...at(pos[n]) })).sort((p, q) => p.depth - q.depth);
     // a planet and its name arrive together, the moment the planet is on the page (and its orbit is showing)
@@ -9596,9 +9606,6 @@ const SolPage = (()=>{
       g.fillText(NAME(q.n), s.left ? -9 - g.measureText(NAME(q.n)).width : 9, 0); g.restore(); }
     hits = {};
     if(live){
-      const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
-      const want = held || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
-      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : Math.max(0, ctrlA - dt/750); if(ctrlA !== want) busyUI = true;
       g.save(); g.globalAlpha = ctrlA; drawInset(k, e); g.restore(); if(ctrlA <= 0.005) inset = null;
       // the time bar fades with them, but stays while it's showing a date (playing or paused)
       const tcA = tc.live && !tc.playing ? ctrlA : 1;
@@ -9671,7 +9678,7 @@ const SolPage = (()=>{
   cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return; const x = e.clientX, y = e.clientY;
     const c = onButton(x, y) || inSq(inset, x, y) ? 'pointer' : 'grab';
     if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
-  cv.addEventListener('wheel', e => { e.preventDefault(); if(!live){ skip(); return; } anim = null;
+  cv.addEventListener('wheel', e => { e.preventDefault(); if(!live){ skip(); return; } anim = null; wheelT = performance.now();
     zoomTo(zoom - e.deltaY*(e.ctrlKey ? 0.01 : 0.002), e.clientX, e.clientY); wake(); }, { passive: false });
   el.addEventListener('keydown', ()=>{ if(!live) skip(); else wake(); }, true);
   el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);    // (a tap on the time bar wakes the rest too; capture: the skip tap isn't one)
