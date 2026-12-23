@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.95",
+"items": [
+"10-day forecast: one new icon per day for its most severe weather, with little cloud except on overcast days, and the chance as a plain percentage."
+]
+},
+{
 "build": "8.94",
 "items": [
 "Text on a bright sky no longer turns faint if the clock gets a blank reading of the sky; it keeps its color and reads again."
