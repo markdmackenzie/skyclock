@@ -1188,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.78 · 2026-12-23';
+const BUILD = '8.79 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9176,7 +9176,7 @@ const GalPage = (()=>{
   function lblStep(now){
     const want = !tc.fadeLbl || !tc.playing || tc.el.classList.contains('open') || now - wakeT < WAKE_MS ? 1 : 0;
     const dt = Math.min(100, Math.max(0, now - (lblT || now))); lblT = now;
-    lblA = want > lblA ? Math.min(1, lblA + dt/250) : Math.max(0, lblA - dt/750);
+    lblA = want > lblA ? Math.min(1, lblA + dt/250) : want < lblA ? Math.max(0, lblA - dt/750) : lblA;
     lblBusy = lblA !== want; }
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -9398,6 +9398,7 @@ const SolPage = (()=>{
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
   const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800;     // ms: names asked for with a tap
+  const NAME_SWAP = 400, NAME_SETTLE = 800;      // ms: a name's fade out or in; how long a new spot must stay clear
   const WAKE_MS = 3000;                          // controls fade after this long left alone
   const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;   // ms: after the opening move, the controls' first showing
   const TILT_STEP = 15, ZOOM_STEP = Math.log(1.5);
@@ -9530,20 +9531,28 @@ const SolPage = (()=>{
   }
 
   /** the names once it's yours: outermost first, each only where a spot beside it is clear
-      of the other bodies, names and controls. A name keeps its spot while that stays clear; fades as it comes and goes */
-  function liveNames(pts, sun, k, all, dt){
+      of the other bodies, names and controls. A name keeps its spot while that stays clear; fades as it comes, goes and moves */
+  function liveNames(pts, sun, k, all, dt, now){
     const fs = lay.W < 500 ? 14 : 15; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
     const placed = pts.map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: sun.x - sun.r - 2, y: sun.y - sun.r - 2, w: 2*sun.r + 4, h: 2*sun.r + 4 }], ctrlA > 0.05 ? boxes() : []);
     for(const n of BODIES.slice().reverse()){
       const q = pts.find(p => p.n === n), w = g.measureText(NAME(n)).width;
-      let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0 });
+      let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
       const box = v => { const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : [q.x - w/2, q.y + 15]; return { x, y: y - fs*0.65, w, h: fs*1.3 }; };
       const clear = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot && !placed.some(p => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
-      let ok = q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
-      if(ok && (st.side == null || st.a <= 0 || !clear(box(st.side)))){ const out = q.x >= sun.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); if(v == null) ok = false; else st.side = v; }
-      if(ok) placed.push(box(st.side));
-      const want = ok ? 1 : 0; st.a = want > st.a ? Math.min(1, st.a + dt/TAP_IN) : Math.max(0, st.a - dt/TAP_IN);
-      if(st.a !== want) busyUI = true;
+      const on = q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
+      const spot = ()=> { const out = q.x >= sun.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); return v == null ? null : v; };
+      // a name never jumps: it fades out where it is (still with its planet), then in at the new spot, and only once that
+      // spot has stayed clear a while (so it can't flicker back and forth; in a fast time-lapse a crowded one sits out)
+      if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
+      if(st.a <= 0){ const v = !on ? null : st.cand != null && clear(box(st.cand)) ? st.cand : spot();
+        if(v !== st.cand){ st.cand = v; st.since = now; }
+        if(v != null && st.again && now - st.since < NAME_SETTLE) busyUI = true;
+        else if(v != null) st.side = v; }
+      const show = !st.leaving && (st.a > 0 || (st.cand != null && st.side === st.cand && (!st.again || now - st.since >= NAME_SETTLE)));
+      if(st.leaving){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; if(st.a === 0){ st.leaving = false; st.again = true; st.cand = null; } }
+      else if(show){ placed.push(box(st.side)); if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
+      if(all <= 0) st.again = false;                    // names not up: the next showing doesn't wait
       if(st.a <= 0 || all <= 0 || st.side == null) continue;
       const b = box(st.side); g.fillStyle = `rgba(${COL(n).map(v => Math.min(255, v + 30))},${(0.9*st.a*all).toFixed(3)})`; g.fillText(NAME(n), b.x, b.y + b.h/2); }
   }
@@ -9568,7 +9577,7 @@ const SolPage = (()=>{
     if(live){
       const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
       const want = held || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
-      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : Math.max(0, ctrlA - dt/750); if(ctrlA !== want) busyUI = true;
+      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : want < ctrlA ? Math.max(0, ctrlA - dt/750) : ctrlA; if(ctrlA !== want) busyUI = true;
       if(ctrlA >= 0.999) shownOnce = true;
     }
     // the orbits dim to half as the controls go (not before the controls have first been up)
@@ -9611,7 +9620,7 @@ const SolPage = (()=>{
       const tcA = tc.live && !tc.playing ? ctrlA : 1;
       tc.el.style.opacity = tcA; tc.el.style.visibility = tcA < 0.005 ? 'hidden' : '';
       const all = namesA(now); if(!pinned && all > 0) busyUI = true;
-      liveNames(pts, { x: sunAt.x, y: sunAt.y, r: sr }, k, all, dt);
+      liveNames(pts, { x: sunAt.x, y: sunAt.y, r: sr }, k, all, dt, now);
       if(ctrlA > 0.005){ g.save(); g.globalAlpha = ctrlA;
         const h = Object.assign(ZoomTray.draw(g, lay.sf.l + 2, top, leftItems()), ZoomTray.draw(g, rightX(), top, rightItems()));
         g.restore(); hits = h; }

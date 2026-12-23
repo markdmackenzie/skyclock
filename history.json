@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.79",
+"items": [
+"Solar system: names fade out and back in when they need to move; fixed names and controls flickering when left on screen (Jupiter's moons too)."
+]
+},
+{
 "build": "8.78",
 "items": [
 "Solar system: orbit paths dim to half when the controls fade out; names stay up while you zoom, tilt or drag."

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.79**
+- Solar system: names fade out and back in when they need to move; fixed names and controls flickering when left on screen (Jupiter's moons too).
+
 **8.78**
 - Solar system: orbit paths dim to half when the controls fade out; names stay up while you zoom, tilt or drag.
 
