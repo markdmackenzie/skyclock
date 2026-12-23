@@ -64,13 +64,15 @@ const SWEEP=5, SLOW=60/SWEEP;
 const since=(a,t)=>{ const f=((a+TAU/4)/TAU%1+1)%1*SWEEP; return ((t%SWEEP)-f+SWEEP)%SWEEP; };
 // fast early fall, then a long slow tail: u = seconds since the sweep crossed, floor = what is left a minute later
 const glow=(u,floor)=>floor+(1-floor)*Math.max(0,(Math.exp(-u/7)-Math.exp(-60/7))/(1-Math.exp(-60/7)));
-const TFLOOR=.05, HFLOOR=.15, FLASH=.45;
+const TFLOOR=.05, HFLOOR=.3, HOLD=1.5, FLASH=.45;
+// the hands: full for HOLD seconds, then easing away, slowly at first and faster toward the end of the turn
+const fadeHand=u=>1-(1-HFLOOR)*Math.pow(Math.max(0,(u-HOLD)/(SWEEP-HOLD)),2);
 const targets=[[.7,.62,.0021],[2.5,.80,-.0013],[4.1,.45,.0017],[5.3,.72,.0009]];
 const layer=document.createElement('canvas'); layer.width=layer.height=S*2; const lg=layer.getContext('2d'); lg.setTransform(2,0,0,2,0,0);
 function needle(g,an,len,sh){ g.save(); g.translate(C,C); g.rotate(an); g.beginPath(); g.moveTo(0,-sh); g.lineTo(len-sh*2.6,-sh*.85); g.lineTo(len,0); g.lineTo(len-sh*2.6,sh*.85); g.lineTo(0,sh); g.arc(0,0,sh,TAU/4,TAU*.75); g.fill(); g.restore(); }
 /** draw a shape on its own layer, then light each pixel by how long ago the sweep passed that bearing */
 function swept(g,sweep,t,rgb,shape){
-  for(const [fill,blur,alpha] of [[rgb,9,u=>glow(u*SLOW,HFLOOR)],['235,255,240',18,u=>Math.max(0,1-u/FLASH)]]){
+  for(const [fill,blur,alpha] of [[rgb,9,fadeHand],['235,255,240',18,u=>Math.max(0,1-u/FLASH)]]){
     lg.clearRect(0,0,S,S); lg.globalCompositeOperation='source-over'; lg.fillStyle=`rgb(${fill})`; lg.shadowColor=`rgb(${fill})`; lg.shadowBlur=blur*2; shape(lg); lg.shadowBlur=0;
     const cg=lg.createConicGradient(sweep,C,C); for(let i=0;i<=240;i++){ const o=i/240; cg.addColorStop(o,`rgba(0,0,0,${alpha((1-o)*SWEEP).toFixed(3)})`); }
     lg.globalCompositeOperation='destination-in'; lg.fillStyle=cg; lg.fillRect(0,0,S,S);
