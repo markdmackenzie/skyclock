@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.87",
+"items": [
+"Behind the scenes: the two trackers now share one set of code. No change to how they look or work."
+]
+},
+{
 "build": "8.86",
 "items": [
 "Edge-on leader lines stop farther from their planet or moon."

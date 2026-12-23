@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.87**
+- Behind the scenes: the two trackers now share one set of code. No change to how they look or work.
+
 **8.86**
 - Edge-on leader lines stop farther from their planet or moon.
 

@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.86 · 2026-12-23';
+const BUILD = '8.87 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9192,6 +9192,133 @@ function pageDivider(host){
     Object.assign(d.style, v ? { left: Math.round(x0) + 'px', top: Math.round(y0) + 'px', width: '1px', height: Math.round(y1 - y0) + 'px' }
                              : { left: Math.round(x0) + 'px', top: Math.round(y0) + 'px', width: Math.round(x1 - x0) + 'px', height: '1px' }); };
 }
+
+/** 8.87: what the trackers have in common (Solar system and Jupiter's moons; Earth–Moon next): the opening move's pacing,
+    the camera's perspective, when the controls and names come and go, and the names once the view is yours. A fix here
+    is a fix for all of them; what a tracker does its own way stays in its own page. */
+const Tracker = (()=>{
+  const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
+  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, clear of the system (edgeNames)
+  const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800;     // ms: names asked for with a tap
+  const NAME_SWAP = 400, NAME_SETTLE = 800;      // ms: a name's fade out or in; how long a new spot must stay clear
+  const WAKE_MS = 3000;                          // controls fade after this long left alone
+  const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;   // ms: after the opening move, the controls' first showing
+  const smooth = f => f*f*(3 - 2*f), lerp = (a, b, f) => a + (b - a)*f;
+  /** the camera's progress 0…1 for time 0…1: up to speed (first 15 %), steady, a long ease to rest (last 35 %) */
+  const travel = u => { const a = 0.15, d = 0.35, v = 1/(1 - a/2 - d/2); u = clamp01(u);
+    return u < a ? v*u*u/(2*a) : u <= 1 - d ? v*(u - a/2) : 1 - v*(1 - u)*(1 - u)/(2*d); };
+  /** world → screen offsets per unit of scale: the camera e degrees above the plane, a degrees round, D away */
+  function project(v, e, a, D){ const s = Math.sin(e*DEG), c = Math.cos(e*DEG);
+    const sa = Math.sin(a*DEG), ca = Math.cos(a*DEG), x = v[0]*ca + v[1]*sa, y = v[1]*ca - v[0]*sa;   // across and away, as the camera sees it
+    const p = D/(D - (v[2]*s - y*c));                          // nearer is bigger
+    return { x: x*p, y: -(y*s + v[2]*c)*p, p, depth: v[2]*s - y*c }; }
+  const fsize = lay => lay.W < 500 ? 14 : 15;
+  const hitsBox = (b, p) => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y;
+  const onPage = (b, lay) => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot;
+
+  /** when the controls and the names show: key is where "keep names up" is remembered */
+  function ui({ key, tc, kick }){
+    let pinned = Store.get(key, false) === true, tapT = -1e9, wakeT = -1e9, ctrlA = 0, wakeTO = 0;
+    let intro = null, introTOs = [], shownOnce = false;          // when the controls first come in (null once you've touched something)
+    const endIntro = ()=>{ intro = null; introTOs.forEach(clearTimeout); introTOs = []; };
+    const wake = ()=>{ endIntro(); wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); };
+    const namesA = now => { if(pinned) return 1; const a = now - tapT;
+      return a < TAP_IN ? a/TAP_IN : a < TAP_IN + TAP_ON ? 1 : clamp01(1 - (a - TAP_IN - TAP_ON)/TAP_OUT); };
+    return {
+      get pinned(){ return pinned; }, get ctrlA(){ return ctrlA; }, wake, namesA,
+      load(){ pinned = Store.get(key, false) === true; },
+      reset(){ tapT = wakeT = -1e9; ctrlA = 0; shownOnce = false; endIntro(); },
+      /** the opening move is over: the controls come in after a wait */
+      land(wait = INTRO_WAIT){ endIntro(); intro = performance.now() + wait;
+        introTOs = [wait, wait + INTRO_IN + INTRO_ON].map(d => setTimeout(kick, d + 30)); kick(); },
+      showNames(){ const now = performance.now(), age = now - tapT;   // (already up: just hold them longer)
+        tapT = age < TAP_IN + TAP_ON + TAP_OUT ? now - TAP_IN : now; setTimeout(kick, TAP_IN + TAP_ON + 20); wake(); },
+      tapNow(){ tapT = performance.now(); },
+      /** names that are up now stay this long more, then fade */
+      restFor(ms){ tapT = performance.now() - TAP_IN - TAP_ON + ms; },
+      togglePin(){ pinned = !pinned; Store.set(key, pinned); if(!pinned) tapT = performance.now() - TAP_IN - TAP_ON; },
+      /** once a frame. interacting: a hand is on the view; holding: the controls must stay. True while still fading. */
+      step(now, dt, live, interacting, holding){
+        if(!live && !pinned) ctrlA = 0;
+        // the names don't start to go while you're at it
+        if(live && !pinned && interacting){ const al = namesA(now); if(al > 0 && now - tapT > al*TAP_IN) tapT = now - al*TAP_IN; }
+        if(!live) return false;
+        const first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
+        const want = holding || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
+        ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : want < ctrlA ? Math.max(0, ctrlA - dt/750) : ctrlA;
+        if(ctrlA >= 0.999) shownOnce = true;
+        return ctrlA !== want; },
+      /** orbit paths: dimmed to half as the controls go (not before they've first been up), gone near edge-on */
+      ink(base, e){ return base*(shownOnce ? 0.5 + 0.5*ctrlA : 1)*clamp01((e - EDGE)/2); },
+      /** the time bar fades with the controls, but stays while it's showing a date (playing or paused) */
+      timeBar(){ const a = tc.live && !tc.playing ? ctrlA : 1;
+        tc.el.style.opacity = a; tc.el.style.visibility = a < 0.005 ? 'hidden' : ''; }
+    };
+  }
+
+  /** the names once it's yours: each only where a spot beside its body is clear of the other bodies, names and controls.
+      A name never jumps: it fades out where it is, then in at the new spot once that has stayed clear a while. Near
+      edge-on they all go above and below the system instead, on faint leaders. fit holds each name's own state.
+      order: names, first pick first · pts: {n, x, y, hidden?} · body: the central body's box · controls: boxes to keep off
+      box(q, w, fs, v): where spot v puts the name · tries(q): spots, best first · text, rgb, lift, dim: how it's drawn.
+      Returns true while anything is still moving. */
+  function labels(){
+    const fit = new Map();
+    function draw(g, o){
+      const { order, pts, lay, tilt, tc, all, dt, now, text, rgb, lift, dim, box: boxAt, tries } = o;
+      let busy = false;
+      const fs = fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
+      const placed = pts.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([o.body], o.controls);
+      if(tilt > STACK || all <= 0) for(const st of fit.values()) st.up = st.slot = null;
+      const edge = tilt > STACK ? null : edgeNames(pts.filter(p => !p.hidden && p.x > 0 && p.x < lay.W && p.y > lay.top && p.y < lay.bot)
+        .map(p => ({ n: p.n, x: p.x, y: p.y, w: g.measureText(text(p.n)).width, up: fit.get(p.n)?.up })), lay, fs);
+      const hold = !tc.live && tc.playing; holdNames(edge, fit, hold, lay.W);
+      for(const n of order){
+        const q = pts.find(p => p.n === n), w = g.measureText(text(n)).width;
+        let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
+        const box = v => boxAt(q, w, fs, v);
+        const clear = b => onPage(b, lay) && !placed.some(p => hitsBox(b, p));
+        const on = !q.hidden && q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
+        const spot = ()=> { const v = tries(q).find(v => clear(box(v))); return v == null ? null : v; };
+        // near edge-on: clear of the system, above or below it, on a faint leader; it glides there
+        if(edge){ const to = edge.get(n);
+          if(to){ st.up = to.up;
+            const tx = to.x - w/2 - q.x, ty = to.y - q.y;
+            if(st.a <= 0 || !st.off) st.off = st.a > 0 && st.side != null ? (b => [b.x - q.x, b.y + b.h/2 - q.y])(box(st.side)) : [tx, ty];
+            const u = hold && st.slot && st.a >= 1 ? 1 : 1 - Math.exp(-dt/110);   /* held: stock still */
+            st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+            if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busy = true;
+            st.side = st.cand = 3; st.leaving = st.again = false; st.glide = true;
+            if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busy = true; } }
+          else if(st.a > 0){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busy = true; }
+        } else {
+          // beside its body; in a fast time-lapse a crowded one sits out rather than flickering back and forth
+          if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
+          if(st.a <= 0){ const v = !on ? null : st.cand != null && clear(box(st.cand)) ? st.cand : spot();
+            if(v !== st.cand){ st.cand = v; st.since = now; }
+            if(v != null && st.again && now - st.since < NAME_SETTLE) busy = true;
+            else if(v != null) st.side = v; }
+          const show = !st.leaving && (st.a > 0 || (st.cand != null && st.side === st.cand && (!st.again || now - st.since >= NAME_SETTLE)));
+          if(st.leaving){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busy = true; if(st.a === 0){ st.leaving = false; st.again = true; st.cand = null; } }
+          else if(show){ placed.push(box(st.side)); if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busy = true; } }
+          if(all <= 0) st.again = false;                    // names not up: the next showing doesn't wait
+        }
+        if(st.side == null || !st.off && st.a <= 0) continue;
+        if(tilt > STACK){ const b = box(st.side), tx = b.x - q.x, ty = b.y + b.h/2 - q.y;
+          if(st.glide && st.off){ const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+            if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busy = true; else st.glide = false; }
+          else st.off = [tx, ty]; }
+        { const want = edge && edge.has(n) ? 1 : 0, was = st.lead || 0;
+          st.lead = want > was ? Math.min(1, was + dt/300) : want < was ? Math.max(0, was - dt/150) : was; if(st.lead !== want) busy = true; }
+        if(st.a <= 0 || all <= 0 || !st.off) continue;
+        if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, rgb(n), 0.14*st.lead*st.a*all*dim(q));
+        g.fillStyle = `rgba(${rgb(n).map(v => Math.min(255, v + lift))},${(0.9*st.a*all*dim(q)).toFixed(3)})`; g.fillText(text(n), q.x + st.off[0], q.y + st.off[1]); }
+      return busy;
+    }
+    return { fit, draw };
+  }
+  return { EDGE, smooth, lerp, travel, project, fsize, hitsBox, onPage, ui, labels };
+})();
 const GalPage = (()=>{
   const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d');
   const COL = AstroPanel.MOON_COL;   // 7.03: one table
@@ -9202,30 +9329,20 @@ const GalPage = (()=>{
   const SWING = -60;                             // where the camera starts, round from the Earth's direction; it lands on it
   const TILT_FROM = 0.3;
   const NAME_IN = 250, NAME_REST = 1000;   // ms: a name's fade in as its moon arrives; how long all four stay once the camera rests
-  const NAME_SWAP = 400, NAME_SETTLE = 800;
-  const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
-  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, clear of the system (edgeNames)
   const EYE = 4;                                 // the camera's distance, in Callisto-orbit radii
-  const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800, WAKE_MS = 3000, TILT_STEP = 15;
-  const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;
+  const TILT_STEP = 15;
   const R = 26.4, MOONS = ['Io','Europa','Ganymede','Callisto'], ORBIT = [5.906, 9.397, 14.988, 26.363];   // Jupiter radii
-  const smooth = f => f*f*(3 - 2*f), lerp = (a, b, f) => a + (b - a)*f;
-  const travel = u => { const a = 0.15, d = 0.35, v = 1/(1 - a/2 - d/2); u = clamp01(u);
-    return u < a ? v*u*u/(2*a) : u <= 1 - d ? v*(u - a/2) : 1 - v*(1 - u)*(1 - u)/(2*d); };
-  function shot(ms){ const f = travel((ms - HOLD)/MOVE);
-    return { f, e: lerp(90, LOOK, smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM)))), a: SWING*(1 - smooth(f)) }; }
+  function shot(ms){ const f = Tracker.travel((ms - HOLD)/MOVE);
+    return { f, e: Tracker.lerp(90, LOOK, Tracker.smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM)))), a: SWING*(1 - Tracker.smooth(f)) }; }
 
   let lay = null, dpr = 1, t0 = 0, names = {}, tilt = LOOK, anim = null, live = false;
-  let pinned = Store.get('jupNames', false) === true, tapT = -1e9, wakeT = -1e9, ctrlA = 0, lastT = 0, wakeTO = 0, busyUI = false, lastPaint = 0;
-  let intro = null, introTOs = [], shownOnce = false;
-  const fit = new Map();
+  let lastT = 0, busyUI = false, lastPaint = 0;
+  const tags = Tracker.labels(), fit = tags.fit;
   const tc = TimeCtl.make(el, ()=>{ draw(); kick(); });
+  const ui = Tracker.ui({ key: 'jupNames', tc, kick: ()=> kick() }), wake = ui.wake;
 
-  /** world (x across as from the Earth, y away from it, z north; Jupiter radii) → screen offsets per unit of scale */
-  function project(v, e, a){ const s = Math.sin(e*DEG), c = Math.cos(e*DEG), D = EYE*R;
-    const sa = Math.sin(a*DEG), ca = Math.cos(a*DEG), x = v[0]*ca + v[1]*sa, y = v[1]*ca - v[0]*sa;
-    const p = D/(D - (v[2]*s - y*c));
-    return { x: x*p, y: -(y*s + v[2]*c)*p, p, depth: v[2]*s - y*c }; }
+  /* world: x across as from the Earth, y away from it, z north; Jupiter radii */
+  const project = (v, e, a) => Tracker.project(v, e, a, EYE*R);
   const ring = (r, i, n = 120) => [r*Math.cos(i/n*Math.PI*2), r*Math.sin(i/n*Math.PI*2), 0];
   /** the scale that holds Callisto's whole orbit at this tilt */
   function kFit(e){ let mx = 0, my = 0; for(let i = 0; i < 72; i++){ const q = project(ring(R, i, 72), e, 0); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
@@ -9250,47 +9367,37 @@ const GalPage = (()=>{
 
   /* ── the opening move, and after it ── */
   const END = HOLD + MOVE;
-  function play(){ t0 = performance.now(); names = {}; plan = null; fit.clear(); live = false; tilt = LOOK; anim = null; tapT = wakeT = -1e9; ctrlA = 0; shownOnce = false; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
-  function endIntro(){ intro = null; introTOs.forEach(clearTimeout); introTOs = []; }
-  function land(wait = INTRO_WAIT){ if(live) return; live = true; endIntro(); intro = performance.now() + wait;
-    introTOs = [wait, wait + INTRO_IN + INTRO_ON].map(d => setTimeout(kick, d + 30)); kick(); }
-  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; seed(); tapT = performance.now(); land(0); }
-  function wake(){ endIntro(); wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
-  function showNames(){ const now = performance.now(), age = now - tapT;
-    tapT = age < TAP_IN + TAP_ON + TAP_OUT ? now - TAP_IN : now; setTimeout(kick, TAP_IN + TAP_ON + 20); wake(); }
-  function namesA(now){ if(pinned) return 1; const a = now - tapT;
-    return a < TAP_IN ? a/TAP_IN : a < TAP_IN + TAP_ON ? 1 : clamp01(1 - (a - TAP_IN - TAP_ON)/TAP_OUT); }
+  function play(){ t0 = performance.now(); names = {}; plan = null; fit.clear(); live = false; tilt = LOOK; anim = null; ui.reset(); tc.el.style.visibility = 'hidden'; kick(); }
+  function land(wait){ if(live) return; live = true; ui.land(wait); }
+  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; seed(); ui.tapNow(); land(0); }
 
   /* ── the controls, upper right: tilt and names ── */
   let hits = {};
   const clampT = a => Math.max(0, Math.min(90, a));
   function ease(to, ms = 350){ anim = { t0: performance.now(), ms, a0: tilt, a1: clampT(to) }; kick(); }
   function stepAnim(){ if(!anim) return; const f = Math.min(1, (performance.now() - anim.t0)/anim.ms);
-    tilt = lerp(anim.a0, anim.a1, 1 - Math.pow(1 - f, 3)); if(f >= 1) anim = null; }
-  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'names', icon: 'tag', on: pinned }];
+    tilt = Tracker.lerp(anim.a0, anim.a1, 1 - Math.pow(1 - f, 3)); if(f >= 1) anim = null; }
+  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'names', icon: 'tag', on: ui.pinned }];
   const rightX = ()=> lay.W - lay.sf.r - ZoomTray.M - ZoomTray.C - 8;
   const boxes = ()=> [ZoomTray.box(rightX(), lay.top, 3)];
   function press(key){
     if(key === 'flat') ease(Math.ceil(tilt/TILT_STEP - 1e-3)*TILT_STEP - TILT_STEP);       // toward the view from Earth
     else if(key === 'round') ease(Math.floor(tilt/TILT_STEP + 1e-3)*TILT_STEP + TILT_STEP);   // toward overhead
-    else if(key === 'names'){ pinned = !pinned; Store.set('jupNames', pinned); if(!pinned) tapT = performance.now() - TAP_IN - TAP_ON; }
+    else if(key === 'names') ui.togglePin();
     wake(); }
 
   /* ── where a name may sit beside its moon: 0 right, 1 left, 2 above, 3 below, 4–7 the corners ── */
-  const fsize = ()=> lay.W < 500 ? 14 : 15;
   const PLACES = 8;
   function nameBox(q, w, fs, v){
     const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : v === 3 ? [q.x - w/2, q.y + 15]
       : [v === 4 || v === 6 ? q.x + 5 : q.x - 5 - w, v < 6 ? q.y - 13 : q.y + 13];
     return { x, y: y - fs*0.65, w, h: fs*1.3 }; }
-  const hitsBox = (b, p) => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y;
-  const onPage = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot;
   const order = (q, cx) => { const out = q.x >= cx ? 0 : 1; return [out, 1 - out, 2, 3, out ? 5 : 4, out ? 7 : 6, out ? 4 : 5, out ? 6 : 7]; };
   /** the four names' places, chosen for where the camera comes to rest, so that there they are all clear of each other,
       the moons and Jupiter (every combination is tried; the nearest to "outward" wins) */
   let plan = null, planKey = '';
   function makePlan(moons){
-    const k = kFit(LOOK), jr = Math.max(4.5, k), fs = fsize(); g.font = `300 ${fs}px Oswald, sans-serif`;
+    const k = kFit(LOOK), jr = Math.max(4.5, k), fs = Tracker.fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`;
     const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth }; };
     const list = moons.map(m => ({ n: m.name, ...at(m), w: g.measureText(m.name).width })).map(q => ({ ...q, hidden: q.depth < 0 && Math.hypot(q.x - lay.cx, q.y - lay.cy) < jr*0.97 }));
     const fixed = list.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: lay.cx - jr, y: lay.cy - jr, w: 2*jr, h: 2*jr }]);
@@ -9300,68 +9407,20 @@ const GalPage = (()=>{
       if(i === list.length){ best = { ...pick }; bestCost = cost; return; }
       const q = list[i];
       order(q, lay.cx).forEach((v, rank) => { const b = nameBox(q, q.w, fs, v);
-        const bad = q.hidden ? 0 : (onPage(b) ? 0 : 1000) + 100*(fixed.filter(p => hitsBox(b, p)).length + taken.filter(p => hitsBox(b, p)).length);
+        const bad = q.hidden ? 0 : (Tracker.onPage(b, lay) ? 0 : 1000) + 100*(fixed.filter(p => Tracker.hitsBox(b, p)).length + taken.filter(p => Tracker.hitsBox(b, p)).length);
         pick[q.n] = v; place(i + 1, q.hidden ? taken : taken.concat([b]), cost + rank + bad); });
     })(0, [], 0);
     plan = best; }
   /** hand the four names on, where they are, to what runs after the opening move */
   function seed(){ fit.clear(); if(!plan) return; for(const n of MOONS) fit.set(n, { side: plan[n], a: 1, leaving: false, again: false, cand: plan[n], since: 0 }); }
 
-  /** the names once it's yours (as on the Solar System page): each only where a spot beside its moon is clear; a name
-      never jumps: it fades out where it is, then in at the new spot once that has stayed clear a while */
-  function liveNames(pts, jup, all, dt, now){
-    const fs = fsize(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-    const placed = pts.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: jup.x - jup.r, y: jup.y - jup.r, w: 2*jup.r, h: 2*jup.r }], ctrlA > 0.05 ? boxes() : []);
-    if(tilt > STACK || all <= 0) for(const st of fit.values()) st.up = st.slot = null;
-    const edge = tilt > STACK ? null : edgeNames(pts.filter(p => !p.hidden && p.x > 0 && p.x < lay.W && p.y > lay.top && p.y < lay.bot)
-      .map(p => ({ n: p.n, x: p.x, y: p.y, w: g.measureText(p.n).width, up: fit.get(p.n)?.up })), lay, fs);
-    const hold = !tc.live && tc.playing; holdNames(edge, fit, hold, lay.W);
-    for(const n of MOONS.slice().reverse()){
-      const q = pts.find(p => p.n === n), w = g.measureText(n).width;
-      let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
-      const box = v => nameBox(q, w, fs, v);
-      const clear = b => onPage(b) && !placed.some(p => hitsBox(b, p));
-      const on = !q.hidden && q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
-      const spot = ()=> { const v = order(q, jup.x).slice(0, PLACES).find(v => clear(box(v))); return v == null ? null : v; };
-      // near edge-on: clear of the system, above or below it, on a faint leader; it glides there
-      if(edge){ const to = edge.get(n);
-        if(to){ st.up = to.up;
-          const tx = to.x - w/2 - q.x, ty = to.y - q.y;
-          if(st.a <= 0 || !st.off) st.off = st.a > 0 && st.side != null ? (b => [b.x - q.x, b.y + b.h/2 - q.y])(box(st.side)) : [tx, ty];
-          const u = hold && st.slot && st.a >= 1 ? 1 : 1 - Math.exp(-dt/110);   /* held: stock still */ st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
-          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true;
-          st.side = st.cand = 3; st.leaving = st.again = false; st.glide = true;
-          if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
-        else if(st.a > 0){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; }
-      } else {
-      if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
-      if(st.a <= 0){ const v = !on ? null : st.cand != null && clear(box(st.cand)) ? st.cand : spot();
-        if(v !== st.cand){ st.cand = v; st.since = now; }
-        if(v != null && st.again && now - st.since < NAME_SETTLE) busyUI = true;
-        else if(v != null) st.side = v; }
-      const show = !st.leaving && (st.a > 0 || (st.cand != null && st.side === st.cand && (!st.again || now - st.since >= NAME_SETTLE)));
-      if(st.leaving){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; if(st.a === 0){ st.leaving = false; st.again = true; st.cand = null; } }
-      else if(show){ placed.push(box(st.side)); if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
-      if(all <= 0) st.again = false;
-      }
-      if(st.side == null || !st.off && st.a <= 0) continue;
-      if(tilt > STACK){ const b = box(st.side), tx = b.x - q.x, ty = b.y + b.h/2 - q.y;
-        if(st.glide && st.off){ const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
-          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
-        else st.off = [tx, ty]; }
-      { const want = edge && edge.has(n) ? 1 : 0, was = st.lead || 0;
-        st.lead = want > was ? Math.min(1, was + dt/300) : want < was ? Math.max(0, was - dt/150) : was; if(st.lead !== want) busyUI = true; }
-      if(st.a <= 0 || all <= 0 || !st.off) continue;
-      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, Color.hex(COL[n]), 0.14*st.lead*st.a*all*(q.m.eclipsed ? 0.55 : 1));
-      g.fillStyle = `rgba(${Color.hex(COL[n]).map(v => Math.min(255, v + 20))},${(0.9*st.a*all*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`; g.fillText(n, q.x + st.off[0], q.y + st.off[1]); }
-  }
 
   /* ── drawing: one scene for the opening move and after ── */
   function draw(){
     if(!lay) return;
     const now = performance.now(), dt = Math.min(100, Math.max(0, now - (lastT || now))); lastT = now;
     const ms = now - t0, { W, H, cx, cy, half, top, k0 } = lay;
-    if(!live && ms >= END){ seed(); tapT = performance.now() - TAP_IN - TAP_ON + NAME_REST; land(); }
+    if(!live && ms >= END){ seed(); ui.restFor(NAME_REST); land(); }
     stepAnim(); busyUI = false;
     const t = tc.now(), moons = Sky.galilean(t), psi = moons[0].psi*DEG;
     let f = 1, e = tilt, a = 0;
@@ -9372,16 +9431,8 @@ const GalPage = (()=>{
     const jr = Math.max(4.5, k);
     glow(e);
     // the controls' level first: the orbits follow it
-    if(!live && !pinned) ctrlA = 0;
-    if(live && !pinned && (ptrs.size > 0 || anim)){ const al = namesA(now); if(al > 0 && now - tapT > al*TAP_IN) tapT = now - al*TAP_IN; }
-    if(live){
-      const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
-      const want = held || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
-      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : want < ctrlA ? Math.max(0, ctrlA - dt/750) : ctrlA;
-      if(ctrlA !== want) busyUI = true;
-      if(ctrlA >= 0.999) shownOnce = true;
-    }
-    const ink = 0.16*(shownOnce ? 0.5 + 0.5*ctrlA : 1)*clamp01((e - EDGE)/2);   // gone near edge-on
+    if(ui.step(now, dt, live, ptrs.size > 0 || anim, ptrs.size > 0 || tc.el.classList.contains('open') || anim)) busyUI = true;
+    const ink = ui.ink(0.16, e);
     // each orbit and moon fades in as the frame grows to take it
     const seen = MOONS.map((n, i) => live ? 1 : Math.max(clamp01((half/k/ORBIT[i] - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0));
     // Jupiter's shadow on the moons' plane, away from the Sun
@@ -9395,9 +9446,9 @@ const GalPage = (()=>{
     const jp = at([0, 0, 0]);
     const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
     // the opening move: a moon and its name arrive together, the name already where it will rest
-    const fs0 = W < 500 ? 19 : 21, fs1 = fsize();
+    const fs0 = W < 500 ? 19 : 21, fs1 = Tracker.fsize(lay);
     // each arrives at the bigger size and eases down to its resting size by the time the camera stops, however late it came
-    const sizeAt = s => lerp(1, fs1/fs0, smooth(clamp01((ms - s.t)/Math.max(1, END - s.t))));
+    const sizeAt = s => Tracker.lerp(1, fs1/fs0, Tracker.smooth(clamp01((ms - s.t)/Math.max(1, END - s.t))));
     if(!live){
       const key = [lay.W, lay.H].join(); if(!plan || planKey !== key){ planKey = key; makePlan(moons); }
       g.font = `300 ${fs1}px Oswald, sans-serif`;
@@ -9434,17 +9485,17 @@ const GalPage = (()=>{
     hits = {};
     if(live){
       // the way to the Earth: a slim arrow just outside Callisto's orbit (it comes and goes with the controls)
-      if(ctrlA > 0.005){ const p0 = at([0, -27.6, 0]), p1 = at([0, -32, 0]), ux = p1.x - p0.x, uy = p1.y - p0.y, l = Math.hypot(ux, uy);
+      if(ui.ctrlA > 0.005){ const p0 = at([0, -27.6, 0]), p1 = at([0, -32, 0]), ux = p1.x - p0.x, uy = p1.y - p0.y, l = Math.hypot(ux, uy);
         if(l > 9 && p1.y < lay.bot - 2){ const x = ux/l, y = uy/l;
-          g.strokeStyle = g.fillStyle = `rgba(140,190,255,${(0.85*ctrlA).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x - x*4, p1.y - y*4); g.stroke();
+          g.strokeStyle = g.fillStyle = `rgba(140,190,255,${(0.85*ui.ctrlA).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x - x*4, p1.y - y*4); g.stroke();
           g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p1.x - x*6 - y*3, p1.y - y*6 + x*3); g.lineTo(p1.x - x*6 + y*3, p1.y - y*6 - x*3); g.closePath(); g.fill();
           g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'left'; g.fillText('To Earth', (p0.x + p1.x)/2 + 7, (p0.y + p1.y)/2); } }
-      // the time bar fades with the controls, but stays while it's showing a date (playing or paused)
-      const tcA = tc.live && !tc.playing ? ctrlA : 1;
-      tc.el.style.opacity = tcA; tc.el.style.visibility = tcA < 0.005 ? 'hidden' : '';
-      const all = namesA(now); if(!pinned && all > 0) busyUI = true;
-      liveNames(pts, { x: jp.x, y: jp.y, r: jr }, all, dt, now);
-      if(ctrlA > 0.005){ g.save(); g.globalAlpha = ctrlA;
+      ui.timeBar();
+      const all = ui.namesA(now); if(!ui.pinned && all > 0) busyUI = true;
+      if(tags.draw(g, { order: MOONS.slice().reverse(), pts, lay, tilt, tc, all, dt, now, body: { x: jp.x - jr, y: jp.y - jr, w: 2*jr, h: 2*jr },
+        controls: ui.ctrlA > 0.05 ? boxes() : [], box: nameBox, tries: q => order(q, jp.x).slice(0, PLACES),
+        text: n => n, rgb: n => Color.hex(COL[n]), lift: 20, dim: q => q.m.eclipsed ? 0.55 : 1 })) busyUI = true;
+      if(ui.ctrlA > 0.005){ g.save(); g.globalAlpha = ui.ctrlA;
         const h = ZoomTray.draw(g, rightX(), top, rightItems());
         g.restore(); hits = h; }
     }
@@ -9483,7 +9534,7 @@ const GalPage = (()=>{
     wake();
     if(e.type !== 'pointerup' || !gs || gs.two) return;
     if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
-    else if(!gs.moved) showNames(); };
+    else if(!gs.moved) ui.showNames(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return;
@@ -9493,11 +9544,11 @@ const GalPage = (()=>{
   el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);
 
   const page = makePage({ el, closeBtn: $('gpClose'), layout, draw, idleMs: 1000, busy: ()=> running(),
-    onOpen: ()=>{ ptrs.clear(); gest = null; stopHold(); anim = null; tilt = LOOK; pinned = Store.get('jupNames', false) === true; tc.reset(); }, ready: play });
+    onOpen: ()=>{ ptrs.clear(); gest = null; stopHold(); anim = null; tilt = LOOK; ui.load(); tc.reset(); }, ready: play });
   // a tap on the moon strip (the Jupiter card, the panel) opens it
   Tap.on('.galStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; },
-    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, live, tilt, pinned, playing: tc.playing, hits, ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), sides: plan, arrived: Object.keys(names), namesA: namesA(performance.now()) }; } };
+    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, live, tilt, pinned: ui.pinned, playing: tc.playing, hits, ctrlA: ui.ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), sides: plan, arrived: Object.keys(names), namesA: ui.namesA(performance.now()) }; } };
 })();
 
 /* 6.96: EARTH AND MOON — from the Moon's card (the info panel, or a tap on the Moon). Two views:
@@ -9647,13 +9698,7 @@ const SolPage = (()=>{
   const TILT_FROM = 0.3;                         // share of the pull-back done before the tilt starts
   const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500;   // ms, in the opening move: gone 0.8 s after it first shows
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
-  const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
-  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, clear of the system (edgeNames)
   const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
-  const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800;     // ms: names asked for with a tap
-  const NAME_SWAP = 400, NAME_SETTLE = 800;      // ms: a name's fade out or in; how long a new spot must stay clear
-  const WAKE_MS = 3000;                          // controls fade after this long left alone
-  const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;   // ms: after the opening move, the controls' first showing
   const TILT_STEP = 15, ZOOM_STEP = Math.log(1.5);
   const BODIES = ['mercury','venus','earth','mars','ceres','jupiter','saturn','uranus','neptune','pluto'], INNER = ['mercury','venus','earth','mars'];
   const PERIOD = { mercury:87.97, venus:224.7, earth:365.256, mars:686.98, ceres:1681.6, jupiter:4332.6, saturn:10759, uranus:30687, neptune:60190, pluto:90560 };
@@ -9662,29 +9707,22 @@ const SolPage = (()=>{
   const NAME = n => n === 'earth' ? 'Earth' : PLANET_STYLE[n].label;
   const vec = o => { const c = Math.cos(o.lat*DEG); return [o.r*c*Math.cos(o.lon*DEG), o.r*c*Math.sin(o.lon*DEG), o.r*Math.sin(o.lat*DEG)]; };
   const squash = v => { const r = Math.hypot(v[0], v[1], v[2]), s = r > 1e-9 ? 1/Math.sqrt(r) : 0; return [v[0]*s, v[1]*s, v[2]*s]; };
-  const smooth = f => f*f*(3 - 2*f), lerp = (a, b, f) => a + (b - a)*f;
-  /** the camera's progress 0…1 for time 0…1: up to speed (first 15 %), steady, a long ease to rest (last 35 %) */
-  const travel = u => { const a = 0.15, d = 0.35, v = 1/(1 - a/2 - d/2); u = clamp01(u);
-    return u < a ? v*u*u/(2*a) : u <= 1 - d ? v*(u - a/2) : 1 - v*(1 - u)*(1 - u)/(2*d); };
 
   /** where the camera is at ms: f the share of the pull-back done, e its height above the plane, a how far round it has swung */
-  function shot(ms){ const f = travel((ms - HOLD)/MOVE);
-    return { f, e: lerp(90, LOOK, smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM)))), a: SWING*smooth(f) }; }
+  function shot(ms){ const f = Tracker.travel((ms - HOLD)/MOVE);
+    return { f, e: Tracker.lerp(90, LOOK, Tracker.smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM)))), a: SWING*Tracker.smooth(f) }; }
 
   let lay = null, dpr = 1, orbits = null, orbitsAt = 0, pos = null, homePos = null, t0 = 0, names = {};
   // after the opening move: zoom (log of the scale against where it landed), tilt, the point of the plane in the middle
   let zoom = 0, tilt = LOOK, pan = [0, 0], anim = null, live = false;
-  let pinned = Store.get('ssNames', false) === true, tapT = -1e9, wakeT = -1e9, ctrlA = 0, lastT = 0, wakeTO = 0, busyUI = false, lastPaint = 0;
-  let intro = null, introTOs = [], shownOnce = false, wheelT = -1e9;               // when the controls first come in (null once you've touched something)
-  const fit = new Map();                         // the names' own state once it's yours: side and fade
+  let lastT = 0, busyUI = false, lastPaint = 0, wheelT = -1e9;
+  const tags = Tracker.labels(), fit = tags.fit;     // the names' own state once it's yours
   const tc = TimeCtl.make(el, ()=>{ draw(); kick(); }, { units: SpeedCtl.LONG_UNITS, dateOnly: true });
+  const ui = Tracker.ui({ key: 'ssNames', tc, kick: ()=> kick() }), wake = ui.wake;
   tc.useSpeed('ssMain');
 
   /** world → screen offsets from the Sun, per unit of zoom: elevation e above the plane, with perspective */
-  function project(v, e, a){ const s = Math.sin(e*DEG), c = Math.cos(e*DEG), D = EYE*Math.sqrt(SEMI.pluto);
-    const sa = Math.sin(a*DEG), ca = Math.cos(a*DEG), x = v[0]*ca + v[1]*sa, y = v[1]*ca - v[0]*sa;   // across and away, as the camera sees it
-    const p = D/(D - (v[2]*s - y*c));                          // nearer is bigger
-    return { x: x*p, y: -(y*s + v[2]*c)*p, p, depth: v[2]*s - y*c }; }
+  const project = (v, e, a) => Tracker.project(v, e, a, EYE*Math.sqrt(SEMI.pluto));
 
   const bodyAt = t => { const o = {}; for(const n of BODIES) o[n] = squash(vec(Sky.helio(n, t))); return o; };
   function build(t){                             // one lap of each (rebuilt every 20 years of travel)
@@ -9731,28 +9769,21 @@ const SolPage = (()=>{
   function ease(to, ms = 350){ anim = { t0: performance.now(), ms, z0: zoom, a0: tilt, p0: pan.slice(), z1: clampZ(to.zoom != null ? to.zoom : zoom), a1: clampT(to.tilt != null ? to.tilt : tilt), p1: to.pan || null }; kick(); }
   function stepAnim(){ if(!anim) return;
     const f = Math.min(1, (performance.now() - anim.t0)/anim.ms), e = 1 - Math.pow(1 - f, 3);
-    zoom = lerp(anim.z0, anim.z1, e); tilt = lerp(anim.a0, anim.a1, e);
-    if(anim.p1) pan = [lerp(anim.p0[0], anim.p1[0], e), lerp(anim.p0[1], anim.p1[1], e)];
+    zoom = Tracker.lerp(anim.z0, anim.z1, e); tilt = Tracker.lerp(anim.a0, anim.a1, e);
+    if(anim.p1) pan = [Tracker.lerp(anim.p0[0], anim.p1[0], e), Tracker.lerp(anim.p0[1], anim.p1[1], e)];
     pan = clampPan(pan, zoom); if(f >= 1) anim = null; }
   const atHome = ()=> Math.abs(zoom) < 1e-3 && Math.abs(tilt - LOOK) < 0.3 && Math.hypot(pan[0], pan[1]) < 1e-3;
 
   /* ── the opening move, and after it ── */
   const END = HOLD + MOVE;
-  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; zoom = 0; tilt = LOOK; pan = [0, 0]; anim = null; tapT = wakeT = wheelT = -1e9; ctrlA = 0; shownOnce = false; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
-  function endIntro(){ intro = null; introTOs.forEach(clearTimeout); introTOs = []; }
-  function land(wait = INTRO_WAIT){ if(live) return; live = true; endIntro(); intro = performance.now() + wait;
-    introTOs = [wait, wait + INTRO_IN + INTRO_ON].map(d => setTimeout(kick, d + 30)); kick(); }
-  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; for(const n of BODIES) names[n] = { t: -1e9, k: lay.k1, left: false }; tapT = performance.now(); land(0); }
-  function wake(){ endIntro(); wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
-  function showNames(){ const now = performance.now(), age = now - tapT;   // (already up: just hold them longer)
-    tapT = age < TAP_IN + TAP_ON + TAP_OUT ? now - TAP_IN : now; setTimeout(kick, TAP_IN + TAP_ON + 20); wake(); }
-  function namesA(now){ if(pinned) return 1; const a = now - tapT;
-    return a < TAP_IN ? a/TAP_IN : a < TAP_IN + TAP_ON ? 1 : clamp01(1 - (a - TAP_IN - TAP_ON)/TAP_OUT); }
+  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; zoom = 0; tilt = LOOK; pan = [0, 0]; anim = null; wheelT = -1e9; ui.reset(); tc.el.style.visibility = 'hidden'; kick(); }
+  function land(wait){ if(live) return; live = true; ui.land(wait); }
+  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; for(const n of BODIES) names[n] = { t: -1e9, k: lay.k1, left: false }; ui.tapNow(); land(0); }
 
   /* ── the controls: zoom and reset upper left; tilt and names upper right ── */
   let hits = {}, inset = null;
   const leftItems = ()=> [{ key: 'in', dim: zoom >= clampZ(99) - 1e-3 }, { key: 'out', dim: zoom <= clampZ(-99) + 1e-3 }, { key: 'reset', dim: atHome() }];
-  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'names', icon: 'tag', on: pinned }];
+  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'names', icon: 'tag', on: ui.pinned }];
   const rightX = ()=> lay.W - lay.sf.r - ZoomTray.M - ZoomTray.C - 8;
   const boxes = ()=> [ZoomTray.box(lay.sf.l + 2, lay.top, 3), ZoomTray.box(rightX(), lay.top, 3)].concat(inset ? [{ x: inset.x, y: inset.y, w: inset.s, h: inset.s }] : []);
   function press(key){
@@ -9760,7 +9791,7 @@ const SolPage = (()=>{
     else if(key === 'out') ease({ zoom: zoom - ZOOM_STEP });
     else if(key === 'flat') ease({ tilt: Math.ceil(tilt/TILT_STEP - 1e-3)*TILT_STEP - TILT_STEP });   // toward the side view
     else if(key === 'round') ease({ tilt: Math.floor(tilt/TILT_STEP + 1e-3)*TILT_STEP + TILT_STEP });   // toward overhead
-    else if(key === 'names'){ pinned = !pinned; Store.set('ssNames', pinned); if(!pinned) tapT = performance.now() - TAP_IN - TAP_ON; }
+    else if(key === 'names') ui.togglePin();
     else if(key === 'reset') ease({ zoom: 0, tilt: LOOK, pan: [0, 0] }, 600);
     wake(); }
 
@@ -9783,56 +9814,10 @@ const SolPage = (()=>{
     g.restore();
   }
 
-  /** the names once it's yours: outermost first, each only where a spot beside it is clear
-      of the other bodies, names and controls. A name keeps its spot while that stays clear; fades as it comes, goes and moves */
-  function liveNames(pts, sun, k, all, dt, now){
-    const fs = lay.W < 500 ? 14 : 15; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-    const placed = pts.map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: sun.x - sun.r - 2, y: sun.y - sun.r - 2, w: 2*sun.r + 4, h: 2*sun.r + 4 }], ctrlA > 0.05 ? boxes() : []);
-    if(tilt > STACK || all <= 0) for(const st of fit.values()) st.up = st.slot = null;
-    const edge = tilt > STACK ? null : edgeNames(pts.filter(p => p.x > 0 && p.x < lay.W && p.y > lay.top && p.y < lay.bot)
-      .map(p => ({ n: p.n, x: p.x, y: p.y, w: g.measureText(NAME(p.n)).width, up: fit.get(p.n)?.up })), lay, fs);
-    const hold = !tc.live && tc.playing; holdNames(edge, fit, hold, lay.W);
-    for(const n of BODIES.slice().reverse()){
-      const q = pts.find(p => p.n === n), w = g.measureText(NAME(n)).width;
-      let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
-      const box = v => { const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : [q.x - w/2, q.y + 15]; return { x, y: y - fs*0.65, w, h: fs*1.3 }; };
-      const clear = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot && !placed.some(p => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
-      const on = q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
-      const spot = ()=> { const out = q.x >= sun.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); return v == null ? null : v; };
-      // near edge-on: clear of the system, above or below it, on a faint leader; it glides there
-      if(edge){ const to = edge.get(n);
-        if(to){ st.up = to.up;
-          const tx = to.x - w/2 - q.x, ty = to.y - q.y;
-          if(st.a <= 0 || !st.off) st.off = st.a > 0 && st.side != null ? (b => [b.x - q.x, b.y + b.h/2 - q.y])(box(st.side)) : [tx, ty];
-          const u = hold && st.slot && st.a >= 1 ? 1 : 1 - Math.exp(-dt/110);   /* held: stock still */ st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
-          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true;
-          st.side = st.cand = 3; st.leaving = st.again = false; st.glide = true;
-          if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
-        else if(st.a > 0){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; }
-      } else {
-      // a name never jumps: it fades out where it is (still with its planet), then in at the new spot, and only once that
-      // spot has stayed clear a while (so it can't flicker back and forth; in a fast time-lapse a crowded one sits out)
-      if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
-      if(st.a <= 0){ const v = !on ? null : st.cand != null && clear(box(st.cand)) ? st.cand : spot();
-        if(v !== st.cand){ st.cand = v; st.since = now; }
-        if(v != null && st.again && now - st.since < NAME_SETTLE) busyUI = true;
-        else if(v != null) st.side = v; }
-      const show = !st.leaving && (st.a > 0 || (st.cand != null && st.side === st.cand && (!st.again || now - st.since >= NAME_SETTLE)));
-      if(st.leaving){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; if(st.a === 0){ st.leaving = false; st.again = true; st.cand = null; } }
-      else if(show){ placed.push(box(st.side)); if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
-      if(all <= 0) st.again = false;                    // names not up: the next showing doesn't wait
-      }
-      if(st.side == null || !st.off && st.a <= 0) continue;
-      if(tilt > STACK){ const b = box(st.side), tx = b.x - q.x, ty = b.y + b.h/2 - q.y;
-        if(st.glide && st.off){ const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
-          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
-        else st.off = [tx, ty]; }
-      { const want = edge && edge.has(n) ? 1 : 0, was = st.lead || 0;
-        st.lead = want > was ? Math.min(1, was + dt/300) : want < was ? Math.max(0, was - dt/150) : was; if(st.lead !== want) busyUI = true; }
-      if(st.a <= 0 || all <= 0 || !st.off) continue;
-      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, COL(n), 0.14*st.lead*st.a*all);
-      g.fillStyle = `rgba(${COL(n).map(v => Math.min(255, v + 30))},${(0.9*st.a*all).toFixed(3)})`; g.fillText(NAME(n), q.x + st.off[0], q.y + st.off[1]); }
-  }
+
+  /** where a name may sit beside its planet: 0 right, 1 left, 2 above, 3 below */
+  function nameBox(q, w, fs, v){ const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : [q.x - w/2, q.y + 15];
+    return { x, y: y - fs*0.65, w, h: fs*1.3 }; }
 
   /* ── drawing: one scene for the opening move and after ── */
   function draw(){
@@ -9849,16 +9834,9 @@ const SolPage = (()=>{
     const at = v => { const q = project([v[0] - m[0], v[1] - m[1], v[2]], e, a); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
     // each orbit and planet fades in as the frame grows to take it
     const seen = {}; for(const n of BODIES) seen[n] = live ? 1 : Math.max(clamp01((half/k/Math.sqrt(SEMI[n]) - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0);
-    // the names don't start to go while you're at it: zooming, tilting, dragging or holding a button
-    if(live && !pinned && (ptrs.size > 0 || anim || now - wheelT < 250)){ const al = namesA(now); if(al > 0 && now - tapT > al*TAP_IN) tapT = now - al*TAP_IN; }
-    if(live){
-      const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
-      const want = held || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
-      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : want < ctrlA ? Math.max(0, ctrlA - dt/750) : ctrlA; if(ctrlA !== want) busyUI = true;
-      if(ctrlA >= 0.999) shownOnce = true;
-    }
-    // the orbits dim to half as the controls go (not before the controls have first been up)
-    const ink = 0.12*(shownOnce ? 0.5 + 0.5*ctrlA : 1)*clamp01((e - EDGE)/2);   // gone near edge-on
+    // zooming, tilting, dragging or holding a button keeps the names and controls up
+    if(ui.step(now, dt, live, ptrs.size > 0 || anim || now - wheelT < 250, ptrs.size > 0 || tc.el.classList.contains('open') || anim)) busyUI = true;
+    const ink = ui.ink(0.12, e);
     g.lineWidth = 0.8;
     for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(ink*seen[n]).toFixed(3)})`; g.beginPath();
       orbits[n].forEach((v, i) => { const q = at(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.closePath(); g.stroke(); }
@@ -9892,13 +9870,13 @@ const SolPage = (()=>{
       g.fillText(NAME(q.n), s.left ? -9 - g.measureText(NAME(q.n)).width : 9, 0); g.restore(); }
     hits = {};
     if(live){
-      g.save(); g.globalAlpha = ctrlA; drawInset(k, e); g.restore(); if(ctrlA <= 0.005) inset = null;
-      // the time bar fades with them, but stays while it's showing a date (playing or paused)
-      const tcA = tc.live && !tc.playing ? ctrlA : 1;
-      tc.el.style.opacity = tcA; tc.el.style.visibility = tcA < 0.005 ? 'hidden' : '';
-      const all = namesA(now); if(!pinned && all > 0) busyUI = true;
-      liveNames(pts, { x: sunAt.x, y: sunAt.y, r: sr }, k, all, dt, now);
-      if(ctrlA > 0.005){ g.save(); g.globalAlpha = ctrlA;
+      g.save(); g.globalAlpha = ui.ctrlA; drawInset(k, e); g.restore(); if(ui.ctrlA <= 0.005) inset = null;
+      ui.timeBar();
+      const all = ui.namesA(now); if(!ui.pinned && all > 0) busyUI = true;
+      if(tags.draw(g, { order: BODIES.slice().reverse(), pts, lay, tilt, tc, all, dt, now, body: { x: sunAt.x - sr - 2, y: sunAt.y - sr - 2, w: 2*sr + 4, h: 2*sr + 4 },
+        controls: ui.ctrlA > 0.05 ? boxes() : [], box: nameBox, tries: q => { const out = q.x >= sunAt.x ? 0 : 1; return [out, 1 - out, 2, 3]; },
+        text: NAME, rgb: COL, lift: 30, dim: ()=> 1 })) busyUI = true;
+      if(ui.ctrlA > 0.005){ g.save(); g.globalAlpha = ui.ctrlA;
         const h = Object.assign(ZoomTray.draw(g, lay.sf.l + 2, top, leftItems()), ZoomTray.draw(g, rightX(), top, rightItems()));
         g.restore(); hits = h; }
       // 7.91: the time-lapse kept in proportion to the zoom — closer in, slower
@@ -9958,7 +9936,7 @@ const SolPage = (()=>{
     wake();
     if(e.type !== 'pointerup' || !gs || gs.two || gs.map) return;
     if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
-    else if(!gs.moved && !gs.tilt) showNames(); };
+    else if(!gs.moved && !gs.tilt) ui.showNames(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return; const x = e.clientX, y = e.clientY;
@@ -9970,7 +9948,7 @@ const SolPage = (()=>{
   el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);    // (a tap on the time bar wakes the rest too; capture: the skip tap isn't one)
 
   const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 1000, busy: ()=> running(),
-    onOpen: ()=>{ orbits = null; ptrs.clear(); gest = null; stopHold(); anim = null; zoom = 0; tilt = LOOK; pan = [0, 0]; pinned = Store.get('ssNames', false) === true; tc.useSpeed('ssMain'); tc.reset(); }, ready: play });
+    onOpen: ()=>{ orbits = null; ptrs.clear(); gest = null; stopHold(); anim = null; zoom = 0; tilt = LOOK; pan = [0, 0]; ui.load(); tc.useSpeed('ssMain'); tc.reset(); }, ready: play });
   Tap.on('.ssTap', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
 
   /** 7.89: the little picture in the Sun's card — the inner planets from above (tap it for the tracker) */
@@ -9984,7 +9962,7 @@ const SolPage = (()=>{
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The inner planets from above">${parts.join('')}</svg>`;
   }
   return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; },
-    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, names, live, zoom, tilt, pan: pan.slice(), pinned, playing: tc.playing, inset, hits, ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), namesA: namesA(performance.now()) }; }, seek(ms){ t0 = performance.now() - ms; draw(); } };
+    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, names, live, zoom, tilt, pan: pan.slice(), pinned: ui.pinned, playing: tc.playing, inset, hits, ctrlA: ui.ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), namesA: ui.namesA(performance.now()) }; }, seek(ms){ t0 = performance.now() - ms; draw(); } };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
