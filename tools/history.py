@@ -37,7 +37,7 @@ about = open(os.path.join(ROOT, 'about.html'), encoding='utf-8').read()
 about = re.sub(r'<!--.*?-->\s*', '', about, flags=re.S).strip()
 json.dump({'about': about, 'days': out}, open(os.path.join(ROOT, 'history.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 # 7.72: the newest builds' notes — strip.py writes them into the page for What's new (no fetch)
-recent = [{'build': b, 'items': items} for _, b, items in entries[:20]]
+recent = [{'build': b, 'items': items} for _, b, items in entries[:40]]
 json.dump(recent, open(os.path.join(ROOT, 'tools', 'recent.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # the same list as a readable document
 md = ['# Sky Clock — change log', '', 'Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.', '']
