@@ -218,6 +218,8 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpFavDone{display:none;height:24px;padding:0 10px;border-radius:6px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.04em;
   color:#fff;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25)}
 #lpFavs.edit #lpFavDone{display:block}
+.lpFavTime{margin-left:auto;padding-left:10px;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+.lpFavTime small{display:block;font-size:11px;color:rgba(255,255,255,0.55)}
 #lpFavList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 #lpFavs.edit #lpFavList{touch-action:none}
 .lpFav{display:flex;align-items:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -736,6 +738,37 @@ body.landscape #alarmPage.editing #apRepBtn{grid-column:2;grid-row:4;margin-top:
 body.landscape #alarmPage.editing .apSound{grid-column:2;grid-row:5;padding-top:2px}
 body.landscape #alarmPage.editing #apBtns{grid-column:2;grid-row:6;margin-top:6px}
 body.landscape #alarmPage.editing #apDel{grid-column:2;grid-row:7;margin:2px auto 0}
+/* 8.59 (to-dos 46, 48): timers and stopwatch share the alarm dialog */
+#apZone{margin-top:10px;font-size:12px;line-height:1.4;font-weight:300;text-align:center;color:rgba(255,255,255,0.5)}
+#alarmPage.tonly #apZone,#alarmPage:not([data-t="alarms"]) #apZone{display:none}
+#alarmPage.tonly #apTabs,#alarmPage:not(.tonly) #apTitle{display:none}
+#apTabs{display:flex;gap:4px}
+#alarmPage #apTabs button{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:6px 8px;border-radius:8px}
+#alarmPage #apTabs button.on{color:#ffc93c;background:rgba(255,201,60,0.12)}
+#alarmPage.editing #apTabs{display:none}
+#tmPane,#swPane{display:none}
+#alarmPage[data-t="timers"]:not(.tonly) #tmPane,#alarmPage[data-t="stopwatch"]:not(.tonly) #swPane{display:block}
+#alarmPage[data-t="timers"]:not(.tonly) #apList,#alarmPage[data-t="stopwatch"]:not(.tonly) #apList{display:none}
+#tmPane .tmList{max-height:min(56vh,480px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#tmPane .apTime,#tmRTime,#swTime{font-variant-numeric:tabular-nums}
+#alarmPage .tmGo{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,201,60,0.55);color:#ffc93c;display:flex;align-items:center;justify-content:center}
+#alarmPage .tmAct{height:44px;padding:0 12px;margin-left:6px;border-radius:10px;border:1px solid rgba(255,255,255,0.22)}
+#alarmPage .tmAct.gold,#alarmPage .swBtns button.gold{background:#ffc93c;border-color:#ffc93c;color:#111}
+.tmEd{text-align:center}
+.tmEd input{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:9px;font-family:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);outline:none;text-align:center}
+.tmWheels{display:flex;justify-content:center;gap:10px}
+.tmWheels div{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
+#alarmPage .tmWheels button{display:block;width:72px;font-size:40px;font-weight:300;border-radius:8px;background:rgba(255,255,255,0.07)}
+#alarmPage .tmWheels button.wOpen{visibility:hidden}
+.tmBtns,.swBtns{display:flex;gap:8px;margin-top:14px}
+#alarmPage .tmBtns button,#alarmPage .swBtns button{flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);font-size:15px}
+#alarmPage .swBtns button:disabled{opacity:.35;cursor:default}
+#alarmPage .tmDel{display:block;margin:10px auto 0;height:44px;color:#ff7a6b}
+#swTime{font-size:56px;font-weight:300;text-align:center;margin:8px 0 0}
+#swLaps{max-height:min(34vh,260px);overflow-y:auto;margin-top:10px;touch-action:pan-y}
+#swLaps div{display:flex;justify-content:space-between;padding:6px 4px;border-top:1px solid rgba(255,255,255,0.08);font-weight:300;font-variant-numeric:tabular-nums}
+#tmRing.open{z-index:39}
+button.wxNow{font:inherit;background:none;border:none;padding:4px 0 4px 6px;color:#ffc93c;text-decoration:underline;cursor:pointer}
 #apEdTitle{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:2px 0 8px}
 #apClock{width:min(250px,64vw);height:min(250px,64vw);touch-action:none;display:block;margin:0 auto}
 #apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:6px;font-size:44px;font-weight:300}
@@ -887,20 +920,20 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #rpSum b{color:#ffc93c;font-weight:400}
 #apBtns button{flex:1;height:40px;border-radius:10px;font-size:15px;letter-spacing:.08em;border:1px solid rgba(255,255,255,0.18) !important}
 #apSave{background:#ffc93c !important;color:#111 !important;border-color:#ffc93c !important}
-#alarmRing{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);
+#alarmRing,#tmRing{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
-#alarmRing.open{display:flex;animation:ntIn .3s ease-out}
-#arBox{width:min(340px,calc(100vw - 28px));padding:22px 18px 18px;border-radius:18px;text-align:center;background:rgba(16,22,34,0.92);
+#alarmRing.open,#tmRing.open{display:flex;animation:ntIn .3s ease-out}
+#arBox,#tmBox{width:min(340px,calc(100vw - 28px));padding:22px 18px 18px;border-radius:18px;text-align:center;background:rgba(16,22,34,0.92);
   border:1px solid rgba(255,201,60,0.45);box-shadow:0 0 50px rgba(255,190,40,0.25),0 10px 40px rgba(0,0,0,0.6)}
-#arTitle{font-size:14px;letter-spacing:.35em;color:#ffc93c;animation:arPulse 1.4s ease-in-out infinite}
+#arTitle,#tmRTitle{font-size:14px;letter-spacing:.35em;color:#ffc93c;animation:arPulse 1.4s ease-in-out infinite}
 @keyframes arPulse{50%{opacity:.45}}
-#arTime{font-size:64px;font-weight:300;line-height:1.05;margin:6px 0 2px}
-#arLabel{font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,0.55);font-weight:300}
-#arBtns{display:flex;gap:8px;margin-top:18px}
-#arBtns button{flex:1;height:58px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.06em;cursor:pointer;color:#fff;
+#arTime,#tmRTime{font-size:64px;font-weight:300;line-height:1.05;margin:6px 0 2px}
+#arLabel,#tmRLabel{font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,0.55);font-weight:300}
+#arBtns,#tmRBtns{display:flex;gap:8px;margin-top:18px}
+#arBtns button,#tmRBtns button{flex:1;height:58px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.06em;cursor:pointer;color:#fff;
   background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);display:flex;flex-direction:column;align-items:center;justify-content:center}
-#arBtns button small{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.5);margin-top:1px}
-#arBtns button[data-a="dismiss"]{background:#ffc93c;border-color:#ffc93c;color:#111}
+#arBtns button small,#tmRBtns button small{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.5);margin-top:1px}
+#arBtns button[data-a="dismiss"],#tmRBtns button[data-a="dismiss"]{background:#ffc93c;border-color:#ffc93c;color:#111}
 /* 5.86: the missed-alarm notice */
 #alarmMissed{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
@@ -1020,8 +1053,10 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="nightTip" role="dialog" aria-label="Night dimming"></div>
 <div id="alarmPage" role="dialog" aria-label="Alarms">
   <div id="apBox">
-    <div id="apHead"><span id="apTitle">ALARMS</span><button id="apDone" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div>
+    <div id="apHead"><span id="apTitle">ALARMS</span><div id="apTabs" role="tablist"><button data-t="alarms" role="tab">Alarms</button><button data-t="timers" role="tab">Timers</button><button data-t="stopwatch" role="tab">Stopwatch</button></div><button id="apDone" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div>
     <div id="apList"></div>
+    <div id="tmPane"></div>
+    <div id="swPane"></div>
     <div id="apRep" role="dialog" aria-label="Repeat">
       <div class="rpHead"><button id="rpCancel">Cancel</button><span>REPEAT</span><button id="rpDone">Done</button></div>
       <div class="rpTabs"><button data-k="dates">Dates</button><button data-k="series">Series</button></div>
@@ -1041,11 +1076,16 @@ html.lt #tbEvents{font-size:16.5px}
       <div id="apBtns"><button id="apCancel">Cancel</button><button id="apSave">Save</button></div>
       <button id="apDel">Delete alarm</button>
     </div>
+    <div id="apZone"></div>
   </div>
 </div>
 <div id="alarmRing" role="alertdialog" aria-label="Alarm">
   <div id="arBox"><div id="arTitle">ALARM</div><div id="arTime">7:00 AM</div><div id="arLabel"></div>
     <div id="arBtns"><button data-a="snooze">Snooze<small>9 min</small></button><button data-a="reset">Reset<small>tomorrow</small></button><button data-a="dismiss">Dismiss</button></div></div>
+</div>
+<div id="tmRing" role="alertdialog" aria-label="Timer finished">
+  <div id="tmBox"><div id="tmRTitle">TIMER</div><div id="tmRTime">0:00</div><div id="tmRLabel"></div>
+    <div id="tmRBtns"><button data-a="reset">Reset<small>start again</small></button><button data-a="dismiss">Dismiss</button></div></div>
 </div>
 <div id="alarmToast" role="status"></div>
 <!-- 6.62: auto-dim / wiper options -->
@@ -1131,7 +1171,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.58 · 2026-12-22';
+const BUILD = '8.59 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4060,6 +4100,16 @@ const LocGadget = (()=>{
   }
   // 5.73: coming back to the app always asks for fresh weather (not up to 15 minutes later), so two devices agree
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !wxBusy) wxLast = 0; });
+  /* 8.59 (to-do 51): "Update now" in the info panel. A failed fetch keeps the old readings and says so. */
+  let asked = false, askFailed = false;
+  async function updateNow(){
+    if(asked || !wxKey) return;
+    asked = true; askFailed = false; AstroPanel.render(State);
+    while(wxBusy) await new Promise(r => setTimeout(r, 200));
+    const before = wx && wx.at;
+    await fetchWx(State.loc, wxKey);
+    asked = false; askFailed = wxFailed || !wx || wx.at === before; AstroPanel.render(State); Render.kick();
+  }
   function maybeWx(loc){
     const key = loc.lat.toFixed(2) + ',' + loc.lon.toFixed(2);
     if(key !== wxKey){ wxKey = key; wx = null; wxLast = 0; wxFailed = false; }
@@ -4099,6 +4149,7 @@ const LocGadget = (()=>{
     /** latest Open-Meteo data for the shown location (null until it arrives) */
     /** 4.36: true after a weather request failed (offline, server error, blocked preview) */
     get weatherFailed(){ return wxFailed && !wx; },
+    updateNow, get updating(){ return asked; }, get updateFailed(){ return askFailed; },
     get weather(){                                      // 3.88: the weather test page's choice wins
       const o = Wx.override; if(!o) return wx;
       const c = Wx.current();
@@ -5060,6 +5111,8 @@ const Ink = (()=>{
         if(bb){ const q = box(bb.x - 8, bb.y - 8, bb.x + bb.w + 8, bb.y + bb.h + 8);
           const over = rs.some(a => q[0] < a[0] + a[2] && a[0] < q[0] + q[2] && q[1] < a[1] + a[3] && a[1] < q[1] + q[3]);
           if(over) rs = [[0, 0, W, H]]; else rs.push(q); }
+        for(const tb of Timers.boxes){ const q = box(tb.x - 8, tb.y - 8, tb.x + tb.w + 8, tb.y + tb.h + 8);   // 8.59
+          if(rs.some(a => q[0] < a[0] + a[2] && a[0] < q[0] + q[2] && q[1] < a[1] + a[3] && a[1] < q[1] + q[3])) rs = [[0, 0, W, H]]; else rs.push(q); }
       }
       lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1;
       for(const q of (inkRect || [[0, 0, W, H]])) lg.clearRect(q[0], q[1], q[2], q[3]);   // what last frame drew
@@ -5071,7 +5124,7 @@ const Ink = (()=>{
       const bc = brandCycle(Date.now(), FACE_WALNUT.brands.length), wl = State.wall;
       // 5.87: the watermark and the Meridian second hand are drawn after the ink (one colour each), so neither forces a
       // rebuild; the Meridian hour and minute hands are in the kept ink, rebuilt when the minute hand moves (every 2 s)
-      const key = [Repaint.gen, JSON.stringify(rs), W, H, wl ? wl.h + ':' + wl.m : '', NightDim.d.toFixed(2), (State.tone || 0).toFixed(2), bc.index, ClockStyles.current, ClockStyles.isMeridian && wl ? Math.round((wl.m + (wl.s || 0)/60)*30) : 0, Alarms.any ? Alarms.upcoming().length : 0].join('|');
+      const key = [Repaint.gen, Timers.key, JSON.stringify(rs), W, H, wl ? wl.h + ':' + wl.m : '', NightDim.d.toFixed(2), (State.tone || 0).toFixed(2), bc.index, ClockStyles.current, ClockStyles.isMeridian && wl ? Math.round((wl.m + (wl.s || 0)/60)*30) : 0, Alarms.any ? Alarms.upcoming().length : 0].join('|');
       rebuild = key !== inkKey || toneMoved || UI.t > 0.005 || labelsAlways || now - builtAt > 15000 || (broken && tone);
       if(rebuild){ inkKey = key; builtAt = now; toneMoved = false; }
       mlg.setTransform(1, 0, 0, 1, 0, 0); if(mRect) mlg.clearRect(mRect[0], mRect[1], mRect[2], mRect[3]);
@@ -5503,7 +5556,7 @@ const AstroPanel = (()=>{
       ['Temp', U.temp(f), 'Conditions', cur.code == null ? '—' : `${Weather.emoji(cur.code, cur.day)} ${Weather.label(cur.code)}`],
       ['Wind', wind, 'Humidity', rh],
       ['Cloud cover', cur.cloud == null ? '—' : `${Math.round(cur.cloud)}%`, 'Precipitation', cur.precip > 0 ? U.rain(cur.precip*4) : 'None'],
-      ['Sunrise', rise, 'Sunset', set] ].concat(cur.at ? [['Weather updated', ago(cur.at)]] : []));
+      ['Sunrise', rise, 'Sunset', set] ].concat(cur.at ? [['Weather updated', LocGadget.updating ? 'Updating…' : (LocGadget.updateFailed ? 'Couldn’t update · ' : '') + ago(cur.at) + ' <button type="button" class="wxNow">Update now</button>']] : []));
     return split ? { head, body:h } : h;
   }
 
@@ -5814,7 +5867,8 @@ const BodyPopup = (()=>{
             else { n.style.left = Math.max(8, (innerWidth - nw)/2) + 'px'; n.style.top = Math.round(innerHeight*0.7) + 'px'; } }
           n.style.opacity = '1'; clearTimeout(n._t); n._t = setTimeout(()=>{ n.style.opacity = '0'; }, 5200); return; }
         close(); LocPicker.open(); return; }
-      if(AlarmBell.downHit && AlarmBell.hit(x, y)){ AlarmBell.clear(); close(); AlarmPage.open(); return; } }   // 5.03
+      if(AlarmBell.downHit && AlarmBell.hit(x, y)){ AlarmBell.clear(); close(); AlarmPage.open(); return; }
+      if(Timers.downTab){ const t = Timers.downTab; Timers.clear(); close(); AlarmPage.open(t); return; } }   // 5.03
     const b = hit(e);
     if(b){ if(b.name === open) close(); else show(b.name, b); }
     else if(open) close();
@@ -6563,6 +6617,12 @@ const LocPicker = (()=>{
       Object.assign(box.style, { left: sx + 'px', top: py + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
       list.style.maxHeight = Math.max(120, ZH - py - 34 - 20) + 'px';
     }
+    /* 8.59 (to-do 45): the place's time, and its day beside this device's */
+    function favTime(tz){
+      try{ const t = Date.now(), w = Time.wall(tz, t), n = new Date(t), d = Math.round((Date.UTC(w.y, w.mo, w.d) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))/86400000);
+        return `${escHTML(Time.fmtTime(tz, t))}<small>${d > 0 ? 'tomorrow' : d < 0 ? 'yesterday' : 'today'}</small>`; }catch(_){ return ''; }
+    }
+    setInterval(()=>{ if(isOn) list.querySelectorAll('.lpFavTime').forEach(n => { n.innerHTML = favTime(n.dataset.tz); }); }, 5000);
     function render(dragI){
       const a = all();
       box.classList.toggle('edit', edit && a.length > 0);
@@ -6571,6 +6631,7 @@ const LocPicker = (()=>{
         const sub = escHTML([c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '));   // 5.85: escaped
         return `<div class="lpRes lpFav${i === dragI ? ' drag' : ''}" data-i="${i}"><div class="lpFavGrip"></div>`
           + `<div class="lpFavTxt"><b>${escHTML(c.name)}</b>${sub ? `<span>${sub}</span>` : ''}</div>`
+          + (c.tz && !edit ? `<div class="lpFavTime" data-tz="${escHTML(c.tz)}">${favTime(c.tz)}</div>` : '')   // 8.59 (to-do 45)
           + `<button class="lpFavDel" data-del="${i}" aria-label="Remove ${escHTML(c.name)}">−</button></div>`;
       }).join('');
     }
@@ -8244,6 +8305,16 @@ const PopWheel = (()=>{
   return { open, close, get isOpen(){ return !!cur; } };
 })();
 
+/* 8.59 (to-do 47): FADING DOTS — the flat dial. A gold dot holds the centre; white dots shrink and fade to each side
+   and slide with the value (offset: px of travel, positive moves them right). */
+function fadeDots(g, w, h, offset){
+  const gap = 8, half = w/2;
+  for(let x = half + (((offset % gap) + gap) % gap) - Math.ceil(half/gap)*gap; x < w; x += gap){
+    const k = 1 - Math.abs(x - half)/half; if(k <= 0) continue;
+    g.fillStyle = `rgba(255,255,255,${(0.12 + 0.73*k).toFixed(3)})`; g.beginPath(); g.arc(x, h/2, 0.8 + 1.4*k, 0, Math.PI*2); g.fill(); }
+  g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(half, h/2, 3.6, 0, Math.PI*2); g.fill();
+}
+
 /* 7.95: FLING — inertia for the horizontal dials (the speed, date and time wheels). While a finger turns a dial it
    notes where the finger was over the last 150 ms; let go while it's still moving and the dial keeps turning, slowing
    steadily to a stop. The faster the swipe, the longer it coasts: 0.4 s + 1 s for every 1,000 px/s, up to 3 s (a gentle
@@ -8308,14 +8379,7 @@ const SpeedCtl = (()=>{
       const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
       if(wheel.width !== W || wheel.height !== H){ wheel.width = W; wheel.height = H; }
       const g = wheel.getContext('2d'), w = r.width, h = r.height, R = w/2; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, h/2) : g.rect(0, 0, w, h); g.clip();
-      const body = g.createLinearGradient(0, 0, w, 0); body.addColorStop(0, 'rgba(255,255,255,0.02)'); body.addColorStop(0.5, 'rgba(255,255,255,0.13)'); body.addColorStop(1, 'rgba(255,255,255,0.02)');
-      g.fillStyle = body; g.fillRect(0, 0, w, h);
-      const N = 36, step = Math.PI/N*2;
-      for(let k = 0; k < 2*N; k++){ const th = ((k*step - turn) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI; if(Math.abs(th) >= Math.PI/2) continue;
-        const x = R + R*Math.sin(th), c = Math.cos(th); g.strokeStyle = `rgba(255,255,255,${(0.08 + 0.38*c).toFixed(3)})`; g.lineWidth = 0.6 + 0.8*c;
-        g.beginPath(); g.moveTo(x, h*0.18); g.lineTo(x, h*0.82); g.stroke(); }
-      g.restore(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
+      fadeDots(g, w, h, -turn*w/2);   // 8.59 (to-do 47): the dots travel with the finger
     }
     const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
     nB.addEventListener('click', ()=>{ const box = nB.closest('.tc') || nB.closest('.tbUI');   // 7.97: bottom-aligned with its controls panel
@@ -8324,7 +8388,7 @@ const SpeedCtl = (()=>{
     // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
     const PX = 7; let drag = null, coast = null;
     const moveTo = cx => { const dx = cx - drag.x; turn = drag.turn0 - dx/(wheel.getBoundingClientRect().width/2);   // the ridges follow the finger
-      const i = Math.max(0, Math.min(steps.length - 1, drag.i0 - Math.round(dx/PX)));            // 7.98: left → faster (was right), as the date and time wheels go left → later
+      const i = Math.max(0, Math.min(steps.length - 1, drag.i0 + Math.round(dx/PX)));            // 8.59: right → faster (undoes 7.98)
       if(i !== drag.last){ drag.last = i; Haptic.tick(); const x = steps[i]; set(x.n, x.u); } else paint(); };
     wheel.addEventListener('pointerdown', e => { e.preventDefault(); if(coast) coast(); wheel.setPointerCapture(e.pointerId);
       drag = { x: e.clientX, i0: idx(), turn0: turn, last: idx(), on: true }; Fling.track(drag, e.clientX); });
@@ -8413,21 +8477,10 @@ const DTRow = (()=>{
       const d = Math.min(3, devicePixelRatio || 1), W = Math.round(r.width*d), H = Math.round(r.height*d);
       if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
       const g = cv.getContext('2d'), w = r.width, h = r.height; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      const wall = Time.wall(tz(), t), R = w/2;
-      // the date wheel half a turn per DATE_SPAN days, the time wheel half a turn per day
+      const wall = Time.wall(tz(), t);
+      // half a turn (one dial's width of travel) per DATE_SPAN days, or per day on the time dial
       const turn = kind === 'date' ? (Time.localMidnight(tz(), t)/DAY + (wall.h*60 + wall.m)/1440)/DATE_SPAN*Math.PI : (t/60000)/1440*Math.PI;
-      g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, h/2) : g.rect(0, 0, w, h); g.clip();
-      const bodyG = g.createLinearGradient(0, 0, w, 0);
-      bodyG.addColorStop(0, 'rgba(255,255,255,0.02)'); bodyG.addColorStop(0.5, 'rgba(255,255,255,0.13)'); bodyG.addColorStop(1, 'rgba(255,255,255,0.02)');
-      g.fillStyle = bodyG; g.fillRect(0, 0, w, h);
-      const N = 36, step = Math.PI/N*2;
-      for(let k = 0; k < 2*N; k++){
-        const th = ((k*step - turn) % (2*Math.PI) + 3*Math.PI) % (2*Math.PI) - Math.PI; if(Math.abs(th) >= Math.PI/2) continue;
-        const x = R + R*Math.sin(th), c = Math.cos(th);
-        g.strokeStyle = `rgba(255,255,255,${(0.08 + 0.38*c).toFixed(3)})`; g.lineWidth = 0.6 + 0.8*c;
-        g.beginPath(); g.moveTo(x, h*0.18); g.lineTo(x, h*0.82); g.stroke(); }
-      g.restore();
-      g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(0.5, 0.5, w - 1, h - 1, (h - 1)/2) : g.rect(0.5, 0.5, w - 1, h - 1); g.stroke();
+      fadeDots(g, w, h, turn/Math.PI*w);   // 8.59 (to-do 47)
     }
     // turning a wheel: whole days (date) or minutes (time); a click a day or an hour, a bump at a new month or midnight
     for(const [cv, kind] of [[dateS, 'date'], [timeS, 'time']]){
@@ -8437,7 +8490,7 @@ const DTRow = (()=>{
         drag = { x: e.clientX, w: cv.getBoundingClientRect().width, t0: base, n: 0, on: true }; Fling.track(drag, e.clientX); setHeld(kind === 'date' ? 'date' : 'hour', true); });
       cv.addEventListener('pointermove', e => { if(!drag || !drag.on) return; Fling.track(drag, e.clientX); moveTo(e.clientX); });
       const moveTo = cx => {
-        const u = -(cx - drag.x)/drag.w;                                  // drag left → later (7.98: the speed wheel now agrees)
+        const u = (cx - drag.x)/drag.w;                                   // 8.59: drag right → later (undoes 7.98)
         if(kind === 'date'){ const n = Math.round(u*DATE_SPAN); if(n !== drag.n){
             const before = Time.wall(tz(), daysOn(drag.t0, drag.n)), t = daysOn(drag.t0, n), after = Time.wall(tz(), t);
             (after.mo !== before.mo ? Haptic.thud : Haptic.tick)(); drag.n = n; o.set(t, 'drag'); } }
@@ -10339,10 +10392,99 @@ const Alarms = (()=>{
     move(i, j){ if(!list[i] || j < 0 || j >= list.length || i === j) return false; const [a] = list.splice(i, 1); list.splice(j, 0, a); syncRinging(); save(); return true; },
     remove(i){ if(i === ringing || !list[i]) return false; const a = list[i]; queue = queue.filter(q => q.a !== a); list.splice(i, 1); syncRinging(); save(); Render.kick(); return true; },   // 5.92: false when it wasn't removed
     ringNow(i = 0){ if(list[i]) showRing(i); }, dismiss: act.dismiss, snooze: act.snooze, reset: act.reset, toast,
-    sounds: SOUNDS.map(x => ({ id: x.id, name: x.name })), preview
+    sounds: SOUNDS.map(x => ({ id: x.id, name: x.name })), preview, startSound, stopSound   // 8.59: timers ring with the same sounds
   };
 })();
 window.SkyClockAlarms = Alarms;
+
+/* ── 8.59 (to-do 46): TIMERS AND STOPWATCH ─────────────────────────
+   Timers count down; a finished one rings until Dismiss (idle again at its full length) or Reset (starts over).
+   One stopwatch with laps, newest first. On the face: timers upper right, stopwatch upper left. A running one always
+   shows; a paused timer only with the labels; a stopped stopwatch never. */
+const Timers = (()=>{
+  const okT = t => t && typeof t === 'object' && t.dur > 0 && isFinite(t.dur);
+  let list = (a => Array.isArray(a) ? a.filter(okT).map(t => ({ name: String(t.name || 'Timer').slice(0, 40), dur: t.dur, end: +t.end || 0, left: t.left >= 0 ? Math.min(+t.left, t.dur) : t.dur })) : [])(Store.get('timers', []));
+  const sw0 = Store.get('stopwatch', null) || {};
+  const sw = { run: sw0.run === true, t0: +sw0.t0 || 0, acc: +sw0.acc || 0, laps: Array.isArray(sw0.laps) ? sw0.laps.filter(Number.isFinite) : [] };
+  const save = ()=>{ Store.set('timers', list); Store.set('stopwatch', sw); tick(); Render.kick(); };
+  const fmt = sec => { const h = Math.floor(sec/3600), m = Math.floor(sec/60) % 60, s2 = String(sec % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${s2}` : `${m}:${s2}`; };
+  const state = t => t.end ? (Date.now() >= t.end ? 'done' : 'run') : (t.left < t.dur ? 'paused' : 'idle');
+  const leftMs = t => t.end ? Math.max(0, t.end - Date.now()) : t.left;
+  const leftText = t => fmt(Math.ceil(leftMs(t)/1000));
+  const elapsed = ()=> sw.acc + (sw.run ? Math.max(0, Date.now() - sw.t0) : 0);
+  const act = {
+    play(t){ t.end = Date.now() + (t.left > 0 ? t.left : t.dur); save(); },
+    pause(t){ t.left = leftMs(t); t.end = 0; save(); },
+    dismiss(t){ t.end = 0; t.left = t.dur; save(); },
+    restart(t){ t.left = t.dur; act.play(t); },
+    add(o){ list.push({ name: o.name || 'Timer', dur: o.dur, end: 0, left: o.dur }); save(); },
+    edit(t, o){ t.name = o.name || 'Timer'; if(o.dur !== t.dur){ t.dur = o.dur; t.left = o.dur; t.end = 0; } save(); },
+    remove(t){ const i = list.indexOf(t); if(i >= 0) list.splice(i, 1); save(); },
+    swStart(){ if(!sw.run){ sw.t0 = Date.now(); sw.run = true; save(); } },
+    swStop(){ if(sw.run){ sw.acc = elapsed(); sw.run = false; save(); } },
+    swReset(){ sw.run = false; sw.acc = 0; sw.laps = []; save(); },
+    swLap(){ if(sw.run){ sw.laps.unshift(elapsed()); save(); } }
+  };
+  /* the ring */
+  let shown = null, sounding = false, since = 0, beat = null;
+  function quiet(){ if(sounding && Alarms.ringing < 0) Alarms.stopSound(); sounding = false; }
+  function tick(){
+    const t = BENCH ? null : list.filter(x => state(x) === 'done').sort((a, b) => a.end - b.end)[0] || null;
+    const ov = $('tmRing');
+    if(t !== shown){ quiet(); shown = t; since = Date.now();
+      if(!t){ ov.classList.remove('open'); document.body.classList.remove('tm-ringing'); NightDim.hold(Alarms.ringing >= 0); Render.kick(); }
+      else { $('tmRLabel').textContent = `${t.name} · ${fmt(Math.round(t.dur/1000))}`; ov.classList.add('open'); document.body.classList.add('tm-ringing'); NightDim.hold(true); UI.sleep(); } }
+    if(Alarms.ringing >= 0) sounding = false;                                   // an alarm has the speaker
+    else if(shown){                                                             // ring if it's on time (not a timer long over), for up to 15 minutes
+      const live = since - shown.end < 90000 && Date.now() - since < 15*60000 && !document.hidden;
+      if(live && !sounding){ sounding = true; Alarms.startSound('beep'); } else if(sounding && Date.now() - since >= 15*60000) quiet(); }
+    const running = sw.run || !!shown || list.some(x => state(x) === 'run');
+    if(running && !beat) beat = setInterval(()=>{ tick(); Render.kick(); }, 250);
+    else if(!running && beat){ clearInterval(beat); beat = null; }
+  }
+  setTimeout(()=>{
+    $('tmRing').addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || !shown || e.button > 0) return; e.preventDefault(); Ghost.arm(e);
+      const t = shown; quiet(); if(b.dataset.a === 'reset') act.restart(t); else act.dismiss(t); });
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tick(); });
+    tick(); }, 0);
+
+  /* on the face */
+  let boxes = [], downTab = null, key = '';
+  function icon(c, kind, x, y, r){                          // centre x, y
+    c.lineWidth = Math.max(1, r*0.2); c.lineCap = 'round'; c.beginPath(); c.arc(x, y + r*0.1, r*0.82, 0, Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(x, y - r*0.72); c.lineTo(x, y - r*1.12); c.moveTo(x - r*0.28, y - r*1.12); c.lineTo(x + r*0.28, y - r*1.12);
+    if(kind === 'stopwatch'){ c.moveTo(x, y + r*0.1); c.lineTo(x + r*0.36, y - r*0.26); c.stroke(); }
+    else { c.stroke(); c.beginPath(); c.moveTo(x, y + r*0.1); c.arc(x, y + r*0.1, r*0.5, -Math.PI/2, Math.PI*0.5); c.closePath(); c.fill(); }
+  }
+  function draw(st){
+    boxes = []; key = '';
+    const geo = LocGadget.lock; if(!geo || BENCH) return;
+    const u = UI.t, { s, cityFont } = geo, lh = 17*s*(geo.T || 1), r = lh*0.34;
+    const rows = list.filter(t => state(t) === 'run').sort((a, b) => a.end - b.end);
+    if(u > 0.01) rows.push(...list.filter(t => state(t) === 'paused'));
+    const right = [], inset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0);
+    rows.slice(0, rows.length > 2 ? 1 : 2).forEach(t => right.push({ text: leftText(t), a: state(t) === 'run' ? 1 : u }));
+    if(rows.length > 2) right.push({ more: `+${rows.length - 1} more`, a: rows.slice(1).some(t => state(t) === 'run') ? 1 : u });
+    const top = 12 + ((L.stageSafe && L.stageSafe.t) || 0) + lh*0.6 + (L.fdy || 0), ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
+    const put = (side, lines) => { if(!lines.length) return;
+      ink.save(); ink.font = cityFont; ink.textBaseline = 'middle'; ink.fillStyle = ink.strokeStyle = tone;
+      let w = 0; lines.forEach(l => { l.w = ink.measureText(l.more || l.text).width + (l.more ? 0 : r*2.8); w = Math.max(w, l.w); });
+      const x0 = side === 'right' ? L.w - 12 - inset + Math.min(6, L.fdx || 0) - w : 12 + ((L.stageSafe && L.stageSafe.l) || 0) + (L.fdx || 0);
+      lines.forEach((l, j) => { const y = top + j*lh, x = side === 'right' ? x0 + w - l.w : x0; ink.globalAlpha = 0.85*l.a*NightDim.bell; key += (l.more || l.text) + l.a.toFixed(1);
+        if(!l.more) icon(ink, side === 'right' ? 'timer' : 'stopwatch', x + r, y - r*0.1, r);
+        ink.textAlign = 'left'; ink.fillText(l.more || l.text, x + (l.more ? 0 : r*2.8), y); });
+      ink.restore();
+      boxes.push({ x: x0 - 4, y: top - lh*0.7, w: w + 8, h: lines.length*lh + lh*0.4, tab: side === 'right' ? 'timers' : 'stopwatch' }); };
+    put('right', right);
+    if(sw.run) put('left', [{ text: fmt(Math.floor(elapsed()/1000)), a: 1 }]);
+  }
+  const hit = (x, y) => boxes.find(b => x >= b.x - 8 && x <= b.x + b.w + 8 && y >= b.y - 8 && y <= b.y + b.h + 8) || null;
+  if(!BENCH) UI.skipWhen(e => { downTab = null; if(e.target !== canvas || e.button > 0) return false;
+    const r = canvas.getBoundingClientRect(), b = hit(e.clientX - r.left, e.clientY - r.top); downTab = b && b.tab; return !!b; });
+  return { get list(){ return list; }, sw, act, state, fmt, leftText, leftMs, elapsed, draw, hit,
+    get boxes(){ return boxes; }, get key(){ return key; }, get downTab(){ return downTab; }, clear(){ downTab = null; },
+    reserve(){ boxes.forEach(b => LabelLayer.obstacle(b)); } };
+})();
 
 /* ── THE BELL (5.03) ───────────────────────────────────────────────
    Lower right, mirroring the city + temperature at the lower left (same
@@ -10394,12 +10536,19 @@ const AlarmBell = (()=>{
     const shape = c => { bellPath(c, x, yb, hB); c.moveTo(x + hB*0.1, yb - hB*0.06); c.arc(x, yb - hB*0.06, hB*0.1, 0, Math.PI*2);
       c.moveTo(x + hB*0.06, yb - hB*0.94); c.arc(x, yb - hB*0.94, hB*0.06, 0, Math.PI*2); };
     ctx.save(); ctx.globalAlpha = (any ? 1 : u)*NightDim.bell; ctx.lineJoin = 'round';
+    if(!any){                                                 // 8.59: no alarm set — the clock with a stopwatch crown opens alarms, timers and stopwatch
+      const R = hB*0.39, cy = yb - R;
+      const path = ()=>{ ctx.beginPath(); ctx.arc(x, cy, R, 0, Math.PI*2); ctx.moveTo(x, cy - R); ctx.lineTo(x, cy - R - hB*0.14); ctx.moveTo(x - hB*0.11, cy - R - hB*0.16); ctx.lineTo(x + hB*0.11, cy - R - hB*0.16);
+        ctx.moveTo(x, cy - R*0.58); ctx.lineTo(x, cy); ctx.lineTo(x + R*0.42, cy); };
+      ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(2.2, 2.6*s); path(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(225,228,235,0.9)'; ctx.lineWidth = Math.max(1, 1.1*s); path(); ctx.stroke(); }
+    else {
     if(any){
       ctx.fillStyle = 'rgba(118,123,133,0.92)'; shape(ctx); ctx.fill();
       if(u > 0.01){ ctx.globalAlpha = u*NightDim.bell; ctx.fillStyle = '#ffc93c'; ctx.shadowColor = 'rgba(255,190,40,0.5)'; ctx.shadowBlur = 7*s;
         shape(ctx); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = NightDim.bell; }
     }
-    ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.15*s); shape(ctx); ctx.stroke();
+    ctx.strokeStyle = 'rgba(95,100,110,0.95)'; ctx.lineWidth = Math.max(1, 1.15*s); shape(ctx); ctx.stroke(); }
     ctx.restore();
     // 5.20: with the labels awake, a small gold bell just outside the dial where the hour hand will be when each alarm rings
     if(any && u > 0.01 && !ClockStyles.digitalBox && st.loc){
@@ -10453,6 +10602,81 @@ const AlarmBell = (()=>{
     reserve(){ if(box && (Alarms.any || UI.t > 0.01)) LabelLayer.obstacle(box); }, get downHit(){ return downHit; }, clear(){ downHit = false; } };
 })();
 
+/* 8.59 (to-do 46): the Timers and Stopwatch tabs of the alarm dialog */
+const TimerUI = (()=>{
+  const el = $('alarmPage'), tm = $('tmPane'), swp = $('swPane');
+  let tab = 'alarms', draft = null, editing = false, delMode = false, press = null, raf = 0, sig = '', iv = null;
+  const PLAY = '<svg width="14" height="14" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>', PAUSE = '<svg width="14" height="14" viewBox="0 0 12 12"><path d="M3 2h2.2v8H3zM6.8 2H9v8H6.8z" fill="currentColor"/></svg>';
+  const tenths = ms => { const t = Math.floor(ms/100); return Timers.fmt(Math.floor(t/10)) + '.' + (t % 10); };
+  function renderTimers(){
+    PopWheel.close();
+    if(draft){
+      const h = Math.floor(draft.dur/3600000), m = Math.floor(draft.dur/60000) % 60, s2 = Math.floor(draft.dur/1000) % 60;
+      tm.innerHTML = `<div class="tmEd"><input id="tmName" type="text" maxlength="40" placeholder="Tea, Pasta, Laundry…" autocomplete="off" spellcheck="false" aria-label="Timer name" value="${escHTML(draft.name)}">`
+        + `<div class="tmWheels">${[['h', h, 'hours'], ['m', m, 'min'], ['s', s2, 'sec']].map(([k, v, l]) => `<div><button data-w="${k}">${String(v).padStart(2, '0')}</button>${l}</div>`).join('')}</div>`
+        + `<div class="tmBtns"><button data-a="cancel">Cancel</button><button data-a="save">Save</button></div>${draft.t ? '<button class="tmDel" data-a="del">Delete timer</button>' : ''}</div>`;
+      return; }
+    const rows = Timers.list.map((t, i) => { const st = Timers.state(t);
+      const side = delMode ? `<button class="apDelBtn" data-del="${i}" aria-label="Delete ${escHTML(t.name)}">−</button>`
+        : st === 'done' ? `<div><button class="tmAct" data-reset="${i}">Reset</button><button class="tmAct gold" data-dismiss="${i}">Dismiss</button></div>`
+        : `<button class="tmGo" data-go="${i}" aria-label="${st === 'run' ? 'Pause' : 'Start'} ${escHTML(t.name)}">${st === 'run' ? PAUSE : PLAY}</button>`;
+      return `<div class="apRow" data-i="${i}"><div class="apInfo"><div class="apName">${escHTML(t.name)}</div><div class="apTime"><span class="apHM" data-left="${i}">${Timers.leftText(t)}</span></div></div>${side}</div>`; }).join('');
+    tm.innerHTML = `<div class="tmList">${rows || '<div class="apEmpty">No timers</div>'}</div>`
+      + (delMode ? '<button class="apAdd" data-a="done">Done</button>' : '<button class="apAdd" data-a="add">+ Add timer</button>')
+      + '<div id="tmNote" style="margin-top:10px;font-size:12px;text-align:center;color:rgba(255,255,255,0.5);font-weight:300">Timers ring only while the clock is open with the screen on.</div>';
+  }
+  function renderSw(){
+    const run = Timers.sw.run, e = Timers.elapsed(), laps = Timers.sw.laps;
+    swp.innerHTML = `<div id="swTime">${tenths(e)}</div><div class="swBtns"><button class="gold" data-a="${run ? 'swStop' : 'swStart'}">${run ? 'Stop' : 'Start'}</button>`
+      + `<button data-a="swLap"${run ? '' : ' disabled'}>Lap</button><button data-a="swReset"${e > 0 ? '' : ' disabled'}>Reset</button></div>`
+      + `<div id="swLaps">${laps.map((t, i) => `<div><span>Lap ${laps.length - i}</span><span>${tenths(t - (laps[i + 1] || 0))}</span><span>${tenths(t)}</span></div>`).join('')}</div>`;
+  }
+  const states = ()=> Timers.list.map(t => Timers.state(t)).join();
+  function render(){ sig = states(); if(tab === 'timers') renderTimers(); else if(tab === 'stopwatch') renderSw(); }
+  function frame(){ raf = 0; if(tab !== 'stopwatch' || !Timers.sw.run || !el.classList.contains('open')) return;
+    const t = $('swTime'); if(t) t.textContent = tenths(Timers.elapsed()); raf = requestAnimationFrame(frame); }
+  function show(t){
+    tab = ['alarms', 'timers', 'stopwatch'].includes(t) ? t : 'alarms'; Store.set('clockTab', tab); draft = null; delMode = false;
+    el.dataset.t = tab; $('apTabs').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); b.setAttribute('aria-selected', b.dataset.t === tab); });
+    render(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    clearInterval(iv); iv = setInterval(()=>{ if(tab !== 'timers' || draft) return;
+      if(states() !== sig) return render();
+      tm.querySelectorAll('[data-left]').forEach(n => { const x = Timers.list[+n.dataset.left]; if(x) n.textContent = Timers.leftText(x); }); }, 200);
+  }
+  function hide(){ cancelAnimationFrame(raf); clearInterval(iv); draft = null; delMode = false; PopWheel.close(); }
+  $('apTabs').addEventListener('pointerup', e => { const b = e.target.closest('button[data-t]'); if(!b || e.button > 0) return; e.preventDefault(); Ghost.arm(e); show(b.dataset.t); });
+  tm.addEventListener('pointerdown', e => { const r = e.target.closest('.apRow'); press = r && !e.target.closest('button') ? { i: +r.dataset.i, x: e.clientX, y: e.clientY, moved: false,
+    t: setTimeout(()=>{ press = null; delMode = true; Haptic.bump(); render(); }, 550) } : null; });
+  tm.addEventListener('pointermove', e => { if(!press) return; const dx = e.clientX - press.x, dy = e.clientY - press.y; if(Math.hypot(dx, dy) > 10){ clearTimeout(press.t); press.moved = true;
+    if(dx < -50 && Math.abs(dy) < 30){ press = null; delMode = true; Haptic.bump(); render(); } } });
+  tm.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } });
+  tm.addEventListener('contextmenu', e => { if(e.target.tagName !== 'INPUT') e.preventDefault(); });
+  tm.addEventListener('pointerup', e => {
+    const p = press; press = null; if(p) clearTimeout(p.t); if(e.button > 0) return;
+    const b = e.target.closest('button'), d = b && b.dataset;
+    if(!b){ if(p && !p.moved && !delMode){ const t = Timers.list[p.i]; if(t){ e.preventDefault(); Ghost.arm(e); draft = { t, name: t.name, dur: t.dur }; render(); } } return; }
+    e.preventDefault();
+    if(d.w){ const unit = { h: 3600000, m: 60000, s: 1000 }[d.w], n = d.w === 'h' ? 24 : 60, cur = Math.floor(draft.dur/unit) % (d.w === 'h' ? 24 : 60), my = draft;
+      PopWheel.open(b, Array.from({ length: n }, (_, i) => String(i).padStart(2, '0')), String(cur).padStart(2, '0'), v => { my.dur += (+v - Math.floor(my.dur/unit) % n)*unit; b.textContent = v; }); return; }
+    Ghost.arm(e);
+    const t = Timers.list[+(d.go ?? d.reset ?? d.dismiss ?? d.del ?? -1)];
+    if(d.go != null && t) Timers.act[Timers.state(t) === 'run' ? 'pause' : 'play'](t);
+    else if(d.reset != null && t) Timers.act.restart(t);
+    else if(d.dismiss != null && t) Timers.act.dismiss(t);
+    else if(d.del != null && t){ Timers.act.remove(t); if(!Timers.list.length) delMode = false; }
+    else if(d.a === 'add') draft = { t: null, name: '', dur: 300000 };
+    else if(d.a === 'done') delMode = false;
+    else if(d.a === 'cancel') draft = null;
+    else if(d.a === 'del'){ Timers.act.remove(draft.t); draft = null; }
+    else if(d.a === 'save'){ const o = { name: $('tmName').value.trim(), dur: draft.dur }; if(!o.dur){ Alarms.toast('Set a time first'); return; }
+      if(draft.t) Timers.act.edit(draft.t, o); else Timers.act.add(o); draft = null; }
+    render(); });
+  tm.addEventListener('input', e => { if(draft && e.target.id === 'tmName') draft.name = e.target.value; });
+  swp.addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b || b.disabled || e.button > 0) return; e.preventDefault(); Ghost.arm(e);
+    Timers.act[b.dataset.a](); render(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); });
+  return { show, hide };
+})();
+
 /* ── ALARM PAGE (5.03) ─────────────────────────────────────────────
    Three alarms, each with a switch. Tap one to set its time: an analog
    clock (drag the hour hand round the day — the minute hand dims and spins
@@ -10485,6 +10709,15 @@ const AlarmPage = (()=>{
     const a = calFor.get(), next = Alarms.next(a.h, a.m);   // the plain next h:m needs no date
     calFor.set(calFor.raw ? b.dataset.ymd : Alarms.ymd(new Date(next)) === b.dataset.ymd ? null : b.dataset.ymd);
     drawCal(); setTimeout(()=> cal.classList.remove('open'), 220); });
+  /* 8.59 (to-do 48): alarms ring by the device's clock, never the face's zone — said at the foot of the dialog */
+  function zoneNote(){
+    const z = $('apZone'); let h = '';
+    if(el.classList.contains('editing') && State.loc && State.loc.tz){
+      const t = Alarms.when({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate, rep: draftRep }) || Alarms.next(Math.floor(T/60) % 24, T % 60);
+      if(Math.abs(Time.offsetMs(State.loc.tz, t) + new Date(t).getTimezoneOffset()*60000) >= 60000)
+        h = `<div>Rings at ${escHTML(Alarms.fmt(Math.floor(T/60) % 24, T % 60))} your time (${escHTML(Time.fmtTime(State.loc.tz, t))} in ${escHTML(State.loc.name || 'the place shown')}).</div>`; }
+    z.innerHTML = h + '<div>Alarms ring by your phone’s clock, wherever you are.</div>';
+  }
   const dayText = ()=>{ const t = Alarms.when({ h: Math.floor(T/60) % 24, m: T % 60, date: draftDate, rep: draftRep }); return t ? Alarms.dayLabel(t) : 'no more dates'; };
   function renderList(dragI){
     listEl.classList.toggle('edit', editList);   // 8.42: swipe left or long-press a row: grips to reorder, − to delete, Done
@@ -10493,6 +10726,7 @@ const AlarmPage = (()=>{
       + (editList ? `<button class="apDelBtn" data-del="${i}" aria-label="Delete ${esc(a.name || 'alarm')}">−</button></div>` : `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`)).join('');
     listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + (editList ? '<button class="apAdd" id="apEditDone">Done</button>' : '<button class="apAdd" id="apAdd">+ Add alarm</button>');
     $('apMenu').classList.remove('open');
+    zoneNote();
     fitList();
   }
   /* 8.14: in landscape the list is cut to show three alarms and a third of the fourth, so it's plain there are more to scroll to
@@ -10513,9 +10747,9 @@ const AlarmPage = (()=>{
     if(!KeepAwake.supported) return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. This browser can’t keep the screen awake: turn Auto-Lock off (Settings › Display &amp; Brightness) while you rely on an alarm.</div>';
     return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
-  function open(){ if(BENCH) return;   // 8.01: no alarms in the test bench
-    editList = false; renderList(); showEdit(-1); el.classList.add('open'); document.body.classList.add('ap-open'); fitList(); }
-  function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Render.kick();
+  function open(tab){ if(BENCH) return;   // 8.01: no alarms in the test bench
+    editList = false; renderList(); showEdit(-1); TimerUI.show(tab || (Alarms.any ? 'alarms' : Store.get('clockTab', 'alarms'))); el.classList.add('open'); document.body.classList.add('ap-open'); fitList(); }
+  function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Timers.clear(); TimerUI.hide(); Render.kick();
     if(tonly){ tonly = null; el.classList.remove('tonly', 'editing'); $('apTitle').textContent = 'ALARMS'; $('apSave').textContent = 'Save'; } }
   /** 7.42: the editor's clock and digits alone, to set a time for someone else (the test bench): mins after midnight;
       done(mins) on Set. Same dial with hands to drag, same digits with their pop-up wheels, kept in step as in the alarm. */
@@ -10572,6 +10806,7 @@ const AlarmPage = (()=>{
     $('apAP').textContent = h < 12 ? 'AM' : 'PM'; $('apAP').style.display = h24 ? 'none' : '';
     $('apDay').textContent = dayText();
     $('apRepTxt').textContent = Repeat.summary(draftRep);
+    zoneNote();
   }
   /* analog */
   function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); if(cv.width !== Math.round(r.width*d)){ cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); } return { w: r.width, d }; }
@@ -10890,6 +11125,7 @@ const KnobMenu = (()=>{
   };
 })();
 
+setTimeout(()=> $('astro').addEventListener('pointerup', e => { if(!e.target.closest('.wxNow') || e.button > 0) return; e.preventDefault(); e.stopPropagation(); Ghost.arm(e); LocGadget.updateNow(); }), 0);   // 8.59
 const Panel = (()=>{
   const el = $('panel');
   /** 8.02: fill the info cards right away (before the panel shows, or on switching to its tab) — they were
@@ -13588,12 +13824,14 @@ function frame(ts){
   Whimsy.draw(State);
   Ink.begin();
   AlarmBell.reserve();
+  Timers.reserve();
   { const bb = ClockStyles.bubbles; if(bb) for(const b of bb) LabelLayer.block({ x: b.x - b.R, y: b.y - b.R, w: 2*b.R, h: 2*b.R }); }   // 5.91: Bubble's time bubbles
   LabelLayer.draw();
   drawDial(State);
   drawHands(State);
   LocGadget.draw(State);
   AlarmBell.draw(State);                                // 5.03: the alarm bell, lower right
+  Timers.draw(State);                                   // 8.59: running timers upper right, stopwatch upper left
   Ink.end();
   drawHubPin(State);
   ClockStyles.draw(State);                              // 4.86: hour marks + hands of the chosen style (not Meridian)
