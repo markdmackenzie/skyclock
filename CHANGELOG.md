@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.75**
+- Solar system animation: the camera stops closer in, with every planet and dwarf planet in view.
+
 **8.74**
 - Solar system animation: the camera now sweeps round in an arc as it pulls back.
 

@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.75",
+    "items": [
+      "Solar system animation: the camera stops closer in, with every planet and dwarf planet in view."
+    ]
+  },
+  {
     "build": "8.74",
     "items": [
       "Solar system animation: the camera now sweeps round in an arc as it pulls back."

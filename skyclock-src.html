@@ -1188,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.74 · 2026-12-23';
+const BUILD = '8.75 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9374,7 +9374,7 @@ const EmPage = (()=>{
    close, and a tap to play it again (the two-view interactive page of 8.69 is in git, commit 519e610).
    One view: it opens on the Sun alone, big, from straight above; pulls back at a steady ratio, bringing in each orbit
    and planet with its name (each name is gone 0.8 s after it first shows); tilts as it goes, and eases to rest looking across the
-   plane from LOOK degrees north of it, Pluto's orbit just fitting. Distances are square-rooted; mild perspective.
+   plane from LOOK degrees north of it, every body just fitting (8.75; the outer orbits may run off the page). Distances are square-rooted; mild perspective.
    The numbers to tune are the first lines below. */
 const SolPage = (()=>{
   const el = $('ssPage'), cv = $('ssCv'), g = cv.getContext('2d');
@@ -9419,9 +9419,9 @@ const SolPage = (()=>{
     const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, bot = H - sf.b - 10;
     const half = (W - sf.l - sf.r)/2 - 12, cx = sf.l + 12 + half, cy = (top + bot)/2;
     if(!orbits) build();
-    // where it ends: px per world unit so Pluto's orbit just fits, side to side (and top to bottom in a short window)
-    let mx = 0, my = 0; for(const v of orbits.pluto){ const q = project(v, LOOK, SWING); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
-    const k1 = Math.min(half/mx, (bot - top - 20)/2/my);
+    // 8.75: where it ends: px per world unit so every planet and dwarf planet fits with a little to spare (orbits may run off)
+    let mx = 0, my = 0; for(const n of BODIES){ const q = project(pos[n], LOOK, SWING); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
+    const k1 = Math.min((half - 14)/mx, (bot - top - 40)/2/my);
     const k0 = half/0.22;                                      // where it starts: close on the Sun, Mercury well outside
     lay = { W, H, cx, cy, half, k0, k1, sun0: Math.min(half, (bot - top)/2)*0.55 };
     const cw = Math.round(W*dpr), ch = Math.round(H*dpr);
@@ -9436,14 +9436,14 @@ const SolPage = (()=>{
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const at = v => { const q = project(v, e, a); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
     // each orbit and planet fades in as the frame grows to take it
-    const seen = {}; for(const n of BODIES) seen[n] = clamp01((half/k/Math.sqrt(SEMI[n]) - 0.7)/0.35);
+    const seen = {}; for(const n of BODIES) seen[n] = Math.max(clamp01((half/k/Math.sqrt(SEMI[n]) - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0);
     g.lineWidth = 0.8;
     for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(0.15*seen[n]).toFixed(3)})`; g.beginPath();
-      orbits[n].forEach((v, i) => { const q = at(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.stroke(); }
+      orbits[n].forEach((v, i) => { const q = at(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.closePath(); g.stroke(); }
     const pts = BODIES.map(n => ({ n, ...at(pos[n]), r: 0 })).sort((a, b) => a.depth - b.depth);
     // 8.73: a planet and its name arrive together, the moment the planet is on the page (and its orbit is showing)
     const fs0 = W < 500 ? 17 : 19;
-    for(const q of pts){ const n = q.n; if(names[n] || seen[n] < 0.3 || q.x < 0 || q.x > W || q.y < 48 || q.y > H) continue;
+    for(const q of pts){ const n = q.n; if(names[n] || (seen[n] < 0.3 && f < 0.9) || q.x < 6 || q.x > W - 6 || q.y < 48 || q.y > H - 6) continue;   // (late on, being on the page is enough)
       // the name: outward from the Sun, chosen once; inward if it would leave the page during its short life
       g.font = `300 ${fs0}px Oswald, sans-serif`;
       const room = 9 + g.measureText(NAME(n)).width, later = shot(ms + 500), l = project(pos[n], later.e, later.a), xs = [q.x, cx + l.x*k0*Math.pow(k1/k0, later.f)];
