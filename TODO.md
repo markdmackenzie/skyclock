@@ -116,7 +116,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ## Queued, not built (wait for Marco's go)
 ## Queue status (Dec 22)
-Nothing is left to build from this file: all 41 items are built (8.36–8.48) and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
+Items 52 on (test pass, below) are not built. Items up to 51 are built and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
 
 ## Built, waiting for Marco's device test
 - **8.36** (branch `sandbox`, commit d5c1118; not published to main): items 33, 16, 17, 1, 2.
@@ -164,6 +164,34 @@ Nothing is left to build from this file: all 41 items are built (8.36–8.48) an
   - The small Moon in the Earth–Moon "view from above" is a 192 px polar-orthographic grayscale disc (7 KB JPEG, 9.6 KB base64, `MOON_NORTH_B64`/`MoonNorth`) cut from NASA's CGI Moon Kit `lroc_color_2k.jpg` (a GitHub copy, because the sandbox could not reach NASA's asset host; checked against the existing near-side map, 0.92 correlation, brightness matched). Lit from the left (the Sun) with the old night-side tone; eclipse tint kept.
   - It turns once per orbit: longitude 0 always points at the Earth (half-degree steps).
   - **8.48** adds the south view: from the Southern Hemisphere (view from above the South Pole) the Moon is a second 192 px disc (7.7 KB JPEG) seen from below its south pole, longitude 0 to the right and east clockwise, turning once per orbit the other way round, as the orbit is drawn. Tested headless at four angles and with the location set to Sydney.
+
+### Test pass (8.36–8.61), added Dec 22: NOT BUILT
+- **52. Gradient style: remove the thin gray hand markers** (the gray hairline on each sweep's leading edge, `sweepRing`).
+- **53. Radar style: halve the opacity of the filled black circle** (read as the dark scope disc behind the rings, `radarScope` `veil`: night 0.28, twilight 0.48, day 0.62).
+
+- **54. Star info card: smaller star dot**, about the size of Neptune's dot on its card.
+- **55. Stopwatch: lock the digits in position** (they jump; `renderSw`/`frame` write plain text; use fixed digit slots as `fixedDigits` does).
+- **56. Stopwatch in landscape: laps beside the rest of the panel**, not below it (they drop off screen).
+- **57. New lap animation.** Earlier laps slide down, then the new one pops in on top, so it is clear where it came in and that older ones are going below the fold.
+- **58. Running timer/stopwatch readout on the clock screen:** lock the digits and the icons in position.
+- **59. New timer/alarm/stopwatch generic icon (lower right): nudge up** so its bottom is on the location text's baseline (far left). The alarm bell, when shown, keeps its current alignment, clapper descending.
+- **60. Timer icon, upper right of the clock face: an hourglass** that goes from full on top to full on the bottom over the timer's duration.
+- **61. Floating clock: location text and alarm icon stay vertically aligned** as they drift (check; fix if not).
+- **62. Edit alarms and edit timers: red circle with a minus, as in favorites** (the earlier trash-can idea is dropped). Cause found: `.apDelBtn` has the red circle, but `#alarmPage button{background:none}` overrides it (confirmed by computed style).
+- **63. "Alarms ring by your phone's clock" → "your device's clock"**, wherever you are. Check for other "phone" wording.
+- **64. Alarm bell (lower right) about 20% smaller.** It is 1.5x now (item 6), so about 1.2x.
+- **65. Weather download alert:** after OK, don't show it again for an hour.
+- **66. Solar System overhead view, new speed readout:** bottom-align it with the date and left-align it on the page. The smaller font is fine.
+- **67. Tracker "fade out labels" setting:** make it a toggle, left-aligned on its line.
+- **68. Dimmed pause button must pause on the first tap,** in the test bench full screen and in the Solar System tracker. Reported still failing after item 34 (8.37). Unconfirmed guess: iOS treats the first tap as hover because the controls change during the touch (see the 4.25 comment at `UI`). Check every tracker.
+- **69. Clock to test bench and back: smooth transition,** the clock squeezing up to make room for the panel, no cut to black. Today `Bench.enter`/`exit` reload the page.
+
+**Open question for Marco:** double-click on the location picker divider (resets its position). It is in the code from before the test builds; Marco isn't sure he asked for it and it isn't working for him. Fix it or remove it?
+
+### After publishing: remind Marco to test
+- The Update now link in Weather (can't be tested in the sandbox).
+- The new mixed weather icons in the weather panel.
+- The "Live weather on clock" toggle in the info panel.
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.

@@ -108,6 +108,10 @@ _Pulled in from the wish list, Dec 22:_
     **Closing behavior passed** (source only): the outside-tap closers found are the number wheel, dropdown menus and the knob long-press menu; decide whether the knob menu counts as a value menu.
     - **Decided (Marco, Dec 22):** time-lapse speed and zoom levels are not remembered after a reload. The knob's long-press menu keeps closing on an outside tap.
 
+24. **Repeat dialog: better landscape layout.** (Marco, Dec 22.)
+
+25. **ISS tracker passes (calendar) tab: better interaction.** (Marco, Dec 22.) **Define the spec before any work.** Zoom the globe, go to a very specific location (search, favorites and the rest), and drag the list of upcoming times out of the way without closing it, to use the other half of the screen. Possibly other refinements.
+
 ## Built, waiting for Marco's device test (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
 - **8.53.** Anemometer drawn at 60% of its size.
