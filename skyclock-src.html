@@ -9448,7 +9448,12 @@ const SolPage = (()=>{
     g.textBaseline = 'middle'; g.textAlign = 'left';
     const fs0 = W < 500 ? 17 : 19;
     for(const n of BODIES){ const q = pts.find(p => p.n === n);
-      if(!names[n]){ if(seen[n] < 0.85) continue; names[n] = { t: ms, k, left: q.x < cx }; }
+      if(!names[n]){ if(seen[n] < 0.85) continue;
+        // outward from the Sun, chosen once; inward where the name would run off the page when the camera comes to rest
+        g.font = `300 ${fs0}px Oswald, sans-serif`;
+        const end = cx + project(pos[n], LOOK).x*k1, room = 9 + g.measureText(NAME(n)).width*Math.max(NAME_MIN/fs0, Math.min(1, Math.sqrt(k1/k)));
+        let left = q.x < cx; if(!left && end + room > W - 4) left = true; else if(left && end - room < 4) left = false;
+        names[n] = { t: ms, k, left }; }
       const s = names[n], age = ms - s.t, a = age < NAME_IN ? age/NAME_IN : age < NAME_IN + NAME_ON ? 1 : 1 - (age - NAME_IN - NAME_ON)/NAME_OUT;
       if(a <= 0) continue;
       const z = Math.max(NAME_MIN/fs0, Math.min(1, Math.sqrt(k/s.k)));   // the orbit's size now against its size on arrival
