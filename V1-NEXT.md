@@ -75,7 +75,7 @@ _Pulled in from the wish list, Dec 22:_
    2. Answered (Dec 22): a shorter one after the first visit. The first shouldn't be long either: beautiful, elegant and efficient.
    3. Answered (Dec 22): drag up and down tilts, pinch zooms, the Sun stays centered (no panning), plus visible controls for both tilt and zoom.
    4. Answered (Dec 22): yes, the Moon alone stays on top, showing its current phase.
-   5. Earth–Moon stays not to scale? (At true scale both would be tiny.)
+   5. Answered (Dec 22): stays not to scale.
    6. Do time travel and time-lapse carry over, driving both views?
 
 12. **Replace the time-travel thumbwheels.** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
