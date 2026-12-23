@@ -53,4 +53,4 @@ _Triaged by Marco on Dec 22: everything he marked V1 moved to `V1-NEXT.md` (item
 Rainbows, halos and sundogs, aurora in the sky; red/amber night tints; terrain/horizon imagery and city night lights; tick sounds; recent places in the location picker.
 
 ## Tried, removed, now being reconsidered
-- **Sky panning / the compass scroll view.** The clock face once let you scroll left to right through the sky (the compass); it was taken out and decided against (About stopped listing it in 6.61, "not shown at present"). Marco is considering bringing it back, paired with pinch-to-zoom (post V1, see above). Not scheduled; needs definition first.
+- **Sky panning / the compass scroll view.** The clock face once let you scroll left to right through the sky (the compass); it was taken out and decided against (About stopped listing it in 6.61, "not shown at present"). Marco is considering bringing it back, paired with pinch-to-zoom (post V1, see above). Not scheduled; needs definition first. **(Marco, Dec 22: keep on the wish list: reintroduce the compass and work out the interaction model for using it.)**
