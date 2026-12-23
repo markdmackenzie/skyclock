@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.72**
+- Solar system animation: names are much briefer.
+
 **8.71**
 - Solar system animation: names shrink with their orbits, hold their place, and fade out a little more slowly.
 

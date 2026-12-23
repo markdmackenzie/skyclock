@@ -1188,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.71 · 2026-12-23';
+const BUILD = '8.72 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9373,7 +9373,7 @@ const EmPage = (()=>{
 /* 8.70: SOLAR SYSTEM — ANIMATION STUDY (V1 item 11). Only the opening move, while Marco tunes it; no controls yet except
    close, and a tap to play it again (the two-view interactive page of 8.69 is in git, commit 519e610).
    One view: it opens on the Sun alone, big, from straight above; pulls back at a steady ratio, bringing in each orbit
-   and planet with its name (each name stays 2 s, then fades); tilts as it goes, and eases to rest looking across the
+   and planet with its name (each name is gone 0.8 s after it first shows); tilts as it goes, and eases to rest looking across the
    plane from LOOK degrees north of it, Pluto's orbit just fitting. Distances are square-rooted; mild perspective.
    The numbers to tune are the first lines below. */
 const SolPage = (()=>{
@@ -9381,7 +9381,7 @@ const SolPage = (()=>{
   const MOVE = 5000, HOLD = 350;                 // ms: the Sun alone, then the camera's move
   const LOOK = 18;                               // degrees above the plane where it lands
   const TILT_FROM = 0.3;                         // share of the pull-back done before the tilt starts
-  const NAME_IN = 300, NAME_ON = 2000, NAME_OUT = 800;
+  const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500;   // ms: gone 0.8 s after it first shows
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
   const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
   const BODIES = ['mercury','venus','earth','mars','ceres','jupiter','saturn','uranus','neptune','pluto'], INNER = ['mercury','venus','earth','mars'];
@@ -9444,7 +9444,7 @@ const SolPage = (()=>{
     g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, sr*2.6, 0, Math.PI*2); g.fill();
     g.fillStyle = '#fff0b8'; g.beginPath(); g.arc(cx, cy, sr, 0, Math.PI*2); g.fill();
     pts.filter(q => q.depth >= 0).forEach(dot);
-    // names: on as the planet arrives, 2 s, off (8.71: each shrinks as its orbit does, and never moves to dodge another)
+    // names: on as the planet arrives, gone 0.8 s later (8.71: each shrinks as its orbit does, and never moves to dodge another)
     g.textBaseline = 'middle'; g.textAlign = 'left';
     const fs0 = W < 500 ? 17 : 19;
     for(const n of BODIES){ const q = pts.find(p => p.n === n);

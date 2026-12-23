@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.72",
+"items": [
+"Solar system animation: names are much briefer."
+]
+},
+{
 "build": "8.71",
 "items": [
 "Solar system animation: names shrink with their orbits, hold their place, and fade out a little more slowly."
