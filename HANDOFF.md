@@ -19,7 +19,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 - Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided; includes reintroducing the compass and its interaction model, and pinch to switch clock size).
 
 ## Next work
-- Queued, not built, waiting for his go: **to-do 75** (Galilean moons on the clock face: cut the left-to-right spread in half) and **to-do 76** (remove the subtext "Also in the info panel, above the forecast" under "Live weather on clock").
+- Nothing queued (to-dos 75 and 76 were built in 8.83). Next tracker work is the ISS tracker refactor; needs Marco’s spec.
 - After a publish, remind him of the tests in `TODO.md` ("After publishing"): the Update Now link in Weather, the mixed weather icons, the live weather on clock toggle.
 
 ## Standing rules (Marco's)
