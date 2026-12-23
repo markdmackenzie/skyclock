@@ -116,7 +116,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ## Queued, not built (wait for Marco's go)
 ## Queue status (Dec 22)
-Items 52 on (test pass, below) are not built. Items up to 51 are built and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
+All 69 items are built (8.36–8.62), with 69 only partly; see the 8.62 notes. Items up to 51 were built and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
 
 ## Built, waiting for Marco's device test
 - **8.36** (branch `sandbox`, commit d5c1118; not published to main): items 33, 16, 17, 1, 2.
@@ -165,7 +165,7 @@ Items 52 on (test pass, below) are not built. Items up to 51 are built and waiti
   - It turns once per orbit: longitude 0 always points at the Earth (half-degree steps).
   - **8.48** adds the south view: from the Southern Hemisphere (view from above the South Pole) the Moon is a second 192 px disc (7.7 KB JPEG) seen from below its south pole, longitude 0 to the right and east clockwise, turning once per orbit the other way round, as the orbit is drawn. Tested headless at four angles and with the location set to Sydney.
 
-### Test pass (8.36–8.61), added Dec 22: NOT BUILT
+### Test pass (8.36–8.61), added Dec 22: BUILT in 8.62 (69 partly)
 - **52. Gradient style: remove the thin gray hand markers** (the gray hairline on each sweep's leading edge, `sweepRing`).
 - **53. Radar style: halve the opacity of the filled black circle** (read as the dark scope disc behind the rings, `radarScope` `veil`: night 0.28, twilight 0.48, day 0.62).
 
@@ -186,12 +186,18 @@ Items 52 on (test pass, below) are not built. Items up to 51 are built and waiti
 - **68. Dimmed pause button must pause on the first tap,** in the test bench full screen and in the Solar System tracker. Reported still failing after item 34 (8.37). Unconfirmed guess: iOS treats the first tap as hover because the controls change during the touch (see the 4.25 comment at `UI`). Check every tracker.
 - **69. Clock to test bench and back: smooth transition,** the clock squeezing up to make room for the panel, no cut to black. Today `Bench.enter`/`exit` reload the page.
 
-**Open question for Marco:** double-click on the location picker divider (resets its position). It is in the code from before the test builds; Marco isn't sure he asked for it and it isn't working for him. Fix it or remove it?
+**Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
 ### After publishing: remind Marco to test
 - The Update now link in Weather (can't be tested in the sandbox).
 - The new mixed weather icons in the weather panel.
 - The "Live weather on clock" toggle in the info panel.
+
+- **8.62** (branch `sandbox`; not published to main): items 52–69, divider double-click removed. Headless checks only.
+  - **69 is partial:** the page still reloads; a picture of the clock covers the load and fades. A true squeeze-up needs the bench to open without a reload (separate build).
+  - **68:** play/pause now acts on the finger lifting; the iOS cause is still unconfirmed.
+  - **62:** same cause would have hidden the red circles in both alarm and timer edit lists. **61:** no change; both already share one baseline in the code.
+  - **Judgment calls:** the no-alarm icon shrank 20% along with the bell (64); 53 halved the scope disc, not the hub dot; the landscape stopwatch box is wider than the other tabs.
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
