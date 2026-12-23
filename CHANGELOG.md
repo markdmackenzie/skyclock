@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.99**
+- The Jupiter credit in About now uses the OPAL program’s own wording.
+
 **8.98**
 - Fuller credits in About, with font license notices.
 - A “Weather data by Open-Meteo.com” link now sits with the weather readings.

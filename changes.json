@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.99",
+    "items": [
+      "The Jupiter credit in About now uses the OPAL program’s own wording."
+    ]
+  },
+  {
     "build": "8.98",
     "items": [
       "Fuller credits in About, with font license notices.",
