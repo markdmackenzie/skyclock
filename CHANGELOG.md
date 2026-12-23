@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.93**
+- Turning live weather on or off now redraws the clock and rechecks the text color right away, so labels don’t stay faint.
+
 **8.92**
 - Solar system: one finger up or down now tilts, as in the other trackers. Two fingers zoom and move the view.
 
