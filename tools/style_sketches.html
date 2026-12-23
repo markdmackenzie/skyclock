@@ -1,13 +1,39 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clock style sketches</title>
-<style>body{margin:0;background:#0a0d14;color:#e8ebf2;font:15px system-ui,sans-serif;text-align:center}h2{font-size:15px;font-weight:500;color:#ffc93c;margin:20px 8px 6px}p{margin:0 12px 8px;color:#9aa2b4;font-size:13px}canvas{width:min(92vw,380px);aspect-ratio:1;border-radius:16px;display:block;margin:0 auto}.bar{position:sticky;top:0;background:#0a0d14;padding:8px 4px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;z-index:2}button{font:13px system-ui;color:#e8ebf2;background:#1a2030;border:1px solid #ffffff33;border-radius:9px;padding:7px 10px}button.on{background:#ffc93c;color:#111}</style></head><body>
-<div class="bar" id="skies"></div><div class="bar" style="position:static" id="cols"></div>
-<h2>Gradient</h2><canvas id="g1"></canvas><h2>Radar</h2><canvas id="rg"></canvas>
+<style>body{margin:0;background:#0a0d14;color:#e8ebf2;font:15px system-ui,sans-serif;text-align:center}h2{font-size:15px;font-weight:500;color:#ffc93c;margin:20px 8px 6px}p{margin:0 12px 8px;color:#9aa2b4;font-size:13px}canvas{width:min(92vw,380px);aspect-ratio:1;border-radius:16px;display:block;margin:0 auto}.bar{position:sticky;top:0;background:#0a0d14;padding:8px 4px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;z-index:2}button{font:13px system-ui;color:#e8ebf2;background:#1a2030;border:1px solid #ffffff33;border-radius:9px;padding:7px 10px}button.on{background:#ffc93c;color:#111}#g1{width:min(92vw,380px,50vh)}
+.ctl{max-width:380px;margin:8px auto;padding:0 12px;text-align:left;font-size:13px;color:#c8cede}
+.ctl label{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:8px;margin:6px 0}
+.ctl input{width:100%;accent-color:#ffc93c;height:30px}.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+.pal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.pal span{text-align:center;flex:1}
+.pal i{display:inline-block;width:16px;height:16px;border-radius:50%;margin:0 3px;vertical-align:-3px}
+#curve{width:100%;height:56px;aspect-ratio:auto;border-radius:8px;background:#141a28;margin:4px 0}
+.ends{display:flex;justify-content:space-between;color:#9aa2b4;font-size:12px}
+</style></head><body>
+<div class="bar" id="skies"></div>
+<h2>Gradient test bed</h2><canvas id="g1"></canvas>
+<div class="ctl">
+<div class="pal"><button id="prev" aria-label="Previous palette">&#9664;</button><span id="pname"></span><button id="next" aria-label="Next palette">&#9654;</button></div>
+<label>Start<input id="st" type="range" min="0" max="100"><output></output></label>
+<label>End<input id="en" type="range" min="0" max="100"><output></output></label>
+<label>Curve<input id="cu" type="range" min="0" max="100"><output></output></label>
+<div class="ends"><span>Linear</span><span>Exponential: fast drop, long tail</span></div>
+<canvas id="curve" width="712" height="112"></canvas>
+<div class="ends"><span>At the hand</span><span>One full turn behind</span></div>
+<div style="text-align:center;margin-top:10px"><button id="reset">Reset to 50, 3, linear</button></div>
+</div><h2>Radar</h2><div class="bar" style="position:static" id="cols"></div><canvas id="rg"></canvas>
 <script>
 const TAU=Math.PI*2, S=380, C=S/2;
 const SKIES={night:{n:'Night',stops:['#050a18','#101c3d'],veil:.28,stars:1},twilight:{n:'Twilight',stops:['#2b3f74','#8d6f8f','#f0a070'],veil:.48},
   day:{n:'Day',stops:['#3a7fc8','#a5cdec'],veil:.62},overcast:{n:'Overcast day',stops:['#8c959f','#c3c9cf'],veil:.62,clouds:1}};
 const COLS={green:'70,255,130',red:'255,70,55'};
 let sky='night', col='green';
+// palettes: [name, hour, minute, second]
+const PALS=[['Ember and lagoon','255,140,30','0,190,170','150,70,255'],['Sunset','255,94,58','255,149,0','255,45,120'],['Ocean','0,230,200','0,150,255','70,80,255'],
+['Aurora','80,255,150','0,200,220','170,90,255'],['Candy','255,90,170','90,210,255','255,215,70'],['Forest','230,180,60','90,180,90','20,140,130'],
+['Primaries','255,60,60','255,205,0','30,120,255'],['Berry','255,80,110','200,50,160','100,60,220'],['Ice','255,255,255','150,215,255','60,140,230'],['Gold and ink','255,201,60','255,240,200','60,90,200']];
+const DEF={st:50,en:3,cu:0,pal:0};
+let cfg={...DEF}; try{ Object.assign(cfg,JSON.parse(localStorage.getItem('gradBed')||'{}')); }catch(e){}
+/** strength u of the way round behind the hand (0 = at the hand, 1 = a full turn) */
+function strength(u){ const c=cfg.cu/100, ex=(Math.exp(-5*u)-Math.exp(-5))/(1-Math.exp(-5)), f=(1-c)*(1-u)+c*ex; return (cfg.en+(cfg.st-cfg.en)*f)/100; }
 const cv={}; for(const id of ['g1','rg']){ const c=document.getElementById(id); c.width=c.height=S*2; cv[id]=c.getContext('2d'); cv[id].scale(2,2); }
 function paintSky(g){ const k=SKIES[sky], bg=g.createLinearGradient(0,0,0,S); k.stops.forEach((c,i)=>bg.addColorStop(i/(k.stops.length-1),c)); g.fillStyle=bg; g.fillRect(0,0,S,S);
   if(k.stars) for(let i=0;i<90;i++){ g.fillStyle=`rgba(255,255,255,${.3+(i%7)/10})`; g.fillRect((i*137.5)%S,(i*89.3+i*i*7.1)%S,1.4,1.4); }
@@ -18,8 +44,9 @@ function line(g,a,len,w,c){ g.strokeStyle=c; g.lineWidth=w; g.lineCap='round'; g
 function gradient(g,t){
   paintSky(g); const a=hands(t);
   // rings, so no disc stacks on another; strongest (50%) just behind each hand, down to 3% just ahead
-  for(const [an,r,r0,c] of [[a.s,176,138,'150,70,255'],[a.m,138,94,'0,190,170'],[a.h,94,0,'255,140,30']]){
-    const cg=g.createConicGradient(an,C,C); cg.addColorStop(0,`rgba(${c},.03)`); cg.addColorStop(1,`rgba(${c},.5)`); g.fillStyle=cg;
+  const P=PALS[cfg.pal];
+  for(const [an,r,r0,c] of [[a.s,176,138,P[3]],[a.m,138,94,P[2]],[a.h,94,0,P[1]]]){
+    const cg=g.createConicGradient(an,C,C); for(let i=0;i<=48;i++) cg.addColorStop(i/48,`rgba(${c},${strength(1-i/48).toFixed(3)})`); g.fillStyle=cg;
     g.beginPath(); g.arc(C,C,r,0,TAU); if(r0) g.arc(C,C,r0,0,TAU,true); g.fill(); }
   g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=5;
   line(g,a.h,94,9,'#fff'); line(g,a.m,138,5,'#fff'); line(g,a.s,176,1.6,'#fff');
@@ -57,6 +84,20 @@ function bar(id,map,get,set){ const el=document.getElementById(id); for(const k 
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===get())); mark(); }
 bar('skies',Object.fromEntries(Object.entries(SKIES).map(([k,v])=>[k,v.n])),()=>sky,k=>sky=k);
 bar('cols',{green:'Green radar',red:'Red radar'},()=>col,k=>col=k);
+function ui(){
+  const P=PALS[cfg.pal];
+  document.getElementById('pname').innerHTML=`${cfg.pal+1} of ${PALS.length}: ${P[0]}<br>`+P.slice(1).map(c=>`<i style="background:rgb(${c})"></i>`).join('');
+  for(const [id,unit] of [['st','%'],['en','%'],['cu','%']]){ const el=document.getElementById(id); el.value=cfg[id]; el.nextElementSibling.textContent=cfg[id]+unit; }
+  const g=document.getElementById('curve').getContext('2d'); g.clearRect(0,0,712,112); g.strokeStyle='#ffc93c'; g.lineWidth=3; g.beginPath();
+  for(let x=0;x<=712;x+=4) g[x?'lineTo':'moveTo'](x,108-104*strength(x/712)); g.stroke();
+  try{ localStorage.setItem('gradBed',JSON.stringify(cfg)); }catch(e){}
+}
+for(const id of ['st','en','cu']) document.getElementById(id).oninput=e=>{ cfg[id]=+e.target.value; ui(); };
+document.getElementById('prev').onclick=()=>{ cfg.pal=(cfg.pal+PALS.length-1)%PALS.length; ui(); };
+document.getElementById('next').onclick=()=>{ cfg.pal=(cfg.pal+1)%PALS.length; ui(); };
+document.getElementById('reset').onclick=()=>{ Object.assign(cfg,{st:DEF.st,en:DEF.en,cu:DEF.cu}); ui(); };
+if(!(cfg.pal>=0&&cfg.pal<PALS.length)) cfg.pal=0;
+ui();
 window.shot=(k,t)=>{ sky=k; draw(t); return [document.getElementById('g1').toDataURL(),document.getElementById('rg').toDataURL()]; };
 (function loop(){ if(!location.hash) { draw(now()); requestAnimationFrame(loop); } })();
 </script></body></html>
