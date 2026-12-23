@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.71**
+- Solar system animation: names shrink with their orbits, hold their place, and fade out a little more slowly.
+
 **8.70**
 - Solar system (work in progress): a new opening animation, from the Sun out to Pluto. Tap to replay. Controls come later.
 

@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.71",
+    "items": [
+      "Solar system animation: names shrink with their orbits, hold their place, and fade out a little more slowly."
+    ]
+  },
+  {
     "build": "8.70",
     "items": [
       "Solar system (work in progress): a new opening animation, from the Sun out to Pluto. Tap to replay. Controls come later."
