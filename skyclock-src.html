@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.91 · 2026-12-23';
+const BUILD = '8.92 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9803,7 +9803,7 @@ const EmPage = (()=>{
    swinging round and tilting, each planet arriving with its name (gone 0.8 s later), and rests looking across the plane
    from LOOK degrees north of it with every body in view. A tap skips to the end, names showing, then fading together.
    THEN IT'S YOURS (8.76): zoom (+ / −, pinch, wheel) from Pluto's whole orbit in to Mercury's; tilt from the side view
-   (0°) to overhead (90°) (the two buttons, two fingers up or down, or Ctrl / right drag); pan (drag) with a map inset
+   (0°) to overhead (90°) (the two buttons or one finger up or down); pan (two fingers) with a map inset
    in the corner; reset. A tap shows the names that fit comfortably, then they fade; the tag button keeps them up.
    Distances are square-rooted; mild perspective. The numbers to tune are the first lines below. */
 const SolPage = (()=>{
@@ -10003,8 +10003,9 @@ const SolPage = (()=>{
   const running = ()=> !live || tc.playing || !!anim || busyUI || !!held;
   let raf = 0; const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); if(running()) kick(); }); };
 
-  /* ── touch and mouse: a tap shows the names; drag pans; pinch zooms; two fingers up or down, or Ctrl / right drag,
-        tilt; the wheel zooms; the buttons step (hold one to keep going) ── */
+  /* ── touch and mouse: a tap shows the names; one finger up or down tilts, as in the other trackers; two fingers pinch
+        to zoom and move together to pan. Mouse: drag tilts; right, Ctrl or Shift drag pans; the wheel zooms. The buttons
+        step (hold one to keep going) ── */
   const ptrs = new Map(); let gest = null, held = null;
   const inSq = (b, x, y) => b && x >= b.x && x <= b.x + b.s && y >= b.y && y <= b.y + b.s;
   const onButton = (x, y) => Object.keys(hits).find(k => Math.abs(x - hits[k].x) <= hits[k].r && Math.abs(y - hits[k].y) <= hits[k].r);
@@ -10024,35 +10025,32 @@ const SolPage = (()=>{
     const x = e.clientX, y = e.clientY; ptrs.set(e.pointerId, { x, y });
     try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     anim = null;
-    if(ptrs.size === 2){ stopHold(); const p = pair(); gest = { two: true, mode: null, start: p, last: p }; }
+    if(ptrs.size === 2){ stopHold(); const p = pair(); gest = { two: true, last: p }; }
     else if(ptrs.size === 1){
       const key = onButton(x, y);
       if(key){ gest = { key }; if(key !== 'names' && key !== 'reset') startHold(key); }
       else if(inSq(inset, x, y)){ gest = { map: true }; insetTo(x, y); }
-      else gest = { x, y, lx: x, ly: y, moved: false, tilt: e.button === 2 || e.ctrlKey || e.metaKey }; }
+      else gest = { x, y, lx: x, ly: y, moved: false, pan: e.button === 2 || e.ctrlKey || e.metaKey || e.shiftKey }; }
     wake(); });
   cv.addEventListener('pointermove', e => { const q = ptrs.get(e.pointerId); if(!q || !gest) return; q.x = e.clientX; q.y = e.clientY;
     if(gest.key) return;
     if(gest.map){ if(inset) insetTo(e.clientX, e.clientY); kick(); return; }
-    if(gest.two){ if(ptrs.size < 2) return; const p = pair(), s0 = gest.start;
-      // decide once what the two fingers mean: moving together up or down is a tilt, anything else a pinch
-      if(!gest.mode){ const spread = Math.abs(p.d - s0.d), dy = Math.abs(p.y - s0.y), dx = Math.abs(p.x - s0.x);
-        if(Math.max(spread, dy, dx) < 14) return; gest.mode = dy > spread*1.5 && dy > dx ? 'tilt' : 'pinch'; }
-      const l = gest.last;
-      if(gest.mode === 'tilt') tiltBy(p.y - l.y);
-      else { zoomTo(zoom + Math.log(p.d/l.d), p.x, p.y); const m = onPlane(p.x - l.x, p.y - l.y, kAt(zoom)); pan = clampPan([pan[0] - m[0], pan[1] - m[1]], zoom); }
+    if(gest.done) return;
+    if(gest.two){ if(ptrs.size < 2) return; const p = pair(), l = gest.last;
+      zoomTo(zoom + Math.log(p.d/l.d), p.x, p.y); const m = onPlane(p.x - l.x, p.y - l.y, kAt(zoom)); pan = clampPan([pan[0] - m[0], pan[1] - m[1]], zoom);
       gest.last = p; kick(); return; }
     if(!gest.moved && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < TAP_SLOP) return;
     gest.moved = true;
-    if(gest.tilt) tiltBy(e.clientY - gest.ly);
-    else { const m = onPlane(e.clientX - gest.lx, e.clientY - gest.ly, kAt(zoom)); pan = clampPan([pan[0] - m[0], pan[1] - m[1]], zoom); cv.style.cursor = 'grabbing'; }
+    if(gest.pan){ const m = onPlane(e.clientX - gest.lx, e.clientY - gest.ly, kAt(zoom)); pan = clampPan([pan[0] - m[0], pan[1] - m[1]], zoom); }
+    else tiltBy(e.clientY - gest.ly);
+    cv.style.cursor = 'grabbing';
     gest.lx = e.clientX; gest.ly = e.clientY; wake(); });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
-    if(ptrs.size === 0){ gest = null; cv.style.cursor = ''; } else if(gs && gs.two){ const [p] = [...ptrs.values()]; gest = { x: p.x, y: p.y, lx: p.x, ly: p.y, moved: true }; }
+    if(ptrs.size === 0){ gest = null; cv.style.cursor = ''; } else if(gs && gs.two) gest = { done: true, moved: true };
     wake();
-    if(e.type !== 'pointerup' || !gs || gs.two || gs.map) return;
+    if(e.type !== 'pointerup' || !gs || gs.two || gs.done || gs.map) return;
     if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
-    else if(!gs.moved && !gs.tilt) ui.showNames(); };
+    else if(!gs.moved && !gs.pan) ui.showNames(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return; const x = e.clientX, y = e.clientY;

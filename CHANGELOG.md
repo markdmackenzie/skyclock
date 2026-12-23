@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.92**
+- Solar system: one finger up or down now tilts, as in the other trackers. Two fingers zoom and move the view.
+
 **8.91**
 - Jupiter’s moons and Earth and Moon now say “Not to scale” in the heading, as the Solar system does.
 

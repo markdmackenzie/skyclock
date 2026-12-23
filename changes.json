@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.92",
+    "items": [
+      "Solar system: one finger up or down now tilts, as in the other trackers. Two fingers zoom and move the view."
+    ]
+  },
+  {
     "build": "8.91",
     "items": [
       "Jupiter’s moons and Earth and Moon now say “Not to scale” in the heading, as the Solar system does."
