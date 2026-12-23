@@ -198,6 +198,10 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **76. (to do, Marco, Dec 22, about 10:27 p.m.; not built)** Settings, "Live weather on clock": remove the added subtext "Also in the info panel, above the forecast" (and the like). Not needed.
 
+- **77. (to do, Marco, Dec 23; not built; hold for one batch with his other Solar System feedback)** Solar System: orbit paths a tiny bit dimmer.
+
+- **78. (to do, Marco, Dec 23; not built; same batch)** Solar System: fade the map inset off during time travel (read as: while the time-lapse plays).
+
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
 **Published:** 8.36–8.65 went to main on Dec 22, about 10 p.m. 8.66–8.67 went to main about 10:12 p.m. (the "not published to main" notes below are from before that). What's new now carries 40 builds' notes (was 20).
