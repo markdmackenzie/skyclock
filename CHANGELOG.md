@@ -4,6 +4,16 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.62**
+- Stopwatch and timers: digits and icons hold still. In landscape the laps sit beside the time, and a new lap slides the others down.
+- A running timer’s icon is now an hourglass that empties as it counts down.
+- The lower-right alarm bell is about 20% smaller, and the no-alarm icon sits on the same baseline as the place name.
+- Editing alarms or timers shows red delete circles, as favorites do.
+- Gradient style: no gray hand lines. Radar style: a lighter scope. Star cards: a smaller star dot.
+- Trackers: the pause button pauses on the first tap, a new speed shows at the left of the date row, and “Fade out labels” is a switch.
+- Test bench: no cut to black on the way in or out.
+- The weather notice stays away for an hour after OK. Location picker: double-clicking the divider no longer resets it.
+
 **8.61**
 - Two new clock styles: Gradient, three sweeps of color that change with the light, and Radar, a scope with a five-second sweep.
 - Pebble and Statement are put away for now.
