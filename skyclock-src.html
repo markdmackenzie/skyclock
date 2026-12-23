@@ -1186,7 +1186,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.65 · 2026-12-22';
+const BUILD = '8.66 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7118,7 +7118,7 @@ function drawPlane(g,X,Y,size,yaw,elev,strobe){
       g.restore();
     },
     /** from the long-press menu (and tests) */
-    trigger(away, rtl){ const w = State.wall; start(w.s, Settings.secondHand !== 'off' ? L.R/100 : 0, away, rtl); },
+    trigger(away, rtl){ const w = State.wall; start(w.s, Settings.secondHand !== 'off' && ClockStyles.shownId === 'aviator' ? L.R/100 : 0, away, rtl); },
     get flight(){ return f; }
   };
 })();
@@ -11225,7 +11225,6 @@ const KnobMenu = (()=>{
   function open(){
     const r = canvas.getBoundingClientRect(), x = r.left + L.cx;
     const fb = menu.querySelector('[data-a="frost"]'); if(fb) fb.style.display = ClockStyles.digitalBox ? '' : 'none';   // 4.99: frost is on digital faces only
-    const ab = menu.querySelector('[data-a="airplane"]'); if(ab) ab.style.display = ClockStyles.current && ClockStyles.current.id === 'aviator' ? '' : 'none';   // 8.54
     menu.querySelector('[data-benchlabel]').textContent = BENCH ? 'Exit test bench' : 'Test bench';
     menu.classList.add('open'); opened = true; menu.scrollTop = 0;
     const w = menu.offsetWidth, h = menu.offsetHeight;                 // (at most 80 % of the window; it scrolls past that)
@@ -12045,6 +12044,9 @@ const Whimsy = (()=>{
     if(on) ufoSchedule(st);
     drawUfo();
     drawSunburst(st); drawNoonburst();
+    // 8.66: Airplane is in the menu on every face. The Aviator draws its own airliner (round its dial, the second-hand jet
+    // waiting for it); on any other face it flies here, over the clock. The quarter-hour flights stay the Aviator's.
+    if(CruisePlane.flight && ClockStyles.shownId !== 'aviator'){ CruisePlane.step(st.wall, 0); CruisePlane.draw(ctx, false, NightDim.dial); CruisePlane.draw(ctx, true, NightDim.dial); }
     ctx.restore();
     if(bird || ufo || FW.active || sunburst || noonburst) Render.mark(60);   // 4.89
   }
