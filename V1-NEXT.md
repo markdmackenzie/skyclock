@@ -73,7 +73,7 @@ _Pulled in from the wish list, Dec 22:_
    **Open questions for Marco:**
    1. Answered (Dec 22): any touch skips the animation to its end.
    2. Answered (Dec 22): a shorter one after the first visit. The first shouldn't be long either: beautiful, elegant and efficient.
-   3. Phone gestures: drag up and down to tilt, pinch to zoom? Visible controls too? Drop panning so the Sun stays centered?
+   3. Answered (Dec 22): drag up and down tilts, pinch zooms, the Sun stays centered (no panning), plus visible controls for both tilt and zoom.
    4. Earth–Moon: does the isolated Moon stay on top afterward, showing the current phase?
    5. Earth–Moon stays not to scale? (At true scale both would be tiny.)
    6. Do time travel and time-lapse carry over, driving both views?
