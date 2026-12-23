@@ -1,6 +1,6 @@
 # Sky Clock — Handoff
 
-_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 22, 2026, 7:45 p.m. Pacific, by the chat that built 8.62 (evening)._
+_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 22, 2026, 7:45 p.m. Pacific, by the chat that built 8.63 (evening)._
 
 ## What this is
 Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~13.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.35** from `main`. **Nothing newer is published, on purpose.**
@@ -8,8 +8,8 @@ Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzi
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 22, evening)
-- Branch `sandbox` is at **build 8.62** (to-dos 52–69 from the first test notes; 69 partial), on the sandbox page. `main` holds the docs and still serves **8.35**. Keep the branches in sync by merging **main into sandbox**.
-- **Now: Marco is testing** 8.36–8.62 and was given a checklist for 8.62. He sends more to-dos as he goes. After publishing, remind him of the tests listed in `TODO.md`.
+- Branch `sandbox` is at **build 8.63** (to-dos 52–74 from the first test notes). **Next after 8.63 is stable: to-do 69** (open and close the test bench without a page reload), in its own build, on his go, on the sandbox page. `main` holds the docs and still serves **8.35**. Keep the branches in sync by merging **main into sandbox**.
+- **Now: Marco is testing** 8.36–8.63. He sends more to-dos as he goes. After publishing, remind him of the tests listed in `TODO.md`.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 (info panel shows orbit data age and warns after 7 days; "here" wording in offline location search remains), 23 (only "Primary colours" in the Bauhaus note). Not built: 1, 6 (audited; date, time and speed dials still show the resize arrow), 8, 10, 11 (spec questions all answered), 15, 16, 17, 18, 19, 20 (changes not defined), 21.
 - **Waiting on Marco:** the test pass; review of `ABOUT-DRAFT.md`.
 - **Open uncertainty (8.44):** in portrait the clock sat ~30 pt low on his iPhone in the live build. The fix centers on the full screen; cause never confirmed. If still low, add an on-screen readout of `innerHeight`, `clientHeight`, `screen.height`.
@@ -40,7 +40,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798002370-c0b6`** (build 8.62). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1798003519-5403`** (build 8.63). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.

@@ -116,7 +116,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ## Queued, not built (wait for Marco's go)
 ## Queue status (Dec 22)
-All 69 items are built (8.36–8.62), with 69 only partly; see the 8.62 notes. Items up to 51 were built and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
+Items up to 74 are built (8.36–8.63), except 69, which still fails; see the 8.62 notes. Items up to 51 were built and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
 
 ## Built, waiting for Marco's device test
 - **8.36** (branch `sandbox`, commit d5c1118; not published to main): items 33, 16, 17, 1, 2.
@@ -186,13 +186,13 @@ All 69 items are built (8.36–8.62), with 69 only partly; see the 8.62 notes. I
 - **68. Dimmed pause button must pause on the first tap,** in the test bench full screen and in the Solar System tracker. Reported still failing after item 34 (8.37). Unconfirmed guess: iOS treats the first tap as hover because the controls change during the touch (see the 4.25 comment at `UI`). Check every tracker.
 - **69. Clock to test bench and back: smooth transition,** the clock squeezing up to make room for the panel, no cut to black. Today `Bench.enter`/`exit` reload the page.
 
-- **70. Alarm list in landscape with exactly 3 alarms: show there is more below.** Lay it out as with 4 or more: the first three rows, then a good part of the next item (here the Add alarm button), so it's clear the list scrolls. (Added Dec 22, not built. See the `rows[3]` height code in the alarm list.)
+- **70. Alarm list in landscape with exactly 3 alarms: show there is more below.** Lay it out as with 4 or more: the first three rows, then a good part of the next item (here the Add alarm button), so it's clear the list scrolls. (Added Dec 22. Built in 8.63.)
 
-- **71. Timer hourglass: restyle as a board-game sand timer** (like Boggle's). Two glass tubes of even width, straight sides, curved top and bottom, joined in the middle. As simple as possible at that size. Still empties top to bottom. (Not built.)
-- **72. Timer hourglass goes to the right of the digits,** as the alarm bell does. (Not built.)
-- **73. Solar System time-lapse speed: lock the digits** as the speed changes with zoom. (Not built.)
-- **74. "Fade out labels" switch: to the right of the text** (8.62 put it on the left). The line stays left-aligned. (Not built.)
-- **69 again (reported after 8.62):** still a black flash and an ugly redraw going to and from the test bench. Covering the reload with a picture is not enough; open and close the bench without reloading the page. (Not built.)
+- **71. Timer hourglass: restyle as a board-game sand timer** (like Boggle's). Two glass tubes of even width, straight sides, curved top and bottom, joined in the middle. As simple as possible at that size. Still empties top to bottom. (Built in 8.63.)
+- **72. Timer hourglass goes to the right of the digits,** as the alarm bell does. (Built in 8.63.)
+- **73. Solar System time-lapse speed: lock the digits** as the speed changes with zoom. (Built in 8.63.)
+- **74. "Fade out labels" switch: to the right of the text** (8.62 put it on the left). The line stays left-aligned. (Built in 8.63.)
+- **69 again (reported after 8.62):** still a black flash and an ugly redraw going to and from the test bench. Covering the reload with a picture is not enough; open and close the bench without reloading the page. (Not built. Marco: do it after 8.63 is stable.)
 
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
@@ -206,6 +206,9 @@ All 69 items are built (8.36–8.62), with 69 only partly; see the 8.62 notes. I
   - **68:** play/pause now acts on the finger lifting; the iOS cause is still unconfirmed.
   - **62:** same cause would have hidden the red circles in both alarm and timer edit lists. **61:** no change; both already share one baseline in the code.
   - **Judgment calls:** the no-alarm icon shrank 20% along with the bell (64); 53 halved the scope disc, not the hub dot; the landscape stopwatch box is wider than the other tabs.
+
+- **8.63** (branch `sandbox`; not published to main): items 70–74. Headless checks only.
+  - **70:** with the screen-lock warning showing (Keep screen awake off), the list is taller than the space and is cut higher up, so the button isn't what peeks.
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
