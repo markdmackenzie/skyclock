@@ -194,9 +194,9 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 - **74. "Fade out labels" switch: to the right of the text** (8.62 put it on the left). The line stays left-aligned. (Built in 8.63.)
 - **69 again (reported after 8.62):** still a black flash and an ugly redraw going to and from the test bench. Covering the reload with a picture is not enough; open and close the bench without reloading the page. (Not built. Marco: do it after 8.63 is stable.)
 
-- **75. (to do, Marco, Dec 22, about 10:05 p.m.; not built)** Galilean moons on the clock face: compress their left-to-right spread. Cut the range in half, so the moons sit much closer to Jupiter.
+- **75. (BUILT in 8.83, sandbox, Dec 23; waiting for Marco’s device test)** Galilean moons on the clock face: compress their left-to-right spread. Cut the range in half, so the moons sit much closer to Jupiter.
 
-- **76. (to do, Marco, Dec 22, about 10:27 p.m.; not built)** Settings, "Live weather on clock": remove the added subtext "Also in the info panel, above the forecast" (and the like). Not needed.
+- **76. (BUILT in 8.83, sandbox, Dec 23; waiting for Marco’s device test)** Settings, "Live weather on clock": remove the added subtext "Also in the info panel, above the forecast" (and the like). Not needed.
 
 - **77. (BUILT in 8.77, sandbox, Dec 23; waiting for Marco’s device test)** Solar System: orbit paths a tiny bit dimmer.
 
@@ -258,4 +258,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **89. (BUILT in 8.82, sandbox, Dec 23; waiting for Marco’s device test)** Solar System and Jupiter's moons: hide the orbit paths within 5% of edge-on. Read as: tilt of 4.5 degrees or less (5% of the 0-90 range). Proposed: fade them out over a couple of degrees rather than snap.
 - **90. (BUILT in 8.82, sandbox, Dec 23; waiting for Marco’s device test)** Jupiter's moons: the Sun's glow at the foot of the page recedes as the tilt goes from overhead (90) to edge-on (0): only a tiny bit left near edge-on, none at all edge-on.
 - **91. (BUILT in 8.82, sandbox, Dec 23; waiting for Marco’s device test)** Jupiter's moons tracker: Jupiter a solid color, no bands ("too cartoonish"). Assumed: the Red Spot goes too; moon shadows and Jupiter's shadow stay; Jupiter elsewhere (sky, cards) unchanged.
-- **92. (to do, Marco, Dec 23; not built)** Trackers, within 8% of edge-on (read as 7.2 degrees or less): when names are showing, show ALL of them, each centered below its own planet or moon, on its own row further down where needed so none collide. Assumed: both Jupiter's moons and Solar System; only when names are up; names ease into place (no jumps).
+- **92. (BUILT in 8.83, sandbox, Dec 23; waiting for Marco’s device test)** Trackers, within 8% of edge-on (read as 7.2 degrees or less): when names are showing, show ALL of them, each centered below its own planet or moon, on its own row further down where needed so none collide. Assumed: both Jupiter's moons and Solar System; only when names are up; names ease into place (no jumps).
