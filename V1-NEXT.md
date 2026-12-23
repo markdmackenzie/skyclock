@@ -67,6 +67,10 @@ _Pulled in from the wish list, Dec 22:_
 19. **Data export** for exact Dec 10 prompt and word counts.
 
 20. **ISS tracker: landscape layout tweak.** Marco wants to adjust it; the changes are not yet defined. (Added Dec 22.)
+21. **Tap targets (audit, Dec 22).** Phone-size headless check (390×844, portrait; HTML controls only, not canvas-drawn ones or landscape) against Apple's 44×44 pt guide: close X and heart 32×28; play and full-screen 34×32 or 34×34; test bench chips about 28 tall, toggles 20; alarm day buttons 17 tall; alarm switches 30 tall. Proposal: enlarge the touch area without changing the look, alarm day buttons first; design to-do 46 to 44 pt.
+22. **Offline and failed data (audit, Dec 22, source only).** Weather, About and History show a message. Gap: ISS orbit data falls back to saved or built-in elements with no note found, so passes could be wrong when stale. Small: location search offline says "(online search unavailable here)"; "here" reads oddly.
+23. **Saved settings and wording (audit, Dec 22, source only).** Most choices are saved. No saved key found for time-lapse speed or zoom levels (may be intended; Marco to say). One British spelling in a style note, "Primary colours, geometric" (not seen displayed). "click" appears only in desktop location help.
+    **Closing behavior passed** (source only): the outside-tap closers found are the number wheel, dropdown menus and the knob long-press menu; decide whether the knob menu counts as a value menu.
 
 ## Built, waiting for Marco's device test (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
