@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.94",
+"items": [
+"Text on a bright sky no longer turns faint if the clock gets a blank reading of the sky; it keeps its color and reads again."
+]
+},
+{
 "build": "8.93",
 "items": [
 "Turning live weather on or off now redraws the clock and rechecks the text color right away, so labels don’t stay faint."
