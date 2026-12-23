@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.77**
+- Solar system: fainter orbits; names show wherever they fit; after the opening the controls fade in, stay 5 seconds and fade out, and the map fades with them.
+- Tracker pages no longer outline the close button after a tap.
+
 **8.76**
 - Solar system: zoom, tilt and pan after the opening move, with a map inset. Tap to skip the opening or to show names; the tag button keeps names up.
 - Time travel is back on the Solar system page.

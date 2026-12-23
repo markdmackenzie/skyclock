@@ -1188,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.76 · 2026-12-23';
+const BUILD = '8.77 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8925,6 +8925,10 @@ const TimeCtl = (()=>{
     innerWidth/innerHeight when 'resize' fires, which left a tracker's canvas 844 px wide in a 390 px portrait page:
     Safari then shifted the whole page and every tap landed in the wrong place (dead until turned back) */
 const pageW = ()=> document.documentElement.clientWidth || innerWidth, pageH = ()=> document.documentElement.clientHeight || innerHeight;
+/* 8.77: a page takes the focus as it opens — its × for a keyboard, the page itself after a tap or click (no focus ring) */
+let lastInputKey = false;
+addEventListener('keydown', ()=>{ lastInputKey = true; }, true);
+addEventListener('pointerdown', ()=>{ lastInputKey = false; }, true);
 function makePage(o){
   let isOpen = false, raf = 0, last = 0, tick = 0;
   const frame = force => { try{ o.draw(force); }catch(e){ Diag.log('page', e); } last = Date.now(); };
@@ -8935,10 +8939,11 @@ function makePage(o){
   setInterval(()=>{ if(isOpen && !document.hidden && performance.now() - tick > 2000){ Diag.log('watchdog', 'page loop stopped — restarted'); restart(); } }, 1000);
   let back = null;                                                     // 7.33: where focus was, to give it back on close
   o.el.setAttribute('aria-modal', 'true');
+  o.el.tabIndex = -1; o.el.style.outline = 'none';
   function open(){ if(isOpen) return; isOpen = true; o.el.classList.add('open'); StatusBarTone.dark(true);
     back = document.activeElement; o.onOpen && o.onOpen(); o.layout(); o.ready && o.ready(); frame(true); loop();
     try{ BodyPopup.close && BodyPopup.close(); }catch(_){}
-    try{ o.closeBtn.focus({ preventScroll: true }); }catch(_){} }
+    try{ (lastInputKey ? o.closeBtn : o.el).focus({ preventScroll: true }); }catch(_){} }
   function close(){ if(!isOpen) return; isOpen = false; o.el.classList.remove('open'); cancelAnimationFrame(raf); StatusBarTone.dark(false);
     try{ let f = back;                                                 // the panel may have rebuilt it meanwhile: its successor
       if(f && !f.isConnected && f.classList && f.classList.length) f = document.querySelector('.' + [...f.classList].join('.'));
@@ -9393,8 +9398,8 @@ const SolPage = (()=>{
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
   const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800;     // ms: names asked for with a tap
-  const ROOM = 60;                               // px: a name only once its orbit is at least this big on the page
   const WAKE_MS = 3000;                          // controls fade after this long left alone
+  const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;   // ms: after the opening move, the controls' first showing
   const TILT_STEP = 15, ZOOM_STEP = Math.log(1.5);
   const BODIES = ['mercury','venus','earth','mars','ceres','jupiter','saturn','uranus','neptune','pluto'], INNER = ['mercury','venus','earth','mars'];
   const PERIOD = { mercury:87.97, venus:224.7, earth:365.256, mars:686.98, ceres:1681.6, jupiter:4332.6, saturn:10759, uranus:30687, neptune:60190, pluto:90560 };
@@ -9416,6 +9421,7 @@ const SolPage = (()=>{
   // after the opening move: zoom (log of the scale against where it landed), tilt, the point of the plane in the middle
   let zoom = 0, tilt = LOOK, pan = [0, 0], anim = null, live = false;
   let pinned = Store.get('ssNames', false) === true, tapT = -1e9, wakeT = -1e9, ctrlA = 0, lastT = 0, wakeTO = 0, busyUI = false, lastPaint = 0;
+  let intro = null, introTOs = [];               // when the controls first come in (null once you've touched something)
   const fit = new Map();                         // the names' own state once it's yours: side and fade
   const tc = TimeCtl.make(el, ()=>{ draw(); kick(); }, { units: SpeedCtl.LONG_UNITS, dateOnly: true });
   tc.useSpeed('ssMain');
@@ -9478,10 +9484,12 @@ const SolPage = (()=>{
 
   /* ── the opening move, and after it ── */
   const END = HOLD + MOVE;
-  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; zoom = 0; tilt = LOOK; pan = [0, 0]; anim = null; tapT = wakeT = -1e9; ctrlA = 0; tc.el.style.visibility = 'hidden'; kick(); }
-  function land(){ if(live) return; live = true; tc.el.style.visibility = ''; wake(); }
-  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; for(const n of BODIES) names[n] = { t: -1e9, k: lay.k1, left: false }; tapT = performance.now(); land(); }
-  function wake(){ wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
+  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; zoom = 0; tilt = LOOK; pan = [0, 0]; anim = null; tapT = wakeT = -1e9; ctrlA = 0; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
+  function endIntro(){ intro = null; introTOs.forEach(clearTimeout); introTOs = []; }
+  function land(wait = INTRO_WAIT){ if(live) return; live = true; endIntro(); intro = performance.now() + wait;
+    introTOs = [wait, wait + INTRO_IN + INTRO_ON].map(d => setTimeout(kick, d + 30)); kick(); }
+  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; for(const n of BODIES) names[n] = { t: -1e9, k: lay.k1, left: false }; tapT = performance.now(); land(0); }
+  function wake(){ endIntro(); wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
   function showNames(){ const now = performance.now(), age = now - tapT;   // (already up: just hold them longer)
     tapT = age < TAP_IN + TAP_ON + TAP_OUT ? now - TAP_IN : now; setTimeout(kick, TAP_IN + TAP_ON + 20); wake(); }
   function namesA(now){ if(pinned) return 1; const a = now - tapT;
@@ -9521,17 +9529,17 @@ const SolPage = (()=>{
     g.restore();
   }
 
-  /** the names once it's yours: outermost first, each only where its orbit is big enough and a spot beside it is clear
+  /** the names once it's yours: outermost first, each only where a spot beside it is clear
       of the other bodies, names and controls. A name keeps its spot while that stays clear; fades as it comes and goes */
   function liveNames(pts, sun, k, all, dt){
     const fs = lay.W < 500 ? 14 : 15; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-    const placed = pts.map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: sun.x - sun.r - 2, y: sun.y - sun.r - 2, w: 2*sun.r + 4, h: 2*sun.r + 4 }], ctrlA > 0.05 ? boxes() : inset ? [boxes()[2]] : []);
+    const placed = pts.map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: sun.x - sun.r - 2, y: sun.y - sun.r - 2, w: 2*sun.r + 4, h: 2*sun.r + 4 }], ctrlA > 0.05 ? boxes() : []);
     for(const n of BODIES.slice().reverse()){
       const q = pts.find(p => p.n === n), w = g.measureText(NAME(n)).width;
       let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0 });
       const box = v => { const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : [q.x - w/2, q.y + 15]; return { x, y: y - fs*0.65, w, h: fs*1.3 }; };
       const clear = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot && !placed.some(p => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
-      let ok = Math.sqrt(SEMI[n])*k >= ROOM && q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
+      let ok = q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
       if(ok && (st.side == null || st.a <= 0 || !clear(box(st.side)))){ const out = q.x >= sun.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); if(v == null) ok = false; else st.side = v; }
       if(ok) placed.push(box(st.side));
       const want = ok ? 1 : 0; st.a = want > st.a ? Math.min(1, st.a + dt/TAP_IN) : Math.max(0, st.a - dt/TAP_IN);
@@ -9556,7 +9564,7 @@ const SolPage = (()=>{
     // each orbit and planet fades in as the frame grows to take it
     const seen = {}; for(const n of BODIES) seen[n] = live ? 1 : Math.max(clamp01((half/k/Math.sqrt(SEMI[n]) - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0);
     g.lineWidth = 0.8;
-    for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(0.15*seen[n]).toFixed(3)})`; g.beginPath();
+    for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(0.12*seen[n]).toFixed(3)})`; g.beginPath();
       orbits[n].forEach((v, i) => { const q = at(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.closePath(); g.stroke(); }
     const pts = BODIES.map(n => ({ n, ...at(pos[n]) })).sort((p, q) => p.depth - q.depth);
     // a planet and its name arrive together, the moment the planet is on the page (and its orbit is showing)
@@ -9588,9 +9596,13 @@ const SolPage = (()=>{
       g.fillText(NAME(q.n), s.left ? -9 - g.measureText(NAME(q.n)).width : 9, 0); g.restore(); }
     hits = {};
     if(live){
-      const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, want = held || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0) ? 1 : 0;
-      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/250) : Math.max(0, ctrlA - dt/750); if(ctrlA !== want) busyUI = true;
-      drawInset(k, e);
+      const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
+      const want = held || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
+      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : Math.max(0, ctrlA - dt/750); if(ctrlA !== want) busyUI = true;
+      g.save(); g.globalAlpha = ctrlA; drawInset(k, e); g.restore(); if(ctrlA <= 0.005) inset = null;
+      // the time bar fades with them, but stays while it's showing a date (playing or paused)
+      const tcA = tc.live && !tc.playing ? ctrlA : 1;
+      tc.el.style.opacity = tcA; tc.el.style.visibility = tcA < 0.005 ? 'hidden' : '';
       const all = namesA(now); if(!pinned && all > 0) busyUI = true;
       liveNames(pts, { x: sunAt.x, y: sunAt.y, r: sr }, k, all, dt);
       if(ctrlA > 0.005){ g.save(); g.globalAlpha = ctrlA;
@@ -9656,12 +9668,13 @@ const SolPage = (()=>{
     else if(!gs.moved && !gs.tilt) showNames(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('pointermove', e => { if(ptrs.size) return; const x = e.clientX, y = e.clientY;
-    const c = !live ? '' : onButton(x, y) || inSq(inset, x, y) ? 'pointer' : 'grab';
+  cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return; const x = e.clientX, y = e.clientY;
+    const c = onButton(x, y) || inSq(inset, x, y) ? 'pointer' : 'grab';
     if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
   cv.addEventListener('wheel', e => { e.preventDefault(); if(!live){ skip(); return; } anim = null;
     zoomTo(zoom - e.deltaY*(e.ctrlKey ? 0.01 : 0.002), e.clientX, e.clientY); wake(); }, { passive: false });
   el.addEventListener('keydown', ()=>{ if(!live) skip(); else wake(); }, true);
+  el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);    // (a tap on the time bar wakes the rest too; capture: the skip tap isn't one)
 
   const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 1000, busy: ()=> running(),
     onOpen: ()=>{ orbits = null; ptrs.clear(); gest = null; stopHold(); anim = null; zoom = 0; tilt = LOOK; pan = [0, 0]; pinned = Store.get('ssNames', false) === true; tc.useSpeed('ssMain'); tc.reset(); }, ready: play });
@@ -9678,7 +9691,7 @@ const SolPage = (()=>{
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The inner planets from above">${parts.join('')}</svg>`;
   }
   return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; },
-    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, names, live, zoom, tilt, pan: pan.slice(), pinned, playing: tc.playing, inset, hits, ctrlA, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), namesA: namesA(performance.now()) }; }, seek(ms){ t0 = performance.now() - ms; draw(); } };
+    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, names, live, zoom, tilt, pan: pan.slice(), pinned, playing: tc.playing, inset, hits, ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), namesA: namesA(performance.now()) }; }, seek(ms){ t0 = performance.now() - ms; draw(); } };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit
