@@ -45,7 +45,9 @@ _Pulled in from the wish list, Dec 22:_
 10. **About page cleanup, with a Credits section.** V1 must add a Credits section to About (release plan, item 3); do both in one pass. **Spec in progress (Marco, Dec 22):**
     - A list of everything in the app, each feature with a brief, elegant value line: what's there to check out if you're curious. Not a how-to, no detail.
     - Model: the original entries (a bullet and one sentence, roughly 30–40 words by Marco's guess, consistent length and rhythm). The newer, longer descriptions are unnecessary.
-    - Still to settle: order and grouping, Credits.
+    - Page order: a one-paragraph description of the app at the highest level (shorter than today's), then the features under 5–10 group headings, then Credits at the very bottom.
+    - Credits: every source we must or should acknowledge (NASA imagery and maps, map data, the other data sources).
+    - Still to settle: the maker's own credit; who drafts the group headings.
 
 11. **Refactor the Solar System tracker.** Four views is too many. Marco has ideas; go into detail when the time comes. **Under discussion (spec talk, Dec 22); not ready to build.** Covers the Solar System, Jupiter's moons and Earth–Moon trackers.
 
