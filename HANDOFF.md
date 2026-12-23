@@ -1,20 +1,26 @@
 # Sky Clock — Handoff
 
-_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 22, 2026, about 9:40 p.m. Pacific, by the chat that built 8.64._
+_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 23, 2026, about 6:50 a.m. Pacific, by the chat that built 8.64–8.68._
 
 ## What this is
-Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~13.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.67** from `main` (published Dec 22, about 10:12 p.m., at Marco's request).
+Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.67** from `main` (published Dec 22, about 10:12 p.m., at Marco's request).
 
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
-## Where things stand (Dec 22, evening)
-- Branch `sandbox` is at **build 8.65** (narrower timer hourglass; to-dos 52–74; 8.64 is to-do 69, the test bench opening and closing without a reload). **8.67 is published**: `main` was given the sandbox files (`git restore --source=sandbox`, no merge) when he asked. Keep the branches in sync by merging **main into sandbox**.
-- **Live is 8.67; sandbox is 8.68** (Animations note reworded). Earlier: (Airplane on every face; under-development banner on the ISS calendar tab); to-dos 75 (Galilean moons spread) and 76 (weather setting subtext) are queued, not built. **Now: Marco is testing** the published 8.67 (he reported 8.63 stable). He sends more to-dos as he goes. After publishing, remind him of the tests listed in `TODO.md`.
-- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 (info panel shows orbit data age and warns after 7 days; "here" wording in offline location search remains), 23 (only "Primary colours" in the Bauhaus note). Not built: 1, 6 (audited; date, time and speed dials still show the resize arrow), 8, 10, 11 (spec questions all answered), 15, 16, 17, 18, 19, 20 (changes not defined), 21.
-- **Waiting on Marco:** the test pass; review of `ABOUT-DRAFT.md`.
-- **Open uncertainty (8.44):** in portrait the clock sat ~30 pt low on his iPhone in the live build. The fix centers on the full screen; cause never confirmed. If still low, add an on-screen readout of `innerHeight`, `clientHeight`, `screen.height`.
+## Where things stand (Dec 23, morning)
+- **Live (`main`): 8.67**, published Dec 22 about 10:12 p.m. at Marco's request.
+- **Sandbox: 8.68**, one change not yet published: the Animations setting note now reads "Also trigger manually with a long press on the center of a clock face."
+- Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
+- **Untested by Marco as far as this chat knows:** 8.64–8.68 (headless checks only). Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
+- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 ("Primary colours" in the Bauhaus note). Not built: 1, 6, 8, 10, 11, 15, 16, 17, 18, 19, 20 (changes not defined), 21, 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
+- **Waiting on Marco:** his testing; review of `ABOUT-DRAFT.md`.
+- **Open uncertainty (8.44):** in portrait the clock sat ~30 pt low on his iPhone. The fix centers on the full screen; cause never confirmed. If still low, add an on-screen readout of `innerHeight`, `clientHeight`, `screen.height`.
 - **Star card diameters (8.49):** some differ from references and 13 need a catalog check; see the end of `V1-NEXT.md`. Proposed, not requested.
-- Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided; reduced-motion support is an open question there).
+- Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided; includes reintroducing the compass and its interaction model, and pinch to switch clock size).
+
+## Next work
+- Queued, not built, waiting for his go: **to-do 75** (Galilean moons on the clock face: cut the left-to-right spread in half) and **to-do 76** (remove the subtext "Also in the info panel, above the forecast" under "Live weather on clock").
+- After a publish, remind him of the tests in `TODO.md` ("After publishing"): the Update Now link in Weather, the mixed weather icons, the live weather on clock toggle.
 
 ## Standing rules (Marco's)
 - **Do not publish to `main` unless he explicitly asks.** After each build, update the private sandbox artifact and give him its link. Say "created" or "updated", never "published". He doesn't care that weather/ISS network features don't work in the sandbox; and he knows the sandbox limits network calls, so don't remind him (Dec 22).
@@ -37,6 +43,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 7. Commit on `sandbox` with the trailer `Co-Authored-By: Claude <noreply@anthropic.com>`; `git push origin sandbox`.
 8. Update the sandbox artifact: copy `index.html` to `/home/claude/sandbox-build/index.html`, re-inserting the existing `<meta name="claude:search" ...>` tag (regex it from the old sandbox-build file, or from the live artifact) right after `</title>`; then `publish_files` with the slug below, `base_version` = the latest version id, and `{"as":"index.html","path":"/home/claude/sandbox-build/index.html"}`.
 9. `git checkout main`; update `TODO.md` / `V1-NEXT.md` (mark built; add a "Built, waiting" entry with judgment calls); commit, push `main`; `git checkout sandbox && git merge main`. **Never merge sandbox into main.**
+10. **Publishing (only when he asks):** on `main`, `git restore --source=sandbox --staged --worktree .`, commit, push; check the live `version.json`; then merge `main` into `sandbox`.
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
