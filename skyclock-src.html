@@ -196,8 +196,6 @@ html.lt .lpSun .apV{font-size:18px}
 .apLiveWx{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.09)}
 .apLiveWx > span:first-child{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55)}
 html.lt .apLiveWx > span:first-child{font-size:15px}
-.apFlurry{vertical-align:-0.2em}
-.apFlk{font-size:.55em;letter-spacing:-.05em;vertical-align:.15em}
 /* 4.68: 10-day forecast beside (two columns) or below the city block */
 #lpCity .lpB{margin-top:2px}
 #astro .ap > .apSec:first-child{padding-top:4px}
@@ -1182,7 +1180,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.94 · 2026-12-23';
+const BUILD = '8.95 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5527,21 +5525,40 @@ const AstroPanel = (()=>{
       sun: {rise, set, polar}. */
   /** 8.41: 'Live weather on the clock' — the same setting as Settings (clouds, rain, snow and fog drawn on the sky) */
   const liveWxHTML = ()=> `<div class="apLiveWx"><span>Live weather on the clock</span><label class="apSw sm"><input type="checkbox" id="wxLiveSw"><span></span></label></div>`;
-  /** 8.41: what fell, for the forecast: 'snow' (snow, heavy snow, heavy snow showers), 'flurries' (light snow, grains, light snow showers), 'rain', or '' */
-  const wetKind = c => c === 73 || c === 75 || c === 86 ? 'snow' : c === 71 || c === 77 || c === 85 ? 'flurries' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? 'rain' : '';
-  /** 8.41: the forecast's left icon: a snowflake for real snow; a cloud with big snow dots for flurries (larger than the raindrops' dots); otherwise the usual weather emoji */
-  const FLURRY = '<svg class="apFlurry" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-label="Flurries"><path d="M7 15.5a4 4 0 0 1-.4-8 5.2 5.2 0 0 1 10 .9A3.6 3.6 0 0 1 17 15.5Z" fill="#b8c4d6"/><circle cx="8" cy="19" r="1.9" fill="#fff"/><circle cx="12.5" cy="21" r="1.9" fill="#fff"/><circle cx="17" cy="19" r="1.9" fill="#fff"/></svg>';
-  const dayIcon = dd => { const k = wetKind(dd.code); return k === 'snow' ? '❄️' : k === 'flurries' ? FLURRY : Weather.emoji(dd.code, true); };
-  /** the right-hand icon with the chance: the day's most severe precipitation — a drop for rain, a snowflake for snow, small snowflakes for flurries */
-  const popIcon = dd => { const k = wetKind(dd.code); return k === 'snow' ? '❄️' : k === 'flurries' ? '<span class="apFlk">❄️❄️❄️</span>' : '💧'; };
+  /** 8.95: the forecast's one icon per day, for the day's most severe weather (the daily code). Only an overcast day is
+      mostly cloud; otherwise a cloud is small and the weather itself is the picture. Snow is a flake alone. */
+  const DAY_ICON = (()=>{
+    const cloud = (x, y, k, col = '#8f9bb0') => `<path transform="translate(${x} ${y}) scale(${k})" d="M6 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.6 1.2A3.9 3.9 0 0 1 17 18Z" fill="${col}"/>`;
+    const small = cloud(0, -1, 0.55);
+    const sun = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffc93c"/><path d="${[0,45,90,135,180,225,270,315].map(d => { const c = Math.cos(d*Math.PI/180), t = Math.sin(d*Math.PI/180);
+      return `M${(cx + c*r*1.45).toFixed(1)} ${(cy + t*r*1.45).toFixed(1)}L${(cx + c*r*2).toFixed(1)} ${(cy + t*r*2).toFixed(1)}`; }).join('')}" stroke="#ffc93c" stroke-width="1.6" stroke-linecap="round"/>`;
+    const lines = (d, w, col = '#5fb2ff') => `<path d="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+    const flake = (cx, cy, r, w) => lines([0,60,120].map(d => { const c = Math.cos((d + 90)*Math.PI/180), t = Math.sin((d + 90)*Math.PI/180), P = (k, o = 0, q = 0) => `${(cx + c*r*k - t*o).toFixed(1)} ${(cy + t*r*k + c*o).toFixed(1)}`;
+      return `M${P(-1)}L${P(1)}` + [1, -1].map(e => `M${P(0.9*e, r*0.26)}L${P(0.62*e)}L${P(0.9*e, -r*0.26)}`).join(''); }).join(''), w, '#eaf4ff');
+    const drizzle = lines('M8 13.5v1.6M14 12v1.6M19.5 14v1.6M5.5 18.5v1.6M11.5 18v1.6M17 19.5v1.6', 1.7);
+    const rain = lines('M10 11.5l-2.6 6M16 11.5l-2.6 6M21.5 11.5l-2.6 6M7 19.5l-1.2 2.8M13 19.5l-1.2 2.8M19 19.5l-1.2 2.8', 2.1);
+    const bolt = '<path d="M14.5 6L6.5 15.5h4.6L9 23.5l9.5-11h-5L17 6Z" fill="#ffd23f"/>';
+    const ice = flake(19, 6, 4.2, 1.1);                                       // freezing drizzle and rain carry a little flake
+    return { clear: ['Clear', sun(12, 12, 5.2)], partly: ['Partly cloudy', sun(14, 9.5, 4.3) + cloud(-0.5, 6.5, 0.7)],
+      overcast: ['Overcast', cloud(-1.2, -2.4, 1.15, '#aab4c6')],
+      fog: ['Fog', small + lines('M4 13h16M7 17h15M3 21h14', 1.8, '#aab4c6')],
+      drizzle: ['Drizzle', small + drizzle], fzdrizzle: ['Freezing drizzle', small + drizzle + ice],
+      rain: ['Rain', small + rain], fzrain: ['Freezing rain', small + rain + ice],
+      showers: ['Snow showers', small + flake(14.5, 15.5, 7.5, 1.6)], snow: ['Snow', flake(12, 12, 10.5, 1.9)],
+      storm: ['Thunderstorm', small + bolt] };
+  })();
+  const dayKind = c => c >= 95 ? 'storm' : c === 85 || c === 86 ? 'showers' : c >= 71 && c <= 77 ? 'snow' : c === 66 || c === 67 ? 'fzrain' : (c >= 61 && c <= 65) || (c >= 80 && c <= 82) ? 'rain'
+    : c === 56 || c === 57 ? 'fzdrizzle' : c >= 51 && c <= 55 ? 'drizzle' : c === 45 || c === 48 ? 'fog' : c === 3 ? 'overcast' : c === 2 ? 'partly' : 'clear';
+  const WET_KINDS = ['drizzle', 'fzdrizzle', 'rain', 'fzrain', 'showers', 'snow', 'storm'];
+  const dayIcon = k => `<svg class="apDayIco" viewBox="0 0 24 24" width="1.6em" height="1.6em" style="vertical-align:-.45em;overflow:visible" role="img" aria-label="${DAY_ICON[k][0]}">${DAY_ICON[k][1]}</svg>`;
   /** 4.68: the 10-day forecast block (info panel and location picker) */
   function forecastHTML(days, n){
     if(n) days = days.slice(0, n);                                // 4.74: the picker shows 5 days
     return `<div class="apHead">${days.length}-day forecast</div><table class="apList">` + days.map((dd, i) => {
       const [y, m, dm] = dd.date.split('-').map(Number);
       const name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(Date.UTC(y, m - 1, dm, 12)).toLocaleDateString('en-US', { timeZone:'UTC', weekday:'short', month:'short', day:'numeric' });
-      const pop = dd.pop != null && dd.pop >= 20 ? `${popIcon(dd)}${dd.pop}%` : '';
-      return `<tr><td class="apL">${nb(name)}</td><td class="apV">${dayIcon(dd)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
+      const k = dayKind(dd.code), pop = WET_KINDS.includes(k) && dd.pop > 0 ? `${dd.pop}%` : '';   // 8.95: the number alone, on wet days
+      return `<tr><td class="apL">${nb(name)}</td><td class="apV">${dayIcon(k)}\u00a0 ${Units.temp(dd.hi)} / ${Units.temp(dd.lo)}</td><td class="apDim">${pop}</td></tr>`;
     }).join('') + '</table>';
   }
   /** 5.73: 'just now', '3 min ago', '1 h 5 min ago' */

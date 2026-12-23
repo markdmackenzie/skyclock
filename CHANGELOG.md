@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.95**
+- 10-day forecast: one new icon per day for its most severe weather, with little cloud except on overcast days, and the chance as a plain percentage.
+
 **8.94**
 - Text on a bright sky no longer turns faint if the clock gets a blank reading of the sky; it keeps its color and reads again.
 
