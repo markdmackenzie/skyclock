@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.83 · 2026-12-23';
+const BUILD = '8.84 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9142,6 +9142,48 @@ const IssPage = (()=>{
    seen from below the orbit plane (so left and right match the view from Earth) — the four orbits drawn faintly, the moons where they are, Jupiter with its
    lit side and its shadow, the Sun's glow coming from the top and a mark toward the Earth; below, the strip as seen
    from Earth, larger. Positions from Meeus ch. 44 (the same as the strip). Time controls come next. */
+/** 8.84: names for a system seen near edge-on. The system is left on its own line; the names go in one row well above it and
+    one well below (two rows on a side only if one can't hold them), spread sideways just enough not to touch, in the same
+    left-to-right order as their bodies so the leader lines never cross. list: {n, x, y, w, up}; returns n → {x, y, up}
+    (x, y = the name's centre). A name keeps its side (up) for as long as it stays in this mode. */
+function edgeNames(list, lay, fs){
+  const out = new Map(); if(!list.length) return out;
+  const byX = [...list].sort((p, q) => p.x - q.x);
+  byX.forEach((q, i) => { if(q.up == null){ const l = byX[i - 1]; q.up = l ? !l.up : true; } });
+  const GAP = 14, ROW = fs*2.4, G = Math.max(58, Math.min(90, lay.H*0.11));
+  const ys = list.map(q => q.y), line = [Math.min(...ys), Math.max(...ys)];
+  for(const up of [true, false]){
+    const side = byX.filter(q => q.up === up); if(!side.length) continue;
+    const rows = side.reduce((t, q) => t + q.w + GAP, 0) > lay.W - 12 ? 2 : 1;
+    for(let r = 0; r < rows; r++){
+      const row = side.filter((q, i) => i % rows === r), runs = [];
+      // neighbours that would touch are moved as one run, centred on where they'd each like to be
+      const place = c => { let o = 0, sum = 0; for(const q of c.items){ sum += q.x - (o + q.w/2); o += q.w + GAP; }
+        c.w = o - GAP; c.left = Math.max(6, Math.min(lay.W - 6 - c.w, sum/c.items.length)); };
+      for(const q of row){ let c = { items: [q] }; place(c);
+        while(runs.length && runs[runs.length - 1].left + runs[runs.length - 1].w + GAP > c.left){ c = { items: runs.pop().items.concat(c.items) }; place(c); }
+        runs.push(c); }
+      const y = up ? Math.max(lay.top + fs, line[0] - G - r*ROW) : Math.min(lay.bot - fs, line[1] + G + r*ROW);
+      for(const c of runs){ let x = c.left; for(const q of c.items){ out.set(q.n, { x: x + q.w/2, y, up }); x += q.w + GAP; } }
+    }
+  }
+  return out;
+}
+/** while time is running the edge-on names stay where they are and only their leaders follow (moving names would slide
+    through each other each time two bodies passed); they sort themselves out again on pause */
+function holdNames(edge, fit, hold, W){
+  if(!edge) return;
+  for(const [n, to] of edge){ const st = fit.get(n); if(!st) continue;
+    if(hold && st.slot && st.slot.up === to.up && st.slot.W === W) edge.set(n, st.slot); else st.slot = { ...to, W }; }
+}
+/** the very faint line from such a name toward its body, stopping short of it */
+function edgeLeader(g, x, y, fs, q, rgb, alpha){
+  const y0 = y + (y < q.y ? 1 : -1)*fs*0.75, dx = q.x - x, dy = q.y - y0, d = Math.hypot(dx, dy);
+  if(d < 14 || (y0 - q.y)*(y - q.y) <= 0) return;
+  const f = 1 - 10/d;
+  g.strokeStyle = `rgba(${rgb},${alpha.toFixed(3)})`; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + dx*f, y0 + dy*f); g.stroke();
+}
+
 /** 8.04: a thin divider between a tracker's two views (vertical side by side, horizontal stacked), spanning only the
     drawn views — the ISS tracker's faint line, as an element on the page. divider(host) → set(x0, y0, x1, y1) */
 function pageDivider(host){
@@ -9162,7 +9204,7 @@ const GalPage = (()=>{
   const NAME_IN = 250, NAME_REST = 1000;   // ms: a name's fade in as its moon arrives; how long all four stay once the camera rests
   const NAME_SWAP = 400, NAME_SETTLE = 800;
   const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
-  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, stacked under its body
+  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, clear of the system (edgeNames)
   const EYE = 4;                                 // the camera's distance, in Callisto-orbit radii
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800, WAKE_MS = 3000, TILT_STEP = 15;
   const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;
@@ -9270,6 +9312,10 @@ const GalPage = (()=>{
   function liveNames(pts, jup, all, dt, now){
     const fs = fsize(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
     const placed = pts.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: jup.x - jup.r, y: jup.y - jup.r, w: 2*jup.r, h: 2*jup.r }], ctrlA > 0.05 ? boxes() : []);
+    if(tilt > STACK || all <= 0) for(const st of fit.values()) st.up = st.slot = null;
+    const edge = tilt > STACK ? null : edgeNames(pts.filter(p => !p.hidden && p.x > 0 && p.x < lay.W && p.y > lay.top && p.y < lay.bot)
+      .map(p => ({ n: p.n, x: p.x, y: p.y, w: g.measureText(p.n).width, up: fit.get(p.n)?.up })), lay, fs);
+    const hold = !tc.live && tc.playing; holdNames(edge, fit, hold, lay.W);
     for(const n of MOONS.slice().reverse()){
       const q = pts.find(p => p.n === n), w = g.measureText(n).width;
       let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
@@ -9277,15 +9323,12 @@ const GalPage = (()=>{
       const clear = b => onPage(b) && !placed.some(p => hitsBox(b, p));
       const on = !q.hidden && q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
       const spot = ()=> { const v = order(q, jup.x).slice(0, PLACES).find(v => clear(box(v))); return v == null ? null : v; };
-      // near edge-on: centred under its body, on the first row that's free; it glides there and from row to row
-      if(tilt <= STACK){ let to = null;
-        for(let row = 0; on && !to && row < 14; row++){
-          const c = { x: Math.max(6, Math.min(lay.W - 6 - w, q.x - w/2)), y: q.y + 15 + row*(fs*1.3 + 2) - fs*0.65, w, h: fs*1.3 };
-          if(clear(c)) to = c; }
-        if(to){ placed.push(to);
-          const tx = to.x - q.x, ty = to.y + to.h/2 - q.y;
+      // near edge-on: clear of the system, above or below it, on a faint leader; it glides there
+      if(edge){ const to = edge.get(n);
+        if(to){ st.up = to.up;
+          const tx = to.x - w/2 - q.x, ty = to.y - q.y;
           if(st.a <= 0 || !st.off) st.off = st.a > 0 && st.side != null ? (b => [b.x - q.x, b.y + b.h/2 - q.y])(box(st.side)) : [tx, ty];
-          const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+          const u = hold && st.slot && st.a >= 1 ? 1 : 1 - Math.exp(-dt/110);   /* held: stock still */ st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
           if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true;
           st.side = st.cand = 3; st.leaving = st.again = false; st.glide = true;
           if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
@@ -9306,7 +9349,10 @@ const GalPage = (()=>{
         if(st.glide && st.off){ const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
           if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
         else st.off = [tx, ty]; }
+      { const want = edge && edge.has(n) ? 1 : 0, was = st.lead || 0;
+        st.lead = want > was ? Math.min(1, was + dt/300) : Math.max(0, was - dt/150); if(st.lead !== want) busyUI = true; }
       if(st.a <= 0 || all <= 0 || !st.off) continue;
+      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, Color.hex(COL[n]), 0.28*st.lead*st.a*all*(q.m.eclipsed ? 0.55 : 1));
       g.fillStyle = `rgba(${Color.hex(COL[n]).map(v => Math.min(255, v + 20))},${(0.9*st.a*all*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`; g.fillText(n, q.x + st.off[0], q.y + st.off[1]); }
   }
 
@@ -9602,7 +9648,7 @@ const SolPage = (()=>{
   const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500;   // ms, in the opening move: gone 0.8 s after it first shows
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
   const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
-  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, stacked under its body
+  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, clear of the system (edgeNames)
   const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800;     // ms: names asked for with a tap
   const NAME_SWAP = 400, NAME_SETTLE = 800;      // ms: a name's fade out or in; how long a new spot must stay clear
@@ -9742,6 +9788,10 @@ const SolPage = (()=>{
   function liveNames(pts, sun, k, all, dt, now){
     const fs = lay.W < 500 ? 14 : 15; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
     const placed = pts.map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: sun.x - sun.r - 2, y: sun.y - sun.r - 2, w: 2*sun.r + 4, h: 2*sun.r + 4 }], ctrlA > 0.05 ? boxes() : []);
+    if(tilt > STACK || all <= 0) for(const st of fit.values()) st.up = st.slot = null;
+    const edge = tilt > STACK ? null : edgeNames(pts.filter(p => p.x > 0 && p.x < lay.W && p.y > lay.top && p.y < lay.bot)
+      .map(p => ({ n: p.n, x: p.x, y: p.y, w: g.measureText(NAME(p.n)).width, up: fit.get(p.n)?.up })), lay, fs);
+    const hold = !tc.live && tc.playing; holdNames(edge, fit, hold, lay.W);
     for(const n of BODIES.slice().reverse()){
       const q = pts.find(p => p.n === n), w = g.measureText(NAME(n)).width;
       let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
@@ -9749,15 +9799,12 @@ const SolPage = (()=>{
       const clear = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot && !placed.some(p => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
       const on = q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
       const spot = ()=> { const out = q.x >= sun.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); return v == null ? null : v; };
-      // near edge-on: centred under its body, on the first row that's free; it glides there and from row to row
-      if(tilt <= STACK){ let to = null;
-        for(let row = 0; on && !to && row < 14; row++){
-          const c = { x: Math.max(6, Math.min(lay.W - 6 - w, q.x - w/2)), y: q.y + 15 + row*(fs*1.3 + 2) - fs*0.65, w, h: fs*1.3 };
-          if(clear(c)) to = c; }
-        if(to){ placed.push(to);
-          const tx = to.x - q.x, ty = to.y + to.h/2 - q.y;
+      // near edge-on: clear of the system, above or below it, on a faint leader; it glides there
+      if(edge){ const to = edge.get(n);
+        if(to){ st.up = to.up;
+          const tx = to.x - w/2 - q.x, ty = to.y - q.y;
           if(st.a <= 0 || !st.off) st.off = st.a > 0 && st.side != null ? (b => [b.x - q.x, b.y + b.h/2 - q.y])(box(st.side)) : [tx, ty];
-          const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+          const u = hold && st.slot && st.a >= 1 ? 1 : 1 - Math.exp(-dt/110);   /* held: stock still */ st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
           if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true;
           st.side = st.cand = 3; st.leaving = st.again = false; st.glide = true;
           if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
@@ -9780,7 +9827,10 @@ const SolPage = (()=>{
         if(st.glide && st.off){ const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
           if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
         else st.off = [tx, ty]; }
+      { const want = edge && edge.has(n) ? 1 : 0, was = st.lead || 0;
+        st.lead = want > was ? Math.min(1, was + dt/300) : Math.max(0, was - dt/150); if(st.lead !== want) busyUI = true; }
       if(st.a <= 0 || all <= 0 || !st.off) continue;
+      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, COL(n), 0.28*st.lead*st.a*all);
       g.fillStyle = `rgba(${COL(n).map(v => Math.min(255, v + 30))},${(0.9*st.a*all).toFixed(3)})`; g.fillText(NAME(n), q.x + st.off[0], q.y + st.off[1]); }
   }
 

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.84**
+- Solar system and Jupiter’s moons near edge-on: names sit well above and below, on faint leader lines.
+
 **8.83**
 - Solar system and Jupiter’s moons: near edge-on, every name shows, centered under its body.
 - Jupiter’s moons on the clock face sit closer in; shorter note under Live weather on clock.

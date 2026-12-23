@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.84",
+"items": [
+"Solar system and Jupiter’s moons near edge-on: names sit well above and below, on faint leader lines."
+]
+},
+{
 "build": "8.83",
 "items": [
 "Solar system and Jupiter’s moons: near edge-on, every name shows, centered under its body.",
