@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.68",
+"items": [
+"Settings: clearer wording under Animations."
+]
+},
+{
 "build": "8.67",
 "items": [
 "ISS tracker: the calendar tab now carries an “Under development” banner."

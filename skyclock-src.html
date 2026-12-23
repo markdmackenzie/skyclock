@@ -1191,7 +1191,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.67 · 2026-12-22';
+const BUILD = '8.68 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9941,7 +9941,7 @@ const Settings = (()=>{
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
     { key:'glass', name:'Rain and snow accumulate on clock face', get note(){ return 'Swipe across the clock to wipe it · <a href="#" data-opt="wipe">Wiper settings</a>'; }, opts:[['on','On'], ['off','Off']],
       get: ()=> Glass.on ? 'on' : 'off', set: v => Glass.set(v === 'on') },
-    { key:'anims', name:'Animations', note:'See a menu anytime with a long press on the center of a clock face.', opts:[['on','On'], ['off','Off']],
+    { key:'anims', name:'Animations', note:'Also trigger manually with a long press on the center of a clock face.', opts:[['on','On'], ['off','Off']],
       get: ()=> Whimsy.on ? 'on' : 'off', set: v => Whimsy.setOn(v === 'on') },
     { key:'autoStyle', name:'Random style daily', note:'At 3 AM, a new style and size, chosen at random', opts:[['on','On'], ['off','Off']],
       get: ()=> AutoStyle.on ? 'on' : 'off', set: v => AutoStyle.set(v === 'on') },
