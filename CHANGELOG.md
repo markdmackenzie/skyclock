@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.97**
+- About is shorter: a line for each feature, grouped under headings, with credits at the end.
+
 **8.96**
 - Solar system: the box on the small map is now the same shape as your screen.
 
