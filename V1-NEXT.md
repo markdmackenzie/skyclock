@@ -54,6 +54,8 @@ _Pulled in from the wish list, Dec 22:_
 
    **New direction (Marco, Dec 23): one view, no side view.** Sun alone and big; steady five-second pull-back from overhead, each planet arriving with its label (2 s, then fades), tilting to rest 15–20° above the plane, Pluto's orbit just fitting. **8.70 (branch `sandbox`) is this animation only, for tuning;** interactivity is postponed until the animation is right. It replaces the two-view design below.
 
+   **Jupiter's moons (Marco, Dec 23; not built):** to work exactly like the Solar System tracker as it ends up, except no zooming in or out. Supersedes the "same two views and tilt" note below. Open: with no zoom, do pan and the map inset drop out too (assumed yes)?
+
    **8.76: interactivity built (Marco's spec, Dec 23).** Judgment calls: one finger or mouse drag pans, two fingers up/down (or Ctrl/right drag) tilts; the two tilt buttons sit upper right, zoom, names and reset upper left; a tap (also the skip tap) shows only names that fit, for about 2.5 s; a name needs an orbit of at least 60 px; "keep names up" is remembered; reset returns to the opening move's final view; time travel is back and the old "Fade out labels during playback" switch is gone from this page (the keep-up button does that job); replaying the opening move means reopening the page.
 
    **Solar System: BUILT in 8.69 (Dec 23; branch `sandbox`, not published), waiting for Marco's testing.** Marco said "go with your picks": distances compressed (square root) in both views; landscape stacks side over overhead like portrait; full-screen button, corner inset and the side views' slide-to-center dropped. Jupiter's moons and Earth–Moon are not built.
