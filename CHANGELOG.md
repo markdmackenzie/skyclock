@@ -2,7 +2,86 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-23
+
+**8.91**
+- Jupiter’s moons and Earth and Moon now say “Not to scale” in the heading, as the Solar system does.
+
+**8.90**
+- Earth and Moon: the Earth’s day and night, and the land in view, are now right from every angle.
+
+**8.89**
+- Solar system, Jupiter’s moons and Earth–Moon: the open time travel panel is no longer cut off at the bottom.
+
+**8.88**
+- Earth and Moon rebuilt: the camera pulls back from the Moon, then you can tilt and swing all the way round the pair.
+
+**8.87**
+- Behind the scenes: the two trackers now share one set of code. No change to how they look or work.
+
+**8.86**
+- Edge-on leader lines stop farther from their planet or moon.
+
+**8.85**
+- Edge-on leader lines no longer pulse, and are half as bright.
+
+**8.84**
+- Solar system and Jupiter’s moons near edge-on: names sit well above and below, on faint leader lines.
+
+**8.83**
+- Solar system and Jupiter’s moons: near edge-on, every name shows, centered under its body.
+- Jupiter’s moons on the clock face sit closer in; shorter note under Live weather on clock.
+
+**8.82**
+- Solar system and Jupiter’s moons: names button moved to the right; orbit paths hide near edge-on.
+- Jupiter’s moons: reset removed, Jupiter a solid color, the Sun’s glow recedes toward edge-on, names shrink smoothly.
+
+**8.81**
+- Jupiter’s moons: all four names stay up through the opening move, placed so they don’t collide where it rests, then fade out together.
+
+**8.80**
+- Jupiter’s moons: rebuilt to match the Solar System page: one view with an opening camera move, tilt from the view from Earth to overhead, names on tap or kept up, time travel.
+
+**8.79**
+- Solar system: names fade out and back in when they need to move; fixed names and controls flickering when left on screen (Jupiter's moons too).
+
+**8.78**
+- Solar system: orbit paths dim to half when the controls fade out; names stay up while you zoom, tilt or drag.
+
+**8.77**
+- Solar system: fainter orbits; names show wherever they fit; after the opening the controls fade in, stay 5 seconds and fade out, and the map fades with them.
+- Tracker pages no longer outline the close button after a tap.
+
+**8.76**
+- Solar system: zoom, tilt and pan after the opening move, with a map inset. Tap to skip the opening or to show names; the tag button keeps names up.
+- Time travel is back on the Solar system page.
+
+**8.75**
+- Solar system animation: the camera stops closer in, with every planet and dwarf planet in view.
+
+**8.74**
+- Solar system animation: the camera now sweeps round in an arc as it pulls back.
+
+**8.73**
+- Solar system animation: each planet and its name now arrive together.
+
+**8.72**
+- Solar system animation: names are much briefer.
+
+**8.71**
+- Solar system animation: names shrink with their orbits, hold their place, and fade out a little more slowly.
+
+**8.70**
+- Solar system (work in progress): a new opening animation, from the Sun out to Pluto. Tap to replay. Controls come later.
+
+**8.69**
+- Solar system tracker rebuilt: two views instead of four. The side view slides up and folds forward into a view from above.
+- One zoom drives both views. Drag up or down, or use the slider, to tilt the view from above.
+
 ## 2026-12-22
+
+**8.68**
+- Settings: clearer wording under Animations.
 
 **8.67**
 - ISS tracker: the calendar tab now carries an “Under development” banner.
