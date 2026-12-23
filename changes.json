@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.96",
+    "items": [
+      "Solar system: the box on the small map is now the same shape as your screen."
+    ]
+  },
+  {
     "build": "8.95",
     "items": [
       "10-day forecast: one new icon per day for its most severe weather, with little cloud except on overcast days, and the chance as a plain percentage."

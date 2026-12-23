@@ -1180,7 +1180,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.95 · 2026-12-23';
+const BUILD = '8.96 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9937,7 +9937,7 @@ const SolPage = (()=>{
     wake(); }
 
   /** the whole system from above, in the corner, turned as the main view is; the part in view outlined */
-  function drawInset(k, a){
+  function drawInset(k){
     inset = null; if(!(zoom > 0.05 || Math.hypot(pan[0], pan[1]) > 0.05)) return;
     const { W, top, bot, sf } = lay, sz = Math.round(Math.max(84, Math.min(128, Math.min(W, bot - top)*0.3)));
     const tray = ZoomTray.box(sf.l + 2, top, 3), y = bot - sz - 4, x = tray.y + tray.h + 6 > y ? tray.x + tray.w + 8 : sf.l + 8;
@@ -9950,7 +9950,11 @@ const SolPage = (()=>{
     for(const n of ['jupiter','saturn','uranus','neptune','pluto']){ g.beginPath(); orbits[n].forEach((v, i) => i ? g.lineTo(...at(v)) : g.moveTo(...at(v))); g.closePath(); g.stroke(); }
     g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(icx, icy, 1.8, 0, Math.PI*2); g.fill();
     for(const n of BODIES){ g.fillStyle = `rgb(${COL(n)})`; g.beginPath(); g.arc(...at(pos[n]), 1.2, 0, Math.PI*2); g.fill(); }
-    const [vx, vy] = at(pan), hw = Math.max(2, lay.half/k*ki), hh = Math.max(2, (bot - top)/2/k/Math.max(0.35, Math.sin(a*DEG))*ki);
+    // 8.96: the box is the screen's shape (its width to scale), at any tilt: a marker for where you are, not the
+    // stretched patch of the plane a shallow view really takes in (that read as tall and skinny)
+    // Barely zoomed in, the screen reaches past the map: the box is then held inside it, same shape.
+    const [px, py] = at(pan), fit = Math.min(1, (sz/2 - 3)/(Math.max(W, lay.H)/2/k*ki)), hw = Math.max(2, W/2/k*ki*fit), hh = Math.max(2, lay.H/2/k*ki*fit);
+    const vx = Math.max(x + 3 + hw, Math.min(x + sz - 3 - hw, px)), vy = Math.max(y + 3 + hh, Math.min(y + sz - 3 - hh, py + (lay.H/2 - lay.cy)/k*ki));
     g.strokeStyle = 'rgba(255,201,60,0.9)'; g.lineWidth = 1; g.strokeRect(vx - hw, vy - hh, 2*hw, 2*hh);
     g.restore();
   }
@@ -10011,7 +10015,7 @@ const SolPage = (()=>{
       g.fillText(NAME(q.n), s.left ? -9 - g.measureText(NAME(q.n)).width : 9, 0); g.restore(); }
     hits = {};
     if(live){
-      g.save(); g.globalAlpha = ui.ctrlA; drawInset(k, e); g.restore(); if(ui.ctrlA <= 0.005) inset = null;
+      g.save(); g.globalAlpha = ui.ctrlA; drawInset(k); g.restore(); if(ui.ctrlA <= 0.005) inset = null;
       ui.timeBar();
       const all = ui.namesA(now); if(!ui.pinned && all > 0) busyUI = true;
       if(tags.draw(g, { order: BODIES.slice().reverse(), pts, lay, tilt, tc, all, dt, now, body: { x: sunAt.x - sr - 2, y: sunAt.y - sr - 2, w: 2*sr + 4, h: 2*sr + 4 },

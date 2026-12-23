@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.96**
+- Solar system: the box on the small map is now the same shape as your screen.
+
 **8.95**
 - 10-day forecast: one new icon per day for its most severe weather, with little cloud except on overcast days, and the chance as a plain percentage.
 
