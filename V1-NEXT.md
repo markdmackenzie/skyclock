@@ -44,7 +44,33 @@ _Pulled in from the wish list, Dec 22:_
 
 10. **About page cleanup, with a Credits section.** V1 must add a Credits section to About (release plan, item 3); do both in one pass. **Needs Marco's goals:** length, order, tone, what to cut.
 
-11. **Refactor the Solar System tracker.** Four views is too many. Marco has ideas; go into detail when the time comes. **Needs definition.**
+11. **Refactor the Solar System tracker.** Four views is too many. Marco has ideas; go into detail when the time comes. **Under discussion (spec talk, Dec 22); not ready to build.** Covers the Solar System, Jupiter's moons and Earth–Moon trackers.
+
+   **Marco's description, Solar System:**
+   - Opens on the side view of the full system, with labels, centered. It slides to the top, and a copy folds forward and down (opacity 0 to 100) to become the overhead view beneath it. Two views instead of four.
+   - One zoom gesture or control drives both views, with a reset.
+   - The overhead view tilts on the x-axis, from 90° (overhead) down to about 20°. Tilt doesn't change the side view.
+   - The animation reruns on every entry. Using the zoom controls before it ends jumps to the end.
+
+   **Jupiter's moons:** the same two views and tilt; zoom probably not needed.
+
+   **Earth–Moon:** starts on the Moon alone; a copy comes forward and below, and a 3-D move pulls back, shows Earth in the foreground, then tips into the overhead view of Earth, Moon and Sun glow. Tilt works on the final view. Maybe let the user change where the Sun appears.
+
+   **Claude's comments:**
+   - The fold is the tilt control running by itself, so the animation explains the control.
+   - With the inner views gone, zoom (centered on the Sun) has to show the inner planets: at full scale Earth's orbit is about 2% of the radius. Labels appear as room opens.
+   - The side view is a thin band (orbits nearly flat), leaving room for the overhead view.
+   - Jupiter's side view is roughly the telescope view.
+   - Earth–Moon can be one camera move: start at Earth looking at the Moon, pull back, rise overhead.
+   - The date fixes the Sun; instead, let the user swing the viewpoint around Earth and Moon.
+
+   **Open questions for Marco:**
+   1. Should any touch skip the animation? (Claude suggests yes.)
+   2. Full animation every visit, or a quicker one after the first?
+   3. Phone gestures: drag up and down to tilt, pinch to zoom? Visible controls too? Drop panning so the Sun stays centered?
+   4. Earth–Moon: does the isolated Moon stay on top afterward, showing the current phase?
+   5. Earth–Moon stays not to scale? (At true scale both would be tiny.)
+   6. Do time travel and time-lapse carry over, driving both views?
 
 12. **Replace the time-travel thumbwheels.** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
 
