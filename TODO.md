@@ -198,15 +198,15 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **76. (to do, Marco, Dec 22, about 10:27 p.m.; not built)** Settings, "Live weather on clock": remove the added subtext "Also in the info panel, above the forecast" (and the like). Not needed.
 
-- **77. (to do, Marco, Dec 23; not built; hold for one batch with his other Solar System feedback)** Solar System: orbit paths a tiny bit dimmer.
+- **77. (BUILT in 8.77, sandbox, Dec 23; waiting for Marco’s device test)** Solar System: orbit paths a tiny bit dimmer.
 
-- **78. (to do, Marco, Dec 23; not built; same batch)** Solar System: the map inset fades off whenever the UI controls fade off, paused or playing (widened from “during time travel only”).
+- **78. (BUILT in 8.77, sandbox, Dec 23; waiting for Marco’s device test)** Solar System: the map inset fades off whenever the UI controls fade off, paused or playing (widened from “during time travel only”).
 
-- **79. (to do, Marco, Dec 23; not built; same batch)** Solar System: when the opening move finishes, wait 2 s, fade the UI controls in over 0.5 s, hold 5 s, then fade them off. Assumed until he says otherwise: the Time Travel control fades with them; after a skip tap they come in at once; later wake-ups keep today's timing.
+- **79. (BUILT in 8.77, sandbox, Dec 23; waiting for Marco’s device test)** Solar System: when the opening move finishes, wait 2 s, fade the UI controls in over 0.5 s, hold 5 s, then fade them off. Assumed until he says otherwise: the Time Travel control fades with them; after a skip tap they come in at once; later wake-ups keep today's timing.
 
-- **80. (to do, Marco, Dec 23; not built; same batch)** Solar System close X shows a blue highlight until the screen is tapped; it shouldn't. Likely cause (not confirmed on device): the shared tracker page code (`makePage`) focuses the X on opening, and the browser draws its focus ring. Keep the focus for keyboard users, show no ring after a tap or click; check the other tracker pages.
+- **80. (BUILT in 8.77, sandbox, Dec 23; waiting for Marco’s device test)** Solar System close X shows a blue highlight until the screen is tapped; it shouldn't. Likely cause (not confirmed on device): the shared tracker page code (`makePage`) focuses the X on opening, and the browser draws its focus ring. Keep the focus for keyboard users, show no ring after a tap or click; check the other tracker pages.
 
-- **81. (to do, Marco, Dec 23; not built; same batch)** Solar System: label by actual room, not a fixed cutoff. Today `liveNames` skips any planet whose orbit is within `ROOM` = 60 px of the Sun, even if a label would fit (at the end of the opening on his iPhone, Earth and Venus look like they have room). Drop or relax that rule and let the collision test decide, keeping labels clear of planets, Sun, controls and each other; hide only what doesn't fit.
+- **81. (BUILT in 8.77, sandbox, Dec 23; waiting for Marco’s device test)** Solar System: label by actual room, not a fixed cutoff. Today `liveNames` skips any planet whose orbit is within `ROOM` = 60 px of the Sun, even if a label would fit (at the end of the opening on his iPhone, Earth and Venus look like they have room). Drop or relax that rule and let the collision test decide, keeping labels clear of planets, Sun, controls and each other; hide only what doesn't fit.
 
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
@@ -238,3 +238,6 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
 Builds are committed to a branch other than main and delivered as a sandbox link. Not publishing keeps cost down. A sandboxed page may block weather and ISS network fetches (the CSP `fetch()` limit), so it shows layout and look, not live data. When Marco needs the full behavior he asks for a publish.
+
+
+Judgment calls in 8.77: the Time Travel bar fades with the controls only while it just offers Time Travel (it keeps showing the date while playing or paused); the title and close X never fade; a skip tap brings the controls in at once; touching anything cancels the timed first showing and uses the usual 3 s. Names: in the headless test at his phone’s size Earth and Mercury now show, Venus and Mars don’t fit.
