@@ -18,7 +18,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 - Three buckets: `TODO.md` (fixes, in batches; empty of unbuilt work), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided). "Backlog …" or "put it on the wish list" = add to `WISHLIST.md` and commit; **never act on it**.
 
 ## Standing rules (Marco's)
-- **Do not publish to `main` unless he explicitly asks.** After each build, update the private sandbox artifact and give him its link. Say "created" or "updated", never "published". He doesn't care that weather/ISS network features don't work in the sandbox; do tell him the sandbox CSP blocks cross-host `fetch()` whenever a feature depends on the network.
+- **Do not publish to `main` unless he explicitly asks.** After each build, update the private sandbox artifact and give him its link. Say "created" or "updated", never "published". He doesn't care that weather/ISS network features don't work in the sandbox; and he knows the sandbox limits network calls, so don't remind him (Dec 22).
 - He stacks to-dos; build in batches when he says "go on the next batch"; one batch at a time. "Do it now" means build immediately.
 - American spelling. The X is the convention for closing. No screenshots to Marco unless he asks (looking at them yourself is fine). Pop-ups close only from an explicit button, never Escape or an outside tap; menus that pick a value keep outside-tap close.
 - **Check claims against source before saying something is done or open.**
