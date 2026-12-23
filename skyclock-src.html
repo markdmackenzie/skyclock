@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.84 · 2026-12-23';
+const BUILD = '8.85 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9350,9 +9350,9 @@ const GalPage = (()=>{
           if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
         else st.off = [tx, ty]; }
       { const want = edge && edge.has(n) ? 1 : 0, was = st.lead || 0;
-        st.lead = want > was ? Math.min(1, was + dt/300) : Math.max(0, was - dt/150); if(st.lead !== want) busyUI = true; }
+        st.lead = want > was ? Math.min(1, was + dt/300) : want < was ? Math.max(0, was - dt/150) : was; if(st.lead !== want) busyUI = true; }
       if(st.a <= 0 || all <= 0 || !st.off) continue;
-      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, Color.hex(COL[n]), 0.28*st.lead*st.a*all*(q.m.eclipsed ? 0.55 : 1));
+      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, Color.hex(COL[n]), 0.14*st.lead*st.a*all*(q.m.eclipsed ? 0.55 : 1));
       g.fillStyle = `rgba(${Color.hex(COL[n]).map(v => Math.min(255, v + 20))},${(0.9*st.a*all*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`; g.fillText(n, q.x + st.off[0], q.y + st.off[1]); }
   }
 
@@ -9828,9 +9828,9 @@ const SolPage = (()=>{
           if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
         else st.off = [tx, ty]; }
       { const want = edge && edge.has(n) ? 1 : 0, was = st.lead || 0;
-        st.lead = want > was ? Math.min(1, was + dt/300) : Math.max(0, was - dt/150); if(st.lead !== want) busyUI = true; }
+        st.lead = want > was ? Math.min(1, was + dt/300) : want < was ? Math.max(0, was - dt/150) : was; if(st.lead !== want) busyUI = true; }
       if(st.a <= 0 || all <= 0 || !st.off) continue;
-      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, COL(n), 0.28*st.lead*st.a*all);
+      if(st.lead > 0) edgeLeader(g, q.x + st.off[0] + w/2, q.y + st.off[1], fs, q, COL(n), 0.14*st.lead*st.a*all);
       g.fillStyle = `rgba(${COL(n).map(v => Math.min(255, v + 30))},${(0.9*st.a*all).toFixed(3)})`; g.fillText(NAME(n), q.x + st.off[0], q.y + st.off[1]); }
   }
 
