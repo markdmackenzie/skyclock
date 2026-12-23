@@ -21,6 +21,7 @@ _Triaged by Marco on Dec 22: everything he marked V1 moved to `V1-NEXT.md` (item
 - **Widgets** (iPhone Home/Lock Screen, StandBy, Mac) — outline and six decisions in project doc claude/sky-clock-widgets.md. (The Android app itself is in V1; its widgets are here.)
 - **Mac / desktop second monitor**, and **TV** (Apple TV needs a native renderer).
 - **Desktop companion clock:** a small floating window via Document Picture-in-Picture (Chrome/Edge) as a first experiment; Übersicht / Rainmeter hosts.
+- **Localization** (Marco, Dec 22). Follow the device or OS language (navigator.languages; Intl for dates, times, numbers). String table, one file per language, English fallback. Estimate for 10 languages: about 150–300 KB total (50–100 KB compressed), 15–30 KB per user. Watch: forced 'en-US' and language=en in current code, long strings on small buttons and canvas labels, right-to-left, use device fonts for Chinese and Japanese. Start with a few left-to-right languages.
 
 ### Ambient art / every screen size
 - Quality profiles per platform and screen size (building on the 5.72 pixel budget and 5.78 Perf governor), measured on each device.
@@ -51,4 +52,3 @@ Rainbows, halos and sundogs, aurora in the sky; red/amber night tints; terrain/h
 
 ## Tried, removed, now being reconsidered
 - **Sky panning / the compass scroll view.** The clock face once let you scroll left to right through the sky (the compass); it was taken out and decided against (About stopped listing it in 6.61, "not shown at present"). Marco is considering bringing it back, paired with pinch-to-zoom (post V1, see above). Not scheduled; needs definition first.
-- **Localization** (Marco, Dec 22). Follow the device or OS language (navigator.languages; Intl for dates, times, numbers). String table, one file per language, English fallback. Estimate for 10 languages: about 150–300 KB total (50–100 KB compressed), 15–30 KB per user. Watch: forced 'en-US' and language=en in current code, long strings on small buttons and canvas labels, right-to-left, use device fonts for Chinese and Japanese. Start with a few left-to-right languages.
