@@ -51,3 +51,4 @@ Rainbows, halos and sundogs, aurora in the sky; red/amber night tints; terrain/h
 
 ## Tried, removed, now being reconsidered
 - **Sky panning / the compass scroll view.** The clock face once let you scroll left to right through the sky (the compass); it was taken out and decided against (About stopped listing it in 6.61, "not shown at present"). Marco is considering bringing it back, paired with pinch-to-zoom (post V1, see above). Not scheduled; needs definition first.
+- **Localization** (Marco, Dec 22). Follow the device or OS language (navigator.languages; Intl for dates, times, numbers). String table, one file per language, English fallback. Estimate for 10 languages: about 150–300 KB total (50–100 KB compressed), 15–30 KB per user. Watch: forced 'en-US' and language=en in current code, long strings on small buttons and canvas labels, right-to-left, use device fonts for Chinese and Japanese. Start with a few left-to-right languages.
