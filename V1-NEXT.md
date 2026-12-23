@@ -77,6 +77,8 @@ _Pulled in from the wish list, Dec 22:_
    4. Answered (Dec 22): yes, the Moon alone stays on top, showing its current phase.
    5. Answered (Dec 22): stays not to scale.
    6. Answered (Dec 22): yes. With two views on screen, they stay in sync under all circumstances, including time-lapse.
+   - Agreed (Dec 22): in Earth–Moon the Sun stays where the date puts it; the user swings the viewpoint around Earth and Moon instead.
+   - All questions answered; no build until Marco says go.
 
 12. **Replace the time-travel thumbwheels.** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
 
