@@ -59,24 +59,26 @@ function gradient(g,t){
   // no hands (Marco, Dec 22): each sweep's leading edge is the hand, marked by a medium-gray hairline
   g.lineCap='butt'; for(const [an,r] of [[a.h,94],[a.m,138],[a.s,176]]){ const x1=C+Math.cos(an)*r, y1=C+Math.sin(an)*r, lg=g.createLinearGradient(C,C,x1,y1); lg.addColorStop(0,`rgba(160,164,172,${cfg.lh/100})`); lg.addColorStop(1,`rgba(160,164,172,${cfg.lt/100})`); g.strokeStyle=lg; g.lineWidth=.75; g.beginPath(); g.moveTo(C,C); g.lineTo(C+Math.cos(an)*r,C+Math.sin(an)*r); g.stroke(); }
 }
-const since=(a,t)=>{ const f=((a+TAU/4)/TAU%1+1)%1*60; return ((t%60)-f+60)%60; };
+// the sweep turns on its own, once every SWEEP seconds, apart from the second hand (Marco, Dec 22)
+const SWEEP=5, SLOW=60/SWEEP;
+const since=(a,t)=>{ const f=((a+TAU/4)/TAU%1+1)%1*SWEEP; return ((t%SWEEP)-f+SWEEP)%SWEEP; };
 // fast early fall, then a long slow tail: u = seconds since the sweep crossed, floor = what is left a minute later
 const glow=(u,floor)=>floor+(1-floor)*Math.max(0,(Math.exp(-u/7)-Math.exp(-60/7))/(1-Math.exp(-60/7)));
-const TFLOOR=.05, HFLOOR=.3;
+const TFLOOR=.05, HFLOOR=.48, FLASH=.45;
 const targets=[[.7,.62,.0021],[2.5,.80,-.0013],[4.1,.45,.0017],[5.3,.72,.0009]];
 const layer=document.createElement('canvas'); layer.width=layer.height=S*2; const lg=layer.getContext('2d'); lg.setTransform(2,0,0,2,0,0);
-function needle(g,an,len,w){ g.save(); g.translate(C,C); g.rotate(an); g.beginPath(); g.moveTo(0,-w/2); g.quadraticCurveTo(16,-w*.2,30,-w*.19); g.lineTo(len,0); g.lineTo(30,w*.19); g.quadraticCurveTo(16,w*.2,0,w/2); g.closePath(); g.fill(); g.restore(); }
+function needle(g,an,len,sh){ g.save(); g.translate(C,C); g.rotate(an); g.beginPath(); g.moveTo(0,-sh); g.lineTo(len-sh*2.6,-sh*.85); g.lineTo(len,0); g.lineTo(len-sh*2.6,sh*.85); g.lineTo(0,sh); g.arc(0,0,sh,TAU/4,TAU*.75); g.fill(); g.restore(); }
 /** draw a shape on its own layer, then light each pixel by how long ago the sweep passed that bearing */
 function swept(g,sweep,t,rgb,shape){
-  for(const [fill,blur,alpha] of [[rgb,9,u=>glow(u,HFLOOR)],['235,255,240',18,u=>Math.max(0,1-u/2.2)]]){
+  for(const [fill,blur,alpha] of [[rgb,9,u=>glow(u*SLOW,HFLOOR)],['235,255,240',18,u=>Math.max(0,1-u/FLASH)]]){
     lg.clearRect(0,0,S,S); lg.globalCompositeOperation='source-over'; lg.fillStyle=`rgb(${fill})`; lg.shadowColor=`rgb(${fill})`; lg.shadowBlur=blur*2; shape(lg); lg.shadowBlur=0;
-    const cg=lg.createConicGradient(sweep,C,C); for(let i=0;i<=240;i++){ const o=i/240; cg.addColorStop(o,`rgba(0,0,0,${alpha((1-o)*60).toFixed(3)})`); }
+    const cg=lg.createConicGradient(sweep,C,C); for(let i=0;i<=240;i++){ const o=i/240; cg.addColorStop(o,`rgba(0,0,0,${alpha((1-o)*SWEEP).toFixed(3)})`); }
     lg.globalCompositeOperation='destination-in'; lg.fillStyle=cg; lg.fillRect(0,0,S,S);
     g.drawImage(layer,0,0,S,S); }
 }
 function radar(g,t){
   paintSky(g);
-  const R=182, a=hands(t), main=COLS[col], rgba=o=>`rgba(${main},${o.toFixed(3)})`, veil=SKIES[sky].veil;
+  const R=182, a=hands(t), sw=ang((t%SWEEP)/SWEEP), main=COLS[col], rgba=o=>`rgba(${main},${o.toFixed(3)})`, veil=SKIES[sky].veil;
   g.fillStyle=`rgba(0,${col==='green'?14:0},${col==='green'?6:0},${veil})`; g.beginPath(); g.arc(C,C,R,0,TAU); g.fill();
   // the scope's grid: rings, spokes every 30 degrees, and a stronger crosshair with range ticks
   g.lineWidth=1; g.strokeStyle=rgba(.34);
@@ -84,18 +86,18 @@ function radar(g,t){
   g.strokeStyle=rgba(.2); for(let i=0;i<12;i++){ if(i%3===0) continue; const q=i*TAU/12; g.beginPath(); g.moveTo(C+Math.cos(q)*R*.25,C+Math.sin(q)*R*.25); g.lineTo(C+Math.cos(q)*R,C+Math.sin(q)*R); g.stroke(); }
   g.strokeStyle=rgba(.55); g.lineWidth=1.2; g.beginPath(); g.moveTo(C-R,C); g.lineTo(C+R,C); g.moveTo(C,C-R); g.lineTo(C,C+R); g.stroke();
   g.beginPath(); for(let d=R/16; d<R-4; d+=R/16){ g.moveTo(C+d,C-3); g.lineTo(C+d,C+3); g.moveTo(C-d,C-3); g.lineTo(C-d,C+3); g.moveTo(C-3,C+d); g.lineTo(C+3,C+d); g.moveTo(C-3,C-d); g.lineTo(C+3,C-d); } g.stroke();
-  for(let i=0;i<60;i++){ const q=ang(i/60), big=i%5===0; g.strokeStyle=rgba(.3+.55*glow(since(q,t),.1)*(big?1:.6)); g.lineWidth=big?2.5:1;
+  for(let i=0;i<60;i++){ const q=ang(i/60), big=i%5===0; g.strokeStyle=rgba(.3+.55*glow(since(q,t)*SLOW,.1)*(big?1:.6)); g.lineWidth=big?2.5:1;
     g.beginPath(); g.moveTo(C+Math.cos(q)*(R-(big?11:5)),C+Math.sin(q)*(R-(big?11:5))); g.lineTo(C+Math.cos(q)*R,C+Math.sin(q)*R); g.stroke(); }
-  const cg=g.createConicGradient(a.s,C,C); cg.addColorStop(0,rgba(0)); cg.addColorStop(.72,rgba(0)); cg.addColorStop(.93,rgba(.14)); cg.addColorStop(1,rgba(.5));
+  const cg=g.createConicGradient(sw,C,C); cg.addColorStop(0,rgba(0)); cg.addColorStop(.72,rgba(0)); cg.addColorStop(.93,rgba(.14)); cg.addColorStop(1,rgba(.5));
   g.fillStyle=cg; g.beginPath(); g.arc(C,C,R,0,TAU); g.fill();
   // each target flashes once a turn, where it is at the moment the sweep reaches it; until then it stays at its last seen spot
   for(const [a0,d,v] of targets){
-    const k=1-60*v/TAU, n=Math.floor(t*k/60-a0/TAU), tc=60*(n+a0/TAU)/k, q=a0+v*tc-TAU/4, u=t-tc;
-    const o=glow(u,TFLOOR), f=Math.max(0,1-u/2.2), x=C+Math.cos(q)*R*d, y=C+Math.sin(q)*R*d;
+    const k=1-SWEEP*v/TAU, n=Math.floor(t*k/SWEEP-a0/TAU), tc=SWEEP*(n+a0/TAU)/k, q=a0+v*tc-TAU/4, u=t-tc;
+    const o=glow(u*SLOW,TFLOOR), f=Math.max(0,1-u/FLASH), x=C+Math.cos(q)*R*d, y=C+Math.sin(q)*R*d;
     g.shadowColor=rgba(o); g.shadowBlur=8+28*f; g.fillStyle=rgba(o); g.beginPath(); g.arc(x,y,3.5+1.8*f,0,TAU); g.fill();
     if(f>0){ g.fillStyle=`rgba(235,255,240,${f.toFixed(3)})`; g.beginPath(); g.arc(x,y,3+1.5*f,0,TAU); g.fill(); } g.shadowBlur=0; }
-  swept(g,a.s,t,main,h=>{ needle(h,a.h,R*.5,13); needle(h,a.m,R*.75,9); });
-  line(g,a.s,R,1.8,rgba(1)); g.fillStyle=rgba(1); g.beginPath(); g.arc(C,C,6.5,0,TAU); g.fill(); g.fillStyle='#04140a'; g.beginPath(); g.arc(C,C,2,0,TAU); g.fill();
+  swept(g,sw,t,main,h=>{ needle(h,a.h,R*.52,8.5); needle(h,a.m,R*.77,6); needle(h,a.s,R*.9,3); });
+  line(g,sw,R,1.8,rgba(1)); g.fillStyle=rgba(1); g.beginPath(); g.arc(C,C,6.5,0,TAU); g.fill(); g.fillStyle='#04140a'; g.beginPath(); g.arc(C,C,2,0,TAU); g.fill();
 }
 function draw(t){
   const p=fade?Math.min(1,(performance.now()-fade.t0)/FADE):1;
