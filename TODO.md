@@ -116,7 +116,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 
 ## Queued, not built (wait for Marco's go)
 ## Queue status (Dec 22)
-Items up to 74 are built (8.36–8.63), except 69, which still fails; see the 8.62 notes. Items up to 51 were built and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
+Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device test. Items up to 51 were built and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
 
 ## Built, waiting for Marco's device test
 - **8.36** (branch `sandbox`, commit d5c1118; not published to main): items 33, 16, 17, 1, 2.
@@ -209,6 +209,10 @@ Items up to 74 are built (8.36–8.63), except 69, which still fails; see the 8.
 
 - **8.63** (branch `sandbox`; not published to main): items 70–74. Headless checks only.
   - **70:** with the screen-lock warning showing (Keep screen awake off), the list is taller than the space and is cut higher up, so the button isn't what peeks.
+- **8.64** (branch `sandbox`; not published to main): item 69. The bench opens and closes in place; the panel slides (0.45 s) as the clock makes room. The 8.62 picture-over-reload is removed. Headless checks only.
+  - A page loaded as the bench (`?bench`, or reloaded while in it) still leaves by reloading.
+  - Judgment call: the night-dimming tip is now hidden while in the bench.
+  - Possible edge: view choices changed inside a tracker while in the bench are not saved, but may linger until the next reload.
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
