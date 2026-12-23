@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.81**
+- Jupiter’s moons: all four names stay up through the opening move, placed so they don’t collide where it rests, then fade out together.
+
 **8.80**
 - Jupiter’s moons: rebuilt to match the Solar System page: one view with an opening camera move, tilt from the view from Earth to overhead, names on tap or kept up, time travel.
 

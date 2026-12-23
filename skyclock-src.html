@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.80 · 2026-12-23';
+const BUILD = '8.81 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9159,7 +9159,7 @@ const GalPage = (()=>{
   const LOOK = 18;                               // degrees above the moons' plane where it lands
   const SWING = -60;                             // where the camera starts, round from the Earth's direction; it lands on it
   const TILT_FROM = 0.3;
-  const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500, NAME_MIN = 8;   // the opening move's names
+  const NAME_IN = 250, NAME_REST = 1000;   // ms: a name's fade in as its moon arrives; how long all four stay once the camera rests
   const NAME_SWAP = 400, NAME_SETTLE = 800;
   const EYE = 4;                                 // the camera's distance, in Callisto-orbit radii
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800, WAKE_MS = 3000, TILT_STEP = 15;
@@ -9222,11 +9222,11 @@ const GalPage = (()=>{
 
   /* ── the opening move, and after it ── */
   const END = HOLD + MOVE;
-  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; tilt = LOOK; anim = null; tapT = wakeT = -1e9; ctrlA = 0; shownOnce = false; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
+  function play(){ t0 = performance.now(); names = {}; plan = null; fit.clear(); live = false; tilt = LOOK; anim = null; tapT = wakeT = -1e9; ctrlA = 0; shownOnce = false; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
   function endIntro(){ intro = null; introTOs.forEach(clearTimeout); introTOs = []; }
   function land(wait = INTRO_WAIT){ if(live) return; live = true; endIntro(); intro = performance.now() + wait;
     introTOs = [wait, wait + INTRO_IN + INTRO_ON].map(d => setTimeout(kick, d + 30)); kick(); }
-  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; for(const n of MOONS) names[n] = { t: -1e9, k: 1, left: false }; tapT = performance.now(); land(0); }
+  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; seed(); tapT = performance.now(); land(0); }
   function wake(){ endIntro(); wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
   function showNames(){ const now = performance.now(), age = now - tapT;
     tapT = age < TAP_IN + TAP_ON + TAP_OUT ? now - TAP_IN : now; setTimeout(kick, TAP_IN + TAP_ON + 20); wake(); }
@@ -9250,18 +9250,49 @@ const GalPage = (()=>{
     else if(key === 'reset') ease(LOOK, 600);
     wake(); }
 
+  /* ── where a name may sit beside its moon: 0 right, 1 left, 2 above, 3 below, 4–7 the corners ── */
+  const fsize = ()=> lay.W < 500 ? 14 : 15;
+  const PLACES = 8;
+  function nameBox(q, w, fs, v){
+    const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : v === 3 ? [q.x - w/2, q.y + 15]
+      : [v === 4 || v === 6 ? q.x + 5 : q.x - 5 - w, v < 6 ? q.y - 13 : q.y + 13];
+    return { x, y: y - fs*0.65, w, h: fs*1.3 }; }
+  const hitsBox = (b, p) => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y;
+  const onPage = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot;
+  const order = (q, cx) => { const out = q.x >= cx ? 0 : 1; return [out, 1 - out, 2, 3, out ? 5 : 4, out ? 7 : 6, out ? 4 : 5, out ? 6 : 7]; };
+  /** the four names' places, chosen for where the camera comes to rest, so that there they are all clear of each other,
+      the moons and Jupiter (every combination is tried; the nearest to "outward" wins) */
+  let plan = null, planKey = '';
+  function makePlan(moons){
+    const k = kFit(LOOK), jr = Math.max(4.5, k), fs = fsize(); g.font = `300 ${fs}px Oswald, sans-serif`;
+    const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth }; };
+    const list = moons.map(m => ({ n: m.name, ...at(m), w: g.measureText(m.name).width })).map(q => ({ ...q, hidden: q.depth < 0 && Math.hypot(q.x - lay.cx, q.y - lay.cy) < jr*0.97 }));
+    const fixed = list.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: lay.cx - jr, y: lay.cy - jr, w: 2*jr, h: 2*jr }]);
+    let best = null, bestCost = 1e9; const pick = {};
+    (function place(i, taken, cost){
+      if(cost >= bestCost) return;
+      if(i === list.length){ best = { ...pick }; bestCost = cost; return; }
+      const q = list[i];
+      order(q, lay.cx).forEach((v, rank) => { const b = nameBox(q, q.w, fs, v);
+        const bad = q.hidden ? 0 : (onPage(b) ? 0 : 1000) + 100*(fixed.filter(p => hitsBox(b, p)).length + taken.filter(p => hitsBox(b, p)).length);
+        pick[q.n] = v; place(i + 1, q.hidden ? taken : taken.concat([b]), cost + rank + bad); });
+    })(0, [], 0);
+    plan = best; }
+  /** hand the four names on, where they are, to what runs after the opening move */
+  function seed(){ fit.clear(); if(!plan) return; for(const n of MOONS) fit.set(n, { side: plan[n], a: 1, leaving: false, again: false, cand: plan[n], since: 0 }); }
+
   /** the names once it's yours (as on the Solar System page): each only where a spot beside its moon is clear; a name
       never jumps: it fades out where it is, then in at the new spot once that has stayed clear a while */
   function liveNames(pts, jup, all, dt, now){
-    const fs = lay.W < 500 ? 14 : 15; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const fs = fsize(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
     const placed = pts.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: jup.x - jup.r, y: jup.y - jup.r, w: 2*jup.r, h: 2*jup.r }], ctrlA > 0.05 ? boxes() : []);
     for(const n of MOONS.slice().reverse()){
       const q = pts.find(p => p.n === n), w = g.measureText(n).width;
       let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
-      const box = v => { const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : [q.x - w/2, q.y + 15]; return { x, y: y - fs*0.65, w, h: fs*1.3 }; };
-      const clear = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot && !placed.some(p => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
+      const box = v => nameBox(q, w, fs, v);
+      const clear = b => onPage(b) && !placed.some(p => hitsBox(b, p));
       const on = !q.hidden && q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
-      const spot = ()=> { const out = q.x >= jup.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); return v == null ? null : v; };
+      const spot = ()=> { const v = order(q, jup.x).slice(0, PLACES).find(v => clear(box(v))); return v == null ? null : v; };
       if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
       if(st.a <= 0){ const v = !on ? null : st.cand != null && clear(box(st.cand)) ? st.cand : spot();
         if(v !== st.cand){ st.cand = v; st.since = now; }
@@ -9280,7 +9311,7 @@ const GalPage = (()=>{
     if(!lay) return;
     const now = performance.now(), dt = Math.min(100, Math.max(0, now - (lastT || now))); lastT = now;
     const ms = now - t0, { W, H, cx, cy, half, top, k0 } = lay;
-    if(!live && ms >= END) land();
+    if(!live && ms >= END){ seed(); tapT = performance.now() - TAP_IN - TAP_ON + NAME_REST; land(); }
     stepAnim(); busyUI = false;
     const t = tc.now(), moons = Sky.galilean(t), psi = moons[0].psi*DEG;
     let f = 1, e = tilt, a = 0;
@@ -9312,12 +9343,16 @@ const GalPage = (()=>{
     const world = m => [m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0];
     const jp = at([0, 0, 0]);
     const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
-    // the opening move: a moon and its name arrive together
-    const fs0 = W < 500 ? 17 : 19;
-    if(!live) for(const q of pts){ const n = q.n, i = MOONS.indexOf(n); if(names[n] || q.hidden || (seen[i] < 0.3 && f < 0.9) || q.x < 6 || q.x > W - 6 || q.y < 48 || q.y > H - 6) continue;
-      g.font = `300 ${fs0}px Oswald, sans-serif`;
-      let left = q.x < cx; const room = 9 + g.measureText(n).width; if(!left && q.x + room > W - 4) left = true; else if(left && q.x - room < 4) left = false;
-      names[n] = { t: ms, k, left }; }
+    // the opening move: a moon and its name arrive together, the name already where it will rest
+    const fs0 = W < 500 ? 19 : 21, fs1 = fsize();
+    const sizeAt = s => Math.max(fs1/fs0, Math.min(1, Math.sqrt(k/s.k)));      // shrinks with its orbit, down to its resting size
+    if(!live){
+      const key = [lay.W, lay.H].join(); if(!plan || planKey !== key){ planKey = key; makePlan(moons); }
+      g.font = `300 ${fs1}px Oswald, sans-serif`;
+      for(const q of pts){ const n = q.n, i = MOONS.indexOf(n); if(names[n] || q.hidden || (seen[i] < 0.3 && f < 0.9)) continue;
+        const w = g.measureText(n).width*fs0/fs1, b = nameBox(q, w, fs0, plan[n]);
+        if((q.x < 6 || q.x > W - 6 || q.y < 48 || q.y > H - 6 || b.x < 4 || b.x + b.w > W - 4) && f < 0.97) continue;
+        names[n] = { t: ms, k }; } }
     const mr = Math.max(3.2, W/150);
     const dot = q => { const al = live ? 1 : names[q.n] ? clamp01((ms - names[q.n].t)/NAME_IN) : 0; if(!al) return;
       g.globalAlpha = al*(q.m.eclipsed ? 0.3 : 1);
@@ -9336,15 +9371,14 @@ const GalPage = (()=>{
         if(hit[0]*eye[0] + hit[1]*eye[1] <= 0.05) continue;
         const q = at(hit); g.fillStyle = 'rgba(11,11,14,0.9)'; g.beginPath(); g.arc(q.x, q.y, Math.max(1.2, mr*0.6*Math.min(1, jr/12)), 0, Math.PI*2); g.fill(); } }
     pts.filter(q => q.depth >= 0).forEach(dot);
-    // the opening move's names
+    // the opening move's names: all stay up until the camera rests
     g.textBaseline = 'middle'; g.textAlign = 'left';
-    for(const q of pts){ const s = names[q.n]; if(!s || q.hidden) continue;
-      const age = ms - s.t, al = age < NAME_IN ? age/NAME_IN : age < NAME_IN + NAME_ON ? 1 : 1 - (age - NAME_IN - NAME_ON)/NAME_OUT;
-      if(al <= 0) continue; busyUI = true;
-      const z = Math.max(NAME_MIN/fs0, Math.min(1, Math.sqrt(k/s.k)));
-      g.save(); g.translate(q.x, q.y); g.scale(z, z); g.font = `300 ${fs0}px Oswald, sans-serif`;
-      g.fillStyle = `rgba(${Color.hex(COL[q.n]).map(v => Math.min(255, v + 20))},${(0.9*al).toFixed(3)})`;
-      g.fillText(q.n, s.left ? -9 - g.measureText(q.n).width : 9, 0); g.restore(); }
+    if(!live) for(const q of pts){ const s = names[q.n]; if(!s || q.hidden) continue;
+      const al = clamp01((ms - s.t)/NAME_IN), size = fs0*sizeAt(s); busyUI = true;
+      g.font = `300 ${size.toFixed(2)}px Oswald, sans-serif`;
+      const w = g.measureText(q.n).width, b = nameBox(q, w, size, plan[q.n]);
+      g.fillStyle = `rgba(${Color.hex(COL[q.n]).map(v => Math.min(255, v + 20))},${(0.9*al*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`;
+      g.fillText(q.n, b.x, b.y + b.h/2); }
     hits = {};
     if(live){
       // the way to the Earth: a slim arrow just outside Callisto's orbit (it comes and goes with the controls)
@@ -9411,7 +9445,7 @@ const GalPage = (()=>{
   // a tap on the moon strip (the Jupiter card, the panel) opens it
   Tap.on('.galStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; },
-    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, live, tilt, pinned, playing: tc.playing, hits, ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), namesA: namesA(performance.now()) }; } };
+    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, live, tilt, pinned, playing: tc.playing, hits, ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), sides: plan, arrived: Object.keys(names), namesA: namesA(performance.now()) }; } };
 })();
 
 /* 6.96: EARTH AND MOON — from the Moon's card (the info panel, or a tap on the Moon). Two views:
