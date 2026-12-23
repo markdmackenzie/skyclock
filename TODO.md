@@ -165,6 +165,10 @@ Nothing is left to build from this file: all 41 items are built (8.36–8.48) an
   - It turns once per orbit: longitude 0 always points at the Earth (half-degree steps).
   - **8.48** adds the south view: from the Southern Hemisphere (view from above the South Pole) the Moon is a second 192 px disc (7.7 KB JPEG) seen from below its south pole, longitude 0 to the right and east clockwise, turning once per orbit the other way round, as the orbit is drawn. Tested headless at four angles and with the location set to Sydney.
 
+### Test pass (8.36–8.61), added Dec 22: NOT BUILT
+- **52. Gradient style: remove the thin gray hand markers** (the gray hairline on each sweep's leading edge, `sweepRing`).
+- **53. Radar style: halve the opacity of the filled black circle** (read as the dark scope disc behind the rings, `radarScope` `veil`: night 0.28, twilight 0.48, day 0.62).
+
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
 Builds are committed to a branch other than main and delivered as a sandbox link. Not publishing keeps cost down. A sandboxed page may block weather and ISS network fetches (the CSP `fetch()` limit), so it shows layout and look, not live data. When Marco needs the full behavior he asks for a publish.
