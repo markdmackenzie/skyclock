@@ -3,13 +3,13 @@
 _Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 22, 2026, about 9:40 p.m. Pacific, by the chat that built 8.64._
 
 ## What this is
-Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~13.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.35** from `main`. **Nothing newer is published, on purpose.**
+Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~13.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.65** from `main` (published Dec 22, about 10 p.m., at Marco's request).
 
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 22, evening)
-- Branch `sandbox` is at **build 8.65** (narrower timer hourglass; to-dos 52–74; 8.64 is to-do 69, the test bench opening and closing without a reload). `main` holds the docs and still serves **8.35**. Keep the branches in sync by merging **main into sandbox**.
-- **Now: Marco is testing** 8.64–8.65 (he reported 8.63 stable). He sends more to-dos as he goes. After publishing, remind him of the tests listed in `TODO.md`.
+- Branch `sandbox` is at **build 8.65** (narrower timer hourglass; to-dos 52–74; 8.64 is to-do 69, the test bench opening and closing without a reload). **8.65 is published**: `main` was given the sandbox files (`git restore --source=sandbox`, no merge) when he asked. Keep the branches in sync by merging **main into sandbox**.
+- **Now: Marco is testing** the published 8.65 (he reported 8.63 stable). He sends more to-dos as he goes. After publishing, remind him of the tests listed in `TODO.md`.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 (info panel shows orbit data age and warns after 7 days; "here" wording in offline location search remains), 23 (only "Primary colours" in the Bauhaus note). Not built: 1, 6 (audited; date, time and speed dials still show the resize arrow), 8, 10, 11 (spec questions all answered), 15, 16, 17, 18, 19, 20 (changes not defined), 21.
 - **Waiting on Marco:** the test pass; review of `ABOUT-DRAFT.md`.
 - **Open uncertainty (8.44):** in portrait the clock sat ~30 pt low on his iPhone in the live build. The fix centers on the full screen; cause never confirmed. If still low, add an on-screen readout of `innerHeight`, `clientHeight`, `screen.height`.
