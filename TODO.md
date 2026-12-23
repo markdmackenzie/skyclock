@@ -206,6 +206,8 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **80. (to do, Marco, Dec 23; not built; same batch)** Solar System close X shows a blue highlight until the screen is tapped; it shouldn't. Likely cause (not confirmed on device): the shared tracker page code (`makePage`) focuses the X on opening, and the browser draws its focus ring. Keep the focus for keyboard users, show no ring after a tap or click; check the other tracker pages.
 
+- **81. (to do, Marco, Dec 23; not built; same batch)** Solar System: label by actual room, not a fixed cutoff. Today `liveNames` skips any planet whose orbit is within `ROOM` = 60 px of the Sun, even if a label would fit (at the end of the opening on his iPhone, Earth and Venus look like they have room). Drop or relax that rule and let the collision test decide, keeping labels clear of planets, Sun, controls and each other; hide only what doesn't fit.
+
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
 **Published:** 8.36–8.65 went to main on Dec 22, about 10 p.m. 8.66–8.67 went to main about 10:12 p.m. (the "not published to main" notes below are from before that). What's new now carries 40 builds' notes (was 20).
