@@ -1,5 +1,12 @@
 [
   {
+    "build": "8.98",
+    "items": [
+      "Fuller credits in About, with font license notices.",
+      "A “Weather data by Open-Meteo.com” link now sits with the weather readings."
+    ]
+  },
+  {
     "build": "8.97",
     "items": [
       "About is shorter: a line for each feature, grouped under headings, with credits at the end."

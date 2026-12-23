@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.98**
+- Fuller credits in About, with font license notices.
+- A “Weather data by Open-Meteo.com” link now sits with the weather readings.
+
 **8.97**
 - About is shorter: a line for each feature, grouped under headings, with credits at the end.
 
