@@ -48,7 +48,7 @@ _Pulled in from the wish list, Dec 22:_
     - Page order: a one-paragraph description of the app at the highest level (shorter than today's), then the features under 5–10 group headings, then Credits at the very bottom.
     - Credits: every source we must or should acknowledge (NASA imagery and maps, map data, the other data sources).
     - Maker's credit: "Mark MacKenzie, with help from Claude" (spelled as elsewhere in the project).
-    - Still to settle: who drafts the group headings.
+    - Claude's draft is in `ABOUT-DRAFT.md` (Dec 22), waiting for Marco's review; not built.
 
 11. **Refactor the Solar System tracker.** Four views is too many. Marco has ideas; go into detail when the time comes. **Under discussion (spec talk, Dec 22); not ready to build.** Covers the Solar System, Jupiter's moons and Earth–Moon trackers.
 
