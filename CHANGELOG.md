@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**9.00**
+- Under the weather, the update time, Update now and the Open-Meteo link now share one line.
+
 **8.99**
 - The Jupiter credit in About now uses the OPAL program’s own wording.
 

@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.00",
+    "items": [
+      "Under the weather, the update time, Update now and the Open-Meteo link now share one line."
+    ]
+  },
+  {
     "build": "8.99",
     "items": [
       "The Jupiter credit in About now uses the OPAL program’s own wording."
