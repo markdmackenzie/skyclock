@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.90**
+- Earth and Moon: the Earth’s day and night, and the land in view, are now right from every angle.
+
 **8.89**
 - Solar system, Jupiter’s moons and Earth–Moon: the open time travel panel is no longer cut off at the bottom.
 

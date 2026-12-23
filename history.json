@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.90",
+"items": [
+"Earth and Moon: the Earth’s day and night, and the land in view, are now right from every angle."
+]
+},
+{
 "build": "8.89",
 "items": [
 "Solar system, Jupiter’s moons and Earth–Moon: the open time travel panel is no longer cut off at the bottom."

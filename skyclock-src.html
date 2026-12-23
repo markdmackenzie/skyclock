@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.89 · 2026-12-23';
+const BUILD = '8.90 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9612,9 +9612,10 @@ const EmPage = (()=>{
       equator the whole scene is turned over (7.30: seen from the south, the Moon going round the other way) */
   function scene(t, mo){
     const south = home().lat < 0, hem = south ? -1 : 1, sv = GeoData.sunVec(t), eps = 23.44*DEG;
-    const N = [0, -Math.sin(eps), Math.cos(eps)], X = [-sv[0], -sv[1], -sv[2]];
+    // all in Earth-fixed terms, as sunVec is: the ecliptic's pole turns with the clock
+    const gm = gmstDeg(t)*DEG, N = [-Math.sin(eps)*Math.sin(gm), -Math.sin(eps)*Math.cos(gm), Math.cos(eps)], X = [-sv[0], -sv[1], -sv[2]];
     const Y = [N[1]*X[2] - N[2]*X[1], N[2]*X[0] - N[0]*X[2], N[0]*X[1] - N[1]*X[0]];
-    const axes = [X, Y.map(v => v*hem), N.map(v => v*hem)];          // the world's axes, in equatorial terms
+    const axes = [X, Y.map(v => v*hem), N.map(v => v*hem)];          // the world's axes, Earth-fixed
     const m = (180 + mo.age)*DEG, d = mo.dist/384400;
     return { south, hem, axes, moon: [Math.cos(m)*d, Math.sin(m)*d*hem, 0], d };
   }
@@ -9624,8 +9625,8 @@ const EmPage = (()=>{
     return { e, a, c: [ce*sa, -ce*ca, se], r: [ca, sa, 0], u: [-se*sa, se*ca, ce] }; }
 
   function earthAt(t, sc, cam, x, y, R, fast){
-    const toEq = v => [0, 1, 2].map(i => v[0]*sc.axes[0][i] + v[1]*sc.axes[1][i] + v[2]*sc.axes[2][i]);
-    const c = toEq(cam.c), gm = gmstDeg(t), latC = Math.asin(clamp11(c[2]))/DEG, lonC = wrap180(Math.atan2(c[1], c[0])/DEG - gm);
+    const toEarth = v => [0, 1, 2].map(i => v[0]*sc.axes[0][i] + v[1]*sc.axes[1][i] + v[2]*sc.axes[2][i]);
+    const c = toEarth(cam.c), latC = Math.asin(clamp11(c[2]))/DEG, lonC = Math.atan2(c[1], c[0])/DEG;
     const pole = sc.axes.map(ax => ax[2]);                            // the Earth's North Pole, in world terms
     const rot = Math.atan2(dot3(pole, cam.r), dot3(pole, cam.u));
     const S = Math.min(2*R*dpr, 520), img = EarthPaint(system, S, lonC, latC, t, fast ? 2 : 1, 0.85);
