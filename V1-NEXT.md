@@ -74,7 +74,7 @@ _Pulled in from the wish list, Dec 22:_
    1. Answered (Dec 22): any touch skips the animation to its end.
    2. Answered (Dec 22): a shorter one after the first visit. The first shouldn't be long either: beautiful, elegant and efficient.
    3. Answered (Dec 22): drag up and down tilts, pinch zooms, the Sun stays centered (no panning), plus visible controls for both tilt and zoom.
-   4. Earth–Moon: does the isolated Moon stay on top afterward, showing the current phase?
+   4. Answered (Dec 22): yes, the Moon alone stays on top, showing its current phase.
    5. Earth–Moon stays not to scale? (At true scale both would be tiny.)
    6. Do time travel and time-lapse carry over, driving both views?
 
