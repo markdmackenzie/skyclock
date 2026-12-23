@@ -200,7 +200,9 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **77. (to do, Marco, Dec 23; not built; hold for one batch with his other Solar System feedback)** Solar System: orbit paths a tiny bit dimmer.
 
-- **78. (to do, Marco, Dec 23; not built; same batch)** Solar System: fade the map inset off during time travel (read as: while the time-lapse plays).
+- **78. (to do, Marco, Dec 23; not built; same batch)** Solar System: the map inset fades off whenever the UI controls fade off, paused or playing (widened from “during time travel only”).
+
+- **79. (to do, Marco, Dec 23; not built; same batch)** Solar System: when the opening move finishes, wait 2 s, fade the UI controls in over 0.5 s, hold 5 s, then fade them off. Assumed until he says otherwise: the Time Travel control fades with them; after a skip tap they come in at once; later wake-ups keep today's timing.
 
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
