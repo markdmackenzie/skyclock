@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.94**
+- Text on a bright sky no longer turns faint if the clock gets a blank reading of the sky; it keeps its color and reads again.
+
 **8.93**
 - Turning live weather on or off now redraws the clock and rechecks the text color right away, so labels don’t stay faint.
 

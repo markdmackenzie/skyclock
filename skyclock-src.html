@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.93 · 2026-12-23';
+const BUILD = '8.94 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4956,6 +4956,10 @@ const Ink = (()=>{
     let d;
     try{ d = src.getContext('2d').getImageData(0, 0, mw, mh).data; broken = false; }
     catch(_){ broken = true; return; }                       // can't read the sky (shouldn't happen now) → time-of-day fallback
+    // 8.94: a reading that is mostly black while the sun is well up isn't the sky (seen on iPhone around the live weather
+    // switch: cream text on pale cloud): keep the ink as it is and read again shortly
+    if(State.sun && State.sun.alt > 8){ let black = 0; for(let j = 0; j < d.length; j += 4) if(d[j] + d[j+1] + d[j+2] < 30) black++;
+      if(black > d.length/8) return 'again'; }
     const fresh = !tone; if(fresh){ tone = new Float32Array(mw*mh); tgt = new Float32Array(mw*mh); amb = new Float32Array(mw*mh); }
     const dim = 1 - 0.5*(typeof NightDim !== 'undefined' ? NightDim.d : 0);   // night dimming stage 2 (after this point) — approximate
     const o = img.data;
@@ -5101,7 +5105,7 @@ const Ink = (()=>{
     begin(){
       // 8.93: after the live weather switch, read the sky afresh a few times: one early or bad reading can't leave the text in the wrong color
       if(!!CONFIG.weatherDraw !== wxWas){
-        if(wxWas !== null) [0, 400, 1200, 3000].forEach(ms => setTimeout(()=>{ Repaint.gen++; tone = null; gTarget = -1; handleTone = -1; Render.kick(); }, ms));
+        if(wxWas !== null) [0, 400, 1200, 3000].forEach(ms => setTimeout(()=>{ Repaint.gen++; last = 0; handleTone = -1; Render.kick(); }, ms));
         wxWas = !!CONFIG.weatherDraw; }
       const now = performance.now();
       // 5.79: the sky is read back every 15 s (was twice a second): reading pixels back from the graphics chip is the
@@ -5111,7 +5115,7 @@ const Ink = (()=>{
       const sg = [ClockStyles.current, ClockStyles.hasDial ? 1 : 0, L.cx|0, L.cy|0, L.R|0, State.loc ? State.loc.lat.toFixed(2) + ',' + State.loc.lon.toFixed(2) : '', wx ? wx.code + ':' + Math.round((wx.cloud ?? 0)/10) : '', Math.round(NightDim.d*10), labelFade() > 0.5 ? 1 : 0].join('|');
       const every = now - T0 < 3000 ? 500 : 15000;
       if((((now - last > every) || sg !== sig) && !(tone && Storm.flash.f > 0.02)) || !tone || layer.width !== canvas.width || layer.height !== canvas.height){   // (4.98: not mid-lightning — the flash would flip the ink dark)
-       last = now; sig = sg; try{ sample(); }catch(_){} }
+       last = now; sig = sg; try{ if(sample() === 'again') last = now - every + 500; }catch(_){} }
       else ease(false);   // (4.94: and at once after a resize)   // 4.89: twice a second (was 10×) — reading pixels back is costly
       // 4.89: only the part of the layer with ink this frame: the dial and the city lockup, or
       // everything while sky labels show. Cleared where last frame drew, plus where this one will.
