@@ -52,6 +52,9 @@ _Pulled in from the wish list, Dec 22:_
 
 11. **Refactor the Solar System tracker.** Four views is too many. Marco has ideas; go into detail when the time comes. **Under discussion (spec talk, Dec 22); not ready to build.** Covers the Solar System, Jupiter's moons and Earth–Moon trackers.
 
+   **Solar System: BUILT in 8.69 (Dec 23; branch `sandbox`, not published), waiting for Marco's testing.** Marco said "go with your picks": distances compressed (square root) in both views; landscape stacks side over overhead like portrait; full-screen button, corner inset and the side views' slide-to-center dropped. Jupiter's moons and Earth–Moon are not built.
+   Judgment calls: first-visit entry about 2.7 s, later about 1.4 s; reduced-motion setting skips it; drag up flattens the overhead view and the tilt slider (upper right) goes the same way, flat at the top; reset restores zoom and tilt; the inner-planets view's Moon is gone with that view; in short landscape windows the side view is wider than the overhead view.
+
    **Marco's description, Solar System:**
    - Opens on the side view of the full system, with labels, centered. It slides to the top, and a copy folds forward and down (opacity 0 to 100) to become the overhead view beneath it. Two views instead of four.
    - One zoom gesture or control drives both views, with a reset.

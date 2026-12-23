@@ -9,9 +9,9 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Where things stand (Dec 23, morning)
 - **Live (`main`): 8.67**, published Dec 22 about 10:12 p.m. at Marco's request.
-- **Sandbox: 8.68**, one change not yet published: the Animations setting note now reads "Also trigger manually with a long press on the center of a clock face."
+- **Sandbox: 8.69**, not published: the 8.68 Animations note, and 8.69, the Solar System tracker rebuilt as two views (V1 item 11, first part; judgment calls there). Marco tested 8.68 on Dec 23: no notes. 8.69 is untested by him. Next in V1 item 11: Jupiter's moons, then Earth–Moon; the ISS tracker separately.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
-- **Untested by Marco as far as this chat knows:** 8.64–8.68 (headless checks only). Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
+- **Tested by Marco through 8.68** (Dec 23). Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 ("Primary colours" in the Bauhaus note). Not built: 1, 6, 8, 10, 11, 15, 16, 17, 18, 19, 20 (changes not defined), 21, 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
 - **Waiting on Marco:** his testing; review of `ABOUT-DRAFT.md`.
 - **Open uncertainty (8.44):** in portrait the clock sat ~30 pt low on his iPhone. The fix centers on the full screen; cause never confirmed. If still low, add an on-screen readout of `innerHeight`, `clientHeight`, `screen.height`.
@@ -47,7 +47,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798007344-6933`** (build 8.68). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1798037913-dfc8`** (build 8.69). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
