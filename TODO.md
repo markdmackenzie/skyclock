@@ -101,9 +101,9 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
 - Judgment calls in 8.59, say if wrong: a finished timer rings with the Classic beep for up to 15 minutes; a timer that ran out while the clock was closed shows its card without sound. Tap a timer row to edit it; swipe left or long-press to delete. A new timer starts stopped, at 5:00 until changed. Timers ring only while the clock is open with the screen on (the dialog says so); native-app notifications for timers are not built.
 - 8.60: the Update now link is now on the location picker's weather card too (Marco asked). When the line is long, the link wraps under it.
 
-## Queued, not built (wait for Marco's go)
-- **49. Radar sketch, second round** (the sketch page, not the app). The changes listed under "Radar clock style" in WISHLIST.md: needle hands to the second and third rings, pixel-by-pixel lighting, brighter flash, fast then long decay, moved targets appear once. (Added Dec 22. **Applied to the sketch page Dec 22**, waiting for Marco's review.)
-- **50. Gradient test bed** (the sketch page, not the app), to fine-tune a beautiful face; the current version gets muddy. Controls: gradient start and end strength; a slider from linear falloff to a fast drop with a long tail (exponential); 10 three-color palettes, a wide range, to cycle through. Keep the sky switch. (Added Dec 22.) **Built Dec 22 on the sketch page; waiting for Marco's tuning.**
+## Built in 8.61, waiting for Marco's device test
+- **49. Radar sketch, second round** (the sketch page, not the app). The changes listed under "Radar clock style" in WISHLIST.md: needle hands to the second and third rings, pixel-by-pixel lighting, brighter flash, fast then long decay, moved targets appear once. (Added Dec 22. **Applied to the sketch page Dec 22, then built into the app as the Radar style in build 8.61**; waiting for his device test.)
+- **50. Gradient test bed** (the sketch page, not the app), to fine-tune a beautiful face; the current version gets muddy. Controls: gradient start and end strength; a slider from linear falloff to a fast drop with a long tail (exponential); 10 three-color palettes, a wide range, to cycle through. Keep the sky switch. (Added Dec 22.) **Built Dec 22 on the sketch page. Tuned by Marco and built into the app as the Gradient style in build 8.61; waiting for his device test.**
   - **Settings per lighting condition (Marco, Dec 22, from four screenshots).** Use the matching set as the light changes and always crossfade gently between sets. Values are Start / End / Curve, then hand lines Hub / Tip:
     - Night: palette 3 Ocean; 50 / 3 / 92; 15 / 15.
     - Twilight: palette 2 Sunset; 72 / 3 / 100; 40 / 40.
@@ -111,6 +111,9 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
     - Overcast day: palette 7 Primaries; 92 / 3 / 100; 100 / 100.
     - Set as the defaults in the sketch test bed, with a 2 s crossfade on switching. Putting the style into the app waits for Marco's go.
     - Claude's reading, say if wrong: overcast has its own set by day only; a cloudy twilight or night uses the Twilight or Night set.
+- Also in 8.61: Pebble and Statement are hidden (kept in the code, left out of the picker, All Styles and the daily random pick).
+
+## Queued, not built (wait for Marco's go)
 ## Queue status (Dec 22)
 Nothing is left to build from this file: all 41 items are built (8.36–8.48) and waiting for Marco's device test. The only open points are the judgment calls and the item 8 uncertainty noted below.
 
