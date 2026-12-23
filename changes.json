@@ -1,5 +1,12 @@
 [
   {
+    "build": "8.76",
+    "items": [
+      "Solar system: zoom, tilt and pan after the opening move, with a map inset. Tap to skip the opening or to show names; the tag button keeps names up.",
+      "Time travel is back on the Solar system page."
+    ]
+  },
+  {
     "build": "8.75",
     "items": [
       "Solar system animation: the camera stops closer in, with every planet and dwarf planet in view."

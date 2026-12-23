@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.76**
+- Solar system: zoom, tilt and pan after the opening move, with a map inset. Tap to skip the opening or to show names; the tag button keeps names up.
+- Time travel is back on the Solar system page.
+
 **8.75**
 - Solar system animation: the camera stops closer in, with every planet and dwarf planet in view.
 
