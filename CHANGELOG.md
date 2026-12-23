@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.80**
+- Jupiter’s moons: rebuilt to match the Solar System page: one view with an opening camera move, tilt from the view from Earth to overhead, names on tap or kept up, time travel.
+
 **8.79**
 - Solar system: names fade out and back in when they need to move; fixed names and controls flickering when left on screen (Jupiter's moons too).
 

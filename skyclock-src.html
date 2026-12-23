@@ -250,11 +250,11 @@ html.lt .issMapHint{font-size:14px}
   padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
 #ipHead .apX,#gpHead .apX,#emHead .apX,#ssHead .apX,#asHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
 body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.45: no INFO tab or info panel in the test bench */
-#ipCv,#emCv,#ssCv{position:absolute;left:0;top:0;display:block}
+#ipCv,#emCv,#ssCv,#gpCv{position:absolute;left:0;top:0;display:block}
 /* 7.89: the solar system page — two views on one canvas (8.69; the zoom tray and tilt slider are drawn on it) */
 .ssTap{cursor:pointer;padding-top:10px;text-align:center}
 .ssTap svg{display:inline-block}
-#ssCv{touch-action:none}
+#ssCv,#gpCv{touch-action:none}
 .ssNts{font-size:10px;letter-spacing:.2em;margin-left:.7em;opacity:.85}
 /* 7.89: a feature still being built — a yellow bar with black text under the page's title, until Marco calls it done */
 .devBar{position:absolute;left:0;right:0;top:calc(var(--sat,0px) + 48px);height:20px;z-index:1;background:#ffd400;color:#000;
@@ -266,9 +266,6 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
   
   background:var(--pill-bg);border:var(--pill-line);border-radius:16px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
 .tc .tcFull{display:none;position:relative}
-.tc .tcFade{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:6px 0 0;font-size:12px;color:rgba(255,255,255,0.7);cursor:pointer;user-select:none}
-.tc .tcFade .apSw{transform:scale(.75);transform-origin:left center;margin-right:-13px}
-#gpFace text{fill-opacity:var(--lblA,1)}
 .tc.open .tcFull{display:block} .tc.open .tcMini{display:none}
 .tc:not(.open){padding:0 8px;background:none;border-color:transparent;box-shadow:none;width:calc(100% - 16px)}   /* 8.04: folded, the page's width (the date centred on the screen, room for Settings) */   /* 7.70: folded: no wrapper; 7.75: as wide as the open panel, so its edges line up with it */
 .tcMini{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}   /* 7.74: one baseline; 7.75: Now or the date and time at the left edge, the TIME TRAVEL lockup at the right */
@@ -313,9 +310,6 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .tc.dateOnly .tbDT.dateOnly .dtDateS{grid-column:4}
 /* 6.83: Jupiter's moons tracker */
 .galStrip{cursor:pointer}
-#gpCv{position:absolute;display:block}
-#gpFace{position:absolute;display:flex;align-items:center;justify-content:center}
-#gpFace svg{max-width:none !important;width:100%;margin:0 !important}
 .gpCap{position:absolute;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.45)}
 html.lt .gpCap{font-size:15px}
 /* 6.78: what stays still — the Earth (centred on you) or the ISS — two tabs straddling the line between the views */
@@ -1133,7 +1127,7 @@ html.lt #tbEvents{font-size:16.5px}
 </div>
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="ssCv"></canvas></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
-<div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas><div id="gpFace"></div></div>
+<div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas></div>
 <div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipDev">UNDER DEVELOPMENT</div><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHint" aria-live="polite">Tap a location to see a list of upcoming ISS passes.</div><div id="ipPass" role="dialog" aria-label="Upcoming ISS passes"><button id="ipPassX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button><div id="ipPassBody"></div></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
@@ -1188,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.79 · 2026-12-23';
+const BUILD = '8.80 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8878,12 +8872,6 @@ const TimeCtl = (()=>{
         onSpeed: ()=>{ if(playing) rebase(); rate = lapse.spd.rate/scale; Store.set(SPD, scale === 1 ? lapse.spd.nu : lapse.spd.nearest(rate)); changed(); } });
       rate = lapse.spd.rate;
       full.append(dt.row, dt.cal, dt.timeG, lapse.el);
-      // 8.43: the Solar System and Jupiter's moons: a last line — fade the names out while it plays (on unless turned off; remembered)
-      let fadeLbl = Store.get('fadeLbl', true) !== false;
-      if(opts.fadeLabels){ const row = document.createElement('label'); row.className = 'tcFade';
-        row.innerHTML = '<span>Fade out labels during playback</span><span class="apSw"><input type="checkbox" role="switch"' + (fadeLbl ? ' checked' : '') + '><span></span></span>';
-        row.querySelector('input').addEventListener('change', e => { fadeLbl = e.target.checked; Store.set('fadeLbl', fadeLbl); changed(); });
-        full.append(row); }
       const setOpen = on => { if(!on) dt.close(false); el.classList.toggle('open', on); changed(); if(on) requestAnimationFrame(fit); };
       el.querySelector('.tcMin').addEventListener('click', ()=> setOpen(false));
       // 8.04: the folded row is the shared TimeBar (the test bench's full screen uses it too)
@@ -8899,7 +8887,7 @@ const TimeCtl = (()=>{
         bar.paint();   // 8.04: the folded row
         if(el.classList.contains('open')){ dt.paint(t); lapse.setPlaying(playing); dt.nowB.classList.toggle('on', live); }
       }
-      return { el, now, paint, halt(){ if(playing){ stop(); changed(); } }, get fadeLbl(){ return fadeLbl; }, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
+      return { el, now, paint, halt(){ if(playing){ stop(); changed(); } }, get live(){ return live; }, get playing(){ return playing; }, get open(){ return dt.busy; },
         get height(){ return (el.offsetHeight || 40) - lift() + (el.classList.contains('open') ? TAB : 0); },
         /** 7.75: the left and right edges of the controls' content — a page lines its own rows up with them */
         get edges(){ const r = el.getBoundingClientRect(), w = Math.min(r.width, 460), c = r.left + r.width/2; return [c - w/2 + 9, c + w/2 - 9]; },   // 8.04: the open panel's span (the folded bar now spans the page)   // (without an open picker: that floats above; 7.70: with the ⌄ tab on top)
@@ -9163,90 +9151,267 @@ function pageDivider(host){
                              : { left: Math.round(x0) + 'px', top: Math.round(y0) + 'px', width: Math.round(x1 - x0) + 'px', height: '1px' }); };
 }
 const GalPage = (()=>{
-  const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d'), face = $('gpFace');
+  const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d');
   const COL = AstroPanel.MOON_COL;   // 7.03: one table
-  let lastDraw = 0, lay = null, dpr = 1;
-  const tc = TimeCtl.make(el, ()=>{ layout(); draw(); }, { fadeLabels: true });   // 6.97: any date, or a time-lapse (8.43: the fade-out-labels line)
-  const divide = pageDivider(el);   // 8.04
-  /* 8.43: the names fade out while it plays (a touch, a mouse move or the open time panel brings them back; 3 s alone and they fade again) */
-  const WAKE_MS = 3000; let wakeT = performance.now(), lblA = 1, lblT = 0, wakeTO = 0, lblBusy = false;
-  function wake(){ wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(()=>{ if(page.isOpen) draw(); }, WAKE_MS + 30); if(page.isOpen && lblA < 1) draw(); }
-  for(const ev of ['pointerdown', 'pointermove', 'keydown']) el.addEventListener(ev, wake, true);
-  el.addEventListener('wheel', wake, { capture: true, passive: true });
-  function lblStep(now){
-    const want = !tc.fadeLbl || !tc.playing || tc.el.classList.contains('open') || now - wakeT < WAKE_MS ? 1 : 0;
-    const dt = Math.min(100, Math.max(0, now - (lblT || now))); lblT = now;
-    lblA = want > lblA ? Math.min(1, lblA + dt/250) : want < lblA ? Math.max(0, lblA - dt/750) : lblA;
-    lblBusy = lblA !== want; }
+  // 8.80: built to the Solar System page's specs (one view, the same opening move, tilt, names and controls); the whole
+  // system is always in view, so there is no zoom, pan or map
+  const MOVE = 5000, HOLD = 350;                 // ms: Jupiter alone, then the camera's move
+  const LOOK = 18;                               // degrees above the moons' plane where it lands
+  const SWING = -60;                             // where the camera starts, round from the Earth's direction; it lands on it
+  const TILT_FROM = 0.3;
+  const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500, NAME_MIN = 8;   // the opening move's names
+  const NAME_SWAP = 400, NAME_SETTLE = 800;
+  const EYE = 4;                                 // the camera's distance, in Callisto-orbit radii
+  const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800, WAKE_MS = 3000, TILT_STEP = 15;
+  const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;
+  const R = 26.4, MOONS = ['Io','Europa','Ganymede','Callisto'], ORBIT = [5.906, 9.397, 14.988, 26.363];   // Jupiter radii
+  const smooth = f => f*f*(3 - 2*f), lerp = (a, b, f) => a + (b - a)*f;
+  const travel = u => { const a = 0.15, d = 0.35, v = 1/(1 - a/2 - d/2); u = clamp01(u);
+    return u < a ? v*u*u/(2*a) : u <= 1 - d ? v*(u - a/2) : 1 - v*(1 - u)*(1 - u)/(2*d); };
+  function shot(ms){ const f = travel((ms - HOLD)/MOVE);
+    return { f, e: lerp(90, LOOK, smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM)))), a: SWING*(1 - smooth(f)) }; }
+
+  let lay = null, dpr = 1, t0 = 0, names = {}, tilt = LOOK, anim = null, live = false;
+  let pinned = Store.get('jupNames', false) === true, tapT = -1e9, wakeT = -1e9, ctrlA = 0, lastT = 0, wakeTO = 0, busyUI = false, lastPaint = 0;
+  let intro = null, introTOs = [], shownOnce = false;
+  const fit = new Map();
+  const tc = TimeCtl.make(el, ()=>{ draw(); kick(); });
+
+  /** world (x across as from the Earth, y away from it, z north; Jupiter radii) → screen offsets per unit of scale */
+  function project(v, e, a){ const s = Math.sin(e*DEG), c = Math.cos(e*DEG), D = EYE*R;
+    const sa = Math.sin(a*DEG), ca = Math.cos(a*DEG), x = v[0]*ca + v[1]*sa, y = v[1]*ca - v[0]*sa;
+    const p = D/(D - (v[2]*s - y*c));
+    return { x: x*p, y: -(y*s + v[2]*c)*p, p, depth: v[2]*s - y*c }; }
+  const ring = (r, i, n = 120) => [r*Math.cos(i/n*Math.PI*2), r*Math.sin(i/n*Math.PI*2), 0];
+  /** the scale that holds Callisto's whole orbit at this tilt */
+  function kFit(e){ let mx = 0, my = 0; for(let i = 0; i < 72; i++){ const q = project(ring(R, i, 72), e, 0); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
+    return Math.min((lay.half - 6)/mx, ((lay.bot - lay.top)/2 - 16)/Math.max(my, 1)); }
+
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
-    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 14, tcH = tc.height + 18, aw = W - sf.l - sf.r - 2*pad, ah = H - top - sf.b - pad - tcH, x0 = sf.l + pad;
+    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t;
     tc.el.style.top = (H - sf.b - 10 - tc.height) + 'px';
-    const land = W >= H*1.15, cap = 22;
-    let o, f;
-    if(land){ const side = Math.min(ah - cap, aw*0.5); o = { x: x0, y: top + (ah - cap - side)/2, s: side }; f = { x: x0 + side + pad, y: top, w: aw - side - pad, h: ah - cap }; }
-    else {   // 7.15: stacked — the view from Earth on top, the view from above below it, so the Sun's glow (at the bottom) belongs to it alone
-      const fh = Math.min(aw*0.32, 150), side = Math.min(aw, ah - fh - 2*cap - pad), y0 = top + Math.max(0, (ah - side - fh - 2*cap - pad)/2);
-      f = { x: x0, y: y0, w: aw, h: fh }; o = { x: x0 + (aw - side)/2, y: y0 + fh + cap + pad, s: side }; }
-    lay = { o, f };
-    if(land){ const x = o.x + o.s + pad/2; divide(x, Math.min(o.y, f.y), x, Math.max(o.y + o.s, f.y + f.h)); }   // 8.04: a line between the views
-    else { const y = (f.y + f.h + o.y)/2; divide(x0, y, x0 + aw, y); }
-    Object.assign(cv.style, { left: o.x + 'px', top: o.y + 'px', width: o.s + 'px', height: o.s + 'px' }); cv.width = cv.height = Math.round(o.s*dpr);
-    // 6.97: the Sun, off the bottom of the overhead view (on Earth's side): a warm glow on the page itself —
-    // 7.34: at the very bottom edge of the screen, far from the system (it sat just under the view)
-    const pH = el.clientHeight || innerHeight;
-    // 8.13: the glow rises only as far as the lowest moon can go: it fades out just under the bottom of Callisto's orbit and its
-    // name, so no moon ever passes through it (it still shows at the page's foot, on the Sun's side)
-    const limitY = o.y + o.s/2 + (26.9*o.s*0.45/27.5) + Math.max(3.5, o.s/90) + 3 + (o.s < 340 ? 7.5 : 9) + 6;
-    const gRy = Math.max(30, Math.min(o.s*0.9, pH + 6 - limitY));
-    // 8.14: in landscape it is cut at the divider, so it doesn't spread across into the view from Earth
-    const gBw = Math.round(land ? o.x + o.s + pad/2 : pageW());
-    // 8.30: the glow's own width now stops short of the divider (its fade reaches zero before the line), so it is never cut off
-    const gRx = land ? Math.max(24, Math.min(o.s*1.1, (o.s/2 + pad/2)*0.9)) : o.s*1.1;
-    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(gRy)}px at ${Math.round(o.x + o.s/2)}px ${Math.round(pH + 0.3*gRy)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 0 / ${gBw}px ${pH}px no-repeat, #04070e`;
-    Object.assign(face.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
-    // (6.86: no captions under the views)
+    const bot = H - sf.b - 10 - tc.height - 8;
+    const half = (W - sf.l - sf.r)/2 - 6, cx = sf.l + 6 + half, cy = (top + bot)/2;
+    lay = { W, H, sf, top, bot, cx, cy, half, k0: Math.min(half, (bot - top)/2)*0.55 };   // Jupiter's radius at the start, px
+    el.style.background = `radial-gradient(${Math.round(W*0.7)}px ${Math.round(H*0.2)}px at ${Math.round(cx)}px ${Math.round(H*1.06)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    const cw = Math.round(W*dpr), ch = Math.round(H*dpr);
+    if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   }
-  function overhead(t){
-    const S = lay.o.s, C = S/2, moons = Sky.galilean(t), psi = moons[0].psi, K = S*0.45/27.5;   // 27.5 Jupiter radii to the edge
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
-    // (the Sun's glow is the page's background, above this view: no canvas edge)
-    /* 6.97: seen from ABOVE (north), turned so the Earth is toward the bottom — so, as from Earth, a moon on the right
-       here is on the right in the sky (west). The Sun is on Earth's side too (never more than 12° apart from Jupiter). */
-    // Jupiter's shadow, straight away from the Sun (up)
-    const jr = Math.max(4, K);
-    g.fillStyle = 'rgba(0,0,0,0.38)'; g.fillRect(C - jr, 0, 2*jr, C);
-    // the orbits, faint
-    g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W;
-    for(const m of moons){ g.beginPath(); g.arc(C, C, m.r*K, 0, Math.PI*2); g.stroke(); }
-    // 6.86: toward the Earth (ψ from the Sun's direction): a slim arrow just outside Callisto's orbit (the Earth itself is
-    // far too far away to draw at this scale)
-    { const a = (-psi)*DEG, ux = Math.sin(a), uy = Math.cos(a), r0 = 26.9*K + 4, r1 = Math.min(C - 3, r0 + Math.max(16, S*0.06));
-      const x0 = C + ux*r0, y0 = C + uy*r0, x1 = C + ux*r1, y1 = C + uy*r1, hl = 6, hw = 3;
-      g.strokeStyle = 'rgba(140,190,255,0.85)'; g.fillStyle = 'rgba(140,190,255,0.85)'; g.lineWidth = 1.2; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux*hl*0.6, y1 - uy*hl*0.6); g.stroke();
-      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux*hl - uy*hw, y1 - uy*hl + ux*hw); g.lineTo(x1 - ux*hl + uy*hw, y1 - uy*hl - ux*hw); g.closePath(); g.fill();
-      g.font = '300 10px Oswald, sans-serif'; g.textBaseline = 'middle'; g.textAlign = ux >= 0 ? 'left' : 'right'; g.fillStyle = 'rgba(150,195,255,0.8)';
-      g.globalAlpha = lblA; g.fillText('To Earth', (x0 + x1)/2 + (ux >= 0 ? 7 : -7), (y0 + y1)/2); g.globalAlpha = 1; }
-    // Jupiter: lit on the Sun's side (below)
-    flatBody(g, C, C, jr, [222,188,146], Math.PI/2);                   // 6.99: flat, sunlit half toward the Sun (down)
-    // the moons: x = r·sin(u_sun), y = +r·cos(u_sun) — from above with the Sun down (6.83–6.96: from below, Sun up)
-    const mr = Math.max(3.5, S/90);
-    for(const m of moons){ const a = m.us*DEG, x = C + Math.sin(a)*m.r*K, y = C + Math.cos(a)*m.r*K;
-      g.globalAlpha = m.eclipsed ? 0.3 : 1;
-      flatBody(g, x, y, mr, Color.hex(COL[m.name]), Math.PI/2);
-      // 7.79: the name centred just under its moon, always (it used to jump from side to side as the moon crossed the
-      // middle); no collision avoidance for now — Marco wants to see it run first
-      g.fillStyle = COL[m.name]; g.font = `300 ${S < 340 ? 7.5 : 9}px Oswald, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';   // 7.83: ⅔ the size (was 11/13)
-      g.globalAlpha = (m.eclipsed ? 0.3 : 1)*lblA; g.fillText(m.name, x, y + mr + 3); g.globalAlpha = 1; }   // 7.84: title case, as in the view from Earth (no more capitals)
+
+  /* ── Jupiter: a globe with its belts, as seen from this height and direction ── */
+  const globe = document.createElement('canvas'), gg = globe.getContext('2d'); let globeKey = '';
+  const BELTS = [[-0.42, -0.19, [160,90,50], 0.5], [0.12, 0.32, [180,110,60], 0.45], [0.5, 0.66, [140,80,40], 0.35], [-0.72, -0.62, [140,90,55], 0.3]];
+  function paintGlobe(px, e, a, grs){
+    const n = Math.max(16, Math.min(420, Math.round(px*2*dpr))), key = [n, e.toFixed(1), a.toFixed(1), grs.s.toFixed(2), grs.c.toFixed(2)].join();
+    if(key === globeKey) return; globeKey = key; globe.width = globe.height = n;
+    const img = gg.createImageData(n, n), d = img.data, se = Math.sin(e*DEG), ce = Math.cos(e*DEG), sa = Math.sin(a*DEG), ca = Math.cos(a*DEG);
+    const fl = Math.hypot(se, 0.935*ce), spot = [-grs.s*0.94, -grs.c*0.94, -0.342];   // the Red Spot, 20° south
+    for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){
+      const x = (i + 0.5)/n*2 - 1, up = -((j + 0.5)/n*2 - 1), rr = x*x + up*up; if(rr >= 1) continue;
+      const z = Math.sqrt(1 - rr), away = up*se - z*ce, h = up*ce + z*se, w0 = x*ca - away*sa, w1 = x*sa + away*ca;
+      let r = 222, gr = 186, b = 134;
+      for(const [lo, hi, c, o] of BELTS){ const f = o*clamp01((h - lo)/0.03)*clamp01((hi - h)/0.03); if(f){ r += (c[0] - r)*f; gr += (c[1] - gr)*f; b += (c[2] - b)*f; } }
+      const sp = Math.hypot(Math.hypot(w0 - spot[0], w1 - spot[1]), (h - spot[2])*1.6);
+      if(sp < 0.24){ const f = 0.6*clamp01((0.24 - sp)/0.05); r += (200 - r)*f; gr += (80 - gr)*f; b += (50 - b)*f; }
+      const lit = 0.72 + 0.28*z, o = 4*(j*n + i), edge = clamp01((1 - Math.sqrt(rr))*n/2);
+      d[o] = r*lit; d[o+1] = gr*lit; d[o+2] = b*lit; d[o+3] = 255*edge; }
+    gg.putImageData(img, 0, 0);
+    globe.flat = fl;                             // the flattening, as seen
   }
-  function draw(){ if(!lay) return; lblStep(performance.now()); const t = tc.now(); overhead(t); face.style.setProperty('--lblA', lblA.toFixed(3));
-    const svg = AstroPanel.galileanSVG(t, true); if(face.innerHTML !== svg) face.innerHTML = svg;   // 7.16: Jupiter stays put
-    if(tc.playing || Date.now() - lastDraw > 900) tc.paint(); lastDraw = Date.now(); }
-  const page = makePage({ el, closeBtn: $('gpClose'), layout, draw, idleMs: 2000, busy: ()=> tc.playing || lblBusy, onOpen: ()=>{ tc.reset(); lblA = 1; lblT = 0; wake(); } });   // 7.05
+
+  /* ── the opening move, and after it ── */
+  const END = HOLD + MOVE;
+  function play(){ t0 = performance.now(); names = {}; fit.clear(); live = false; tilt = LOOK; anim = null; tapT = wakeT = -1e9; ctrlA = 0; shownOnce = false; endIntro(); tc.el.style.visibility = 'hidden'; kick(); }
+  function endIntro(){ intro = null; introTOs.forEach(clearTimeout); introTOs = []; }
+  function land(wait = INTRO_WAIT){ if(live) return; live = true; endIntro(); intro = performance.now() + wait;
+    introTOs = [wait, wait + INTRO_IN + INTRO_ON].map(d => setTimeout(kick, d + 30)); kick(); }
+  function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; for(const n of MOONS) names[n] = { t: -1e9, k: 1, left: false }; tapT = performance.now(); land(0); }
+  function wake(){ endIntro(); wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
+  function showNames(){ const now = performance.now(), age = now - tapT;
+    tapT = age < TAP_IN + TAP_ON + TAP_OUT ? now - TAP_IN : now; setTimeout(kick, TAP_IN + TAP_ON + 20); wake(); }
+  function namesA(now){ if(pinned) return 1; const a = now - tapT;
+    return a < TAP_IN ? a/TAP_IN : a < TAP_IN + TAP_ON ? 1 : clamp01(1 - (a - TAP_IN - TAP_ON)/TAP_OUT); }
+
+  /* ── the controls: names and reset upper left; tilt upper right ── */
+  let hits = {};
+  const clampT = a => Math.max(0, Math.min(90, a));
+  function ease(to, ms = 350){ anim = { t0: performance.now(), ms, a0: tilt, a1: clampT(to) }; kick(); }
+  function stepAnim(){ if(!anim) return; const f = Math.min(1, (performance.now() - anim.t0)/anim.ms);
+    tilt = lerp(anim.a0, anim.a1, 1 - Math.pow(1 - f, 3)); if(f >= 1) anim = null; }
+  const leftItems = ()=> [{ key: 'names', icon: 'tag', on: pinned }, { key: 'reset', dim: Math.abs(tilt - LOOK) < 0.3 }];
+  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }];
+  const rightX = ()=> lay.W - lay.sf.r - ZoomTray.M - ZoomTray.C - 8;
+  const boxes = ()=> [ZoomTray.box(lay.sf.l + 2, lay.top, 2), ZoomTray.box(rightX(), lay.top, 2)];
+  function press(key){
+    if(key === 'flat') ease(Math.ceil(tilt/TILT_STEP - 1e-3)*TILT_STEP - TILT_STEP);       // toward the view from Earth
+    else if(key === 'round') ease(Math.floor(tilt/TILT_STEP + 1e-3)*TILT_STEP + TILT_STEP);   // toward overhead
+    else if(key === 'names'){ pinned = !pinned; Store.set('jupNames', pinned); if(!pinned) tapT = performance.now() - TAP_IN - TAP_ON; }
+    else if(key === 'reset') ease(LOOK, 600);
+    wake(); }
+
+  /** the names once it's yours (as on the Solar System page): each only where a spot beside its moon is clear; a name
+      never jumps: it fades out where it is, then in at the new spot once that has stayed clear a while */
+  function liveNames(pts, jup, all, dt, now){
+    const fs = lay.W < 500 ? 14 : 15; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const placed = pts.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: jup.x - jup.r, y: jup.y - jup.r, w: 2*jup.r, h: 2*jup.r }], ctrlA > 0.05 ? boxes() : []);
+    for(const n of MOONS.slice().reverse()){
+      const q = pts.find(p => p.n === n), w = g.measureText(n).width;
+      let st = fit.get(n); if(!st) fit.set(n, st = { side: null, a: 0, leaving: false, again: false, cand: null, since: 0 });
+      const box = v => { const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : [q.x - w/2, q.y + 15]; return { x, y: y - fs*0.65, w, h: fs*1.3 }; };
+      const clear = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot && !placed.some(p => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
+      const on = !q.hidden && q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
+      const spot = ()=> { const out = q.x >= jup.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); return v == null ? null : v; };
+      if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
+      if(st.a <= 0){ const v = !on ? null : st.cand != null && clear(box(st.cand)) ? st.cand : spot();
+        if(v !== st.cand){ st.cand = v; st.since = now; }
+        if(v != null && st.again && now - st.since < NAME_SETTLE) busyUI = true;
+        else if(v != null) st.side = v; }
+      const show = !st.leaving && (st.a > 0 || (st.cand != null && st.side === st.cand && (!st.again || now - st.since >= NAME_SETTLE)));
+      if(st.leaving){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; if(st.a === 0){ st.leaving = false; st.again = true; st.cand = null; } }
+      else if(show){ placed.push(box(st.side)); if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
+      if(all <= 0) st.again = false;
+      if(st.a <= 0 || all <= 0 || st.side == null) continue;
+      const b = box(st.side); g.fillStyle = `rgba(${Color.hex(COL[n]).map(v => Math.min(255, v + 20))},${(0.9*st.a*all*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`; g.fillText(n, b.x, b.y + b.h/2); }
+  }
+
+  /* ── drawing: one scene for the opening move and after ── */
+  function draw(){
+    if(!lay) return;
+    const now = performance.now(), dt = Math.min(100, Math.max(0, now - (lastT || now))); lastT = now;
+    const ms = now - t0, { W, H, cx, cy, half, top, k0 } = lay;
+    if(!live && ms >= END) land();
+    stepAnim(); busyUI = false;
+    const t = tc.now(), moons = Sky.galilean(t), psi = moons[0].psi*DEG;
+    let f = 1, e = tilt, a = 0;
+    if(!live){ const c = shot(ms); f = c.f; e = c.e; a = c.a; }
+    const k = live ? kFit(e) : k0*Math.pow(kFit(LOOK)/k0, f);   // a steady ratio: each orbit gets its moment
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const at = v => { const q = project(v, e, a); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
+    const jr = Math.max(4.5, k);
+    // the controls' level first: the orbits follow it
+    if(!live && !pinned) ctrlA = 0;
+    if(live && !pinned && (ptrs.size > 0 || anim)){ const al = namesA(now); if(al > 0 && now - tapT > al*TAP_IN) tapT = now - al*TAP_IN; }
+    if(live){
+      const held = ptrs.size > 0 || tc.el.classList.contains('open') || anim, first = intro != null && now >= intro && now - intro < INTRO_IN + INTRO_ON;
+      const want = held || first || now - wakeT < WAKE_MS || (!pinned && namesA(now) > 0 && (intro == null || now >= intro)) ? 1 : 0;
+      ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/(intro != null ? INTRO_IN : 250)) : want < ctrlA ? Math.max(0, ctrlA - dt/750) : ctrlA;
+      if(ctrlA !== want) busyUI = true;
+      if(ctrlA >= 0.999) shownOnce = true;
+    }
+    const ink = 0.16*(shownOnce ? 0.5 + 0.5*ctrlA : 1);
+    // each orbit and moon fades in as the frame grows to take it
+    const seen = MOONS.map((n, i) => live ? 1 : Math.max(clamp01((half/k/ORBIT[i] - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0));
+    // Jupiter's shadow on the moons' plane, away from the Sun
+    { const sx = Math.sin(psi), sy = -Math.cos(psi), px = -sy, py = sx;
+      const pts = [[px, py], [px - sx*R, py - sy*R], [-px - sx*R, -py - sy*R], [-px, -py]].map(p => at([p[0], p[1], 0]));
+      g.fillStyle = 'rgba(0,0,0,0.38)'; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fill(); }
+    g.lineWidth = 0.8;
+    ORBIT.forEach((r, i) => { if(!seen[i]) return; g.strokeStyle = `rgba(255,255,255,${(ink*seen[i]).toFixed(3)})`; g.beginPath();
+      for(let j = 0; j <= 120; j++){ const q = at(ring(r, j)); j ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); });
+    const world = m => [m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0];
+    const jp = at([0, 0, 0]);
+    const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
+    // the opening move: a moon and its name arrive together
+    const fs0 = W < 500 ? 17 : 19;
+    if(!live) for(const q of pts){ const n = q.n, i = MOONS.indexOf(n); if(names[n] || q.hidden || (seen[i] < 0.3 && f < 0.9) || q.x < 6 || q.x > W - 6 || q.y < 48 || q.y > H - 6) continue;
+      g.font = `300 ${fs0}px Oswald, sans-serif`;
+      let left = q.x < cx; const room = 9 + g.measureText(n).width; if(!left && q.x + room > W - 4) left = true; else if(left && q.x - room < 4) left = false;
+      names[n] = { t: ms, k, left }; }
+    const mr = Math.max(3.2, W/150);
+    const dot = q => { const al = live ? 1 : names[q.n] ? clamp01((ms - names[q.n].t)/NAME_IN) : 0; if(!al) return;
+      g.globalAlpha = al*(q.m.eclipsed ? 0.3 : 1);
+      if(q.depth >= 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr + mr){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p) + 1.2, 0, Math.PI*2); g.fill(); }
+      g.fillStyle = COL[q.n]; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p), 0, Math.PI*2); g.fill(); g.globalAlpha = 1; };
+    pts.filter(q => q.depth < 0).forEach(dot);
+    const gr = GRS.at(t);
+    paintGlobe(jr, e, a, gr);
+    g.drawImage(globe, jp.x - jr, jp.y - jr*globe.flat, 2*jr, 2*jr*globe.flat);
+    // the moons' shadows on the cloud tops
+    { const sun = [Math.sin(psi), -Math.cos(psi), 0], se = Math.sin(e*DEG), ce = Math.cos(e*DEG);
+      const eye = [ce*Math.sin(a*DEG), -ce*Math.cos(a*DEG), se];                    // toward the camera, in world terms
+      for(const m of moons){ const p = world(m), b = p[0]*sun[0] + p[1]*sun[1], disc = b*b - (m.r*m.r - 1);
+        if(b <= 0 || disc < 0) continue;                                          // the moon is behind, or misses
+        const s = b - Math.sqrt(disc), hit = [p[0] - sun[0]*s, p[1] - sun[1]*s, 0];
+        if(hit[0]*eye[0] + hit[1]*eye[1] <= 0.05) continue;
+        const q = at(hit); g.fillStyle = 'rgba(11,11,14,0.9)'; g.beginPath(); g.arc(q.x, q.y, Math.max(1.2, mr*0.6*Math.min(1, jr/12)), 0, Math.PI*2); g.fill(); } }
+    pts.filter(q => q.depth >= 0).forEach(dot);
+    // the opening move's names
+    g.textBaseline = 'middle'; g.textAlign = 'left';
+    for(const q of pts){ const s = names[q.n]; if(!s || q.hidden) continue;
+      const age = ms - s.t, al = age < NAME_IN ? age/NAME_IN : age < NAME_IN + NAME_ON ? 1 : 1 - (age - NAME_IN - NAME_ON)/NAME_OUT;
+      if(al <= 0) continue; busyUI = true;
+      const z = Math.max(NAME_MIN/fs0, Math.min(1, Math.sqrt(k/s.k)));
+      g.save(); g.translate(q.x, q.y); g.scale(z, z); g.font = `300 ${fs0}px Oswald, sans-serif`;
+      g.fillStyle = `rgba(${Color.hex(COL[q.n]).map(v => Math.min(255, v + 20))},${(0.9*al).toFixed(3)})`;
+      g.fillText(q.n, s.left ? -9 - g.measureText(q.n).width : 9, 0); g.restore(); }
+    hits = {};
+    if(live){
+      // the way to the Earth: a slim arrow just outside Callisto's orbit (it comes and goes with the controls)
+      if(ctrlA > 0.005){ const p0 = at([0, -27.6, 0]), p1 = at([0, -32, 0]), ux = p1.x - p0.x, uy = p1.y - p0.y, l = Math.hypot(ux, uy);
+        if(l > 9 && p1.y < lay.bot - 2){ const x = ux/l, y = uy/l;
+          g.strokeStyle = g.fillStyle = `rgba(140,190,255,${(0.85*ctrlA).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x - x*4, p1.y - y*4); g.stroke();
+          g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p1.x - x*6 - y*3, p1.y - y*6 + x*3); g.lineTo(p1.x - x*6 + y*3, p1.y - y*6 - x*3); g.closePath(); g.fill();
+          g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'left'; g.fillText('To Earth', (p0.x + p1.x)/2 + 7, (p0.y + p1.y)/2); } }
+      // the time bar fades with the controls, but stays while it's showing a date (playing or paused)
+      const tcA = tc.live && !tc.playing ? ctrlA : 1;
+      tc.el.style.opacity = tcA; tc.el.style.visibility = tcA < 0.005 ? 'hidden' : '';
+      const all = namesA(now); if(!pinned && all > 0) busyUI = true;
+      liveNames(pts, { x: jp.x, y: jp.y, r: jr }, all, dt, now);
+      if(ctrlA > 0.005){ g.save(); g.globalAlpha = ctrlA;
+        const h = Object.assign(ZoomTray.draw(g, lay.sf.l + 2, top, leftItems()), ZoomTray.draw(g, rightX(), top, rightItems()));
+        g.restore(); hits = h; }
+    }
+    if(tc.playing || Date.now() - lastPaint > 900){ tc.paint(); lastPaint = Date.now(); }
+  }
+  const running = ()=> !live || tc.playing || !!anim || busyUI || !!held;
+  let raf = 0; const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); if(running()) kick(); }); };
+
+  /* ── touch and mouse: a tap shows the names; a drag up or down tilts; the buttons step (hold one to keep going) ── */
+  const ptrs = new Map(); let gest = null, held = null;
+  const onButton = (x, y) => Object.keys(hits).find(k => Math.abs(x - hits[k].x) <= hits[k].r && Math.abs(y - hits[k].y) <= hits[k].r);
+  const tiltBy = dy => { tilt = clampT(tilt + dy*0.35); };          // drag down: toward overhead
+  function stopHold(){ if(!held) return; clearTimeout(held.to); cancelAnimationFrame(held.raf); held = null; }
+  function startHold(key){ held = { key, ran: false }; const h = held;
+    h.to = setTimeout(()=>{ if(held !== h) return; h.ran = true; anim = null; let last = performance.now();
+      const step = now => { if(held !== h) return; const d = Math.min(0.05, (now - last)/1000); last = now;
+        tilt = clampT(tilt + (key === 'flat' ? -55 : 55)*d); wake(); h.raf = requestAnimationFrame(step); };
+      h.raf = requestAnimationFrame(step); }, 350); }
+  cv.addEventListener('pointerdown', e => { if(!lay) return; e.preventDefault();
+    if(!live){ skip(); return; }
+    const x = e.clientX, y = e.clientY; ptrs.set(e.pointerId, { x, y });
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    anim = null;
+    if(ptrs.size === 1){ const key = onButton(x, y);
+      if(key){ gest = { key }; if(key !== 'names' && key !== 'reset') startHold(key); }
+      else gest = { x, y, ly: y, moved: false }; }
+    else { stopHold(); gest = { two: true, ly: [...ptrs.values()].reduce((s, p) => s + p.y, 0)/ptrs.size }; }
+    wake(); });
+  cv.addEventListener('pointermove', e => { const q = ptrs.get(e.pointerId); if(!q || !gest) return; q.x = e.clientX; q.y = e.clientY;
+    if(gest.key) return;
+    if(gest.two){ const y = [...ptrs.values()].reduce((s, p) => s + p.y, 0)/ptrs.size; tiltBy(y - gest.ly); gest.ly = y; wake(); return; }
+    if(!gest.moved && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < TAP_SLOP) return;
+    gest.moved = true; tiltBy(e.clientY - gest.ly); gest.ly = e.clientY; wake(); });
+  const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
+    if(ptrs.size === 0) gest = null; else if(gs && gs.two){ const [p] = [...ptrs.values()]; gest = { x: p.x, y: p.y, ly: p.y, moved: true }; }
+    wake();
+    if(e.type !== 'pointerup' || !gs || gs.two) return;
+    if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
+    else if(!gs.moved) showNames(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return;
+    const c = onButton(e.clientX, e.clientY) ? 'pointer' : 'ns-resize'; if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
+  cv.addEventListener('wheel', e => { e.preventDefault(); if(!live) skip(); }, { passive: false });
+  el.addEventListener('keydown', ()=>{ if(!live) skip(); else wake(); }, true);
+  el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);
+
+  const page = makePage({ el, closeBtn: $('gpClose'), layout, draw, idleMs: 1000, busy: ()=> running(),
+    onOpen: ()=>{ ptrs.clear(); gest = null; stopHold(); anim = null; tilt = LOOK; globeKey = ''; pinned = Store.get('jupNames', false) === true; tc.reset(); }, ready: play });
   // a tap on the moon strip (the Jupiter card, the panel) opens it
   Tap.on('.galStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
-  return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; } };
+  return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; },
+    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, live, tilt, pinned, playing: tc.playing, hits, ctrlA, tcShown: tc.el.style.visibility !== 'hidden' ? +(tc.el.style.opacity || 1) : 0, labels: [...fit].filter(([n, v]) => v.a > 0.5).map(([n]) => n), namesA: namesA(performance.now()) }; } };
 })();
 
 /* 6.96: EARTH AND MOON — from the Moon's card (the info panel, or a tap on the Moon). Two views:
