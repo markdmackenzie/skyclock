@@ -3,13 +3,13 @@
 _Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 23, 2026, about 6:50 a.m. Pacific, by the chat that built 8.64–8.68._
 
 ## What this is
-Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.67** from `main` (published Dec 22, about 10:12 p.m., at Marco's request).
+Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.91** from `main` (published Dec 23, about 12:38 p.m., at Marco’s request).
 
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 23, morning)
-- **Live (`main`): 8.67**, published Dec 22 about 10:12 p.m. at Marco's request.
-- **Sandbox: 8.90** (8.89: tracker time travel panel no longer cut off. 8.90: Earth–Moon day/night and land fixed from all angles; untested by him.) Earlier: (Earth–Moon rebuilt as one view, Marco’s spec of Dec 23; untested by him) (8.87 is a code consolidation: `Tracker` module shared by SolPage and GalPage, no behavior change; Marco is happy with both trackers; next is the Earth–Moon spec talk) (to-dos 75, 76, 92; then, at Marco’s request, edge-on names above and below on faint leader lines, held still during time travel: a trial, awaiting his look) (Solar System to-dos 77–85, then Jupiter's moons rebuilt to the same specs; next Earth–Moon), not published: the Solar System page rebuilt as one view (opening camera move, then zoom, tilt 0–90°, pan with map inset, names on tap with a keep-up button, time travel). Spec and judgment calls in V1-NEXT item 11. Untested by Marco on device. Next in that item: Jupiter's moons, then Earth–Moon; the ISS tracker separately.
+- **Live (`main`): 8.91**, published Dec 23 about 12:38 p.m. at Marco’s request; live `version.json` checked.
+- **Sandbox: 8.91**, same as live. Marco: all three rebuilt tracker pages look great. Open: at 360 px wide the “(NOT TO SCALE)” headings wrap onto two lines (fine at 393). Next tracker work: the ISS tracker, when he starts it.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
 - **Tested by Marco through 8.68** (Dec 23). Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 ("Primary colours" in the Bauhaus note). Not built: 1, 6, 8, 10, 11, 15, 16, 17, 18, 19, 20 (changes not defined), 21, 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
@@ -38,7 +38,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 1. `git checkout sandbox && git merge main`.
 2. Edit `skyclock-src.html`; bump `const BUILD = '8.xx · date'`.
 3. Add an entry at index 0 of `changes.json` (`{'build':'8.xx','items':[...]}`). Read it first; write with `json.dumps(d, ensure_ascii=False, indent=2)`, no trailing newline. **Never `open('changes.json','w')` before reading it.**
-4. `python3 strip.py` (regenerates `index.html`, `version.json`, `history.json`, `CHANGELOG.md`, `tools/recent.json`).
+4. If the clone is shallow, run `git fetch --unshallow` first (history comes from the git log; a shallow clone cuts it short). `python3 strip.py` (regenerates `index.html`, `version.json`, `history.json`, `CHANGELOG.md`, `tools/recent.json`).
 5. **Always** `node --check` every inline `<script>` of `index.html` (regex-extract the script bodies to /tmp/sN.js). A top-level name collision (once `drag`) broke the page; also load it at runtime.
 6. Smoke-test in headless Chrome with Playwright (`/usr/bin/google-chrome`, `--no-sandbox`) against `http://localhost:8765/index.html`. Start the server with `cd /home/claude/skyclock && (setsid nohup python3 -m http.server 8765 >/dev/null 2>&1 &)`; it dies between turns, restart when you see ERR_CONNECTION_REFUSED. In `page.evaluate`, top-level `const` objects (`State`, `L`, `Float`, `IssPage`, `EmPage`, `Location`…) are reachable by name. A fake `State.sun` getter needs a setter too. An expression ending in a function assignment needs `; 0` appended.
 7. Commit on `sandbox` with the trailer `Co-Authored-By: Claude <noreply@anthropic.com>`; `git push origin sandbox`.
@@ -48,7 +48,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798057999-d2d4`** (build 8.90). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1798058286-ecd1`** (build 8.91). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
