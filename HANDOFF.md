@@ -8,8 +8,8 @@ Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzi
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 23, morning)
-- **Live (`main`): 8.96**, published Dec 23 about 2:13 p.m. at Marco’s request; live `version.json` checked. The location picker has no forecast (removed by to-do 20).
-- **Sandbox: 8.97** (not published: new About page with credits, built from Marco’s approved ABOUT-DRAFT.md; license wording still to check. The sandbox upload now includes history.json so About loads. 8.96: the Solar System inset box now has the screen's shape, at Marco's request; it marks position, not the foreshortened ground patch. 8.95: new 10-day forecast icons. 8.94: 8.93 did NOT cure it: at 1:04 p.m. Marco saw cream labels on pale cloud after turning live weather on. 8.94 rejects a mostly black sky reading in daytime; the cause is inferred, not reproduced on iPhone; awaiting his test. 8.93: 8.93: Marco saw cream labels on a bright sky after turning live weather off on the live site; it cleared itself after a while; not reproduced headless; the switch now rereads the sky at 0, 0.4, 1.2 and 3 s. 8.92: Solar System gestures at Marco’s request: one finger tilts, two fingers zoom and pan, mouse right / Ctrl / Shift drag pans; untested by him). Marco: all three rebuilt tracker pages look great. Open: at 360 px wide the “(NOT TO SCALE)” headings wrap onto two lines (fine at 393). Next tracker work: the ISS tracker, when he starts it.
+- **Live (`main`): 8.98**, published Dec 23 in the afternoon at Marco’s request; live `version.json` checked. The location picker has no forecast (removed by to-do 20).
+- **Sandbox: 8.98** (same as live: published Dec 23; About page with credits, font-licenses.txt, renamed subset fonts, Open-Meteo link). Upload index.html + history.json + font-licenses.txt to the sandbox.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
 - **Tested by Marco through 8.68** (Dec 23). Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 ("Primary colours" in the Bauhaus note). Not built: 1, 6, 8, 10, 11, 15, 16, 17, 18, 19, 20 (changes not defined), 21, 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
@@ -48,7 +48,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798064627-3dc4`** (build 8.97). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1798065289-aebf`** (build 8.98). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
