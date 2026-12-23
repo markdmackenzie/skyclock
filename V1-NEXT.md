@@ -42,7 +42,10 @@ _Pulled in from the wish list, Dec 22:_
 
 9. **Alarms and time zones.** Alarms already use floating local time (a noon alarm set in Seattle rings at noon in Boston; 5.85). Open: (a) the native app re-schedules dated alarms on app open and on a time-change notification (required for V1, see the release plan); (b) the alarm screen says "Rings at 12:00 PM your phone's time — 3:00 PM in Boston" when the clock shows another zone, plus a line in About; (c) optionally pin an alarm to a city's time. **Needs definition.**
 
-10. **About page cleanup, with a Credits section.** V1 must add a Credits section to About (release plan, item 3); do both in one pass. **Needs Marco's goals:** length, order, tone, what to cut.
+10. **About page cleanup, with a Credits section.** V1 must add a Credits section to About (release plan, item 3); do both in one pass. **Spec in progress (Marco, Dec 22):**
+    - A list of everything in the app, each feature with a brief, elegant value line: what's there to check out if you're curious. Not a how-to, no detail.
+    - Model: the original entries (a bullet and one sentence, roughly 30–40 words by Marco's guess, consistent length and rhythm). The newer, longer descriptions are unnecessary.
+    - Still to settle: order and grouping, Credits.
 
 11. **Refactor the Solar System tracker.** Four views is too many. Marco has ideas; go into detail when the time comes. **Under discussion (spec talk, Dec 22); not ready to build.** Covers the Solar System, Jupiter's moons and Earth–Moon trackers.
 
