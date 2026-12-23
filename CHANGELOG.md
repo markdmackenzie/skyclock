@@ -4,12 +4,8 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
-**8.59**
-- Timers and a stopwatch join alarms in one dialog with three tabs. With no alarm set, a new crown-clock icon in the lower right opens it. Running timers show at the upper right and the stopwatch at the upper left.
-- Favorites show each city's local time, and whether it is today, tomorrow or yesterday there.
-- The date, time and speed dials are now fading dots. Drag right to go later or faster.
-- The alarm dialog says alarms ring by your phone's clock, and shows the other time when the clock face is in another zone.
-- Info panel: an Update now link fetches fresh weather.
+**8.60**
+- The location picker's weather card has the Update now link too.
 
 **8.58**
 - Snow and rain build up on the glass in random patches, without repeating stripes.

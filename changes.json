@@ -1,5 +1,11 @@
 [
   {
+    "build": "8.60",
+    "items": [
+      "The location picker's weather card has the Update now link too."
+    ]
+  },
+  {
     "build": "8.59",
     "items": [
       "Timers and a stopwatch join alarms in one dialog with three tabs. With no alarm set, a new crown-clock icon in the lower right opens it. Running timers show at the upper right and the stopwatch at the upper left.",

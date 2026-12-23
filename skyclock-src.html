@@ -178,6 +178,8 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 .lpWx.lpStack .lpG .apV{overflow:visible;text-overflow:clip;white-space:normal}
 .lpSun .apV{font-size:12px}
 .lpWx{display:flex;align-items:stretch;gap:12px;margin-top:9px}
+.lpG .apV.wxUp{white-space:normal;overflow:visible;text-overflow:clip}   /* 8.60: the link wraps under the time when there's no room */
+button.wxNow{white-space:nowrap}
 .lpThumbBox{flex:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.12);background:#223}
 .lpThumbBox canvas{display:block;width:100%;height:100%;cursor:pointer}
 .lpWx.lpStack .lpThumbBox{align-self:flex-start}
@@ -1171,7 +1173,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.59 · 2026-12-22';
+const BUILD = '8.60 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5541,9 +5543,10 @@ const AstroPanel = (()=>{
         : (g != null && U.speed(g) > U.speed(w) ? `${U.speed(w)}–${U.speed(g)}` : `${U.speed(w)}`) + ' ' + U.speedUnit() + dir;
       const rh = cur.rh == null ? '—' : `${Math.round(cur.rh)}%` + (cur.rhTrend > 0 ? '\u00a0↑' : cur.rhTrend < 0 ? '\u00a0↓' : '');
       const rows = [['Wind', wind], ['Humidity', rh], ['Cloud cover', cur.cloud == null ? '—' : `${Math.round(cur.cloud)}%`], ['Precipitation', cur.precip > 0 ? U.rain(cur.precip*4) : 'None']];
-      if(cur.at) rows.push(['Updated', ago(cur.at)]);
       h += `<div class="lpWx"><div class="lpThumbBox"></div><div class="lpWxCol"><div class="lpWxTop">${slotDigits(U.temp(f))}\u00a0 ${cur.code == null ? '' : Weather.label(cur.code)}</div>`
-        + '<div class="apGrid lpG">' + rows.map(([l, v]) => `<div class="apL">${l}</div><div class="apV">${slotDigits(nb(v))}</div>`)   /* 7.26: digits held */.join('') + '</div></div></div>';
+        + '<div class="apGrid lpG">' + rows.map(([l, v]) => `<div class="apL">${l}</div><div class="apV">${slotDigits(nb(v))}</div>`)   /* 7.26: digits held */.join('')
+        + (cur.at ? `<div class="apL">Updated</div><div class="apV wxUp">${cur.updating ? 'Updating…' : (cur.updateFailed ? 'Couldn’t update · ' : '') + slotDigits(nb(ago(cur.at))) + ' <button type="button" class="wxNow">Update now</button>'}</div>` : '')   // 8.60
+        + '</div></div></div>';
       return { head, body:h };
     }
     if(!cur){ h += grid([['Weather', sun.wxFailed ? 'Not available right now' : 'Loading…'], ['Sunrise', rise, 'Sunset', set]]); return split ? { head, body:h } : h; }
@@ -6845,10 +6848,10 @@ const LocPicker = (()=>{
 
   /* ── city panel ─────────────────────────────────────────────────────── */
   const wx = {};                                  // temperature per city (°F), fetched on demand
-  async function fetchTemp(c){
+  async function fetchTemp(c, force){
     const key = c.lat.toFixed(2) + ',' + c.lon.toFixed(2);
-    if(wx[key] && Date.now() - wx[key].at < 15*60000) return;
-    wx[key] = { at: Date.now(), f: wx[key] && wx[key].f };
+    if(!force){ if(wx[key] && (wx[key].updating || Date.now() - wx[key].at < 15*60000)) return;
+      wx[key] = { at: Date.now(), f: wx[key] && wx[key].f }; }        // (forced: the old readings stay up until new ones arrive)
     try{
       // 3.97: current conditions too, for a one-line summary under the temperature
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lon.toFixed(3)}`
@@ -6859,9 +6862,16 @@ const LocPicker = (()=>{
         pop: dl.precipitation_probability_max ? dl.precipitation_probability_max[i] : null })).filter(d => d.hi != null && d.lo != null);
       if(typeof f === 'number'){ wx[key] = { at: Date.now(), f, code: k.weather_code, cloud: k.cloud_cover, wind: k.wind_speed_10m, gust: k.wind_gusts_10m,
         dir: k.wind_direction_10m, rh: k.relative_humidity_2m, precip: k.precipitation, day: k.is_day === 1, days }; if(isOpen) panel(); }
-    }catch(_){ /* blocked in the Claude preview, or offline — say so, and retry in a minute */
+      else if(force) throw new Error('no reading');
+    }catch(_){
+      if(force){ if(wx[key]){ wx[key].updating = false; wx[key].updateFailed = true; if(isOpen) panel(); } return; } /* blocked in the Claude preview, or offline — say so, and retry in a minute */
       if(wx[key] && wx[key].f == null){ wx[key].failed = true; wx[key].at = Date.now() - 14*60000; if(isOpen) panel(); } }
   }
+  /* 8.60: "Update now" on this card too; for the clock's own place it refreshes the clock's weather as well */
+  $('lpCity').addEventListener('pointerup', e => { if(!e.target.closest('.wxNow') || e.button > 0 || !sel) return; e.preventDefault(); e.stopPropagation(); Ghost.arm(e);
+    const key = sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2), w = wx[key]; if(!w || w.updating) return;
+    w.updating = true; w.updateFailed = false; panel(); fetchTemp(sel, true);
+    const here = Location.get(); if(here && here.lat.toFixed(2) + ',' + here.lon.toFixed(2) === key) LocGadget.updateNow(); });
   function panel(){
     const c = sel; if(!c) return;
     { const on = Favs.has(c), h = $('lpHeart');                 // 4.30: ♡ / ♥
