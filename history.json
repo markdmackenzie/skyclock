@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.74",
+"items": [
+"Solar system animation: the camera now sweeps round in an arc as it pulls back."
+]
+},
+{
 "build": "8.73",
 "items": [
 "Solar system animation: each planet and its name now arrive together."

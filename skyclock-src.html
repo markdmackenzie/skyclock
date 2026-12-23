@@ -1188,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.73 · 2026-12-23';
+const BUILD = '8.74 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9380,6 +9380,7 @@ const SolPage = (()=>{
   const el = $('ssPage'), cv = $('ssCv'), g = cv.getContext('2d');
   const MOVE = 5000, HOLD = 350;                 // ms: the Sun alone, then the camera's move
   const LOOK = 18;                               // degrees above the plane where it lands
+  const SWING = 60;                              // degrees the camera travels round to its right on the way out (negative: left)
   const TILT_FROM = 0.3;                         // share of the pull-back done before the tilt starts
   const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500;   // ms: gone 0.8 s after it first shows
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
@@ -9396,12 +9397,17 @@ const SolPage = (()=>{
   const travel = u => { const a = 0.15, d = 0.35, v = 1/(1 - a/2 - d/2); u = clamp01(u);
     return u < a ? v*u*u/(2*a) : u <= 1 - d ? v*(u - a/2) : 1 - v*(1 - u)*(1 - u)/(2*d); };
 
+  /** where the camera is at ms: f the share of the pull-back done, e its height above the plane, a how far round it has swung */
+  function shot(ms){ const f = travel((ms - HOLD)/MOVE);
+    return { f, e: lerp(90, LOOK, smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM)))), a: SWING*smooth(f) }; }
+
   let lay = null, dpr = 1, orbits = null, pos = null, t0 = 0, names = {};
 
   /** world → screen offsets from the Sun, per unit of zoom: elevation e above the plane, with perspective */
-  function project(v, e){ const s = Math.sin(e*DEG), c = Math.cos(e*DEG), D = EYE*Math.sqrt(SEMI.pluto);
-    const p = D/(D - (v[2]*s - v[1]*c));                       // nearer is bigger
-    return { x: v[0]*p, y: -(v[1]*s + v[2]*c)*p, p, depth: v[2]*s - v[1]*c }; }
+  function project(v, e, a){ const s = Math.sin(e*DEG), c = Math.cos(e*DEG), D = EYE*Math.sqrt(SEMI.pluto);
+    const sa = Math.sin(a*DEG), ca = Math.cos(a*DEG), x = v[0]*ca + v[1]*sa, y = v[1]*ca - v[0]*sa;   // across and away, as the camera sees it
+    const p = D/(D - (v[2]*s - y*c));                          // nearer is bigger
+    return { x: x*p, y: -(y*s + v[2]*c)*p, p, depth: v[2]*s - y*c }; }
 
   function build(){
     const t = Date.now(); orbits = {}; pos = {};
@@ -9414,7 +9420,7 @@ const SolPage = (()=>{
     const half = (W - sf.l - sf.r)/2 - 12, cx = sf.l + 12 + half, cy = (top + bot)/2;
     if(!orbits) build();
     // where it ends: px per world unit so Pluto's orbit just fits, side to side (and top to bottom in a short window)
-    let mx = 0, my = 0; for(const v of orbits.pluto){ const q = project(v, LOOK); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
+    let mx = 0, my = 0; for(const v of orbits.pluto){ const q = project(v, LOOK, SWING); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
     const k1 = Math.min(half/mx, (bot - top - 20)/2/my);
     const k0 = half/0.22;                                      // where it starts: close on the Sun, Mercury well outside
     lay = { W, H, cx, cy, half, k0, k1, sun0: Math.min(half, (bot - top)/2)*0.55 };
@@ -9426,10 +9432,9 @@ const SolPage = (()=>{
   function draw(){
     if(!lay) return;
     const { W, H, cx, cy, half, k0, k1, sun0 } = lay, ms = performance.now() - t0;
-    const f = travel((ms - HOLD)/MOVE), k = k0*Math.pow(k1/k0, f);     // a steady ratio: each orbit gets its moment
-    const e = lerp(90, LOOK, smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM))));
+    const { f, e, a } = shot(ms), k = k0*Math.pow(k1/k0, f);           // a steady ratio: each orbit gets its moment
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const at = v => { const q = project(v, e); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
+    const at = v => { const q = project(v, e, a); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
     // each orbit and planet fades in as the frame grows to take it
     const seen = {}; for(const n of BODIES) seen[n] = clamp01((half/k/Math.sqrt(SEMI[n]) - 0.7)/0.35);
     g.lineWidth = 0.8;
@@ -9439,10 +9444,10 @@ const SolPage = (()=>{
     // 8.73: a planet and its name arrive together, the moment the planet is on the page (and its orbit is showing)
     const fs0 = W < 500 ? 17 : 19;
     for(const q of pts){ const n = q.n; if(names[n] || seen[n] < 0.3 || q.x < 0 || q.x > W || q.y < 48 || q.y > H) continue;
-      // the name: outward from the Sun, chosen once; inward where it would run off the page when the camera comes to rest
+      // the name: outward from the Sun, chosen once; inward if it would leave the page during its short life
       g.font = `300 ${fs0}px Oswald, sans-serif`;
-      const end = cx + project(pos[n], LOOK).x*k1, room = 9 + g.measureText(NAME(n)).width*Math.max(NAME_MIN/fs0, Math.min(1, Math.sqrt(k1/k)));
-      let left = q.x < cx; if(!left && end + room > W - 4) left = true; else if(left && end - room < 4) left = false;
+      const room = 9 + g.measureText(NAME(n)).width, later = shot(ms + 500), l = project(pos[n], later.e, later.a), xs = [q.x, cx + l.x*k0*Math.pow(k1/k0, later.f)];
+      let left = q.x < cx; if(!left && Math.max(...xs) + room > W - 4) left = true; else if(left && Math.min(...xs) - room < 4) left = false;
       names[n] = { t: ms, k, left }; }
     const dot = q => { if(!names[q.n]) return; q.r = 2.7*Math.sqrt(q.p); g.globalAlpha = clamp01((ms - names[q.n].t)/NAME_IN); g.fillStyle = `rgb(${COL(q.n)})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, Math.PI*2); g.fill(); g.globalAlpha = 1; };
     pts.filter(q => q.depth < 0).forEach(dot);
