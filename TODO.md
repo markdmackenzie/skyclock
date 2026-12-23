@@ -241,3 +241,5 @@ Builds are committed to a branch other than main and delivered as a sandbox link
 
 
 Judgment calls in 8.77: the Time Travel bar fades with the controls only while it just offers Time Travel (it keeps showing the date while playing or paused); the title and close X never fade; a skip tap brings the controls in at once; touching anything cancels the timed first showing and uses the usual 3 s. Names: in the headless test at his phone’s size Earth and Mercury now show, Venus and Mars don’t fit.
+
+- **82. (to do, Marco, Dec 23; not built)** Solar System: when the UI controls fade out, the orbit paths fade to about half their brightness; when the controls come back, they return to today's (8.77) brightness. Assumed until he says otherwise: the opening move and the 2 s before the controls first appear stay at today's brightness.
