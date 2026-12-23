@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.88**
+- Earth and Moon rebuilt: the camera pulls back from the Moon, then you can tilt and swing all the way round the pair.
+
 **8.87**
 - Behind the scenes: the two trackers now share one set of code. No change to how they look or work.
 

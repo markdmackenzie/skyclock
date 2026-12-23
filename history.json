@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.88",
+"items": [
+"Earth and Moon rebuilt: the camera pulls back from the Moon, then you can tilt and swing all the way round the pair."
+]
+},
+{
 "build": "8.87",
 "items": [
 "Behind the scenes: the two trackers now share one set of code. No change to how they look or work."

@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.87 · 2026-12-23';
+const BUILD = '8.88 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9560,37 +9560,31 @@ const GalPage = (()=>{
    A red dot marks you; south of the equator the view from above is from above the South Pole (7.30), so you're always in view. The time control under the views: any date, or a time-lapse. */
 const EmPage = (()=>{
   const el = $('emPage'), cv = $('emCv'), g = cv.getContext('2d');
-  let lay = null, dpr = 1, lastDraw = 0, stars = null;
-  const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); });
-  const divide = pageDivider(el);   // 8.04
+  // 8.88: one view, like the other trackers. It opens on the Moon alone as seen from the Earth; the camera pulls back past
+  // the Earth, swings round and rises; then the pair slides down (or left) and the big phase Moon comes in above (or beside).
+  // After that: drag sideways to swing all the way round the pair, up and down to tilt. No zoom.
+  const HOLD = 700, MOVE = 5000, PAUSE = 250, SLIDE = 900, END = HOLD + MOVE + PAUSE + SLIDE;
+  const LOOK = 30;                              // degrees above the Moon's orbit where the camera rests
+  const EYE = 4, TILT_STEP = 15;                // the camera's distance, in Moon-orbit radii
+  const RE = 0.275, RM = 0.082;                 // the Earth's and Moon's drawn radii, in orbit radii (not to scale)
+  const clampT = a => Math.max(0, Math.min(90, a));
+  let lay = null, dpr = 1, stars = null, t0 = 0, live = false, tilt = LOOK, swing = 0, anim = null;
+  let lastT = 0, lastPaint = 0, busyUI = false, hits = {};
+  const tc = TimeCtl.make(el, ()=>{ draw(); kick(); });
+  const ui = Tracker.ui({ key: 'emNames', tc, kick: ()=> kick() }), wake = ui.wake;
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
-    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 14, factsH = 26;
-    const bot = sf.b + 10 + tc.height + 18 + factsH;   // 7.75: more air between the facts and the time controls
+    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 10, factsH = 26;
+    const bot = sf.b + 10 + tc.height + 18 + factsH;
     const aw = W - sf.l - sf.r - 2*pad, ah = H - top - bot - pad, x0 = sf.l + pad, land = W >= H*1.15;
-    let A, B;
-    // 7.12: landscape — the Earth and Moon from above on the left (the Sun's glow at the page's left edge, where it belongs),
-    // the big Moon on the right
-    if(land){ const s = Math.min(ah, (aw - pad)/2); const y = top + (ah - s)/2; B = { x: x0 + (aw - 2*s - pad)/2, y, s }; A = { x: B.x + s + pad, y, s }; }
-    else { const sa = Math.min(aw, ah*0.42), sb = Math.min(aw, ah - sa - pad), y0 = top + Math.max(0, (ah - sa - sb - pad)/2);
-      A = { x: x0 + (aw - sa)/2, y: y0, s: sa }; B = { x: x0 + (aw - sb)/2, y: y0 + sa + pad, s: sb }; }
-    lay = { W, H, A, B, factsY: H - bot + 6, tcY: H - sf.b - 10 - tc.height };
-    if(land){ const x = B.x + B.s + pad/2; divide(x, A.y, x, A.y + A.s); }   // 8.04: a line between the views
-    else { const y = (A.y + A.s + B.y)/2; divide(Math.min(A.x, B.x), y, Math.max(A.x + A.s, B.x + B.s), y); }
-    tc.el.style.top = lay.tcY + 'px';
+    let A, box;                                    // A: the big Moon's square; box: where the pair ends up
+    if(land){ const s = Math.min(ah*0.72, aw*0.34); A = { x: x0 + aw - s - 56, y: top + (ah - s)/2, s };
+      box = { x: x0, y: top, w: A.x - x0 - pad, h: ah }; }
+    else { const s = Math.min(aw*0.54, ah*0.3); A = { x: x0 + (aw - s)/2, y: top, s }; box = { x: x0, y: top + s + pad, w: aw, h: ah - s - pad }; }
+    const fit = b => ({ cx: b.x + b.w/2, cy: b.y + b.h/2, k: Math.min(b.w*0.40, b.h*0.45) });
+    lay = { W, H, sf, top, A, land, full: fit({ x: x0, y: top, w: aw, h: ah }), rest: fit(box), factsY: H - bot + 6, tcY: H - sf.b - 10 - tc.height };
+    tc.el.style.top = lay.tcY + 'px'; el.style.background = '#04070e';
     cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    // the Sun, off to the left of the view from above: a warm glow on the page itself — 7.36: its centre well off the
-    // screen's left edge, so only a hint of it reaches in (it filled the left side)
-    // 8.13: the glow reaches in only as far as the Moon's orbit allows — it fades out just before the orbit's left edge at the
-    // Moon's farthest (and past the Moon's own disc), so the Moon never passes through it, yet it is always there to read
-    // as the Sun's side (7.36 had pushed it so far off the screen that it vanished)
-    const orbitL = B.x + B.s/2 - B.s*0.40*(406700/384400) - Math.max(4, B.s*0.11*0.273) - 8;
-    const gRx = Math.max(24, Math.min(B.s*0.6, orbitL/0.75));          // the centre sits a quarter of its width off the edge: it reaches orbitL
-    // 8.14: and it stays inside its own view: the glow is a layer cut to the overhead view's band (between the divider and the page's other
-    // half), and fades out by the divider, so it never reaches into the big Moon's view (in portrait it had spilled up over the divider)
-    const gBy = Math.round(B.y - pad/2), gBh = Math.round(B.s + pad), gBw = Math.round(land ? B.x + B.s + pad/2 : W);
-    const gRy = land ? B.s*0.62 : B.s*0.31;   /* 8.34: portrait: half the height, still centred; landscape: the same height */
-    el.style.background = `radial-gradient(${Math.round(gRx)}px ${Math.round(gRy)}px at ${Math.round(-gRx*(land ? 0.46 : 0.25))}px ${Math.round(B.y + B.s/2 - gBy)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%) 0 ${gBy}px / ${gBw}px ${gBh}px no-repeat, #04070e`;
     stars = null;
   }
   const home = ()=> Location.get();
@@ -9614,33 +9608,80 @@ const EmPage = (()=>{
     g.drawImage(img, cx - R, cy - R, 2*R, 2*R);
     return m;
   }
-  function above(t, mo, fast){
-    const south = home().lat < 0;   // 7.30: south of the equator, the view from above the South Pole (as southern maps do), the Sun still to the left
-    const { x, y, s } = lay.B, cx = x + s/2, cy = y + s/2, Re = s*0.11, Ro = s*0.40*(mo.dist/384400), mr = Math.max(4, Re*0.273);
-    // 7.34: no shadow band (it looked like an eclipse every month); the Moon darkens only when it is really in the
-    // Earth's shadow — dimmer in the penumbra, coppery in the umbra (mo.shade, from its angle to the shadow's axis)
-    g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W; g.beginPath(); g.arc(cx, cy, Ro, 0, Math.PI*2); g.stroke();
-    // the Moon: angle from the Sun's side = its age; counter-clockwise seen from the north, clockwise from the south
-    const a = (180 + mo.age)*DEG, mx = cx + Math.cos(a)*Ro, my = cy - (south ? -1 : 1)*Math.sin(a)*Ro;
-    { const mi = MoonNorth.paint(above, 2*mr*dpr, south ? -a : a, eclipseTint([232,230,222], mo.shade), [62,64,72], south);   // 8.46/8.47: the pole's own view (north from above, south from below); it turns once per orbit
-      g.drawImage(mi, mx - mr, my - mr, 2*mr, 2*mr); }
-    // 7.31: the Earth seen from above the plane of its orbit (the ecliptic pole; the Moon's orbit is within 5° of it), so
-    // its axis shows its 23.4° tilt: the North Pole leans away from the Sun in December, toward it in June, and sideways
-    // at the equinoxes — once round a small circle a year. The view's centre is the ecliptic pole (RA 18 h, Dec +66.56°;
-    // south: RA 6 h, −66.56°) on the turning Earth; the picture is then turned so the Sun is to the left.
-    const EPS = 23.44, sv = GeoData.sunVec(t), gm = gmstDeg(t);
-    const latC = south ? -(90 - EPS) : 90 - EPS, lonC = wrap180((south ? 90 : 270) - gm), ct = Math.cos(latC*DEG), st = Math.sin(latC*DEG);
-    const S0 = Ortho.fwd(Math.asin(sv[2]), Math.atan2(sv[1], sv[0]), lonC*DEG, ct, st);   // where the Sun's direction falls (on the rim)
-    const rot = Math.PI - Math.atan2(-S0[1], S0[0]);                    // turn that to the left
-    const img = EarthPaint(above, 2*Re*dpr, lonC, latC, t, fast ? 2 : 1, 0.85);
-    g.save(); g.translate(cx, cy); g.rotate(rot); g.drawImage(img, -Re, -Re, 2*Re, 2*Re); g.restore();
-    // you: a red dot when you're on the near face (from above your own hemisphere's side; near the equator it can slip
-    // behind the rim for part of the day in some seasons)
-    const h = home(), P = Ortho.fwd(h.lat*DEG, h.lon*DEG, lonC*DEG, ct, st);
-    if(P[2] >= 0){ const px = P[0]*Re, py = -P[1]*Re, c = Math.cos(rot), sn = Math.sin(rot); dot(cx + px*c - py*sn, cy + px*sn + py*c); }
-    // 7.76: the note goes under this view (above it, it read as being about the big Moon over it)
-    if(south){ g.save(); g.font = `300 ${Math.max(10, s*0.034)}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText('Seen from above the South Pole', cx, y + s - 2); g.restore(); }   // 7.85: no capitals
+  /** where everything is. World: the Moon's orbit is the unit circle, z its north, the Sun toward -x. South of the
+      equator the whole scene is turned over (7.30: seen from the south, the Moon going round the other way) */
+  function scene(t, mo){
+    const south = home().lat < 0, hem = south ? -1 : 1, sv = GeoData.sunVec(t), eps = 23.44*DEG;
+    const N = [0, -Math.sin(eps), Math.cos(eps)], X = [-sv[0], -sv[1], -sv[2]];
+    const Y = [N[1]*X[2] - N[2]*X[1], N[2]*X[0] - N[0]*X[2], N[0]*X[1] - N[1]*X[0]];
+    const axes = [X, Y.map(v => v*hem), N.map(v => v*hem)];          // the world's axes, in equatorial terms
+    const m = (180 + mo.age)*DEG, d = mo.dist/384400;
+    return { south, hem, axes, moon: [Math.cos(m)*d, Math.sin(m)*d*hem, 0], d };
+  }
+  const dot3 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  /** the camera for a height e and a swing a: toward it (c), its right (r) and its up (u), in world terms */
+  function camera(e, a){ const se = Math.sin(e*DEG), ce = Math.cos(e*DEG), sa = Math.sin(a*DEG), ca = Math.cos(a*DEG);
+    return { e, a, c: [ce*sa, -ce*ca, se], r: [ca, sa, 0], u: [-se*sa, se*ca, ce] }; }
+
+  function earthAt(t, sc, cam, x, y, R, fast){
+    const toEq = v => [0, 1, 2].map(i => v[0]*sc.axes[0][i] + v[1]*sc.axes[1][i] + v[2]*sc.axes[2][i]);
+    const c = toEq(cam.c), gm = gmstDeg(t), latC = Math.asin(clamp11(c[2]))/DEG, lonC = wrap180(Math.atan2(c[1], c[0])/DEG - gm);
+    const pole = sc.axes.map(ax => ax[2]);                            // the Earth's North Pole, in world terms
+    const rot = Math.atan2(dot3(pole, cam.r), dot3(pole, cam.u));
+    const S = Math.min(2*R*dpr, 520), img = EarthPaint(system, S, lonC, latC, t, fast ? 2 : 1, 0.85);
+    g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(img, -R, -R, 2*R, 2*R);
+    const h = home(), P = Ortho.fwd(h.lat*DEG, h.lon*DEG, lonC*DEG, Math.cos(latC*DEG), Math.sin(latC*DEG));
+    if(P[2] >= 0) dot(P[0]*R, -P[1]*R);                               // you
+    g.restore();
+  }
+  function moonAt(t, mo, sc, cam, x, y, R, fast){
+    const sun = [-1, 0, 0], sz = dot3(sun, cam.c), k = (1 + sz)/2, limb = Math.atan2(-dot3(sun, cam.u), dot3(sun, cam.r));
+    const north = [0, 0, sc.hem], near = [-sc.moon[0]/sc.d, -sc.moon[1]/sc.d, 0];     // longitude 0 faces the Earth
+    const east = [north[1]*near[2] - north[2]*near[1], north[2]*near[0] - north[0]*near[2], north[0]*near[1] - north[1]*near[0]];
+    const h = [Math.sin(cam.a*DEG), -Math.cos(cam.a*DEG), 0];
+    const sh = mo.shade, ecl = sh.pen > 0;
+    const img = MoonPaint(moonAt, Math.min(2*R*dpr, 560), { limb, k, up: sc.south ? Math.PI : 0, libL: Math.atan2(dot3(h, east), dot3(h, near))/DEG, libB: cam.e*sc.hem,
+      es: 0.25, tint: ecl ? eclipseTint([246,244,236], sh, [236,112,62]) : undefined, gain: ecl ? 0.86*(1 - 0.2*sh.pen)*(1 - 0.4*sh.umb) : undefined }, fast ? 2 : 1);
+    g.fillStyle = '#0b0d12'; g.beginPath(); g.arc(x, y, R, 0, Math.PI*2); g.fill();
+    g.drawImage(img, x - R, y - R, 2*R, 2*R);
+  }
+  /** the Sun's glow: toward wherever the Sun is from the camera — behind the pair when you face it, off to a side as you
+      swing round, gone when it's at your back */
+  function glow(cam, at, al){
+    const sun = [-1, 0, 0], x = dot3(sun, cam.r), y = -dot3(sun, cam.u), th = Math.acos(clamp11(-dot3(sun, cam.c)))/DEG;
+    al *= Tracker.smooth(clamp01((150 - th)/55)); if(al < 0.005) return;
+    const n = Math.hypot(x, y) || 1, reach = lay.land ? at.k*2.1 : at.k*1.45, dist = reach*Math.min(1.15, th/90);
+    const px = at.cx + x/n*dist, py = at.cy + y/n*dist, R = at.k*(1.25 + 0.35*clamp01(1 - th/90));
+    const gr = g.createRadialGradient(px, py, 0, px, py, R);
+    gr.addColorStop(0, `rgba(255,205,130,${(0.5*al).toFixed(3)})`); gr.addColorStop(0.45, `rgba(255,190,110,${(0.14*al).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,190,110,0)');
+    g.fillStyle = gr; g.fillRect(px - R, py - R, 2*R, 2*R);
+  }
+  /** the pair, seen at this moment of the opening move (ms) or, once it's yours, at your tilt and swing */
+  function system(t, mo, fast, ms){
+    const sc = scene(t, mo), u = live ? 1 : Tracker.travel((ms - HOLD)/MOVE), f = Tracker.smooth(u);
+    const slide = live ? 1 : Tracker.smooth(clamp01((ms - HOLD - MOVE - PAUSE)/SLIDE));
+    const at = { cx: Tracker.lerp(lay.full.cx, lay.rest.cx, slide), cy: Tracker.lerp(lay.full.cy, lay.rest.cy, slide), k: Tracker.lerp(lay.full.k, lay.rest.k, slide) };
+    let e = tilt, a = swing, k = at.k, T = [0, 0, 0], drop = 0;
+    if(!live){
+      // it starts behind the Earth's eyes, on the Moon; comes round to the resting side the short way
+      const from = Math.atan2(sc.moon[0]*-1/sc.d, sc.moon[1]/sc.d)/DEG;
+      e = LOOK*f; a = from*(1 - f);
+      const big = Math.min(lay.W, lay.H - lay.top)*0.36/RM;
+      k = big*Math.pow(at.k/big, u);
+      const g1 = 1 - f*at.k/k; T = sc.moon.map(v => v*g1);            // the Moon drifts from the middle to its place
+      drop = (1 - f)*(1 - f)*(lay.H + RE*k);                          // the Earth comes up from below, in the foreground
+    }
+    const cam = camera(e, a);
+    const put = v => { const q = Tracker.project([v[0] - T[0], v[1] - T[1], v[2] - T[2]], e, a, EYE); return { x: at.cx + q.x*k, y: at.cy + q.y*k, p: q.p, depth: q.depth }; };
+    glow(cam, at, f);
+    const ink = (live ? ui.ink(0.22, e) : 0.22*clamp01((u - 0.35)/0.4));
+    if(ink > 0.002){ g.strokeStyle = `rgba(255,255,255,${ink.toFixed(3)})`; g.lineWidth = 0.9; g.beginPath();
+      for(let i = 0; i <= 120; i++){ const w = i/120*Math.PI*2, q = put([Math.cos(w)*sc.d, Math.sin(w)*sc.d, 0]); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); }
+    const E = put([0, 0, 0]), M = put(sc.moon), mR = Math.max(4, RM*k*(live ? M.p : 1)), eR = RE*k*(live ? E.p : 1);
+    const earth = ()=> { if(E.y + drop - eR < lay.H) earthAt(t, sc, cam, E.x, E.y + drop, eR, fast || !live); };
+    const moon = ()=> moonAt(t, mo, sc, cam, M.x, M.y, mR, fast || (!live && ms > HOLD));   // (sharp while it sits alone)
+    if(dot3(sc.moon, cam.c) < 0){ moon(); earth(); } else { earth(); moon(); }
+    return slide;
   }
   const PHASES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => Sky.moonPhaseName(a + 1));
   // 7.75: phase · % lit · age · distance (no altitude: it's for a place the page doesn't show), spread across the
@@ -9660,15 +9701,88 @@ const EmPage = (()=>{
       fillFixed(g, t, al === 'left' ? x : al === 'right' ? x + w - fixedWidth(g, t) : x + w/2, lay.factsY, al === 'center' ? 'center' : 'left');
       x += w; if(i < 3){ g.textAlign = 'center'; g.fillText('·', x + gap/2, lay.factsY); g.textAlign = 'left'; x += gap; } });
   }
-  function draw(force){
+  function draw(){
     if(!lay) return;
-    const t = tc.now(), fast = tc.playing, mo = Sky.moonGeoEq(t);
+    const now = performance.now(), dt = Math.min(100, Math.max(0, now - (lastT || now))); lastT = now;
+    const ms = now - t0;
+    if(!live && ms >= END) land();
+    stepAnim(); busyUI = false;
+    const t = tc.now(), fast = tc.playing || ptrs.size > 0 || !!anim || !!held, mo = Sky.moonGeoEq(t);
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, lay.W, lay.H);
-    const m = moonView(t, fast); above(t, mo, fast); facts(mo);
-    if(tc.playing || Date.now() - lastDraw > 900 || force){ tc.paint(); }
-    lastDraw = Date.now();
+    const interacting = ptrs.size > 0 || !!anim;
+    if(ui.step(now, dt, live, interacting, interacting || tc.el.classList.contains('open'))) busyUI = true;
+    const slide = system(t, mo, fast, ms);
+    if(slide > 0.005){ g.save(); g.globalAlpha = slide; moonView(t, fast);
+      const A = lay.A; g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1; g.beginPath();
+      if(lay.land){ const x = A.x - 6; g.moveTo(x, A.y); g.lineTo(x, A.y + A.s); } else { const y = A.y + A.s + 5; g.moveTo(lay.sf.l + 30, y); g.lineTo(lay.W - lay.sf.r - 30, y); }
+      g.stroke(); facts(mo); g.restore(); }
+    hits = {};
+    if(live){
+      ui.timeBar();
+      if(ui.ctrlA > 0.005){ g.save(); g.globalAlpha = ui.ctrlA;
+        const h = ZoomTray.draw(g, rightX(), trayY(), items()); g.restore(); hits = h; }
+    }
+    if(tc.playing || Date.now() - lastPaint > 900){ tc.paint(); lastPaint = Date.now(); }
   }
-  const page = makePage({ el, closeBtn: $('emClose'), layout, draw, idleMs: 1000, busy: ()=> tc.playing, onOpen: ()=> tc.reset() });   // 7.05
+  const running = ()=> !live || tc.playing || !!anim || busyUI || !!held;
+  let raf = 0; const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); if(running()) kick(); }); };
+
+  /* ── the opening move, and after it ── */
+  function play(){ t0 = performance.now(); live = false; tilt = LOOK; swing = 0; anim = null; ui.reset(); tc.el.style.visibility = 'hidden'; kick(); }
+  function land(wait){ if(live) return; live = true; ui.land(wait); }
+  function skip(){ if(live) return; t0 = performance.now() - END - 60000; land(0); }
+
+  /* ── tilt, swing and the way back ── */
+  const rightX = ()=> lay.W - lay.sf.r - ZoomTray.M - ZoomTray.C - 8;
+  const trayY = ()=> lay.top;
+  const around = a => ((a % 360) + 540) % 360 - 180;
+  const atHome = ()=> Math.abs(around(swing)) < 0.3 && Math.abs(tilt - LOOK) < 0.3;
+  const items = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'reset', dim: atHome() }];
+  function ease(to, ms = 350){ anim = { t0: performance.now(), ms, a0: tilt, s0: swing, a1: clampT(to.tilt != null ? to.tilt : tilt), s1: to.swing != null ? to.swing : swing }; kick(); }
+  function stepAnim(){ if(!anim) return; const f = Math.min(1, (performance.now() - anim.t0)/anim.ms), q = 1 - Math.pow(1 - f, 3);
+    tilt = Tracker.lerp(anim.a0, anim.a1, q); swing = Tracker.lerp(anim.s0, anim.s1, q); if(f >= 1) anim = null; }
+  function press(key){
+    if(key === 'flat') ease({ tilt: Math.ceil(tilt/TILT_STEP - 1e-3)*TILT_STEP - TILT_STEP });
+    else if(key === 'round') ease({ tilt: Math.floor(tilt/TILT_STEP + 1e-3)*TILT_STEP + TILT_STEP });
+    else if(key === 'reset'){ swing = around(swing); ease({ tilt: LOOK, swing: 0 }, 700); }
+    wake(); }
+
+  const ptrs = new Map(); let gest = null, held = null;
+  const onButton = (x, y) => Object.keys(hits).find(k => Math.abs(x - hits[k].x) <= hits[k].r && Math.abs(y - hits[k].y) <= hits[k].r);
+  function stopHold(){ if(!held) return; clearTimeout(held.to); cancelAnimationFrame(held.raf); held = null; }
+  function startHold(key){ held = { key, ran: false }; const h = held;
+    h.to = setTimeout(()=>{ if(held !== h) return; h.ran = true; anim = null; let last = performance.now();
+      const step = now => { if(held !== h) return; const d = Math.min(0.05, (now - last)/1000); last = now;
+        tilt = clampT(tilt + (key === 'flat' ? -55 : 55)*d); wake(); h.raf = requestAnimationFrame(step); };
+      h.raf = requestAnimationFrame(step); }, 350); }
+  cv.addEventListener('pointerdown', e => { if(!lay) return; e.preventDefault();
+    if(!live){ skip(); return; }
+    const x = e.clientX, y = e.clientY; ptrs.set(e.pointerId, { x, y });
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    anim = null;
+    if(ptrs.size === 1){ const key = onButton(x, y);
+      if(key){ gest = { key }; if(key !== 'reset') startHold(key); }
+      else gest = { id: e.pointerId, x, y, lx: x, ly: y, moved: false }; }
+    wake(); });
+  cv.addEventListener('pointermove', e => { const q = ptrs.get(e.pointerId); if(!q || !gest || gest.key || gest.id !== e.pointerId) return;
+    if(!gest.moved && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < TAP_SLOP) return;
+    gest.moved = true;
+    swing = around(swing - (e.clientX - gest.lx)*0.45); tilt = clampT(tilt + (e.clientY - gest.ly)*0.35);   // drag right: the near side goes right
+    gest.lx = e.clientX; gest.ly = e.clientY; wake(); });
+  const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
+    if(ptrs.size === 0) gest = null;
+    wake();
+    if(e.type === 'pointerup' && gs && gs.key && !(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return;
+    const c = onButton(e.clientX, e.clientY) ? 'pointer' : 'grab'; if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
+  cv.addEventListener('wheel', e => { e.preventDefault(); if(!live) skip(); }, { passive: false });
+  el.addEventListener('keydown', ()=>{ if(!live) skip(); else wake(); }, true);
+  el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);
+
+  const page = makePage({ el, closeBtn: $('emClose'), layout, draw, idleMs: 1000, busy: ()=> running(),
+    onOpen: ()=>{ ptrs.clear(); gest = null; stopHold(); anim = null; tc.reset(); }, ready: play });
   Tap.on('.emStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   /** the little picture in the Moon's card: the pair from above, the Sun to the left */
   function svg(t){
@@ -9679,7 +9793,8 @@ const EmPage = (()=>{
       + `<circle cx="${cx}" cy="${cy}" r="9" fill="#2c4a7a"/><path d="M${cx} ${cy - 9}A9 9 0 0 0 ${cx} ${cy + 9}Z" fill="#6c9ff0"/>`
       + `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.6" fill="#45474f"/><path d="M${mx.toFixed(1)} ${(my - 3.6).toFixed(1)}A3.6 3.6 0 0 0 ${mx.toFixed(1)} ${(my + 3.6).toFixed(1)}Z" fill="#eeece4"/></svg>`;
   }
-  return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; }, get tc(){ return tc; } };
+  return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; }, get tc(){ return tc; },
+    /** test hooks */ play, skip, get state(){ return { ms: performance.now() - t0, lay, live, tilt, swing, playing: tc.playing, hits, ctrlA: ui.ctrlA }; }, seek(ms){ live = false; t0 = performance.now() - ms; draw(); } };
 })();
 
 /* SOLAR SYSTEM (V1 item 11). One view. Opened by tapping the picture in the Sun's card.
