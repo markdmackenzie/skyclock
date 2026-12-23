@@ -204,6 +204,8 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **79. (to do, Marco, Dec 23; not built; same batch)** Solar System: when the opening move finishes, wait 2 s, fade the UI controls in over 0.5 s, hold 5 s, then fade them off. Assumed until he says otherwise: the Time Travel control fades with them; after a skip tap they come in at once; later wake-ups keep today's timing.
 
+- **80. (to do, Marco, Dec 23; not built; same batch)** Solar System close X shows a blue highlight until the screen is tapped; it shouldn't. Likely cause (not confirmed on device): the shared tracker page code (`makePage`) focuses the X on opening, and the browser draws its focus ring. Keep the focus for keyboard users, show no ring after a tap or click; check the other tracker pages.
+
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
 **Published:** 8.36–8.65 went to main on Dec 22, about 10 p.m. 8.66–8.67 went to main about 10:12 p.m. (the "not published to main" notes below are from before that). What's new now carries 40 builds' notes (was 20).
