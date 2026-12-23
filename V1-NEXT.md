@@ -71,7 +71,7 @@ _Pulled in from the wish list, Dec 22:_
    - The date fixes the Sun; instead, let the user swing the viewpoint around Earth and Moon.
 
    **Open questions for Marco:**
-   1. Should any touch skip the animation? (Claude suggests yes.)
+   1. Answered (Dec 22): any touch skips the animation to its end.
    2. Full animation every visit, or a quicker one after the first?
    3. Phone gestures: drag up and down to tilt, pinch to zoom? Visible controls too? Drop panning so the Sun stays centered?
    4. Earth–Moon: does the isolated Moon stay on top afterward, showing the current phase?
