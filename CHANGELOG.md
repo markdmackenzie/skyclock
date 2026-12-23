@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.83**
+- Solar system and Jupiter’s moons: near edge-on, every name shows, centered under its body.
+- Jupiter’s moons on the clock face sit closer in; shorter note under Live weather on clock.
+
 **8.82**
 - Solar system and Jupiter’s moons: names button moved to the right; orbit paths hide near edge-on.
 - Jupiter’s moons: reset removed, Jupiter a solid color, the Sun’s glow recedes toward edge-on, names shrink smoothly.

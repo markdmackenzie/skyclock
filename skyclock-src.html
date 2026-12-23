@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.82 · 2026-12-23';
+const BUILD = '8.83 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3563,11 +3563,11 @@ function planetR(pl, sunR = BODY_BASE_R()){
   if(INNER_SIZE[pl.name] && pl.distAU > 0) return Math.max(2.2, PLANET_DISC[pl.name]*sunR*Math.pow(INNER_SIZE[pl.name]/pl.distAU, 0.625));
   return Math.max(['ceres','pluto'].includes(pl.name) ? 1.5 : 2.2, PLANET_DISC[pl.name]*sunR);
 }
-/** 8.43: Jupiter's four Galilean moons as small dots at their true places (the same layout as the info panel's strip, two thirds
-    as far apart), along the planet's equator, no names; they ride with Jupiter, passing behind it or in front. Returns a drawer for the
+/** 8.43: Jupiter's four Galilean moons as small dots at their true places (the info panel's strip drawn in closer:
+    8.83 — Callisto's widest reach is half what it was), along the planet's equator, no names; they ride with Jupiter, passing behind it or in front. Returns a drawer for the
     far side (true) or the near side (false), in the planet-centred frame. */
 function jupMoons(pl, r, a, st){
-  const moons = Sky.galilean(st.now), K = (5.3/11)*(2/3)*r, MR = Math.max(1, 0.19*r), COL = AstroPanel.MOON_COL;
+  const moons = Sky.galilean(st.now), K = 0.14*r, MR = Math.max(1, 0.19*r), COL = AstroPanel.MOON_COL;
   const north = parallacticAt(pl.ra, pl.dec, st);
   const mx = v => Math.abs(v) <= 1 ? v*r : Math.sign(v)*(r + (Math.abs(v) - 1)*K);
   return back => {
@@ -9162,6 +9162,7 @@ const GalPage = (()=>{
   const NAME_IN = 250, NAME_REST = 1000;   // ms: a name's fade in as its moon arrives; how long all four stay once the camera rests
   const NAME_SWAP = 400, NAME_SETTLE = 800;
   const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
+  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, stacked under its body
   const EYE = 4;                                 // the camera's distance, in Callisto-orbit radii
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800, WAKE_MS = 3000, TILT_STEP = 15;
   const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;
@@ -9276,6 +9277,20 @@ const GalPage = (()=>{
       const clear = b => onPage(b) && !placed.some(p => hitsBox(b, p));
       const on = !q.hidden && q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
       const spot = ()=> { const v = order(q, jup.x).slice(0, PLACES).find(v => clear(box(v))); return v == null ? null : v; };
+      // near edge-on: centred under its body, on the first row that's free; it glides there and from row to row
+      if(tilt <= STACK){ let to = null;
+        for(let row = 0; on && !to && row < 14; row++){
+          const c = { x: Math.max(6, Math.min(lay.W - 6 - w, q.x - w/2)), y: q.y + 15 + row*(fs*1.3 + 2) - fs*0.65, w, h: fs*1.3 };
+          if(clear(c)) to = c; }
+        if(to){ placed.push(to);
+          const tx = to.x - q.x, ty = to.y + to.h/2 - q.y;
+          if(st.a <= 0 || !st.off) st.off = st.a > 0 && st.side != null ? (b => [b.x - q.x, b.y + b.h/2 - q.y])(box(st.side)) : [tx, ty];
+          const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true;
+          st.side = st.cand = 3; st.leaving = st.again = false; st.glide = true;
+          if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
+        else if(st.a > 0){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; }
+      } else {
       if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
       if(st.a <= 0){ const v = !on ? null : st.cand != null && clear(box(st.cand)) ? st.cand : spot();
         if(v !== st.cand){ st.cand = v; st.since = now; }
@@ -9285,8 +9300,14 @@ const GalPage = (()=>{
       if(st.leaving){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; if(st.a === 0){ st.leaving = false; st.again = true; st.cand = null; } }
       else if(show){ placed.push(box(st.side)); if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
       if(all <= 0) st.again = false;
-      if(st.a <= 0 || all <= 0 || st.side == null) continue;
-      const b = box(st.side); g.fillStyle = `rgba(${Color.hex(COL[n]).map(v => Math.min(255, v + 20))},${(0.9*st.a*all*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`; g.fillText(n, b.x, b.y + b.h/2); }
+      }
+      if(st.side == null || !st.off && st.a <= 0) continue;
+      if(tilt > STACK){ const b = box(st.side), tx = b.x - q.x, ty = b.y + b.h/2 - q.y;
+        if(st.glide && st.off){ const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
+        else st.off = [tx, ty]; }
+      if(st.a <= 0 || all <= 0 || !st.off) continue;
+      g.fillStyle = `rgba(${Color.hex(COL[n]).map(v => Math.min(255, v + 20))},${(0.9*st.a*all*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`; g.fillText(n, q.x + st.off[0], q.y + st.off[1]); }
   }
 
   /* ── drawing: one scene for the opening move and after ── */
@@ -9581,6 +9602,7 @@ const SolPage = (()=>{
   const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500;   // ms, in the opening move: gone 0.8 s after it first shows
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
   const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
+  const STACK = 7.2;                            // degrees: this near edge-on every name is shown, stacked under its body
   const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800;     // ms: names asked for with a tap
   const NAME_SWAP = 400, NAME_SETTLE = 800;      // ms: a name's fade out or in; how long a new spot must stay clear
@@ -9727,6 +9749,20 @@ const SolPage = (()=>{
       const clear = b => b.x > 4 && b.x + b.w < lay.W - 4 && b.y > lay.top - 4 && b.y + b.h < lay.bot && !placed.some(p => b.x < p.x + p.w + 3 && b.x + b.w + 3 > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
       const on = q.x > 0 && q.x < lay.W && q.y > lay.top && q.y < lay.bot;
       const spot = ()=> { const out = q.x >= sun.x ? 0 : 1, v = [out, 1 - out, 2, 3].find(v => clear(box(v))); return v == null ? null : v; };
+      // near edge-on: centred under its body, on the first row that's free; it glides there and from row to row
+      if(tilt <= STACK){ let to = null;
+        for(let row = 0; on && !to && row < 14; row++){
+          const c = { x: Math.max(6, Math.min(lay.W - 6 - w, q.x - w/2)), y: q.y + 15 + row*(fs*1.3 + 2) - fs*0.65, w, h: fs*1.3 };
+          if(clear(c)) to = c; }
+        if(to){ placed.push(to);
+          const tx = to.x - q.x, ty = to.y + to.h/2 - q.y;
+          if(st.a <= 0 || !st.off) st.off = st.a > 0 && st.side != null ? (b => [b.x - q.x, b.y + b.h/2 - q.y])(box(st.side)) : [tx, ty];
+          const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true;
+          st.side = st.cand = 3; st.leaving = st.again = false; st.glide = true;
+          if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
+        else if(st.a > 0){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; }
+      } else {
       // a name never jumps: it fades out where it is (still with its planet), then in at the new spot, and only once that
       // spot has stayed clear a while (so it can't flicker back and forth; in a fast time-lapse a crowded one sits out)
       if(st.a > 0 && !st.leaving && !(on && clear(box(st.side)))) st.leaving = true;
@@ -9738,8 +9774,14 @@ const SolPage = (()=>{
       if(st.leaving){ st.a = Math.max(0, st.a - dt/NAME_SWAP); busyUI = true; if(st.a === 0){ st.leaving = false; st.again = true; st.cand = null; } }
       else if(show){ placed.push(box(st.side)); if(st.a < 1){ st.a = Math.min(1, st.a + Math.max(1, dt)/NAME_SWAP); busyUI = true; } }
       if(all <= 0) st.again = false;                    // names not up: the next showing doesn't wait
-      if(st.a <= 0 || all <= 0 || st.side == null) continue;
-      const b = box(st.side); g.fillStyle = `rgba(${COL(n).map(v => Math.min(255, v + 30))},${(0.9*st.a*all).toFixed(3)})`; g.fillText(NAME(n), b.x, b.y + b.h/2); }
+      }
+      if(st.side == null || !st.off && st.a <= 0) continue;
+      if(tilt > STACK){ const b = box(st.side), tx = b.x - q.x, ty = b.y + b.h/2 - q.y;
+        if(st.glide && st.off){ const u = 1 - Math.exp(-dt/110); st.off = [st.off[0] + (tx - st.off[0])*u, st.off[1] + (ty - st.off[1])*u];
+          if(Math.abs(tx - st.off[0]) + Math.abs(ty - st.off[1]) > 0.5) busyUI = true; else st.glide = false; }
+        else st.off = [tx, ty]; }
+      if(st.a <= 0 || all <= 0 || !st.off) continue;
+      g.fillStyle = `rgba(${COL(n).map(v => Math.min(255, v + 30))},${(0.9*st.a*all).toFixed(3)})`; g.fillText(NAME(n), q.x + st.off[0], q.y + st.off[1]); }
   }
 
   /* ── drawing: one scene for the opening move and after ── */
@@ -10028,7 +10070,7 @@ const Settings = (()=>{
     { key:'labels', name:'Sky labels', note:'On: always shown. Off: shown when you tap the clock',
       opts:[['on','On'], ['off','Off']],
       get: ()=> labelsAlways ? 'on' : 'off', set: v => { labelsAlways = v === 'on'; Store.set('labelsAlways', labelsAlways); } },
-    { key:'weather', name:'Live weather on clock', note:'Clouds, rain, snow and fog drawn on the sky. Also in the info panel, above the forecast',
+    { key:'weather', name:'Live weather on clock', note:'Clouds, rain, snow and fog drawn on the sky',
       opts:[['on','On'], ['off','Off']],
       get: ()=> CONFIG.weatherDraw ? 'on' : 'off', set: v => { CONFIG.weatherDraw = v === 'on'; Store.set('wxDraw', CONFIG.weatherDraw); } },
     { key:'glass', name:'Rain and snow accumulate on clock face', get note(){ return 'Swipe across the clock to wipe it · <a href="#" data-opt="wipe">Wiper settings</a>'; }, opts:[['on','On'], ['off','Off']],
