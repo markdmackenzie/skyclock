@@ -1188,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.69 · 2026-12-23';
+const BUILD = '8.70 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9370,319 +9370,100 @@ const EmPage = (()=>{
   return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; }, get tc(){ return tc; } };
 })();
 
-/* 7.89: SOLAR SYSTEM; 8.69 (V1 item 11): refactored from four views to two. Opened by tapping the picture in the Sun's
-   card. The SIDE VIEW (edge-on, along the plane of the planets) sits on top, with names; under it the VIEW FROM ABOVE.
-   On entry the side view appears alone and centered, slides to the top, and a copy folds forward and down into the view
-   from above (shorter after the first visit; any touch skips to the end; it runs on every entry).
-   • Both views are one 3-D scene seen at two angles, with distances compressed alike (square root of the true distance),
-     so the fold is continuous and the inner planets have room. Not to scale.
-   • One zoom for both (+ / − / reset, pinch or wheel), from Pluto's whole orbit to Mercury's; the Sun stays centered
-     (no panning).
-   • The view from above tilts from 90° (overhead) to 20°: drag up and down, or the slider at its upper right. Tilt
-     doesn't touch the side view. Reset puts back both zoom and tilt.
-   One time control for both; the time-lapse speed follows the zoom (7.91). */
+/* 8.70: SOLAR SYSTEM — ANIMATION STUDY (V1 item 11). Only the opening move, while Marco tunes it; no controls yet except
+   close, and a tap to play it again (the two-view interactive page of 8.69 is in git, commit 519e610).
+   One view: it opens on the Sun alone, big, from straight above; pulls back at a steady ratio, bringing in each orbit
+   and planet with its name (each name stays 2 s, then fades); tilts as it goes, and eases to rest looking across the
+   plane from LOOK degrees north of it, Pluto's orbit just fitting. Distances are square-rooted; mild perspective.
+   The numbers to tune are the first lines below. */
 const SolPage = (()=>{
   const el = $('ssPage'), cv = $('ssCv'), g = cv.getContext('2d');
+  const MOVE = 5000, HOLD = 350;                 // ms: the Sun alone, then the camera's move
+  const LOOK = 18;                               // degrees above the plane where it lands
+  const TILT_FROM = 0.3;                         // share of the pull-back done before the tilt starts
+  const NAME_IN = 300, NAME_ON = 2000, NAME_OUT = 600;
+  const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
   const BODIES = ['mercury','venus','earth','mars','ceres','jupiter','saturn','uranus','neptune','pluto'], INNER = ['mercury','venus','earth','mars'];
   const PERIOD = { mercury:87.97, venus:224.7, earth:365.256, mars:686.98, ceres:1681.6, jupiter:4332.6, saturn:10759, uranus:30687, neptune:60190, pluto:90560 };
   const SEMI = { mercury:0.387, venus:0.723, earth:1, mars:1.524, ceres:2.77, jupiter:5.20, saturn:9.54, uranus:19.2, neptune:30.1, pluto:39.5 };   // AU
   const COL = n => n === 'earth' ? [110,165,255] : PLANET_STYLE[n].col;
   const NAME = n => n === 'earth' ? 'Earth' : PLANET_STYLE[n].label;
-  // the zoom: 0 = Pluto's whole orbit to the view's edge, 8 = Mercury's
-  const R_FULL = 49.4, R_MERC = 0.467, STEPS = 8;                      // AU to the edge (Pluto's and Mercury's aphelia)
-  const TILT_MIN = 20, TILT_MAX = 90;
-  const reachAt = z => R_FULL*Math.pow(R_MERC/R_FULL, z/STEPS);
-  const lerp = (a, b, f) => a + (b - a)*f, ease = f => f < 0.5 ? 2*f*f : 1 - 2*(1 - f)*(1 - f);
-  let zoom = 0, tilt = TILT_MAX, anim = null, lay = null, dpr = 1, lastDraw = 0, orbits = null, orbitsAt = 0, intro = null;
-  const tc = TimeCtl.make(el, ()=>{ layout(); draw(true); }, { units: SpeedCtl.LONG_UNITS, dateOnly: true, fadeLabels: true });   // 8.43: the fade line; 8.01: no time of day at this scale
-  tc.useSpeed('ssMain');
+  const vec = o => { const c = Math.cos(o.lat*DEG); return [o.r*c*Math.cos(o.lon*DEG), o.r*c*Math.sin(o.lon*DEG), o.r*Math.sin(o.lat*DEG)]; };
+  const squash = v => { const r = Math.hypot(v[0], v[1], v[2]), s = r > 1e-9 ? 1/Math.sqrt(r) : 0; return [v[0]*s, v[1]*s, v[2]*s]; };
+  const smooth = f => f*f*(3 - 2*f), lerp = (a, b, f) => a + (b - a)*f;
+  /** the camera's progress 0…1 for time 0…1: up to speed (first 15 %), steady, a long ease to rest (last 35 %) */
+  const travel = u => { const a = 0.15, d = 0.35, v = 1/(1 - a/2 - d/2); u = clamp01(u);
+    return u < a ? v*u*u/(2*a) : u <= 1 - d ? v*(u - a/2) : 1 - v*(1 - u)*(1 - u)/(2*d); };
 
-  /* ── names that fade (7.90): each name (per view and body) shows one placement; when the wanted one changes — another
-        spot, its initial, or none — it fades out over 1 s, then in over 1 s where it's wanted by then ── */
-  const FX = new Map(); let fxBusy = false;
-  const sameP = (a, b) => (!a && !b) || (a && b && a.pos === b.pos && a.text === b.text);
-  function fx(key, want, now){
-    let s = FX.get(key); if(!s){ s = { cur: want, a: want ? 1 : 0, t: now, tail: want && want.full ? 1 : 0 }; FX.set(key, s); }
-    const dt = Math.min(100, Math.max(0, now - s.t)); s.t = now;
-    // 7.93: the part of a name after its initial — in over 2 s where the whole name fits, out over 2 s where it doesn't
-    const tw = want && want.full ? 1 : 0; s.tail = tw > s.tail ? Math.min(tw, s.tail + dt/2000) : Math.max(tw, s.tail - dt/2000);
-    if(s.tail !== tw && s.cur) fxBusy = true;
-    if(sameP(s.cur, want)){ if(s.cur) s.a = Math.min(1, s.a + dt/1000); }
-    else if(!s.cur || s.a <= 0){ s.cur = want; s.a = 0; }
-    else s.a = Math.max(0, s.a - dt/1000);
-    if(!sameP(s.cur, want) || (s.cur && s.a < 1)) fxBusy = true;
-    return s.cur ? { pos: s.cur.pos, text: s.cur.text, a: s.a, tail: s.tail } : null;
+  let lay = null, dpr = 1, orbits = null, pos = null, t0 = 0, names = {};
+
+  /** world → screen offsets from the Sun, per unit of zoom: elevation e above the plane, with perspective */
+  function project(v, e){ const s = Math.sin(e*DEG), c = Math.cos(e*DEG), D = EYE*Math.sqrt(SEMI.pluto);
+    const p = D/(D - (v[2]*s - v[1]*c));                       // nearer is bigger
+    return { x: v[0]*p, y: -(v[1]*s + v[2]*c)*p, p, depth: v[2]*s - v[1]*c }; }
+
+  function build(){
+    const t = Date.now(); orbits = {}; pos = {};
+    for(const n of BODIES){ const P = PERIOD[n]*86400000, pts = [];
+      for(let i = 0; i <= 240; i++) pts.push(squash(vec(Sky.helio(n, t + P*i/240)))); orbits[n] = pts; pos[n] = squash(vec(Sky.helio(n, t))); }
   }
-
-  /* ── layout: the side view's panel on top, the view from above under it (portrait and landscape alike) ── */
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
-    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, pad = 10, gap = 8;
-    tc.el.style.top = (H - sf.b - 10 - tc.height) + 'px';
-    const bot = H - sf.b - 10 - tc.height - 12, x = sf.l + pad, w = W - sf.l - sf.r - 2*pad, h = Math.max(200, bot - top);
-    // room for a row per name under the side view, or (short windows) three rows of initials
-    const sh = h >= 440 ? Math.min(214, Math.round(h*0.36)) : Math.max(76, Math.round(h*0.34));
-    const S = { x, y: top, w, h: sh }, O = { x, y: top + sh + gap, w, h: h - sh - gap };
-    const Ro = Math.max(30, Math.min(O.w/2 - 14, O.h/2 - 14));         // px to the edge of the view from above
-    const Rs = Math.min(S.w/2 - 14, Ro*1.8);                           // and of the side view (the same, unless the window is short)
-    lay = { W, H, S, O, Ro, Rs };
-    // 7.95: the canvas resized only when its size changes
+    const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t, bot = H - sf.b - 10;
+    const half = (W - sf.l - sf.r)/2 - 12, cx = sf.l + 12 + half, cy = (top + bot)/2;
+    if(!orbits) build();
+    // where it ends: px per world unit so Pluto's orbit just fits, side to side (and top to bottom in a short window)
+    let mx = 0, my = 0; for(const v of orbits.pluto){ const q = project(v, LOOK); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
+    const k1 = Math.min(half/mx, (bot - top - 20)/2/my);
+    const k0 = half/0.22;                                      // where it starts: close on the Sun, Mercury well outside
+    lay = { W, H, cx, cy, half, k0, k1, sun0: Math.min(half, (bot - top)/2)*0.55 };
     const cw = Math.round(W*dpr), ch = Math.round(H*dpr);
     if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   }
+  function play(){ t0 = performance.now(); names = {}; kick(); }
 
-  /* ── positions: heliocentric AU, the distance from the Sun square-rooted (direction kept) ── */
-  const vec = o => { const c = Math.cos(o.lat*DEG); return [o.r*c*Math.cos(o.lon*DEG), o.r*c*Math.sin(o.lon*DEG), o.r*Math.sin(o.lat*DEG)]; };
-  const squash = v => { const r = Math.hypot(v[0], v[1], v[2]), s = r > 1e-9 ? 1/Math.sqrt(r) : 0; return [v[0]*s, v[1]*s, v[2]*s]; };
-  function buildOrbits(t){                                     // one lap of each (the shapes barely change: rebuilt every 20 years of travel)
-    orbits = {}; orbitsAt = t;
-    for(const n of BODIES){ const P = PERIOD[n]*86400000, N = n === 'pluto' || n === 'neptune' ? 240 : 160, pts = [];
-      for(let i = 0; i <= N; i++) pts.push(squash(vec(Sky.helio(n, t + P*i/N)))); orbits[n] = pts; }
-  }
-  /** the camera: elevation e (degrees) above the plane — 90 looks straight down, 0 is edge-on. Right = the vernal
-      equinox in both. depth > 0 is toward the viewer */
-  function camera(cx, cy, R, e){ const k = R/Math.sqrt(reachAt(zoom)), s = Math.sin(e*DEG), c = Math.cos(e*DEG);
-    return v => ({ x: cx + v[0]*k, y: cy - (v[1]*s + v[2]*c)*k, depth: v[2]*s - v[1]*c }); }
-
-  /* ── the entry: the side view alone and centered (hold), up to its place (slide), the copy folds forward (fold) ── */
-  const FIRST = { hold: 600, slide: 800, fold: 1300 }, AGAIN = { hold: 200, slide: 450, fold: 750 };
-  function startIntro(){
-    const seen = Store.get('ssSeen', false) === true; Store.set('ssSeen', true);
-    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    intro = still ? null : { t0: performance.now(), ...(seen ? AGAIN : FIRST) };
-  }
-  function introAt(now){
-    if(!intro) return { slide: 1, fold: 1 };
-    const t = now - intro.t0, slide = clamp01((t - intro.hold)/intro.slide), fold = clamp01((t - intro.hold - intro.slide)/intro.fold);
-    if(fold >= 1){ intro = null; wake(); }                              // the controls show as it lands
-    return { slide: ease(slide), fold: ease(fold) };
-  }
-  function skipIntro(){ if(!intro) return; intro = null; FX.clear(); wake(); }
-
-  /* ── zoom and tilt ── */
-  const clampZ = z => Math.max(0, Math.min(STEPS, z)), clampT = a => Math.max(TILT_MIN, Math.min(TILT_MAX, a));
-  function easeTo(z1, a1 = tilt, ms = 450){ anim = { z0: zoom, a0: tilt, z1: clampZ(z1), a1: clampT(a1), t0: performance.now(), ms }; kick(); }
-  function stepAnim(){ if(!anim) return;
-    const f = Math.min(1, (performance.now() - anim.t0)/anim.ms), e = 1 - Math.pow(1 - f, 3);
-    zoom = lerp(anim.z0, anim.z1, e); tilt = lerp(anim.a0, anim.a1, e);
-    if(f >= 1) anim = null; }
-  /** 7.91: a tap on the zoom tray (+ greyed out all the way in, − all the way out, as the picker's) */
-  function trayTap(key){ anim = null;
-    if(key === 'in'){ if(zoom < STEPS - 1e-3) easeTo(Math.floor(zoom + 1e-6) + 1); }
-    else if(key === 'out'){ if(zoom > 1e-3) easeTo(Math.ceil(zoom - 1e-6) - 1); }
-    else easeTo(0, TILT_MAX, 600); }
-
-  /* ── drawing ── */
-  function frameBox(r, a){ g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,0.025)'; g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
-    g.beginPath(); g.roundRect ? g.roundRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 10) : g.rect(r.x, r.y, r.w, r.h); g.fill(); g.stroke(); g.restore(); }
-  function title(r, text, a){ g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = `rgba(160,160,160,${(0.8*a).toFixed(3)})`; g.fillText(text, r.x + r.w/2, r.y + 13); }
-  function sun(x, y, core, glow){
-    const sg = g.createRadialGradient(x, y, 0, x, y, glow); sg.addColorStop(0, 'rgba(255,236,170,0.9)'); sg.addColorStop(0.25, 'rgba(255,205,120,0.45)'); sg.addColorStop(1, 'rgba(255,190,100,0)');
-    g.fillStyle = sg; g.beginPath(); g.arc(x, y, glow, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(x, y, core, 0, Math.PI*2); g.fill(); }
-  const dot = (n, x, y, r) => { g.fillStyle = `rgb(${COL(n)})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); };
-  const ink = (n, a) => { const c = COL(n); return `rgba(${c.map(v => Math.min(255, v + 30))},${(0.85*a).toFixed(3)})`; };
-  const overlaps = (q, list) => list.some(p => q.x < p.x + p.w && q.x + q.w > p.x && q.y < p.y + p.h && q.y + q.h > p.y);
-  /** a name beside a body: 0 right, 1 left, 2 above, 3 below → its box and where the text starts (left, middle) */
-  function besideBox(pos, x, y, rad, w, fs){ const d = rad + 4;
-    const [lx, ly] = pos === 0 ? [x + d, y] : pos === 1 ? [x - d - w, y] : pos === 2 ? [x - w/2, y - d - fs*0.6] : [x - w/2, y + d + fs*0.6];
-    return { lx, ly, box: { x: lx - 2, y: ly - fs*0.6, w: w + 4, h: fs*1.2 } }; }
-
-  /** the scene from elevation e, centered on (cx, cy): orbits, then what's behind the Sun, the Sun, what's in front.
-      Returns where each body landed */
-  function scene(P, cx, cy, R, e, dr){
-    const cam = camera(cx, cy, R, e);
-    g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W;
-    for(const n of BODIES){ g.beginPath(); orbits[n].forEach((v, i) => { const q = cam(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.stroke(); }
-    const pts = BODIES.map(n => ({ n, ...cam(P[n]) })).sort((a, b) => a.depth - b.depth);
-    for(const q of pts) if(q.depth < 0) dot(q.n, q.x, q.y, dr);
-    sun(cx, cy, 3.5, 14);
-    for(const q of pts) if(q.depth >= 0) dot(q.n, q.x, q.y, dr);
-    return pts;
-  }
-
-  /** names on the view from above: only where there's room between neighbouring orbits at this zoom; a spot beside the
-      body that's clear (the one it has first), moving faded. 7.93: the full name where it fits, else the initial */
-  function aboveNames(r, pts, cx, cy, placed, now){
-    const k = lay.Ro/Math.sqrt(reachAt(zoom)), rad = 2.7, rOf = i => Math.sqrt(SEMI[BODIES[i]])*k;
-    const fs = r.w < 400 ? 11 : 12; g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-    const inside = q => q.x > r.x && q.x < r.x + r.w && q.y > r.y && q.y < r.y + r.h;
-    for(const q of pts) if(inside(q)) placed.push({ x: q.x - rad, y: q.y - rad, w: 2*rad, h: 2*rad });
-    for(const { n, x, y } of pts.slice().sort((a, b) => SEMI[b.n] - SEMI[a.n])){   // outermost first: they have the most room
-      const i = BODIES.indexOf(n), room = Math.min(rOf(i) - (i ? rOf(i - 1) : 0), i < BODIES.length - 1 ? rOf(i + 1) - rOf(i) : Infinity);
-      const name = NAME(n), wI = g.measureText(name[0]).width, wT = g.measureText(name.slice(1)).width;
-      const key = 'above:' + n, s0 = FX.get(key), out = x >= cx ? 0 : 1, pref = [out, 1 - out, 2, 3];
-      const tries = s0 && s0.cur ? [s0.cur.pos, ...pref.filter(v => v !== s0.cur.pos)] : pref;
-      let want = null;
-      if(room >= 8 && inside({ x, y })) for(const full of [true, false]){
-        for(const pos of tries){ const b = besideBox(pos, x, y, rad, full ? wI + wT : wI, fs).box;
-          if(b.x < r.x + 2 || b.x + b.w > r.x + r.w - 2 || b.y < r.y + 2 || b.y + b.h > r.y + r.h - 2 || overlaps(b, placed)) continue;
-          want = { pos, text: '', full }; placed.push(b); break; }
-        if(want) break; }
-      const d = fx(key, want, now); if(!d || d.a <= 0 || !inside({ x, y })) continue;
-      const tl = d.tail, w = wI + tl*wT, bx = besideBox(d.pos, x, y, rad, w, fs);
-      g.fillStyle = ink(n, d.a*lblA); g.fillText(name[0], bx.lx, bx.ly);
-      if(tl > 0.005){ g.fillStyle = ink(n, d.a*tl*lblA); g.fillText(name.slice(1), bx.lx + wI, bx.ly); } }
-  }
-
-  /** the side view's plane and names, in panel r. With room, each name has its own row, nearest the Sun on top, swelling a
-      little as a body comes round toward us, dim when behind the Sun; in a short panel, initials in three rows */
-  function sidePlane(r){ const roomy = (r.h - 62)/(BODIES.length*1.22) >= 8;
-    const rows = roomy ? BODIES.length : 3, fs = roomy ? Math.min(12, (r.h - 62)/(rows*1.22)) : 10, rowH = fs*1.22;
-    const head = roomy ? 24 : 18, strip = roomy ? 30 : 20, used = strip + rows*rowH;
-    const y0 = r.y + head + Math.max(0, (r.h - head - 4 - used)/2) + strip/2;
-    return { roomy, fs, rowH, y0, ty: y0 + strip/2 + 2 }; }
-  function sideView(r, P, now){
-    const L = sidePlane(r), cx = r.x + r.w/2, cam = camera(cx, L.y0, lay.Rs, 0), sunR = 6;
-    g.strokeStyle = ORBIT_INK; g.lineWidth = ORBIT_W; g.beginPath(); g.moveTo(r.x + 10, L.y0); g.lineTo(r.x + r.w - 10, L.y0); g.stroke();   // the plane, faintly
-    const pts = BODIES.map(n => ({ n, ...cam(P[n]) })), seen = q => q.x > r.x + 3 && q.x < r.x + r.w - 3;
-    const behind = q => q.depth < 0 && Math.hypot(q.x - cx, q.y - L.y0) < sunR;
-    pts.filter(q => q.depth < 0 && !behind(q)).forEach(q => { g.globalAlpha = 0.85; dot(q.n, q.x, q.y, 2.5); });
-    g.globalAlpha = 1; sun(cx, L.y0, sunR, sunR*2.6);
-    pts.filter(q => q.depth >= 0).sort((a, b) => a.depth - b.depth).forEach(q => {
-      if(Math.hypot(q.x - cx, q.y - L.y0) < sunR + 2.5){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, 3.1, 0, Math.PI*2); g.fill(); }   // in front of the Sun: a dark rim
-      dot(q.n, q.x, q.y, 2.5); });
-    g.textAlign = 'center'; g.textBaseline = 'top';
-    if(L.roomy) pts.forEach((q, i) => { const len = Math.hypot(...P[q.n]), s = L.fs*(1 + 0.18*q.depth/Math.max(1e-6, len));
-      const d = fx('side:' + q.n, seen(q) ? { pos: 0, text: NAME(q.n) } : null, now); if(!d || d.a <= 0) return;
-      g.font = `300 ${s.toFixed(2)}px Oswald, sans-serif`;
-      const w = g.measureText(d.text).width, lx = Math.max(r.x + 6 + w/2, Math.min(r.x + r.w - 6 - w/2, q.x));
-      g.fillStyle = ink(q.n, d.a*(behind(q) ? 0.4 : 1)*lblA); g.fillText(d.text, lx, L.ty + i*L.rowH); });
-    else { g.font = `300 ${L.fs}px Oswald, sans-serif`; const placed = [];
-      pts.slice().sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx)).forEach(q => {   // nearest the Sun first
-        const text = NAME(q.n)[0], w = g.measureText(text).width, lx = Math.max(r.x + 4 + w/2, Math.min(r.x + r.w - 4 - w/2, q.x)), s0 = FX.get('side:' + q.n);
-        const tries = s0 && s0.cur ? [s0.cur.pos, 0, 1, 2].filter((v, i, a) => a.indexOf(v) === i) : [0, 1, 2];
-        let want = null;
-        if(seen(q)) for(const row of tries){ const b = { x: lx - w/2 - 2, y: L.ty + row*L.rowH, w: w + 4, h: L.rowH }; if(overlaps(b, placed)) continue; placed.push(b); want = { pos: row, text }; break; }
-        const d = fx('side:' + q.n, want, now); if(!d || d.a <= 0) return;
-        g.fillStyle = ink(q.n, d.a*lblA*(behind(q) ? 0.4 : 1)); g.fillText(d.text, lx, L.ty + d.pos*L.rowH); }); }
-    g.textAlign = 'left';
-  }
-
-  /* 8.69: the tilt slider, upper right of the view from above, in the zoom tray's style: a flat ellipse at the top
-     (20°), a circle at the bottom (overhead) — the knob goes the same way as a drag on the view */
-  const SL = { w: 34, h: 135, m: 6 };
-  const sliderBox = r => ({ x: r.x + r.w - SL.m - SL.w, y: r.y + SL.m, w: SL.w, h: SL.h });
-  const knobY = (b, a) => lerp(b.y + 30, b.y + b.h - 30, (a - TILT_MIN)/(TILT_MAX - TILT_MIN));
-  const tiltAt = (b, y) => clampT(TILT_MIN + (y - b.y - 30)/(b.h - 60)*(TILT_MAX - TILT_MIN));
-  function slider(b, a){
-    const cx = b.x + b.w/2;
-    g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(b.x, b.y, b.w, b.h, 7) : g.rect(b.x, b.y, b.w, b.h); g.fill();
-    g.strokeStyle = 'rgba(220,220,220,0.75)'; g.lineWidth = 1.5; g.lineCap = 'round';
-    g.beginPath(); g.ellipse(cx, b.y + 13, 8, 3, 0, 0, Math.PI*2); g.stroke();
-    g.beginPath(); g.arc(cx, b.y + b.h - 13, 8, 0, Math.PI*2); g.stroke();
-    g.strokeStyle = 'rgba(220,220,220,0.3)'; g.beginPath(); g.moveTo(cx, b.y + 30); g.lineTo(cx, b.y + b.h - 30); g.stroke();
-    g.fillStyle = 'rgba(235,235,235,0.9)'; g.beginPath(); g.arc(cx, knobY(b, tilt), 6, 0, Math.PI*2); g.fill(); g.restore();
-  }
-
-  /* 7.91: the time-lapse kept in proportion to the zoom — zoomed in on smaller orbits, slower; out, faster, easing in
-     over about 2 s. 7.94: the speed goes as the view's reach (in AU) */
-  // (a critically damped spring on the log of the multiplier: starts and stops gently, settled in about 2 s)
-  let scaleLog = 0, scaleV = 0, scaleT = 0; const SPRING = 3;
-  function speedScale(now){
-    const want = Math.log(reachAt(zoom)/R_FULL); let dt = Math.min(0.1, Math.max(0, (now - (scaleT || now))/1000)); scaleT = now;
-    if(!tc.playing){ scaleLog = want; scaleV = 0; }                     // (paused: nothing to ease)
-    else { while(dt > 0){ const h = Math.min(dt, 1/120); scaleV += (SPRING*SPRING*(want - scaleLog) - 2*SPRING*scaleV)*h; scaleLog += scaleV*h; dt -= h; }
-      if(Math.abs(want - scaleLog) < 0.002 && Math.abs(scaleV) < 0.01){ scaleLog = want; scaleV = 0; } }
-    if(scaleLog !== want) fxBusy = true;
-    tc.setScale(Math.exp(scaleLog));
-  }
-  /* 8.02: controls that keep out of the way of someone watching — the zoom tray and tilt slider. Shown as the entry
-     lands; any touch, click or mouse move brings them in (¼ s) and they fade off (¾ s) after 3 s left alone */
-  const WAKE_MS = 3000; let wakeT = -1e9, ctrlA = 0, ctrlT = 0, wakeTO = 0;
-  /* 8.43: the names fade out while it plays (lblA) */
-  let lblA = 1;
-  function wake(){ wakeT = performance.now(); clearTimeout(wakeTO); wakeTO = setTimeout(kick, WAKE_MS + 30); kick(); }
-  function ctrlStep(now){
-    const held = ptrs.size > 0 || tc.el.classList.contains('open'), want = held || now - wakeT < WAKE_MS ? 1 : 0;
-    const dt = Math.min(100, Math.max(0, now - (ctrlT || now))); ctrlT = now;
-    ctrlA = want > ctrlA ? Math.min(1, ctrlA + dt/250) : Math.max(0, ctrlA - dt/750);
-    if(ctrlA !== want) fxBusy = true;
-    const wantL = !tc.fadeLbl || !tc.playing || want ? 1 : 0;
-    lblA = wantL > lblA ? Math.min(1, lblA + dt/250) : Math.max(0, lblA - dt/750);
-    if(lblA !== wantL) fxBusy = true;
-  }
-  el.addEventListener('pointerdown', ()=>{ skipIntro(); wake(); }, true);
-  el.addEventListener('pointermove', wake, true);
-  el.addEventListener('wheel', ()=>{ skipIntro(); wake(); }, { capture: true, passive: true });
-  el.addEventListener('keydown', ()=>{ skipIntro(); wake(); }, true);
-
-  let trayHits = null, slBox = null;
-  function draw(force){
+  function draw(){
     if(!lay) return;
-    stepAnim(); fxBusy = false;
-    const t = tc.now(), now = performance.now(), { W, H, S, O, Ro, Rs } = lay;
-    if(!orbits || Math.abs(t - orbitsAt) > 20*365.25*86400000) buildOrbits(t);
-    const P = {}; for(const n of BODIES) P[n] = squash(vec(Sky.helio(n, t)));
+    const { W, H, cx, cy, half, k0, k1, sun0 } = lay, ms = performance.now() - t0;
+    const f = travel((ms - HOLD)/MOVE), k = k0*Math.pow(k1/k0, f);     // a steady ratio: each orbit gets its moment
+    const e = lerp(90, LOOK, smooth(clamp01((f - TILT_FROM)/(1 - TILT_FROM))));
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const I = introAt(now); ctrlStep(now);
-    // the side view: centered at first, then up to its place
-    const s = { ...S, y: lerp((S.y + O.y + O.h - S.h)/2, S.y, I.slide) };
-    frameBox(s, 1); g.save(); g.beginPath(); g.rect(s.x, s.y, s.w, s.h); g.clip(); title(s, 'SOLAR SYSTEM SIDE VIEW', lblA); sideView(s, P, now); g.restore();
-    // the view from above: a copy of the side view that folds forward and down into place
-    trayHits = null; slBox = null;
-    const f = I.fold, ocx = O.x + O.w/2, ocy = O.y + O.h/2;
-    if(f > 0){
-      const y0 = sidePlane(S).y0, landed = f >= 1;
-      frameBox(O, f); g.save();
-      if(landed){ g.beginPath(); g.rect(O.x, O.y, O.w, O.h); g.clip(); }
-      g.globalAlpha = f;
-      const pts = scene(P, ocx, lerp(y0, ocy, f), lerp(Rs, Ro, f), tilt*f, 2.7);
-      g.globalAlpha = 1;
-      if(landed){
-        title(O, 'SOLAR SYSTEM FROM ABOVE', lblA);
-        const placed = [{ x: ocx - 7, y: ocy - 7, w: 14, h: 14 }, { x: ocx - 70, y: O.y + 6, w: 140, h: 15 }];
-        if(ctrlA > 0.005) placed.push(ZoomTray.box(O.x, O.y, 3), sliderBox(O));
-        aboveNames(O, pts, ocx, ocy, placed, now);
-      }
-      g.restore();
-      if(landed && ctrlA > 0.005){ const z = anim ? anim.z1 : zoom;
-        g.save(); g.globalAlpha = ctrlA;
-        const hits = ZoomTray.draw(g, O.x, O.y, [{ key: 'in', dim: z >= STEPS - 1e-3 }, { key: 'out', dim: z <= 1e-3 }, { key: 'reset', dim: z <= 1e-3 && tilt >= TILT_MAX - 0.5 && !anim }]);
-        g.restore(); slider(sliderBox(O), ctrlA);
-        if(ctrlA > 0.6){ trayHits = hits; slBox = sliderBox(O); } }
-    }
-    speedScale(now);
-    if(tc.playing || Date.now() - lastDraw > 900 || force) tc.paint();
-    lastDraw = Date.now();
+    const at = v => { const q = project(v, e); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
+    // each orbit and planet fades in as the frame grows to take it
+    const seen = {}; for(const n of BODIES) seen[n] = clamp01((half/k/Math.sqrt(SEMI[n]) - 0.7)/0.35);
+    g.lineWidth = 0.8;
+    for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(0.15*seen[n]).toFixed(3)})`; g.beginPath();
+      orbits[n].forEach((v, i) => { const q = at(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.stroke(); }
+    const pts = BODIES.map(n => ({ n, ...at(pos[n]), r: 0 })).sort((a, b) => a.depth - b.depth);
+    const dot = q => { if(!seen[q.n]) return; q.r = 2.7*Math.sqrt(q.p); g.globalAlpha = seen[q.n]; g.fillStyle = `rgb(${COL(q.n)})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, Math.PI*2); g.fill(); g.globalAlpha = 1; };
+    pts.filter(q => q.depth < 0).forEach(dot);
+    // the Sun: a flat disc and its glow, shrinking a little faster than the frame widens, so it never swallows Mercury
+    const sr = Math.max(4.5, sun0*Math.pow(k/k0, 1.15)), sg = g.createRadialGradient(cx, cy, sr*0.8, cx, cy, sr*2.6);
+    sg.addColorStop(0, 'rgba(255,205,120,0.5)'); sg.addColorStop(1, 'rgba(255,190,100,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, sr*2.6, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#fff0b8'; g.beginPath(); g.arc(cx, cy, sr, 0, Math.PI*2); g.fill();
+    pts.filter(q => q.depth >= 0).forEach(dot);
+    // names: on as the planet arrives, 2 s, off. A name keeps its side unless it would cover another
+    g.font = `300 ${W < 500 ? 13 : 15}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const placed = pts.filter(q => seen[q.n]).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 }));
+    for(const n of BODIES){ const q = pts.find(p => p.n === n);
+      if(!names[n]){ if(seen[n] < 0.85) continue; names[n] = { t: ms, side: null }; }
+      const s = names[n], age = ms - s.t, a = age < NAME_IN ? age/NAME_IN : age < NAME_IN + NAME_ON ? 1 : 1 - (age - NAME_IN - NAME_ON)/NAME_OUT;
+      if(a <= 0) continue;
+      const w = g.measureText(NAME(n)).width, box = side => { const [x, y] = side === 0 ? [q.x + 8, q.y] : side === 1 ? [q.x - 8 - w, q.y] : side === 2 ? [q.x - w/2, q.y - 14] : [q.x - w/2, q.y + 14];
+        return { x, y: y - 8, w, h: 16 }; };
+      const clear = b => b.x > 4 && b.x + b.w < W - 4 && !placed.some(p => b.x < p.x + p.w && b.x + b.w > p.x && b.y < p.y + p.h && b.y + b.h > p.y);
+      const out = q.x >= cx ? 0 : 1;
+      if(s.side == null || !clear(box(s.side))){ const free = [out, 1 - out, 2, 3].find(v => clear(box(v))); s.side = free != null ? free : s.side != null ? s.side : out; }
+      const b = box(s.side); placed.push(b);
+      g.fillStyle = `rgba(${COL(n).map(v => Math.min(255, v + 30))},${(0.9*a).toFixed(3)})`; g.fillText(NAME(n), b.x, b.y + 8); }
   }
+  const running = ()=> performance.now() - t0 < HOLD + MOVE + NAME_IN + NAME_ON + NAME_OUT + 200;
   let raf = 0; const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); }); };
+  cv.addEventListener('pointerup', ()=> play());
 
-  /* ── touch: pinch or wheel zooms (either view); drag up or down on the view from above tilts it; the slider and tray ── */
-  const ptrs = new Map(); let gest = null;
-  const inR = (r, x, y) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-  const inViews = (x, y) => lay && (inR(lay.S, x, y) || inR(lay.O, x, y));
-  const onTray = (x, y) => trayHits && Object.keys(trayHits).find(k => Math.hypot(x - trayHits[k].x, y - trayHits[k].y) <= trayHits[k].r);
-  // a pinch moves the picture with the fingers: distances are square-rooted, so twice the spread is a quarter the reach
-  const Z_PER_LOG = 2*STEPS/Math.log(R_FULL/R_MERC);
-  cv.addEventListener('pointerdown', e => { if(!lay) return; const x = e.clientX, y = e.clientY; ptrs.set(e.pointerId, { x, y });
-    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
-    if(ptrs.size === 2){ const [a, b] = [...ptrs.values()]; anim = null; gest = { pinch: true, d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), z0: zoom }; }
-    else if(ptrs.size === 1){
-      if(slBox && inR(slBox, x, y)){ gest = { slide: true, b: slBox }; anim = null; tilt = tiltAt(slBox, y); kick(); }
-      else gest = { moved: false, a0: tilt, x, y }; }
-    e.preventDefault(); });
-  cv.addEventListener('pointermove', e => { const q = ptrs.get(e.pointerId); if(!q || !gest) return; q.x = e.clientX; q.y = e.clientY;
-    if(gest.slide){ tilt = tiltAt(gest.b, e.clientY); kick(); return; }
-    if(gest.pinch){ if(ptrs.size >= 2){ const [a, b] = [...ptrs.values()], d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
-      zoom = clampZ(gest.z0 + Z_PER_LOG*Math.log(d/gest.d0)); kick(); } return; }
-    if(Math.hypot(e.clientX - gest.x, e.clientY - gest.y) >= TAP_SLOP) gest.moved = true;
-    if(gest.moved && inR(lay.O, gest.x, gest.y)){ anim = null; tilt = clampT(gest.a0 + (e.clientY - gest.y)*0.35); cv.style.cursor = 'grabbing'; kick(); } });
-  const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest;
-    if(ptrs.size === 0){ gest = null; cv.style.cursor = ''; } else if(gs && gs.pinch){ const [p] = [...ptrs.values()]; gest = { moved: true, a0: tilt, x: p.x, y: p.y }; }
-    if(e.type !== 'pointerup' || !gs || gs.slide || gs.pinch || gs.moved) return;
-    const k = onTray(e.clientX, e.clientY); if(k) trayTap(k); };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  // 8.43: a pointing hand over anything that can be pressed; an open hand where a drag tilts
-  cv.addEventListener('pointermove', e => { if(ptrs.size) return; const x = e.clientX, y = e.clientY;
-    const c = onTray(x, y) || (slBox && inR(slBox, x, y)) ? 'pointer' : lay && !intro && inR(lay.O, x, y) ? 'grab' : '';
-    if(cv.style.cursor !== c) cv.style.cursor = c; });
-  cv.addEventListener('wheel', e => { if(!inViews(e.clientX, e.clientY)) return; e.preventDefault(); anim = null;
-    zoom = clampZ(zoom - e.deltaY*0.004); kick(); }, { passive: false });
-
-  const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 2000, busy: ()=> !!intro || tc.playing || !!anim || fxBusy,   // 7.05
-    onOpen: ()=>{ anim = null; gest = null; ptrs.clear(); zoom = 0; tilt = TILT_MAX; ctrlA = 0; ctrlT = 0; wakeT = -1e9; lblA = 1; FX.clear(); scaleLog = 0; scaleV = 0;   /* 7.92: always opens on the whole system */ tc.useSpeed('ssMain'); tc.reset(); orbits = null; startIntro(); if(!intro) wake(); } });
+  const page = makePage({ el, closeBtn: $('ssClose'), layout, draw, idleMs: 1000, busy: running,
+    onOpen: ()=>{ orbits = null; }, ready: play });
   Tap.on('.ssTap', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
 
   /** 7.89: the little picture in the Sun's card — the inner planets from above (tap it for the tracker) */
@@ -9696,7 +9477,7 @@ const SolPage = (()=>{
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="The inner planets from above">${parts.join('')}</svg>`;
   }
   return { open: page.open, close: page.close, svg, get isOpen(){ return page.isOpen; },
-    /** test hooks */ get state(){ return { eff: tc.effRate, t: tc.now(), playing: tc.playing, scale: Math.exp(scaleLog), zoom, tilt, intro: !!intro, lay, fx: FX.size, fxBusy }; }, easeTo, skipIntro };
+    /** test hooks */ play, get state(){ return { ms: performance.now() - t0, lay }; }, seek(ms){ t0 = performance.now() - ms; draw(); } };
 })();
 
 /* 6.74: ALL STYLES — from "View all" in the style picker: every face at once, as live tiles of equal size, tiled to fit

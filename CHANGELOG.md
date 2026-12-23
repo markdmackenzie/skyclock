@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.70**
+- Solar system (work in progress): a new opening animation, from the Sun out to Pluto. Tap to replay. Controls come later.
+
 **8.69**
 - Solar system tracker rebuilt: two views instead of four. The side view slides up and folds forward into a view from above.
 - One zoom drives both views. Drag up or down, or use the slider, to tilt the view from above.

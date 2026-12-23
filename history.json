@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "8.70",
+"items": [
+"Solar system (work in progress): a new opening animation, from the Sun out to Pluto. Tap to replay. Controls come later."
+]
+},
+{
 "build": "8.69",
 "items": [
 "Solar system tracker rebuilt: two views instead of four. The side view slides up and folds forward into a view from above.",
