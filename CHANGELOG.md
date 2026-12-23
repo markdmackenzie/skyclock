@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.64**
+- Test bench: it now opens and closes without reloading. The panel slides in while the clock makes room, and grows back when you leave.
+
 **8.63**
 - A running timer’s icon is now a simple sand timer, to the right of the digits.
 - Landscape alarm list: with three alarms, part of the Add alarm button shows below them.

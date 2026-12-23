@@ -650,7 +650,7 @@ body.bench-day #tbFsBar .tcReset:active,body.bench-day #tbFsBar .tcPlayM:active,
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
-body.landscape #testBar{left:auto;right:var(--sideW,0px);top:0;bottom:0;width:var(--benchW,340px);overflow-y:auto;overscroll-behavior:contain;
+body.landscape #testBar{left:auto;right:var(--sideW,0px);top:0;bottom:0;width:var(--benchFullW,340px);overflow-y:auto;overscroll-behavior:contain;
   padding:calc(8px + var(--sat)) var(--benchPR,12px) calc(10px + var(--sab)) 12px;border-top:none;border-left:1px solid var(--line);background:rgba(0,0,0,0.62)}
 body.landscape #tbExit.apX{position:static;flex:none}   /* in the header row (no room kept for it) */
 body.landscape #testBar .tbHead{padding-right:0;flex-wrap:nowrap;gap:5px}
@@ -672,7 +672,7 @@ body.landscape #testBar .tbLights .tbDiv{display:none} body.landscape #testBar .
   font-family:Oswald,sans-serif;color:rgba(255,255,255,0.92);touch-action:none}
 #alarmPage.open{display:flex;align-items:center;justify-content:center}
 body.ap-open #handle,body.ap-open #nightTip{display:none !important}
-body.lp-open #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,body:has(#astroPopup.open) #nightTip{display:none !important}   /* 5.91: never over the picker, the panel or a ring */
+body.lp-open #nightTip,body.in-bench #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,body:has(#astroPopup.open) #nightTip{display:none !important}   /* 5.91: never over the picker, the panel or a ring */
 #apBox{width:min(360px,calc(100vw - 28px));max-height:calc(100vh - var(--sat) - var(--sab) - 24px);overflow:auto;padding:14px 16px 16px;border-radius:16px;
   background:rgba(14,20,32,0.85);border:1px solid rgba(255,255,255,0.12);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #apHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -1064,13 +1064,6 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="safeProbe"></div>
 
 <div id="stageWrap"><canvas id="stage"></canvas></div>
-<script>/* 8.62: entering or leaving the test bench: the last picture of the clock covers the load, then fades */
-(function(){ try{ var j = sessionStorage.getItem('skyclock.snap'); if(!j) return; sessionStorage.removeItem('skyclock.snap'); var o = JSON.parse(j); if(Date.now() - o.at > 15000) return;
-  var i = new Image(); i.alt = ''; i.decoding = 'sync'; i.src = o.src;
-  i.style.cssText = 'position:fixed;z-index:2;pointer-events:none;transition:opacity .5s ease;left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;height:' + o.h + 'px';
-  document.body.appendChild(i);
-  addEventListener('load', function(){ setTimeout(function(){ i.style.opacity = '0'; setTimeout(function(){ i.remove(); }, 600); }, 250); });
-}catch(e){} })();</script>
 <div id="whimMenu" role="menu" aria-label="Animations"></div>
 <div id="nightTip" role="dialog" aria-label="Night dimming"></div>
 <div id="alarmPage" role="dialog" aria-label="Alarms">
@@ -1193,7 +1186,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.63 · 2026-12-22';
+const BUILD = '8.64 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1313,13 +1306,15 @@ const sstep = (a, b, x) => { const t = clamp01((x - a)/(b - a)); return t*t*(3 -
    comes back exactly as it was.                                                     */
 /* 4.34: entering/leaving reloads the page with a marker in window.name (kept across a
    reload of the same tab, even in previews where the URL can't be changed). ?bench works too. */
-const BENCH = /[?&]bench(=|&|$)/.test(location.search) || /^skyclock-bench/.test(window.name);   // 7.38: 'skyclock-bench|iss' — entered from a tracker
+let BENCH = /[?&]bench(=|&|$)/.test(location.search) || /^skyclock-bench/.test(window.name);   // 7.38: 'skyclock-bench|iss' — entered from a tracker
+const BOOT_BENCH = BENCH;   // 8.64: loaded as the bench (?bench, or a reload while in it); otherwise it opens and closes in place
 if(BENCH){ CONFIG.testBar = true; CONFIG.weatherTest = true; }
 
 /* Small storage wrapper — localStorage can throw (private mode, sandboxes) */
 const Store = (()=>{
   const mem = new Map();                                     // the bench's throw-away layer
   return {
+    clearMem(){ mem.clear(); },
     get(k, d){ if(BENCH && mem.has(k)) return mem.get(k);
       try{ const v = localStorage.getItem('skyclock.'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
     set(k, v){ if(BENCH){ mem.set(k, JSON.parse(JSON.stringify(v ?? null))); return; }
@@ -2618,8 +2613,9 @@ const ctx = canvas.getContext('2d');
 /* 5.35: clock size — Regular (fills the stage) or Small (the upper-right quarter) */
 const ClockSize = (()=>{ let small = Store.get('clockSize', 'regular') === 'small', ovr = null;
   return { get small(){ return ovr != null ? ovr : small; }, /** 6.74: drawing a tile at Large */ override(v){ ovr = v; }, get value(){ return small ? 'small' : 'regular'; },
+    reload(){ small = Store.get('clockSize', 'regular') === 'small'; },
     set(v){ small = v === 'small'; Store.set('clockSize', small ? 'small' : 'regular'); try{ stageGeometry(); Render.kick(); }catch(_){} } }; })();
-const L = { top:0, stageSafe:{t:0,r:0,b:0,l:0}, reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0,
+const L = { benchK:1, top:0, stageSafe:{t:0,r:0,b:0,l:0}, reserve:0, w:0, h:0, fullW:0, fullH:0, dpr:1, landscape:false, safe:{t:0,r:0,b:0,l:0}, cx:0, cy:0, R:0,
   /** 7.00: the horizon line's y (one formula, read in 19 places) */
   get horizonY(){ return (this.h - this.reserve)*CONFIG.horizonFrac; } };
 
@@ -2663,7 +2659,7 @@ function layout(){
   // left plain black. Native app and landscape: whole window.
   // 8.29: in the test bench the clock starts below a band for the TEST BENCH title and the corner buttons (full screen, close), so they
   // never sit over the clock's own controls; the band is the status-bar inset + 48 px (10 above, 32 for the buttons, 6 below)
-  const cut = BENCH ? Math.round((L.safe ? L.safe.t : 0) + 48) : 0;   // 5.98: the sky now runs up behind the status bar on the web page too (the black strip above it looked empty)
+  const cut = BENCH ? Math.round(((L.safe ? L.safe.t : 0) + 48)*L.benchK) : 0;   // 5.98: the sky now runs up behind the status bar on the web page too (the black strip above it looked empty)
   L.top = cut;
   L.stageSafe = { ...L.safe, t: cut ? 0 : L.safe.t };
   document.documentElement.style.setProperty('--topCut', cut+'px');
@@ -2703,6 +2699,7 @@ const Float = (()=>{
   const load = ()=>{ const k = key(); if(k === uKey) return; uKey = k; const v = Store.get(k, null); u = v && isFinite(v.x) && isFinite(v.y) ? { x: v.x, y: v.y } : { x: 0, y: 0 }; };
   const TAU = Math.PI*2, ease = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3 - 2*x); };
   return {
+    reload(){ uKey = ''; mode = Store.get('floatMode', 'float'); if(!MODES.includes(mode)) mode = 'float'; },
     get mode(){ return mode; }, set(m){ if(!MODES.includes(m)) return; mode = m; Store.set('floatMode', m); try{ stageGeometry(); Render.kick(); }catch(_){} },
     /** the drift now, in px (and its size A, for the corner text) */
     drift(){ const A = Math.max(5, 0.06*(L.R || 100)), t = Date.now()/1000;
@@ -2727,15 +2724,15 @@ const Float = (()=>{
 function stageGeometry(){
   const s = L.stageSafe, sideW = L.landscape ? Side.cur : 0, sideH = L.landscape ? 0 : Side.cur;
   // 7.44: in landscape the test bench is a panel on the right (left of the info panel), so the stage narrows
-  const tb = document.getElementById('testBar'), benchSide = !!tb && L.landscape && !document.body.classList.contains('bench-full');
-  L.benchW = benchSide ? Math.round(Math.max(380, Math.min(440, L.fullW*0.42))) : 0;
+  const tbEl = document.getElementById('testBar'), tb = tbEl && tbEl.style.display !== 'none' ? tbEl : null, benchSide = !!tb && L.landscape && !document.body.classList.contains('bench-full');
+  L.benchW = benchSide ? Math.round(Math.max(380, Math.min(440, L.fullW*0.42))*L.benchK) : 0;
   L.w = L.fullW - sideW - L.benchW; L.h = L.fullH - sideH;
   const rightInset = sideW > 0 || L.benchW > 0 ? 0 : s.r;   // a panel takes the notch side when open
   const botInset = sideH > 0 ? 0 : s.b;                // …and the home-indicator side in portrait
   const sx = s.l, sy = s.t, sw = L.w - s.l - rightInset, sh = L.h - s.t - botInset;
   // Test bar overlays the bottom of the stage: lift the horizon and the dial
   // above it so sunrise/sunset stay visible.
-  L.reserve = tb && !benchSide ? tb.offsetHeight : 0;   // (beside the stage in landscape, not over it)
+  L.reserve = tb && !benchSide ? Math.round(tb.offsetHeight*L.benchK) : 0;   // (beside the stage in landscape, not over it)
   const shR = sh - Math.max(0, L.reserve - botInset);
   L.cx = sx + sw/2; L.cy = sy + shR/2;
   L.R = Math.min(sw, shR) * CONFIG.dialFill / 2;
@@ -2775,6 +2772,7 @@ function stageGeometry(){
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
   document.documentElement.style.setProperty('--sideW', sideW+'px'); document.documentElement.style.setProperty('--benchW', L.benchW+'px');
+  if(benchSide) document.documentElement.style.setProperty('--benchFullW', Math.round(Math.max(380, Math.min(440, L.fullW*0.42)))+'px');
   document.documentElement.style.setProperty('--benchPR', (sideW > 0 ? 12 : 12 + s.r)+'px');
   document.documentElement.style.setProperty('--tbH', L.reserve+'px');   // 4.33: INFO tab sits above the test bench bar
 }
@@ -8203,6 +8201,7 @@ const ClockStyles = (()=>{
     get hasSecond(){ const s = active(); return !s.digital || !!s.seconds; },
     get current(){ return ST.find(s => s.id === cur); },
     preview(id){ preview = id; const s = ST.find(x => x.id === id); if(s && s.face) font(s.face); try{ stageGeometry(); }catch(_){} },
+    reload(){ cur = Store.get('clockStyle', 'bubble'); if(!SHOWN.some(x => x.id === cur)) cur = 'bubble'; preview = null; try{ stageGeometry(); }catch(_){} },
     commit(){ if(preview){ cur = preview; Store.set('clockStyle', cur); } preview = null; try{ stageGeometry(); }catch(_){} },
     cancel(){ preview = null; try{ stageGeometry(); }catch(_){} },
   };
@@ -9946,8 +9945,8 @@ const Settings = (()=>{
       opts:[['12','AM/PM'], ['24','24-hour'], ['system','System']],
       get: ()=> TimeFmt.mode, set: v => { TimeFmt.set(v); Render.kick(); } },
     { key:'bench', name:'Test bench', button:true,
-      note: 'Weather simulation, time travel and time-lapse' + (BENCH ? ' · you’re in it now; nothing you change here is kept' : ''),   // 6.95
-      label: BENCH ? 'Exit' : 'Open', act: ()=> BENCH ? Bench.exit() : Bench.enter() },
+      get note(){ return 'Weather simulation, time travel and time-lapse' + (BENCH ? ' · you’re in it now; nothing you change here is kept' : ''); },   // 6.95
+      get label(){ return BENCH ? 'Exit' : 'Open'; }, act: ()=> BENCH ? Bench.exit() : Bench.enter() },
     // 6.62: the double-tap always works; this is automatic dimming (minutes in its own dialog, kept in step with this switch)
     { key:'autoDim', name:'Auto-dim clock at night', get note(){ return (NightDim.auto ? `After ${NightDim.autoMin} min without a touch` : 'Double-tap the clock at night to dim it') + ' · <a href="#" data-opt="dim">Auto-dim settings</a>'; }, opts:[['on','On'], ['off','Off']],
       get: ()=> NightDim.auto ? 'on' : 'off', set: v => NightDim.setAuto(v === 'on') },
@@ -10117,7 +10116,7 @@ const NightDim = (()=>{
     return {
       hide,
       check(now){
-        if(shown || !enabled || el.classList.contains('open')) return;
+        if(BENCH || shown || !enabled || el.classList.contains('open')) return;
         const dh = new Date().getHours(), late = dh >= 21 || dh < 4;   // 5.91: late where the phone is (it went by the shown place's clock)
         if(!late || !night() || document.visibilityState !== 'visible' || LocPicker.isOpen || KnobMenu.isOpen || StylePicker.isOpen){ since = 0; return; }
         if(!since){ since = now; return; }
@@ -10632,7 +10631,7 @@ const Timers = (()=>{
     if(sw.run) put('left', [{ text: fmt(Math.floor(elapsed()/1000)), a: 1 }]);
   }
   const hit = (x, y) => boxes.find(b => x >= b.x - 8 && x <= b.x + b.w + 8 && y >= b.y - 8 && y <= b.y + b.h + 8) || null;
-  if(!BENCH) UI.skipWhen(e => { downTab = null; if(e.target !== canvas || e.button > 0) return false;
+  UI.skipWhen(e => { downTab = null; if(BENCH || e.target !== canvas || e.button > 0) return false;
     const r = canvas.getBoundingClientRect(), b = hit(e.clientX - r.left, e.clientY - r.top); downTab = b && b.tab; return !!b; });
   return { get list(){ return list; }, sw, act, state, fmt, leftText, leftMs, elapsed, draw, hit,
     get boxes(){ return boxes; }, get key(){ return key; }, get downTab(){ return downTab; }, clear(){ downTab = null; },
@@ -10661,7 +10660,7 @@ const AlarmBell = (()=>{
   }
   function draw(st){
     box = null;
-    const geo = LocGadget.lock; if(!geo) return;
+    const geo = LocGadget.lock; if(!geo || BENCH) return;
     const any = Alarms.any, u = UI.t;
     if(!any && u < 0.01) return;
     // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
@@ -10743,13 +10742,12 @@ const AlarmBell = (()=>{
   /** 7.28: how far below the dial's centre the little dial bells reach (px), or 0 when none will show — for the faces
       that print the time under the dial. Counts every bell that would be drawn, whatever its angle, so the time sits still. */
   function dialReach(){
-    const geo = LocGadget.lock; if(!geo || !Alarms.any || ClockStyles.digitalBox) return 0;
+    const geo = LocGadget.lock; if(BENCH || !geo || !Alarms.any || ClockStyles.digitalBox) return 0;
     const now = Date.now(), lap = (ClockStyles.is24 ? 24 : 12)*3600000;
     if(!Alarms.upcoming().some(al => al.at - now <= (ClockStyles.is24 ? 1 : 2)*lap)) return 0;
     const bh = 12*geo.s*(geo.TB || geo.T || 1)*0.85/1.6;           // as draw(): its middle on the 108 point, clapper to +0.51 bh
     return 108*L.R/100 + 0.51*bh; }
-  // 8.01: none of it in the test bench (it saves nothing, so an alarm set there would vanish): no bells, nothing to tap
-  if(BENCH) return { draw(){}, hit: ()=> false, dialReach: ()=> 0, get box(){ return null; }, reserve(){}, get downHit(){ return false; }, clear(){} };
+  // 8.01: none of it in the test bench (it saves nothing, so an alarm set there would vanish): no bells, nothing to tap (draw and dialReach ask)
   return { draw, hit, dialReach, get box(){ return box; },
     /** 5.30: keep the sky labels off the bell and its times (last frame's box, registered before the labels are laid out) */
     reserve(){ if(box && (Alarms.any || UI.t > 0.01)) LabelLayer.obstacle(box); }, get downHit(){ return downHit; }, clear(){ downHit = false; } };
@@ -11217,7 +11215,7 @@ const KnobMenu = (()=>{
   // 8.39: the menu opens on the clock's own choices (the style picker, a random style, the test bench), a divider, then the animations
   menu.innerHTML = '<button role="menuitem" data-a="style"><span>🕰️</span>Choose clock style</button>'
     + '<button role="menuitem" data-a="randomface"><span>🎲</span>Choose random style</button>'   // 5.72: fade out, a new face and size, fade in
-    + `<button role="menuitem" data-a="bench"><span>🧪</span>${BENCH ? 'Exit test bench' : 'Test bench'}</button>`   // 6.95: also in Settings
+    + `<button role="menuitem" data-a="bench"><span>🧪</span><b data-benchlabel style="font-weight:inherit"></b></button>`   // 6.95: also in Settings
     + '<div class="wmDiv"></div>'
     + ITEMS.map(([k, ic, t]) => `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('');
   let press = null, opened = false, swallowId = null;
@@ -11228,6 +11226,7 @@ const KnobMenu = (()=>{
     const r = canvas.getBoundingClientRect(), x = r.left + L.cx;
     const fb = menu.querySelector('[data-a="frost"]'); if(fb) fb.style.display = ClockStyles.digitalBox ? '' : 'none';   // 4.99: frost is on digital faces only
     const ab = menu.querySelector('[data-a="airplane"]'); if(ab) ab.style.display = ClockStyles.current && ClockStyles.current.id === 'aviator' ? '' : 'none';   // 8.54
+    menu.querySelector('[data-benchlabel]').textContent = BENCH ? 'Exit test bench' : 'Test bench';
     menu.classList.add('open'); opened = true; menu.scrollTop = 0;
     const w = menu.offsetWidth, h = menu.offsetHeight;                 // (at most 80 % of the window; it scrolls past that)
     menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w/2)) + 'px';
@@ -14022,22 +14021,32 @@ function frame(ts){
    ════════════════════════════════════════════════════════════════════ */
 const Bench = {
   /** from: the tracker it was opened from ('iss', 'jupiter', 'moon'), to go back to on Exit (7.38) */
-  /** 8.62: keep a picture of the clock, shown over the reload (no cut to black) */
-  snap(){ try{ const r = canvas.getBoundingClientRect(); sessionStorage.setItem('skyclock.snap', JSON.stringify({ src: canvas.toDataURL('image/jpeg', 0.8), x: r.left, y: r.top, w: r.width, h: r.height, at: Date.now() })); }catch(_){} },
-  enter(from){ window.name = 'skyclock-bench' + (from ? '|' + from : ''); Bench.snap(); location.reload(); },
+  /** 8.64: in place, no reload: the bench slides in and the clock makes room. Its changes stay in memory and are
+      put back on the way out. */
+  enter(from){ if(BENCH) return;
+    Bench.was = { labels: labelsAlways, wxDraw: CONFIG.weatherDraw, settings: Side.isOpen() && document.body.classList.contains('show-settings') };
+    window.name = 'skyclock-bench' + (from ? '|' + from : '');   // a reload from here comes back to the bench
+    Side.close(); BENCH = true; CONFIG.testBar = true; CONFIG.weatherTest = true;
+    if(!TestBar) TestBar = makeTestBar();
+    TestBar.enter(); },
   get from(){ return (window.name.match(/^skyclock-bench\|(\w+)/) || [])[1] || null; },
   exit(){
-    const from = Bench.from;
-    window.name = from ? 'skyclock-open|' + from : 'skyclock-settings';   // back to that tracker, or to Settings
-    Bench.snap();
-    if(/[?&]bench/.test(location.search)) location.replace(location.pathname); else location.reload();
+    if(!BENCH) return;
+    if(BOOT_BENCH){ const from = Bench.from;
+      window.name = from ? 'skyclock-open|' + from : 'skyclock-settings';   // back to that tracker, or to Settings
+      if(/[?&]bench/.test(location.search)) location.replace(location.pathname); else location.reload(); return; }
+    TestBar.leave(()=>{ const was = Bench.was;
+      window.name = ''; BENCH = false; CONFIG.testBar = false; CONFIG.weatherTest = false; Store.clearMem();
+      labelsAlways = was.labels; CONFIG.weatherDraw = was.wxDraw; ClockSize.reload(); Float.reload(); ClockStyles.reload();
+      lastPanel = 0;
+      if(was.settings){ Side.open(); Settings.show(true); } });
   }
 };
 /* 7.56: POP WHEEL — the alarm's spinning number wheel (5.75) for other surfaces: it opens over the button, the value
    in the gold band, faded above and below; drag or flick it, tap a neighbour to roll it in, tap the middle (or
    anywhere else) to close. Same look and feel as the alarm's (shares its CSS). PopWheel.open(btn, items, cur, onChange) */
 
-const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
+const makeTestBar = ()=>{
   /* 7.38: THE TEST BENCH, REBUILT for everyone (Marco's outline, claude/sky-clock-test-bench.md).
        Time:    (7.44) Now · Day / Twilight / Night / Moonlit · Next ISS; in landscape a panel on the right
                 7.42: the date and the time, each a readout to tap (a calendar; the alarm's clock and digits) over a
@@ -14081,6 +14090,17 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
   corner.innerHTML = `<button id="tbFull" aria-label="Full screen — hide the controls (tap to bring them back)">${FULL}</button><button id="tbClose" aria-label="Close test bench"><svg width="12" height="12"><use href="#xIco"/></svg></button>`;
   if(BENCH) document.body.appendChild(corner);
   const $b = q => bar.querySelector(q);
+  // 8.64: the panel slides in from its edge (L.benchK: 0 away, 1 in place) while the clock makes room for it
+  let slideRaf = 0;
+  function paintSlide(){ const k = L.benchK, off = 1 - k;
+    bar.style.transform = off > 0.001 ? `translate${L.landscape ? 'X' : 'Y'}(${(off*100).toFixed(2)}%)` : '';
+    for(const e of [corner, mini]) e.style.opacity = off > 0.001 ? k.toFixed(3) : ''; }
+  function slide(to, done){
+    cancelAnimationFrame(slideRaf); const from = L.benchK, t0 = performance.now();
+    const step = now => { const t = Math.max(0, Math.min(1, (now - t0)/450)), e = t*t*(3 - 2*t);
+      L.benchK = from + (to - from)*e; paintSlide(); requestLayout(); Render.kick();
+      if(t < 1) slideRaf = requestAnimationFrame(step); else if(done) done(); };
+    slideRaf = requestAnimationFrame(step); }
   // 7.39: the note on one line when it fits; 7.40: otherwise its two halves take turns, cross-fading every 5 s
   const fitNote = ()=>{ const n = $b('.tbNote'); n.classList.remove('wrap'); if(n.scrollWidth > n.clientWidth + 0.5) n.classList.add('wrap'); };
   if(window.ResizeObserver) new ResizeObserver(()=>{ fitNote(); requestLayout(); }).observe(bar);
@@ -14311,10 +14331,28 @@ const TestBar = !CONFIG.testBar && !CONFIG.weatherTest ? null : (()=>{
       const v = Store.get('wxTest', 'live'); sel.value = v === 'live' || Wx.PRESETS[+v] ? v : 'live'; choose(sel.value);
       if(!BENCH && CONFIG.weatherTest && !CONFIG.testBar){ const l = Store.get('wxLight', 'day'); if(l !== 'live') setLight(l); }   // old weather page
     },
-    relocate(){ if(!light){ sync(nowMs()); apply(); } else setLight(light); },
-    get full(){ return isFull; }
+    relocate(){ if(!BENCH && !CONFIG.weatherTest) return; if(!light){ sync(nowMs()); apply(); } else setLight(light); },
+    get full(){ return isFull; },
+    /** 8.64: opened in place: everything starts as on a fresh bench, then the panel slides in */
+    enter(){
+      if(Store.get('benchLabels', null) == null){ labelsAlways = false; Store.set('benchLabels', 1); }
+      lblSw.checked = labelsAlways; CONFIG.weatherDraw = true; wxSw.checked = true;
+      Sim.showAll = !!Store.get('testShowAll', false); allSw.checked = Sim.showAll;
+      spd.set(1, 'hour', true);
+      bar.style.display = ''; mini.style.display = ''; corner.style.display = ''; if(!corner.isConnected) document.body.appendChild(corner);
+      document.body.classList.add('in-bench'); openAdj(false);
+      skyTone(); clearInterval(toneTO); toneTO = setInterval(skyTone, 500);
+      L.benchK = 0; paintSlide(); this.init(); slide(1); },
+    leave(done){
+      manual(); sim = false; Sim.t = null; Sim.follow = null; Sim.showAll = false; Sim.hideSec = Sim.hideMin = false;
+      cur = null; testF = null; Wx.set(null); Wx.testTemp = null; Frost.testF = null; window.SkyLapse = 0;
+      Perf.show(false); dt.close(false); if(isFull) full(false); clearInterval(toneTO);
+      State.now = Date.now(); refreshDay(true); lastPanel = 0;
+      slide(0, ()=>{ bar.style.display = 'none'; mini.style.display = 'none'; corner.style.display = 'none';
+        document.body.classList.remove('in-bench', 'bench-day'); L.benchK = 1; done(); requestLayout(); Render.kick(); }); }
   };
-})();
+};
+let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
 
 (function main(){
   Panel.initControls();
