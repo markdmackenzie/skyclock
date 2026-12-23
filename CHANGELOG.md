@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**8.82**
+- Solar system and Jupiter’s moons: names button moved to the right; orbit paths hide near edge-on.
+- Jupiter’s moons: reset removed, Jupiter a solid color, the Sun’s glow recedes toward edge-on, names shrink smoothly.
+
 **8.81**
 - Jupiter’s moons: all four names stay up through the opening move, placed so they don’t collide where it rests, then fade out together.
 

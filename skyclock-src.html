@@ -1182,7 +1182,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.81 · 2026-12-23';
+const BUILD = '8.82 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9161,6 +9161,7 @@ const GalPage = (()=>{
   const TILT_FROM = 0.3;
   const NAME_IN = 250, NAME_REST = 1000;   // ms: a name's fade in as its moon arrives; how long all four stay once the camera rests
   const NAME_SWAP = 400, NAME_SETTLE = 800;
+  const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
   const EYE = 4;                                 // the camera's distance, in Callisto-orbit radii
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800, WAKE_MS = 3000, TILT_STEP = 15;
   const INTRO_WAIT = 2000, INTRO_IN = 500, INTRO_ON = 5000;
@@ -9187,6 +9188,11 @@ const GalPage = (()=>{
   function kFit(e){ let mx = 0, my = 0; for(let i = 0; i < 72; i++){ const q = project(ring(R, i, 72), e, 0); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
     return Math.min((lay.half - 6)/mx, ((lay.bot - lay.top)/2 - 16)/Math.max(my, 1)); }
 
+  /** the Sun's glow at the foot of the page: it draws back as the view tips toward edge-on, to nothing there */
+  let glowKey = '';
+  function glow(e){ const key = Math.round(e*10); if(key === glowKey) return; glowKey = key;
+    const L = Math.pow(clamp01(key/900), 0.6), { W, H, cx } = lay;
+    el.style.background = L < 0.005 ? '#04070e' : `radial-gradient(${Math.round(W*0.7)}px ${Math.max(1, Math.round(H*0.2*L))}px at ${Math.round(cx)}px ${Math.round(H + H*0.06*L)}px, rgba(255,205,130,${(0.4*Math.sqrt(L)).toFixed(3)}), rgba(255,190,110,${(0.1*Math.sqrt(L)).toFixed(3)}) 55%, rgba(255,190,110,0) 100%), #04070e`; }
   function layout(){
     dpr = Math.min(2, devicePixelRatio || 1);
     const W = pageW(), H = pageH(), sf = readSafe(), top = 48 + sf.t;
@@ -9194,30 +9200,9 @@ const GalPage = (()=>{
     const bot = H - sf.b - 10 - tc.height - 8;
     const half = (W - sf.l - sf.r)/2 - 6, cx = sf.l + 6 + half, cy = (top + bot)/2;
     lay = { W, H, sf, top, bot, cx, cy, half, k0: Math.min(half, (bot - top)/2)*0.55 };   // Jupiter's radius at the start, px
-    el.style.background = `radial-gradient(${Math.round(W*0.7)}px ${Math.round(H*0.2)}px at ${Math.round(cx)}px ${Math.round(H*1.06)}px, rgba(255,205,130,0.4), rgba(255,190,110,0.1) 55%, rgba(255,190,110,0) 100%), #04070e`;
+    glowKey = '';
     const cw = Math.round(W*dpr), ch = Math.round(H*dpr);
     if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
-  }
-
-  /* ── Jupiter: a globe with its belts, as seen from this height and direction ── */
-  const globe = document.createElement('canvas'), gg = globe.getContext('2d'); let globeKey = '';
-  const BELTS = [[-0.42, -0.19, [160,90,50], 0.5], [0.12, 0.32, [180,110,60], 0.45], [0.5, 0.66, [140,80,40], 0.35], [-0.72, -0.62, [140,90,55], 0.3]];
-  function paintGlobe(px, e, a, grs){
-    const n = Math.max(16, Math.min(420, Math.round(px*2*dpr))), key = [n, e.toFixed(1), a.toFixed(1), grs.s.toFixed(2), grs.c.toFixed(2)].join();
-    if(key === globeKey) return; globeKey = key; globe.width = globe.height = n;
-    const img = gg.createImageData(n, n), d = img.data, se = Math.sin(e*DEG), ce = Math.cos(e*DEG), sa = Math.sin(a*DEG), ca = Math.cos(a*DEG);
-    const fl = Math.hypot(se, 0.935*ce), spot = [-grs.s*0.94, -grs.c*0.94, -0.342];   // the Red Spot, 20° south
-    for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){
-      const x = (i + 0.5)/n*2 - 1, up = -((j + 0.5)/n*2 - 1), rr = x*x + up*up; if(rr >= 1) continue;
-      const z = Math.sqrt(1 - rr), away = up*se - z*ce, h = up*ce + z*se, w0 = x*ca - away*sa, w1 = x*sa + away*ca;
-      let r = 222, gr = 186, b = 134;
-      for(const [lo, hi, c, o] of BELTS){ const f = o*clamp01((h - lo)/0.03)*clamp01((hi - h)/0.03); if(f){ r += (c[0] - r)*f; gr += (c[1] - gr)*f; b += (c[2] - b)*f; } }
-      const sp = Math.hypot(Math.hypot(w0 - spot[0], w1 - spot[1]), (h - spot[2])*1.6);
-      if(sp < 0.24){ const f = 0.6*clamp01((0.24 - sp)/0.05); r += (200 - r)*f; gr += (80 - gr)*f; b += (50 - b)*f; }
-      const lit = 0.72 + 0.28*z, o = 4*(j*n + i), edge = clamp01((1 - Math.sqrt(rr))*n/2);
-      d[o] = r*lit; d[o+1] = gr*lit; d[o+2] = b*lit; d[o+3] = 255*edge; }
-    gg.putImageData(img, 0, 0);
-    globe.flat = fl;                             // the flattening, as seen
   }
 
   /* ── the opening move, and after it ── */
@@ -9233,21 +9218,19 @@ const GalPage = (()=>{
   function namesA(now){ if(pinned) return 1; const a = now - tapT;
     return a < TAP_IN ? a/TAP_IN : a < TAP_IN + TAP_ON ? 1 : clamp01(1 - (a - TAP_IN - TAP_ON)/TAP_OUT); }
 
-  /* ── the controls: names and reset upper left; tilt upper right ── */
+  /* ── the controls, upper right: tilt and names ── */
   let hits = {};
   const clampT = a => Math.max(0, Math.min(90, a));
   function ease(to, ms = 350){ anim = { t0: performance.now(), ms, a0: tilt, a1: clampT(to) }; kick(); }
   function stepAnim(){ if(!anim) return; const f = Math.min(1, (performance.now() - anim.t0)/anim.ms);
     tilt = lerp(anim.a0, anim.a1, 1 - Math.pow(1 - f, 3)); if(f >= 1) anim = null; }
-  const leftItems = ()=> [{ key: 'names', icon: 'tag', on: pinned }, { key: 'reset', dim: Math.abs(tilt - LOOK) < 0.3 }];
-  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }];
+  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'names', icon: 'tag', on: pinned }];
   const rightX = ()=> lay.W - lay.sf.r - ZoomTray.M - ZoomTray.C - 8;
-  const boxes = ()=> [ZoomTray.box(lay.sf.l + 2, lay.top, 2), ZoomTray.box(rightX(), lay.top, 2)];
+  const boxes = ()=> [ZoomTray.box(rightX(), lay.top, 3)];
   function press(key){
     if(key === 'flat') ease(Math.ceil(tilt/TILT_STEP - 1e-3)*TILT_STEP - TILT_STEP);       // toward the view from Earth
     else if(key === 'round') ease(Math.floor(tilt/TILT_STEP + 1e-3)*TILT_STEP + TILT_STEP);   // toward overhead
     else if(key === 'names'){ pinned = !pinned; Store.set('jupNames', pinned); if(!pinned) tapT = performance.now() - TAP_IN - TAP_ON; }
-    else if(key === 'reset') ease(LOOK, 600);
     wake(); }
 
   /* ── where a name may sit beside its moon: 0 right, 1 left, 2 above, 3 below, 4–7 the corners ── */
@@ -9320,6 +9303,7 @@ const GalPage = (()=>{
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const at = v => { const q = project(v, e, a); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
     const jr = Math.max(4.5, k);
+    glow(e);
     // the controls' level first: the orbits follow it
     if(!live && !pinned) ctrlA = 0;
     if(live && !pinned && (ptrs.size > 0 || anim)){ const al = namesA(now); if(al > 0 && now - tapT > al*TAP_IN) tapT = now - al*TAP_IN; }
@@ -9330,7 +9314,7 @@ const GalPage = (()=>{
       if(ctrlA !== want) busyUI = true;
       if(ctrlA >= 0.999) shownOnce = true;
     }
-    const ink = 0.16*(shownOnce ? 0.5 + 0.5*ctrlA : 1);
+    const ink = 0.16*(shownOnce ? 0.5 + 0.5*ctrlA : 1)*clamp01((e - EDGE)/2);   // gone near edge-on
     // each orbit and moon fades in as the frame grows to take it
     const seen = MOONS.map((n, i) => live ? 1 : Math.max(clamp01((half/k/ORBIT[i] - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0));
     // Jupiter's shadow on the moons' plane, away from the Sun
@@ -9345,23 +9329,24 @@ const GalPage = (()=>{
     const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
     // the opening move: a moon and its name arrive together, the name already where it will rest
     const fs0 = W < 500 ? 19 : 21, fs1 = fsize();
-    const sizeAt = s => Math.max(fs1/fs0, Math.min(1, Math.sqrt(k/s.k)));      // shrinks with its orbit, down to its resting size
+    // each arrives at the bigger size and eases down to its resting size by the time the camera stops, however late it came
+    const sizeAt = s => lerp(1, fs1/fs0, smooth(clamp01((ms - s.t)/Math.max(1, END - s.t))));
     if(!live){
       const key = [lay.W, lay.H].join(); if(!plan || planKey !== key){ planKey = key; makePlan(moons); }
       g.font = `300 ${fs1}px Oswald, sans-serif`;
       for(const q of pts){ const n = q.n, i = MOONS.indexOf(n); if(names[n] || q.hidden || (seen[i] < 0.3 && f < 0.9)) continue;
         const w = g.measureText(n).width*fs0/fs1, b = nameBox(q, w, fs0, plan[n]);
         if((q.x < 6 || q.x > W - 6 || q.y < 48 || q.y > H - 6 || b.x < 4 || b.x + b.w > W - 4) && f < 0.97) continue;
-        names[n] = { t: ms, k }; } }
+        names[n] = { t: ms }; } }
     const mr = Math.max(3.2, W/150);
     const dot = q => { const al = live ? 1 : names[q.n] ? clamp01((ms - names[q.n].t)/NAME_IN) : 0; if(!al) return;
       g.globalAlpha = al*(q.m.eclipsed ? 0.3 : 1);
       if(q.depth >= 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr + mr){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p) + 1.2, 0, Math.PI*2); g.fill(); }
       g.fillStyle = COL[q.n]; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p), 0, Math.PI*2); g.fill(); g.globalAlpha = 1; };
     pts.filter(q => q.depth < 0).forEach(dot);
-    const gr = GRS.at(t);
-    paintGlobe(jr, e, a, gr);
-    g.drawImage(globe, jp.x - jr, jp.y - jr*globe.flat, 2*jr, 2*jr*globe.flat);
+    // Jupiter: one solid color, a little flattened (as much as this view shows)
+    { const flat = Math.hypot(Math.sin(e*DEG), 0.935*Math.cos(e*DEG));
+      g.fillStyle = 'rgb(214,178,128)'; g.beginPath(); g.ellipse(jp.x, jp.y, jr, jr*flat, 0, 0, Math.PI*2); g.fill(); }
     // the moons' shadows on the cloud tops
     { const sun = [Math.sin(psi), -Math.cos(psi), 0], se = Math.sin(e*DEG), ce = Math.cos(e*DEG);
       const eye = [ce*Math.sin(a*DEG), -ce*Math.cos(a*DEG), se];                    // toward the camera, in world terms
@@ -9375,10 +9360,10 @@ const GalPage = (()=>{
     g.textBaseline = 'middle'; g.textAlign = 'left';
     if(!live) for(const q of pts){ const s = names[q.n]; if(!s || q.hidden) continue;
       const al = clamp01((ms - s.t)/NAME_IN), size = fs0*sizeAt(s); busyUI = true;
-      g.font = `300 ${size.toFixed(2)}px Oswald, sans-serif`;
-      const w = g.measureText(q.n).width, b = nameBox(q, w, size, plan[q.n]);
+      g.font = `300 ${fs1}px Oswald, sans-serif`;                        // drawn at one size and scaled: no stepping
+      const w = g.measureText(q.n).width*size/fs1, b = nameBox(q, w, size, plan[q.n]);
       g.fillStyle = `rgba(${Color.hex(COL[q.n]).map(v => Math.min(255, v + 20))},${(0.9*al*(q.m.eclipsed ? 0.55 : 1)).toFixed(3)})`;
-      g.fillText(q.n, b.x, b.y + b.h/2); }
+      g.save(); g.translate(b.x, b.y + b.h/2); g.scale(size/fs1, size/fs1); g.fillText(q.n, 0, 0); g.restore(); }
     hits = {};
     if(live){
       // the way to the Earth: a slim arrow just outside Callisto's orbit (it comes and goes with the controls)
@@ -9393,7 +9378,7 @@ const GalPage = (()=>{
       const all = namesA(now); if(!pinned && all > 0) busyUI = true;
       liveNames(pts, { x: jp.x, y: jp.y, r: jr }, all, dt, now);
       if(ctrlA > 0.005){ g.save(); g.globalAlpha = ctrlA;
-        const h = Object.assign(ZoomTray.draw(g, lay.sf.l + 2, top, leftItems()), ZoomTray.draw(g, rightX(), top, rightItems()));
+        const h = ZoomTray.draw(g, rightX(), top, rightItems());
         g.restore(); hits = h; }
     }
     if(tc.playing || Date.now() - lastPaint > 900){ tc.paint(); lastPaint = Date.now(); }
@@ -9417,7 +9402,7 @@ const GalPage = (()=>{
     try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     anim = null;
     if(ptrs.size === 1){ const key = onButton(x, y);
-      if(key){ gest = { key }; if(key !== 'names' && key !== 'reset') startHold(key); }
+      if(key){ gest = { key }; if(key !== 'names') startHold(key); }
       else gest = { x, y, ly: y, moved: false }; }
     else { stopHold(); gest = { two: true, ly: [...ptrs.values()].reduce((s, p) => s + p.y, 0)/ptrs.size }; }
     wake(); });
@@ -9441,7 +9426,7 @@ const GalPage = (()=>{
   el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);
 
   const page = makePage({ el, closeBtn: $('gpClose'), layout, draw, idleMs: 1000, busy: ()=> running(),
-    onOpen: ()=>{ ptrs.clear(); gest = null; stopHold(); anim = null; tilt = LOOK; globeKey = ''; pinned = Store.get('jupNames', false) === true; tc.reset(); }, ready: play });
+    onOpen: ()=>{ ptrs.clear(); gest = null; stopHold(); anim = null; tilt = LOOK; pinned = Store.get('jupNames', false) === true; tc.reset(); }, ready: play });
   // a tap on the moon strip (the Jupiter card, the panel) opens it
   Tap.on('.galStrip', ()=> page.open(), el);   // 7.05 (7.09: page.open — a bare open() was the browser's window.open)
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; },
@@ -9595,6 +9580,7 @@ const SolPage = (()=>{
   const TILT_FROM = 0.3;                         // share of the pull-back done before the tilt starts
   const NAME_IN = 100, NAME_ON = 200, NAME_OUT = 500;   // ms, in the opening move: gone 0.8 s after it first shows
   const NAME_MIN = 8;                            // px: a name shrinks with its orbit (as the square root), no smaller than this
+  const EDGE = 4.5;                             // degrees: this near edge-on the orbit paths are hidden
   const EYE = 4;                                 // the camera's distance, in Pluto-orbit radii (smaller = more perspective)
   const TAP_IN = 250, TAP_ON = 2500, TAP_OUT = 800;     // ms: names asked for with a tap
   const NAME_SWAP = 400, NAME_SETTLE = 800;      // ms: a name's fade out or in; how long a new spot must stay clear
@@ -9695,12 +9681,12 @@ const SolPage = (()=>{
   function namesA(now){ if(pinned) return 1; const a = now - tapT;
     return a < TAP_IN ? a/TAP_IN : a < TAP_IN + TAP_ON ? 1 : clamp01(1 - (a - TAP_IN - TAP_ON)/TAP_OUT); }
 
-  /* ── the controls: zoom, names and reset upper left; tilt upper right ── */
+  /* ── the controls: zoom and reset upper left; tilt and names upper right ── */
   let hits = {}, inset = null;
-  const leftItems = ()=> [{ key: 'in', dim: zoom >= clampZ(99) - 1e-3 }, { key: 'out', dim: zoom <= clampZ(-99) + 1e-3 }, { key: 'names', icon: 'tag', on: pinned }, { key: 'reset', dim: atHome() }];
-  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }];
+  const leftItems = ()=> [{ key: 'in', dim: zoom >= clampZ(99) - 1e-3 }, { key: 'out', dim: zoom <= clampZ(-99) + 1e-3 }, { key: 'reset', dim: atHome() }];
+  const rightItems = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'names', icon: 'tag', on: pinned }];
   const rightX = ()=> lay.W - lay.sf.r - ZoomTray.M - ZoomTray.C - 8;
-  const boxes = ()=> [ZoomTray.box(lay.sf.l + 2, lay.top, 4), ZoomTray.box(rightX(), lay.top, 2)].concat(inset ? [{ x: inset.x, y: inset.y, w: inset.s, h: inset.s }] : []);
+  const boxes = ()=> [ZoomTray.box(lay.sf.l + 2, lay.top, 3), ZoomTray.box(rightX(), lay.top, 3)].concat(inset ? [{ x: inset.x, y: inset.y, w: inset.s, h: inset.s }] : []);
   function press(key){
     if(key === 'in') ease({ zoom: zoom + ZOOM_STEP });
     else if(key === 'out') ease({ zoom: zoom - ZOOM_STEP });
@@ -9714,7 +9700,7 @@ const SolPage = (()=>{
   function drawInset(k, a){
     inset = null; if(!(zoom > 0.05 || Math.hypot(pan[0], pan[1]) > 0.05)) return;
     const { W, top, bot, sf } = lay, sz = Math.round(Math.max(84, Math.min(128, Math.min(W, bot - top)*0.3)));
-    const tray = ZoomTray.box(sf.l + 2, top, 4), y = bot - sz - 4, x = tray.y + tray.h + 6 > y ? tray.x + tray.w + 8 : sf.l + 8;
+    const tray = ZoomTray.box(sf.l + 2, top, 3), y = bot - sz - 4, x = tray.y + tray.h + 6 > y ? tray.x + tray.w + 8 : sf.l + 8;
     const ki = (sz/2 - 5)/lay.R, icx = x + sz/2, icy = y + sz/2; inset = { x, y, s: sz, cx: icx, cy: icy, k: ki };
     const at = v => { const q = SWING*DEG; return [icx + (v[0]*Math.cos(q) + v[1]*Math.sin(q))*ki, icy - (v[1]*Math.cos(q) - v[0]*Math.sin(q))*ki]; };
     g.fillStyle = 'rgba(4,7,14,0.9)'; g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1;
@@ -9780,7 +9766,7 @@ const SolPage = (()=>{
       if(ctrlA >= 0.999) shownOnce = true;
     }
     // the orbits dim to half as the controls go (not before the controls have first been up)
-    const ink = 0.12*(shownOnce ? 0.5 + 0.5*ctrlA : 1);
+    const ink = 0.12*(shownOnce ? 0.5 + 0.5*ctrlA : 1)*clamp01((e - EDGE)/2);   // gone near edge-on
     g.lineWidth = 0.8;
     for(const n of BODIES){ if(!seen[n]) continue; g.strokeStyle = `rgba(255,255,255,${(ink*seen[n]).toFixed(3)})`; g.beginPath();
       orbits[n].forEach((v, i) => { const q = at(v); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); g.closePath(); g.stroke(); }
