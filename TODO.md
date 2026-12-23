@@ -111,6 +111,7 @@ Each item keeps its number. Batch order is Claude's suggestion: bugs first, then
     - Overcast day: palette 7 Primaries; 92 / 3 / 100; 100 / 100.
     - Set as the defaults in the sketch test bed, with a 2 s crossfade on switching. Putting the style into the app waits for Marco's go.
     - Claude's reading, say if wrong: overcast has its own set by day only; a cloudy twilight or night uses the Twilight or Night set.
+- 8.61 judgment calls: Gradient goes night→twilight with the sun about 10° to 5° below the horizon, twilight→day about 3° to 8° above; overcast colors by day only, fading in from 65% to 90% cloud; no numerals; seconds off removes the outer ring. Radar is green only.
 - Also in 8.61: Pebble and Statement are hidden (kept in the code, left out of the picker, All Styles and the daily random pick).
 
 ## Queued, not built (wait for Marco's go)
