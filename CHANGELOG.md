@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-23
 
+**9.01**
+- Easier tapping: close buttons, tabs, switches, alarm days and test bench controls have larger touch areas.
+- Two bits of wording tidied.
+
 **9.00**
 - Under the weather, the update time, Update now and the Open-Meteo link now share one line.
 

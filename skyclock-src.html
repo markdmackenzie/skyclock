@@ -715,7 +715,7 @@ body.lp-open #nightTip,body.in-bench #nightTip,body.side-open #nightTip,body.ala
 .apSound select{flex:1;min-width:0;height:32px;border-radius:8px;padding:0 8px;font-family:inherit;font-size:16px;color:#fff;
   background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);-webkit-appearance:none;appearance:none}
 .apSound select option{color:#000}
-#alarmPage .apSound #apPlay{position:static;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px}
+#alarmPage .apSound #apPlay{position:relative;top:auto;right:auto;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px}
 .apSound select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-opacity='.7' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px}
 .apSw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
 .apSw span{position:absolute;inset:0;border-radius:15px;background:rgba(255,255,255,0.18);transition:background .2s}
@@ -1054,6 +1054,24 @@ html.lt #testBar{font-size:18px}
 html.lt #testBar button,html.lt #testBar select{font-size:18px}
 html.lt #testBar .tbNote{font-size:13px}
 html.lt #tbEvents{font-size:16.5px}
+/* 9.01: tap areas toward Apple's 44 pt without changing the look — an invisible margin round each small control */
+#btnClose,#panelTabs button,#apTabs button,.apDay,#tbCorner button,.tbHead button,.tbLights button,.tbDT button,#tbPlay,.spd button,.tbTog{position:relative}
+.apX::after,#btnClose::after,#tbCorner button::after,#panelTabs button::after,#apTabs button::after,.apDay::after,.apSw::after,.tbTog::after,
+.tbHead button::after,.tbLights button::after,.tbDT button::after,#tbPlay::after,.spd button::after{content:'';position:absolute;inset:-7px 0}
+.apX::after,#btnClose::after,#tbCorner button::after{inset:-8px -6px}
+.apDay::after{inset:-13px -4px}
+#panelTabs button::after{inset:-3px 0 -10px}
+#panelTabs.stack button::after{inset:0}
+.apSw.sm::after{inset:-12px -5px}
+.tbTog::after{inset:-10px -2px}
+.tbDT button::after{inset:-9px 0}
+#spSizeRow button,.spRow2 button,#spBtns button,#spAll,#ipTabs button,.lpFavDel{position:relative}
+#spSizeRow button::after,.spRow2 button::after,#spBtns button::after,.tcMini .tcReset::after,.tcMini .tcSet::after,#spAll::after,#ipTabs button::after,.tcMini .tcPlayM::after,.lpFavDel::after{content:'';position:absolute;inset:-6px 0}
+#spSizeRow button::after,.spRow2 button::after{inset:-9px 0}
+.tcMini .tcReset::after,.tcMini .tcSet::after{inset:-6px -2px}
+#spAll::after{inset:-16px -10px}
+.tcMini .tcPlayM::after,#ipTabs button::after{inset:-6px -2px}
+.lpFavDel::after{inset:-8px}
 </style>
 </head>
 <body class="portrait">
@@ -1185,7 +1203,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.00 · 2026-12-23';
+const BUILD = '9.01 · 2026-12-23';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6615,7 +6633,7 @@ const LocPicker = (()=>{
           render(items.length ? '' : 'No matches');
         }catch(_){
           if(my !== seq) return;
-          items = local(q); render(items.length ? '' : 'No matches (online search unavailable here)');
+          items = local(q); render(items.length ? '' : 'No matches. Online search isn’t available.');
         }
       }, 220);
     }
@@ -7554,7 +7572,7 @@ const ClockStyles = (()=>{
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
       hour(a){ stick(a, 50, 0, 4.2, ['#ffffff','#1c1c1c']); }, minute(a){ stick(a, 78, 0, 2.6, ['#ffffff','#1c1c1c']); },
       second(a){ stick(a, 84, 16, 0.9, '#ff8a3d'); }, cap(){ hub(3.2, '#ff8a3d'); } },
-    { id:'bauhaus', name:'Bauhaus', note:'Primary colours, geometric', face:'SCBauhaus',
+    { id:'bauhaus', name:'Bauhaus', note:'Primary colors, geometric', face:'SCBauhaus',
       markers(){ numerals(['12','3','6','9'], 80, ['#f2efe6','#141414'], 'SCBauhaus', 20, { face:'SCBauhaus', weight:500 }); dots(12, 92, 1.1, ['#f2efe6','#141414']); },
       hour(a){ poly(a, [[-3.4, 0], [3.4, 0], [3.4, -52], [-3.4, -52]], '#e23b2e'); },
       minute(a){ poly(a, [[-2.2, 0], [2.2, 0], [2.2, -84], [-2.2, -84]], '#2f6fd8'); },

@@ -1,5 +1,12 @@
 [
   {
+    "build": "9.01",
+    "items": [
+      "Easier tapping: close buttons, tabs, switches, alarm days and test bench controls have larger touch areas.",
+      "Two bits of wording tidied."
+    ]
+  },
+  {
     "build": "9.00",
     "items": [
       "Under the weather, the update time, Update now and the Open-Meteo link now share one line."
