@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-22
 
+**8.63**
+- A running timer’s icon is now a simple sand timer, to the right of the digits.
+- Landscape alarm list: with three alarms, part of the Add alarm button shows below them.
+- Trackers: the speed’s digits hold still as it changes, and the “Fade out labels” switch sits after its words.
+
 **8.62**
 - Stopwatch and timers: digits and icons hold still. In landscape the laps sit beside the time, and a new lap slides the others down.
 - A running timer’s icon is now an hourglass that empties as it counts down.

@@ -293,6 +293,7 @@ body.in-bench #handle,body.in-bench #splitGrip{display:none !important}   /* 7.4
 .tc .tcMini .tcState{text-align:center}
 .tc .tcMini .tcSpd{left:0;top:0;text-align:left !important;opacity:0;pointer-events:none;line-height:32px;white-space:nowrap;text-align:right;font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.04em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}   /* 8.37 */
 .tc .tcMini .tcSpd.on{opacity:1}
+.tc .tcMini .tcSpd .spdN{display:inline-block;min-width:1.16em;text-align:right}
 .tc .tcMini .tcMeasure{left:0;visibility:hidden;pointer-events:none;width:auto}
 .tc .tcReset{width:32px;height:32px;padding:0;background:var(--pill-bg);border:var(--pill-line);display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.88)}
 .tc .tcSet .tcSetW{display:none} .tc .tcSet .tcGear{display:block} .tc .tcSet{width:34px;padding:0}   /* 8.24: always the gear icon, never the word */
@@ -600,7 +601,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 /* 7.48: the speed row — ▶ · number · unit · per second · wheel */
 .tbUI .tbSpdBox{flex:1;min-width:0}
 .spd{display:flex;align-items:center;gap:3px;min-width:0;width:100%}
-.tbUI .spd .spN{flex:none;width:26px;padding:0;font-size:14px;color:#ffc93c}
+.tbUI .spd .spN{flex:none;width:30px;padding:0 5px 0 0;justify-content:flex-end;text-align:right;font-size:14px;color:#ffc93c}   /* 8.63: the number's right edge holds */
 .tbUI .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
 .spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 2px}
 .spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:ew-resize;display:block}
@@ -1192,7 +1193,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '8.62 · 2026-12-22';
+const BUILD = '8.63 · 2026-12-22';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8803,8 +8804,8 @@ const TimeBar = (()=>{
         state.innerHTML = live ? 'Now' : DTRow.lockDate(state, w, 'left') + (o.dateOnly ? '' : ' · ' + DTRow.lockTime(state, tm)); }   // 8.01: dateOnly — the date alone
     }
     let spdTO = 0;
-    /** 8.37: say a new speed in white to the left of the date, for a few seconds */
-    function announce(text){ spdEl.textContent = text; spdEl.classList.add('on'); clearTimeout(spdTO); spdTO = setTimeout(()=> spdEl.classList.remove('on'), 2800); }
+    /** 8.37: say a new speed in white to the left of the date, for a few seconds (8.63: digits in slots, the unit held still) */
+    function announce(text){ spdEl.innerHTML = fixedDigits(text).replace('class="dgr"', 'class="dgr spdN"'); spdEl.classList.add('on'); clearTimeout(spdTO); spdTO = setTimeout(()=> spdEl.classList.remove('on'), 2800); }
     return { el: mini, paint, place, wake, toNow, announce, clearNow(){ nowUntil = 0; clearTimeout(nowTO); } };
   }
   return { make };
@@ -8874,7 +8875,7 @@ const TimeCtl = (()=>{
       // 8.43: the Solar System and Jupiter's moons: a last line — fade the names out while it plays (on unless turned off; remembered)
       let fadeLbl = Store.get('fadeLbl', true) !== false;
       if(opts.fadeLabels){ const row = document.createElement('label'); row.className = 'tcFade';
-        row.innerHTML = '<span class="apSw"><input type="checkbox" role="switch"' + (fadeLbl ? ' checked' : '') + '><span></span></span><span>Fade out labels during playback</span>';
+        row.innerHTML = '<span>Fade out labels during playback</span><span class="apSw"><input type="checkbox" role="switch"' + (fadeLbl ? ' checked' : '') + '><span></span></span>';
         row.querySelector('input').addEventListener('change', e => { fadeLbl = e.target.checked; Store.set('fadeLbl', fadeLbl); changed(); });
         full.append(row); }
       const setOpen = on => { if(!on) dt.close(false); el.classList.toggle('open', on); changed(); if(on) requestAnimationFrame(fit); };
@@ -10587,15 +10588,21 @@ const Timers = (()=>{
     if(kind === 'stopwatch'){ c.moveTo(x, y + r*0.1); c.lineTo(x + r*0.36, y - r*0.26); c.stroke(); }
     else { c.stroke(); c.beginPath(); c.moveTo(x, y + r*0.1); c.arc(x, y + r*0.1, r*0.5, -Math.PI/2, Math.PI*0.5); c.closePath(); c.fill(); }
   }
-  /* 8.62: a timer's icon is an hourglass: all the sand on top at the start, all of it below at the end */
+  /* 8.63: a timer's icon is a board-game sand timer: straight glass, rounded ends, a waist in the middle. The sand is
+     all on top at the start and all below at the end. */
   function hourglass(c, x, y, r, f, running){
-    const h = r*1.15, w = r*0.85, lw = Math.max(1, r*0.18), e = h*Math.sqrt(Math.max(0, 1 - f));
-    c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
-    c.moveTo(x - w - lw, y - h); c.lineTo(x + w + lw, y - h); c.moveTo(x - w - lw, y + h); c.lineTo(x + w + lw, y + h);
-    c.moveTo(x - w, y - h); c.lineTo(x, y); c.lineTo(x + w, y - h); c.moveTo(x - w, y + h); c.lineTo(x, y); c.lineTo(x + w, y + h); c.stroke();
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x - w*e/h, y - e); c.lineTo(x + w*e/h, y - e); c.closePath();
-    c.moveTo(x - w*e/h, y + e); c.lineTo(x + w*e/h, y + e); c.lineTo(x + w, y + h); c.lineTo(x - w, y + h); c.closePath(); c.fill();
-    if(running && f < 1){ c.lineWidth = lw*0.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + e); c.stroke(); }
+    const w = r*0.68, h = r*1.3, n = w*0.22, q = w*0.8, t = Math.max(0, Math.min(1, f));
+    const glass = ()=>{ c.beginPath(); c.moveTo(x - w, y - h + w*0.7);
+      c.quadraticCurveTo(x - w, y - h, x, y - h); c.quadraticCurveTo(x + w, y - h, x + w, y - h + w*0.7);
+      c.lineTo(x + w, y - q); c.quadraticCurveTo(x + w, y - q*0.35, x + n, y); c.quadraticCurveTo(x + w, y + q*0.35, x + w, y + q);
+      c.lineTo(x + w, y + h - w*0.7); c.quadraticCurveTo(x + w, y + h, x, y + h); c.quadraticCurveTo(x - w, y + h, x - w, y + h - w*0.7);
+      c.lineTo(x - w, y + q); c.quadraticCurveTo(x - w, y + q*0.35, x - n, y); c.quadraticCurveTo(x - w, y - q*0.35, x - w, y - q); c.closePath(); };
+    c.save(); glass(); c.clip();
+    c.fillRect(x - w, y - h*(1 - t), w*2, h*(1 - t));       // top chamber: the level falls to the waist
+    c.fillRect(x - w, y + h*(1 - t), w*2, h*t);           // bottom chamber: the level rises from the end
+    if(running && t < 1) c.fillRect(x - r*0.06, y, r*0.12, h);
+    c.restore();
+    c.lineWidth = Math.max(1, r*0.17); c.lineJoin = 'round'; glass(); c.stroke();
   }
   function draw(st){
     boxes = []; key = '';
@@ -10611,13 +10618,14 @@ const Timers = (()=>{
       ink.save(); ink.font = cityFont; ink.textBaseline = 'middle'; ink.fillStyle = ink.strokeStyle = tone;
       // 8.62: digits in fixed slots, and the column as wide as the timer's full length, so nothing shifts as it counts down
       let w = 0; lines.forEach(l => { l.tw = l.more ? ink.measureText(l.more).width : fixedWidth(ink, l.text);
-        l.w = l.more ? l.tw : Math.max(l.tw, l.full ? fixedWidth(ink, l.full) : 0) + r*2.8; w = Math.max(w, l.w); });
+        l.w = l.more ? l.tw + r*2.8 : Math.max(l.tw, l.full ? fixedWidth(ink, l.full) : 0) + r*2.8; w = Math.max(w, l.w); });
       const x0 = side === 'right' ? L.w - 12 - inset + Math.min(6, L.fdx || 0) - w : 12 + ((L.stageSafe && L.stageSafe.l) || 0) + (L.fdx || 0);
       lines.forEach((l, j) => { const y = top + j*lh; ink.globalAlpha = 0.85*l.a*NightDim.bell; key += (l.more || l.text) + l.a.toFixed(1);
         ink.textAlign = 'left';
-        if(l.more){ ink.fillText(l.more, side === 'right' ? x0 + w - l.tw : x0, y); return; }
-        if(side === 'right') hourglass(ink, x0 + r, y - r*0.05, r, l.f, l.run); else icon(ink, 'stopwatch', x0 + r, y - r*0.1, r);
-        fillFixed(ink, l.text, side === 'right' ? x0 + w - l.tw : x0 + r*2.8, y, 'left'); });
+        const end = x0 + w - r*2.8;                               // 8.63: on the right the digits come first, the hourglass after (as the bell does)
+        if(l.more){ ink.fillText(l.more, side === 'right' ? end - l.tw : x0, y); return; }
+        if(side === 'right') hourglass(ink, x0 + w - r, y - r*0.05, r, l.f, l.run); else icon(ink, 'stopwatch', x0 + r, y - r*0.1, r);
+        fillFixed(ink, l.text, side === 'right' ? end - l.tw : x0 + r*2.8, y, 'left'); });
       ink.restore();
       boxes.push({ x: x0 - 4, y: top - lh*0.7, w: w + 8, h: lines.length*lh + lh*0.4, tab: side === 'right' ? 'timers' : 'stopwatch' }); };
     put('right', right);
@@ -10878,9 +10886,11 @@ const AlarmPage = (()=>{
      (it used to end exactly after the third) */
   function fitList(){
     listEl.style.maxHeight = '';
-    const rows = listEl.querySelectorAll('.apRow'); if(rows.length < 4 || innerWidth <= innerHeight || !listEl.offsetHeight) return;
+    const rows = listEl.querySelectorAll('.apRow'); if(rows.length < 3 || innerWidth <= innerHeight || !listEl.offsetHeight) return;
     // 8.30: the cut now falls 12 px into the fourth alarm's time numerals (its name alone used to be all that showed)
-    const r4 = rows[3], hm = r4.querySelector('.apHM') || r4, h = hm.getBoundingClientRect().top - listEl.getBoundingClientRect().top + listEl.scrollTop + 12;
+    // 8.63: with exactly three, the next item is the button under them: cut through it, so it shows there is more
+    const next = rows[3] ? rows[3].querySelector('.apHM') || rows[3] : listEl.querySelector('.apAdd'); if(!next) return;
+    const h = next.getBoundingClientRect().top - listEl.getBoundingClientRect().top + listEl.scrollTop + (rows[3] ? 12 : 26);
     listEl.style.maxHeight = Math.round(Math.min(h, innerHeight - 120)) + 'px'; }
   window.addEventListener('resize', ()=>{ if(el.classList.contains('open') && !el.classList.contains('editing')) fitList(); });
   /* 5.85: alarms ring only while the clock is open with the screen on — said plainly when an alarm is on and the
