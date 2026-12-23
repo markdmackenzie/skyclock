@@ -18,7 +18,10 @@
 <div class="ends"><span>Linear</span><span>Exponential: fast drop, long tail</span></div>
 <canvas id="curve" width="712" height="112"></canvas>
 <div class="ends"><span>At the hand</span><span>One full turn behind</span></div>
-<div style="text-align:center;margin-top:10px"><button id="reset">Reset to 50, 3, linear</button></div>
+<div style="margin-top:12px">Hand lines: opacity from hub to tip</div>
+<label>Hub<input id="lh" type="range" min="0" max="100"><output></output></label>
+<label>Tip<input id="lt" type="range" min="0" max="100"><output></output></label>
+<div style="text-align:center;margin-top:10px"><button id="reset">Reset sliders</button></div>
 </div><h2>Radar</h2><div class="bar" style="position:static" id="cols"></div><canvas id="rg"></canvas>
 <script>
 const TAU=Math.PI*2, S=380, C=S/2;
@@ -30,7 +33,7 @@ let sky='night', col='green';
 const PALS=[['Ember and lagoon','255,140,30','0,190,170','150,70,255'],['Sunset','255,94,58','255,149,0','255,45,120'],['Ocean','0,230,200','0,150,255','70,80,255'],
 ['Aurora','80,255,150','0,200,220','170,90,255'],['Candy','255,90,170','90,210,255','255,215,70'],['Forest','230,180,60','90,180,90','20,140,130'],
 ['Primaries','255,60,60','255,205,0','30,120,255'],['Berry','255,80,110','200,50,160','100,60,220'],['Ice','255,255,255','150,215,255','60,140,230'],['Gold and ink','255,201,60','255,240,200','60,90,200']];
-const DEF={st:50,en:3,cu:0,pal:0};
+const DEF={st:50,en:3,cu:0,pal:0,lh:0,lt:100};
 let cfg={...DEF}; try{ Object.assign(cfg,JSON.parse(localStorage.getItem('gradBed')||'{}')); }catch(e){}
 /** strength u of the way round behind the hand (0 = at the hand, 1 = a full turn) */
 function strength(u){ const c=cfg.cu/100, ex=(Math.exp(-5*u)-Math.exp(-5))/(1-Math.exp(-5)), f=(1-c)*(1-u)+c*ex; return (cfg.en+(cfg.st-cfg.en)*f)/100; }
@@ -49,7 +52,7 @@ function gradient(g,t){
     const cg=g.createConicGradient(an,C,C); for(let i=0;i<=48;i++) cg.addColorStop(i/48,`rgba(${c},${strength(1-i/48).toFixed(3)})`); g.fillStyle=cg;
     g.beginPath(); g.arc(C,C,r,0,TAU); if(r0) g.arc(C,C,r0,0,TAU,true); g.fill(); }
   // no hands (Marco, Dec 22): each sweep's leading edge is the hand, marked by a medium-gray hairline
-  g.lineCap='butt'; for(const [an,r] of [[a.h,94],[a.m,138],[a.s,176]]){ g.strokeStyle='rgb(160,164,172)'; g.lineWidth=.75; g.beginPath(); g.moveTo(C,C); g.lineTo(C+Math.cos(an)*r,C+Math.sin(an)*r); g.stroke(); }
+  g.lineCap='butt'; for(const [an,r] of [[a.h,94],[a.m,138],[a.s,176]]){ const x1=C+Math.cos(an)*r, y1=C+Math.sin(an)*r, lg=g.createLinearGradient(C,C,x1,y1); lg.addColorStop(0,`rgba(160,164,172,${cfg.lh/100})`); lg.addColorStop(1,`rgba(160,164,172,${cfg.lt/100})`); g.strokeStyle=lg; g.lineWidth=.75; g.beginPath(); g.moveTo(C,C); g.lineTo(C+Math.cos(an)*r,C+Math.sin(an)*r); g.stroke(); }
 }
 const since=(a,t)=>{ const f=((a+TAU/4)/TAU%1+1)%1*60; return ((t%60)-f+60)%60; };
 const decay=u=>u<4?1:Math.max(0,1-(u-4)/56);
@@ -86,15 +89,15 @@ bar('cols',{green:'Green radar',red:'Red radar'},()=>col,k=>col=k);
 function ui(){
   const P=PALS[cfg.pal];
   document.getElementById('pname').innerHTML=`${cfg.pal+1} of ${PALS.length}: ${P[0]}<br>`+P.slice(1).map(c=>`<i style="background:rgb(${c})"></i>`).join('');
-  for(const [id,unit] of [['st','%'],['en','%'],['cu','%']]){ const el=document.getElementById(id); el.value=cfg[id]; el.nextElementSibling.textContent=cfg[id]+unit; }
+  for(const [id,unit] of [['st','%'],['en','%'],['cu','%'],['lh','%'],['lt','%']]){ const el=document.getElementById(id); el.value=cfg[id]; el.nextElementSibling.textContent=cfg[id]+unit; }
   const g=document.getElementById('curve').getContext('2d'); g.clearRect(0,0,712,112); g.strokeStyle='#ffc93c'; g.lineWidth=3; g.beginPath();
   for(let x=0;x<=712;x+=4) g[x?'lineTo':'moveTo'](x,108-104*strength(x/712)); g.stroke();
   try{ localStorage.setItem('gradBed',JSON.stringify(cfg)); }catch(e){}
 }
-for(const id of ['st','en','cu']) document.getElementById(id).oninput=e=>{ cfg[id]=+e.target.value; ui(); };
+for(const id of ['st','en','cu','lh','lt']) document.getElementById(id).oninput=e=>{ cfg[id]=+e.target.value; ui(); };
 document.getElementById('prev').onclick=()=>{ cfg.pal=(cfg.pal+PALS.length-1)%PALS.length; ui(); };
 document.getElementById('next').onclick=()=>{ cfg.pal=(cfg.pal+1)%PALS.length; ui(); };
-document.getElementById('reset').onclick=()=>{ Object.assign(cfg,{st:DEF.st,en:DEF.en,cu:DEF.cu}); ui(); };
+document.getElementById('reset').onclick=()=>{ Object.assign(cfg,{st:DEF.st,en:DEF.en,cu:DEF.cu,lh:DEF.lh,lt:DEF.lt}); ui(); };
 if(!(cfg.pal>=0&&cfg.pal<PALS.length)) cfg.pal=0;
 ui();
 window.shot=(k,t)=>{ sky=k; draw(t); return [document.getElementById('g1').toDataURL(),document.getElementById('rg').toDataURL()]; };
