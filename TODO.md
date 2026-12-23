@@ -198,7 +198,7 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 **Decided (Marco, Dec 22):** no double-click reset on the location picker divider; the user picks the spot. Removed in 8.62.
 
-**Published:** 8.36–8.65 went to main on Dec 22, about 10 p.m. (the "not published to main" notes below are from before that). What's new now carries 40 builds' notes (was 20).
+**Published:** 8.36–8.65 went to main on Dec 22, about 10 p.m. 8.66–8.67 went to main about 10:12 p.m. (the "not published to main" notes below are from before that). What's new now carries 40 builds' notes (was 20).
 
 ### After publishing: remind Marco to test
 - The Update now link in Weather (can't be tested in the sandbox).
