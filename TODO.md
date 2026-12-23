@@ -223,6 +223,7 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 - **8.66** (branch `sandbox`; not published to main): Airplane is in the long-press animation menu on every face. Headless checks only.
   - Judgment calls: the quarter-hour flights stay Aviator only; on other faces the plane flies over the clock, in the same green.
 - **8.67** (branch `sandbox`; not published to main): "Under development" banner on the ISS tracker's calendar tab (Marco: not working right, not fixing now; see V1 item 25). The tab still works as before. Headless check only.
+- **8.68** (branch `sandbox`; not published to main): Animations setting note reworded to "Also trigger manually with a long press on the center of a clock face."
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
