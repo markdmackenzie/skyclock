@@ -64,7 +64,7 @@ const SWEEP=5, SLOW=60/SWEEP;
 const since=(a,t)=>{ const f=((a+TAU/4)/TAU%1+1)%1*SWEEP; return ((t%SWEEP)-f+SWEEP)%SWEEP; };
 // fast early fall, then a long slow tail: u = seconds since the sweep crossed, floor = what is left a minute later
 const glow=(u,floor)=>floor+(1-floor)*Math.max(0,(Math.exp(-u/7)-Math.exp(-60/7))/(1-Math.exp(-60/7)));
-const TFLOOR=.05, HFLOOR=.48, FLASH=.45;
+const TFLOOR=.05, HFLOOR=.15, FLASH=.45;
 const targets=[[.7,.62,.0021],[2.5,.80,-.0013],[4.1,.45,.0017],[5.3,.72,.0009]];
 const layer=document.createElement('canvas'); layer.width=layer.height=S*2; const lg=layer.getContext('2d'); lg.setTransform(2,0,0,2,0,0);
 function needle(g,an,len,sh){ g.save(); g.translate(C,C); g.rotate(an); g.beginPath(); g.moveTo(0,-sh); g.lineTo(len-sh*2.6,-sh*.85); g.lineTo(len,0); g.lineTo(len-sh*2.6,sh*.85); g.lineTo(0,sh); g.arc(0,0,sh,TAU/4,TAU*.75); g.fill(); g.restore(); }
