@@ -9,7 +9,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Where things stand (Dec 23, morning)
 - **Live (`main`): 9.00**, published Dec 23 in the afternoon at Marco’s request; live `version.json` checked. The location picker has no forecast (removed by to-do 20).
-- **Sandbox: 9.02** (not published; live is 9.00). 9.02 (Dec 24): auto-dim on by default (saved choices kept), one-time nightstand tip removed. Includes 9.01: (not published; live is 9.00). Cleanup batch: invisible larger tap areas on small controls (look unchanged; checked headless that no control covers a neighbor's taps; not device-tested), "Primary colors", and the offline city-search message rewritten.
+- **Sandbox: 9.03** (not published; live is 9.00). 9.03 (Dec 24): planet/Moon/Sun names solid dark or cream per name, no halo; to-dos 93–98; all need Marco's device test (the small Moon fix was checked headless only). Judgment calls: a dragged clock keeps its spot; the big swing is portrait, full-size clock only. Includes 9.02: (not published; live is 9.00). 9.02 (Dec 24): auto-dim on by default (saved choices kept), one-time nightstand tip removed. Includes 9.01: (not published; live is 9.00). Cleanup batch: invisible larger tap areas on small controls (look unchanged; checked headless that no control covers a neighbor's taps; not device-tested), "Primary colors", and the offline city-search message rewritten.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
 - **Tested by Marco through 8.68** (Dec 23). Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 ("Primary colours" in the Bauhaus note). Not built: 1, 6, 8, 10, 11, 15, 16, 17, 18, 19, 20 (changes not defined), 21, 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
@@ -49,7 +49,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798135997-6287`** (build 9.02). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1798153502-a353`** (build 9.03). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
