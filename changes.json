@@ -1,5 +1,12 @@
 [
   {
+    "build": "9.02",
+    "items": [
+      "Auto-dim is now on unless you turn it off: at night the clock dims after 4 minutes without a touch.",
+      "The one-time nightstand tip is gone."
+    ]
+  },
+  {
     "build": "9.01",
     "items": [
       "Easier tapping: close buttons, tabs, switches, alarm days and test bench controls have larger touch areas.",

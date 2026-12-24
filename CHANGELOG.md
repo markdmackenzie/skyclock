@@ -2,6 +2,12 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-24
+
+**9.02**
+- Auto-dim is now on unless you turn it off: at night the clock dims after 4 minutes without a touch.
+- The one-time nightstand tip is gone.
+
 ## 2026-12-23
 
 **9.01**
