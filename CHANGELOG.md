@@ -4,6 +4,13 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-24
 
+**9.03**
+- Planet, Moon and Sun names are solid dark or cream, whichever reads better against the sky behind each, with no halo.
+- The floating clock drifts only up and down; in portrait it swings between a third of the way down and just below the middle.
+- Turning the device or resizing the window puts the clock back in the middle.
+- Aviator and Minutes: the wind instrument travels round the dial opposite the hour hand. Aviator's airliner is a bit faster.
+- Earth and Moon: the Sun's glow stops at the divider, and the small Moon draws cleanly.
+
 **9.02**
 - Auto-dim is now on unless you turn it off: at night the clock dims after 4 minutes without a touch.
 - The one-time nightstand tip is gone.
