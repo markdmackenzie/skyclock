@@ -670,8 +670,7 @@ body.landscape #testBar .tbLights .tbDiv{display:none} body.landscape #testBar .
 #alarmPage{position:fixed;inset:0;z-index:32;display:none;background:rgba(6,10,18,0.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   font-family:Oswald,sans-serif;color:rgba(255,255,255,0.92);touch-action:none}
 #alarmPage.open{display:flex;align-items:center;justify-content:center}
-body.ap-open #handle,body.ap-open #nightTip{display:none !important}
-body.lp-open #nightTip,body.in-bench #nightTip,body.side-open #nightTip,body.alarm-ringing #nightTip,body:has(#astroPopup.open) #nightTip{display:none !important}   /* 5.91: never over the picker, the panel or a ring */
+body.ap-open #handle{display:none !important}
 #apBox{width:min(360px,calc(100vw - 28px));max-height:calc(100vh - var(--sat) - var(--sab) - 24px);overflow:auto;padding:14px 16px 16px;border-radius:16px;
   background:rgba(14,20,32,0.85);border:1px solid rgba(255,255,255,0.12);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #apHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -715,7 +714,7 @@ body.lp-open #nightTip,body.in-bench #nightTip,body.side-open #nightTip,body.ala
 .apSound select{flex:1;min-width:0;height:32px;border-radius:8px;padding:0 8px;font-family:inherit;font-size:16px;color:#fff;
   background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);-webkit-appearance:none;appearance:none}
 .apSound select option{color:#000}
-#alarmPage .apSound #apPlay{position:static;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px}
+#alarmPage .apSound #apPlay{position:relative;top:auto;right:auto;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px}
 .apSound select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-opacity='.7' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px}
 .apSw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
 .apSw span{position:absolute;inset:0;border-radius:15px;background:rgba(255,255,255,0.18);transition:background .2s}
@@ -801,6 +800,7 @@ button.wxNow{font:inherit;background:none;border:none;padding:4px 0 4px 6px;colo
 /* 6.07: update notices — centred, never automatic */
 #updNote,#cfNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
+@keyframes ntIn{from{opacity:0}to{opacity:1}}
 #updNote.open,#cfNote.open{display:flex;animation:ntIn .3s ease-out}
 /* 6.62: the auto-dim and wiper options (from links in Settings) — the confirm dialog's look */
 #optNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
@@ -966,7 +966,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #alarmToast.fade{opacity:0}
 #stylePick{position:fixed;inset:0;z-index:30;display:none;touch-action:pan-y}
 #stylePick.open{display:block}
-body.sp-open #handle,body.sp-open #nightTip{display:none !important}
+body.sp-open #handle{display:none !important}
 #spBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 14px);width:min(320px,calc(100vw - 24px));
   padding:8px 8px 8px;border-radius:14px;background:rgba(10,14,24,0.42);border:1px solid rgba(255,255,255,0.10);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:Oswald,sans-serif;color:rgba(255,255,255,0.92);text-align:center}
@@ -1002,15 +1002,6 @@ body.sp-open #handle,body.sp-open #nightTip{display:none !important}
 #spBtns button{flex:1;height:34px;border-radius:9px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
 #spBtns #spUse{color:#101418;background:#ffc93c;border-color:transparent}   /* 8.24: gold, like every primary button */
-#nightTip{position:fixed;z-index:15;display:none;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));padding:12px 14px 10px;
-  background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.03em;
-  color:rgba(255,255,255,0.88);font-size:14px;line-height:1.35;text-align:center}
-#nightTip.open{display:block;animation:ntIn .4s ease-out}
-@keyframes ntIn{from{opacity:0}to{opacity:1}}
-#nightTip .ntBtns{display:flex;justify-content:center;gap:10px;margin-top:10px}
-#nightTip button{padding:6px 16px;font-size:13px}
-html.lt #nightTip{font-size:21px} html.lt #nightTip button{font-size:19px}
 @keyframes wmIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 #whimMenu .wmDiv{height:1px;margin:6px 12px;background:rgba(255,255,255,0.14)}
 #whimMenu .wmHead{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:4px 14px 6px}
@@ -1054,6 +1045,24 @@ html.lt #testBar{font-size:18px}
 html.lt #testBar button,html.lt #testBar select{font-size:18px}
 html.lt #testBar .tbNote{font-size:13px}
 html.lt #tbEvents{font-size:16.5px}
+/* 9.01: tap areas toward Apple's 44 pt without changing the look — an invisible margin round each small control */
+#btnClose,#panelTabs button,#apTabs button,.apDay,#tbCorner button,.tbHead button,.tbLights button,.tbDT button,#tbPlay,.spd button,.tbTog{position:relative}
+.apX::after,#btnClose::after,#tbCorner button::after,#panelTabs button::after,#apTabs button::after,.apDay::after,.apSw::after,.tbTog::after,
+.tbHead button::after,.tbLights button::after,.tbDT button::after,#tbPlay::after,.spd button::after{content:'';position:absolute;inset:-7px 0}
+.apX::after,#btnClose::after,#tbCorner button::after{inset:-8px -6px}
+.apDay::after{inset:-13px -4px}
+#panelTabs button::after{inset:-3px 0 -10px}
+#panelTabs.stack button::after{inset:0}
+.apSw.sm::after{inset:-12px -5px}
+.tbTog::after{inset:-10px -2px}
+.tbDT button::after{inset:-9px 0}
+#spSizeRow button,.spRow2 button,#spBtns button,#spAll,#ipTabs button,.lpFavDel{position:relative}
+#spSizeRow button::after,.spRow2 button::after,#spBtns button::after,.tcMini .tcReset::after,.tcMini .tcSet::after,#spAll::after,#ipTabs button::after,.tcMini .tcPlayM::after,.lpFavDel::after{content:'';position:absolute;inset:-6px 0}
+#spSizeRow button::after,.spRow2 button::after{inset:-9px 0}
+.tcMini .tcReset::after,.tcMini .tcSet::after{inset:-6px -2px}
+#spAll::after{inset:-16px -10px}
+.tcMini .tcPlayM::after,#ipTabs button::after{inset:-6px -2px}
+.lpFavDel::after{inset:-8px}
 </style>
 </head>
 <body class="portrait">
@@ -1064,7 +1073,6 @@ html.lt #tbEvents{font-size:16.5px}
 
 <div id="stageWrap"><canvas id="stage"></canvas></div>
 <div id="whimMenu" role="menu" aria-label="Animations"></div>
-<div id="nightTip" role="dialog" aria-label="Night dimming"></div>
 <div id="alarmPage" role="dialog" aria-label="Alarms">
   <div id="apBox">
     <div id="apHead"><span id="apTitle">ALARMS</span><div id="apTabs" role="tablist"><button data-t="alarms" role="tab">Alarms</button><button data-t="timers" role="tab">Timers</button><button data-t="stopwatch" role="tab">Stopwatch</button></div><button id="apDone" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div>
@@ -1185,7 +1193,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.00 · 2026-12-23';
+const BUILD = '9.04 · 2026-12-24';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2649,6 +2657,11 @@ function layout(){
   // 6.04: home-screen only. In a Safari tab clientHeight can be taller than what Safari shows (the toolbar's room), which
   // put the horizon and the bottom of the sky out of sight.
   if(navigator.standalone) vh = Math.max(vh, document.documentElement.clientHeight || 0);
+  // 9.03: turning the device, or resizing a desktop window, puts the clock back in the middle (a phone's toolbars coming
+  // and going change only the height, so they don't count)
+  { const p = L.win, fine = matchMedia('(pointer: fine)').matches;
+    if(p && vw > 0 && (fine ? p.w !== vw || Math.abs(p.h - window.innerHeight) > 1 : p.w !== vw && (p.w > p.h) !== (vw > window.innerHeight))) Float.recenter();
+    L.win = { w: vw, h: window.innerHeight }; }
   L.landscape = vw > vh;
   document.body.classList.toggle('landscape', L.landscape);
   document.body.classList.toggle('portrait', !L.landscape);
@@ -2700,12 +2713,14 @@ const Float = (()=>{
   return {
     reload(){ uKey = ''; mode = Store.get('floatMode', 'float'); if(!MODES.includes(mode)) mode = 'float'; },
     get mode(){ return mode; }, set(m){ if(!MODES.includes(m)) return; mode = m; Store.set('floatMode', m); try{ stageGeometry(); Render.kick(); }catch(_){} },
-    /** the drift now, in px (and its size A, for the corner text) */
+    /** the drift now: up and down only (9.03). y in px (size A, for the corner text); k is where in its swing it is, -1…1 */
     drift(){ const A = Math.max(5, 0.06*(L.R || 100)), t = Date.now()/1000;
-      if(mode === 'float') return { x: A*Math.sin(TAU*t/1800), y: A*Math.sin(TAU*t/2300 + 1.3), A };
-      if(mode === 'move'){ const B = A*1.3, slot = Math.floor(t/900), pos = n => [B*Math.cos(n*2.39996), B*Math.sin(n*2.39996)], a = pos(slot - 1), b = pos(slot), e = ease((t - slot*900)/3);
-        return { x: a[0] + (b[0] - a[0])*e, y: a[1] + (b[1] - a[1])*e, A: B }; }
-      return { x: 0, y: 0, A: 0 }; },
+      if(mode === 'float'){ const k = Math.sin(TAU*t/1800); return { x: 0, y: A*k, A, k }; }
+      if(mode === 'move'){ const B = A*1.3, slot = Math.floor(t/900), pos = n => Math.cos(n*2.39996), a = pos(slot - 1), b = pos(slot),
+          k = a + (b - a)*ease((t - slot*900)/3); return { x: 0, y: B*k, A: B, k }; }
+      return { x: 0, y: 0, A: 0, k: null }; },
+    /** 9.03: the screen turned or the desktop window changed size: both sizes go back to the middle */
+    recenter(){ for(const k of ['clockOffL', 'clockOffS']) Store.set(k, { x: 0, y: 0 }); uKey = ''; },
     /** where the person put the clock, in px from its home spot */
     user(){ load(); return { x: u.x*L.fullW, y: u.y*L.fullH }; },
     setUser(px, py){ load(); u = { x: px/Math.max(1, L.fullW), y: py/Math.max(1, L.fullH) }; },
@@ -2714,7 +2729,7 @@ const Float = (()=>{
     get dragging(){ return dragging; }, set dragging(v){ dragging = v; if(!v) movedAt = performance.now(); },
     get justDragged(){ return dragging || performance.now() - movedAt < 400; },
     /** the corner text and bell: the same drift, held inside their margins by the caller */
-    tick(){ const d = this.drift(), k = d.x.toFixed(1) + ',' + d.y.toFixed(1); if(k !== this.last){ this.last = k; try{ stageGeometry(); }catch(_){} } }, last: ''
+    tick(){ const d = this.drift(), k = d.y.toFixed(1) + ',' + (d.k === null ? '' : d.k.toFixed(3)); if(k !== this.last){ this.last = k; try{ stageGeometry(); }catch(_){} } }, last: ''
   };
 })();
 
@@ -2763,9 +2778,14 @@ function stageGeometry(){
   if(!document.body.classList.contains('sp-open')){
     const d = Float.drift(), us = Float.user(), db = (()=>{ try{ return ClockStyles.digitalBox; }catch(_){ return null; } })();
     const hw = db ? db.w/2 : L.R, hh = db ? db.h/2 : L.R, x0 = sx + hw, x1 = sx + sw - hw, y0 = sy + hh, y1 = sy + shR - hh;
-    const nx = x0 > x1 ? (x0 + x1)/2 : Math.max(x0, Math.min(x1, L.homeCx + us.x + d.x)), ny = y0 > y1 ? (y0 + y1)/2 : Math.max(y0, Math.min(y1, L.homeCy + us.y + d.y));
-    if(Float.dragging) Float.setUser(nx - d.x - L.homeCx, ny - d.y - L.homeCy);   // (what was kept, not what was asked for past the edge)
-    L.cx = nx; L.cy = ny; L.fdx = d.x; L.fdy = d.y; L.fA = d.A;
+    // 9.03: a full-size clock in portrait that hasn't been dragged swings between a third of the way down the screen and just
+    // below the middle (fading to the small drift as the panel comes up); anywhere else it keeps the small drift
+    let dy = d.y;
+    if(d.k !== null && !L.landscape && !ClockSize.small && !BENCH && !Float.dragging && Math.abs(us.x) < 0.5 && Math.abs(us.y) < 0.5){
+      const w = Math.max(0, 1 - sideH/120); dy += w*(mid + L.vh*(-0.07 + 0.10*d.k) - L.homeCy - d.y); }
+    const nx = x0 > x1 ? (x0 + x1)/2 : Math.max(x0, Math.min(x1, L.homeCx + us.x)), ny = y0 > y1 ? (y0 + y1)/2 : Math.max(y0, Math.min(y1, L.homeCy + us.y + dy));
+    if(Float.dragging) Float.setUser(nx - L.homeCx, ny - d.y - L.homeCy);   // (what was kept, not what was asked for past the edge)
+    L.cx = nx; L.cy = ny; L.fdx = 0; L.fdy = d.y; L.fA = d.A;
   } else { L.fdx = 0; L.fdy = 0; L.fA = 0; }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
@@ -3226,11 +3246,11 @@ function fitLabel(x, y, w, h){
    on screen and overlaps nothing already placed. Planet labels that find no
    free spot are still shown (nudged on screen); star names are dropped.      */
 const LabelLayer = (()=>{
-  let queue = [], placed = [], hitBoxes = [], drawn = [];   // 8.43: drawn — the names drawn last frame (the watermark keeps clear of them)      // hitBoxes: where body labels were drawn last frame (3.87: tappable)
+  let queue = [], placed = [], hitBoxes = [], drawn = [], solid = [];   // 8.43: drawn — the names drawn last frame (the watermark keeps clear of them)      // hitBoxes: where body labels were drawn last frame (3.87: tappable)
   const FONT = 'Oswald, sans-serif', PAD = 2;   // 8.24: Oswald, like the city name beside them (was the system font)
   const overlaps = b => placed.some(o => b.x < o.x + o.w + PAD && b.x + b.w + PAD > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
   return {
-    reset(){ queue = []; placed = []; },
+    reset(){ queue = []; placed = []; solid = []; },
     /** the body whose label is at stage point (x, y), if labels are showing (3.87) */
     bodyAt(x, y){
       if(labelFade() < 0.5) return null;
@@ -3279,9 +3299,22 @@ const LabelLayer = (()=>{
         }
         placed.push({ x:best[0], y:best[1] - h/2, w, h }); drawn.push({ x:best[0], y:best[1] - h/2, w, h });
         if(l.body) hitBoxes.push({ body:l.body, x:best[0], y:best[1] - h/2, w, h });
+        if(l.body && !l.optional){ solid.push({ l, x:best[0], y:best[1], w, h, font:ctx.font, a:ctx.globalAlpha }); continue; }
         ctx.fillStyle = Ink.w(l.color); ctx.fillText(l.text, best[0], best[1]);
       }
       ctx.restore();
+    },
+    /** 9.03: the planets', Moon's and Sun's names: solid dark or cream by the sky behind each, with no halo */
+    paint(g){
+      if(!solid.length) return;
+      const night = skyDarkness(State.sun.alt);
+      g.save(); g.textBaseline = 'middle'; g.textAlign = 'left'; g.shadowColor = 'transparent';
+      for(const n of solid){
+        const dark = Ink.nameInk(n.l.body, n.x, n.y - n.h/2, n.w, n.h);
+        g.font = n.font; g.globalAlpha = n.a; g.fillStyle = Ink.rgb(dark ? 1 : 0, dark ? 1 : 1 - 0.3*night);
+        g.fillText(n.l.text, n.x, n.y);
+      }
+      g.restore();
     }
   };
 })();
@@ -3750,15 +3783,23 @@ const MoonNorth = (()=>{
       for(let c = 0; c < 3; c++) d[o + c] = Math.min(255, lit[c]*Math.min(1.3, tex)*f*0.95 + dark[c]*Math.min(1.3, tex)*(1 - Math.min(1, f)));
       d[o + 3] = 255*edge; }
     g.putImageData(im, 0, 0); return cv; }
-  return { get ready(){ return !!(px.n && px.s); }, paint };
+  /** 9.03: brightness at a latitude and longitude (deg), from the polar map of that hemisphere */
+  function at(lat, lon){
+    const T = lat >= 0 ? px.n : px.s; if(!T) return null;
+    const c = Math.cos(lat*DEG), u = c*Math.cos(lon*DEG), v = c*Math.sin(lon*DEG)*(lat >= 0 ? 1 : -1);
+    const tx = Math.max(0, Math.min(N - 1.001, N/2 + u*N/2 - 0.5)), ty = Math.max(0, Math.min(N - 1.001, N/2 - v*N/2 - 0.5));
+    const ix = tx | 0, iy = ty | 0, fx = tx - ix, fy = ty - iy, i = iy*N + ix;
+    return (T[i]*(1 - fx) + T[i+1]*fx)*(1 - fy) + (T[i+N]*(1 - fx) + T[i+N+1]*fx)*fy;
+  }
+  return { get ready(){ return !!(px.n && px.s); }, paint, at };
 })();
 const MoonPaint = (()=>{
   const cache = new WeakMap();
   return function(key, S, o, step = 1){
     S = Math.max(8, Math.round(S));
     let st = cache.get(key); if(!st){ st = { cv: document.createElement('canvas'), k: '' }; cache.set(key, st); }
-    const { limb, k, up = 0, libL = 0, libB = 0, tint = [246,244,236], es = 0, gain = 0.86 } = o;   // 7.14: gain — the sky's Moon is brighter
-    const kk = `${Repaint.gen}|${S}|${limb.toFixed(2)}|${k.toFixed(3)}|${up.toFixed(2)}|${libL.toFixed(1)}|${libB.toFixed(1)}|${tint.map(Math.round)}|${es.toFixed(2)}|${gain}|${step}|${MoonMap.ready}`;
+    const { limb, k, up = 0, libL = 0, libB = 0, tint = [246,244,236], es = 0, gain = 0.86, polar = false } = o;   // 7.14: gain — the sky's Moon is brighter
+    const kk = `${Repaint.gen}|${S}|${limb.toFixed(2)}|${k.toFixed(3)}|${up.toFixed(2)}|${libL.toFixed(1)}|${libB.toFixed(1)}|${tint.map(Math.round)}|${es.toFixed(2)}|${gain}|${step}|${MoonMap.ready}|${polar && MoonNorth.ready}`;
     if(kk === st.k) return st.cv; st.k = kk;
     const cv = st.cv; if(cv.width !== S){ cv.width = cv.height = S; }
     const g = cv.getContext('2d'), im = g.createImageData(S, S), d = im.data, R = S/2;
@@ -3771,7 +3812,9 @@ const MoonPaint = (()=>{
       // to the Moon's own frame (north up), then selenographic lat/lon about the libration point
       const xm = (dx*cu - dy*su)/R, ym = -(dx*su + dy*cu)/R;
       const la = Math.asin(clamp11(cb*ym + sb*Z)), lo = libL + Math.atan2(xm, -sb*ym + cb*Z)/DEG;
-      const a = MoonMap.at(la/DEG, lo);
+      let a = MoonMap.at(la/DEG, lo);
+      if(polar){ const lat = la/DEG, wl = ((lo % 360) + 540) % 360 - 180, w = Math.max(sstep(80, 102, Math.abs(wl)), sstep(62, 80, Math.abs(lat)));
+        if(w > 0){ const b = MoonNorth.at(lat, wl); if(b !== null) a += (b - a)*w; } }
       // 7.13: light adds — sunlight (fading to nothing exactly at the terminator) plus the faint earthshine — and the result
       // is laid over whatever is behind as light, not paint: dim light is drawn as partly see-through, so the lit side fades
       // straight into the dark side's own tone (no black band between them)
@@ -4921,7 +4964,8 @@ const Ink = (()=>{
   const map = mk(), mg = map.getContext('2d');
   // 5.34: a soft halo in the opposite ink, only where the sky is near the switch-over (where neither ink alone reads well)
   const hmap = mk(), hmg = hmap.getContext('2d'), halo = mk(), hlg = halo.getContext('2d'), HQ = 4;   // halo drawn at 1/4 size = a cheap blur
-  let himg = null;
+  let himg = null, skyY = null;
+  const nameDark = new Map();
   const halves = [];                                          // successive half-size copies = a true box average
   let inkRect = null;
   let tgt = null, amb = null, washTgt = -1, eased = 0, sig = '';
@@ -4988,6 +5032,8 @@ const Ink = (()=>{
     }
     for(let i = 0, j = 0; i < tone.length; i++, j += 4){
       let Lb = (0.2126*lin[d[j]] + 0.7152*lin[d[j+1]] + 0.0722*lin[d[j+2]])*dim;
+      if(!skyY || skyY.length !== tone.length) skyY = new Float32Array(tone.length);
+      skyY[i] = Lb;
       { const cx_ = i % mw + 0.5 - dcx, cy_ = Math.floor(i/mw) + 0.5 - dcy;
         const inDisc = cx_*cx_ + cy_*cy_ < (L.R*0.98*L.dpr/cellX)*(L.R*0.98*L.dpr/cellX);
         if(cx_*cx_ + cy_*cy_ < dr2){ const ls = Lstar(Lb), row = Math.floor(i/mw); sL += ls; sL2 += ls*ls; nL++;
@@ -5047,6 +5093,19 @@ const Ink = (()=>{
     let s = 0, n = 0;
     for(let yy = y0; yy <= y1; yy++) for(let xx = x0; xx <= x1; xx++){ s += tone[yy*mw + xx]; n++; }
     return n ? s/n : 0;
+  }
+  /** 9.03: solid ink for one name, from the sky right behind it (the crossover where dark and cream read equally is
+      about 0.166; a little hysteresis so a name doesn't flicker) */
+  function nameInk(key, x, y, w, h){
+    const d = L.dpr, x0 = Math.max(0, Math.floor(x*d/cellX)), y0 = Math.max(0, Math.floor(y*d/cellY));
+    const x1 = Math.min(mw - 1, Math.floor((x + w)*d/cellX)), y1 = Math.min(mh - 1, Math.floor((y + h)*d/cellY));
+    let sum = 0, n = 0;
+    if(skyY) for(let yy = y0; yy <= y1; yy++) for(let xx = x0; xx <= x1; xx++){ sum += skyY[yy*mw + xx]; n++; }
+    let dark = nameDark.get(key);
+    if(!n) dark = toneIn(x, y, w, h) > 0.5;
+    else { const Y = sum/n; dark = dark === undefined ? Y > 0.166 : dark ? Y > 0.15 : Y > 0.185; }
+    nameDark.set(key, dark);
+    return dark;
   }
   /* the ink pipeline: src (white ink) → its halo and the coloured ink, onto dg */
   function colour(src, sg, rects, dg){
@@ -5189,6 +5248,7 @@ const Ink = (()=>{
     w(css){ const m = /rgba?\(([^)]+)\)/.exec(css || ''); const v = m ? m[1].split(',') : []; return `rgba(255,255,255,${v.length > 3 ? +v[3] : 1})`; },
     /** 0 (light ink) … 1 (dark ink) at a CSS point */
     toneAt(x, y){ return toneIn(x, y, 0, 0); },
+    nameInk,
     rgb(t, a = 1){ const m = (p, q) => Math.round(p + (q - p)*t); return `rgba(${m(LIGHT[0], DARK[0])},${m(LIGHT[1], DARK[1])},${m(LIGHT[2], DARK[2])},${a})`; }
   };
 })();
@@ -6615,7 +6675,7 @@ const LocPicker = (()=>{
           render(items.length ? '' : 'No matches');
         }catch(_){
           if(my !== seq) return;
-          items = local(q); render(items.length ? '' : 'No matches (online search unavailable here)');
+          items = local(q); render(items.length ? '' : 'No matches. Online search isn’t available.');
         }
       }, 220);
     }
@@ -7073,7 +7133,7 @@ function drawPlane(g,X,Y,size,yaw,elev,strobe){
   lamp([-50,3,-19.5],'255,40,30',1.3); lamp([50,3,-19.5],'40,255,90',1.3); if(strobe) lamp([0,2.6,-50],'255,255,255',1.6);
 }
 
-  const R = Math.PI/180, ELEV = 6.5*R, HEAD = 25*R, DUR = 4.25, DT = 0.05;   // 8.55: four times as fast (was 22 s)
+  const R = Math.PI/180, ELEV = 6.5*R, HEAD = 25*R, DUR = 3.54, DT = 0.05;   // 8.55: four times as fast (was 22 s)
   let f = null, slot = '';
   function path(away, rtl){
     const W = L.w, H = L.h, S = Math.min(W, H)*0.95, top = H*(0.15 + 0.2*Math.random()), gone = Math.random() < 0.5;
@@ -7468,7 +7528,9 @@ const ClockStyles = (()=>{
   const radarAng = f => f*TAU2 - TAU2/4;
   const glow = (u, floor) => floor + (1 - floor)*Math.max(0, (Math.exp(-u/7) - Math.exp(-60/7))/(1 - Math.exp(-60/7)));
   const fadeHand = u => 1 - (1 - FLOOR)*Math.pow(Math.max(0, (u - HOLD)/(SWEEP - HOLD)), 2);
-  const BLIPS = [[0.7, 0.62, 0.0021], [2.5, 0.80, -0.0013], [4.1, 0.45, 0.0017], [5.3, 0.72, 0.0009]];
+  // each target holds a straight course: [heading, how far it passes from the center, start along the course, travel per sweep], lengths in scope radii
+  const BLIPS = [[0.6, 0.52, 0.45, 0.018], [3.5, 0.70, 0.20, 0.014], [2.2, 0.31, 1.10, 0.022], [5.1, 0.60, 0.80, 0.012]];
+  const EDGE = 0.92;
   let layer = null;
   function radarScope(){
     const t = radarT(), sw = radarAng((t % SWEEP)/SWEEP), R = RS, C = 0;
@@ -7489,8 +7551,15 @@ const ClockStyles = (()=>{
     if(g.createConicGradient){ const cg = g.createConicGradient(sw, 0, 0); cg.addColorStop(0, green(0)); cg.addColorStop(0.72, green(0)); cg.addColorStop(0.93, green(0.14)); cg.addColorStop(1, green(0.5));
       g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R, 0, TAU2); g.fill(); }
     // each target flashes once a turn, where it is when the sweep reaches it; until then it stays at its last seen spot
-    for(const [a0, d, v] of BLIPS){
-      const kk = 1 - SWEEP*v/TAU2, n = Math.floor(t*kk/SWEEP - a0/TAU2), tc = SWEEP*(n + a0/TAU2)/kk, q = a0 + v*tc - TAU2/4, u = t - tc;
+    for(const [h, p, s0, v] of BLIPS){
+      // where it is along its course at time x (it leaves one edge and comes back in at the other)
+      const half = Math.sqrt(EDGE*EDGE - p*p), along = x => ((s0 + v*x/SWEEP) % (2*half)) - half;
+      const turns = x => (h + Math.atan2(along(x), p))/TAU2 + 0.25;   // its bearing, in turns from 12 o'clock
+      const n = Math.floor(t/SWEEP - turns(t)); let tc = t;
+      for(let i = 0; i < 3; i++) tc = SWEEP*(n + turns(tc));
+      const at = along(tc), q = h + Math.atan2(at, p), d = Math.hypot(p, at), u = Math.max(0, t - tc);
+      const seen = Math.min(1, (half - Math.abs(at))/0.08);   // faint as it enters and leaves
+      g.globalAlpha = A*Math.max(0, seen);
       const o = glow(u*60/SWEEP, 0.05), f = Math.max(0, 1 - u/FLASH), x = Math.cos(q)*R*d, y = Math.sin(q)*R*d;
       g.fillStyle = green(o*0.25); g.beginPath(); g.arc(x, y, 8 + 6*f, 0, TAU2); g.fill();
       g.fillStyle = green(o); g.beginPath(); g.arc(x, y, 3.5 + 1.8*f, 0, TAU2); g.fill();
@@ -7554,7 +7623,7 @@ const ClockStyles = (()=>{
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
       hour(a){ stick(a, 50, 0, 4.2, ['#ffffff','#1c1c1c']); }, minute(a){ stick(a, 78, 0, 2.6, ['#ffffff','#1c1c1c']); },
       second(a){ stick(a, 84, 16, 0.9, '#ff8a3d'); }, cap(){ hub(3.2, '#ff8a3d'); } },
-    { id:'bauhaus', name:'Bauhaus', note:'Primary colours, geometric', face:'SCBauhaus',
+    { id:'bauhaus', name:'Bauhaus', note:'Primary colors, geometric', face:'SCBauhaus',
       markers(){ numerals(['12','3','6','9'], 80, ['#f2efe6','#141414'], 'SCBauhaus', 20, { face:'SCBauhaus', weight:500 }); dots(12, 92, 1.1, ['#f2efe6','#141414']); },
       hour(a){ poly(a, [[-3.4, 0], [3.4, 0], [3.4, -52], [-3.4, -52]], '#e23b2e'); },
       minute(a){ poly(a, [[-2.2, 0], [2.2, 0], [2.2, -84], [-2.2, -84]], '#2f6fd8'); },
@@ -7594,8 +7663,8 @@ const ClockStyles = (()=>{
         const ext = clamp01(mph/17), sx = Math.sin(th) < 0 ? -1 : 1, fore = 0.5 + 0.5*Math.abs(Math.sin(th));
         const droop = (1 - ext)*84*DEG, ux = sx*Math.cos(droop)*fore, uy = Math.sin(droop), ul = Math.hypot(ux, uy), nx = -uy/ul, ny = ux/ul;
         const X = v => cx + v*k, Y = v => cy + v*k, px = 0, py = 42, len = 26, N = 5;
-        const at = acrossFromHour(this, w, dt);
-        g.save(); g.globalAlpha = A*at.f; g.translate(at.side*48*k, -52*k);   // 8.52: beside the hub, not on the 12–6 line
+        const at = oppositeHour(w);
+        g.save(); g.globalAlpha = A; g.translate((at.x*48 - ux*len/2)*k, (at.y*48 - (py + 9))*k);   // 9.03: its middle opposite the hour hand
         // the pole, a round metal tube with a knob
         const pg = g.createLinearGradient(X(-1.2), 0, X(1.2), 0); pg.addColorStop(0, '#5b626b'); pg.addColorStop(0.45, '#e9edf2'); pg.addColorStop(1, '#474d55');
         g.fillStyle = pg; g.fillRect(X(px - 1), Y(py - 5), 2*k, 32*k);
@@ -7702,9 +7771,9 @@ const ClockStyles = (()=>{
             g.lineWidth = 0.6*k;
             g.beginPath(); g.ellipse(X(c.x), Y(c.y), Math.max(0.6, r*0.8*face)*k, r*k, 0, 0, Math.PI*2); g.fill(); g.stroke(); }
           else { g.fillStyle = metal(c.x - r, c.x + r); g.beginPath(); g.ellipse(X(c.x), Y(c.y), Math.max(0.6, r*0.8*-face)*k, r*k, 0, 0, Math.PI*2); g.fill(); } };
-        const at = acrossFromHour(this, w, dt);
-        g.save(); g.globalAlpha = A*at.f; g.lineCap = 'round';
-        g.translate(cx + at.side*50*k, cy); g.scale(0.6, 0.6); g.translate(-cx, 24*k - cy);   // 8.53: 60 % of the size, same centre
+        const at = oppositeHour(w);
+        g.save(); g.globalAlpha = A; g.lineCap = 'round';
+        g.translate(cx + at.x*50*k, cy + at.y*50*k); g.scale(0.6, 0.6); g.translate(-cx, 24*k - cy);   // 8.53: 60 % of the size, same centre
         g.fillStyle = metal(-1.3, 1.3); g.fillRect(X(-1.1), Y(H), 2.2*k, -H*k);
         cups.filter(c => c.z < 0).forEach(cup);
         g.fillStyle = metal(-2.6, 2.6); g.beginPath(); g.ellipse(X(0), Y(H), 2.6*k, 2.2*k, 0, 0, Math.PI*2); g.fill();
@@ -8140,16 +8209,9 @@ const ClockStyles = (()=>{
   let cur = Store.get('clockStyle', 'bubble'); if(!SHOWN.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
   let preview = null;
   const active = ()=> ST.find(s => s.id === (preview || cur)) || ST[0];
-  /** 8.52: which side a face's wind instrument stands on (−1 the 9 side, 1 the 3 side): always across the dial from the
-      hour hand. When the hand passes 12 or 6 it fades out, moves over, and fades back in. */
-  function acrossFromHour(o, w, dt){
-    const want = ((w.h % 12) + w.m/60)*30 < 180 ? -1 : 1;
-    if(o.side === undefined){ o.side = want; o.f = 1; }
-    if(o.side !== want){ o.f = Math.max(0, o.f - dt/0.8); if(!o.f) o.side = want; }
-    else o.f = Math.min(1, o.f + dt/0.8);
-    if(o.f < 1) Render.mark(20);
-    return o;
-  }
+  /** 9.03: a face's wind instrument stands directly across the dial from the hour hand and travels round with it
+      (it stays upright). Returns the unit vector from the hub to where it stands. */
+  function oppositeHour(w){ const a = (((w.h % 12) + w.m/60)*30 + 180)*DEG; return { x: Math.sin(a), y: -Math.cos(a) }; }
   /** draws the hour marks and hands for any style but Meridian; returns false for Meridian */
   function draw(st){
     const s = active(); if(s.id === 'meridian') return false;
@@ -8267,7 +8329,7 @@ const StylePicker = (()=>{
     i = Math.max(0, ClockStyles.list.findIndex(s => s.id === ClockStyles.current.id));
     wasSide = Side.isOpen(); if(wasSide) Side.close();
     size0 = ClockSize.value; sec0 = Settings.secondHand; auto0 = AutoStyle.on;
-    isOpen = true; el.classList.add('open'); document.body.classList.add('sp-open'); NightDim.hideTip && NightDim.hideTip(); show();
+    isOpen = true; el.classList.add('open'); document.body.classList.add('sp-open'); show();
     stageGeometry(); requestAnimationFrame(()=> stageGeometry());   // (once the bar has its size)
   }
   function close(keep){
@@ -9677,7 +9739,7 @@ const EmPage = (()=>{
     const h = [Math.sin(cam.a*DEG), -Math.cos(cam.a*DEG), 0];
     const sh = mo.shade, ecl = sh.pen > 0;
     const img = MoonPaint(moonAt, Math.min(2*R*dpr, 560), { limb, k, up: sc.south ? Math.PI : 0, libL: Math.atan2(dot3(h, east), dot3(h, near))/DEG, libB: cam.e*sc.hem,
-      es: 0.25, tint: ecl ? eclipseTint([246,244,236], sh, [236,112,62]) : undefined, gain: ecl ? 0.86*(1 - 0.2*sh.pen)*(1 - 0.4*sh.umb) : undefined }, fast ? 2 : 1);
+      polar: true, es: 0.25, tint: ecl ? eclipseTint([246,244,236], sh, [236,112,62]) : undefined, gain: ecl ? 0.86*(1 - 0.2*sh.pen)*(1 - 0.4*sh.umb) : undefined }, fast ? 2 : 1);
     g.fillStyle = '#0b0d12'; g.beginPath(); g.arc(x, y, R, 0, Math.PI*2); g.fill();
     g.drawImage(img, x - R, y - R, 2*R, 2*R);
   }
@@ -9709,7 +9771,13 @@ const EmPage = (()=>{
     }
     const cam = camera(e, a);
     const put = v => { const q = Tracker.project([v[0] - T[0], v[1] - T[1], v[2] - T[2]], e, a, EYE); return { x: at.cx + q.x*k, y: at.cy + q.y*k, p: q.p, depth: q.depth }; };
+    g.save();
+    if(slide > 0.005){ const A = lay.A; g.beginPath();
+      if(lay.land) g.rect(0, 0, Tracker.lerp(lay.W, A.x - 6, slide), lay.H);
+      else { const top = Tracker.lerp(0, A.y + A.s + 5, slide); g.rect(0, top, lay.W, lay.H - top); }
+      g.clip(); }
     glow(cam, at, f);
+    g.restore();
     const ink = (live ? ui.ink(0.22, e) : 0.22*clamp01((u - 0.35)/0.4));
     if(ink > 0.002){ g.strokeStyle = `rgba(255,255,255,${ink.toFixed(3)})`; g.lineWidth = 0.9; g.beginPath();
       for(let i = 0; i <= 120; i++){ const w = i/120*Math.PI*2, q = put([Math.cos(w)*sc.d, Math.sin(w)*sc.d, 0]); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); }
@@ -10361,19 +10429,17 @@ const Settings = (()=>{
    after sunset: the sky and weather drop to 50 % and the dial to 25 %.
    A single tap shows the labels at full brightness; it dims again as they fade.
    Double-tap again to undo. At dawn it brightens gradually (sun −10° → −2°)
-   and switches itself off. The double-tap always works (6.62); setting 'autoDim' (off by default since 7.29; you opt in) also dims it by
+   and switches itself off. The double-tap always works (6.62); setting 'autoDim' (on by default since 9.02) also dims it by
    itself at night after 'autoDimMin' (4) minutes without a touch.
-   A one-time tip offers it the first evening the clock is open after 9 pm;
-   it stays until answered (or the gesture is used).
    ════════════════════════════════════════════════════════════════════ */
 /** 6.31: per-face dimmed brightness (× the 25 % night level), from measuring each face dimmed */
 const DIM_GAIN = {radar: 0.7, gradient: 0.7, meridian: 0.53, station: 0.5, regent: 0.63, pebble: 0.53, bauhaus: 0.72, kanji: 0.53, deco: 0.65, aviator: 0.36, neon: 0.89, neonmod: 0.68, folio: 0.62, minutes: 0.57, candy: 0.59, celestial: 0.93, aurora: 0.74, statement: 0.46, bubble: 0.98, h24: 0.53, h24s: 1.73, h12s: 1.34, led: 1.55, lcd: 0.68, flip: 0.56};
 const NightDim = (()=>{
   const DOUBLE_MS = 350, DOUBLE_PX = 40, FADE_MS = 900, SKY = 0.5, DIAL = 0.25;            // SKY: sky labels' share when dimmed (the sky itself goes to 20 %, see frame)
   // 6.62: the double-tap always works; the setting is now automatic dimming after a few minutes untouched at night
-  let enabled = true, autoOff = false, auto = Store.get('autoDim', false) === true,   /* 7.29: off unless chosen */ autoMin = +Store.get('autoDimMin', 4) || 4, lastTouch = performance.now(), on = false, byAuto = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
+  let enabled = true, autoOff = false, auto = Store.get('autoDim', true) === true,   /* 9.02: on unless switched off */ autoMin = +Store.get('autoDimMin', 4) || 4, lastTouch = performance.now(), on = false, byAuto = false, amt = 0, dawn = 1, last = null, lastStep = 0, d = 0, held = false, hold = 0;
   const night = ()=> State.sun && State.sun.alt < 0;
-  function set(v, auto_ = false){ on = !!v; byAuto = on && auto_; if(on){ UI.sleep(); Tip.hide(true); } }   // 7.29: byAuto — dimmed by the timer, not by a double-tap   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
+  function set(v, auto_ = false){ on = !!v; byAuto = on && auto_; if(on){ UI.sleep(); } }   // 7.29: byAuto — dimmed by the timer, not by a double-tap   // turning it on fades the labels so the dimming shows at once (4.85: and the tip has done its job)
   function tap(e){
     if(!enabled || e.pointerType === 'mouse' && e.button > 0) return;
     const t = performance.now();
@@ -10381,7 +10447,6 @@ const NightDim = (()=>{
       last = null;
       if(on){ if(byAuto) autoOff = true; set(false); }   // 8.38: undimming what the timer dimmed turns auto-dim off for the rest of the night (or the session)
       else if(night()){ autoOff = false; set(true); }      // …and a double-tap to dim returns it to its setting
-      Tip.hide(true);
       return;
     }
     last = { t, x:e.clientX, y:e.clientY };
@@ -10409,42 +10474,7 @@ const NightDim = (()=>{
     const a = amt*amt*(3 - 2*amt);
     hold = held ? Math.min(1, hold + dt/400) : Math.max(0, hold - dt/FADE_MS);   // 5.03: a ringing alarm brightens the clock until it's answered
     d = a*dawn*(1 - UI.t)*(1 - hold);                                  // 4.41: a tap wakes the labels at full brightness; dims again as they fade
-    Tip.check(now);
   }
-  /* ── one-time tip ── */
-  const Tip = (()=>{
-    const el = $('nightTip'); let shown = BENCH || Store.get('nightTip', false) === true, since = 0;   // 7.38: never in the test bench
-    el.innerHTML = '<div>Using it on a nightstand?<br>Double-tap the clock at night to dim it.</div>'
-      + '<div class="ntBtns"><button data-a="ok">Dismiss</button></div>';   // 4.85: one button: the user learns the gesture by doing it
-    function place(){
-      const r = canvas.getBoundingClientRect();
-      const below = L.cy + L.R*1.08, room = r.height - el.offsetHeight - 60;   // under the dial when it fits…
-      el.style.left = ''; el.style.transform = '';
-      if(below <= room){ el.style.top = Math.round(r.top + below) + 'px'; return; }
-      // 5.91: …else beside it (landscape), so it doesn't cover the dial; only over its lower part when there's no room at all
-      const w = el.offsetWidth, side = r.width - (L.cx + L.R) - 16;
-      if(side >= w){ el.style.left = Math.round(r.left + L.cx + L.R + 8 + (side - w)/2) + 'px'; el.style.transform = 'none';
-        el.style.top = Math.round(r.top + L.cy - el.offsetHeight/2) + 'px'; return; }
-      el.style.top = Math.round(r.top + Math.min(room, L.cy + L.R*0.62)) + 'px';
-    }
-    function hide(done){ if(done){ shown = true; Store.set('nightTip', true); } el.classList.remove('open'); }   // 4.85: done even if it hadn't shown yet
-    // pointerup, not click: the first tap on iOS must act (see 4.11)
-    el.addEventListener('pointerup', e => {
-      const b = e.target.closest('button[data-a]'); if(!b || e.button > 0) return; e.preventDefault();
-      hide(true);
-    });
-    return {
-      hide,
-      check(now){
-        if(BENCH || shown || !enabled || el.classList.contains('open')) return;
-        const dh = new Date().getHours(), late = dh >= 21 || dh < 4;   // 5.91: late where the phone is (it went by the shown place's clock)
-        if(!late || !night() || document.visibilityState !== 'visible' || LocPicker.isOpen || KnobMenu.isOpen || StylePicker.isOpen){ since = 0; return; }
-        if(!since){ since = now; return; }
-        if(now - since < 4000) return;                                   // let the clock settle first
-        el.classList.add('open'); place();                               // 4.40: stays until answered
-      }
-    };
-  })();
   return {
     tap, step,
     get enabled(){ return enabled; },
@@ -10466,7 +10496,6 @@ const NightDim = (()=>{
     // every face land at about the same brightness in a dark room (Aviator's white lume was three times LED's)
     get dial(){ const gn = (typeof ClockStyles !== 'undefined' && DIM_GAIN[ClockStyles.shownId]) || 1;
       return (1 - (1 - DIAL*gn)*d)*AutoStyle.fade; },   // (5.68: × the daily style change's cross-fade)
-    hideTip(){ Tip.hide(false); },
     /** 5.03: true while an alarm rings — full brightness; back to dimmed (if it was) once answered */
     hold(v){ held = !!v; },
   };
@@ -11571,7 +11600,7 @@ const KnobMenu = (()=>{
     canvas.addEventListener('pointermove', e => {
       if(!dr || e.pointerId !== dr.id) return;
       const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
-      if(!dr.moved){ if(Math.hypot(dx, dy) <= 10) return; dr.moved = true; Float.dragging = true; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
+      if(!dr.moved){ if(Math.hypot(dx, dy) <= 10) return; dr.moved = true; dr.ux = L.cx - L.homeCx; dr.uy = L.cy - L.homeCy - Float.drift().y; Float.dragging = true; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
       Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
     const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ Float.dragging = false; Float.save(); Render.kick(); } };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); }
@@ -14310,6 +14339,7 @@ function frame(ts){
   AlarmBell.draw(State);                                // 5.03: the alarm bell, lower right
   Timers.draw(State);                                   // 8.59: running timers upper right, stopwatch upper left
   Ink.end();
+  LabelLayer.paint(ctx);
   drawHubPin(State);
   ClockStyles.draw(State);                              // 4.86: hour marks + hands of the chosen style (not Meridian)
   FogWipe.draw(State);                                  // 4.98: fog on the glass, wiped by the second hand
