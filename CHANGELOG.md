@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.11**
+- The splash card now stays 3.5 seconds and fades to black. The welcome card is much shorter, and its button, Choose your clock, opens the clock style picker.
+
 **9.10**
 - A splash card shows for two seconds when Sky Clock opens. On a first launch, and after restoring default settings, a welcome card follows with a few things to try and an Open the clock button.
 
