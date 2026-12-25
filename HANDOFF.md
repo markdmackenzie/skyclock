@@ -8,7 +8,7 @@ Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzi
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 25, noon)
-- **Live (`main`) and sandbox are both 9.08** (new ISS calendar tab, V1 item 25; published Dec 25 at Marco’s request; awaiting his test). He reported 9.01–9.07 look good (Dec 25).
+- **Sandbox is 9.09** (cursor pass, V1 item 6; awaiting Marco’s check). **Live is 9.08**; before 9.09, both were 9.08 (new ISS calendar tab, V1 item 25; published Dec 25 at Marco’s request; awaiting his test). He reported 9.01–9.07 look good (Dec 25).
 - **9.01–9.07:** he reported that everything looks good (Dec 25).
 - **Offered, not requested:** brighten the first view of the Jupiter opening move (overhead, pole half in shadow, looks muted). Callisto is dark and may be hard to see.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
@@ -51,7 +51,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798229771-caee`** (build 9.08). Get the current one from `get_artifact` if unsure.
+- **Latest version id: see `get_artifact`** (build 9.09). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
