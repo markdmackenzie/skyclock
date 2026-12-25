@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.07",
+"items": [
+"Jupiter's moons: the four moons are now sized in true proportion to one another, Ganymede the largest and Europa the smallest."
+]
+},
+{
 "build": "9.06",
 "items": [
 "Jupiter's moons: Jupiter and the four moons are now lit globes with surfaces, seen from whatever angle you tilt to, with the Red Spot where it really is. On a phone they are twice the size. The surfaces are painted likenesses, not spacecraft maps."

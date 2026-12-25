@@ -1193,7 +1193,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.06 · 2026-12-25';
+const BUILD = '9.07 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9597,6 +9597,8 @@ const GalPage = (()=>{
   /* ── where a name may sit beside its moon: 0 right, 1 left, 2 above, 3 below, 4–7 the corners ── */
   const PLACES = 8;
   const moonR = W => Math.max(6.4, W/150);        // a moon's drawn radius, px (before perspective): it grows with the page
+  // 9.07: the moons in true proportion to one another (Ganymede 5,268 km, Callisto 4,821, Io 3,643, Europa 3,122), Ganymede at 1.2
+  const SIZE = Object.fromEntries([['Io', 3643], ['Europa', 3122], ['Ganymede', 5268], ['Callisto', 4821]].map(([n, d]) => [n, 1.2*d/5268]));
   const boost = W => Math.max(1, Math.min(2, 960/W));   // 9.06: on a narrow page Jupiter is drawn up to twice its size too
   function nameBox(q, w, fs, v){
     const r = q.r || 3.2, side = r + 6, over = r + 5 + fs*0.55, cx = r*0.7 + 3, cy = r*0.7 + 10.5;   // clear of the disc, however big
@@ -9609,7 +9611,7 @@ const GalPage = (()=>{
   let plan = null, planKey = '';
   function makePlan(moons){
     const k = kFit(LOOK), jr = Math.max(4.5, k)*boost(lay.W), fs = Tracker.fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`;
-    const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth, r: moonR(lay.W) }; };
+    const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth, r: moonR(lay.W)*SIZE[m.name] }; };
     const list = moons.map(m => ({ n: m.name, ...at(m), w: g.measureText(m.name).width })).map(q => ({ ...q, hidden: q.depth < 0 && Math.hypot(q.x - lay.cx, q.y - lay.cy) < jr*0.97 }));
     const fixed = list.filter(q => !q.hidden).map(q => ({ x: q.x - q.r, y: q.y - q.r, w: 2*q.r, h: 2*q.r })).concat([{ x: lay.cx - jr, y: lay.cy - jr, w: 2*jr, h: 2*jr }]);
     let best = null, bestCost = 1e9; const pick = {};
@@ -9655,7 +9657,7 @@ const GalPage = (()=>{
       for(let j = 0; j <= 120; j++){ const q = at(ring(r, j)); j ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); });
     const world = m => [m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0];
     const jp = at([0, 0, 0]);
-    const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, r: moonR(W)*Math.sqrt(q.p), hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
+    const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, r: moonR(W)*SIZE[m.name]*Math.sqrt(q.p), hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
     // the opening move: a moon and its name arrive together, the name already where it will rest
     const fs0 = W < 500 ? 19 : 21, fs1 = Tracker.fsize(lay);
     // each arrives at the bigger size and eases down to its resting size by the time the camera stops, however late it came
@@ -9670,8 +9672,8 @@ const GalPage = (()=>{
     const mr = moonR(W), toSun = [Math.sin(psi), -Math.cos(psi), 0];
     const dot = q => { const al = live ? 1 : names[q.n] ? clamp01((ms - names[q.n].t)/NAME_IN) : 0; if(!al) return;
       g.globalAlpha = al*(q.m.eclipsed ? 0.3 : 1);
-      if(q.depth >= 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr + mr){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p) + 1.2, 0, Math.PI*2); g.fill(); }
-      BodyArt.draw(g, q.n, q.x, q.y, mr*Math.sqrt(q.p), dpr, { e, a, spin: q.m.u, sun: toSun });   // each keeps one face to Jupiter
+      if(q.depth >= 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr + q.r){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, q.r + 1.2, 0, Math.PI*2); g.fill(); }
+      BodyArt.draw(g, q.n, q.x, q.y, q.r, dpr, { e, a, spin: q.m.u, sun: toSun });   // each keeps one face to Jupiter
       g.globalAlpha = 1; };
     pts.filter(q => q.depth < 0).forEach(dot);
     // Jupiter, a little flattened (as much as this view shows), its Red Spot where it really is
@@ -9684,7 +9686,7 @@ const GalPage = (()=>{
         if(b <= 0 || disc < 0) continue;                                          // the moon is behind, or misses
         const s = b - Math.sqrt(disc), hit = [p[0] - sun[0]*s, p[1] - sun[1]*s, 0];
         if(hit[0]*eye[0] + hit[1]*eye[1] <= 0.05) continue;
-        const q = at([hit[0]*big, hit[1]*big, 0]); g.fillStyle = 'rgba(11,11,14,0.9)'; g.beginPath(); g.arc(q.x, q.y, Math.max(1.2, mr*0.6*Math.min(1, jr/12)), 0, Math.PI*2); g.fill(); } }
+        const q = at([hit[0]*big, hit[1]*big, 0]); g.fillStyle = 'rgba(11,11,14,0.9)'; g.beginPath(); g.arc(q.x, q.y, Math.max(1.2, mr*SIZE[m.name]*0.6*Math.min(1, jr/12)), 0, Math.PI*2); g.fill(); } }
     pts.filter(q => q.depth >= 0).forEach(dot);
     // the opening move's names: all stay up until the camera rests
     g.textBaseline = 'middle'; g.textAlign = 'left';
