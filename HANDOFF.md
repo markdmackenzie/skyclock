@@ -3,12 +3,12 @@
 _Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 25, 2026, about noon Pacific, by the chat that built 8.69–9.07._
 
 ## What this is
-Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **9.07** from `main`.
+Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **9.08** from `main`.
 
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 25, noon)
-- **Live (`main`) and sandbox are both 9.07**, published Dec 25 at Marco’s request; live `version.json` checked. Nothing is half-built.
+- **Live (`main`) and sandbox are both 9.08** (new ISS calendar tab, V1 item 25; published Dec 25 at Marco’s request; awaiting his test). He reported 9.01–9.07 look good (Dec 25).
 - **9.01–9.07 await his device test:** larger invisible tap areas; auto-dim on by default, nightstand tip removed; solid planet/Moon/Sun names; to-dos 93–99 (99: radar targets drift on straight courses); Jupiter's moon names clear their moons; Jupiter and its moons as lit globes with painted surfaces (`BodyArt` in the source, before `GalPage`; not spacecraft maps), twice the size on a phone, moons in true proportion. All checked headless only; speed on a real phone is untested (the maps take about 0.4 s to paint when the page first opens, headless).
 - **Offered, not requested:** brighten the first view of the Jupiter opening move (overhead, pole half in shadow, looks muted). Callisto is dark and may be hard to see.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
@@ -51,7 +51,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: `1798228379-91ed`** (build 9.07). Get the current one from `get_artifact` if unsure.
+- **Latest version id: `1798229771-caee`** (build 9.08). Get the current one from `get_artifact` if unsure.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.

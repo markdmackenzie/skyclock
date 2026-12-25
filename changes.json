@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.08",
+    "items": [
+      "ISS tracker, calendar tab: now one globe with the same tools as the location picker (zoom, search, favorites, current location), and below it the chosen place’s name and next five visible passes. The red dot is the clock’s location; a place you choose gets a yellow dot. The clock does not move."
+    ]
+  },
+  {
     "build": "9.07",
     "items": [
       "Jupiter's moons: the four moons are now sized in true proportion to one another, Ganymede the largest and Europa the smallest."
