@@ -115,7 +115,7 @@ _Pulled in from the wish list, Dec 22:_
 
 19. **Data export** for exact Dec 10 prompt and word counts.
 
-20. **ISS tracker: landscape layout tweak.** Marco wants to adjust it; the changes are not yet defined. (Added Dec 22.)
+20. **ISS tracker: landscape layout tweak.** **Closed Dec 25:** Marco looked and it looks good; no change.
 21. **Tap targets (audit, Dec 22).** Phone-size headless check (390×844, portrait; HTML controls only, not canvas-drawn ones or landscape) against Apple's 44×44 pt guide: close X and heart 32×28; play and full-screen 34×32 or 34×34; test bench chips about 28 tall, toggles 20; alarm day buttons 17 tall; alarm switches 30 tall. Proposal: enlarge the touch area without changing the look, alarm day buttons first; design to-do 46 to 44 pt. **Built in sandbox 9.01 (Dec 23); needs Marco's device test.** The panel drag handle (24 tall) was left alone.
 22. **Offline and failed data (audit, Dec 22, source only).** Weather, About and History show a message. Gap: ISS orbit data falls back to saved or built-in elements with no note found, so passes could be wrong when stale. Small: location search offline says "(online search unavailable here)"; "here" reads oddly. **9.01: the city-search message is reworded.**
     - **Decided (Marco, Dec 22):** yes, when fresh orbit data can't be fetched, the ISS passes list says the times may be off, with a short line showing how old the data is.
