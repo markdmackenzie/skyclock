@@ -1193,7 +1193,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.04 · 2026-12-24';
+const BUILD = '9.05 · 2026-12-24';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9365,7 +9365,7 @@ const Tracker = (()=>{
       const { order, pts, lay, tilt, tc, all, dt, now, text, rgb, lift, dim, box: boxAt, tries } = o;
       let busy = false;
       const fs = fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-      const placed = pts.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([o.body], o.controls);
+      const placed = pts.filter(q => !q.hidden).map(q => { const r = Math.max(4, q.r || 0); return { x: q.x - r, y: q.y - r, w: 2*r, h: 2*r }; }).concat([o.body], o.controls);
       if(tilt > STACK || all <= 0) for(const st of fit.values()) st.up = st.slot = null;
       const edge = tilt > STACK ? null : edgeNames(pts.filter(p => !p.hidden && p.x > 0 && p.x < lay.W && p.y > lay.top && p.y < lay.bot)
         .map(p => ({ n: p.n, x: p.x, y: p.y, w: g.measureText(text(p.n)).width, up: fit.get(p.n)?.up })), lay, fs);
@@ -9485,9 +9485,11 @@ const GalPage = (()=>{
 
   /* ── where a name may sit beside its moon: 0 right, 1 left, 2 above, 3 below, 4–7 the corners ── */
   const PLACES = 8;
+  const moonR = W => Math.max(3.2, W/150);        // a moon's drawn radius, px (before perspective): it grows with the page
   function nameBox(q, w, fs, v){
-    const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : v === 3 ? [q.x - w/2, q.y + 15]
-      : [v === 4 || v === 6 ? q.x + 5 : q.x - 5 - w, v < 6 ? q.y - 13 : q.y + 13];
+    const r = q.r || 3.2, side = r + 6, over = r + 5 + fs*0.55, cx = r*0.7 + 3, cy = r*0.7 + 10.5;   // clear of the disc, however big
+    const [x, y] = v === 0 ? [q.x + side, q.y] : v === 1 ? [q.x - side - w, q.y] : v === 2 ? [q.x - w/2, q.y - over] : v === 3 ? [q.x - w/2, q.y + over]
+      : [v === 4 || v === 6 ? q.x + cx : q.x - cx - w, v < 6 ? q.y - cy : q.y + cy];
     return { x, y: y - fs*0.65, w, h: fs*1.3 }; }
   const order = (q, cx) => { const out = q.x >= cx ? 0 : 1; return [out, 1 - out, 2, 3, out ? 5 : 4, out ? 7 : 6, out ? 4 : 5, out ? 6 : 7]; };
   /** the four names' places, chosen for where the camera comes to rest, so that there they are all clear of each other,
@@ -9495,9 +9497,9 @@ const GalPage = (()=>{
   let plan = null, planKey = '';
   function makePlan(moons){
     const k = kFit(LOOK), jr = Math.max(4.5, k), fs = Tracker.fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`;
-    const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth }; };
+    const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth, r: moonR(lay.W) }; };
     const list = moons.map(m => ({ n: m.name, ...at(m), w: g.measureText(m.name).width })).map(q => ({ ...q, hidden: q.depth < 0 && Math.hypot(q.x - lay.cx, q.y - lay.cy) < jr*0.97 }));
-    const fixed = list.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: lay.cx - jr, y: lay.cy - jr, w: 2*jr, h: 2*jr }]);
+    const fixed = list.filter(q => !q.hidden).map(q => ({ x: q.x - q.r, y: q.y - q.r, w: 2*q.r, h: 2*q.r })).concat([{ x: lay.cx - jr, y: lay.cy - jr, w: 2*jr, h: 2*jr }]);
     let best = null, bestCost = 1e9; const pick = {};
     (function place(i, taken, cost){
       if(cost >= bestCost) return;
@@ -9541,7 +9543,7 @@ const GalPage = (()=>{
       for(let j = 0; j <= 120; j++){ const q = at(ring(r, j)); j ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); });
     const world = m => [m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0];
     const jp = at([0, 0, 0]);
-    const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
+    const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, r: moonR(W)*Math.sqrt(q.p), hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
     // the opening move: a moon and its name arrive together, the name already where it will rest
     const fs0 = W < 500 ? 19 : 21, fs1 = Tracker.fsize(lay);
     // each arrives at the bigger size and eases down to its resting size by the time the camera stops, however late it came
@@ -9553,7 +9555,7 @@ const GalPage = (()=>{
         const w = g.measureText(n).width*fs0/fs1, b = nameBox(q, w, fs0, plan[n]);
         if((q.x < 6 || q.x > W - 6 || q.y < 48 || q.y > H - 6 || b.x < 4 || b.x + b.w > W - 4) && f < 0.97) continue;
         names[n] = { t: ms }; } }
-    const mr = Math.max(3.2, W/150);
+    const mr = moonR(W);
     const dot = q => { const al = live ? 1 : names[q.n] ? clamp01((ms - names[q.n].t)/NAME_IN) : 0; if(!al) return;
       g.globalAlpha = al*(q.m.eclipsed ? 0.3 : 1);
       if(q.depth >= 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr + mr){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p) + 1.2, 0, Math.PI*2); g.fill(); }

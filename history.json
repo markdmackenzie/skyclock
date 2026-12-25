@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.05",
+"items": [
+"Jupiter's moons: on a wide screen the names no longer sit on their moons."
+]
+},
+{
 "build": "9.04",
 "items": [
 "Radar face: the targets now move, each slowly along its own straight course, found a little farther on with every sweep."

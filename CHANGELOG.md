@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-24
 
+**9.05**
+- Jupiter's moons: on a wide screen the names no longer sit on their moons.
+
 **9.04**
 - Radar face: the targets now move, each slowly along its own straight course, found a little farther on with every sweep.
 
