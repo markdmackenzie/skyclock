@@ -9,7 +9,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Where things stand (Dec 25, noon)
 - **Live (`main`) and sandbox are both 9.08** (new ISS calendar tab, V1 item 25; published Dec 25 at Marco’s request; awaiting his test). He reported 9.01–9.07 look good (Dec 25).
-- **9.01–9.07 await his device test:** larger invisible tap areas; auto-dim on by default, nightstand tip removed; solid planet/Moon/Sun names; to-dos 93–99 (99: radar targets drift on straight courses); Jupiter's moon names clear their moons; Jupiter and its moons as lit globes with painted surfaces (`BodyArt` in the source, before `GalPage`; not spacecraft maps), twice the size on a phone, moons in true proportion. All checked headless only; speed on a real phone is untested (the maps take about 0.4 s to paint when the page first opens, headless).
+- **9.01–9.07:** he reported that everything looks good (Dec 25).
 - **Offered, not requested:** brighten the first view of the Jupiter opening move (overhead, pole half in shadow, looks muted). Callisto is dark and may be hard to see.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
 - **He has device-tested at least through 8.68** and has sent notes on later builds. Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
