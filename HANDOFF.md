@@ -1,25 +1,27 @@
 # Sky Clock — Handoff
 
-_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 23, 2026, about 6:50 a.m. Pacific, by the chat that built 8.64–8.68._
+_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 25, 2026, about noon Pacific, by the chat that built 8.69–9.07._
 
 ## What this is
-Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **8.96** from `main` (published Dec 23, about 2:13 p.m., at Marco’s request).
+Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **9.07** from `main`.
 
 Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
-## Where things stand (Dec 23, morning)
-- **Live (`main`): 9.07**, published Dec 25 at Marco’s request. The location picker has no forecast (removed by to-do 20). 9.05–9.07: Jupiter's moon names clear their moons; Jupiter and its moons are lit globes with painted surfaces (`BodyArt`, not spacecraft maps), twice the size on a phone, moons in true proportion to one another; checked headless only. 9.01–9.04 (to-dos 93–99 and the cleanup batch) also await his device test.
-- **Sandbox: 9.07**, same as live.
+## Where things stand (Dec 25, noon)
+- **Live (`main`) and sandbox are both 9.07**, published Dec 25 at Marco’s request; live `version.json` checked. Nothing is half-built.
+- **9.01–9.07 await his device test:** larger invisible tap areas; auto-dim on by default, nightstand tip removed; solid planet/Moon/Sun names; to-dos 93–99 (99: radar targets drift on straight courses); Jupiter's moon names clear their moons; Jupiter and its moons as lit globes with painted surfaces (`BodyArt` in the source, before `GalPage`; not spacecraft maps), twice the size on a phone, moons in true proportion. All checked headless only; speed on a real phone is untested (the maps take about 0.4 s to paint when the page first opens, headless).
+- **Offered, not requested:** brighten the first view of the Jupiter opening move (overhead, pole half in shadow, looks muted). Callisto is dark and may be hard to see.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
-- **Tested by Marco through 8.68** (Dec 23). Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
-- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 ("Primary colours" in the Bauhaus note). Not built: 1, 6, 8, 10, 11, 15, 16, 17, 18, 19, 20 (changes not defined), 21, 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
+- **He has device-tested at least through 8.68** and has sent notes on later builds. Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
+- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 (time-lapse speed and zoom not saved: Marco to say; spelling fixed in 9.01). Not built: 1, 6, 8, 10, 11, 15, 16, 17, 18, 19, 20 (changes not defined), 21, 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
 - **Waiting on Marco:** his testing; ISS passes (calendar) tab ideas. He decided Dec 23: no opening animation for the ISS tracker.
 - **Open uncertainty (8.44):** in portrait the clock sat ~30 pt low on his iPhone. The fix centers on the full screen; cause never confirmed. If still low, add an on-screen readout of `innerHeight`, `clientHeight`, `screen.height`.
 - **Star card diameters (8.49):** some differ from references and 13 need a catalog check; see the end of `V1-NEXT.md`. Proposed, not requested.
 - Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided; includes reintroducing the compass and its interaction model, and pinch to switch clock size).
 
 ## Next work
-- Nothing queued (to-dos 75 and 76 were built in 8.83). Next tracker work is the ISS tracker refactor; needs Marco’s spec.
+- Nothing queued. TODO.md is built through 99; the next number is 100.
+- Waiting on Marco: his device tests; ISS passes tab (define the spec with him before any work).
 - After a publish, remind him of the tests in `TODO.md` ("After publishing"): the Update Now link in Weather, the mixed weather icons, the live weather on clock toggle.
 
 ## Standing rules (Marco's)
@@ -37,13 +39,13 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Build flow (every change)
 1. `git checkout sandbox && git merge main`.
-2. Edit `skyclock-src.html`; bump `const BUILD = '8.xx · date'`.
-3. Add an entry at index 0 of `changes.json` (`{'build':'8.xx','items':[...]}`). Read it first; write with `json.dumps(d, ensure_ascii=False, indent=2)`, no trailing newline. **Never `open('changes.json','w')` before reading it.**
+2. Edit `skyclock-src.html`; bump `const BUILD = '9.xx · date'`.
+3. Add an entry at index 0 of `changes.json` (`{'build':'9.xx','items':[...]}`). Read it first; write with `json.dumps(d, ensure_ascii=False, indent=2)`, no trailing newline. **Never `open('changes.json','w')` before reading it.**
 4. If the clone is shallow, run `git fetch --unshallow` first (history comes from the git log; a shallow clone cuts it short). `python3 strip.py` (regenerates `index.html`, `version.json`, `history.json`, `CHANGELOG.md`, `tools/recent.json`).
 5. **Always** `node --check` every inline `<script>` of `index.html` (regex-extract the script bodies to /tmp/sN.js). A top-level name collision (once `drag`) broke the page; also load it at runtime.
 6. Smoke-test in headless Chrome with Playwright (`/usr/bin/google-chrome`, `--no-sandbox`) against `http://localhost:8765/index.html`. Start the server with `cd /home/claude/skyclock && (setsid nohup python3 -m http.server 8765 >/dev/null 2>&1 &)`; it dies between turns, restart when you see ERR_CONNECTION_REFUSED. In `page.evaluate`, top-level `const` objects (`State`, `L`, `Float`, `IssPage`, `EmPage`, `Location`…) are reachable by name. A fake `State.sun` getter needs a setter too. An expression ending in a function assignment needs `; 0` appended.
 7. Commit on `sandbox` with the trailer `Co-Authored-By: Claude <noreply@anthropic.com>`; `git push origin sandbox`.
-8. Update the sandbox artifact: copy `index.html` to `/home/claude/sandbox-build/index.html`, re-inserting the existing `<meta name="claude:search" ...>` tag (regex it from the old sandbox-build file, or from the live artifact) right after `</title>`; then `publish_files` with the slug below, `base_version` = the latest version id, and `{"as":"index.html","path":"/home/claude/sandbox-build/index.html"}`.
+8. Update the sandbox artifact: copy `index.html` to `/home/claude/sandbox-build/index.html`, re-inserting the existing `<meta name="claude:search" ...>` tag (regex it from the old sandbox-build file, or from the live artifact) right after `</title>`; then `publish_files` with the slug below, `base_version` = the latest version id, and `index.html` and `history.json` from `/home/claude/sandbox-build/` (other files on the page are kept). The minified build string reads `BUILD="9.xx` (double quotes, no spaces): check it before uploading.
 9. `git checkout main`; update `TODO.md` / `V1-NEXT.md` (mark built; add a "Built, waiting" entry with judgment calls); commit, push `main`; `git checkout sandbox && git merge main`. **Never merge sandbox into main.**
 10. **Publishing (only when he asks):** on `main`, `git restore --source=sandbox --staged --worktree .`, commit, push; check the live `version.json`; then merge `main` into `sandbox`.
 
