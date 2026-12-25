@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.12**
+- On a first launch, after choosing a clock, Sky Clock asks whether you would like a new style every day, then opens the clock.
+
 **9.11**
 - The splash card now stays 3.5 seconds and fades to black. The welcome card is much shorter, and its button, Choose your clock, opens the clock style picker.
 

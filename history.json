@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.12",
+"items": [
+"On a first launch, after choosing a clock, Sky Clock asks whether you would like a new style every day, then opens the clock."
+]
+},
+{
 "build": "9.11",
 "items": [
 "The splash card now stays 3.5 seconds and fades to black. The welcome card is much shorter, and its button, Choose your clock, opens the clock style picker."
