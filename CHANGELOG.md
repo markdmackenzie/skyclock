@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.10**
+- A splash card shows for two seconds when Sky Clock opens. On a first launch, and after restoring default settings, a welcome card follows with a few things to try and an Open the clock button.
+
 **9.09**
 - Computer pointer: one set of cursors everywhere. A pointing hand for things you click, an open hand (closed while held) for things you drag or spin, and the same resize arrows on every divider.
 

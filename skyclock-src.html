@@ -1058,9 +1058,54 @@ html.lt #tbEvents{font-size:16.5px}
 #spAll::after{inset:-16px -10px}
 .tcMini .tcPlayM::after,#ipTabs button::after{inset:-6px -2px}
 .lpFavDel::after{inset:-8px}
+/* 9.10: the splash (every load, 2 s) and the first-run welcome: one card, two states */
+#intro{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;color:#f2f2f2;
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px);transition:opacity .45s ease}
+#intro.gone{opacity:0;pointer-events:none}
+#intro.welcome{background:rgba(0,0,0,.45)}
+#inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);min-height:min(38vh,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#intro.welcome #inCard{width:min(100%,400px);min-height:0;justify-content:flex-start}
+#inTop{display:flex;align-items:flex-start;gap:12px}
+#inTop img{width:96px;height:96px;border-radius:22px;flex:none}
+#inName{white-space:nowrap;font-size:28px;font-weight:500;line-height:1.1;letter-spacing:.03em}
+#inCopy{white-space:nowrap;margin-top:6px;font-size:9.5px;font-weight:300;color:rgba(255,255,255,.55);letter-spacing:.03em}
+#inBlurb{font-size:19px;font-weight:300;line-height:1.4;text-wrap:balance}
+#inMore{display:none;font-size:15px;font-weight:300;line-height:1.45}
+#intro.welcome #inMore{display:block}
+#intro.welcome #inBlurb{display:none}
+#inStyles{text-align:center;color:#ffc93c;border:1px solid rgba(255,201,60,.5);border-radius:10px;padding:10px 8px;margin-bottom:12px}
+#inStyles b{display:block;font-size:26px;font-weight:600;letter-spacing:.04em;line-height:1.2}
+#inMore p{margin:0 0 9px}
+#inMore em{font-style:normal;font-weight:500}
+#inGo{display:block;width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#ffc93c;color:#111;font:500 18px Oswald,sans-serif;letter-spacing:.05em}
+@media (orientation:landscape) and (max-height:600px){   /* a short, wide screen: the welcome in two columns */
+  #intro.welcome #inCard{width:min(100%,700px);gap:10px}
+  #intro.welcome #inTop img{width:64px;height:64px;border-radius:15px}
+  #intro.welcome #inMore{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+}
 </style>
 </head>
 <body class="portrait">
+<!-- 9.10: splash and first-run welcome -->
+<div id="intro" role="dialog" aria-label="Sky Clock">
+  <div id="inCard">
+    <div id="inTop"><img alt="" src="data:image/webp;base64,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"><div><div id="inName">Sky Clock</div><div id="inCopy">© 2026–2027 Mark MacKenzie</div></div></div>
+    <div id="inBlurb">A beautiful clock, with a live window onto your sky.</div>
+    <div id="inMore">
+      <div>
+        <p>The sky and weather behind the clock are close to what you’d see out your window right now.</p>
+        <div id="inStyles"><b>24 CLOCK STYLES</b>Explore them all: hold the center of the clock.</div>
+      </div>
+      <div>
+        <p><em>Go somewhere else.</em> Tap the screen, then the place name, to see any sky on Earth.</p>
+        <p><em>Travel through time.</em> In Info + Weather, open the solar system and run it forward or back.</p>
+        <p><em>Wake up, count down.</em> Tap the screen, then the stopwatch at lower right, for alarms and timers.</p>
+        <button id="inGo">Open the clock</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- 7.04: the close icon, drawn once (used by every × button) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="xIco" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol></svg>
 <div id="sbTint"></div>
@@ -1188,7 +1233,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.09 · 2026-12-25';
+const BUILD = '9.10 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -14876,6 +14921,19 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
   Render.start();
   // 4.94: the web font for Deco arrives after the first frames — redraw once it does
   if(document.fonts && document.fonts.load) document.fonts.load('28px "Poiret One"').then(()=>Render.kick(), ()=>{});
+})();
+/* 9.10: the splash, 2 s on every load (a tap ends it sooner). On a first launch, and after Restore default settings (which
+   clears the flag with everything else), the card then stays as a welcome until "Open the clock". Skipped for the
+   reloads the test bench makes itself (window.name). */
+(()=>{
+  const el = $('intro'); let done = false;
+  if(BENCH || /^skyclock-/.test(window.name)){ el.remove(); return; }
+  const out = ()=>{ el.classList.add('gone'); setTimeout(()=> el.remove(), 500); };
+  const next = ()=>{ if(done) return; done = true;
+    if(Store.get('welcomed', false)) out(); else { el.classList.add('welcome'); $('inGo').focus({ preventScroll:true }); } };
+  setTimeout(next, 2000);
+  el.addEventListener('click', ()=>{ if(!done) next(); });
+  $('inGo').addEventListener('click', e => { e.stopPropagation(); Store.set('welcomed', true); out(); });
 })();
 </script>
 </body>

@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.10",
+"items": [
+"A splash card shows for two seconds when Sky Clock opens. On a first launch, and after restoring default settings, a welcome card follows with a few things to try and an Open the clock button."
+]
+},
+{
 "build": "9.09",
 "items": [
 "Computer pointer: one set of cursors everywhere. A pointing hand for things you click, an open hand (closed while held) for things you drag or spin, and the same resize arrows on every divider."
