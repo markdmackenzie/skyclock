@@ -127,9 +127,6 @@ _Pulled in from the wish list, Dec 22:_
 
 25. **ISS tracker passes (calendar) tab: better interaction.** (Marco, Dec 22.) **Define the spec before any work.** Zoom the globe, go to a very specific location (search, favorites and the rest), and drag the list of upcoming times out of the way without closing it, to use the other half of the screen. Possibly other refinements.
 
-    - **BUILT in 9.08 (sandbox, Dec 25); waiting for Marco's test.** His spec: no flat map on this tab; one globe with the location picker's tools (zoom, search, current location, favorites, shared list); the clock's location centered with a red dot he can't move; a chosen place gets a yellow dot; no station or path; below, the place (name, country, flag, coordinates, heart) and next 5 passes or a message; a tip to select another location.
-    - **Judgment calls:** the tab is the location picker itself in a "passes" mode, so choosing a place never moves the clock; a tap on the globe picks the nearest city (as the picker does), no longer any spot on land or sea; titled ISS PASSES; local time and date shown under the name; orbit data more than 3 days old adds a warning (covers item 22 on this tab); the "Under development" banner is gone; the current-location button returns to the clock's location (no new GPS fix); the divider can be dragged and is remembered separately; X closes the whole tracker; reopening the tracker returns to your last other tab.
-
 ## Built, waiting for Marco's device test (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
 - **8.53.** Anemometer drawn at 60% of its size.
