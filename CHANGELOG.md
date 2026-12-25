@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.09**
+- Computer pointer: one set of cursors everywhere. A pointing hand for things you click, an open hand (closed while held) for things you drag or spin, and the same resize arrows on every divider.
+
 **9.08**
 - ISS tracker, calendar tab: now one globe with the same tools as the location picker (zoom, search, favorites, current location), and below it the chosen place’s name and next five visible passes. The red dot is the clock’s location; a place you choose gets a yellow dot. The clock does not move.
 

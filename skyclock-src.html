@@ -122,6 +122,9 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #locPicker.open{display:block}
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
 /* 3.86: place search */
+/* 9.09: one set of cursors — hand: click; open hand, closed while held: drag or spin; resize arrows: dividers */
+.tbUI .tbStrip:active,.spd .spWheel:active,.pWheel:active,input[type=range]:active,#lpFavs.edit .lpFav:active,#stylePick:not(:has(*:hover)):active{cursor:grabbing}
+input[type=range],#lpFavs.edit .lpFav,#stylePick:not(:has(*:hover)){cursor:grab}
 #lpSearchBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
 #lpSearch{position:absolute;z-index:4;display:none;touch-action:auto}
 #lpSearch.open{display:block}
@@ -332,7 +335,6 @@ html.lt .gpCap{font-size:15px}
 html.lt .lpPassT,html.lt .lpPassN{font-size:15px}
 html.lt .lpPassTip{font-size:17px}
 #ipCv{touch-action:none}
-#ipCv.drag{cursor:grab}
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
   background:rgba(12,18,28,0.80);border:1px solid rgba(255,255,255,0.12);border-radius:8px;
   padding:10px 12px;min-width:160px;width:max-content;max-width:min(360px, calc(100vw - 16px));
@@ -373,16 +375,16 @@ html.lt .lpPassTip{font-size:17px}
 #astroPopup .apHdr{padding-right:46px}
 /* Splitter between clock and panel (44 px hit area) */
 #splitGrip{display:none;position:fixed;z-index:11;top:0;bottom:0;width:44px;margin-left:-22px;
-  cursor:ew-resize;touch-action:none;align-items:center;justify-content:center}
+  cursor:col-resize;touch-action:none;align-items:center;justify-content:center}
 #splitGrip::before{content:"";width:3.5px;height:31px;border-radius:2px;
   background:rgba(255,255,255,0.23);box-shadow:0 1px 3px rgba(0,0,0,0.5);transition:background .15s,height .15s}
 #splitGrip.dragging::before,#splitGrip:hover::before{background:rgba(255,255,255,0.45);height:39px}
 body.side-open #splitGrip{display:flex}
-body.portrait #splitGrip{top:auto;bottom:auto;left:50%;right:auto;width:160px;height:44px;margin:-22px 0 0 -80px;cursor:ns-resize}   /* 3.74: centred, so it no longer covers the × */
+body.portrait #splitGrip{top:auto;bottom:auto;left:50%;right:auto;width:160px;height:44px;margin:-22px 0 0 -80px;cursor:row-resize}   /* 3.74: centred, so it no longer covers the × */
 body.portrait #splitGrip::before{width:31px;height:3.5px}
 body.portrait #splitGrip.dragging::before,body.portrait #splitGrip:hover::before{width:39px;height:3.5px}
-body.splitting{cursor:ew-resize;user-select:none;-webkit-user-select:none}
-body.portrait.splitting{cursor:ns-resize}
+body.splitting{cursor:col-resize;user-select:none;-webkit-user-select:none}
+body.portrait.splitting{cursor:row-resize}
 /* 3.74: the header (INFO + ×) stays pinned at the top while the panel scrolls */
 #panelHead{display:flex;align-items:center;justify-content:space-between;
   font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.75);
@@ -538,7 +540,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 .tbUI .tbDTb .tbSl{display:inline-block;white-space:nowrap}   /* 7.61 */
 .tbUI .tbDTb.dtTime{text-align:right;padding-right:0}   /* 8.15: the time sits against its dial on the right (AM/PM to the dial's edge) */
 .tbUI .tbDTb:hover,.tbUI .tbDTb:active{background:rgba(255,255,255,0.08)}
-.tbUI .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:ew-resize}
+.tbUI .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:grab}
 .tbUI .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
 .tbUI .tbCal[hidden]{display:none}
 .tbUI .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
@@ -596,7 +598,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .spd .spN{flex:none;width:30px;padding:0 5px 0 0;justify-content:flex-end;text-align:right;font-size:14px;color:#ffc93c}   /* 8.63: the number's right edge holds */
 .tbUI .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
 .spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 2px}
-.spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:ew-resize;display:block}
+.spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:grab;display:block}
 .spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:left;justify-content:flex-start;font-family:inherit;white-space:nowrap}   /* 8.36: every value menu reads left to right */
@@ -1186,7 +1188,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.08 · 2026-12-25';
+const BUILD = '9.09 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5994,7 +5996,10 @@ const BodyPopup = (()=>{
   canvas.addEventListener('pointermove', e=>{
     if(e.pointerType !== 'mouse' || e.buttons) return;
     const r = canvas.getBoundingClientRect();
-    canvas.style.cursor = (hit(e) || LocGadget.hit(e.clientX - r.left, e.clientY - r.top) || LocGadget.hitLabel(e.clientX - r.left, e.clientY - r.top)) ? 'pointer' : '';
+    const x = e.clientX - r.left, y = e.clientY - r.top, d = ClockStyles.digitalBox;   // 9.09: bell and timers are clickable; the clock can be dragged
+    const tap = hit(e) || LocGadget.hit(x, y) || LocGadget.hitLabel(x, y) || (AlarmBell.hit(x, y) && (Alarms.any || UI.t > 0.3)) || Timers.hit(x, y);
+    const dial = d ? x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h : Math.hypot(x - L.cx, y - L.cy) <= L.R*1.04;
+    canvas.style.cursor = tap ? 'pointer' : dial ? 'grab' : '';
   });
   // Close on a press anywhere outside the overlay and the sky (sky taps handled above)
   // 8.32: a press outside the location picker no longer closes it (its X does)
@@ -9113,7 +9118,7 @@ const IssPage = (()=>{
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(tc.now());   // start from where the views are now
     else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && page.isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-    const was = mode; mode = b.dataset.m; if(mode !== 'passes') Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free');
+    const was = mode; mode = b.dataset.m; if(mode !== 'passes') Store.set('issLock', mode); tabUI(); icons(); cv.style.cursor = '';
     if(mode === 'passes' && was !== 'passes') enterPasses(); else if(mode !== 'passes' && was === 'passes') leavePasses();
     draw(); if(mode !== 'free' && tiltV) level(); });
   /** 9.08: the calendar tab is the location picker in its passes mode, over this page, with these tabs on its divider */
@@ -9218,18 +9223,23 @@ const IssPage = (()=>{
     if(!onGlobe && !(onMap && mode === 'free')) return;                               // 7.09: dragging (turn and tilt) needs the hand; a tap on the globe brings you home
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: freeLon, tv: tiltV, globe: onGlobe, moved: false, per: onGlobe ? 1/(lay.gr*DEG) : 360/lay.mw };
     try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
-  cv.addEventListener('pointermove', e => { if(!drag || e.pointerId !== drag.id) return;
+  /* 9.09: open hand where a drag turns it (the hand tab); pointing hand where a tap on the globe brings you home */
+  const hover = e => { if(!lay) return ''; const onGlobe = Math.hypot(e.clientX - lay.gx, e.clientY - lay.gy) <= lay.gr*1.05,
+      onMap = e.clientX >= lay.mx && e.clientX <= lay.mx + lay.mw && e.clientY >= lay.my && e.clientY <= lay.my + lay.mh;
+    return mode === 'free' ? (onGlobe || onMap ? 'grab' : '') : onGlobe ? 'pointer' : ''; };
+  cv.addEventListener('pointermove', e => { if(!drag){ if(e.pointerType === 'mouse') cv.style.cursor = hover(e); return; } if(e.pointerId !== drag.id) return;
     if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= TAP_SLOP) drag.moved = true;
     if(mode !== 'free') return;
+    if(drag.moved) cv.style.cursor = 'grabbing';
     freeLon = ((drag.lon - (e.clientX - drag.x)*drag.per) % 360 + 540) % 360 - 180;
     if(drag.globe) setTiltV(drag.tv + (e.clientY - drag.y)/(lay.gr*DEG));          // pull down → tilt toward the north (as the picker; with the hand only)
     kick(); });
-  const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
+  const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; cv.style.cursor = hover(e);
     if(e.type === 'pointerup' && d.globe && !d.moved) home(); };
   /** 7.09: a tap on the globe — you back in the middle, the globe level (Earth lock), gliding there */
   function home(){
     if(mode !== 'home' && shown != null) glide = { from: shown, t0: performance.now() };
-    mode = 'home'; Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', false); level(); }
+    mode = 'home'; Store.set('issLock', mode); tabUI(); icons(); cv.style.cursor = 'pointer'; level(); }
   /** ease the globe back to level (0.6 s) */
   function level(){ const tv0 = tiltV, t0 = performance.now();
     const step = ()=>{ const p = Math.min(1, (performance.now() - t0)/600), e = 1 - Math.pow(1 - p, 3);
@@ -9237,7 +9247,7 @@ const IssPage = (()=>{
     requestAnimationFrame(step); }
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   const page = makePage({ el, closeBtn: $('ipClose'), layout, draw: ()=>{ draw(); tc.paint(); }, idleMs: 500, busy: ()=> tc.playing,   // 7.05
-    onOpen: ()=>{ if(mode === 'passes'){ mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home'; leavePasses(); } tabUI(); cv.classList.toggle('drag', mode === 'free'); tc.reset(); }, ready: icons });
+    onOpen: ()=>{ if(mode === 'passes'){ mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home'; leavePasses(); } tabUI(); tc.reset(); }, ready: icons });
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; }, /** test hook */ get shown(){ return shown; } };
 })();
 
@@ -9748,17 +9758,17 @@ const GalPage = (()=>{
     if(gest.key) return;
     if(gest.two){ const y = [...ptrs.values()].reduce((s, p) => s + p.y, 0)/ptrs.size; tiltBy(y - gest.ly); gest.ly = y; wake(); return; }
     if(!gest.moved && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < TAP_SLOP) return;
-    gest.moved = true; tiltBy(e.clientY - gest.ly); gest.ly = e.clientY; wake(); });
+    gest.moved = true; cv.style.cursor = 'grabbing'; tiltBy(e.clientY - gest.ly); gest.ly = e.clientY; wake(); });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
     if(ptrs.size === 0) gest = null; else if(gs && gs.two){ const [p] = [...ptrs.values()]; gest = { x: p.x, y: p.y, ly: p.y, moved: true }; }
-    wake();
+    wake(); if(!ptrs.size) cv.style.cursor = onButton(e.clientX, e.clientY) ? 'pointer' : 'grab';
     if(e.type !== 'pointerup' || !gs || gs.two) return;
     if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
     else if(!gs.moved) ui.showNames(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return;
-    const c = onButton(e.clientX, e.clientY) ? 'pointer' : 'ns-resize'; if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
+    const c = onButton(e.clientX, e.clientY) ? 'pointer' : 'grab'; if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
   cv.addEventListener('wheel', e => { e.preventDefault(); if(!live) skip(); }, { passive: false });
   el.addEventListener('keydown', ()=>{ if(!live) skip(); else wake(); }, true);
   el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);
@@ -9993,12 +10003,12 @@ const EmPage = (()=>{
     wake(); });
   cv.addEventListener('pointermove', e => { const q = ptrs.get(e.pointerId); if(!q || !gest || gest.key || gest.id !== e.pointerId) return;
     if(!gest.moved && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < TAP_SLOP) return;
-    gest.moved = true;
+    gest.moved = true; cv.style.cursor = 'grabbing';
     swing = around(swing - (e.clientX - gest.lx)*0.45); tilt = clampT(tilt + (e.clientY - gest.ly)*0.35);   // drag right: the near side goes right
     gest.lx = e.clientX; gest.ly = e.clientY; wake(); });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
     if(ptrs.size === 0) gest = null;
-    wake();
+    wake(); if(!ptrs.size) cv.style.cursor = onButton(e.clientX, e.clientY) ? 'pointer' : 'grab';
     if(e.type === 'pointerup' && gs && gs.key && !(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -10276,7 +10286,7 @@ const SolPage = (()=>{
     cv.style.cursor = 'grabbing';
     gest.lx = e.clientX; gest.ly = e.clientY; wake(); });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
-    if(ptrs.size === 0){ gest = null; cv.style.cursor = ''; } else if(gs && gs.two) gest = { done: true, moved: true };
+    if(ptrs.size === 0){ gest = null; cv.style.cursor = 'grab'; } else if(gs && gs.two) gest = { done: true, moved: true };
     wake();
     if(e.type !== 'pointerup' || !gs || gs.two || gs.done || gs.map) return;
     if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
@@ -11466,7 +11476,12 @@ const AlarmPage = (()=>{
     cv.setPointerCapture(e.pointerId); digital(); paint(); e.preventDefault();
   });
   cv.addEventListener('pointermove', e => {
-    if(!drag || e.pointerId !== drag.id) return;
+    if(!drag){ if(e.pointerType === 'mouse'){ const p = angleAt(e), r = cv.getBoundingClientRect(),   // 9.09: hand over AM/PM, open hand on the dial
+        x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5, R = 0.5 - 6/r.width,
+        onHand = (Math.abs(wrap180(p.deg - (T % 720)/2)) < 30 && p.rr < 0.7) || (Math.abs(wrap180(p.deg - (T % 60)*6)) < 20 && p.rr < 0.95);
+        cv.style.cursor = !onHand && Math.abs(x) < 0.1 && Math.abs(y - R*0.36) < 0.07 ? 'pointer' : 'grab'; } return; }
+    if(e.pointerId !== drag.id) return;
+    cv.style.cursor = 'grabbing';
     const p = angleAt(e), dd = wrap180(p.deg - drag.last); drag.last = p.deg;
     drag.acc += drag.which === 'h' ? dd*2 : dd/6;             // the hour hand: 2 min per degree; the minute hand: 1/6 min per degree
     const step = Math.trunc(drag.acc); if(step){ drag.acc -= step; T = ((T + step) % 1440 + 1440) % 1440; digital(); }
@@ -11474,7 +11489,7 @@ const AlarmPage = (()=>{
   });
   const up = e => { if(drag && e.pointerId === drag.id){
       if(Math.abs(drag.acc) >= 0.5){ const st = Math.sign(drag.acc); T = ((T + st) % 1440 + 1440) % 1440; digital(); }   // 5.91: round the last part-minute (a one-hour drag landed on :59)
-      drag = null; paint(); } };
+      drag = null; cv.style.cursor = 'grab'; paint(); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   /* digital: tap AM/PM to flip (the hour and minutes: the wheel, below) */
   /* 5.75: the wheel. Tap the hour or the minutes: a short vertical list opens over the digits with the current value
@@ -11724,8 +11739,8 @@ const KnobMenu = (()=>{
       if(!dr || e.pointerId !== dr.id) return;
       const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
       if(!dr.moved){ if(Math.hypot(dx, dy) <= 10) return; dr.moved = true; dr.ux = L.cx - L.homeCx; dr.uy = L.cy - L.homeCy - Float.drift().y; Float.dragging = true; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
-      Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
-    const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ Float.dragging = false; Float.save(); Render.kick(); } };
+      canvas.style.cursor = 'grabbing'; Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
+    const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ canvas.style.cursor = 'grab'; Float.dragging = false; Float.save(); Render.kick(); } };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); }
   // 5.91: the finger that opened the menu (long press) lifts over it, and its click must not pick an item: only a
   // tap that starts on the menu counts

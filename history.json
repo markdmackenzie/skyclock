@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.09",
+"items": [
+"Computer pointer: one set of cursors everywhere. A pointing hand for things you click, an open hand (closed while held) for things you drag or spin, and the same resize arrows on every divider."
+]
+},
+{
 "build": "9.08",
 "items": [
 "ISS tracker, calendar tab: now one globe with the same tools as the location picker (zoom, search, favorites, current location), and below it the chosen place’s name and next five visible passes. The red dot is the clock’s location; a place you choose gets a yellow dot. The clock does not move."
