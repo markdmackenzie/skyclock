@@ -42,7 +42,7 @@ _Pulled in from the wish list, Dec 22:_
 
 8. **Style pass.** One look and one shared component for pop-up menus (the vertical lists, some scrollable), then the other control families. Do it with the UI consistency audit from 7.86 (~70 findings, 19 style rules, 12 decisions; project doc claude/sky-clock-ui-consistency.md). Suggested timing: after the native-app work, before the App Store screenshots. **Needs definition.**
 
-9. **Alarms and time zones.** Alarms already use floating local time (a noon alarm set in Seattle rings at noon in Boston; 5.85). Open: (a) the native app re-schedules dated alarms on app open and on a time-change notification (required for V1, see the release plan); (b) the alarm screen says "Rings at 12:00 PM your phone's time — 3:00 PM in Boston" when the clock shows another zone, plus a line in About; (c) optionally pin an alarm to a city's time. **Needs definition.**
+9. **Alarms and time zones.** Alarms use floating local time (5.85), and the alarm dialog says so (8.59, to-do 48). **Decided Dec 25 (Marco): that is enough; no pinning an alarm to a time zone or city.** Left, with the native app (required for V1, see the release plan): re-schedule dated alarms on app open and on a time-change notification.
 
 10. **About page cleanup, with a Credits section.** **Built 8.97 (Dec 23), approved draft; still to check: license wording and any unlisted source.** Credits fixed and published in 8.98. Still open before any commercial release: Open-Meteo’s free API is non-commercial only. Marco: the art graphics need no credit.
     - A list of everything in the app, each feature with a brief, elegant value line: what's there to check out if you're curious. Not a how-to, no detail.
