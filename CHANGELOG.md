@@ -2,6 +2,11 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-25
+
+**9.06**
+- Jupiter's moons: Jupiter and the four moons are now lit globes with surfaces, seen from whatever angle you tilt to, with the Red Spot where it really is. On a phone they are twice the size. The surfaces are painted likenesses, not spacecraft maps.
+
 ## 2026-12-24
 
 **9.05**
