@@ -1193,7 +1193,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.04 · 2026-12-24';
+const BUILD = '9.07 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9365,7 +9365,7 @@ const Tracker = (()=>{
       const { order, pts, lay, tilt, tc, all, dt, now, text, rgb, lift, dim, box: boxAt, tries } = o;
       let busy = false;
       const fs = fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-      const placed = pts.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([o.body], o.controls);
+      const placed = pts.filter(q => !q.hidden).map(q => { const r = Math.max(4, q.r || 0); return { x: q.x - r, y: q.y - r, w: 2*r, h: 2*r }; }).concat([o.body], o.controls);
       if(tilt > STACK || all <= 0) for(const st of fit.values()) st.up = st.slot = null;
       const edge = tilt > STACK ? null : edgeNames(pts.filter(p => !p.hidden && p.x > 0 && p.x < lay.W && p.y > lay.top && p.y < lay.bot)
         .map(p => ({ n: p.n, x: p.x, y: p.y, w: g.measureText(text(p.n)).width, up: fit.get(p.n)?.up })), lay, fs);
@@ -9416,6 +9416,117 @@ const Tracker = (()=>{
   }
   return { EDGE, smooth, lerp, travel, project, fsize, hitsBox, onPage, ui, labels };
 })();
+/** 9.06: Jupiter and its four big moons as lit globes for the moons tracker. The surfaces are painted here (stand-ins
+    drawn from each body's look, not spacecraft maps), once, as flat maps; a globe is then read off its map at whatever
+    tilt the view has. World frame as in the tracker: x across, y away from the Earth, z north; longitude 0 faces the
+    Earth at u = 0 and grows the way the moons go round. */
+const BodyArt = (()=>{
+  const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v, step = (a, b, x) => { const t = clamp((x - a)/(b - a)); return t*t*(3 - 2*t); };
+  function hash(x, y, z, s){ let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 2147483647) + Math.imul(s, 1442695041)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0)/4294967295; }
+  function noise(x, y, z, s){ const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+    let u = x - i, v = y - j, w = z - k; u = u*u*(3 - 2*u); v = v*v*(3 - 2*v); w = w*w*(3 - 2*w);
+    const l = (a, b, t) => a + (b - a)*t;
+    return l(l(l(hash(i,j,k,s), hash(i+1,j,k,s), u), l(hash(i,j+1,k,s), hash(i+1,j+1,k,s), u), v),
+             l(l(hash(i,j,k+1,s), hash(i+1,j,k+1,s), u), l(hash(i,j+1,k+1,s), hash(i+1,j+1,k+1,s), u), v), w); }
+  function fbm(x, y, z, f, s, n = 5){ let sum = 0, a = 1, tot = 0;
+    for(let o = 0; o < n; o++, f *= 2){ sum += a*noise(x*f, y*f, z*f, s + o); tot += a; a *= 0.55; } return sum/tot; }
+  const mix = (c, col, m) => { m = clamp(m); if(m) for(let i = 0; i < 3; i++) c[i] += (col[i] - c[i])*m; };
+  /** fixed "random" spots on a globe */
+  function spots(seed, n, lo, hi){ let k = 0; const r = ()=> hash(seed, k++, 7, 99), out = [];
+    for(let i = 0; i < n; i++){ const z = r()*2 - 1, q = r()*Math.PI*2, h = Math.sqrt(1 - z*z); out.push([h*Math.cos(q), h*Math.sin(q), z, lo + (hi - lo)*r()]); }
+    return out; }
+  function dab(c, x, y, z, list, col, strength){ for(const [a, b, d, r] of list){ const q = (x-a)*(x-a) + (y-b)*(y-b) + (z-d)*(z-d); if(q >= r*r) continue;
+    mix(c, col, strength*(1 - step(r*0.4, r, Math.sqrt(q)))); } }
+  const BELTS = [[-90,128,112,100],[-55,156,138,118],[-42,196,178,152],[-34,166,138,112],[-27,218,204,178],[-18,174,128,92],[-12,202,164,126],[-6,236,224,198],
+    [3,228,208,176],[8,222,194,156],[13,166,112,78],[19,188,142,104],[24,230,214,186],[32,184,156,128],[40,204,186,160],[55,150,134,118],[90,122,110,102]];
+  let io = null, eu = null, ga = null, ca = null;
+  /* each painter: a point (x, y, z) on the unit globe (z north), its latitude and longitude in degrees → a color */
+  const PAINT = {
+    Jupiter(x, y, z, lat, lon){
+      const la = lat + (fbm(x, y, z*3, 3, 11) - 0.5)*9 + (fbm(x, y, z*5, 9, 12, 4) - 0.5)*4;
+      let i = 1; while(i < BELTS.length - 1 && BELTS[i][0] < la) i++;
+      const p = BELTS[i-1], q = BELTS[i], t = clamp((la - p[0])/(q[0] - p[0])), shade = 0.92 + 0.16*fbm(x, y, z*6, 7, 13, 4);
+      const c = [1, 2, 3].map(j => (p[j] + (q[j] - p[j])*t)*shade);
+      const polar = step(52, 72, Math.abs(la));
+      if(polar){ mix(c, [138,136,142], polar*0.5); mix(c, [170,160,150], polar*step(0.52, 0.7, fbm(x, y, z, 6, 14))*0.8); mix(c, [74,76,88], polar*step(0.52, 0.68, fbm(x, y, z, 8, 15))*0.8); }
+      // the Red Spot, centred on longitude 0 of this map
+      if(Math.abs(lat + 21) < 22 && Math.abs(lon) < 40){ const d = Math.hypot(lon/13, (lat + 21)/7.5) + (fbm(x, y, z, 9, 16, 4) - 0.5)*0.7;
+        mix(c, [228,208,182], (1 - step(0.9, 1.7, d))*0.7); mix(c, [188,108,76], (1 - step(0.45, 1.15, d))*0.85); }
+      return c; },
+    Io(x, y, z){
+      io = io || { pale: spots(23, 14, 0.14, 0.3), dark: spots(24, 42, 0.04, 0.12) };
+      const c = [226,196,92];
+      mix(c, [244,226,150], step(0.48, 0.66, fbm(x, y, z, 2.4, 21))); mix(c, [190,128,52], step(0.52, 0.68, fbm(x, y, z, 3.1, 22))); mix(c, [150,128,70], step(0.45, 0.9, Math.abs(z)));
+      dab(c, x, y, z, io.pale, [240,236,200], 0.7);
+      const ring = Math.hypot(x + 0.34, y + 0.91, z + 0.24); mix(c, [186,82,40], Math.exp(-(((ring - 0.34)/0.055)**2))*0.85);
+      dab(c, x, y, z, io.dark, [62,40,24], 0.9);
+      return c; },
+    Europa(x, y, z){
+      eu = eu || spots(33, 34, -0.5, 0.5).map((v, i) => [v, 0.008 + 0.02*hash(33, i, 1, 5)]);
+      const c = [216,208,188]; mix(c, [176,148,122], step(0.47, 0.68, fbm(x, y, z, 2, 31)));
+      const qx = x + (fbm(x, y, z, 3, 34, 4) - 0.5)*0.35, qy = y + (fbm(x, y, z, 3, 35, 4) - 0.5)*0.35, qz = z + (fbm(x, y, z, 3, 36, 4) - 0.5)*0.35;
+      eu.forEach(([[a, b, d, off], w], i) => { const far = Math.abs(qx*a + qy*b + qz*d - off); if(far >= w*1.6) return;
+        mix(c, [146,92,62], (1 - step(w*0.4, w*1.6, far))*step(0.4, 0.6, fbm(x, y, z, 2.2, 40 + i, 2))*0.9); });
+      return c; },
+    Ganymede(x, y, z){
+      ga = ga || spots(54, 45, 0.03, 0.11);
+      const c = [166,154,136];
+      mix(c, [102,90,76], step(0.49, 0.56, fbm(x, y, z, 1.7, 51))); mix(c, [190,184,170], step(0.55, 0.68, fbm(x, y, z, 4, 52))); mix(c, [216,214,208], step(0.62, 0.85, Math.abs(z)));
+      const s = 0.86 + 0.28*fbm(x, y, z, 9, 53, 4); c[0] *= s; c[1] *= s; c[2] *= s;
+      dab(c, x, y, z, ga, [232,230,224], 0.85);
+      return c; },
+    Callisto(x, y, z){
+      ca = ca || { small: spots(63, 210, 0.02, 0.065), big: spots(64, 7, 0.1, 0.2) };
+      const c = [98,90,80]; mix(c, [72,66,60], step(0.45, 0.65, fbm(x, y, z, 2.6, 61)));
+      const s = 0.85 + 0.3*fbm(x, y, z, 10, 62, 4); c[0] *= s; c[1] *= s; c[2] *= s;
+      dab(c, x, y, z, ca.small, [208,204,194], 0.85); dab(c, x, y, z, ca.big, [156,148,134], 0.7);
+      return c; }
+  };
+  const maps = {};
+  function map(name){
+    if(maps[name]) return maps[name];
+    const W = name === 'Jupiter' ? 384 : 256, H = W/2, d = new Uint8ClampedArray(W*H*3), paint = PAINT[name];
+    for(let j = 0; j < H; j++){ const lat = 90 - (j + 0.5)*180/H, z = Math.sin(lat*DEG), h = Math.cos(lat*DEG);
+      for(let i = 0; i < W; i++){ const lon = (i + 0.5)*360/W - 180, c = paint(h*Math.sin(lon*DEG), -h*Math.cos(lon*DEG), z, lat, lon), o = (j*W + i)*3;
+        d[o] = c[0]; d[o+1] = c[1]; d[o+2] = c[2]; } }
+    return maps[name] = { W, H, d };
+  }
+  /** a globe of radius r (canvas px; squashed to r·flat top to bottom), seen from e° above the moons' plane, a° round;
+      spin: the body's own longitude 0, degrees; sun: unit vector toward it, world frame. One canvas is kept per name. */
+  const kept = {};
+  function globe(name, r, flat, e, a, spin, sun){
+    const over = r < 40 ? 3 : 1, R = Math.round(r*over*2)/2, key = [R, flat.toFixed(3), Math.round(e*2), Math.round(a*2), Math.round(spin), Math.round(sun[0]*60), Math.round(sun[1]*60)].join();
+    const have = kept[name] || (kept[name] = { cv: document.createElement('canvas'), key: '' });
+    if(have.key !== key){
+      const n = 2*Math.ceil(R) + 2, m = map(name), img = new ImageData(n, n), out = img.data;
+      const se = Math.sin(e*DEG), ce = Math.cos(e*DEG), sa = Math.sin(a*DEG), ca_ = Math.cos(a*DEG), turn = spin/360;
+      for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){
+        const nx = (i + 0.5 - n/2)/R, ny = -(j + 0.5 - n/2)/(R*flat), q = nx*nx + ny*ny, cover = (1 - Math.sqrt(q))*R*flat + 0.5;
+        if(cover <= 0) continue;
+        const s = q > 1 ? 1/Math.sqrt(q) : 1, x = nx*s, y = ny*s, z = Math.sqrt(Math.max(0, 1 - x*x - y*y));
+        // the camera's right, up and toward-you directions, in the world
+        const wx = x*ca_ - y*sa*se + z*sa*ce, wy = x*sa + y*ca_*se - z*ca_*ce, wz = y*ce + z*se;
+        let u = Math.atan2(wx, -wy)/(2*Math.PI) - turn + 0.5; u = (u - Math.floor(u))*m.W - 0.5;
+        let v = (0.5 - Math.asin(Math.max(-1, Math.min(1, wz)))/Math.PI)*m.H - 0.5; v = v < 0 ? 0 : v > m.H - 1 ? m.H - 1 : v;
+        const i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0, l = (i0 + m.W) % m.W, rt = (i0 + 1) % m.W, j1 = Math.min(m.H - 1, j0 + 1);
+        const A = (j0*m.W + l)*3, B = (j0*m.W + rt)*3, C = (j1*m.W + l)*3, D = (j1*m.W + rt)*3;
+        const mu = clamp((wx*sun[0] + wy*sun[1] + wz*sun[2] + 0.22)/1.22), lit = (0.30 + 0.78*Math.pow(mu, 1.1))*(0.55 + 0.45*Math.sqrt(z)), o = (j*n + i)*4;
+        for(let c = 0; c < 3; c++) out[o+c] = lit*((m.d[A+c]*(1-fu) + m.d[B+c]*fu)*(1-fv) + (m.d[C+c]*(1-fu) + m.d[D+c]*fu)*fv);
+        out[o+3] = 255*Math.min(1, cover);
+      }
+      have.cv.width = have.cv.height = n; have.cv.getContext('2d').putImageData(img, 0, 0); have.key = key; have.R = R;
+    }
+    return have;
+  }
+  /** draw it centred at (x, y) with radius r in the page's px */
+  function draw(g, name, x, y, r, dpr, o){
+    const s = globe(name, r*dpr, o.flat || 1, o.e, o.a, o.spin, o.sun), size = s.cv.width*r/s.R;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(s.cv, x - size/2, y - size/2, size, size);
+  }
+  return { draw, /** paint the maps ahead of time */ ready(){ Object.keys(PAINT).forEach(map); } };
+})();
 const GalPage = (()=>{
   const el = $('galPage'), cv = $('gpCv'), g = cv.getContext('2d');
   const COL = AstroPanel.MOON_COL;   // 7.03: one table
@@ -9464,7 +9575,7 @@ const GalPage = (()=>{
 
   /* ── the opening move, and after it ── */
   const END = HOLD + MOVE;
-  function play(){ t0 = performance.now(); names = {}; plan = null; fit.clear(); live = false; tilt = LOOK; anim = null; ui.reset(); tc.el.style.visibility = 'hidden'; kick(); }
+  function play(){ BodyArt.ready(); t0 = performance.now(); names = {}; plan = null; fit.clear(); live = false; tilt = LOOK; anim = null; ui.reset(); tc.el.style.visibility = 'hidden'; kick(); }
   function land(wait){ if(live) return; live = true; ui.land(wait); }
   function skip(){ if(live) return; t0 = performance.now() - END - 60000; names = {}; seed(); ui.tapNow(); land(0); }
 
@@ -9485,19 +9596,24 @@ const GalPage = (()=>{
 
   /* ── where a name may sit beside its moon: 0 right, 1 left, 2 above, 3 below, 4–7 the corners ── */
   const PLACES = 8;
+  const moonR = W => Math.max(6.4, W/150);        // a moon's drawn radius, px (before perspective): it grows with the page
+  // 9.07: the moons in true proportion to one another (Ganymede 5,268 km, Callisto 4,821, Io 3,643, Europa 3,122), Ganymede at 1.2
+  const SIZE = Object.fromEntries([['Io', 3643], ['Europa', 3122], ['Ganymede', 5268], ['Callisto', 4821]].map(([n, d]) => [n, 1.2*d/5268]));
+  const boost = W => Math.max(1, Math.min(2, 960/W));   // 9.06: on a narrow page Jupiter is drawn up to twice its size too
   function nameBox(q, w, fs, v){
-    const [x, y] = v === 0 ? [q.x + 9, q.y] : v === 1 ? [q.x - 9 - w, q.y] : v === 2 ? [q.x - w/2, q.y - 15] : v === 3 ? [q.x - w/2, q.y + 15]
-      : [v === 4 || v === 6 ? q.x + 5 : q.x - 5 - w, v < 6 ? q.y - 13 : q.y + 13];
+    const r = q.r || 3.2, side = r + 6, over = r + 5 + fs*0.55, cx = r*0.7 + 3, cy = r*0.7 + 10.5;   // clear of the disc, however big
+    const [x, y] = v === 0 ? [q.x + side, q.y] : v === 1 ? [q.x - side - w, q.y] : v === 2 ? [q.x - w/2, q.y - over] : v === 3 ? [q.x - w/2, q.y + over]
+      : [v === 4 || v === 6 ? q.x + cx : q.x - cx - w, v < 6 ? q.y - cy : q.y + cy];
     return { x, y: y - fs*0.65, w, h: fs*1.3 }; }
   const order = (q, cx) => { const out = q.x >= cx ? 0 : 1; return [out, 1 - out, 2, 3, out ? 5 : 4, out ? 7 : 6, out ? 4 : 5, out ? 6 : 7]; };
   /** the four names' places, chosen for where the camera comes to rest, so that there they are all clear of each other,
       the moons and Jupiter (every combination is tried; the nearest to "outward" wins) */
   let plan = null, planKey = '';
   function makePlan(moons){
-    const k = kFit(LOOK), jr = Math.max(4.5, k), fs = Tracker.fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`;
-    const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth }; };
+    const k = kFit(LOOK), jr = Math.max(4.5, k)*boost(lay.W), fs = Tracker.fsize(lay); g.font = `300 ${fs}px Oswald, sans-serif`;
+    const at = m => { const q = project([m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0], LOOK, 0); return { x: lay.cx + q.x*k, y: lay.cy + q.y*k, depth: q.depth, r: moonR(lay.W)*SIZE[m.name] }; };
     const list = moons.map(m => ({ n: m.name, ...at(m), w: g.measureText(m.name).width })).map(q => ({ ...q, hidden: q.depth < 0 && Math.hypot(q.x - lay.cx, q.y - lay.cy) < jr*0.97 }));
-    const fixed = list.filter(q => !q.hidden).map(q => ({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 })).concat([{ x: lay.cx - jr, y: lay.cy - jr, w: 2*jr, h: 2*jr }]);
+    const fixed = list.filter(q => !q.hidden).map(q => ({ x: q.x - q.r, y: q.y - q.r, w: 2*q.r, h: 2*q.r })).concat([{ x: lay.cx - jr, y: lay.cy - jr, w: 2*jr, h: 2*jr }]);
     let best = null, bestCost = 1e9; const pick = {};
     (function place(i, taken, cost){
       if(cost >= bestCost) return;
@@ -9525,7 +9641,7 @@ const GalPage = (()=>{
     const k = live ? kFit(e) : k0*Math.pow(kFit(LOOK)/k0, f);   // a steady ratio: each orbit gets its moment
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const at = v => { const q = project(v, e, a); return { x: cx + q.x*k, y: cy + q.y*k, p: q.p, depth: q.depth }; };
-    const jr = Math.max(4.5, k);
+    const big = Tracker.lerp(1, boost(W), f), jr = Math.max(4.5, k)*big;   // (the close-up it opens on stays its own size)
     glow(e);
     // the controls' level first: the orbits follow it
     if(ui.step(now, dt, live, ptrs.size > 0 || anim, ptrs.size > 0 || tc.el.classList.contains('open') || anim)) busyUI = true;
@@ -9534,14 +9650,14 @@ const GalPage = (()=>{
     const seen = MOONS.map((n, i) => live ? 1 : Math.max(clamp01((half/k/ORBIT[i] - 0.7)/0.35), names[n] ? clamp01((ms - names[n].t)/400) : 0));
     // Jupiter's shadow on the moons' plane, away from the Sun
     { const sx = Math.sin(psi), sy = -Math.cos(psi), px = -sy, py = sx;
-      const pts = [[px, py], [px - sx*R, py - sy*R], [-px - sx*R, -py - sy*R], [-px, -py]].map(p => at([p[0], p[1], 0]));
+      const pts = [[px*big, py*big], [px*big - sx*R, py*big - sy*R], [-px*big - sx*R, -py*big - sy*R], [-px*big, -py*big]].map(p => at([p[0], p[1], 0]));
       g.fillStyle = 'rgba(0,0,0,0.38)'; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); g.fill(); }
     g.lineWidth = 0.8;
     ORBIT.forEach((r, i) => { if(!seen[i]) return; g.strokeStyle = `rgba(255,255,255,${(ink*seen[i]).toFixed(3)})`; g.beginPath();
       for(let j = 0; j <= 120; j++){ const q = at(ring(r, j)); j ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); });
     const world = m => [m.r*Math.sin(m.u*DEG), -m.r*Math.cos(m.u*DEG), 0];
     const jp = at([0, 0, 0]);
-    const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
+    const pts = moons.map(m => { const q = at(world(m)); return { n: m.name, m, ...q, r: moonR(W)*SIZE[m.name]*Math.sqrt(q.p), hidden: q.depth < 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr*0.97 }; }).sort((p, q) => p.depth - q.depth);
     // the opening move: a moon and its name arrive together, the name already where it will rest
     const fs0 = W < 500 ? 19 : 21, fs1 = Tracker.fsize(lay);
     // each arrives at the bigger size and eases down to its resting size by the time the camera stops, however late it came
@@ -9553,15 +9669,16 @@ const GalPage = (()=>{
         const w = g.measureText(n).width*fs0/fs1, b = nameBox(q, w, fs0, plan[n]);
         if((q.x < 6 || q.x > W - 6 || q.y < 48 || q.y > H - 6 || b.x < 4 || b.x + b.w > W - 4) && f < 0.97) continue;
         names[n] = { t: ms }; } }
-    const mr = Math.max(3.2, W/150);
+    const mr = moonR(W), toSun = [Math.sin(psi), -Math.cos(psi), 0];
     const dot = q => { const al = live ? 1 : names[q.n] ? clamp01((ms - names[q.n].t)/NAME_IN) : 0; if(!al) return;
       g.globalAlpha = al*(q.m.eclipsed ? 0.3 : 1);
-      if(q.depth >= 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr + mr){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p) + 1.2, 0, Math.PI*2); g.fill(); }
-      g.fillStyle = COL[q.n]; g.beginPath(); g.arc(q.x, q.y, mr*Math.sqrt(q.p), 0, Math.PI*2); g.fill(); g.globalAlpha = 1; };
+      if(q.depth >= 0 && Math.hypot(q.x - jp.x, q.y - jp.y) < jr + q.r){ g.fillStyle = 'rgba(60,40,25,0.55)'; g.beginPath(); g.arc(q.x, q.y, q.r + 1.2, 0, Math.PI*2); g.fill(); }
+      BodyArt.draw(g, q.n, q.x, q.y, q.r, dpr, { e, a, spin: q.m.u, sun: toSun });   // each keeps one face to Jupiter
+      g.globalAlpha = 1; };
     pts.filter(q => q.depth < 0).forEach(dot);
-    // Jupiter: one solid color, a little flattened (as much as this view shows)
-    { const flat = Math.hypot(Math.sin(e*DEG), 0.935*Math.cos(e*DEG));
-      g.fillStyle = 'rgb(214,178,128)'; g.beginPath(); g.ellipse(jp.x, jp.y, jr, jr*flat, 0, 0, Math.PI*2); g.fill(); }
+    // Jupiter, a little flattened (as much as this view shows), its Red Spot where it really is
+    { const flat = Math.hypot(Math.sin(e*DEG), 0.935*Math.cos(e*DEG)), spot = GRS.at(t);
+      BodyArt.draw(g, 'Jupiter', jp.x, jp.y, jr, dpr, { flat, e, a, spin: Math.atan2(-spot.s, spot.c)/DEG, sun: toSun }); }
     // the moons' shadows on the cloud tops
     { const sun = [Math.sin(psi), -Math.cos(psi), 0], se = Math.sin(e*DEG), ce = Math.cos(e*DEG);
       const eye = [ce*Math.sin(a*DEG), -ce*Math.cos(a*DEG), se];                    // toward the camera, in world terms
@@ -9569,7 +9686,7 @@ const GalPage = (()=>{
         if(b <= 0 || disc < 0) continue;                                          // the moon is behind, or misses
         const s = b - Math.sqrt(disc), hit = [p[0] - sun[0]*s, p[1] - sun[1]*s, 0];
         if(hit[0]*eye[0] + hit[1]*eye[1] <= 0.05) continue;
-        const q = at(hit); g.fillStyle = 'rgba(11,11,14,0.9)'; g.beginPath(); g.arc(q.x, q.y, Math.max(1.2, mr*0.6*Math.min(1, jr/12)), 0, Math.PI*2); g.fill(); } }
+        const q = at([hit[0]*big, hit[1]*big, 0]); g.fillStyle = 'rgba(11,11,14,0.9)'; g.beginPath(); g.arc(q.x, q.y, Math.max(1.2, mr*SIZE[m.name]*0.6*Math.min(1, jr/12)), 0, Math.PI*2); g.fill(); } }
     pts.filter(q => q.depth >= 0).forEach(dot);
     // the opening move's names: all stay up until the camera rests
     g.textBaseline = 'middle'; g.textAlign = 'left';
