@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.13",
+    "items": [
+      "The welcome card now leads with one line, a live view of the sky behind a beautiful clock."
+    ]
+  },
+  {
     "build": "9.12",
     "items": [
       "On a first launch, after choosing a clock, Sky Clock asks whether you would like a new style every day, then opens the clock."

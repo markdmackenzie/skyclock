@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.13**
+- The welcome card now leads with one line, a live view of the sky behind a beautiful clock.
+
 **9.12**
 - On a first launch, after choosing a clock, Sky Clock asks whether you would like a new style every day, then opens the clock.
 
