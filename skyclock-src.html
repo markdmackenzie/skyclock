@@ -319,24 +319,18 @@ html.lt .gpCap{font-size:15px}
 #ipTabs button.on{background:transparent;box-shadow:inset 0 0 0 1.25px #ffc93c;color:rgba(255,255,255,0.92)}
 #ipTabs canvas{width:23px;height:23px;display:block;color:rgba(255,225,140,0.95)}
 #ipTabs svg{width:17px;height:18px}
-#ipHint{position:absolute;z-index:2;transform:translate(-50%,-50%);width:max-content;box-sizing:border-box;text-align:center;text-wrap:balance;
-  font:300 18px/1.4 Oswald,sans-serif;letter-spacing:.05em;color:#fff;padding:12px 18px;border-radius:12px;
-  background:rgba(12,18,28,0.86);border:1px solid rgba(255,255,255,0.18);opacity:0;pointer-events:none;transition:opacity .6s}
-#ipHint.on{opacity:1}
-/* 8.46: the Passes tab's list: the card of the sky-object overlay, at the top or the bottom (whichever is away from the dot) */
-#ipPass{display:none;position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 16px));box-sizing:border-box;
-  background:rgba(12,18,28,0.88);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px 12px;box-shadow:0 4px 24px rgba(0,0,0,0.7);
-  font:300 12px Oswald,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,0.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#ipPass.open{display:block}
-#ipPass .apX{top:9px;right:9px}
-#ipPass .ipT{font-size:17px;color:#fff;padding-right:36px}
-#ipPass .ipS{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px}
-#ipPass .apList td{font-size:12px}
-#ipPass .ipN{font-size:11px;color:rgba(255,255,255,0.55);margin-top:8px}
-/* 8.67: the calendar tab isn't right yet: say so (it still works as before; taps pass through the banner) */
-#ipDev{display:none;position:absolute;z-index:2;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;
-  padding:5px 12px;border-radius:6px;background:#ffc93c;color:#111;font:500 12px Oswald,sans-serif;letter-spacing:.14em;box-shadow:0 2px 10px rgba(0,0,0,0.6)}
-#ipDev.on{display:block}
+/* 9.08: the calendar tab — the location picker over the tracker, the tracker's tabs on its divider */
+#locPicker.passes{z-index:37}
+#locPicker #ipTabs{z-index:5}
+.lpPassT{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.09);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,201,60,0.85)}
+#lpCity .lpA > .apList{margin-top:4px}
+.lpPassN{font-size:11px;color:rgba(255,255,255,0.55);margin-top:6px}
+.lpPassN.lpOld{color:#ffc93c}
+.lpPassTip{font-size:12px;color:rgba(255,255,255,0.75);margin-top:10px}
+#locPicker.passes.lpPortrait #lpPin{padding-top:24px}
+#locPicker.passes:not(.lpPortrait) #lpPin,#locPicker.passes:not(.lpPortrait) #lpScroll{padding-left:30px}   /* clear of the tabs on the divider */
+html.lt .lpPassT,html.lt .lpPassN{font-size:15px}
+html.lt .lpPassTip{font-size:17px}
 #ipCv{touch-action:none}
 #ipCv.drag{cursor:grab}
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
@@ -648,7 +642,6 @@ body.bench-day #tbFsBar .tcReset:active,body.bench-day #tbFsBar .tcPlayM:active,
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
-body.landscape #ipDev{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
 body.landscape #testBar{left:auto;right:var(--sideW,0px);top:0;bottom:0;width:var(--benchFullW,340px);overflow-y:auto;overscroll-behavior:contain;
   padding:calc(8px + var(--sat)) var(--benchPR,12px) calc(10px + var(--sab)) 12px;border-top:none;border-left:1px solid var(--line);background:rgba(0,0,0,0.62)}
 body.landscape #tbExit.apX{position:static;flex:none}   /* in the header row (no room kept for it) */
@@ -1139,7 +1132,7 @@ html.lt #tbEvents{font-size:16.5px}
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead">SOLAR SYSTEM<span class="ssNts">(NOT TO SCALE)</span><button id="ssClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="ssCv"></canvas></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead">EARTH AND MOON<span class="ssNts">(NOT TO SCALE)</span><button id="emClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead">JUPITER’S MOONS<span class="ssNts">(NOT TO SCALE)</span><button id="gpClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div><canvas id="gpCv"></canvas></div>
-<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipDev">UNDER DEVELOPMENT</div><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHint" aria-live="polite">Tap a location to see a list of upcoming ISS passes.</div><div id="ipPass" role="dialog" aria-label="Upcoming ISS passes"><button id="ipPassX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button><div id="ipPassBody"></div></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHead">INTERNATIONAL SPACE STATION<button id="ipClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
@@ -1193,7 +1186,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.07 · 2026-12-25';
+const BUILD = '9.08 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -6163,6 +6156,11 @@ const LocPicker = (()=>{
     notchHeld = held; dirty = true;
   }
   let interacting = false, tween = null, inertia = null;
+  /* 9.08: the ISS tracker's calendar tab is this same picker in 'passes' mode (pm = { onExit, tabs }): choosing a place
+     doesn't move the clock, the red dot stays on the clock's location, a chosen place gets a yellow dot, and the details
+     are that place's next ISS passes. */
+  let pm = null;
+  const isHere = c => { const h = Location.get(); return !!c && c.lat.toFixed(2) === h.lat.toFixed(2) && c.lon.toFixed(2) === h.lon.toFixed(2); };
   let sel = null, changed = false, showCities = false, hits = {}, shown = [], coastLines = null, stateLines = null;
   const ptrs = new Map(); let drag = null, pinch = null, wasPinch = false, vel = { t:0, lon:0, lat:0, pt:0, plon:0, plat:0 };
   const regionName = cc => regionNameOf(cc);                // 7.01: one copy
@@ -6171,8 +6169,9 @@ const LocPicker = (()=>{
   function layout(){
     const c = canvas.getBoundingClientRect();
     let x0 = c.left, y0 = c.top, x1 = c.left + L.w, y1 = c.top + L.horizonY;
+    if(pm){ x0 = y0 = 0; x1 = pageW(); y1 = pageH(); }         // 9.08: a full page, like the tracker under it
     // 4.18: with the info panel open (beside or below the clock), cover it too
-    if(!document.body.classList.contains('side-closed')){
+    if(!pm && !document.body.classList.contains('side-closed')){
       const p = $('panel').getBoundingClientRect();
       if(p.width > 0 && p.height > 0){ x0 = Math.min(x0, p.left); y0 = Math.min(y0, p.top); x1 = Math.max(x1, p.right); y1 = Math.max(y1, p.bottom); }
     }
@@ -6211,7 +6210,7 @@ const LocPicker = (()=>{
     if(!force && key === fitKey) return; fitKey = key;
     // 4.76: the globe gets 60 % (drag the divider: 40–80 %), the details the rest, in one column (scrolls when it needs more)
     below = H > W; el.classList.toggle('lpPortrait', below);
-    if(!userSplit) split = below ? 0.72 : 0.6;
+    if(!userSplit) split = pm ? (below ? Math.max(0.44, Math.min(0.55, 1 - 380/H)) : 0.54) : below ? 0.72 : 0.6;
     const lo = below ? Math.min(0.8, Math.max(0.4, (ST + 6 + 45*6 + 8)/H)) : 0.4;   // 4.77: room for all six tray buttons
     if(split < lo) split = lo;
     const d = $('lpDiv'); d.classList.toggle('side', !below);
@@ -6219,12 +6218,15 @@ const LocPicker = (()=>{
       Object.assign(d.style, { left: (W/2 - 60) + 'px', right:'', width:'120px', top: (H - PH - 11) + 'px', height:'22px', bottom:'' }); }
     else { PW = Math.round(W*(1 - split)); PH = H; Object.assign(p.style, { top:'', height:'', width: PW + 'px' });
       Object.assign(d.style, { top: (H/2 - 60) + 'px', bottom:'', height:'120px', left: (W - PW - 11) + 'px', width:'22px', right:'' }); }
+    if(pm){                                                    // 9.08: the tracker's tabs sit on the divider; the drag handle moves beside them
+      if(below) Object.assign(d.style, { left:'8px', width:'90px' }); else Object.assign(d.style, { top: (H - 130) + 'px' });
+      const t = pm.tabs; t.classList.toggle('vert', !below); t.style.left = (below ? W/2 : W - PW) + 'px'; t.style.top = (below ? H - PH : H/2) + 'px'; }
     { const pin = $('lpPin'), cs = getComputedStyle(pin);
       const room = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 84 - 30;   // beside the buttons, after the flag
       el.classList.toggle('lpNarrowHead', room < 110); }
     { const hd = $('lpHead'); hd.style.top = ST + 'px'; hd.style.width = (below ? W : W - PW) + 'px'; }   // 8.14: over the globe's part only
     c2check(); zone();
-    if(sel){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); }
+    if(sel && !pm){ const w = wx[sel.lat.toFixed(2) + ',' + sel.lon.toFixed(2)]; if(w && w.code != null) placeThumb(sel, w); }
   }
   /* 8.42: until the divider has been dragged, the globe takes 72 % of a portrait screen (the forecast is gone from the details) and 60 % beside them */
   let userSplit = Store.get('lpSplit', null) != null;
@@ -6238,16 +6240,16 @@ const LocPicker = (()=>{
       const v = Math.max(below ? Math.min(0.8, Math.max(0.4, (ST + 284)/H)) : 0.4, Math.min(0.8, f));
       if(Math.abs(v - split) > 0.002){ split = v; fitPanel(true); }
     });
-    const end = e => { if(e.pointerId !== dragId) return; dragId = null; d.classList.remove('drag'); userSplit = true; Store.set('lpSplit', +split.toFixed(3)); };
+    const end = e => { if(e.pointerId !== dragId) return; dragId = null; d.classList.remove('drag'); userSplit = true; Store.set(pm ? 'issSplit' : 'lpSplit', +split.toFixed(3)); };
     d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
   }
   function zone(){
     const port = below, st = ST;
-    const zw = port ? W : W - PW, zh = port ? H - PH : H;
+    const zw = port ? W : W - PW - (pm ? 24 : 0), zh = port ? H - PH : H;
     if(zw === ZW && zh === ZH && R0) return;
     ZH = zh; ZW = zw;
     // 8.15: the globe keeps a band under the LOCATION title (both orientations), so its top never runs into the word
-    const top = st + 34, avail = Math.max(40, zh - top);
+    const top = st + 34, avail = Math.max(40, zh - top - (pm && port ? 22 : 0));   // 9.08: room for the tabs under the globe
     R0 = Math.max(20, Math.floor(Math.min(zw, avail)/2) - 10);
     GCX = zw/2; GCY = top + avail/2;
     lat = clampLat(lat); dirty = true;
@@ -6583,12 +6585,15 @@ const LocPicker = (()=>{
       }
     }
     g.restore();
+    // 9.08: in passes mode the clock's own location keeps its red dot, wherever else you look
+    if(pm && !isHere(sel)){ const h = Location.get(), q = project(h.lat, h.lon); if(q.front > 0) youDot(g, q.x, q.y, 6, 2); }
     // Chosen city: big dot + name
     if(sel){
       const p = project(sel.lat, sel.lon);
       if(p.front > 0){
-        g.beginPath(); g.arc(p.x, p.y, 7, 0, Math.PI*2); g.fillStyle = 'rgba(255,255,255,0.95)'; g.fill();
-        g.beginPath(); g.arc(p.x, p.y, 5, 0, Math.PI*2); g.fillStyle = 'rgba(220,30,30,0.97)'; g.fill();
+        if(pm && !isHere(sel)) markDot(g, p.x, p.y, 6);
+        else { g.beginPath(); g.arc(p.x, p.y, 7, 0, Math.PI*2); g.fillStyle = 'rgba(255,255,255,0.95)'; g.fill();
+          g.beginPath(); g.arc(p.x, p.y, 5, 0, Math.PI*2); g.fillStyle = 'rgba(220,30,30,0.97)'; g.fill(); }
         if(selLabel){
           g.save(); g.font = `500 ${14*TextSize.canvas()}px Oswald, sans-serif`; g.textBaseline = 'middle';
           g.fillStyle = 'rgba(255,255,255,0.95)'; g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 3;
@@ -6869,6 +6874,8 @@ const LocPicker = (()=>{
      device fix this browser had, then the time-zone city — and says so.  */
   let homeMsg = '';
   function goHome(){
+    if(pm){ const h = Location.get(); homeMsg = ''; panned = false;   // 9.08: back to the clock's location (the red dot)
+      choose({ name:h.name, region:h.region, cc:h.cc, lat:h.lat, lon:h.lon, tz:h.tz }); animate({ zoom:1, lon: h.lon*DEG, lat:0, tiltV:0 }, 1100); return; }
     const F = CONFIG.fixedLocation;
     const pick = (c, msg) => { homeMsg = msg || ''; choose(c); animate({ zoom:1, lon: c.lon*DEG, lat:0 }, 1100); };
     const named = (la, lo) => { const n = nearest(la, lo) || Location.get(); return { name: n.name, cc: n.cc, lat: la, lon: lo, tz: n.tz }; };
@@ -6898,7 +6905,7 @@ const LocPicker = (()=>{
   function choose(city){
     sel = city; changed = true; panned = false; panel();
     // 3.53: a choice applies at once (no SAVE step) — the clock moves to it behind the picker
-    Location.set({ name:city.name, region:city.region, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
+    if(!pm) Location.set({ name:city.name, region:city.region, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
     animate({ lon: city.lon*DEG, lat: city.lat*DEG - tilt }, 750);
   }
   cv.addEventListener('pointerdown', e=>{
@@ -6990,6 +6997,7 @@ const LocPicker = (()=>{
     const c = sel; if(!c) return;
     { const on = Favs.has(c), h = $('lpHeart');                 // 4.30: ♡ / ♥
       h.classList.toggle('on', on); h.setAttribute('aria-pressed', on); h.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites'); }
+    if(pm){ passesPanel(c); return; }
     // 4.26: the same city block as the info panel (AstroPanel.cityHTML)
     const t = nowMs(); let sun = {};
     try{ const m0 = Time.localMidnight(c.tz, t); sun = Astro.sunDay(c.lat, c.lon, m0, Time.localMidnight(c.tz, m0 + 26*3600000)); }catch(_){}   // 7.33: + the day's real end
@@ -7008,6 +7016,28 @@ const LocPicker = (()=>{
     const hint = $('lpHint');
     if(homeMsg){ hint.textContent = homeMsg; hint.style.display = ''; }
     else { hint.textContent = ''; hint.style.display = 'none'; }   // 4.06: no "tap globe to select" line; only ⌂ messages show here
+  }
+  /* 9.08: the passes view's details — the same name block as the picker, then that place's next visible passes */
+  function passesPanel(c){
+    const now = Date.now(), parts = AstroPanel.cityHTML(c, now, null, null, {}, true);
+    const hb = $('lpCityHead'); if(hb.dataset.h !== parts.head){ hb.dataset.h = parts.head; hb.innerHTML = parts.head; }
+    const all = ISS.passesAt(now, c.lat, c.lon, 8), ps = all && all.filter(q => q.end > now).slice(0, 5);
+    const day = t => new Date(t).toLocaleDateString('en-US', { timeZone:c.tz, weekday:'short', month:'short', day:'numeric' });
+    const dur = q => { const sec = Math.round((q.end - q.start)/1000); return `${Math.floor(sec/60)} min ${sec%60} s`; };
+    const age = Math.floor((now - ISS.tleEpoch)/86400e3);
+    let h = parts.body.split('<div class="lpSun"')[0] + '<div class="lpPassT">Next visible ISS passes</div>';
+    if(!ps) h += '<div class="lpPassN">The station’s orbit isn’t available, so passes can’t be listed.</div>';
+    else {
+      if(ps.length) h += '<table class="apList"><tr><td class="apL">Date</td><td class="apL">Time</td><td class="apL">Duration</td><td class="apL">Magnitude</td></tr>'
+        + ps.map(q => `<tr><td class="apV">${day(q.start)}</td><td class="apV">${Time.fmtTime(c.tz, q.start)}</td><td class="apV">${dur(q)}</td><td class="apV">${Number.isFinite(q.minMag) ? q.minMag.toFixed(1) : '—'}</td></tr>`).join('') + '</table>';
+      h += `<div class="lpPassN">${!ps.length ? 'No visible passes here in the next 10 days.' : (ps.length < 5 ? `Only ${ps.length} visible ${ps.length === 1 ? 'pass' : 'passes'} found in the next 10 days. ` : '') + 'All times are local.'}</div>`;
+      if(age > 3) h += `<div class="lpPassN lpOld">The orbit data is ${age} days old, so passes may be off.</div>`;
+    }
+    h += '<div class="lpPassTip">Select another location to see scheduled ISS passes for that location.</div>';
+    const box = $('lpCity'), wkey = h + '|' + box.clientWidth + '|' + textLarge;
+    if(box.dataset.h !== wkey){ box.dataset.h = wkey; box.innerHTML = '<div class="ap"><div class="apSec lpA">' + h + '</div></div>'; }
+    $('lpHint').style.display = 'none';
+    fitSoon();
   }
   setInterval(()=>{ if(isOpen) panel(); }, 10000);
   /* 4.75: the live sky thumbnail — one canvas, moved into each re-render; as tall as the
@@ -7042,19 +7072,26 @@ const LocPicker = (()=>{
   thumbCv.title = 'Back to the clock';
   thumbCv.addEventListener('click', e => { e.stopPropagation(); close(); });   // 4.78: tapping the mini clock goes back to the clock
 
-  function open(){
+  function open(opts){
     if(isOpen) return;
+    pm = opts || null; el.classList.toggle('passes', !!pm);
+    $('lpHead').textContent = pm ? 'ISS PASSES' : 'LOCATION';
+    { const v = Store.get(pm ? 'issSplit' : 'lpSplit', null); userSplit = v != null; split = Math.max(0.4, Math.min(0.8, +v || 0.6)); }
+    $('lpScroll').scrollTop = 0;
     const loc = Location.get();
     sel = { name:loc.name, region:loc.region, cc:loc.cc, lat:loc.lat, lon:loc.lon, tz:loc.tz };
     changed = false; showCities = false;   // (3.59: 'Show Cities' control removed; city dots to return another way)
     zoom = 1; lon = loc.lon*DEG; lat = 0; setTiltV(0); panned = false; tween = null; inertia = null; interacting = false;
-    rectKey = ''; el.classList.add('open'); isOpen = true; document.body.classList.add('lp-open'); StatusBarTone.dark(true);
+    homeMsg = ''; rectKey = ''; ZW = ZH = 0; el.classList.add('open'); isOpen = true; document.body.classList.add('lp-open'); StatusBarTone.dark(true);
     layout(); panel(); dirty = true;
     if(!raf) raf = requestAnimationFrame(loop);
   }
-  function close(){
+  /** stay: in passes mode, the tracker stays open underneath (another of its tabs was chosen) */
+  function close(stay){
     Search.hide(); Favs.hide();
-    isOpen = false; el.classList.remove('open'); document.body.classList.remove('lp-open'); StatusBarTone.dark(false); ptrs.clear(); drag = pinch = null;
+    isOpen = false; el.classList.remove('open'); document.body.classList.remove('lp-open'); StatusBarTone.dark(stay === true); ptrs.clear(); drag = pinch = null;
+    const was = pm; pm = null; el.classList.remove('passes');
+    if(was && stay !== true) was.onExit();
   }
   return { open, close, get isOpen(){ return isOpen; } };
 })();
@@ -9057,7 +9094,6 @@ const IssPage = (()=>{
   //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it.
   // 6.82: 'free' — drag the globe or the map; both turn together (one centre longitude for both views, in every mode)
   let mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home', freeLon = null;
-  const hintEl = $('ipHint'), passEl = $('ipPass'), passBody = $('ipPassBody'); let sel = null, vLon = 0, vTq = 0;   // 8.46: the Passes tab
   // 6.87: tilt — pull the globe down or push it up (7.09: with the hand chosen), as in the location picker: up to 23.5° either way, with a
   // 4° notch at level that holds it there for a moment (and a bump on a phone that can)
   const TILT_MAX = 23.5, NOTCH = 4; let tiltV = 0, tilt = 0, notchHeld = true;
@@ -9080,30 +9116,11 @@ const IssPage = (()=>{
     const was = mode; mode = b.dataset.m; if(mode !== 'passes') Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free');
     if(mode === 'passes' && was !== 'passes') enterPasses(); else if(mode !== 'passes' && was === 'passes') leavePasses();
     draw(); if(mode !== 'free' && tiltV) level(); });
-  /** 8.46: the Passes tab — no path, no station, no time-lapse: tap the globe or the map, get the next visible passes there */
-  function hideHint(){ hintEl.classList.remove('on'); }
-  function showHint(){ hintEl.classList.add('on'); }   // 8.57: it stays until a place is picked (it used to fade after 8 s)
-  function enterPasses(){ tc.halt(); tc.reset(); tc.el.style.display = 'none'; closePass();
-    $('ipDev').classList.add('on'); showHint(); }
-  function leavePasses(){ tc.el.style.display = ''; $('ipDev').classList.remove('on'); hideHint(); closePass(); }
-  function closePass(){ sel = null; passEl.classList.remove('open'); }
-  const zoneFor = (lat, lon) => { const n = Location.nearest(lat, lon); if(n.city && n.city.tz && n.km < 500) return n.city.tz;
-    const h = Math.max(-12, Math.min(12, Math.round(lon/15))); return h === 0 ? 'Etc/GMT' : `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}`; };   // open sea: the sun's own hour
-  const spotName = (lat, lon) => { const n = Location.nearest(lat, lon); const ll = `${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}° ${lon >= 0 ? 'E' : 'W'}`;
-    return n.city && n.km < 150 ? { t: n.city.name, s: ll } : { t: ll, s: n.city ? `${Math.round(Units.metric() ? n.km : n.km/Units.MI).toLocaleString('en-US')} ${Units.metric() ? 'km' : 'mi'} from ${n.city.name}` : '' }; };
-  function pick(lat, lon, sx, sy){
-    const tz = zoneFor(lat, lon), now = Date.now(), ps = ISS.passesAt(now, lat, lon, 5), nm = spotName(lat, lon);
-    sel = { lat, lon, tz };
-    const day = t => new Date(t).toLocaleDateString('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' });
-    const dur = q => { const sec = Math.round((q.end - q.start)/1000); return `${Math.floor(sec/60)} min ${sec%60} s`; };
-    let h = `<div class="ipT">${nm.t}</div>` + (nm.s ? `<div class="ipS">${nm.s}</div>` : '');
-    if(!ps) h += '<div class="ipN">The station’s orbit isn’t available for this date.</div>';
-    else {
-      if(ps.length) h += '<table class="apList"><tr><td class="apL">Date</td><td class="apL">Time</td><td class="apL">Duration</td><td class="apL">Magnitude</td></tr>'
-        + ps.map(q => `<tr><td class="apV">${day(q.start)}</td><td class="apV">${Time.fmtTime(tz, q.start)}</td><td class="apV">${dur(q)}</td><td class="apV">${Number.isFinite(q.minMag) ? q.minMag.toFixed(1) : '—'}</td></tr>`).join('') + '</table>';
-      h += `<div class="ipN">${ps.length === 0 ? 'No visible passes here in the next 10 days.' : ps.length < 5 ? `Only ${ps.length} visible ${ps.length === 1 ? 'pass' : 'passes'} found in the next 10 days.` : ''}${ps.length ? (ps.length < 5 ? ' ' : '') + 'All times are local.' : ''}</div>`; }
-    passBody.innerHTML = h; passEl.classList.add('open');
-    passEl.style.top = sy > H/2 ? (48 + readSafe().t + 8) + 'px' : ''; passEl.style.bottom = sy > H/2 ? '' : (readSafe().b + 10) + 'px'; }   // 7.26: the tilt goes with the hand
+  /** 9.08: the calendar tab is the location picker in its passes mode, over this page, with these tabs on its divider */
+  function enterPasses(){ tc.halt(); tc.reset(); tc.el.style.display = 'none'; drag = null;
+    $('locPicker').appendChild(tabs);
+    LocPicker.open({ tabs, onExit: ()=>{ leavePasses(); page.close(); } }); }
+  function leavePasses(){ if(LocPicker.isOpen) LocPicker.close(true); el.insertBefore(tabs, $('ipHead')); tc.el.style.display = ''; layout(); }
   // 6.82: the tab icons look like what they lock — a little sunlit globe with your red dot, the station as drawn here, a hand
   function icons(){
     const t = tc.now(), loc = State.loc, d = Math.min(3, devicePixelRatio || 1);
@@ -9130,18 +9147,15 @@ const IssPage = (()=>{
     }
     // 6.80: a divider midway between the globe's edge and the map, with the tabs centred on it
     if(lay.vert) lay.tx = (lay.gx + lay.gr + lay.mx)/2; else lay.ty = (lay.gy + lay.gr + lay.my)/2;
-    hintEl.style.left = (lay.vert ? lay.mx + lay.mw/2 : lay.gx) + 'px'; hintEl.style.top = (lay.vert ? lay.my + lay.mh/2 : lay.gy) + 'px';   // 8.57: across the globe (landscape: the map, which is wider)
-    hintEl.style.maxWidth = Math.min(W - 32, 300) + 'px';
-    tabs.style.left = lay.tx + 'px'; tabs.style.top = lay.ty + 'px'; tabs.classList.toggle('vert', lay.vert);
+    if(mode !== 'passes'){ tabs.style.left = lay.tx + 'px'; tabs.style.top = lay.ty + 'px'; tabs.classList.toggle('vert', lay.vert); }
   }
   /** 6.82: text with every digit in a fixed slot (the widest digit's), centred on x — so the numbers don't jiggle */
   function draw(){
-    const t = tc.now(), loc = State.loc, L_ = lay; if(!loc || !L_) return;
+    const t = tc.now(), loc = State.loc, L_ = lay; if(!loc || !L_ || mode === 'passes') return;   // (the picker covers this page)
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     // one centre longitude for both views (the globe's picture is redrawn in 0.2° steps, so both use the stepped value)
     const cLon = glide ? Math.round(centre(t)) : Math.round(centre(t)/0.2)*0.2;   // (whole degrees while gliding: fewer fresh globe pictures)
     const tq = Math.round(tilt*2)/2;                                                   // (half-degree steps: each is a fresh picture)
-    vLon = cLon; vTq = tq; const pm = mode === 'passes';   // 8.46
     const S = Math.round(L_.gr*2*38/36*dpr), gc = globe.canvas({ lat: 0, lon: cLon }, S, t, tq, tc.playing ? 2 : 1), R = L_.gr, cx = L_.gx, cy = L_.gy;
     // 6.90: no halo — the globe clipped at its edge, with a thin atmosphere line (a hairline, a touch of glow just outside it)
     g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.clip();
@@ -9151,17 +9165,16 @@ const IssPage = (()=>{
     // 6.82: the path — one orbit from now, as on the map: solid on the side facing us, dotted round the back
     // 7.34: 2¾ orbits ahead, fading from opaque now to nothing at the end
     const ORB = IssMap.ORBIT, T1 = t + IssMap.AHEAD*ORB, lw = Math.max(1.5, R/110), pts = [];
-    for(let tt = t; !pm && tt <= T1; tt += 20000){ const s1 = ISS.sub(tt); if(!s1) break; const p = P(s1[0], s1[1]); p.u = (tt - t)/(T1 - t); pts.push(p); }
+    for(let tt = t; tt <= T1; tt += 20000){ const s1 = ISS.sub(tt); if(!s1) break; const p = P(s1[0], s1[1]); p.u = (tt - t)/(T1 - t); pts.push(p); }
     g.lineCap = 'round'; g.lineJoin = 'round';
-    if(!pm){ IssMap.fadeDots(g, [pts], '150,150,150', 0.85, lw*0.5, lw*3.2, (p, q) => p[2] < 0 && q[2] < 0);   // 7.09: medium grey dots round the back
+    { IssMap.fadeDots(g, [pts], '150,150,150', 0.85, lw*0.5, lw*3.2, (p, q) => p[2] < 0 && q[2] < 0);   // 7.09: medium grey dots round the back
     g.lineWidth = lw; IssMap.fadeLine(g, [pts], '255,201,60', 0.95, (p, q) => p[2] >= 0 || q[2] >= 0); }   // solid on the side facing us
-    for(const hh of pm ? [] : IssMap.hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`;
+    for(const hh of IssMap.hours(t, T1)){ g.fillStyle = `rgba(255,201,60,${(0.95*(1 - (hh.t - t)/(T1 - t))).toFixed(3)})`;
       IssMap.dot(g, hh.t, P, hh.big ? lw*1.7 : lw, p => p[2] < 0); }   // 7.10: a dot every 15 min, bigger on the hour (near side)
     { const h = P(loc.lat, loc.lon), r = Math.max(3.5, R/45);
       if(h[2] >= 0){   // 6.81: only when your side of the Earth faces us
       youDot(g, h[0], h[1], r, 1.4); } }
-    if(sel){ const m = P(sel.lat, sel.lon); if(m[2] >= 0) markDot(g, m[0], m[1], Math.max(4, R/38)); }   // 8.46: the picked spot
-    const s = pm ? null : ISS.sub(t);
+    const s = ISS.sub(t);
     // 8.02: behind the Earth the station is still shown, as a faint grey ghost moving along the dotted far-side path
     //       (it cross-fades with the real one over a few degrees at the limb, so it never pops)
     if(s){ const p = P(s[0], s[1]), r = Math.max(9, R/14), w = clamp01((p[2] + 0.04)/0.08);
@@ -9193,7 +9206,7 @@ const IssPage = (()=>{
     g.stroke();
     // the map, centred on the same longitude
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(L_.mx, L_.my, L_.mw, L_.mh, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.clip();
-    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, cLon, tc.playing, pm ? { bare: true, mark: sel } : {}); g.restore();
+    IssMap.draw(g, L_.mx, L_.my, L_.mw, L_.mh, t, cLon, tc.playing); g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(L_.mx + 0.5, L_.my + 0.5, L_.mw - 1, L_.mh - 1, 10) : g.rect(L_.mx, L_.my, L_.mw, L_.mh); g.stroke();
   }
   const kick = ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; draw(); }); };
@@ -9202,24 +9215,17 @@ const IssPage = (()=>{
   cv.addEventListener('pointerdown', e => { if(!lay) return;
     const onGlobe = Math.hypot(e.clientX - lay.gx, e.clientY - lay.gy) <= lay.gr*1.05,
           onMap = e.clientX >= lay.mx && e.clientX <= lay.mx + lay.mw && e.clientY >= lay.my && e.clientY <= lay.my + lay.mh;
-    if(mode === 'passes'){ if(!onGlobe && !onMap) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pick: true, moved: false, globe: onGlobe }; try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); return; }
     if(!onGlobe && !(onMap && mode === 'free')) return;                               // 7.09: dragging (turn and tilt) needs the hand; a tap on the globe brings you home
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: freeLon, tv: tiltV, globe: onGlobe, moved: false, per: onGlobe ? 1/(lay.gr*DEG) : 360/lay.mw };
     try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
   cv.addEventListener('pointermove', e => { if(!drag || e.pointerId !== drag.id) return;
     if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= TAP_SLOP) drag.moved = true;
-    if(mode !== 'free' || drag.pick) return;
+    if(mode !== 'free') return;
     freeLon = ((drag.lon - (e.clientX - drag.x)*drag.per) % 360 + 540) % 360 - 180;
     if(drag.globe) setTiltV(drag.tv + (e.clientY - drag.y)/(lay.gr*DEG));          // pull down → tilt toward the north (as the picker; with the hand only)
     kick(); });
   const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
-    if(d.pick){ if(e.type === 'pointerup' && !d.moved){ const x = e.clientX, y = e.clientY; let la, lo;
-        if(d.globe){ const R = lay.gr, f = vTq*DEG; [la, lo] = Ortho.inv((x - lay.gx)/R, -(y - lay.gy)/R, vLon*DEG, Math.cos(f), Math.sin(f)); la /= DEG; lo = wrap180(lo/DEG); }
-        else { lo = wrap180(vLon + (x - lay.mx - lay.mw/2)/lay.mw*360); la = Math.max(-90, Math.min(90, 90 - (y - lay.my)/lay.mh*180)); }
-        hideHint(); pick(la, lo, x, y); draw(); } return; }
     if(e.type === 'pointerup' && d.globe && !d.moved) home(); };
-  $('ipPassX').addEventListener('click', ()=>{ closePass(); showHint(); draw(); });
   /** 7.09: a tap on the globe — you back in the middle, the globe level (Earth lock), gliding there */
   function home(){
     if(mode !== 'home' && shown != null) glide = { from: shown, t0: performance.now() };
