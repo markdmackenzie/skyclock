@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.14**
+- Regent: a gold coin with a monarch's head now circles the dial as the second hand, and a smaller coin with a different monarch sits at the hub.
+- A new clock style, Orrery: a faraway star and its planets in tilted and eccentric orbits, with short hands at the rim.
+
 **9.13**
 - The welcome card now leads with one line, a live view of the sky behind a beautiful clock.
 
