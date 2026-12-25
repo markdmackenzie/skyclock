@@ -1193,7 +1193,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.03 · 2026-12-24';
+const BUILD = '9.04 · 2026-12-24';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7528,7 +7528,9 @@ const ClockStyles = (()=>{
   const radarAng = f => f*TAU2 - TAU2/4;
   const glow = (u, floor) => floor + (1 - floor)*Math.max(0, (Math.exp(-u/7) - Math.exp(-60/7))/(1 - Math.exp(-60/7)));
   const fadeHand = u => 1 - (1 - FLOOR)*Math.pow(Math.max(0, (u - HOLD)/(SWEEP - HOLD)), 2);
-  const BLIPS = [[0.7, 0.62, 0.0021], [2.5, 0.80, -0.0013], [4.1, 0.45, 0.0017], [5.3, 0.72, 0.0009]];
+  // each target holds a straight course: [heading, how far it passes from the center, start along the course, travel per sweep], lengths in scope radii
+  const BLIPS = [[0.6, 0.52, 0.45, 0.018], [3.5, 0.70, 0.20, 0.014], [2.2, 0.31, 1.10, 0.022], [5.1, 0.60, 0.80, 0.012]];
+  const EDGE = 0.92;
   let layer = null;
   function radarScope(){
     const t = radarT(), sw = radarAng((t % SWEEP)/SWEEP), R = RS, C = 0;
@@ -7549,8 +7551,15 @@ const ClockStyles = (()=>{
     if(g.createConicGradient){ const cg = g.createConicGradient(sw, 0, 0); cg.addColorStop(0, green(0)); cg.addColorStop(0.72, green(0)); cg.addColorStop(0.93, green(0.14)); cg.addColorStop(1, green(0.5));
       g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R, 0, TAU2); g.fill(); }
     // each target flashes once a turn, where it is when the sweep reaches it; until then it stays at its last seen spot
-    for(const [a0, d, v] of BLIPS){
-      const kk = 1 - SWEEP*v/TAU2, n = Math.floor(t*kk/SWEEP - a0/TAU2), tc = SWEEP*(n + a0/TAU2)/kk, q = a0 + v*tc - TAU2/4, u = t - tc;
+    for(const [h, p, s0, v] of BLIPS){
+      // where it is along its course at time x (it leaves one edge and comes back in at the other)
+      const half = Math.sqrt(EDGE*EDGE - p*p), along = x => ((s0 + v*x/SWEEP) % (2*half)) - half;
+      const turns = x => (h + Math.atan2(along(x), p))/TAU2 + 0.25;   // its bearing, in turns from 12 o'clock
+      const n = Math.floor(t/SWEEP - turns(t)); let tc = t;
+      for(let i = 0; i < 3; i++) tc = SWEEP*(n + turns(tc));
+      const at = along(tc), q = h + Math.atan2(at, p), d = Math.hypot(p, at), u = Math.max(0, t - tc);
+      const seen = Math.min(1, (half - Math.abs(at))/0.08);   // faint as it enters and leaves
+      g.globalAlpha = A*Math.max(0, seen);
       const o = glow(u*60/SWEEP, 0.05), f = Math.max(0, 1 - u/FLASH), x = Math.cos(q)*R*d, y = Math.sin(q)*R*d;
       g.fillStyle = green(o*0.25); g.beginPath(); g.arc(x, y, 8 + 6*f, 0, TAU2); g.fill();
       g.fillStyle = green(o); g.beginPath(); g.arc(x, y, 3.5 + 1.8*f, 0, TAU2); g.fill();

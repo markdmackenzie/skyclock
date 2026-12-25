@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.04",
+"items": [
+"Radar face: the targets now move, each slowly along its own straight course, found a little farther on with every sweep."
+]
+},
+{
 "build": "9.03",
 "items": [
 "Planet, Moon and Sun names are solid dark or cream, whichever reads better against the sky behind each, with no halo.",

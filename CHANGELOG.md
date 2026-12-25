@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-24
 
+**9.04**
+- Radar face: the targets now move, each slowly along its own straight course, found a little farther on with every sweep.
+
 **9.03**
 - Planet, Moon and Sun names are solid dark or cream, whichever reads better against the sky behind each, with no halo.
 - The floating clock drifts only up and down; in portrait it swings between a third of the way down and just below the middle.
