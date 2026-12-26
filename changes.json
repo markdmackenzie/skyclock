@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.16",
+    "items": [
+      "Six new clock styles to try: Compass, Ensō, Nixie, Rose Window, Skeleton and Words."
+    ]
+  },
+  {
     "build": "9.15",
     "items": [
       "The trial Orrery clock style has been taken out."

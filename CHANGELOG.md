@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.16**
+- Six new clock styles to try: Compass, Ensō, Nixie, Rose Window, Skeleton and Words.
+
 **9.15**
 - The trial Orrery clock style has been taken out.
 
