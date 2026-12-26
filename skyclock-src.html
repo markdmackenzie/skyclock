@@ -1256,7 +1256,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.33 · 2026-12-25';
+const BUILD = '9.34 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8115,9 +8115,9 @@ const ClockStyles = (()=>{
         A = A0; g.lineWidth = 1.6*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
       minute(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T);
         A = A0; g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
-      // 6.64: the second hand is a shooting star — an outlined five-point star riding just inside the rim, three gently
+      // 6.64/9.34: the second hand is a shooting star — a sheer gold five-point star riding just inside the rim, three gently
       // arced trails streaming behind it (following its orbit, staggered in length), fading out
-      second(a){ const c = ['#d6fff0','#0f3a2a'], R = 91, N = 18;
+      second(a){ const c = ['#ffd36a','#8a6200'], R = 91, N = 18;
         g.save(); g.lineCap = 'butt';
         for(const [dr, len, w] of [[-2.8, 26, 0.7], [0, 38, 0.95], [2.8, 20, 0.7]]){
           for(let i = 0; i < N; i++){ const f0 = i/N, f1 = (i + 1)/N, fa = 1 - (f0 + f1)/2;
@@ -8126,7 +8126,8 @@ const ClockStyles = (()=>{
         g.restore();
         at(a); g.translate(0, -R*k); g.rotate(0.35 + 3*a*DEG);           // 6.70: spinning clockwise (6.71: four turns per lap — one from the orbit, three of its own)
         g.beginPath(); for(let i = 0; i < 10; i++){ const r = (i % 2 ? 2.1 : 5.2)*k, t = i*Math.PI/5 - Math.PI/2; i ? g.lineTo(Math.cos(t)*r, Math.sin(t)*r) : g.moveTo(Math.cos(t)*r, Math.sin(t)*r); }
-        g.closePath(); g.lineJoin = 'round'; g.strokeStyle = col(c, 0.5*(0.85 + 0.15*T)); g.lineWidth = 0.7*k; g.stroke(); g.restore(); },   // 6.71: a thinner outline
+        g.closePath(); g.lineJoin = 'round'; g.fillStyle = col(c, 0.36 + 0.06*T); g.fill();   // 9.34: solid but sheer, the faintest edge
+        g.strokeStyle = col(c, 0.5); g.lineWidth = Math.max(0.5/L.dpr, 0.25*k); g.stroke(); g.restore(); },
       cap(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T); g.beginPath(); g.arc(cx, cy, 1.8*k, 0, Math.PI*2); g.fill(); } },
     /* 6.38: Arc — no disc, only a thin white rim. The time, digital, rides round the rim in a curved box (its outer edge
        is the rim) that moves steadily with the minutes, once an hour; the time in it changes each minute. On the top

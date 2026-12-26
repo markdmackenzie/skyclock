@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.34**
+- Aurora: the shooting-star second hand is now gold, with a sheer solid star
+
 **9.33**
 - Arc: 24 faint marks around the rim
 
