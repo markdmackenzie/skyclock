@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.29**
+- Update notices now wait until the clock has been on screen for 5 seconds
+
 **9.28**
 - The Sun in the solar system tracker is now alive: a churning surface, flames and prominences
 

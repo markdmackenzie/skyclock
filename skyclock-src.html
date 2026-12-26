@@ -1250,7 +1250,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.28 · 2026-12-25';
+const BUILD = '9.29 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -12958,11 +12958,22 @@ const Updater = (()=>{
   // just updated? say so
   // 6.08: the build last opened on this device, however it changed (the notice, or the page simply reloading onto a new one)
   from = ls('skyclock.lastBuild') || ls('skyclock.updFrom'); ls('skyclock.updFrom', null); ls('skyclock.lastBuild', ver(BUILD));
-  if(from && from !== ver(BUILD)) setTimeout(()=> show('done'), 1200);
+  let sayDone = !!from && from !== ver(BUILD);
+  /* 9.29: nothing about updates until the clock has been up for a while: past the splash card, any first run and the
+     build-out, then HOLD ms more; the same wait again after coming back to the app */
+  const HOLD = 5000; let since = null, due = true;
+  const settled = ()=> since != null && performance.now() - since >= HOLD;
+  setInterval(()=>{
+    if(document.hidden || document.getElementById('intro') || Reveal.on){ since = null; return; }
+    if(since == null) since = performance.now();
+    if(!settled()) return;
+    if(sayDone && !mode){ sayDone = false; show('done'); }
+    if(due){ due = false; last = 0; check(); }
+  }, 500);
   /** offer the waiting build — unless an alarm is ringing, another notice is up, or the person said Later to this same
       build during this launch less than a day ago */
   function offer(){
-    if(!pending || pending === ver(BUILD) || mode || Alarms.ringing >= 0 || document.hidden) return;
+    if(!pending || pending === ver(BUILD) || mode || !settled() || Alarms.ringing >= 0 || document.hidden) return;
     if(document.querySelector('#alarmMissed.open')) return;
     let later = null; try{ later = JSON.parse(ls('skyclock.updLater') || 'null'); }catch(_){}
     if(later && later.build === pending && later.sid === SID && Date.now() - later.at < 864e5) return;
@@ -12988,9 +12999,8 @@ const Updater = (()=>{
     const want = await latest(); if(!want){ if(!mode) show('nocheck'); return 'error'; }
     if(want.split(' ')[0] === ver(BUILD).split(' ')[0]){ if(!mode) show('current'); return 'current'; }
     pending = want.split(' ')[0]; ls('skyclock.updLater', null); if(!mode) show('ready'); return 'new'; }
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ last = 0; check(); } });   // on return, check now
+  document.addEventListener('visibilitychange', ()=>{ since = null; due = true; });                 // on return, check again (after the same wait)
   setInterval(check, 10*60000);                                     // and every 10 min while left open
-  setTimeout(check, 3000);
   return { check, checkNow, history, /** test hooks */ set _pending(v){ pending = v; offer(); }, _show: show, set _from(v){ from = v; } };
 })();
 
