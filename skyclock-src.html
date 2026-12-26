@@ -1065,8 +1065,11 @@ html.lt #tbEvents{font-size:16.5px}
 #intro.gone{opacity:0;pointer-events:none}
 #intro.picking{display:none}
 #intro.asking #inCard{visibility:hidden}
+#intro.leaving #inCard{opacity:0}
+#handle{transition:opacity .4s ease}
+body.revealing #handle{opacity:0;pointer-events:none}
 #inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);min-height:min(38vh,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
-  padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+  padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);transition:opacity .5s ease}
 #intro.first #inCard{min-height:min(calc(38vh + 62px),482px)}
 #inTop{display:flex;align-items:flex-start;gap:12px}
 #inTop img{width:96px;height:96px;border-radius:22px;flex:none}
@@ -1240,7 +1243,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.23 · 2026-12-25';
+const BUILD = '9.24 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -14502,6 +14505,7 @@ const Bg = (()=>{
       if(live || jump || k !== key || now - at > 1000){ key = k; at = now; simAt = st.now; return true; }
       return false;
     },
+    /** 9.24: repaint the background next frame (the opening build needs it layer by layer) */ stale(){ key = ''; },
     save(){ g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1; g.drawImage(canvas, 0, 0); g.globalCompositeOperation = 'source-over';
       // 5.98: the page behind the canvas takes the colour of the bottom of the sky, so wherever the browser shows more than it
       // reports (the strip over the home indicator in Safari), it reads as more sky, not a black band. Five samples, the median.
@@ -14613,7 +14617,42 @@ const Render = (()=>{
   };
 })();
 
+/* 9.24: the returning opening. After the splash, on the plain blue sky: the place, the sky's color, the astronomy, the
+   weather, then the clock, 3 s in all. Each frame of the build keeps a copy of itself at those stages and crossfades
+   them, so everything stays live while it arrives. */
+const Reveal = (()=>{
+  const BEAT = 0.4, FADE = 0.52, buf = {};
+  let t0 = null;
+  function keep(name){
+    const c = buf[name] || (buf[name] = document.createElement('canvas'));
+    if(c.width !== canvas.width || c.height !== canvas.height){ c.width = canvas.width; c.height = canvas.height; }
+    const g = c.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(canvas, 0, 0);
+  }
+  function end(){ t0 = null; for(const k in buf) delete buf[k]; document.body.classList.remove('revealing'); Bg.stale(); }
+  return {
+    get on(){ return t0 != null; }, keep,
+    start(){ t0 = performance.now(); document.body.classList.add('revealing'); Render.kick(3600); },
+    skip(){ if(t0 != null){ end(); Render.kick(); } },
+    /** the end of a frame: replace the finished picture with the build as it stands now */
+    compose(st){
+      if(t0 == null) return;
+      const t = (performance.now() - t0)/1000 - BEAT, a = i => { const u = clamp01((t - i*FADE)/FADE); return u*u*(3 - 2*u); };
+      if(a(4) >= 1){ end(); return; }
+      keep('all');
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+      Ink.begin(); LocGadget.draw(st); Ink.end(); keep('place');   // the place name by itself
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const q = ctx.createLinearGradient(0, 0, 0, canvas.height); q.addColorStop(0, '#0d2457'); q.addColorStop(0.55, '#2f64a8'); q.addColorStop(1, '#8fc0ea');
+      ctx.globalAlpha = 1; ctx.fillStyle = q; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for(const [name, al] of [['sky', a(1)], ['astro', a(2)], ['wx', a(3)], ['all', a(4)], ['place', a(0)*(1 - a(4))]])
+        if(al > 0 && buf[name]){ ctx.globalAlpha = al; ctx.drawImage(buf[name], 0, 0); }
+      ctx.restore();
+    }
+  };
+})();
+
 function frame(ts){
+  if(Reveal.on) Bg.stale();
   const fT0 = performance.now(); let pT = fT0;
   if(needLayout){ needLayout = false; layout(); }
   if(needSide){ needSide = false; Side.apply(); }
@@ -14643,6 +14682,7 @@ function frame(ts){
     // 4.91: night dimming, stage 1 — the sky's colour alone (before the stars and planets): with stage 2
     // (in drawDial) the sky ends at 20 %, while stars, planets and weather keep 50 % — still a night sky
     if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.6*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }
+    if(Reveal.on) Reveal.keep('sky');
   } else Bg.blit();
   LabelLayer.reset();
   LocGadget.layout(State);
@@ -14661,6 +14701,7 @@ function frame(ts){
   Starlink.draw(State);
   Meteors.draw(State);                                  // 4.97: meteor showers
   Whimsy.drawBehind(State);
+  if(Reveal.on) Reveal.keep('astro');
   pT = Perf.t('sky', pT);
   Clouds.draw(State);
   Storm.draw(State);
@@ -14672,6 +14713,7 @@ function frame(ts){
   Drifters.draw(State);                                 // 4.98: leaves and petals on the wind
   Fireflies.draw(State);                                // 4.98
   Whimsy.draw(State);
+  if(Reveal.on) Reveal.keep('wx');
   Ink.begin();
   AlarmBell.reserve();
   Timers.reserve();
@@ -14692,6 +14734,7 @@ function frame(ts){
   Glass.draw(State);                                    // 5.58: rain on the glass, over everything on the stage
   pT = Perf.t('glass', pT);
   ISS.drawAlert(State);
+  Reveal.compose(State);
 
   if(State.now - lastPanel > 1000){
     lastPanel = State.now;
@@ -15091,7 +15134,12 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
   const el = $('intro'); let done = false;
   if(BENCH || /^skyclock-/.test(window.name)){ el.remove(); return; }
   const out = ()=>{ if(done) return; done = true; el.classList.add('gone'); setTimeout(()=> el.remove(), 800); };
-  if(!FirstRun){ setTimeout(out, 3500); el.addEventListener('click', out); return; }
+  if(!FirstRun){   // 3 s, the card fades, and the canvas (the same blue) takes over and builds the screen; a tap moves it along
+    let left = false;
+    const leave = ()=>{ if(left) return; left = true; el.classList.add('leaving');
+      setTimeout(()=>{ Reveal.start(); requestAnimationFrame(()=> requestAnimationFrame(()=> el.remove()));
+        window.addEventListener('pointerdown', ()=> Reveal.skip(), { capture:true, once:true }); }, 500); };
+    setTimeout(leave, 3000); el.addEventListener('click', leave); return; }
   el.classList.add('first');
   $('inGo').addEventListener('click', ()=>{ el.classList.add('picking'); StylePicker.open({ done: daily }); });
   function daily(){
