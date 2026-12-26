@@ -8262,7 +8262,7 @@ const ClockStyles = (()=>{
         { g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.24); g.lineWidth = Math.max(1/L.dpr, 0.45*k); g.beginPath();
           for(let i = 0; i < 24; i++){ const m = ang(i*15), c = Math.cos(m), sn = Math.sin(m);
             if(Math.abs(Math.atan2(Math.sin(m - a), Math.cos(m - a))) < 2.2*k/Ri + 0.012) continue;
-            g.moveTo(cx + c*(Ri - 5*k), cy + sn*(Ri - 5*k)); g.lineTo(cx + c*Ri, cy + sn*Ri); }
+            g.moveTo(cx + c*(Ri - 2.5*k), cy + sn*(Ri - 2.5*k)); g.lineTo(cx + c*Ri, cy + sn*Ri); }
           g.stroke(); }
         // the box: an arc-shaped band from the rim inward, just big enough for the time
         g.beginPath(); g.arc(cx, cy, Ro, a - half, a + half); g.arc(cx, cy, Ri, a + half, a - half, true); g.closePath();
@@ -8544,6 +8544,12 @@ const ClockStyles = (()=>{
         const a = (w.h*60 + w.m + w.s/60)/4, a0 = ang(a - 15), a1 = ang(a + 15);
         g.save(); g.globalAlpha = A*0.14; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;   /* 5.39: fainter still */   // 5.34: the rim, along the ball's path (5.37: a hairline, one device pixel)
         g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke(); g.restore();
+        // 9.61: faint white hour marks all round, where the wedge's own hour ticks are (none inside the wedge, which has them)
+        g.save(); g.globalAlpha = A*0.35; g.strokeStyle = '#ffffff'; g.lineWidth = 1.3*k; g.lineCap = 'butt'; g.beginPath();
+        for(let h = 0; h < 24; h++){ const t = ang(h*15), d = Math.atan2(Math.sin(t - ang(a)), Math.cos(t - ang(a)));
+          if(Math.abs(d) <= (a1 - a0)/2 + 0.005) continue;
+          g.moveTo(cx + Math.cos(t)*87*k, cy + Math.sin(t)*87*k); g.lineTo(cx + Math.cos(t)*93.5*k, cy + Math.sin(t)*93.5*k); }
+        g.stroke(); g.restore();
         g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 100*k, a0, a1); g.closePath(); g.clip();
         ticks(96, 90.5, 93.5, 0.45, c, i => i % 4 === 0);
         ticks(24, 87, 93.5, 1.3, c, i => i % 6 === 0);

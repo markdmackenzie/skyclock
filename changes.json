@@ -3,7 +3,8 @@
     "build": "9.61",
     "items": [
       "The Regent clock style is now called Forum",
-      "Arc: the 24 marks now run inward from the inner circle"
+      "Arc: the 24 marks now run inward from the inner circle, at half the length",
+      "Sundial: 24 faint white hour marks around the whole circle"
     ]
   },
   {
