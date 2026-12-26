@@ -1276,7 +1276,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.45 · 2026-12-25';
+const BUILD = '9.46 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1401,13 +1401,28 @@ const BOOT_BENCH = BENCH;   // 8.64: loaded as the bench (?bench, or a reload wh
 if(BENCH){ CONFIG.testBar = true; CONFIG.weatherTest = true; }
 
 /* Small storage wrapper — localStorage can throw (private mode, sandboxes) */
+/* 9.46: REPLAY THE FIRST RUN (hidden: five quick taps on the build number). Everything saved is put aside first and put back
+   afterwards, or on the next opening if the replay was left part way. The key is outside 'skyclock.' so it isn't part of itself */
+const Replay = (()=>{
+  const KEY = 'skyclockReplay', mine = ()=> Object.keys(localStorage).filter(k => k.startsWith('skyclock.'));
+  let on = false, restored = false;
+  function restore(snap){ mine().forEach(k => localStorage.removeItem(k)); for(const k in snap) localStorage.setItem(k, snap[k]); localStorage.removeItem(KEY); }
+  try{ const r = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if(r && r.pending && !BENCH){ on = true; r.pending = false; localStorage.setItem(KEY, JSON.stringify(r)); }
+    else if(r) restore(r.snap); }catch(_){}
+  return { get on(){ return on; }, get restored(){ return restored; },
+    start(){ try{ const snap = {}; mine().forEach(k => snap[k] = localStorage.getItem(k));
+      localStorage.setItem(KEY, JSON.stringify({ pending: true, snap })); location.reload(); }catch(_){} },
+    finish(){ try{ restore(JSON.parse(localStorage.getItem(KEY)).snap); restored = true; }catch(_){} location.reload(); } };
+})();
 const Store = (()=>{
   const mem = new Map();                                     // the bench's throw-away layer
   return {
     clearMem(){ mem.clear(); },
     get(k, d){ if(BENCH && mem.has(k)) return mem.get(k);
       try{ const v = localStorage.getItem('skyclock.'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
-    set(k, v){ if(BENCH){ mem.set(k, JSON.parse(JSON.stringify(v ?? null))); return; }
+    set(k, v){ if(Replay.restored) return;   // (nothing from the replay gets written back over the restore)
+      if(BENCH){ mem.set(k, JSON.parse(JSON.stringify(v ?? null))); return; }
       try{ localStorage.setItem('skyclock.'+k, JSON.stringify(v)); }catch(e){} }
   };
 })();
@@ -2521,7 +2536,7 @@ const CeresLive = (()=>{
    Shown immediately: last known GPS fix → else device-timezone city.
    Then geolocation is requested; a fix replaces the fallback.
    ════════════════════════════════════════════════════════════════════ */
-const FirstRun = !BENCH && !/^skyclock-/.test(window.name) && !Store.get('welcomed', false) && !Store.get('lastLoc', null);
+const FirstRun = Replay.on || (!BENCH && !/^skyclock-/.test(window.name) && !Store.get('welcomed', false) && !Store.get('lastLoc', null));
 const Location = (()=>{
   const deviceTz = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(e){ return 'UTC'; } })();
   let current = null, status = '', listeners = [], pending = false, perm = 'unknown', pickGen = 0;
@@ -12164,6 +12179,11 @@ const Panel = (()=>{
     // 8.02: wraps between items, never inside one (SepList)
     SepList.fill($('build'), [...BUILD.split(' · ').map((t, i) => (i ? '' : 'build ') + escHTML(t)),
       '<a href="#" id="buildHist">History</a>', '<a href="#" id="buildCheck">Check for updates</a>']);
+    // 9.46: five quick taps on the build line (not its links) offer the first run again
+    { let n = 0, last = 0; $('build').addEventListener('click', e => { if(e.target.closest('a')) return;
+        const t = performance.now(); n = t - last < 700 ? n + 1 : 1; last = t; if(n < 5) return; n = 0;
+        Confirm.ask({ title:'FIRST RUN', text:'Go through the first run again? Your settings and saved places come back afterwards.', yes:'Replay', no:'Cancel' })
+          .then(ok => { if(ok) Replay.start(); }); }); }
     $('buildHist').addEventListener('click', e => { e.preventDefault(); Updater.history(); });
     // 7.78: look for a newer build now — the answer comes in the update notice
     { const a = $('buildCheck'), say = (t, ms) => { a.textContent = t; clearTimeout(a._t); if(ms) a._t = setTimeout(()=> { a.textContent = 'Check for updates'; SepList.fix($('build')); }, ms); SepList.fix($('build')); };
@@ -15415,6 +15435,7 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
     $('dnCity').onclick = ()=>{ box.classList.remove('open'); el.classList.add('picking');
       LocPicker.whenClosed(()=>{ el.classList.remove('picking'); ready(kind); }); LocPicker.open(); };
     $('dnGo').onclick = ()=>{
+      if(Replay.on){ Replay.finish(); return; }
       Store.set('welcomed', true);   // stored only here, so quitting part way shows the opening again (unless a place was saved)
       box.remove(); Location.watch(); build();
     };

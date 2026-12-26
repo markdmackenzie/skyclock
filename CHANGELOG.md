@@ -2,6 +2,11 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-26
+
+**9.46**
+- A hidden way to see the first run again without losing anything
+
 ## 2026-12-25
 
 **9.45**
