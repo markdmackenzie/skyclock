@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.27**
+- Arc clock style: the ring and the pointer now sit on the inner edge of the time box, pointing to the hub
+
 **9.26**
 - First run: the location card has Use my location and Not now, and every path ends on a card with Open the clock, followed by the layered build
 

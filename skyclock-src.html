@@ -1250,7 +1250,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.26 · 2026-12-25';
+const BUILD = '9.27 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8113,7 +8113,7 @@ const ClockStyles = (()=>{
     { id:'arc', name:'Arc', note:'The time in a curved box riding the rim with the hour', noDial: true,
       // 6.65: just a hint of a rim, as on the 24 and 12 Hour Simple faces — where the dial is, not a thing (so no rain plinks)
       markers(){ g.save(); g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.14); g.lineWidth = 1/L.dpr;
-        g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); g.restore(); },
+        g.beginPath(); g.arc(cx, cy, 79.6*k, 0, Math.PI*2); g.stroke(); g.restore(); },   // 9.27: along the box's inner edge (Ri below)
       hour(){}, 
       minute(){ const w = State.wall, t = TimeFmt.h24 ? `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`
                                                      : `${(w.h % 12) || 12}:${String(w.m).padStart(2, '0')}`;
@@ -8136,10 +8136,10 @@ const ClockStyles = (()=>{
         this._box = { o0: P(Ro, a - half), o1: P(Ro, a + half), i0: P(Ri, a - half), i1: P(Ri, a + half), k, at: performance.now() };
         g.fillStyle = col(['#ffffff','#ffffff'], 0.14); g.fill();
         g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.55); g.lineWidth = Math.max(1/L.dpr, 0.5*k); g.stroke();
-        // 6.41: a small point at the middle of the outer edge, just past the rim: exactly where the box is on the dial
-        { const bw = 2.2*k/Ro, tip = Ro + 3.4*k;
-          g.beginPath(); g.moveTo(cx + Math.cos(a - bw)*Ro, cy + Math.sin(a - bw)*Ro); g.lineTo(cx + Math.cos(a)*tip, cy + Math.sin(a)*tip);
-          g.lineTo(cx + Math.cos(a + bw)*Ro, cy + Math.sin(a + bw)*Ro); g.closePath(); g.fillStyle = col(['#ffffff','#1a1a1a'], 0.8); g.fill(); }
+        // 6.41/9.27: a small point at the middle of the inner edge, aimed at the hub: exactly where the box is on the dial
+        { const bw = 2.2*k/Ri, tip = Ri - 3.4*k;
+          g.beginPath(); g.moveTo(cx + Math.cos(a - bw)*Ri, cy + Math.sin(a - bw)*Ri); g.lineTo(cx + Math.cos(a)*tip, cy + Math.sin(a)*tip);
+          g.lineTo(cx + Math.cos(a + bw)*Ri, cy + Math.sin(a + bw)*Ri); g.closePath(); g.fillStyle = col(['#ffffff','#1a1a1a'], 0.8); g.fill(); }
         // the time along the arc: clockwise with tops out on the top half; anticlockwise with feet out on the bottom half
         const top = Math.cos(deg*DEG) >= 0;                                // 9 → 12 → 3
         g.fillStyle = col(['#f4f1ea','#151515']);

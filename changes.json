@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.27",
+    "items": [
+      "Arc clock style: the ring and the pointer now sit on the inner edge of the time box, pointing to the hub"
+    ]
+  },
+  {
     "build": "9.26",
     "items": [
       "First run: the location card has Use my location and Not now, and every path ends on a card with Open the clock, followed by the layered build"
