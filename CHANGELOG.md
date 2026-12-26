@@ -4,6 +4,54 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.22**
+- Nixie seconds are white
+
+**9.21**
+- Nixie seconds are aqua and share a baseline with the other digits
+- Odometer drums are all dark, with amber seconds
+
+**9.20**
+- Nixie seconds are smaller and amber
+- Odometer has a thinner, quieter edge
+
+**9.19**
+- Nixie glows hotter, white at the center with a blue halo, and sits in dark sockets
+- New trial style: Odometer, rolling drum digits
+- Porcelain removed
+
+**9.18**
+- Trial styles: Nixie now glows blue, with the unlit digits visible inside glass tubes
+- New trial style: Porcelain, a white enamel dial with blued steel hands
+- Compass, Beacon and Headline removed
+
+**9.17**
+- Trial clock styles, second round: Compass, Nixie and Rose Window are reworked; Beacon, Headline and Spotlight are new; Ensō, Skeleton and Words are gone.
+
+**9.16**
+- Six new clock styles to try: Compass, Ensō, Nixie, Rose Window, Skeleton and Words.
+
+**9.15**
+- The trial Orrery clock style has been taken out.
+
+**9.14**
+- Regent: a gold coin with a monarch's head now circles the dial as the second hand, and a smaller coin with a different monarch sits at the hub.
+
+**9.13**
+- The welcome card now leads with one line, a live view of the sky behind a beautiful clock.
+
+**9.12**
+- On a first launch, after choosing a clock, Sky Clock asks whether you would like a new style every day, then opens the clock.
+
+**9.11**
+- The splash card now stays 3.5 seconds and fades to black. The welcome card is much shorter, and its button, Choose your clock, opens the clock style picker.
+
+**9.10**
+- A splash card shows for two seconds when Sky Clock opens. On a first launch, and after restoring default settings, a welcome card follows with a few things to try and an Open the clock button.
+
+**9.09**
+- Computer pointer: one set of cursors everywhere. A pointing hand for things you click, an open hand (closed while held) for things you drag or spin, and the same resize arrows on every divider.
+
 **9.08**
 - ISS tracker, calendar tab: now one globe with the same tools as the location picker (zoom, search, favorites, current location), and below it the chosen place’s name and next five visible passes. The red dot is the clock’s location; a place you choose gets a yellow dot. The clock does not move.
 

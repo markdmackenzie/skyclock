@@ -122,6 +122,9 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 #locPicker.open{display:block}
 #lpGlobe{position:absolute;left:0;top:0;display:block;cursor:grab;touch-action:none}
 /* 3.86: place search */
+/* 9.09: one set of cursors — hand: click; open hand, closed while held: drag or spin; resize arrows: dividers */
+.tbUI .tbStrip:active,.spd .spWheel:active,.pWheel:active,input[type=range]:active,#lpFavs.edit .lpFav:active,#stylePick:not(:has(*:hover)):active{cursor:grabbing}
+input[type=range],#lpFavs.edit .lpFav,#stylePick:not(:has(*:hover)){cursor:grab}
 #lpSearchBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
 #lpSearch{position:absolute;z-index:4;display:none;touch-action:auto}
 #lpSearch.open{display:block}
@@ -332,7 +335,6 @@ html.lt .gpCap{font-size:15px}
 html.lt .lpPassT,html.lt .lpPassN{font-size:15px}
 html.lt .lpPassTip{font-size:17px}
 #ipCv{touch-action:none}
-#ipCv.drag{cursor:grab}
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
   background:rgba(12,18,28,0.80);border:1px solid rgba(255,255,255,0.12);border-radius:8px;
   padding:10px 12px;min-width:160px;width:max-content;max-width:min(360px, calc(100vw - 16px));
@@ -373,16 +375,16 @@ html.lt .lpPassTip{font-size:17px}
 #astroPopup .apHdr{padding-right:46px}
 /* Splitter between clock and panel (44 px hit area) */
 #splitGrip{display:none;position:fixed;z-index:11;top:0;bottom:0;width:44px;margin-left:-22px;
-  cursor:ew-resize;touch-action:none;align-items:center;justify-content:center}
+  cursor:col-resize;touch-action:none;align-items:center;justify-content:center}
 #splitGrip::before{content:"";width:3.5px;height:31px;border-radius:2px;
   background:rgba(255,255,255,0.23);box-shadow:0 1px 3px rgba(0,0,0,0.5);transition:background .15s,height .15s}
 #splitGrip.dragging::before,#splitGrip:hover::before{background:rgba(255,255,255,0.45);height:39px}
 body.side-open #splitGrip{display:flex}
-body.portrait #splitGrip{top:auto;bottom:auto;left:50%;right:auto;width:160px;height:44px;margin:-22px 0 0 -80px;cursor:ns-resize}   /* 3.74: centred, so it no longer covers the × */
+body.portrait #splitGrip{top:auto;bottom:auto;left:50%;right:auto;width:160px;height:44px;margin:-22px 0 0 -80px;cursor:row-resize}   /* 3.74: centred, so it no longer covers the × */
 body.portrait #splitGrip::before{width:31px;height:3.5px}
 body.portrait #splitGrip.dragging::before,body.portrait #splitGrip:hover::before{width:39px;height:3.5px}
-body.splitting{cursor:ew-resize;user-select:none;-webkit-user-select:none}
-body.portrait.splitting{cursor:ns-resize}
+body.splitting{cursor:col-resize;user-select:none;-webkit-user-select:none}
+body.portrait.splitting{cursor:row-resize}
 /* 3.74: the header (INFO + ×) stays pinned at the top while the panel scrolls */
 #panelHead{display:flex;align-items:center;justify-content:space-between;
   font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.75);
@@ -538,7 +540,7 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 .tbUI .tbDTb .tbSl{display:inline-block;white-space:nowrap}   /* 7.61 */
 .tbUI .tbDTb.dtTime{text-align:right;padding-right:0}   /* 8.15: the time sits against its dial on the right (AM/PM to the dial's edge) */
 .tbUI .tbDTb:hover,.tbUI .tbDTb:active{background:rgba(255,255,255,0.08)}
-.tbUI .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:ew-resize}
+.tbUI .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:grab}
 .tbUI .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
 .tbUI .tbCal[hidden]{display:none}
 .tbUI .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
@@ -596,7 +598,7 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .spd .spN{flex:none;width:30px;padding:0 5px 0 0;justify-content:flex-end;text-align:right;font-size:14px;color:#ffc93c}   /* 8.63: the number's right edge holds */
 .tbUI .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
 .spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 2px}
-.spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:ew-resize;display:block}
+.spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:grab;display:block}
 .spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
   box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:left;justify-content:flex-start;font-family:inherit;white-space:nowrap}   /* 8.36: every value menu reads left to right */
@@ -1056,9 +1058,62 @@ html.lt #tbEvents{font-size:16.5px}
 #spAll::after{inset:-16px -10px}
 .tcMini .tcPlayM::after,#ipTabs button::after{inset:-6px -2px}
 .lpFavDel::after{inset:-8px}
+/* 9.10/9.11: the splash (every load) and the first-run welcome: one card, two states, with black between */
+#intro{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;color:#f2f2f2;
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px);background:rgba(0,0,0,0);transition:opacity .6s ease,background-color .6s ease}
+#intro.black,#intro.welcome{background:#000}
+#intro.black #inCard{opacity:0}
+#intro.gone{opacity:0;pointer-events:none}
+#inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);min-height:min(38vh,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  transition:opacity .6s ease;padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#intro.welcome #inCard{width:min(100%,400px);min-height:0;justify-content:flex-start}
+#inTop{display:flex;align-items:flex-start;gap:12px}
+#inTop img{width:96px;height:96px;border-radius:22px;flex:none}
+#inName{white-space:nowrap;font-size:28px;font-weight:500;line-height:1.1;letter-spacing:.03em}
+#inCopy{white-space:nowrap;margin-top:6px;font-size:9.5px;font-weight:300;color:rgba(255,255,255,.55);letter-spacing:.03em}
+#inBlurb{font-size:19px;font-weight:300;line-height:1.4;text-wrap:balance}
+#inMore{display:none;font-size:18px;font-weight:300;line-height:1.45}
+#intro.welcome #inMore{display:block}
+#intro.welcome #inBlurb{display:none}
+#inMore p{margin:0 0 10px;text-wrap:pretty}
+#inMore b{font-weight:600;color:#ffc93c}
+#inMore #inHead{margin:6px 0 12px;font-size:28px;font-weight:400;line-height:1.25;text-wrap:balance}
+#inMore #inHead+p{color:rgba(255,255,255,.75);font-size:16px}
+#inGo{display:block;width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#ffc93c;color:#111;font:500 18px Oswald,sans-serif;letter-spacing:.05em}
+/* 9.12: the first run's one question, after the style picker */
+#firstDaily{position:fixed;inset:0;z-index:38;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45);font-family:Oswald,sans-serif;color:#f2f2f2}
+#firstDaily.open{display:flex}
+#firstDaily>div{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow:auto;padding:20px;text-align:center;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#fdQ{font-size:22px;font-weight:500;letter-spacing:.02em}
+#firstDaily p{margin:8px 0 14px;font-size:15px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.75);text-wrap:balance}
+#fdOpts{display:flex;gap:10px}
+#firstDaily button{flex:1;padding:11px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#f2f2f2;font:400 17px Oswald,sans-serif;letter-spacing:.05em}
+#fdOpts button.on{border-color:#ffc93c;color:#ffc93c;background:rgba(255,201,60,.14)}
+#firstDaily #fdGo{width:100%;margin-top:14px;border:0;background:#ffc93c;color:#111;font-weight:500}
+#firstDaily #fdGo:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body class="portrait">
+<!-- 9.10: splash and first-run welcome -->
+<div id="firstDaily" role="dialog" aria-label="A new style every day?">
+  <div>
+    <div id="fdQ">A new clock style every day?</div>
+    <p>At 3 AM, Sky Clock can surprise you with a different one. You can change this later in Settings.</p>
+    <div id="fdOpts"><button data-fd="yes" aria-pressed="false">Yes</button><button data-fd="no" aria-pressed="false">No</button></div>
+    <button id="fdGo" disabled>Open the clock</button>
+  </div>
+</div>
+<div id="intro" role="dialog" aria-label="Sky Clock">
+  <div id="inCard">
+    <div id="inTop"><img alt="" src="data:image/webp;base64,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"><div><div id="inName">Sky Clock</div><div id="inCopy">© 2026–2027 Mark MacKenzie</div></div></div>
+    <div id="inBlurb">A beautiful clock, with a live window onto your sky.</div>
+    <div id="inMore">
+      <p id="inHead">A live view of the sky, behind a beautiful clock.</p>
+      <p>Where you are or anywhere on Earth, with real weather and astronomy. <b id="inCount">30 clock styles</b>.</p>
+      <button id="inGo">Choose your clock</button>
+    </div>
+  </div>
+</div>
 <!-- 7.04: the close icon, drawn once (used by every × button) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="xIco" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol></svg>
 <div id="sbTint"></div>
@@ -1186,7 +1241,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.08 · 2026-12-25';
+const BUILD = '9.22 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5358,7 +5413,7 @@ function drawDial(st){
     const wantB = LabelLayer.clashes({ x: cx - bw/2, y: by - hh/2, w: bw, h: hh }) ? 0 : 1;
     brandVis = wantB > brandVis ? Math.min(1, brandVis + dtB/600) : Math.max(0, brandVis - dtB/500);
     bc.alpha *= brandVis; }
-  if(bc.alpha > 0 && ClockStyles.windowAt == null){                    // 5.11: not on 24 Hour Simple — only its window shows
+  if(bc.alpha > 0 && ClockStyles.windowAt == null && !['nixie', 'spotlight', 'odometer', 'rosewindow'].includes(ClockStyles.shownId)){   // 9.16: no watermark on these                    // 5.11: not on 24 Hour Simple — only its window shows                    // 5.11: not on 24 Hour Simple — only its window shows
     Ink.brandReq = { a: F.brandAlpha * bc.alpha * nk, font: `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, text: F.brands[bc.index], x: cx, y: cy + (ClockStyles.digitalBox ? 32 : 22)*k };
   }
   ctx.restore();
@@ -5994,7 +6049,10 @@ const BodyPopup = (()=>{
   canvas.addEventListener('pointermove', e=>{
     if(e.pointerType !== 'mouse' || e.buttons) return;
     const r = canvas.getBoundingClientRect();
-    canvas.style.cursor = (hit(e) || LocGadget.hit(e.clientX - r.left, e.clientY - r.top) || LocGadget.hitLabel(e.clientX - r.left, e.clientY - r.top)) ? 'pointer' : '';
+    const x = e.clientX - r.left, y = e.clientY - r.top, d = ClockStyles.digitalBox;   // 9.09: bell and timers are clickable; the clock can be dragged
+    const tap = hit(e) || LocGadget.hit(x, y) || LocGadget.hitLabel(x, y) || (AlarmBell.hit(x, y) && (Alarms.any || UI.t > 0.3)) || Timers.hit(x, y);
+    const dial = d ? x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h : Math.hypot(x - L.cx, y - L.cy) <= L.R*1.04;
+    canvas.style.cursor = tap ? 'pointer' : dial ? 'grab' : '';
   });
   // Close on a press anywhere outside the overlay and the sky (sky taps handled above)
   // 8.32: a press outside the location picker no longer closes it (its X does)
@@ -7322,6 +7380,144 @@ const ClockStyles = (()=>{
     for(let i = 0; i < n; i++){ const a = ang(i*360/n), rr = big && i % (n/4) === 0 ? big : rad;
       g.beginPath(); g.arc(cx + Math.cos(a)*r*k, cy + Math.sin(a)*r*k, rr*k, 0, Math.PI*2); g.fill(); }
   }
+  /* 9.14: Regent's two coins (to-do 101), each with an invented monarch: a laureled head facing left on the reeded coin
+     that serves as the second hand, a head with a tiara and a knot of hair facing right on the smaller one at the hub.
+     Each is drawn once per size into its own canvas. */
+  const COIN_HEAD = 'M-4 -29 C-14 -28 -19 -20 -18 -12 C-19 -8 -20 -6 -24 1 C-25 3 -23 4 -19 4 C-20 6 -20 8 -18 9 C-19 11 -18 12 -17 13 C-19 17 -18 21 -13 22 C-9 23 -6 22 -4 21 C-3 26 -4 31 -8 34 C0 39 14 39 22 33 C16 29 13 24 13 18 C22 12 24 2 22 -8 C20 -23 9 -31 -4 -29 Z';
+  const coinCache = {};
+  function coinPaint(q, queen){                                  // in a box of radius 50
+    const TAU = Math.PI*2, grad = (a, b, r = 46) => { const l = q.createLinearGradient(-r, -r, r, r); l.addColorStop(0, a); l.addColorStop(1, b); return l; };
+    const circle = (r, fill, line, w) => { q.beginPath(); q.arc(0, 0, r, 0, TAU); if(fill){ q.fillStyle = fill; q.fill(); } if(line){ q.strokeStyle = line; q.lineWidth = w; q.stroke(); } };
+    circle(48.5, grad(queen ? '#ffe9c4' : '#fff0b8', queen ? '#8a5a20' : '#7c5718'), '#4e340a', 2.5);
+    if(!queen){ q.strokeStyle = '#6e4c14'; q.lineWidth = 1.6; for(let i = 0; i < 48; i++){ const a = i*TAU/48; q.beginPath(); q.moveTo(43*Math.cos(a), 43*Math.sin(a)); q.lineTo(48*Math.cos(a), 48*Math.sin(a)); q.stroke(); } }
+    circle(queen ? 40 : 42, grad(queen ? '#b98538' : '#c2933a', queen ? '#e9c888' : '#ecca79'), '#6e4c14', queen ? 3 : 2);
+    if(!queen){ q.fillStyle = '#fbe6a6'; for(let i = 0; i < 32; i++){ const a = i*TAU/32; q.beginPath(); q.arc(38*Math.cos(a), 38*Math.sin(a), 2, 0, TAU); q.fill(); } }
+    q.save(); if(queen) q.scale(-0.98, 0.98); else q.translate(-1, -1);
+    const head = new Path2D(COIN_HEAD);
+    if(queen){ const bun = new Path2D(); bun.arc(23, 3, 11, 0, TAU); head.addPath(bun); }
+    q.save(); q.translate(2.8, 2.8); q.fillStyle = '#6f4a10'; q.fill(head); q.restore();
+    q.save(); q.translate(-1.5, -1.5); q.fillStyle = '#fff3c4'; q.fill(head); q.restore();
+    q.fillStyle = grad('#f8dc92', '#b9872f', 34); q.fill(head);
+    q.strokeStyle = '#805716'; q.lineWidth = 2; q.lineCap = 'round';
+    q.stroke(new Path2D('M-15 -9 Q-11 -12 -7 -9 M-13 -7 Q-11 -6 -9 -7 M-17 10 Q-14 11 -11 10 M-6 33 Q6 36 16 31'));
+    if(queen){
+      q.stroke(new Path2D('M-8 -24 C6 -20 14 -8 14 6 M2 -27 C16 -22 22 -8 18 4 M16 0 C28 -4 34 8 24 12 C18 14 16 6 22 5'));
+      const t = new Path2D('M-15 -23 L-17 -37 L-8 -30 L-4 -43 L3 -31 L12 -39 L12 -27 C3 -30 -6 -29 -15 -23 Z'); q.fillStyle = '#ffedb0'; q.fill(t); q.lineWidth = 1.6; q.stroke(t);
+      q.fillStyle = '#ffedb0'; for(let i = 0; i < 6; i++){ q.beginPath(); q.arc(-3 + i*3.4, 25 + Math.sin(i/5*Math.PI)*3, 1.8, 0, TAU); q.fill(); }
+    }else{
+      q.stroke(new Path2D('M5 -2 C1 -5 0 4 5 6 M-2 -22 C10 -24 20 -10 14 8 M4 -20 C14 -14 16 0 11 14'));
+      for(let i = 0; i < 6; i++){ const t = i/5, x = -15 + 32*t, y = -18 - 11*Math.sin(t*2.4) + 9*t*t;
+        for(const s of [-1, 1]){ q.save(); q.translate(x, y); q.rotate(0.1 + t*0.9 + s*0.6); q.beginPath(); q.ellipse(2, s*1.5, 7, 2.8, 0, 0, TAU); q.fillStyle = '#ffe9a8'; q.fill(); q.lineWidth = 1.2; q.stroke(); q.restore(); } }
+    }
+    q.restore();
+  }
+  function coin(x, y, r, queen){                                 // x, y in pixels; r in dial units
+    const m = g.getTransform(), px = Math.max(8, Math.ceil(r*k*2*Math.hypot(m.a, m.b))), key = (queen ? 'q' : 'k') + px;
+    let c = coinCache[key];
+    if(!c){ c = coinCache[key] = document.createElement('canvas'); c.width = c.height = px; const q = c.getContext('2d'); q.translate(px/2, px/2); q.scale(px/100, px/100); coinPaint(q, queen); }
+    g.save(); g.globalAlpha *= A; g.drawImage(c, x - r*k, y - r*k, r*2*k, r*2*k); g.restore();
+  }
+  /* 9.16/9.17: trial faces. The rule (Marco): a clock has one job; at a glance, what time is it? Decoration stays faint,
+     the hands or digits carry a rim of the opposite tone so they hold on any sky. Ink pairs are [on dark, on light]. */
+  const INK = ['#f4f1ea', '#16181c'], HALO = ['#0c0f18', '#ffffff'], BRASS = ['#e8c67e', '#7a5718'], TAU = Math.PI*2;
+  const px = d => d*k;
+  function ring(x, y, r, c, w, a = 1){ g.strokeStyle = col(c, a); g.lineWidth = w*k; g.beginPath(); g.arc(cx + x*k, cy + y*k, r*k, 0, TAU); g.stroke(); }
+  function spot(x, y, r, c, a = 1){ g.fillStyle = col(c, a); g.beginPath(); g.arc(cx + x*k, cy + y*k, r*k, 0, TAU); g.fill(); }
+  const onRim = (deg, r) => [Math.cos(ang(deg))*r, Math.sin(ang(deg))*r];
+  function label(t, x, y, size, c, a = 1, weight = 500){ g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${weight} ${px(size)}px Oswald, sans-serif`; g.fillStyle = col(c, a); g.fillText(t, cx + px(x), cy + px(y)); }
+  /** a tapered hand with a rim of the opposite tone */
+  function bold(a, len, tail, w0, w1, c){ at(a); g.beginPath(); g.moveTo(-px(w0), px(tail)); g.lineTo(-px(w1), -px(len)); g.lineTo(0, -px(len + w1*1.6)); g.lineTo(px(w1), -px(len)); g.lineTo(px(w0), px(tail)); g.closePath();
+    g.lineJoin = 'round'; g.strokeStyle = col(HALO, 0.75); g.lineWidth = px(2.4); g.stroke(); g.fillStyle = col(c); g.fill(); g.restore(); }
+  function capDot(r, c){ spot(0, 0, r + 1.4, HALO, 0.75); spot(0, 0, r, c); spot(0, 0, r*0.35, HALO); }
+  const hour12 = w => TimeFmt.h24 ? String(w.h) : String((w.h % 12) || 12);
+  // ---- Nixie: one digit to a tube, six in a row (four when the second hand is off). 9.18: blue neon; the unlit digits
+  //      stay faintly visible as wire cathodes stacked behind the lit one, in a glass envelope on a metal collar
+  const WIRE = [
+    'M0,-15C-5,-15 -8,-9 -8,0C-8,9 -5,15 0,15C5,15 8,9 8,0C8,-9 5,-15 0,-15Z', 'M-4,-10L1.5,-15L1.5,15',
+    'M-7.5,-8C-7.5,-17 8,-17 7.5,-7C7.5,-1 -2,6 -8,15L8,15', 'M-7.5,-11C-5,-17 8,-17 7.5,-8C7.5,-3 3,-1 -2,-1C4,-1 8,2 8,7.5C8,17 -6,17 -8,10',
+    'M3.5,15L3.5,-15L-8.5,6L8.5,6', 'M7,-15L-6,-15L-7,-1.5C-2,-6 8,-4 8,5C8,16 -5,17.5 -8,11',
+    'M6,-13.5C-2,-18 -8,-9 -8,4C-8,12 -4,15 0,15C5,15 8,11 8,6C8,-3 -4,-4 -7.6,3', 'M-8,-15L8,-15L-2,15',
+    'M0,-15C-9,-15 -9,-1 0,-1C9,-1 9,-15 0,-15ZM0,-1C-10.5,-1 -10.5,15 0,15C10.5,15 10.5,-1 0,-1Z',
+    'M-6,13.5C2,18 8,9 8,-4C8,-12 4,-15 0,-15C-5,-15 -8,-11 -8,-6C-8,3 4,4 7.6,-3'];
+  let wires = null;
+  // 9.20: the seconds are three quarters the size and amber, so the hour and minute read first
+  const BLUE = { gas:['#1f7dff','#0a55ff'], glow:['#0846ff','#0a5cff','#1479ff','#22a6ff'], core:['#8fe6ff','#ffffff'], lip:'#3f8cff' };
+  const WHITE = { gas:['#c4d4ee','#7f93b8'], glow:['#5a6c92','#7e90b4','#a9b8d6','#d3ddf0'], core:['#eef3ff','#ffffff'], lip:'#c4d4ee' };
+  function tube(x, ch, sc = 1, hue = BLUE){
+    wires = wires || WIRE.map(d => new Path2D(d));
+    g.save(); g.translate(cx + px(x), cy + px(31*(1 - sc))); g.scale(k*sc, k*sc); g.lineJoin = 'round'; g.lineCap = 'round';
+    const glass = new Path2D(); glass.moveTo(-13.2, 25); glass.lineTo(-13.2, -18); glass.bezierCurveTo(-13.2, -28, -7, -32, 0, -32); glass.bezierCurveTo(7, -32, 13.2, -28, 13.2, -18); glass.lineTo(13.2, 25); glass.closePath();
+    g.fillStyle = col('#05080f', 0.82); g.fill(glass);
+    g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5); g.lineTo(0, -36); g.lineTo(2, -31.5); g.fill();   // the seal tip
+    const d = ch ? +ch : -1, lift = (14 - 31*(1 - sc))/sc - 14;   // 9.21: one baseline for all six digits
+    for(let i = 9; i >= 0; i--){ if(i === d) continue; g.save(); g.translate((i - 4.5)*0.22, (4.5 - i)*0.3 - 1 + lift); g.strokeStyle = col('#a9b8d0', 0.2); g.lineWidth = 0.6; g.stroke(wires[i]); g.restore(); }
+    if(d >= 0){ g.save(); g.translate(0, lift - 1); if(hue === WHITE) g.globalAlpha *= 0.85; g.globalCompositeOperation = 'lighter';
+      const q = g.createRadialGradient(0, 0, 1, 0, 0, 19); q.addColorStop(0, col(hue.gas[0], 0.45)); q.addColorStop(0.55, col(hue.gas[1], 0.24)); q.addColorStop(1, col(hue.gas[1], 0));
+      g.fillStyle = q; g.save(); g.scale(1, 1.4); g.beginPath(); g.arc(0, 0, 19, 0, TAU); g.fill(); g.restore();   // the gas lit around the wire, spilling past the glass
+      for(const [lw, c, a] of [[13, hue.glow[0], 0.1], [9, hue.glow[1], 0.2], [6.2, hue.glow[2], 0.42], [4.2, hue.glow[3], 0.85]]){ g.lineWidth = lw; g.strokeStyle = col(c, a); g.stroke(wires[d]); }
+      g.globalCompositeOperation = 'source-over';
+      for(const [lw, c] of [[2.9, hue.core[0]], [2, hue.core[1]]]){ g.lineWidth = lw; g.strokeStyle = col(c); g.stroke(wires[d]); }   // white hot
+      g.restore(); }
+    g.strokeStyle = col('#b9c6da', 0.09); g.lineWidth = 0.35; g.beginPath();   // the anode mesh in front
+    for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22); g.lineTo(i*4.4, 21); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
+    g.strokeStyle = col('#cfe0ff', 0.42); g.lineWidth = 0.7; g.stroke(glass);
+    g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, 19); g.lineTo(-10.2, -17); g.quadraticCurveTo(-10, -25, -4, -28.5); g.stroke();   // glint
+    const m = g.createLinearGradient(-13.6, 0, 13.6, 0); [[0, '#0d0e11'], [0.3, '#3a3e47'], [0.6, '#1b1d22'], [1, '#08090b']].forEach(([o, c]) => m.addColorStop(o, col(c)));
+    g.fillStyle = m; g.beginPath(); g.moveTo(-13.8, 24); g.lineTo(13.8, 24); g.lineTo(13, 31); g.lineTo(-13, 31); g.closePath(); g.fill();
+    g.strokeStyle = col(hue.lip, d >= 0 ? 0.6 : 0.15); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-12.5, 24.4); g.lineTo(12.5, 24.4); g.stroke();   // the glow caught on its lip
+    g.restore();
+  }
+  function nixie(){
+    const w = State.wall; if(!w) return;
+    const secs = Settings.secondHand !== 'off' && !Sim.hideSec;
+    const t = hour12(w).padStart(2, '0') + String(w.m).padStart(2, '0') + (secs ? String(Math.floor(w.s)).padStart(2, '0') : '');
+    const size = i => i >= 4 ? 0.75 : 1, adv = [...t].map((_, i) => 28.4*size(i)), gap = 5;
+    let x = -(adv.reduce((a, b) => a + b, 0) + (t.length/2 - 1)*gap)/2;
+    for(let i = 0; i < t.length; i++){ if(i && i % 2 === 0) x += gap; tube(x + adv[i]/2, t[i].trim(), size(i), i >= 4 ? WHITE : BLUE); x += adv[i]; }
+  }
+  // ---- Rose Window: twelve clear panes; the hour's pane is the brighter one
+  const GLASS = ['#c0243c', '#d8661e', '#e08a1e', '#e8c22a', '#7fa82a', '#2e9e5b', '#1c8fb8', '#2a72c8', '#3355c4', '#5a44bc', '#7a3fb4', '#b4337c'];
+  function roseWindow(){
+    const w = State.wall, now = w ? w.h % 12 : -1;
+    for(let i = 0; i < 12; i++){ at(i*30); g.beginPath(); g.moveTo(-px(5), -px(28)); g.bezierCurveTo(-px(11), -px(52), -px(25), -px(70), 0, -px(93));
+      g.bezierCurveTo(px(25), -px(70), px(11), -px(52), px(5), -px(28)); g.closePath(); g.fillStyle = col(GLASS[i], i === now ? 0.55 : 0.17); g.fill();
+      g.strokeStyle = col(i === now ? INK : BRASS, i === now ? 0.8 : 0.45); g.lineWidth = px(i === now ? 1.2 : 0.8); g.stroke(); g.restore(); }
+    ring(0, 0, 28, BRASS, 0.8, 0.45); ring(0, 0, 97, BRASS, 1.2, 0.6);
+  }
+  // ---- Odometer: rolling drums, like a car's mileage counter; only the strip is solid, the sky shows all around it
+  function drum(x, hw, from, to, p, amber){
+    const X = cx + px(x), hh = 23, H = 33;
+    g.save(); g.beginPath(); g.rect(X - px(hw), cy - px(hh), px(hw*2), px(hh*2)); g.clip();
+    g.fillStyle = col('#15161a'); g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `500 ${px(30)}px Oswald, sans-serif`; g.fillStyle = col(amber ? '#ffb43a' : '#f6f2e8');
+    const roll = from === to ? 0 : p, d = +from;
+    for(let j = -1; j <= 2; j++){ const ch = j === 0 ? from : j === 1 && roll ? to : String((d + j + 10) % 10); g.fillText(ch, X, cy + px((j - roll)*H + 1)); }
+    const q = g.createLinearGradient(0, cy - px(hh), 0, cy + px(hh));   // the curve of the drum
+    [[0, 0.92], [0.22, 0.35], [0.4, 0], [0.62, 0], [0.8, 0.35], [1, 0.92]].forEach(([o, a]) => q.addColorStop(o, col('#000000', a)));
+    g.fillStyle = q; g.fillRect(X - px(hw), cy - px(hh), px(hw*2), px(hh*2)); g.restore();
+  }
+  function odometer(){
+    const w = State.wall; if(!w) return;
+    const secs = Settings.secondHand !== 'off' && !Sim.hideSec;
+    const fmt = t => { const h = Math.floor(t/3600) % 24, two = v => String(v).padStart(2, '0');
+      return two(TimeFmt.h24 ? h : (h % 12) || 12) + two(Math.floor(t/60) % 60) + (secs ? two(t % 60) : ''); };
+    const t = w.h*3600 + w.m*60 + Math.floor(w.s), now = fmt(t), next = fmt((t + (secs ? 1 : 60 - Math.floor(w.s))) % 86400);
+    // the drums turn just before the change (sweep only: a ticking clock redraws too seldom to roll)
+    const p = Settings.secondHand === 'sweep' && (secs || Math.floor(w.s) === 59) ? Math.max(0, (w.s % 1 - 0.65)/0.35) : 0;
+    const n = now.length, hw = 11.5, step = 24.2, gap = 8, wide = (n - 1)*step + (n/2 - 1)*gap, half = wide/2 + hw;
+    const rr = (x, y, wd, ht, r) => { g.beginPath(); g.roundRect(cx + px(x), cy + px(y), px(wd), px(ht), px(r)); };
+    rr(-half - 3.5, -26.5, half*2 + 7, 53, 6); g.fillStyle = col('#050506'); g.fill();
+    g.strokeStyle = col('#8c7650', 0.75); g.lineWidth = px(1.3); g.stroke();   // 9.20: a thin, dull bronze edge
+    for(let i = 0; i < n; i++) drum(i*step + Math.floor(i/2)*gap - wide/2, hw, now[i], next[i], p, secs && i >= 4);
+  }
+  // ---- Spotlight: the hour's numeral is lit; one long hand for the minutes
+  function spotlight(){
+    const w = State.wall; if(!w) return;
+    const now = w.h % 12;
+    for(let i = 0; i < 12; i++){ const p = onRim(i*30, 82), t = String(i || 12);
+      if(i !== now){ label(t, p[0], p[1], 11, INK, 0.45, 300); continue; }
+      spot(p[0], p[1], 16.5, HALO, 0.6); spot(p[0], p[1], 15, '#ffc93c'); label(t, p[0], p[1] + 0.6, 21, '#14110a', 1, 600); }
+  }
   // (5.92: hand shadows retired — a blurred shadow on every hand, every frame, is one of Safari's slow canvas paths)
   const shadowOff = ()=>{ g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = g.shadowOffsetY = 0; };
   function at(deg){ g.save(); g.translate(cx, cy); g.rotate(deg*DEG2); }
@@ -7642,7 +7838,7 @@ const ClockStyles = (()=>{
       minute(a){ poly(a, [[-2.4, 16], [2.4, 16], [1.8, -88], [-1.8, -88]], ['#f4f1ea','#151515']); },
       second(a){ disc(a, -62, 5.2, '#e2312b'); },   // 6.19: the red disc alone, no stem
       cap(){ hub(2.2, '#e2312b'); } },
-    { id:'regent', name:'Regent', note:'Gold Roman numerals, ringed hands', face:'SCRegent',
+    { id:'regent', name:'Regent', note:'Gold Roman numerals, ringed hands, two coins', face:'SCRegent',
       markers(){ numerals(['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map(s => s.replace(/I{4}/, 'IIII')), 82, ['#e6c27a','#6e4c14'], 'SCRegent', 15, { radial:true, face:'SCRegent' });
         ticks(60, 94, 97, 0.6, ['#e6c27a','#6e4c14']); },
       ringHand(a, Ln, ring){ const c = ['#e6c27a','#6e4c14'];
@@ -7651,11 +7847,19 @@ const ClockStyles = (()=>{
         g.beginPath(); g.arc(0, -(Ln - ring)*k, ring*0.62*k, 0, Math.PI*2); g.stroke();
         g.beginPath(); g.moveTo(-1.1*k, -(Ln - ring*0.38)*k); g.lineTo(0, -(Ln + 6)*k); g.lineTo(1.1*k, -(Ln - ring*0.38)*k); g.fill(); g.restore(); },
       hour(a){ this.ringHand(a, 54, 8); }, minute(a){ this.ringHand(a, 82, 6); },
-      // 6.24: no second hand — a blue arc one minute long riding the minute ring, as thick as the minute marks are long
-      // (94–97), centred on the second: half-way between two marks it just meets both
-      second(a){ g.save(); g.strokeStyle = col(['#e6c27a','#6e4c14']); g.lineWidth = 4*k;   // 6.47: gold, like the rest of the face (6.52: from the minute marks' inner end, 94, to the dial's edge, 98) g.lineCap = 'butt';
-        g.beginPath(); g.arc(cx, cy, 96*k, ang(a - 3), ang(a + 3)); g.stroke(); g.restore(); },
-      cap(){ hub(2.6, ['#e6c27a','#6e4c14']); } },
+      // 9.14 (to-do 101): a gold coin circles the dial once a minute, centred on its edge (98); a smaller one is the hub
+      second(a){ const t = ang(a); coin(cx + Math.cos(t)*98*k, cy + Math.sin(t)*98*k, 9.6, false); },
+      cap(){ coin(cx, cy, 6.4, true); } },
+    { id:'nixie', name:'Nixie', note:'Blue neon digits in glass tubes', noDial:true,
+      markers(){ nixie(); }, hour(){}, minute(){}, second(){}, cap(){} },
+    { id:'rosewindow', rim: 98, name:'Rose Window', note:'Clear colored panes; the hour’s pane is brighter',
+      markers(){ roseWindow(); }, hour(a){ bold(a, 50, 12, 5.6, 3, INK); }, minute(a){ bold(a, 82, 14, 3.8, 1.6, INK); },
+      second(a){ const p = onRim(a, 93); spot(p[0], p[1], 3.6, HALO, 0.6); spot(p[0], p[1], 2.6, '#ffc93c'); }, cap(){ capDot(4.5, '#ffc93c'); } },
+    { id:'spotlight', rim: 98, name:'Spotlight', note:'The hour’s numeral lights up; one hand for the minutes',
+      markers(){ spotlight(); ticks(60, 61, 64, 0.7, ['#8b8f9c', '#6a6e78']); }, hour(){}, minute(a){ bold(a, 58, 10, 3.8, 2, INK); },
+      second(a){ const p = onRim(a, 62.5); spot(p[0], p[1], 2.4, '#ff6b5a'); }, cap(){ capDot(4.5, '#ffc93c'); } },
+    { id:'odometer', name:'Odometer', note:'Rolling drum digits, like a mileage counter', noDial:true,
+      markers(){ odometer(); }, hour(){}, minute(){}, second(){}, cap(){} },
     { id:'pebble', hidden:true, name:'Pebble', note:'Dots only, slim hands, orange second',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
       hour(a){ stick(a, 50, 0, 4.2, ['#ffffff','#1c1c1c']); }, minute(a){ stick(a, 78, 0, 2.6, ['#ffffff','#1c1c1c']); },
@@ -8362,7 +8566,11 @@ const StylePicker = (()=>{
     $('spCountN').innerHTML = fixedDigits(`${i + 1} of ${ClockStyles.list.length}`);   // 7.19
   }
   function step(d){ i = (i + d + ClockStyles.list.length) % ClockStyles.list.length; show(); }
-  function open(){
+  let after = null;
+  /* 9.12: opts.done (the first run) runs when the picker closes, either way; the daily-style row is hidden there, as the
+     question follows */
+  function open(opts){
+    after = (opts && opts.done) || null; $('spAutoRow').style.display = after ? 'none' : '';
     i = Math.max(0, ClockStyles.list.findIndex(s => s.id === ClockStyles.current.id));
     wasSide = Side.isOpen(); if(wasSide) Side.close();
     size0 = ClockSize.value; sec0 = Settings.secondHand; auto0 = AutoStyle.on;
@@ -8375,6 +8583,7 @@ const StylePicker = (()=>{
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('sp-open'); stageGeometry();
     if(wasSide) Side.open();
     Settings.refresh && Settings.refresh();
+    if(after){ const f = after; after = null; f(); }
   }
   $('spPrev').addEventListener('click', ()=> step(-1));
   $('spNext').addEventListener('click', ()=> step(1));
@@ -9113,7 +9322,7 @@ const IssPage = (()=>{
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(tc.now());   // start from where the views are now
     else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && page.isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-    const was = mode; mode = b.dataset.m; if(mode !== 'passes') Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', mode === 'free');
+    const was = mode; mode = b.dataset.m; if(mode !== 'passes') Store.set('issLock', mode); tabUI(); icons(); cv.style.cursor = '';
     if(mode === 'passes' && was !== 'passes') enterPasses(); else if(mode !== 'passes' && was === 'passes') leavePasses();
     draw(); if(mode !== 'free' && tiltV) level(); });
   /** 9.08: the calendar tab is the location picker in its passes mode, over this page, with these tabs on its divider */
@@ -9218,18 +9427,23 @@ const IssPage = (()=>{
     if(!onGlobe && !(onMap && mode === 'free')) return;                               // 7.09: dragging (turn and tilt) needs the hand; a tap on the globe brings you home
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: freeLon, tv: tiltV, globe: onGlobe, moved: false, per: onGlobe ? 1/(lay.gr*DEG) : 360/lay.mw };
     try{ cv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
-  cv.addEventListener('pointermove', e => { if(!drag || e.pointerId !== drag.id) return;
+  /* 9.09: open hand where a drag turns it (the hand tab); pointing hand where a tap on the globe brings you home */
+  const hover = e => { if(!lay) return ''; const onGlobe = Math.hypot(e.clientX - lay.gx, e.clientY - lay.gy) <= lay.gr*1.05,
+      onMap = e.clientX >= lay.mx && e.clientX <= lay.mx + lay.mw && e.clientY >= lay.my && e.clientY <= lay.my + lay.mh;
+    return mode === 'free' ? (onGlobe || onMap ? 'grab' : '') : onGlobe ? 'pointer' : ''; };
+  cv.addEventListener('pointermove', e => { if(!drag){ if(e.pointerType === 'mouse') cv.style.cursor = hover(e); return; } if(e.pointerId !== drag.id) return;
     if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= TAP_SLOP) drag.moved = true;
     if(mode !== 'free') return;
+    if(drag.moved) cv.style.cursor = 'grabbing';
     freeLon = ((drag.lon - (e.clientX - drag.x)*drag.per) % 360 + 540) % 360 - 180;
     if(drag.globe) setTiltV(drag.tv + (e.clientY - drag.y)/(lay.gr*DEG));          // pull down → tilt toward the north (as the picker; with the hand only)
     kick(); });
-  const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
+  const end = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; cv.style.cursor = hover(e);
     if(e.type === 'pointerup' && d.globe && !d.moved) home(); };
   /** 7.09: a tap on the globe — you back in the middle, the globe level (Earth lock), gliding there */
   function home(){
     if(mode !== 'home' && shown != null) glide = { from: shown, t0: performance.now() };
-    mode = 'home'; Store.set('issLock', mode); tabUI(); icons(); cv.classList.toggle('drag', false); level(); }
+    mode = 'home'; Store.set('issLock', mode); tabUI(); icons(); cv.style.cursor = 'pointer'; level(); }
   /** ease the globe back to level (0.6 s) */
   function level(){ const tv0 = tiltV, t0 = performance.now();
     const step = ()=>{ const p = Math.min(1, (performance.now() - t0)/600), e = 1 - Math.pow(1 - p, 3);
@@ -9237,7 +9451,7 @@ const IssPage = (()=>{
     requestAnimationFrame(step); }
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   const page = makePage({ el, closeBtn: $('ipClose'), layout, draw: ()=>{ draw(); tc.paint(); }, idleMs: 500, busy: ()=> tc.playing,   // 7.05
-    onOpen: ()=>{ if(mode === 'passes'){ mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home'; leavePasses(); } tabUI(); cv.classList.toggle('drag', mode === 'free'); tc.reset(); }, ready: icons });
+    onOpen: ()=>{ if(mode === 'passes'){ mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home'; leavePasses(); } tabUI(); tc.reset(); }, ready: icons });
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; }, /** test hook */ get shown(){ return shown; } };
 })();
 
@@ -9748,17 +9962,17 @@ const GalPage = (()=>{
     if(gest.key) return;
     if(gest.two){ const y = [...ptrs.values()].reduce((s, p) => s + p.y, 0)/ptrs.size; tiltBy(y - gest.ly); gest.ly = y; wake(); return; }
     if(!gest.moved && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < TAP_SLOP) return;
-    gest.moved = true; tiltBy(e.clientY - gest.ly); gest.ly = e.clientY; wake(); });
+    gest.moved = true; cv.style.cursor = 'grabbing'; tiltBy(e.clientY - gest.ly); gest.ly = e.clientY; wake(); });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
     if(ptrs.size === 0) gest = null; else if(gs && gs.two){ const [p] = [...ptrs.values()]; gest = { x: p.x, y: p.y, ly: p.y, moved: true }; }
-    wake();
+    wake(); if(!ptrs.size) cv.style.cursor = onButton(e.clientX, e.clientY) ? 'pointer' : 'grab';
     if(e.type !== 'pointerup' || !gs || gs.two) return;
     if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
     else if(!gs.moved) ui.showNames(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointermove', e => { if(ptrs.size || !live || e.pointerType !== 'mouse') return;
-    const c = onButton(e.clientX, e.clientY) ? 'pointer' : 'ns-resize'; if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
+    const c = onButton(e.clientX, e.clientY) ? 'pointer' : 'grab'; if(cv.style.cursor !== c) cv.style.cursor = c; wake(); });
   cv.addEventListener('wheel', e => { e.preventDefault(); if(!live) skip(); }, { passive: false });
   el.addEventListener('keydown', ()=>{ if(!live) skip(); else wake(); }, true);
   el.addEventListener('pointerdown', ()=>{ if(live) wake(); }, true);
@@ -9993,12 +10207,12 @@ const EmPage = (()=>{
     wake(); });
   cv.addEventListener('pointermove', e => { const q = ptrs.get(e.pointerId); if(!q || !gest || gest.key || gest.id !== e.pointerId) return;
     if(!gest.moved && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < TAP_SLOP) return;
-    gest.moved = true;
+    gest.moved = true; cv.style.cursor = 'grabbing';
     swing = around(swing - (e.clientX - gest.lx)*0.45); tilt = clampT(tilt + (e.clientY - gest.ly)*0.35);   // drag right: the near side goes right
     gest.lx = e.clientX; gest.ly = e.clientY; wake(); });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
     if(ptrs.size === 0) gest = null;
-    wake();
+    wake(); if(!ptrs.size) cv.style.cursor = onButton(e.clientX, e.clientY) ? 'pointer' : 'grab';
     if(e.type === 'pointerup' && gs && gs.key && !(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -10276,7 +10490,7 @@ const SolPage = (()=>{
     cv.style.cursor = 'grabbing';
     gest.lx = e.clientX; gest.ly = e.clientY; wake(); });
   const end = e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); const gs = gest, h = held; stopHold();
-    if(ptrs.size === 0){ gest = null; cv.style.cursor = ''; } else if(gs && gs.two) gest = { done: true, moved: true };
+    if(ptrs.size === 0){ gest = null; cv.style.cursor = 'grab'; } else if(gs && gs.two) gest = { done: true, moved: true };
     wake();
     if(e.type !== 'pointerup' || !gs || gs.two || gs.done || gs.map) return;
     if(gs.key){ if(!(h && h.ran) && onButton(e.clientX, e.clientY) === gs.key) press(gs.key); }
@@ -11466,7 +11680,12 @@ const AlarmPage = (()=>{
     cv.setPointerCapture(e.pointerId); digital(); paint(); e.preventDefault();
   });
   cv.addEventListener('pointermove', e => {
-    if(!drag || e.pointerId !== drag.id) return;
+    if(!drag){ if(e.pointerType === 'mouse'){ const p = angleAt(e), r = cv.getBoundingClientRect(),   // 9.09: hand over AM/PM, open hand on the dial
+        x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5, R = 0.5 - 6/r.width,
+        onHand = (Math.abs(wrap180(p.deg - (T % 720)/2)) < 30 && p.rr < 0.7) || (Math.abs(wrap180(p.deg - (T % 60)*6)) < 20 && p.rr < 0.95);
+        cv.style.cursor = !onHand && Math.abs(x) < 0.1 && Math.abs(y - R*0.36) < 0.07 ? 'pointer' : 'grab'; } return; }
+    if(e.pointerId !== drag.id) return;
+    cv.style.cursor = 'grabbing';
     const p = angleAt(e), dd = wrap180(p.deg - drag.last); drag.last = p.deg;
     drag.acc += drag.which === 'h' ? dd*2 : dd/6;             // the hour hand: 2 min per degree; the minute hand: 1/6 min per degree
     const step = Math.trunc(drag.acc); if(step){ drag.acc -= step; T = ((T + step) % 1440 + 1440) % 1440; digital(); }
@@ -11474,7 +11693,7 @@ const AlarmPage = (()=>{
   });
   const up = e => { if(drag && e.pointerId === drag.id){
       if(Math.abs(drag.acc) >= 0.5){ const st = Math.sign(drag.acc); T = ((T + st) % 1440 + 1440) % 1440; digital(); }   // 5.91: round the last part-minute (a one-hour drag landed on :59)
-      drag = null; paint(); } };
+      drag = null; cv.style.cursor = 'grab'; paint(); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   /* digital: tap AM/PM to flip (the hour and minutes: the wheel, below) */
   /* 5.75: the wheel. Tap the hour or the minutes: a short vertical list opens over the digits with the current value
@@ -11724,8 +11943,8 @@ const KnobMenu = (()=>{
       if(!dr || e.pointerId !== dr.id) return;
       const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
       if(!dr.moved){ if(Math.hypot(dx, dy) <= 10) return; dr.moved = true; dr.ux = L.cx - L.homeCx; dr.uy = L.cy - L.homeCy - Float.drift().y; Float.dragging = true; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
-      Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
-    const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ Float.dragging = false; Float.save(); Render.kick(); } };
+      canvas.style.cursor = 'grabbing'; Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
+    const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ canvas.style.cursor = 'grab'; Float.dragging = false; Float.save(); Render.kick(); } };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); }
   // 5.91: the finger that opened the menu (long press) lifts over it, and its click must not pick an item: only a
   // tap that starts on the menu counts
@@ -14007,6 +14226,7 @@ const Frost = (()=>{
 /* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
 const HAND_GEO = {
   radar:[[52,0,9],[77,0,6.6]], gradient:[[0,0,0],[0,0,0]],
+  nixie:[[0,0,0],[0,0,0]], spotlight:[[0,0,0],[64,10,6]], odometer:[[0,0,0],[0,0,0]], rosewindow:[[54,12,9],[86,14,6]],
   meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
@@ -14861,6 +15081,29 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
   Render.start();
   // 4.94: the web font for Deco arrives after the first frames — redraw once it does
   if(document.fonts && document.fonts.load) document.fonts.load('28px "Poiret One"').then(()=>Render.kick(), ()=>{});
+})();
+/* 9.10: the splash, on every load; a tap ends it sooner. 9.11: it holds 3.5 s, then fades to black. From black, a first
+   launch (or the one after Restore default settings, which clears the flag with everything else) brings up the welcome,
+   whose button opens the style picker; otherwise the clock fades in. Skipped for the reloads the test bench makes itself. */
+(()=>{
+  const el = $('intro'); let done = false;
+  if(BENCH || /^skyclock-/.test(window.name)){ el.remove(); return; }
+  $('inCount').textContent = `${ClockStyles.list.length} clock styles`;
+  const out = ()=>{ el.classList.add('gone'); setTimeout(()=> el.remove(), 700); };
+  const next = ()=>{ if(done) return; done = true; el.classList.add('black');
+    setTimeout(()=>{ if(Store.get('welcomed', false)){ out(); return; }
+      el.classList.replace('black', 'welcome'); $('inGo').focus({ preventScroll:true }); }, 650); };
+  setTimeout(next, 3500);
+  el.addEventListener('click', next);
+  $('inGo').addEventListener('click', e => { e.stopPropagation(); StylePicker.open({ done: ask }); out(); });
+  /* 9.12: then one question. 'welcomed' is stored only here, so quitting part way shows the welcome again. */
+  function ask(){
+    const box = $('firstDaily'), go = $('fdGo'), opts = [...box.querySelectorAll('[data-fd]')]; let pick = null;
+    box.classList.add('open'); opts[0].focus({ preventScroll:true });
+    opts.forEach(b => b.addEventListener('click', ()=>{ pick = b.dataset.fd; go.disabled = false;
+      opts.forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); }); }));
+    go.addEventListener('click', ()=>{ AutoStyle.set(pick === 'yes'); Store.set('welcomed', true); Settings.refresh && Settings.refresh(); box.remove(); });
+  }
 })();
 </script>
 </body>
