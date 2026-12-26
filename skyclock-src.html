@@ -1256,7 +1256,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.37 · 2026-12-25';
+const BUILD = '9.39 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2749,6 +2749,7 @@ function layout(){
   // 8.44: the height the clock is centred on: the phone's own screen. A home-screen web app can report a layout height that isn't the
   // screen's (Marco's iPhone: the dial sat ~30 pt low), so there the screen's height counts; in a browser tab the page's own height.
   L.vh = navigator.standalone && screen.height && Math.abs(screen.height - vh) < 160 && vw < vh ? screen.height : vh;
+  L.barTop = Math.max(0, L.vh - vh);   // 9.38: the solid status bar above the page (home screen app): screen coordinates to page ones
   // 5.72: a pixel budget — a big screen (iPad) would draw 4× an iPhone's pixels every frame; cap the backing store at
   // about 3.2 million pixels (an iPhone is ~1.3 M at 2×; an iPad Pro full screen lands near 1.5×)
   L.dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr, Math.max(1, Math.sqrt(3.2e6/Math.max(1, vw*(vh - cut)))));
@@ -2773,6 +2774,8 @@ function layout(){
 const Float = (()=>{
   const MODES = ['float', 'move', 'off']; let mode = Store.get('floatMode', 'float'); if(!MODES.includes(mode)) mode = 'float';
   let u = { x: 0, y: 0 }, uKey = '', dragging = false, movedAt = 0;
+  // 9.38: the drift's phase at which the full-size portrait clock is exactly in the middle of the screen (-0.07 + 0.10k = 0)
+  const MID_K = 0.7; let anchor = Date.now()/1000;
   const key = ()=> ClockSize.small ? 'clockOffS' : 'clockOffL';
   const load = ()=>{ const k = key(); if(k === uKey) return; uKey = k; const v = Store.get(k, null); u = v && isFinite(v.x) && isFinite(v.y) ? { x: v.x, y: v.y } : { x: 0, y: 0 }; };
   const TAU = Math.PI*2, ease = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3 - 2*x); };
@@ -2780,18 +2783,18 @@ const Float = (()=>{
     reload(){ uKey = ''; mode = Store.get('floatMode', 'float'); if(!MODES.includes(mode)) mode = 'float'; },
     get mode(){ return mode; }, set(m){ if(!MODES.includes(m)) return; mode = m; Store.set('floatMode', m); try{ stageGeometry(); Render.kick(); }catch(_){} },
     /** the drift now: up and down only (9.03). y in px (size A, for the corner text); k is where in its swing it is, -1…1 */
-    drift(){ const A = Math.max(5, 0.06*(L.R || 100)), t = Date.now()/1000;
-      if(mode === 'float'){ const k = Math.sin(TAU*t/1800); return { x: 0, y: A*k, A, k }; }
-      if(mode === 'move'){ const B = A*1.3, slot = Math.floor(t/900), pos = n => Math.cos(n*2.39996), a = pos(slot - 1), b = pos(slot),
+    drift(){ const A = Math.max(5, 0.06*(L.R || 100)), t = Date.now()/1000 - anchor;   // 9.38: counted from opening, or from Center
+      if(mode === 'float'){ const k = Math.sin(TAU*t/1800 + Math.PI - Math.asin(MID_K)); return { x: 0, y: A*k, A, k }; }
+      if(mode === 'move'){ const B = A*1.3, slot = Math.floor(t/900), pos = n => n <= 0 ? MID_K : Math.cos(n*2.39996), a = pos(slot - 1), b = pos(slot),
           k = a + (b - a)*ease((t - slot*900)/3); return { x: 0, y: B*k, A: B, k }; }
       return { x: 0, y: 0, A: 0, k: null }; },
     /** 9.03: the screen turned or the desktop window changed size: both sizes go back to the middle */
-    recenter(){ for(const k of ['clockOffL', 'clockOffS']) Store.set(k, { x: 0, y: 0 }); uKey = ''; },
+    recenter(){ anchor = Date.now()/1000; for(const k of ['clockOffL', 'clockOffS']) Store.set(k, { x: 0, y: 0 }); uKey = ''; },
     /** where the person put the clock, in px from its home spot */
     user(){ load(); return { x: u.x*L.fullW, y: u.y*L.fullH }; },
     setUser(px, py){ load(); u = { x: px/Math.max(1, L.fullW), y: py/Math.max(1, L.fullH) }; },
     save(){ load(); Store.set(key(), u); },
-    center(){ load(); u = { x: 0, y: 0 }; Store.set(key(), u); try{ stageGeometry(); Render.kick(); }catch(_){} },
+    center(){ load(); anchor = Date.now()/1000; u = { x: 0, y: 0 }; Store.set(key(), u); try{ stageGeometry(); Render.kick(); }catch(_){} },
     get dragging(){ return dragging; }, set dragging(v){ dragging = v; if(!v) movedAt = performance.now(); },
     get justDragged(){ return dragging || performance.now() - movedAt < 400; },
     /** the corner text and bell: the same drift, held inside their margins by the caller */
@@ -2828,7 +2831,7 @@ function stageGeometry(){
   // (that put it ~12 pt low in portrait) — as long as it still clears both
   // 8.43: in portrait, with the panel shut, the middle of the whole screen — in the test bench the canvas starts below its title band, so the
   // middle of the canvas sat that band's half-height too high (it still clears the top and bottom)
-  const mid = !L.landscape && sideH === 0 ? (L.vh - Math.max(0, L.reserve - botInset))/2 - canvas.getBoundingClientRect().top : (L.h - Math.max(0, L.reserve - botInset))/2;
+  const mid = !L.landscape && sideH === 0 ? (L.vh - Math.max(0, L.reserve - botInset))/2 - L.barTop - canvas.getBoundingClientRect().top : (L.h - Math.max(0, L.reserve - botInset))/2;
   L.cy = Math.max(sy + L.R, Math.min(sy + shR - L.R, mid));
   L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
   // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
@@ -9963,9 +9966,11 @@ const GalPage = (()=>{
       g.save(); g.translate(b.x, b.y + b.h/2); g.scale(size/fs1, size/fs1); g.fillText(q.n, 0, 0); g.restore(); }
     hits = {};
     if(live){
-      // the way to the Earth: a slim arrow just outside Callisto's orbit (it comes and goes with the controls)
+      // the way to the Earth: a slim arrow halfway from the near edge of Callisto's orbit to the bottom of the screen, kept above the
+      // time bar (9.39; it comes and goes with the controls)
       if(ui.ctrlA > 0.005){ const p0 = at([0, -27.6, 0]), p1 = at([0, -32, 0]), ux = p1.x - p0.x, uy = p1.y - p0.y, l = Math.hypot(ux, uy);
         if(l > 9 && p1.y < lay.bot - 2){ const x = ux/l, y = uy/l;
+          const want = (at([0, -ORBIT[3], 0]).y + H)/2 - (p0.y + p1.y)/2, down = Math.max(0, Math.min(want, lay.bot - 2 - p1.y)); p0.y += down; p1.y += down;
           g.strokeStyle = g.fillStyle = `rgba(140,190,255,${(0.85*ui.ctrlA).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x - x*4, p1.y - y*4); g.stroke();
           g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p1.x - x*6 - y*3, p1.y - y*6 + x*3); g.lineTo(p1.x - x*6 + y*3, p1.y - y*6 - x*3); g.closePath(); g.fill();
           g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'left'; g.fillText('To Earth', (p0.x + p1.x)/2 + 7, (p0.y + p1.y)/2); } }
