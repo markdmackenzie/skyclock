@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.37**
+- Opening card: a clean Jupiter under the live hands
+- First run: simpler wording for the daily clock question
+- Fixed: the clock could be drawn at half size in the corner
+
 **9.36**
 - Opening card: the icon’s second hand sweeps smoothly
 
