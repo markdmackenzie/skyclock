@@ -2,6 +2,17 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-26
+
+**9.48**
+- Location picker: the globe stays large; scroll or drag the divider for the forecast
+
+**9.47**
+- Location picker: the selected city’s 10-day forecast is back
+
+**9.46**
+- A hidden way to see the first run again without losing anything
+
 ## 2026-12-25
 
 **9.45**

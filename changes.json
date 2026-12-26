@@ -1,5 +1,23 @@
 [
   {
+    "build": "9.48",
+    "items": [
+      "Location picker: the globe stays large; scroll or drag the divider for the forecast"
+    ]
+  },
+  {
+    "build": "9.47",
+    "items": [
+      "Location picker: the selected city’s 10-day forecast is back"
+    ]
+  },
+  {
+    "build": "9.46",
+    "items": [
+      "A hidden way to see the first run again without losing anything"
+    ]
+  },
+  {
     "build": "9.45",
     "items": [
       "Going immersive, the clock fades off instead of cutting out"
