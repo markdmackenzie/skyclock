@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.30**
+- Test bench: no satellites, shooting stars or other extras while the time-lapse plays
+
 **9.29**
 - Update notices now wait until the clock has been on screen for 5 seconds
 

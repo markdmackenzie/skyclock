@@ -1250,7 +1250,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.29 · 2026-12-25';
+const BUILD = '9.30 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4692,6 +4692,7 @@ const ISS = (()=>{
   const ISS_GOLD = a => `rgba(255,225,140,${a.toFixed(3)})`;
   function draw(st){
     screen = null;
+    if(window.SkyLapse) return;   /* 9.30: nothing extra while the test bench time-lapse plays */
     if(!sat || !st.loc || st.now < ISS_FIRST) return;
     const t = st.now, { lat, lon } = st.loc;
     ensurePasses(t, st.loc);
@@ -4900,6 +4901,7 @@ const Starlink = (()=>{
 
   function draw(st){
     screens = [];
+    if(window.SkyLapse) return;   /* 9.30: nothing extra while the test bench time-lapse plays */
     if(!st.loc) return;
     const t = st.now, { lat, lon } = st.loc;
     if(demo && t > demo.until) demo = null;
@@ -7301,6 +7303,7 @@ function drawPlane(g,X,Y,size,yaw,elev,strobe){
     /** called each frame by the Aviator face; returns the seconds the second hand's jet is running late */
     step(w, k){
       const now = performance.now();
+      if(window.SkyLapse) f = null;
       if(f && (f.w !== L.w || f.h !== L.h || NightDim.d > 0.5)) f = null;              // not while dimmed
       if(!f && Whimsy.on && NightDim.d <= 0.5 && !Sim.hideSec && !Sim.hideMin && w.m % 15 === 0 && w.s >= 15 && w.s < 16.5){
         const key = w.h + ':' + w.m;
@@ -12814,7 +12817,10 @@ const Whimsy = (()=>{
   // they still play when picked from the knob menu. (The real ISS and Starlink are separate.)
   let on = Store.get('anims', true) !== false;
   function setOn(v){ on = !!v; Store.set('anims', on); if(!on){ bird = null; ufo = null; sats = []; FW.stop(); sunburst = noonburst = null; } }
+  /** 9.30: the test bench time-lapse is playing: end anything in the air and start nothing */
+  function clear(){ bird = null; ufo = null; sats = []; star = null; FW.stop(); sunburst = noonburst = null; }
   function drawBehind(st){
+    if(window.SkyLapse){ clear(); return; }
     const hy = L.horizonY;
     sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
     const now = wallNow();
@@ -12832,6 +12838,7 @@ const Whimsy = (()=>{
     const hy = L.horizonY;
     sky = { x:0, y:0, w:L.w, h:hy, k: Math.max(0.6, Math.min(L.w, hy)/300) };
     sunPos = null;
+    if(window.SkyLapse){ clear(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip(); Clouds.drawFront(); ctx.restore(); return; }
     if(st.sun.app > -1){ const p = skyXY(st.sun.app, st.sun.az, st.face); if(p.x >= 0 && p.x <= L.w && p.y <= hy) sunPos = { x:p.x, y:p.y }; }
     if(on) clockTriggers(st);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.w, hy); ctx.clip();
@@ -14012,6 +14019,7 @@ const Fireflies = (()=>{
     /** 4.99: the animation menu — 25 s of fireflies, whatever the season */
     demo(){ demoUntil = performance.now() + 25000; Render.kick(); },
     draw(st){
+      if(window.SkyLapse) return;
       const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
       const dm = demoUntil - now, s = this.test ? 1 : Math.max(strength(st), dm > 0 ? Math.min(1, dm/3000) : 0), want = Math.round(14*s);
       const hy = L.horizonY, k = L.skyR/100;
@@ -14075,6 +14083,7 @@ const Drifters = (()=>{
     /** 4.99: the animation menu — 15 s of leaves or petals on a good breeze */
     demo(kind){ demo = { kind, until: performance.now() + 15000 }; Render.kick(); },
     draw(st){
+      if(window.SkyLapse) return;
       const now = performance.now(), dt = last ? Math.min(0.5, (now - last)/1000) : 0; last = now;
       const wx = CONFIG.weatherDraw ? Wx.current() : null, mph = wx ? Math.max(wx.wind || 0, 0.6*(wx.gust || 0)) : 0;
       if(demo && now > demo.until) demo = null;
@@ -14129,6 +14138,7 @@ const GreenFlash = (()=>{
   return {
     fire(){ fx = { t0: performance.now(), manual: true }; Render.kick(); },
     draw(st){
+      if(window.SkyLapse) return;
       const sun = st.sun, top = sun.alt + Astro.refraction(sun.alt) + 0.27;    // the upper limb, as seen
       if(prev != null && Math.abs(st.now - prevT) < 180000 && (prev > 0) !== (top > 0)){
         const wx = CONFIG.weatherDraw ? Wx.current() : null, clear = !wx || ((wx.cloudLow || 0) < 25 && (wx.cloud || 0) < 45 && (wx.code || 0) < 45);
@@ -14227,6 +14237,7 @@ const Meteors = (()=>{
     /** showers active now, with how strong (for the info panel or a label) */
     active(t){ return activity(t); },
     draw(st){
+      if(window.SkyLapse) return;
       const now = performance.now(), dt = last ? Math.min(2, (now - last)/1000) : 0; last = now;
       const dark = skyDarkness(st.sun.alt), wx = CONFIG.weatherDraw ? Wx.current() : null, clear = wx ? Math.max(0, 1 - (wx.cloud || 0)/100) : 1;
       if(demoS && now < demoUntil && dt > 0){                // menu demo: ~1 a second, from the radiant even if it's set (then from the top)
@@ -14847,7 +14858,7 @@ function frame(ts){
   pT = Perf.t('clock', pT);
   Glass.draw(State);                                    // 5.58: rain on the glass, over everything on the stage
   pT = Perf.t('glass', pT);
-  ISS.drawAlert(State);
+  if(!window.SkyLapse) ISS.drawAlert(State);
   Reveal.compose(State);
 
   if(State.now - lastPanel > 1000){
