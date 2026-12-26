@@ -1,5 +1,41 @@
 [
   {
+    "build": "9.35",
+    "items": [
+      "First run: the default Yes button is solid gold, like the buttons before and after it"
+    ]
+  },
+  {
+    "build": "9.34",
+    "items": [
+      "Aurora: the shooting-star second hand is now gold, with a sheer solid star"
+    ]
+  },
+  {
+    "build": "9.33",
+    "items": [
+      "Arc: 24 faint marks around the rim"
+    ]
+  },
+  {
+    "build": "9.32",
+    "items": [
+      "Clock style picker: in landscape the picker sits on the left with the clock beside it"
+    ]
+  },
+  {
+    "build": "9.31",
+    "items": [
+      "The icon on the opening card now tells the time, with a sweeping second hand"
+    ]
+  },
+  {
+    "build": "9.30",
+    "items": [
+      "Test bench: no satellites, shooting stars or other extras while the time-lapse plays"
+    ]
+  },
+  {
     "build": "9.29",
     "items": [
       "Update notices now wait until the clock has been on screen for 5 seconds"

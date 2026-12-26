@@ -4,6 +4,24 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.35**
+- First run: the default Yes button is solid gold, like the buttons before and after it
+
+**9.34**
+- Aurora: the shooting-star second hand is now gold, with a sheer solid star
+
+**9.33**
+- Arc: 24 faint marks around the rim
+
+**9.32**
+- Clock style picker: in landscape the picker sits on the left with the clock beside it
+
+**9.31**
+- The icon on the opening card now tells the time, with a sweeping second hand
+
+**9.30**
+- Test bench: no satellites, shooting stars or other extras while the time-lapse plays
+
 **9.29**
 - Update notices now wait until the clock has been on screen for 5 seconds
 
