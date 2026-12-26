@@ -914,6 +914,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #alarmPage.repOpen #apRep.open{position:relative;inset:auto;overflow:visible}
 #apCal{z-index:6}
 #alarmPage.repOpen #apZone{display:none}   /* 9.51: the device-clock note belongs to the alarm dialog, not to Repeat */
+#alarmPage.repOpen .rpChips{max-height:58px;overflow:auto}   /* 9.52: two rows, then they scroll, so the sheet still fits under its locked top */
 /* 9.51: Repeat in landscape is two halves, so it isn't scaled down to a tiny column. Dates: the calendar on the right, the rest on
    the left. Series: how often on the left; Starts, Ends and the summary on the right, where the date picker opens too */
 body.landscape #alarmPage.repOpen #apBox{width:min(600px,calc(100vw - 28px));padding:8px 10px}
@@ -923,7 +924,7 @@ body.landscape #alarmPage.repOpen .rpTabs{grid-column:1;grid-row:2;margin-bottom
 body.landscape #alarmPage.repOpen #rpBody{display:contents}
 body.landscape #alarmPage.repOpen .rpHint{grid-column:1;grid-row:3}
 body.landscape #alarmPage.repOpen .rpCal{grid-column:2;grid-row:2 / span 4}
-body.landscape #alarmPage.repOpen .rpCal .rcGrid button{height:32px}
+body.landscape #alarmPage.repOpen .rpCal .rcGrid button{height:30px}
 body.landscape #alarmPage.repOpen .rpChips{grid-column:1;grid-row:4;align-self:start;align-content:flex-start;max-height:94px;overflow:auto;margin:0}
 body.landscape #alarmPage.repOpen #rpSum{grid-column:1;grid-row:5;margin-top:6px}
 body.landscape #alarmPage.repOpen .rpL{grid-column:1;grid-row:3 / span 3}
@@ -1297,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.51 · 2026-12-26';
+const BUILD = '9.52 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -11816,14 +11817,24 @@ const AlarmPage = (()=>{
     el.classList.add('open', 'editing', 'tonly'); document.body.classList.add('ap-open');
     $('apTitle').textContent = 'TIME'; $('apSave').textContent = 'Set'; digital(); paint(); requestAnimationFrame(()=> paint()); }
   /** 8.08: the alarm editor shrinks to fit the screen (a landscape phone is too short for it): a centred scale, never a scroll */
+  let repLock = null;   /* 9.52: while Repeat is open its top stays where it first landed; only the bottom grows or shrinks */
   function fitAlarmEditor(){
     const box = $('apBox'); if(!box) return;
+    if(!el.classList.contains('repOpen')) repLock = null;
     box.style.transform = ''; box.style.maxHeight = '';
     if(!el.classList.contains('open') || !el.classList.contains('editing')) return;
     box.style.maxHeight = 'none';                                  // measure the natural height, not the scrolling cap
     const vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = vv ? vv.width : innerWidth;
     const s = Math.min(1, (H - 16)/box.offsetHeight, (W - 16)/box.offsetWidth);
     if(s < 1) box.style.transform = `scale(${s.toFixed(3)})`;
+    if(el.classList.contains('repOpen')){
+      box.style.transform = '';
+      const r = box.getBoundingClientRect();
+      if(!repLock || repLock.w !== W || repLock.h !== H)             // on opening, and after a turn: centered, with room to grow
+        repLock = { w: W, h: H, top: Math.max(8, (H - Math.min(H - 16, r.height + 60))/2) };
+      const k = Math.min(1, (H - 8 - repLock.top)/r.height, (W - 16)/r.width);
+      box.style.transform = `translateY(${(repLock.top - r.top - r.height*(1 - k)/2).toFixed(1)}px) scale(${k.toFixed(3)})`;
+    }
     try{ paint(); }catch(_){}                                       // 8.36: the dial follows its new size
   }
   const fitAlarmSoon = () => requestAnimationFrame(fitAlarmEditor);

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.52**
+- Repeat: the top of the dialog stays put when you switch between Dates and Series
+
 **9.51**
 - Repeat in landscape is laid out in two halves, so it stays full size
 
