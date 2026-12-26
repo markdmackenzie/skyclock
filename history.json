@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.54",
+"items": [
+"Aurora: the shooting star is a bright yellow gold"
+]
+},
+{
 "build": "9.53",
 "items": [
 "Opening card for returning visits: shorter, with the empty space gone"
