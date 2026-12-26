@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.32",
+"items": [
+"Clock style picker: in landscape the picker sits on the left with the clock beside it"
+]
+},
+{
 "build": "9.31",
 "items": [
 "The icon on the opening card now tells the time, with a sweeping second hand"

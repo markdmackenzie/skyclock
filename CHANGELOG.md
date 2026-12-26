@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.32**
+- Clock style picker: in landscape the picker sits on the left with the clock beside it
+
 **9.31**
 - The icon on the opening card now tells the time, with a sweeping second hand
 

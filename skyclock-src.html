@@ -974,6 +974,10 @@ body.sp-open #handle{display:none !important}
 /* 6.74: every clock style at once — live tiles over the current sky (no weather) */
 #allStyles{position:fixed;inset:0;z-index:35;display:none;background:#060a14;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
 #allStyles.open{display:block}
+/* 9.32: wider than tall: the picker sits at the left, the clock beside it */
+@media (orientation:landscape){
+  #spBar{left:calc(var(--sal) + 10px);transform:translateY(-50%);bottom:auto;top:50%;width:min(300px,44vw);box-sizing:border-box;max-height:calc(100% - var(--sat) - var(--sab) - 12px);overflow-y:auto}
+}
 #asHead{position:absolute;left:0;right:0;top:0;height:48px;display:flex;align-items:center;justify-content:center;
   padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.3em;font-size:13px;color:rgba(255,201,60,0.85)}
 #asCv{position:absolute;left:0;top:0;display:block;touch-action:pan-y;cursor:pointer}
@@ -1252,7 +1256,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.31 · 2026-12-25';
+const BUILD = '9.32 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2797,6 +2801,14 @@ const Float = (()=>{
 
 /** Stage width + dial geometry. Cheap; runs every frame while the side
     panel animates or is dragged.                                           */
+/* 9.32: the clock slides to its place beside the style picker and back, rather than jumping */
+var spSlide = null;
+function slideClock(){
+  if(!L.landscape) return;
+  const on = !!spSlide;
+  spSlide = { cx: L.cx, cy: L.cy, R: L.R, t0: performance.now() };
+  if(!on) requestAnimationFrame(function step(){ stageGeometry(); Render.kick(); if(spSlide) requestAnimationFrame(step); });
+}
 function stageGeometry(){
   const s = L.stageSafe, sideW = L.landscape ? Side.cur : 0, sideH = L.landscape ? 0 : Side.cur;
   // 7.44: in landscape the test bench is a panel on the right (left of the info panel), so the stage narrows
@@ -2831,7 +2843,10 @@ function stageGeometry(){
     else { L.cx = sx + sw - g - L.R; L.cy = sy + g + L.R; } }
   // 5.67: while choosing a style, the clock moves (and if need be shrinks) into the space above the picker, clear of it
   if(document.body.classList.contains('sp-open')){ const bar = document.getElementById('spBar');
-    if(bar){ const top = bar.getBoundingClientRect().top - L.top - 10, ext = L.R*1.06;
+    if(bar && L.landscape){   // 9.32: beside the picker: a full-size clock centres in the room to its right; a small one stays in its corner
+      const left = bar.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 10, room = sx + sw - left;
+      if(!ClockSize.small){ L.R = Math.min(L.R, Math.min(room, shR)*CONFIG.dialFill/2); L.cx = left + room/2; } }
+    else if(bar){ const top = bar.getBoundingClientRect().top - L.top - 10, ext = L.R*1.06;
       if(L.cy + ext > top){ const avail = top - sy;
         if(ClockSize.small){ L.cy = Math.max(sy + ext, top - ext); }
         else { L.R = Math.min(L.R, Math.min(sw, avail)*CONFIG.dialFill/2); L.cy = sy + avail/2; } } } }
@@ -2849,6 +2864,8 @@ function stageGeometry(){
     if(Float.dragging) Float.setUser(nx - L.homeCx, ny - d.y - L.homeCy);   // (what was kept, not what was asked for past the edge)
     L.cx = nx; L.cy = ny; L.fdx = 0; L.fdy = d.y; L.fA = d.A;
   } else { L.fdx = 0; L.fdy = 0; L.fA = 0; }
+  if(spSlide){ const u = Math.min(1, (performance.now() - spSlide.t0)/350), e = 1 - Math.pow(1 - u, 3), at = (a, b) => a + (b - a)*e;
+    L.cx = at(spSlide.cx, L.cx); L.cy = at(spSlide.cy, L.cy); L.R = at(spSlide.R, L.R); if(u >= 1) spSlide = null; }
   document.documentElement.style.setProperty('--stageW', L.w+'px');
   document.documentElement.style.setProperty('--stageH', L.h+'px');
   document.documentElement.style.setProperty('--panelH', sideH+'px');
@@ -8593,12 +8610,14 @@ const StylePicker = (()=>{
     i = Math.max(0, ClockStyles.list.findIndex(s => s.id === ClockStyles.current.id));
     wasSide = Side.isOpen(); if(wasSide) Side.close();
     size0 = ClockSize.value; sec0 = Settings.secondHand; auto0 = AutoStyle.on;
+    slideClock();
     isOpen = true; el.classList.add('open'); document.body.classList.add('sp-open'); show();
     stageGeometry(); requestAnimationFrame(()=> stageGeometry());   // (once the bar has its size)
   }
   function close(keep){
     if(!isOpen) return;
     if(keep) ClockStyles.commit(); else { if(size0 && size0 !== ClockSize.value) ClockSize.set(size0); if(sec0 && sec0 !== Settings.secondHand) Settings.setSecondHand(sec0); if(auto0 != null && auto0 !== AutoStyle.on) AutoStyle.set(auto0); ClockStyles.cancel(); }
+    slideClock();
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('sp-open'); stageGeometry();
     if(wasSide) Side.open();
     Settings.refresh && Settings.refresh();
