@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.59**
+- Nixie: slightly taller seconds tubes
+
 **9.58**
 - Mouse: the clock no longer follows the cursor after choosing a style
 

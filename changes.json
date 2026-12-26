@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.59",
+    "items": [
+      "Nixie: slightly taller seconds tubes"
+    ]
+  },
+  {
     "build": "9.58",
     "items": [
       "Mouse: the clock no longer follows the cursor after choosing a style"

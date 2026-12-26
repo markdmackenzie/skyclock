@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.58 · 2026-12-26';
+const BUILD = '9.59 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7553,9 +7553,10 @@ const ClockStyles = (()=>{
   function tube(x, ch, sc = 1, hue = BLUE){
     wires = wires || WIRE.map(d => new Path2D(d));
     g.save(); g.translate(cx + px(x), cy + px(31*(1 - sc))); g.scale(k*sc, k*sc); g.lineJoin = 'round'; g.lineCap = 'round';
-    const glass = new Path2D(); glass.moveTo(-13.2, 25); glass.lineTo(-13.2, -18); glass.bezierCurveTo(-13.2, -28, -7, -32, 0, -32); glass.bezierCurveTo(7, -32, 13.2, -28, 13.2, -18); glass.lineTo(13.2, 25); glass.closePath();
+    const e = sc < 1 ? 6 : 0;   // 9.59: the seconds' tubes stand a little taller, for more room over their digits
+    const glass = new Path2D(); glass.moveTo(-13.2, 25); glass.lineTo(-13.2, -18 - e); glass.bezierCurveTo(-13.2, -28 - e, -7, -32 - e, 0, -32 - e); glass.bezierCurveTo(7, -32 - e, 13.2, -28 - e, 13.2, -18 - e); glass.lineTo(13.2, 25); glass.closePath();
     g.fillStyle = col('#05080f', 0.82); g.fill(glass);
-    g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5); g.lineTo(0, -36); g.lineTo(2, -31.5); g.fill();   // the seal tip
+    g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5 - e); g.lineTo(0, -36 - e); g.lineTo(2, -31.5 - e); g.fill();   // the seal tip
     const d = ch ? +ch : -1, lift = (14 - 31*(1 - sc))/sc - 14;   // 9.21: one baseline for all six digits
     for(let i = 9; i >= 0; i--){ if(i === d) continue; g.save(); g.translate((i - 4.5)*0.22, (4.5 - i)*0.3 - 1 + lift); g.strokeStyle = col('#a9b8d0', 0.2); g.lineWidth = 0.6; g.stroke(wires[i]); g.restore(); }
     if(d >= 0){ g.save(); g.translate(0, lift - 1); if(hue === WHITE) g.globalAlpha *= 0.85; g.globalCompositeOperation = 'lighter';
@@ -7566,9 +7567,9 @@ const ClockStyles = (()=>{
       for(const [lw, c] of [[2.9, hue.core[0]], [2, hue.core[1]]]){ g.lineWidth = lw; g.strokeStyle = col(c); g.stroke(wires[d]); }   // white hot
       g.restore(); }
     g.strokeStyle = col('#b9c6da', 0.09); g.lineWidth = 0.35; g.beginPath();   // the anode mesh in front
-    for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22); g.lineTo(i*4.4, 21); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
+    for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22 - e); g.lineTo(i*4.4, 21); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
     g.strokeStyle = col('#cfe0ff', 0.42); g.lineWidth = 0.7; g.stroke(glass);
-    g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, 19); g.lineTo(-10.2, -17); g.quadraticCurveTo(-10, -25, -4, -28.5); g.stroke();   // glint
+    g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, 19); g.lineTo(-10.2, -17 - e); g.quadraticCurveTo(-10, -25 - e, -4, -28.5 - e); g.stroke();   // glint
     const m = g.createLinearGradient(-13.6, 0, 13.6, 0); [[0, '#0d0e11'], [0.3, '#3a3e47'], [0.6, '#1b1d22'], [1, '#08090b']].forEach(([o, c]) => m.addColorStop(o, col(c)));
     g.fillStyle = m; g.beginPath(); g.moveTo(-13.8, 24); g.lineTo(13.8, 24); g.lineTo(13, 31); g.lineTo(-13, 31); g.closePath(); g.fill();
     g.strokeStyle = col(hue.lip, d >= 0 ? 0.6 : 0.15); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-12.5, 24.4); g.lineTo(12.5, 24.4); g.stroke();   // the glow caught on its lip
