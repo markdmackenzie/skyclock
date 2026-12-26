@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.43",
+    "items": [
+      "Immersive view date reads like DEC 25 2026"
+    ]
+  },
+  {
     "build": "9.42",
     "items": [
       "Test bench immersive view: the place fades with the controls; the date is a subtle MM/DD/YYYY that holds still"
