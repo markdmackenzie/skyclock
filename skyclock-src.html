@@ -1114,7 +1114,7 @@ html.lt #tbEvents{font-size:16.5px}
 #intro.leaving #inCard{opacity:0}
 #handle{transition:opacity .4s ease}
 body.revealing #handle{opacity:0 !important;pointer-events:none}
-#inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);min-height:min(38vh,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+#inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
   padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);transition:opacity .5s ease}
 #intro.first #inCard{min-height:min(calc(38vh + 62px),482px)}
 #inTop{display:flex;align-items:flex-start;gap:12px}
@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.52 · 2026-12-26';
+const BUILD = '9.53 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;

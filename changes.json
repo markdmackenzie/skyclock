@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.53",
+    "items": [
+      "Opening card for returning visits: shorter, with the empty space gone"
+    ]
+  },
+  {
     "build": "9.52",
     "items": [
       "Repeat: the top of the dialog stays put when you switch between Dates and Series"
