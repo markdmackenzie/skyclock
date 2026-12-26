@@ -913,6 +913,28 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #alarmPage.repOpen #apEdit{display:none !important}
 #alarmPage.repOpen #apRep.open{position:relative;inset:auto;overflow:visible}
 #apCal{z-index:6}
+#alarmPage.repOpen #apZone{display:none}   /* 9.51: the device-clock note belongs to the alarm dialog, not to Repeat */
+#alarmPage.repOpen .rpChips{max-height:58px;overflow:auto}   /* 9.52: two rows, then they scroll, so the sheet still fits under its locked top */
+/* 9.51: Repeat in landscape is two halves, so it isn't scaled down to a tiny column. Dates: the calendar on the right, the rest on
+   the left. Series: how often on the left; Starts, Ends and the summary on the right, where the date picker opens too */
+body.landscape #alarmPage.repOpen #apBox{width:min(600px,calc(100vw - 28px));padding:8px 10px}
+body.landscape #alarmPage.repOpen #apRep.open{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:20px;align-content:start;padding:4px 6px 6px}
+body.landscape #alarmPage.repOpen .rpHead{grid-column:1 / 3;margin-bottom:8px}
+body.landscape #alarmPage.repOpen .rpTabs{grid-column:1;grid-row:2;margin-bottom:8px}
+body.landscape #alarmPage.repOpen #rpBody{display:contents}
+body.landscape #alarmPage.repOpen .rpHint{grid-column:1;grid-row:3}
+body.landscape #alarmPage.repOpen .rpCal{grid-column:2;grid-row:2 / span 4}
+body.landscape #alarmPage.repOpen .rpCal .rcGrid button{height:30px}
+body.landscape #alarmPage.repOpen .rpChips{grid-column:1;grid-row:4;align-self:start;align-content:flex-start;max-height:94px;overflow:auto;margin:0}
+body.landscape #alarmPage.repOpen #rpSum{grid-column:1;grid-row:5;margin-top:6px}
+body.landscape #alarmPage.repOpen .rpL{grid-column:1;grid-row:3 / span 3}
+body.landscape #alarmPage.repOpen .rpR{grid-column:2;grid-row:2 / span 3;align-self:start}
+body.landscape #alarmPage.repOpen #apRep.series #rpSum{grid-column:2}
+body.landscape #alarmPage.repOpen .rpR .rpRow{flex-wrap:wrap;column-gap:5px}
+body.landscape #alarmPage.repOpen .rpR .rpRow > label{min-width:50px}
+body.landscape #alarmPage.repOpen #apCal{left:50%;padding:6px 8px;background:#101622}
+body.landscape #alarmPage.repOpen #apBox:has(#apCal.open) .rpHead span{visibility:hidden}
+body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 .rpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .rpHead span{font-size:13px;letter-spacing:.3em;color:rgba(255,255,255,0.6)}
 #alarmPage .rpHead button{height:32px;padding:0 12px;border-radius:8px;font-size:15px;color:#fff}
@@ -1276,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.48 · 2026-12-26';
+const BUILD = '9.52 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -11721,7 +11743,7 @@ const AlarmPage = (()=>{
   }
   cal.addEventListener('pointerup', e => { e.preventDefault();
     const nav = e.target.closest('.acNav'); if(nav && !nav.disabled){ calM += +nav.dataset.d; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } drawCal(); return; }
-    if(e.target.closest('#acX')){ cal.classList.remove('open'); return; }
+    if(e.target.closest('#acX')){ Ghost.arm(e); cal.classList.remove('open'); return; }   // 9.51: its late click must not hit Done underneath
     const b = e.target.closest('#acGrid button'); if(!b || b.disabled) return;
     const a = calFor.get(), next = Alarms.next(a.h, a.m);   // the plain next h:m needs no date
     calFor.set(calFor.raw ? b.dataset.ymd : Alarms.ymd(new Date(next)) === b.dataset.ymd ? null : b.dataset.ymd);
@@ -11795,14 +11817,24 @@ const AlarmPage = (()=>{
     el.classList.add('open', 'editing', 'tonly'); document.body.classList.add('ap-open');
     $('apTitle').textContent = 'TIME'; $('apSave').textContent = 'Set'; digital(); paint(); requestAnimationFrame(()=> paint()); }
   /** 8.08: the alarm editor shrinks to fit the screen (a landscape phone is too short for it): a centred scale, never a scroll */
+  let repLock = null;   /* 9.52: while Repeat is open its top stays where it first landed; only the bottom grows or shrinks */
   function fitAlarmEditor(){
     const box = $('apBox'); if(!box) return;
+    if(!el.classList.contains('repOpen')) repLock = null;
     box.style.transform = ''; box.style.maxHeight = '';
     if(!el.classList.contains('open') || !el.classList.contains('editing')) return;
     box.style.maxHeight = 'none';                                  // measure the natural height, not the scrolling cap
     const vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = vv ? vv.width : innerWidth;
     const s = Math.min(1, (H - 16)/box.offsetHeight, (W - 16)/box.offsetWidth);
     if(s < 1) box.style.transform = `scale(${s.toFixed(3)})`;
+    if(el.classList.contains('repOpen')){
+      box.style.transform = '';
+      const r = box.getBoundingClientRect();
+      if(!repLock || repLock.w !== W || repLock.h !== H)             // on opening, and after a turn: centered, with room to grow
+        repLock = { w: W, h: H, top: Math.max(8, (H - Math.min(H - 16, r.height + 60))/2) };
+      const k = Math.min(1, (H - 8 - repLock.top)/r.height, (W - 16)/r.width);
+      box.style.transform = `translateY(${(repLock.top - r.top - r.height*(1 - k)/2).toFixed(1)}px) scale(${k.toFixed(3)})`;
+    }
     try{ paint(); }catch(_){}                                       // 8.36: the dial follows its new size
   }
   const fitAlarmSoon = () => requestAnimationFrame(fitAlarmEditor);
@@ -11828,7 +11860,7 @@ const AlarmPage = (()=>{
     zoneNote();
   }
   /* analog */
-  function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); if(cv.width !== Math.round(r.width*d)){ cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); } return { w: r.width, d }; }
+  function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); const pw = Math.round(r.width*d), ph = Math.round(r.height*d); if(cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; }   /* 9.50: both, since a new canvas is 300 × 150, so at 240 px and 125 % the width alone already matched */ return { w: r.width, d }; }
   function paint(){
     const { w, d } = size(), c = cv.getContext('2d'), R = w/2 - 6, cx = w/2, cy = w/2;
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, w);
@@ -11911,7 +11943,7 @@ const AlarmPage = (()=>{
       rdrag = { id: e.pointerId, x: e.clientX, y: e.clientY, i: +r.dataset.i, h: r.getBoundingClientRect().height, del: del ? +del.dataset.del : null };
       if(rdrag.del == null){ try{ listEl.setPointerCapture(e.pointerId); }catch(_){} renderList(rdrag.i); }
       return; }
-    const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw') || e.target.closest('.apDay')) return;
+    const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw')) return;
     press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, moved: false, t: setTimeout(()=>{ if(!press) return; press.long = true; enterEdit(); }, 550) }; });
   listEl.addEventListener('pointermove', e => {
     if(rdrag && editList){
@@ -11933,8 +11965,7 @@ const AlarmPage = (()=>{
     Ghost.arm(e);                                            // 5.91: this tap changes the view; its late click mustn't hit what appears
     if(e.target.closest('#apAwake')){ e.preventDefault(); KeepAwake.set(true); renderList(); return; }   // 5.85
     if(e.target.closest('#apAdd')){ e.preventDefault(); const i = Alarms.add(); isNew = true; renderList(); showEdit(i); return; }
-    const dy = e.target.closest('.apDay'); if(dy){ e.preventDefault(); const i = +dy.dataset.i;   // 5.34: a date straight from the list (and it's switched on)
-      openCal({ get: ()=> Alarms.list[i], set: v => { Alarms.update(i, { date: v, on: true }); renderList(); } }); return; }
+    // 9.49: the day in a row ('tomorrow') is part of the row: it opens the full alarm dialog, like the rest of it
     if(!press) return; clearTimeout(press.t); const p = press; press = null;
     if(!p.long && !p.moved && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
   listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } if(rdrag){ rdrag = null; if(editList) renderList(); } });
@@ -11995,7 +12026,7 @@ const AlarmPage = (()=>{
           + `<div class="rpChips">${[...R.dates].sort().map(k => `<button data-unpick="${k}">${fmtD(k)} ✕</button>`).join('')}</div>`;
       } else {
         const unit = { daily: ['day', 'days'], weekly: ['week', 'weeks'], monthly: ['month', 'months'] }[R.kind];
-        h = `<div class="rpRow"><label>Every</label>${[['daily', 'Day'], ['weekly', 'Week'], ['monthly', 'Month']].map(([k, t]) =>
+        h = `<div class="rpL"><div class="rpRow"><label>Every</label>${[['daily', 'Day'], ['weekly', 'Week'], ['monthly', 'Month']].map(([k, t]) =>
               `<button class="rpOpt${R.kind === k ? ' on' : ''}" data-unit="${k}">${t}</button>`).join('')}</div>`
           + `<div class="rpRow"><label></label>${step('every', R.every, R.every === 1 ? unit[0] : unit[1])}</div>`;
         if(R.kind === 'weekly'){
@@ -12008,8 +12039,9 @@ const AlarmPage = (()=>{
             : `<div class="rpRow"><label></label><span>the</span><select data-sel="nth">${[1, 2, 3, 4, -1].map(n => `<option value="${n}"${n === R.nth ? ' selected' : ''}>${Repeat.NTH[n]}</option>`).join('')}</select>`
               + `<select data-sel="dow">${Repeat.DAYS.map((d, i) => `<option value="${i}"${i === R.dow ? ' selected' : ''}>${d}</option>`).join('')}</select></div>`;
         }
-        h += ends();
+        h += `</div><div class="rpR">${ends()}</div>`;
       }
+      sheet.classList.toggle('series', !!R && R.kind !== 'dates');
       body.innerHTML = h;
       // what it adds up to
       if(!R){ sum.innerHTML = ''; return; }

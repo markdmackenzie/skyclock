@@ -1,5 +1,29 @@
 [
   {
+    "build": "9.52",
+    "items": [
+      "Repeat: the top of the dialog stays put when you switch between Dates and Series"
+    ]
+  },
+  {
+    "build": "9.51",
+    "items": [
+      "Repeat in landscape is laid out in two halves, so it stays full size"
+    ]
+  },
+  {
+    "build": "9.50",
+    "items": [
+      "Alarm dialog: fixed a stretched, cut-off dial on some screens"
+    ]
+  },
+  {
+    "build": "9.49",
+    "items": [
+      "Alarm list: tapping the day (Today, Tomorrow) opens the full alarm dialog"
+    ]
+  },
+  {
     "build": "9.48",
     "items": [
       "Location picker: the globe stays large; scroll or drag the divider for the forecast"
