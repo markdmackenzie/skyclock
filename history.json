@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.51",
+"items": [
+"Repeat in landscape is laid out in two halves, so it stays full size"
+]
+},
+{
 "build": "9.50",
 "items": [
 "Alarm dialog: fixed a stretched, cut-off dial on some screens"
