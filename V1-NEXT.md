@@ -125,7 +125,7 @@ _Pulled in from the wish list, Dec 22:_
     **Closing behavior passed** (source only): the outside-tap closers found are the number wheel, dropdown menus and the knob long-press menu; decide whether the knob menu counts as a value menu.
     - **Decided (Marco, Dec 22):** time-lapse speed and zoom levels are not remembered after a reload. The knob's long-press menu keeps closing on an outside tap.
 
-24. **Repeat dialog: better landscape layout.** (Marco, Dec 22.)
+24. **Repeat dialog: better landscape layout.** (Marco, Dec 22.) **BUILT in 9.51 (sandbox, Dec 26): calendar right, the rest left; Series: how often left, Starts, Ends and summary right. Waiting for his test.**
 
 25. **ISS tracker passes (calendar) tab: better interaction.** (Marco, Dec 22.) **Define the spec before any work.** Zoom the globe, go to a very specific location (search, favorites and the rest), and drag the list of upcoming times out of the way without closing it, to use the other half of the screen. Possibly other refinements.
 
