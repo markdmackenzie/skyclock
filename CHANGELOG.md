@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.22**
+- Nixie seconds are white
+
 **9.21**
 - Nixie seconds are aqua and share a baseline with the other digits
 - Odometer drums are all dark, with amber seconds

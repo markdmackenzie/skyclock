@@ -1241,7 +1241,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.21 · 2026-12-25';
+const BUILD = '9.22 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7442,7 +7442,7 @@ const ClockStyles = (()=>{
   let wires = null;
   // 9.20: the seconds are three quarters the size and amber, so the hour and minute read first
   const BLUE = { gas:['#1f7dff','#0a55ff'], glow:['#0846ff','#0a5cff','#1479ff','#22a6ff'], core:['#8fe6ff','#ffffff'], lip:'#3f8cff' };
-  const AQUA = { gas:['#14e0c8','#00a890'], glow:['#00705f','#009179','#00bd9e','#2fe8ca'], core:['#a6ffee','#f2fffc'], lip:'#2fe0c4' };
+  const WHITE = { gas:['#c4d4ee','#7f93b8'], glow:['#5a6c92','#7e90b4','#a9b8d6','#d3ddf0'], core:['#eef3ff','#ffffff'], lip:'#c4d4ee' };
   function tube(x, ch, sc = 1, hue = BLUE){
     wires = wires || WIRE.map(d => new Path2D(d));
     g.save(); g.translate(cx + px(x), cy + px(31*(1 - sc))); g.scale(k*sc, k*sc); g.lineJoin = 'round'; g.lineCap = 'round';
@@ -7451,7 +7451,7 @@ const ClockStyles = (()=>{
     g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5); g.lineTo(0, -36); g.lineTo(2, -31.5); g.fill();   // the seal tip
     const d = ch ? +ch : -1, lift = (14 - 31*(1 - sc))/sc - 14;   // 9.21: one baseline for all six digits
     for(let i = 9; i >= 0; i--){ if(i === d) continue; g.save(); g.translate((i - 4.5)*0.22, (4.5 - i)*0.3 - 1 + lift); g.strokeStyle = col('#a9b8d0', 0.2); g.lineWidth = 0.6; g.stroke(wires[i]); g.restore(); }
-    if(d >= 0){ g.save(); g.translate(0, lift - 1); if(hue === AQUA) g.globalAlpha *= 0.85; g.globalCompositeOperation = 'lighter';
+    if(d >= 0){ g.save(); g.translate(0, lift - 1); if(hue === WHITE) g.globalAlpha *= 0.85; g.globalCompositeOperation = 'lighter';
       const q = g.createRadialGradient(0, 0, 1, 0, 0, 19); q.addColorStop(0, col(hue.gas[0], 0.45)); q.addColorStop(0.55, col(hue.gas[1], 0.24)); q.addColorStop(1, col(hue.gas[1], 0));
       g.fillStyle = q; g.save(); g.scale(1, 1.4); g.beginPath(); g.arc(0, 0, 19, 0, TAU); g.fill(); g.restore();   // the gas lit around the wire, spilling past the glass
       for(const [lw, c, a] of [[13, hue.glow[0], 0.1], [9, hue.glow[1], 0.2], [6.2, hue.glow[2], 0.42], [4.2, hue.glow[3], 0.85]]){ g.lineWidth = lw; g.strokeStyle = col(c, a); g.stroke(wires[d]); }
@@ -7473,7 +7473,7 @@ const ClockStyles = (()=>{
     const t = hour12(w).padStart(2, '0') + String(w.m).padStart(2, '0') + (secs ? String(Math.floor(w.s)).padStart(2, '0') : '');
     const size = i => i >= 4 ? 0.75 : 1, adv = [...t].map((_, i) => 28.4*size(i)), gap = 5;
     let x = -(adv.reduce((a, b) => a + b, 0) + (t.length/2 - 1)*gap)/2;
-    for(let i = 0; i < t.length; i++){ if(i && i % 2 === 0) x += gap; tube(x + adv[i]/2, t[i].trim(), size(i), i >= 4 ? AQUA : BLUE); x += adv[i]; }
+    for(let i = 0; i < t.length; i++){ if(i && i % 2 === 0) x += gap; tube(x + adv[i]/2, t[i].trim(), size(i), i >= 4 ? WHITE : BLUE); x += adv[i]; }
   }
   // ---- Rose Window: twelve clear panes; the hour's pane is the brighter one
   const GLASS = ['#c0243c', '#d8661e', '#e08a1e', '#e8c22a', '#7fa82a', '#2e9e5b', '#1c8fb8', '#2a72c8', '#3355c4', '#5a44bc', '#7a3fb4', '#b4337c'];

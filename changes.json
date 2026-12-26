@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.22",
+    "items": [
+      "Nixie seconds are white"
+    ]
+  },
+  {
     "build": "9.21",
     "items": [
       "Nixie seconds are aqua and share a baseline with the other digits",
