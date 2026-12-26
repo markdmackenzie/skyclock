@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.20**
+- Nixie seconds are smaller and amber
+- Odometer has a thinner, quieter edge
+
 **9.19**
 - Nixie glows hotter, white at the center with a blue halo, and sits in dark sockets
 - New trial style: Odometer, rolling drum digits

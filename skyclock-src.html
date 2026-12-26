@@ -1241,7 +1241,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.19 · 2026-12-25';
+const BUILD = '9.20 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7440,20 +7440,23 @@ const ClockStyles = (()=>{
     'M0,-15C-9,-15 -9,-1 0,-1C9,-1 9,-15 0,-15ZM0,-1C-10.5,-1 -10.5,15 0,15C10.5,15 10.5,-1 0,-1Z',
     'M-6,13.5C2,18 8,9 8,-4C8,-12 4,-15 0,-15C-5,-15 -8,-11 -8,-6C-8,3 4,4 7.6,-3'];
   let wires = null;
-  function tube(x, ch){
+  // 9.20: the seconds are three quarters the size and amber, so the hour and minute read first
+  const BLUE = { gas:['#1f7dff','#0a55ff'], glow:['#0846ff','#0a5cff','#1479ff','#22a6ff'], core:['#8fe6ff','#ffffff'], lip:'#3f8cff' };
+  const AMBER = { gas:['#ff7a1a','#e05500'], glow:['#b83c00','#d65000','#f06800','#ff8c1a'], core:['#ffc06a','#ffe6bd'], lip:'#ff8c2a' };
+  function tube(x, ch, sc = 1, hue = BLUE){
     wires = wires || WIRE.map(d => new Path2D(d));
-    g.save(); g.translate(cx + px(x), cy); g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';
+    g.save(); g.translate(cx + px(x), cy + px(31*(1 - sc))); g.scale(k*sc, k*sc); g.lineJoin = 'round'; g.lineCap = 'round';
     const glass = new Path2D(); glass.moveTo(-13.2, 25); glass.lineTo(-13.2, -18); glass.bezierCurveTo(-13.2, -28, -7, -32, 0, -32); glass.bezierCurveTo(7, -32, 13.2, -28, 13.2, -18); glass.lineTo(13.2, 25); glass.closePath();
     g.fillStyle = col('#05080f', 0.82); g.fill(glass);
     g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5); g.lineTo(0, -36); g.lineTo(2, -31.5); g.fill();   // the seal tip
     const d = ch ? +ch : -1;
     for(let i = 9; i >= 0; i--){ if(i === d) continue; g.save(); g.translate((i - 4.5)*0.22, (4.5 - i)*0.3 - 1); g.strokeStyle = col('#a9b8d0', 0.2); g.lineWidth = 0.6; g.stroke(wires[i]); g.restore(); }
-    if(d >= 0){ g.save(); g.translate(0, -1); g.globalCompositeOperation = 'lighter';
-      const q = g.createRadialGradient(0, 0, 1, 0, 0, 19); q.addColorStop(0, col('#1f7dff', 0.45)); q.addColorStop(0.55, col('#0a55ff', 0.24)); q.addColorStop(1, col('#0a55ff', 0));
+    if(d >= 0){ g.save(); g.translate(0, -1); if(hue === AMBER) g.globalAlpha *= 0.82; g.globalCompositeOperation = 'lighter';
+      const q = g.createRadialGradient(0, 0, 1, 0, 0, 19); q.addColorStop(0, col(hue.gas[0], 0.45)); q.addColorStop(0.55, col(hue.gas[1], 0.24)); q.addColorStop(1, col(hue.gas[1], 0));
       g.fillStyle = q; g.save(); g.scale(1, 1.4); g.beginPath(); g.arc(0, 0, 19, 0, TAU); g.fill(); g.restore();   // the gas lit around the wire, spilling past the glass
-      for(const [lw, c, a] of [[13, '#0846ff', 0.1], [9, '#0a5cff', 0.2], [6.2, '#1479ff', 0.42], [4.2, '#22a6ff', 0.85]]){ g.lineWidth = lw; g.strokeStyle = col(c, a); g.stroke(wires[d]); }
+      for(const [lw, c, a] of [[13, hue.glow[0], 0.1], [9, hue.glow[1], 0.2], [6.2, hue.glow[2], 0.42], [4.2, hue.glow[3], 0.85]]){ g.lineWidth = lw; g.strokeStyle = col(c, a); g.stroke(wires[d]); }
       g.globalCompositeOperation = 'source-over';
-      for(const [lw, c] of [[2.9, '#8fe6ff'], [2, '#ffffff']]){ g.lineWidth = lw; g.strokeStyle = col(c); g.stroke(wires[d]); }   // white hot
+      for(const [lw, c] of [[2.9, hue.core[0]], [2, hue.core[1]]]){ g.lineWidth = lw; g.strokeStyle = col(c); g.stroke(wires[d]); }   // white hot
       g.restore(); }
     g.strokeStyle = col('#b9c6da', 0.09); g.lineWidth = 0.35; g.beginPath();   // the anode mesh in front
     for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22); g.lineTo(i*4.4, 21); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
@@ -7461,15 +7464,16 @@ const ClockStyles = (()=>{
     g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, 19); g.lineTo(-10.2, -17); g.quadraticCurveTo(-10, -25, -4, -28.5); g.stroke();   // glint
     const m = g.createLinearGradient(-13.6, 0, 13.6, 0); [[0, '#0d0e11'], [0.3, '#3a3e47'], [0.6, '#1b1d22'], [1, '#08090b']].forEach(([o, c]) => m.addColorStop(o, col(c)));
     g.fillStyle = m; g.beginPath(); g.moveTo(-13.8, 24); g.lineTo(13.8, 24); g.lineTo(13, 31); g.lineTo(-13, 31); g.closePath(); g.fill();
-    g.strokeStyle = col('#3f8cff', d >= 0 ? 0.6 : 0.15); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-12.5, 24.4); g.lineTo(12.5, 24.4); g.stroke();   // the glow caught on its lip
+    g.strokeStyle = col(hue.lip, d >= 0 ? 0.6 : 0.15); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-12.5, 24.4); g.lineTo(12.5, 24.4); g.stroke();   // the glow caught on its lip
     g.restore();
   }
   function nixie(){
     const w = State.wall; if(!w) return;
     const secs = Settings.secondHand !== 'off' && !Sim.hideSec;
     const t = hour12(w).padStart(2, '0') + String(w.m).padStart(2, '0') + (secs ? String(Math.floor(w.s)).padStart(2, '0') : '');
-    const n = t.length, step = 28.4, gap = 5, wide = (n - 1)*step + (n/2 - 1)*gap;
-    for(let i = 0; i < n; i++) tube(i*step + Math.floor(i/2)*gap - wide/2, t[i].trim());
+    const size = i => i >= 4 ? 0.75 : 1, adv = [...t].map((_, i) => 28.4*size(i)), gap = 5;
+    let x = -(adv.reduce((a, b) => a + b, 0) + (t.length/2 - 1)*gap)/2;
+    for(let i = 0; i < t.length; i++){ if(i && i % 2 === 0) x += gap; tube(x + adv[i]/2, t[i].trim(), size(i), i >= 4 ? AMBER : BLUE); x += adv[i]; }
   }
   // ---- Rose Window: twelve clear panes; the hour's pane is the brighter one
   const GLASS = ['#c0243c', '#d8661e', '#e08a1e', '#e8c22a', '#7fa82a', '#2e9e5b', '#1c8fb8', '#2a72c8', '#3355c4', '#5a44bc', '#7a3fb4', '#b4337c'];
@@ -7502,9 +7506,8 @@ const ClockStyles = (()=>{
     const p = Settings.secondHand === 'sweep' && (secs || Math.floor(w.s) === 59) ? Math.max(0, (w.s % 1 - 0.65)/0.35) : 0;
     const n = now.length, hw = 11.5, step = 24.2, gap = 8, wide = (n - 1)*step + (n/2 - 1)*gap, half = wide/2 + hw;
     const rr = (x, y, wd, ht, r) => { g.beginPath(); g.roundRect(cx + px(x), cy + px(y), px(wd), px(ht), px(r)); };
-    const m = g.createLinearGradient(0, cy - px(29), 0, cy + px(29)); [[0, '#f3dca4'], [0.3, '#b98f45'], [0.7, '#8a6526'], [1, '#d9b56c']].forEach(([o, c]) => m.addColorStop(o, col(c)));
-    rr(-half - 6, -29, half*2 + 12, 58, 9); g.fillStyle = m; g.fill();
-    rr(-half - 2, -25, half*2 + 4, 50, 4); g.fillStyle = col('#050506'); g.fill();
+    rr(-half - 3.5, -26.5, half*2 + 7, 53, 6); g.fillStyle = col('#050506'); g.fill();
+    g.strokeStyle = col('#8c7650', 0.75); g.lineWidth = px(1.3); g.stroke();   // 9.20: a thin, dull bronze edge
     for(let i = 0; i < n; i++) drum(i*step + Math.floor(i/2)*gap - wide/2, hw, now[i], next[i], p, secs && i >= 4);
   }
   // ---- Spotlight: the hour's numeral is lit; one long hand for the minutes
@@ -7855,7 +7858,7 @@ const ClockStyles = (()=>{
     { id:'spotlight', rim: 98, name:'Spotlight', note:'The hour’s numeral lights up; one hand for the minutes',
       markers(){ spotlight(); ticks(60, 61, 64, 0.7, ['#8b8f9c', '#6a6e78']); }, hour(){}, minute(a){ bold(a, 58, 10, 3.8, 2, INK); },
       second(a){ const p = onRim(a, 62.5); spot(p[0], p[1], 2.4, '#ff6b5a'); }, cap(){ capDot(4.5, '#ffc93c'); } },
-    { id:'odometer', name:'Odometer', note:'Rolling drum digits in a brass frame', noDial:true,
+    { id:'odometer', name:'Odometer', note:'Rolling drum digits, like a mileage counter', noDial:true,
       markers(){ odometer(); }, hour(){}, minute(){}, second(){}, cap(){} },
     { id:'pebble', hidden:true, name:'Pebble', note:'Dots only, slim hands, orange second',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
