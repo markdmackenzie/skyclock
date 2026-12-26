@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.29",
+"items": [
+"Update notices now wait until the clock has been on screen for 5 seconds"
+]
+},
+{
 "build": "9.28",
 "items": [
 "The Sun in the solar system tracker is now alive: a churning surface, flames and prominences"
