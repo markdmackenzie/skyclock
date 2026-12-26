@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.57**
+- Regent: coins now tip the hour and minute hands, a bronze coin marks the seconds, and the hub is plain gold
+
 **9.56**
 - Clock style picker: no sideways scroll bar in landscape
 

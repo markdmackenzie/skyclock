@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.56 · 2026-12-26';
+const BUILD = '9.57 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7482,9 +7482,19 @@ const ClockStyles = (()=>{
      Each is drawn once per size into its own canvas. */
   const COIN_HEAD = 'M-4 -29 C-14 -28 -19 -20 -18 -12 C-19 -8 -20 -6 -24 1 C-25 3 -23 4 -19 4 C-20 6 -20 8 -18 9 C-19 11 -18 12 -17 13 C-19 17 -18 21 -13 22 C-9 23 -6 22 -4 21 C-3 26 -4 31 -8 34 C0 39 14 39 22 33 C16 29 13 24 13 18 C22 12 24 2 22 -8 C20 -23 9 -31 -4 -29 Z';
   const coinCache = {};
-  function coinPaint(q, queen){                                  // in a box of radius 50
+  function coinPaint(q, kind){                                   // in a box of radius 50; kind: false, true (the queen) or 'bronze'
+    const queen = kind === true, bronze = kind === 'bronze';
     const TAU = Math.PI*2, grad = (a, b, r = 46) => { const l = q.createLinearGradient(-r, -r, r, r); l.addColorStop(0, a); l.addColorStop(1, b); return l; };
     const circle = (r, fill, line, w) => { q.beginPath(); q.arc(0, 0, r, 0, TAU); if(fill){ q.fillStyle = fill; q.fill(); } if(line){ q.strokeStyle = line; q.lineWidth = w; q.stroke(); } };
+    if(bronze){ // 9.57: the third coin: darker bronze, a bearded king in a crown, a beaded rim
+      circle(48.5, grad('#d9a35e', '#4a2c0c'), '#2e1b05', 3); circle(41, grad('#7d4f1d', '#b27c3a'), '#3d2508', 2.5);
+      q.fillStyle = '#e6b877'; for(let i = 0; i < 28; i++){ const a = i*TAU/28; q.beginPath(); q.arc(36*Math.cos(a), 36*Math.sin(a), 2.2, 0, TAU); q.fill(); }
+      const head = new Path2D(COIN_HEAD), beard = new Path2D('M-19 8 C-23 18 -17 31 -5 33 C2 31 5 24 1 18 C-4 21 -11 20 -13 16 Z'), crown = new Path2D('M-17 -20 L-20 -37 L-10 -29 L-3 -42 L4 -29 L15 -37 L14 -20 C5 -25 -8 -25 -17 -20 Z');
+      q.save(); q.translate(2.6, 2.6); q.fillStyle = '#34200a'; q.fill(head); q.fill(crown); q.restore();
+      q.fillStyle = grad('#eec182', '#96652c', 34); q.fill(head); q.fillStyle = '#f2ca8c'; q.fill(crown);
+      q.strokeStyle = '#4a2c0c'; q.lineWidth = 2; q.lineCap = 'round'; q.stroke(crown); q.fillStyle = '#a8763a'; q.fill(beard); q.stroke(beard);
+      q.stroke(new Path2D('M-15 -9 Q-11 -12 -7 -9 M-13 -7 Q-11 -6 -9 -7 M-15 10 Q-12 9 -9 10'));
+      return; }
     circle(48.5, grad(queen ? '#ffe9c4' : '#fff0b8', queen ? '#8a5a20' : '#7c5718'), '#4e340a', 2.5);
     if(!queen){ q.strokeStyle = '#6e4c14'; q.lineWidth = 1.6; for(let i = 0; i < 48; i++){ const a = i*TAU/48; q.beginPath(); q.moveTo(43*Math.cos(a), 43*Math.sin(a)); q.lineTo(48*Math.cos(a), 48*Math.sin(a)); q.stroke(); } }
     circle(queen ? 40 : 42, grad(queen ? '#b98538' : '#c2933a', queen ? '#e9c888' : '#ecca79'), '#6e4c14', queen ? 3 : 2);
@@ -7509,7 +7519,7 @@ const ClockStyles = (()=>{
     q.restore();
   }
   function coin(x, y, r, queen){                                 // x, y in pixels; r in dial units
-    const m = g.getTransform(), px = Math.max(8, Math.ceil(r*k*2*Math.hypot(m.a, m.b))), key = (queen ? 'q' : 'k') + px;
+    const m = g.getTransform(), px = Math.max(8, Math.ceil(r*k*2*Math.hypot(m.a, m.b))), key = (queen === 'bronze' ? 'b' : queen ? 'q' : 'k') + px;
     let c = coinCache[key];
     if(!c){ c = coinCache[key] = document.createElement('canvas'); c.width = c.height = px; const q = c.getContext('2d'); q.translate(px/2, px/2); q.scale(px/100, px/100); coinPaint(q, queen); }
     g.save(); g.globalAlpha *= A; g.drawImage(c, x - r*k, y - r*k, r*2*k, r*2*k); g.restore();
@@ -7935,18 +7945,19 @@ const ClockStyles = (()=>{
       minute(a){ poly(a, [[-2.4, 16], [2.4, 16], [1.8, -88], [-1.8, -88]], ['#f4f1ea','#151515']); },
       second(a){ disc(a, -62, 5.2, '#e2312b'); },   // 6.19: the red disc alone, no stem
       cap(){ hub(2.2, '#e2312b'); } },
-    { id:'regent', name:'Regent', note:'Gold Roman numerals, ringed hands, two coins', face:'SCRegent',
+    { id:'regent', name:'Regent', note:'Gold Roman numerals, three coins for hands', face:'SCRegent',
       markers(){ numerals(['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map(s => s.replace(/I{4}/, 'IIII')), 82, ['#e6c27a','#6e4c14'], 'SCRegent', 15, { radial:true, face:'SCRegent' });
         ticks(60, 94, 97, 0.6, ['#e6c27a','#6e4c14']); },
-      ringHand(a, Ln, ring){ const c = ['#e6c27a','#6e4c14'];
-        stick(a, Ln - ring*2, 10, 2.2, c);
-        at(a); g.strokeStyle = col(c); g.fillStyle = col(c); g.lineWidth = 2*k;
-        g.beginPath(); g.arc(0, -(Ln - ring)*k, ring*0.62*k, 0, Math.PI*2); g.stroke();
-        g.beginPath(); g.moveTo(-1.1*k, -(Ln - ring*0.38)*k); g.lineTo(0, -(Ln + 6)*k); g.lineTo(1.1*k, -(Ln - ring*0.38)*k); g.fill(); g.restore(); },
-      hour(a){ this.ringHand(a, 54, 8); }, minute(a){ this.ringHand(a, 82, 6); },
-      // 9.14 (to-do 101): a gold coin circles the dial once a minute, centred on its edge (98); a smaller one is the hub
-      second(a){ const t = ang(a); coin(cx + Math.cos(t)*98*k, cy + Math.sin(t)*98*k, 9.6, false); },
-      cap(){ coin(cx, cy, 6.4, true); } },
+      // 9.57: each hand carries a coin where its ring was (the large one on the hour hand, the smaller on the minute hand),
+      // standing upright, with the pointed tip carried on past it
+      coinHand(a, Ln, ring, r, queen){ const c = ['#e6c27a','#6e4c14'], mid = Ln - ring, t = ang(a);
+        stick(a, mid, 10, 2.2, c);
+        at(a); g.fillStyle = col(c); g.beginPath(); g.moveTo(-1.6*k, -(mid + r - 0.8)*k); g.lineTo(0, -(Math.max(Ln + 6, mid + r + 5))*k); g.lineTo(1.6*k, -(mid + r - 0.8)*k); g.fill(); g.restore();
+        coin(cx + Math.cos(t)*mid*k, cy + Math.sin(t)*mid*k, r, queen); },
+      hour(a){ this.coinHand(a, 54, 8, 9.6, false); }, minute(a){ this.coinHand(a, 82, 6, 6.4, true); },
+      // the second hand is a third coin, darker bronze and a little smaller than the minute's, circling on the edge (98)
+      second(a){ const t = ang(a); coin(cx + Math.cos(t)*98*k, cy + Math.sin(t)*98*k, 5.4, 'bronze'); },
+      cap(){ hub(3, ['#e6c27a','#6e4c14']); } },
     { id:'nixie', name:'Nixie', note:'Blue neon digits in glass tubes', noDial:true,
       markers(){ nixie(); }, hour(){}, minute(){}, second(){}, cap(){} },
     { id:'rosewindow', rim: 98, name:'Rose Window', note:'Clear colored panes; the hour’s pane is brighter',
