@@ -1256,7 +1256,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.32 · 2026-12-25';
+const BUILD = '9.33 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8151,6 +8151,12 @@ const ClockStyles = (()=>{
         g.font = `300 ${fs}px Oswald, sans-serif`;
         const tw = ws.reduce((x, y) => x + y, 0) + (suf ? sgap + sw : 0);
         const half = (tw/2 + pad*1.6)/Rm;                                  // the box's half-width, as an angle
+        // 9.33: 24 faint marks on the rim, one every 15 degrees, all alike; none under the box
+        { g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.24); g.lineWidth = Math.max(1/L.dpr, 0.45*k); g.beginPath();
+          for(let i = 0; i < 24; i++){ const m = ang(i*15), c = Math.cos(m), sn = Math.sin(m);
+            if(Math.abs(Math.atan2(Math.sin(m - a), Math.cos(m - a))) < half + 0.012) continue;
+            g.moveTo(cx + c*94*k, cy + sn*94*k); g.lineTo(cx + c*99*k, cy + sn*99*k); }
+          g.stroke(); }
         // the box: an arc-shaped band from the rim inward, just big enough for the time
         g.beginPath(); g.arc(cx, cy, Ro, a - half, a + half); g.arc(cx, cy, Ri, a + half, a - half, true); g.closePath();
         // 6.39: its corners, for rain and snow (HandWx uses whichever edge faces up)

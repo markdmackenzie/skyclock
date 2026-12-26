@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.33**
+- Arc: 24 faint marks around the rim
+
 **9.32**
 - Clock style picker: in landscape the picker sits on the left with the clock beside it
 

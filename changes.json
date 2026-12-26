@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.33",
+    "items": [
+      "Arc: 24 faint marks around the rim"
+    ]
+  },
+  {
     "build": "9.32",
     "items": [
       "Clock style picker: in landscape the picker sits on the left with the clock beside it"
