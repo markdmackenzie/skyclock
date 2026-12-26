@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.49**
+- Alarm list: tapping the day (Today, Tomorrow) opens the full alarm dialog
+
 **9.48**
 - Location picker: the globe stays large; scroll or drag the divider for the forecast
 

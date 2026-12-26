@@ -1276,7 +1276,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.48 · 2026-12-26';
+const BUILD = '9.49 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -11911,7 +11911,7 @@ const AlarmPage = (()=>{
       rdrag = { id: e.pointerId, x: e.clientX, y: e.clientY, i: +r.dataset.i, h: r.getBoundingClientRect().height, del: del ? +del.dataset.del : null };
       if(rdrag.del == null){ try{ listEl.setPointerCapture(e.pointerId); }catch(_){} renderList(rdrag.i); }
       return; }
-    const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw') || e.target.closest('.apDay')) return;
+    const r = e.target.closest('.apRow'); if(!r || e.target.closest('.apSw')) return;
     press = { i: +r.dataset.i, x: e.clientX, y: e.clientY, long: false, moved: false, t: setTimeout(()=>{ if(!press) return; press.long = true; enterEdit(); }, 550) }; });
   listEl.addEventListener('pointermove', e => {
     if(rdrag && editList){
@@ -11933,8 +11933,7 @@ const AlarmPage = (()=>{
     Ghost.arm(e);                                            // 5.91: this tap changes the view; its late click mustn't hit what appears
     if(e.target.closest('#apAwake')){ e.preventDefault(); KeepAwake.set(true); renderList(); return; }   // 5.85
     if(e.target.closest('#apAdd')){ e.preventDefault(); const i = Alarms.add(); isNew = true; renderList(); showEdit(i); return; }
-    const dy = e.target.closest('.apDay'); if(dy){ e.preventDefault(); const i = +dy.dataset.i;   // 5.34: a date straight from the list (and it's switched on)
-      openCal({ get: ()=> Alarms.list[i], set: v => { Alarms.update(i, { date: v, on: true }); renderList(); } }); return; }
+    // 9.49: the day in a row ('tomorrow') is part of the row: it opens the full alarm dialog, like the rest of it
     if(!press) return; clearTimeout(press.t); const p = press; press = null;
     if(!p.long && !p.moved && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
   listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } if(rdrag){ rdrag = null; if(editList) renderList(); } });
