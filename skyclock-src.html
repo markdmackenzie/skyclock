@@ -1256,7 +1256,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.38 · 2026-12-25';
+const BUILD = '9.39 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9966,9 +9966,11 @@ const GalPage = (()=>{
       g.save(); g.translate(b.x, b.y + b.h/2); g.scale(size/fs1, size/fs1); g.fillText(q.n, 0, 0); g.restore(); }
     hits = {};
     if(live){
-      // the way to the Earth: a slim arrow just outside Callisto's orbit (it comes and goes with the controls)
+      // the way to the Earth: a slim arrow halfway from the near edge of Callisto's orbit to the bottom of the screen, kept above the
+      // time bar (9.39; it comes and goes with the controls)
       if(ui.ctrlA > 0.005){ const p0 = at([0, -27.6, 0]), p1 = at([0, -32, 0]), ux = p1.x - p0.x, uy = p1.y - p0.y, l = Math.hypot(ux, uy);
         if(l > 9 && p1.y < lay.bot - 2){ const x = ux/l, y = uy/l;
+          const want = (at([0, -ORBIT[3], 0]).y + H)/2 - (p0.y + p1.y)/2, down = Math.max(0, Math.min(want, lay.bot - 2 - p1.y)); p0.y += down; p1.y += down;
           g.strokeStyle = g.fillStyle = `rgba(140,190,255,${(0.85*ui.ctrlA).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x - x*4, p1.y - y*4); g.stroke();
           g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p1.x - x*6 - y*3, p1.y - y*6 + x*3); g.lineTo(p1.x - x*6 + y*3, p1.y - y*6 - x*3); g.closePath(); g.fill();
           g.font = '300 10px Oswald, sans-serif'; g.textAlign = 'left'; g.fillText('To Earth', (p0.x + p1.x)/2 + 7, (p0.y + p1.y)/2); } }

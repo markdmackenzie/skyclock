@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.39**
+- Jupiter’s moons: the To Earth arrow sits well clear of Callisto’s orbit
+
 **9.38**
 - Home screen app: the clock is centered on the screen, no longer low by the height of the status bar
 - Center the clock puts it in the exact middle; the slow drift starts from there
