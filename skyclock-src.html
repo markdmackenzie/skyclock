@@ -1241,7 +1241,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.16 · 2026-12-25';
+const BUILD = '9.17 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5413,7 +5413,7 @@ function drawDial(st){
     const wantB = LabelLayer.clashes({ x: cx - bw/2, y: by - hh/2, w: bw, h: hh }) ? 0 : 1;
     brandVis = wantB > brandVis ? Math.min(1, brandVis + dtB/600) : Math.max(0, brandVis - dtB/500);
     bc.alpha *= brandVis; }
-  if(bc.alpha > 0 && ClockStyles.windowAt == null && !['words', 'nixie', 'skeleton', 'rosewindow', 'compass'].includes(ClockStyles.shownId)){   // 9.16: no watermark on these                    // 5.11: not on 24 Hour Simple — only its window shows                    // 5.11: not on 24 Hour Simple — only its window shows
+  if(bc.alpha > 0 && ClockStyles.windowAt == null && !['nixie', 'headline', 'spotlight', 'beacon', 'compass', 'rosewindow'].includes(ClockStyles.shownId)){   // 9.16: no watermark on these                    // 5.11: not on 24 Hour Simple — only its window shows                    // 5.11: not on 24 Hour Simple — only its window shows
     Ink.brandReq = { a: F.brandAlpha * bc.alpha * nk, font: `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, text: F.brands[bc.index], x: cx, y: cy + (ClockStyles.digitalBox ? 32 : 22)*k };
   }
   ctx.restore();
@@ -7417,105 +7417,72 @@ const ClockStyles = (()=>{
     if(!c){ c = coinCache[key] = document.createElement('canvas'); c.width = c.height = px; const q = c.getContext('2d'); q.translate(px/2, px/2); q.scale(px/100, px/100); coinPaint(q, queen); }
     g.save(); g.globalAlpha *= A; g.drawImage(c, x - r*k, y - r*k, r*2*k, r*2*k); g.restore();
   }
-  /* 9.16: six faces to try. Each lets the real sky through; ink pairs are [on a dark sky, on a light sky]. */
-  const INK = ['#f4f1ea', '#16181c'], BRASS = ['#e8c67e', '#7a5718'], TAU = Math.PI*2;
+  /* 9.16/9.17: trial faces. The rule (Marco): a clock has one job; at a glance, what time is it? Decoration stays faint,
+     the hands or digits carry a rim of the opposite tone so they hold on any sky. Ink pairs are [on dark, on light]. */
+  const INK = ['#f4f1ea', '#16181c'], HALO = ['#0c0f18', '#ffffff'], BRASS = ['#e8c67e', '#7a5718'], TAU = Math.PI*2;
   const px = d => d*k;
-  function line(pts, c, w, a = 1){ g.strokeStyle = col(c, a); g.lineWidth = w*k; g.lineCap = g.lineJoin = 'round'; g.beginPath();
-    pts.forEach(([x, y], i) => i ? g.lineTo(cx + x*k, cy + y*k) : g.moveTo(cx + x*k, cy + y*k)); g.stroke(); }
   function ring(x, y, r, c, w, a = 1){ g.strokeStyle = col(c, a); g.lineWidth = w*k; g.beginPath(); g.arc(cx + x*k, cy + y*k, r*k, 0, TAU); g.stroke(); }
   function spot(x, y, r, c, a = 1){ g.fillStyle = col(c, a); g.beginPath(); g.arc(cx + x*k, cy + y*k, r*k, 0, TAU); g.fill(); }
   const onRim = (deg, r) => [Math.cos(ang(deg))*r, Math.sin(ang(deg))*r];
-  // ---- Words: the time spelled out, to five minutes, with a dot for each minute over
-  const GRID = ['ITRISOHALFK', 'QUARTERDTEN', 'TWENTYXFIVE', 'PASTBTOMONE', 'TWOLTHREEUS', 'FOURVFIVEGA', 'SIXSEVENKPN', 'EIGHTDNINEM', 'TENELEVENYS', 'TWELVEJAMPM'];
-  const HOURW = [[9,0,6], [3,8,3], [4,0,3], [4,4,5], [5,0,4], [5,5,4], [6,0,3], [6,3,5], [7,0,5], [7,6,4], [8,0,3], [8,3,6]];   // [row, column, length], from 12
-  function words(){
-    const w = State.wall; if(!w) return;
-    const five = Math.floor(w.m/5), h = (w.h + (five > 6 ? 1 : 0)) % 12, on = new Set();
-    const lit = (r, c, n) => { for(let i = 0; i < n; i++) on.add(r*11 + c + i); };
-    lit(0, 0, 2); lit(0, 3, 2); lit(...HOURW[h]);
-    const step = five > 6 ? 12 - five : five;                   // 0 … 6, counted to or from the hour
-    if(step === 1) lit(2, 7, 4); if(step === 2) lit(1, 8, 3); if(step === 3) lit(1, 0, 7); if(step === 4) lit(2, 0, 6);
-    if(step === 5){ lit(2, 0, 6); lit(2, 7, 4); } if(step === 6) lit(0, 6, 4);
-    if(step) five > 6 ? lit(3, 5, 2) : lit(3, 0, 4);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    GRID.forEach((row, r) => [...row].forEach((ch, c) => { const lamp = on.has(r*11 + c);
-      g.font = `${lamp ? 600 : 300} ${px(10)}px Oswald, sans-serif`; g.fillStyle = col(INK, lamp ? 1 : 0.2);
-      g.fillText(ch, cx + px((c - 5)*11.6), cy + px((r - 4.5)*12)); }));
-    for(let i = 0; i < 4; i++) spot((i - 1.5)*8, 68, 1.7, INK, i < w.m % 5 ? 1 : 0.2);
+  function label(t, x, y, size, c, a = 1, weight = 500){ g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${weight} ${px(size)}px Oswald, sans-serif`; g.fillStyle = col(c, a); g.fillText(t, cx + px(x), cy + px(y)); }
+  /** a tapered hand with a rim of the opposite tone */
+  function bold(a, len, tail, w0, w1, c){ at(a); g.beginPath(); g.moveTo(-px(w0), px(tail)); g.lineTo(-px(w1), -px(len)); g.lineTo(0, -px(len + w1*1.6)); g.lineTo(px(w1), -px(len)); g.lineTo(px(w0), px(tail)); g.closePath();
+    g.lineJoin = 'round'; g.strokeStyle = col(HALO, 0.75); g.lineWidth = px(2.4); g.stroke(); g.fillStyle = col(c); g.fill(); g.restore(); }
+  function capDot(r, c){ spot(0, 0, r + 1.4, HALO, 0.75); spot(0, 0, r, c); spot(0, 0, r*0.35, HALO); }
+  const hour12 = w => TimeFmt.h24 ? String(w.h) : String((w.h % 12) || 12);
+  // ---- Compass: a faint rose behind, no letters (they would contradict the sky)
+  function compass(){
+    ring(0, 0, 97, BRASS, 0.7, 0.55); ticks(60, 93, 97, 0.5, ['#8d7a52', '#a08d68'], i => i % 5 === 0); ticks(12, 87, 97, 2.2, BRASS);
+    for(let i = 7; i >= 0; i--){ const d = i*45, tip = onRim(d, i % 2 ? 36 : 58);
+      for(const s of [-1, 1]){ const side = onRim(d + s*45, 11); g.fillStyle = col(BRASS, s < 0 ? 0.17 : 0.07); g.beginPath(); g.moveTo(cx, cy);
+        g.lineTo(cx + px(side[0]), cy + px(side[1])); g.lineTo(cx + px(tip[0]), cy + px(tip[1])); g.closePath(); g.fill(); } }
   }
-  // ---- Nixie: glowing tubes
-  function tube(x, y, hw, hh, ch){
-    const X = cx + px(x), Y = cy + px(y), shape = ()=>{ g.beginPath(); g.moveTo(X - px(hw), Y + px(hh)); g.lineTo(X - px(hw), Y - px(hh - hw));
-      g.arc(X, Y - px(hh - hw), px(hw), Math.PI, TAU); g.lineTo(X + px(hw), Y + px(hh)); g.closePath(); };
-    shape(); g.fillStyle = col('#1d0f08', 0.5); g.fill(); g.strokeStyle = col(INK, 0.45); g.lineWidth = px(0.8); g.stroke();
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = `200 ${px(hw*2.5)}px Oswald, sans-serif`;
-    g.lineWidth = px(0.35); g.strokeStyle = col('#c9a88a', 0.16); for(const d of ['8', '0']) g.strokeText(d, X, Y + px(2));   // the unlit cathodes
-    for(const [lw, c, a] of [[hw*0.5, '#ff6a10', 0.16], [hw*0.24, '#ff7a1a', 0.35], [hw*0.1, '#ffb25c', 1], [hw*0.04, '#fff0d0', 1]]){ g.lineWidth = px(lw); g.strokeStyle = col(c, a); g.strokeText(ch, X, Y + px(2)); }
-    line([[x - hw - 2, y + hh + 2], [x + hw + 2, y + hh + 2]], BRASS, 3.5);
+  // ---- Nixie: one digit to a tube, six in a row (four when the second hand is off)
+  function tube(x, ch){
+    const hw = 13.2, hh = 29, X = cx + px(x), Y = cy;
+    g.beginPath(); g.moveTo(X - px(hw), Y + px(hh)); g.lineTo(X - px(hw), Y - px(hh - hw)); g.arc(X, Y - px(hh - hw), px(hw), Math.PI, TAU); g.lineTo(X + px(hw), Y + px(hh)); g.closePath();
+    g.fillStyle = col('#140b07', 0.62); g.fill(); g.strokeStyle = col(INK, 0.3); g.lineWidth = px(0.6); g.stroke();
+    if(!ch) return;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = `200 ${px(36)}px Oswald, sans-serif`;
+    for(const [lw, c, a] of [[6, '#ff6a10', 0.18], [3, '#ff7a1a', 0.4], [1.5, '#ffb25c', 1], [0.6, '#fff3dc', 1]]){ g.lineWidth = px(lw); g.strokeStyle = col(c, a); g.strokeText(ch, X, Y + px(2)); }
   }
   function nixie(){
     const w = State.wall; if(!w) return;
-    const h = TimeFmt.h24 ? String(w.h).padStart(2, '0') : String((w.h % 12) || 12).padStart(2, ' '), t = h + String(w.m).padStart(2, '0');
-    [-61, -25, 25, 61].forEach((x, i) => tube(x, -6, 15.5, 34, t[i].trim()));
-    spot(0, -14, 2.4, '#ff9a3c'); spot(0, 4, 2.4, '#ff9a3c');
+    const secs = Settings.secondHand !== 'off' && !Sim.hideSec;
+    const t = hour12(w).padStart(2, '0') + String(w.m).padStart(2, '0') + (secs ? String(Math.floor(w.s)).padStart(2, '0') : '');
+    const n = t.length, step = 28.4, gap = 5, wide = (n - 1)*step + (n/2 - 1)*gap;
+    for(let i = 0; i < n; i++) tube(i*step + Math.floor(i/2)*gap - wide/2, t[i].trim());
   }
-  // ---- Compass: a mariner's rose; the hands are needles
-  function compass(){
-    ring(0, 0, 97, BRASS, 1.4); ring(0, 0, 90, BRASS, 0.6); ticks(120, 90, 97, 0.5, BRASS);
-    for(let i = 7; i >= 0; i--){ const d = i*45, r = i % 2 ? 44 : 70, tip = onRim(d, r);
-      for(const s of [-1, 1]){ const side = onRim(d + s*45, 13); g.fillStyle = col(BRASS, s < 0 ? 0.55 : 0.2); g.beginPath(); g.moveTo(cx, cy);
-        g.lineTo(cx + px(side[0]), cy + px(side[1])); g.lineTo(cx + px(tip[0]), cy + px(tip[1])); g.closePath(); g.fill(); } }
-    g.fillStyle = col(INK); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `500 ${px(13)}px Georgia, serif`;
-    ['N', 'E', 'S', 'W'].forEach((t, i) => { const p = onRim(i*90, 80); g.fillText(t, cx + px(p[0]), cy + px(p[1])); });
-  }
-  function needle(a, len, tail, half, front, back){ poly(a, [[-half, 0], [0, -len], [half, 0]], front); poly(a, [[-half, 0], [0, tail], [half, 0]], back); }
-  // ---- Skeleton: an open movement, running
-  function gear(x, y, r, teeth, turn, a){
-    g.strokeStyle = col(BRASS, a); g.lineWidth = px(1.1); g.lineJoin = 'round'; g.beginPath();
-    for(let i = 0; i < teeth*4; i++){ const q = turn + i/(teeth*4)*TAU, rr = (i % 4 < 2) ? r : r - 3.2; const X = cx + px(x + rr*Math.cos(q)), Y = cy + px(y + rr*Math.sin(q)); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
-    g.closePath(); g.stroke(); ring(x, y, r - 6, BRASS, 0.8, a);
-    for(let i = 0; i < 5; i++){ const q = turn + i/5*TAU; line([[x + 3*Math.cos(q), y + 3*Math.sin(q)], [x + (r - 6)*Math.cos(q), y + (r - 6)*Math.sin(q)]], BRASS, 1.6, a); }
-    spot(x, y, 3, BRASS, a); spot(x, y, 1.3, '#b0243c', a);
-  }
-  function movement(){
-    Render.mark(20);
-    const t = Date.now()/1000, s = Math.floor(t) + Math.min(1, (t % 1)*6), q = s*TAU/60;   // steps once a second
-    gear(-26, -20, 31, 30, q, 0.6); gear(20.5, -31, 20, 19, -q*30/19 + 0.12, 0.55); gear(28, 14, 26, 25, q*30/25, 0.6); gear(-12, 33, 20, 19, -q*30/19, 0.5);
-    const b = Math.sin(t*Math.PI*2)*2.2, x = -46, y = 24; ring(x, y, 17, BRASS, 1.8, 0.75);
-    for(let i = 0; i < 3; i++){ const r = b + i*TAU/3; line([[x, y], [x + 17*Math.cos(r), y + 17*Math.sin(r)]], BRASS, 1, 0.75); }
-    ring(0, 0, 97, INK, 0.8, 0.7); ring(0, 0, 86, INK, 0.5, 0.5); ticks(60, 92, 97, 0.7, INK, i => i % 5 === 0); ticks(12, 86, 97, 2.2, INK);
-  }
-  function openHand(a, len, tail, w){ at(a); g.strokeStyle = col(['#9fc3ff', '#163a78']); g.lineWidth = px(1.7); g.lineJoin = 'round'; g.beginPath();
-    g.moveTo(0, px(tail)); g.lineTo(-px(w), 0); g.lineTo(-px(w*0.45), -px(len*0.72)); g.lineTo(0, -px(len)); g.lineTo(px(w*0.45), -px(len*0.72)); g.lineTo(px(w), 0); g.closePath(); g.stroke(); g.restore(); }
-  // ---- Rose Window: leaded colored glass; the hour's lancet lights up
-  const GLASS = ['#c0243c', '#e08a1e', '#e8c22a', '#2e9e5b', '#1c8fb8', '#3355c4', '#7a3fb4', '#b4337c', '#c0243c', '#e08a1e', '#1c8fb8', '#3355c4'];
+  // ---- Rose Window: twelve clear panes; the hour's pane is the brighter one
+  const GLASS = ['#c0243c', '#d8661e', '#e08a1e', '#e8c22a', '#7fa82a', '#2e9e5b', '#1c8fb8', '#2a72c8', '#3355c4', '#5a44bc', '#7a3fb4', '#b4337c'];
   function roseWindow(){
-    const w = State.wall, now = w ? w.h % 12 : -1, lead = '#1b1714';
-    for(let i = 0; i < 12; i++){ at(i*30); g.beginPath(); g.moveTo(-px(6), -px(30)); g.bezierCurveTo(-px(12), -px(52), -px(26), -px(70), 0, -px(92));
-      g.bezierCurveTo(px(26), -px(70), px(12), -px(52), px(6), -px(30)); g.closePath(); g.fillStyle = col(GLASS[i], i === now ? 0.92 : 0.38); g.fill();
-      g.strokeStyle = col(lead, 0.85); g.lineWidth = px(1.8); g.stroke(); g.beginPath(); g.moveTo(0, -px(30)); g.lineTo(0, -px(62)); g.stroke();
-      g.beginPath(); g.arc(0, -px(70), px(7), 0, TAU); g.fillStyle = col(GLASS[(i + 5) % 12], i === now ? 0.95 : 0.45); g.fill(); g.stroke(); g.restore(); }
-    for(let i = 0; i < 6; i++){ const p = onRim(i*60, 16); spot(p[0], p[1], 11, GLASS[i*2 + 1], 0.5); ring(p[0], p[1], 11, lead, 1.6, 0.85); }
-    ring(0, 0, 30, lead, 2, 0.85); ring(0, 0, 97, lead, 3, 0.85); ring(0, 0, 94, BRASS, 0.8);
+    const w = State.wall, now = w ? w.h % 12 : -1;
+    for(let i = 0; i < 12; i++){ at(i*30); g.beginPath(); g.moveTo(-px(5), -px(28)); g.bezierCurveTo(-px(11), -px(52), -px(25), -px(70), 0, -px(93));
+      g.bezierCurveTo(px(25), -px(70), px(11), -px(52), px(5), -px(28)); g.closePath(); g.fillStyle = col(GLASS[i], i === now ? 0.55 : 0.17); g.fill();
+      g.strokeStyle = col(i === now ? INK : BRASS, i === now ? 0.8 : 0.45); g.lineWidth = px(i === now ? 1.2 : 0.8); g.stroke(); g.restore(); }
+    ring(0, 0, 28, BRASS, 0.8, 0.45); ring(0, 0, 97, BRASS, 1.2, 0.6);
   }
-  function leadHand(a, len, w){ stick(a, len, 12, w + 2.4, '#1b1714'); stick(a, len - 2, 8, w*0.45, '#f0c869'); }
-  // ---- Ensō: one brush stroke that paints itself round through the hour; the hour is a red seal
-  function brush(deg){
-    ring(0, 0, 68, INK, 9, 0.12); ring(0, 0, 68, INK, 0.6, 0.3);     // the stroke still to come, as a pale wash
-    const end = Math.max(2, deg), n = Math.ceil(end/3);
-    for(const [off, wd, al] of [[0, 1, 0.92], [5.6, 0.16, 0.5], [-5.8, 0.12, 0.4]]){
-      for(let i = 0; i < n; i++){ const f = i/n, a0 = i*end/n, a1 = (i + 1)*end/n,
-          width = (11 - 6.5*f + 1.6*Math.sin(a0*0.09))*wd*Math.min(1, 0.45 + (1 - f)*4)*Math.min(1, 0.6 + f*12);
-        if(off && Math.sin(a0*0.23 + off) > 0.55) continue;         // dry bristles break up
-        const r = 68 + off*(1 - 0.5*f) + 0.9*Math.sin(a0*0.035);
-        line([onRim(a0, r), onRim(a1 + 0.4, 68 + off*(1 - 0.5*(f + 1/n)) + 0.9*Math.sin(a1*0.035))], INK, Math.max(0.4, width), al); } }
+  // ---- Beacon: two beams of light with a solid core
+  function beam(a, len, spread, c){ at(a); const q = g.createLinearGradient(0, 0, 0, -px(len)); q.addColorStop(0, col(c, 0)); q.addColorStop(1, col(c, 0.34));
+    g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.lineTo(-px(spread), -px(len)); g.quadraticCurveTo(0, -px(len + spread*0.7), px(spread), -px(len)); g.closePath(); g.fill(); g.restore(); }
+  function beaconDial(){ ticks(12, 89, 97, 1.8, INK, i => i === 0, 'round'); ticks(60, 95, 97, 0.5, INK, i => i % 5 === 0); stick(-2.2, 97, -86, 2.2, INK); stick(2.2, 97, -86, 2.2, INK); }
+  // ---- Spotlight: the hour's numeral is lit; one long hand for the minutes
+  function spotlight(){
+    const w = State.wall; if(!w) return;
+    const now = w.h % 12;
+    for(let i = 0; i < 12; i++){ const p = onRim(i*30, 82), t = String(i || 12);
+      if(i !== now){ label(t, p[0], p[1], 11, INK, 0.45, 300); continue; }
+      spot(p[0], p[1], 16.5, HALO, 0.6); spot(p[0], p[1], 15, '#ffc93c'); label(t, p[0], p[1] + 0.6, 21, '#14110a', 1, 600); }
   }
-  function seal(deg){
-    const [x, y] = onRim(deg, 87), w = State.wall, h = w ? (w.h % 12) || 12 : 12;
-    g.save(); g.translate(cx + px(x), cy + px(y)); g.rotate(-0.06); g.fillStyle = col('#c23b22'); g.fillRect(-px(9), -px(9), px(18), px(18));
-    g.strokeStyle = col('#fdeee4', 0.85); g.lineWidth = px(0.8); g.strokeRect(-px(7), -px(7), px(14), px(14));
-    g.fillStyle = col('#fdeee4'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${px(11)}px Georgia, serif`; g.fillText(String(h), 0, px(0.8)); g.restore();
+  // ---- Headline: the hour written large; the minutes ride the rim
+  function headline(){
+    const w = State.wall; if(!w) return;
+    const t = hour12(w); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `500 ${px(78)}px Oswald, sans-serif`; g.lineJoin = 'round';
+    g.strokeStyle = col(HALO, 0.55); g.lineWidth = px(3); g.strokeText(t, cx, cy + px(3)); g.fillStyle = col(INK); g.fillText(t, cx, cy + px(3));
+    ring(0, 0, 80, INK, 0.7, 0.28); ticks(12, 77, 83, 0.9, INK);
   }
+  function minuteBead(a){ const p = onRim(a, 80), w = State.wall; spot(p[0], p[1], 16, HALO, 0.6); spot(p[0], p[1], 14.6, '#ffc93c');
+    label(String(w ? w.m : 0).padStart(2, '0'), p[0], p[1] + 0.6, 17, '#14110a', 1, 600); }
   // (5.92: hand shadows retired — a blurred shadow on every hand, every frame, is one of Safari's slow canvas paths)
   const shadowOff = ()=>{ g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = g.shadowOffsetY = 0; };
   function at(deg){ g.save(); g.translate(cx, cy); g.rotate(deg*DEG2); }
@@ -7848,23 +7815,26 @@ const ClockStyles = (()=>{
       // 9.14 (to-do 101): a gold coin circles the dial once a minute, centred on its edge (98); a smaller one is the hub
       second(a){ const t = ang(a); coin(cx + Math.cos(t)*98*k, cy + Math.sin(t)*98*k, 9.6, false); },
       cap(){ coin(cx, cy, 6.4, true); } },
-    { id:'words', name:'Words', note:'The time spelled out in lit letters', noDial:true,
-      markers(){ words(); }, hour(){}, minute(){}, second(a){ const p = onRim(a, 97); spot(p[0], p[1], 2, INK); }, cap(){} },
-    { id:'nixie', name:'Nixie', note:'Four glowing tubes', noDial:true,
-      markers(){ nixie(); }, hour(){}, minute(){}, second(a){ const s = String(Math.round(a/6) % 60).padStart(2, '0'); tube(-9, 50, 8, 14, s[0]); tube(9, 50, 8, 14, s[1]); }, cap(){} },
-    { id:'compass', rim: 98, name:'Compass', note:'A mariner’s rose with needle hands',
+    { id:'nixie', name:'Nixie', note:'A glowing tube for every digit', noDial:true,
+      markers(){ nixie(); }, hour(){}, minute(){}, second(){}, cap(){} },
+    { id:'compass', rim: 98, name:'Compass', note:'A faint mariner’s rose behind needle hands',
       markers(){ compass(); },
-      hour(a){ needle(a, 52, 18, 6.5, BRASS, INK); }, minute(a){ needle(a, 86, 24, 4.2, '#d9372b', INK); },
-      second(a){ const p = onRim(a, 93.5); ring(p[0], p[1], 4, ['#ffd97a', '#8a5f0c'], 1.6); },
-      cap(){ spot(0, 0, 4.5, BRASS); spot(0, 0, 1.6, '#1b1714'); } },
-    { id:'skeleton', rim: 98, name:'Skeleton', note:'Open gears, running behind blued hands',
-      markers(){ movement(); }, hour(a){ openHand(a, 58, 14, 6); }, minute(a){ openHand(a, 84, 16, 4.6); },
-      second(a){ stick(a, 90, 20, 0.9, '#d9372b'); }, cap(){ spot(0, 0, 4, BRASS); spot(0, 0, 1.6, '#b0243c'); } },
-    { id:'rosewindow', rim: 98, name:'Rose Window', note:'Colored glass; the hour’s pane lights up',
-      markers(){ roseWindow(); }, hour(a){ leadHand(a, 56, 5.5); }, minute(a){ leadHand(a, 86, 3.6); },
-      second(a){ const p = onRim(a, 95.5); spot(p[0], p[1], 4.5, '#ffd97a', 0.35); spot(p[0], p[1], 2.2, '#fff2c4'); }, cap(){ spot(0, 0, 6, '#1b1714'); spot(0, 0, 3, BRASS); } },
-    { id:'enso', name:'Ensō', note:'A brush circle grows with the minutes; a red seal marks the hour', noDial:true,
-      markers(){}, hour(a){ seal(a); }, minute(a){ brush(a); }, second(a){ const p = onRim(a, 57); spot(p[0], p[1], 2.1, INK, 0.85); }, cap(){} },
+      hour(a){ bold(a, 48, 14, 6.6, 3.4, INK); }, minute(a){ bold(a, 80, 16, 4.2, 1.8, '#f0453a'); },
+      second(a){ const p = onRim(a, 92); ring(p[0], p[1], 3.2, ['#ffd97a', '#8a5f0c'], 1.4); }, cap(){ capDot(4.5, BRASS); } },
+    { id:'rosewindow', rim: 98, name:'Rose Window', note:'Clear colored panes; the hour’s pane is brighter',
+      markers(){ roseWindow(); }, hour(a){ bold(a, 50, 12, 5.6, 3, INK); }, minute(a){ bold(a, 82, 14, 3.8, 1.6, INK); },
+      second(a){ const p = onRim(a, 93); spot(p[0], p[1], 3.6, HALO, 0.6); spot(p[0], p[1], 2.6, '#ffc93c'); }, cap(){ capDot(4.5, '#ffc93c'); } },
+    { id:'beacon', rim: 98, name:'Beacon', note:'Two beams of light: a short amber one for the hour', noDial:true,
+      markers(){ beaconDial(); },
+      hour(a){ beam(a, 56, 15, '#ffb52e'); bold(a, 50, 6, 4.4, 4.4, ['#ffc04a', '#b86e00']); },
+      minute(a){ beam(a, 88, 10, INK); bold(a, 84, 6, 2.4, 2.4, INK); },
+      second(a){ stick(a, 90, 0, 0.8, '#ff6b5a'); }, cap(){ capDot(5, INK); } },
+    { id:'spotlight', rim: 98, name:'Spotlight', note:'The hour’s numeral lights up; one hand for the minutes',
+      markers(){ spotlight(); ticks(60, 61, 64, 0.7, ['#8b8f9c', '#6a6e78']); }, hour(){}, minute(a){ bold(a, 58, 10, 3.8, 2, INK); },
+      second(a){ const p = onRim(a, 62.5); spot(p[0], p[1], 2.4, '#ff6b5a'); }, cap(){ capDot(4.5, '#ffc93c'); } },
+    { id:'headline', rim: 98, name:'Headline', note:'The hour written large, the minutes riding the rim',
+      markers(){ headline(); }, hour(){}, minute(a){ minuteBead(a); },
+      second(a){ const p = onRim(a, 96); spot(p[0], p[1], 2, INK); }, cap(){} },
     { id:'pebble', hidden:true, name:'Pebble', note:'Dots only, slim hands, orange second',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
       hour(a){ stick(a, 50, 0, 4.2, ['#ffffff','#1c1c1c']); }, minute(a){ stick(a, 78, 0, 2.6, ['#ffffff','#1c1c1c']); },
@@ -14231,7 +14201,7 @@ const Frost = (()=>{
 /* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
 const HAND_GEO = {
   radar:[[52,0,9],[77,0,6.6]], gradient:[[0,0,0],[0,0,0]],
-  words:[[0,0,0],[0,0,0]], nixie:[[0,0,0],[0,0,0]], enso:[[0,0,0],[0,0,0]], compass:[[52,18,9],[86,24,6]], skeleton:[[58,14,8],[84,16,6]], rosewindow:[[56,12,8],[86,12,6]],
+  nixie:[[0,0,0],[0,0,0]], spotlight:[[0,0,0],[64,10,6]], headline:[[0,0,0],[0,0,0]], compass:[[52,14,10],[84,16,6]], rosewindow:[[54,12,9],[86,14,6]], beacon:[[56,6,9],[88,6,5]],
   meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],

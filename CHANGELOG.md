@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.17**
+- Trial clock styles, second round: Compass, Nixie and Rose Window are reworked; Beacon, Headline and Spotlight are new; Ensō, Skeleton and Words are gone.
+
 **9.16**
 - Six new clock styles to try: Compass, Ensō, Nixie, Rose Window, Skeleton and Words.
 

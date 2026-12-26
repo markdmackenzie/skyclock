@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.17",
+    "items": [
+      "Trial clock styles, second round: Compass, Nixie and Rose Window are reworked; Beacon, Headline and Spotlight are new; Ensō, Skeleton and Words are gone."
+    ]
+  },
+  {
     "build": "9.16",
     "items": [
       "Six new clock styles to try: Compass, Ensō, Nixie, Rose Window, Skeleton and Words."
