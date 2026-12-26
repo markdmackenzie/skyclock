@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.23**
+- New opening: the splash card on a plain blue sky. First-time users choose a clock, answer the daily-style question and hear why location is needed before the device asks. Returning users just see the splash.
+
 **9.22**
 - Nixie seconds are white
 

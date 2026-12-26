@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.23",
+    "items": [
+      "New opening: the splash card on a plain blue sky. First-time users choose a clock, answer the daily-style question and hear why location is needed before the device asks. Returning users just see the splash."
+    ]
+  },
+  {
     "build": "9.22",
     "items": [
       "Nixie seconds are white"
