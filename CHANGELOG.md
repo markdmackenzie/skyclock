@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.42**
+- Test bench immersive view: the place fades with the controls; the date is a subtle MM/DD/YYYY that holds still
+
 **9.41**
 - Fixed: in the test bench’s full screen, alerts couldn’t be dismissed
 
