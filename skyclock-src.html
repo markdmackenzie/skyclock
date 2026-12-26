@@ -1088,8 +1088,6 @@ body.revealing #handle{opacity:0;pointer-events:none}
 #firstDaily button,#firstLoc button{flex:1;padding:11px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#f2f2f2;font:400 17px Oswald,sans-serif;letter-spacing:.05em}
 #fdOpts button.on{border-color:#ffc93c;color:#ffc93c;background:rgba(255,201,60,.14)}
 #firstLoc button{width:100%;border:0;background:#ffc93c;color:#111;font-weight:500}
-#firstDaily #fdGo{width:100%;margin-top:14px;border:0;background:#ffc93c;color:#111;font-weight:500}
-#firstDaily #fdGo:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body class="portrait">
@@ -1098,8 +1096,7 @@ body.revealing #handle{opacity:0;pointer-events:none}
   <div>
     <div id="fdQ">A new clock style every day?</div>
     <p>At 3 AM, Sky Clock can surprise you with a different one. You can change this later in Settings.</p>
-    <div id="fdOpts"><button data-fd="yes" aria-pressed="false">Yes</button><button data-fd="no" aria-pressed="false">No</button></div>
-    <button id="fdGo" disabled>Next</button>
+    <div id="fdOpts"><button data-fd="yes" class="on">Yes</button><button data-fd="no">No</button></div>
   </div>
 </div>
 <div id="firstLoc" role="dialog" aria-label="Your location">
@@ -1243,7 +1240,7 @@ body.revealing #handle{opacity:0;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.24 · 2026-12-25';
+const BUILD = '9.25 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -15144,11 +15141,11 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
   $('inGo').addEventListener('click', ()=>{ el.classList.add('picking'); StylePicker.open({ done: daily }); });
   function daily(){
     el.classList.remove('picking'); el.classList.add('asking');
-    const box = $('firstDaily'), go = $('fdGo'), opts = [...box.querySelectorAll('[data-fd]')]; let pick = null;
-    box.classList.add('open'); opts[0].focus({ preventScroll:true });
-    opts.forEach(b => b.addEventListener('click', ()=>{ pick = b.dataset.fd; go.disabled = false;
-      opts.forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); }); }));
-    go.addEventListener('click', ()=>{ AutoStyle.set(pick === 'yes'); Settings.refresh && Settings.refresh(); box.remove(); place(); });
+    const box = $('firstDaily'), opts = [...box.querySelectorAll('[data-fd]')];
+    box.classList.add('open');
+    // 9.25: one tap answers. Yes is the default (Enter); focused a tick later, so the Enter that closed the picker can't answer too
+    setTimeout(()=> opts[0].focus({ preventScroll:true }), 0);
+    opts.forEach(b => b.addEventListener('click', ()=>{ AutoStyle.set(b.dataset.fd === 'yes'); Settings.refresh && Settings.refresh(); box.remove(); place(); }, { once:true }));
   }
   function place(){
     const box = $('firstLoc'), go = $('flGo');
