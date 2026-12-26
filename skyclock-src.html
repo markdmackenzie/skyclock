@@ -1018,7 +1018,7 @@ body.sp-open #handle{display:none !important}
 #allStyles.open{display:block}
 /* 9.32: wider than tall: the picker sits at the left, the clock beside it */
 @media (orientation:landscape){
-  #spBar{left:calc(var(--sal) + 10px);transform:translateY(-50%);bottom:auto;top:50%;width:min(300px,44vw);box-sizing:border-box;max-height:calc(100% - var(--sat) - var(--sab) - 12px);overflow-y:auto}
+  #spBar{left:calc(var(--sal) + 10px);transform:translateY(-50%);bottom:auto;top:50%;width:min(300px,44vw);box-sizing:border-box;max-height:calc(100% - var(--sat) - var(--sab) - 12px);overflow-y:auto;overflow-x:hidden}   /* 9.56: never a sideways scroll bar */
 }
 #asHead{position:absolute;left:0;right:0;top:0;height:48px;display:flex;align-items:center;justify-content:center;
   padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px);letter-spacing:.3em;font-size:13px;color:rgba(255,201,60,0.85)}
@@ -1114,7 +1114,7 @@ html.lt #tbEvents{font-size:16.5px}
 #intro.leaving #inCard{opacity:0}
 #handle{transition:opacity .4s ease}
 body.revealing #handle{opacity:0 !important;pointer-events:none}
-#inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);min-height:min(38vh,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+#inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
   padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);transition:opacity .5s ease}
 #intro.first #inCard{min-height:min(calc(38vh + 62px),482px)}
 #inTop{display:flex;align-items:flex-start;gap:12px}
@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.52 · 2026-12-26';
+const BUILD = '9.60 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2894,9 +2894,10 @@ function stageGeometry(){
   L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
   // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
   // (5.42: digital faces shrink too — everything scales from L.R, and the dial-sized circle also holds the Flip astronaut's orbit)
+  L.smallR = Math.min(sw/2, shR/2)*CONFIG.dialFill/2;   // 9.60: the small clock's radius, whichever size is showing (the wedge watermark uses its text size)
   if(ClockSize.small){ let dig = false; try{ dig = !!ClockStyles.digitalBox; }catch(_){}   // (the face showing, previews included)
     const qw = sw/2, qh = shR/2, m = Math.max(8, Math.min(qw, qh)*0.06);
-    L.R = Math.min(qw, qh)*CONFIG.dialFill/2;
+    L.R = L.smallR;
     // 5.48: one corner for every face — the digital box's top-right corner and the analog dial's bounding square's
     // sit at the same point, the same gap from the top as from the right (5.47: the gap doubled)
     const k = L.R/100, g = Math.max(28, 48*k);
@@ -5379,7 +5380,13 @@ const Ink = (()=>{
       if(mUsed && mRect) colour(mlayer, mlg, [mRect], ctx);   // the moving hands: coloured fresh every frame (Meridian)
       ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
       const B = this.brandReq; this.brandReq = null;
-      if(B && B.a > 0.003){ ctx.globalAlpha = B.a; ctx.font = B.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = this.rgb(toneIn(B.x - 40, B.y - 6, 80, 12)); ctx.fillText(B.text, B.x, B.y); ctx.globalAlpha = 1; }
+      if(B && B.a > 0.003){ ctx.globalAlpha = B.a; ctx.font = B.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = this.rgb(toneIn(B.x - 40, B.y - 6, 80, 12));
+        if(B.rot != null){ ctx.save(); ctx.translate(B.x, B.y); ctx.rotate(B.rot); ctx.fillText(B.text, 0, 0); ctx.restore(); }
+        else if(!B.arc) ctx.fillText(B.text, B.x, B.y);
+        else{ let s = -ctx.measureText(B.text).width/2;   // 9.60: letter by letter round the circle, reading left to right along the bottom
+          for(const ch of B.text){ const w = ctx.measureText(ch).width, a = B.arc.mid - (s + w/2)/B.arc.r; s += w;
+            ctx.save(); ctx.translate(B.arc.cx + Math.cos(a)*B.arc.r, B.arc.cy + Math.sin(a)*B.arc.r); ctx.rotate(a - Math.PI/2); ctx.fillText(ch, 0, 0); ctx.restore(); } }
+        ctx.globalAlpha = 1; }
       const S = this.secReq; this.secReq = null;
       if(S){ const t = toneIn(Math.min(S.x0, S.x1), Math.min(S.y0, S.y1), Math.abs(S.x1 - S.x0), Math.abs(S.y1 - S.y0)); ctx.strokeStyle = this.rgb(t, S.a); ctx.lineWidth = S.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(S.x0, S.y0); ctx.lineTo(S.x1, S.y1); ctx.stroke(); }
       ctx.restore();
@@ -5501,14 +5508,40 @@ function drawDial(st){
   // Brand — alternates between watermarks (see brandCycle)
   const bc = brandCycle(Date.now(), F.brands.length);
   // 8.43: the watermark never fades in over a label, and fades out if a label comes up where it is (and back when there's room)
-  { const bf = `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, by = cy + (ClockStyles.digitalBox ? 32 : 22)*k; ctx.save(); ctx.font = bf;
+  // 9.60: Rose Window and Spotlight curve the watermark just outside the rim, centered at 5 o'clock
+  const arc = ['rosewindow', 'spotlight'].includes(ClockStyles.shownId) ? { cx, cy, r: 105*k, mid: 60*DEG } : null;
+  const bx = arc ? cx + Math.cos(arc.mid)*arc.r : cx;
+  const down = ClockStyles.shownId === 'nixie' ? 42 : ClockStyles.shownId === 'odometer' ? 37 : ClockStyles.digitalBox ? 32 : 22;   // 9.60: below Nixie's tubes and Odometer's drums
+  // 9.60: Sundial and Essential show only a wedge: a smaller, fainter watermark runs along the outside of whichever side
+  //       is higher, starting at the hub, no longer than half that side, and at the small clock's text size at either clock
+  //       size; when the other side becomes the higher one it fades out, then in there
+  let side = null;
+  const wa = ClockStyles.windowAt;
+  if(wa != null){
+    const hw = ClockStyles.windowHalf, want = Math.cos((wa + hw)*DEG) > Math.cos((wa - hw)*DEG) ? 1 : -1;
+    const now = performance.now(), dt = Math.min(100, now - (wedgeT || now)); wedgeT = now;
+    if(!wedgeSide) wedgeSide = want;
+    wedgeFade = want === wedgeSide ? Math.min(1, wedgeFade + dt/1500) : Math.max(0, wedgeFade - dt/1500);
+    if(wedgeFade === 0) wedgeSide = want;
+    ctx.save(); ctx.font = `${10*k}px ${F.font}`;
+    const widest = Math.max(...F.brands.map(t => ctx.measureText(t).width)); ctx.restore();
+    const ks = (L.smallR || L.R)/100, size = Math.max(Math.min(6.5*ks, 10*k*49*ks/widest), 6);   // (widest was measured at 10·k)
+    const t = (wa + wedgeSide*hw)*DEG, n = t + wedgeSide*Math.PI/2, off = size*0.5 + 1.5*k;
+    let rot = Math.atan2(-Math.cos(t), Math.sin(t)); if(Math.cos(rot) < 0) rot += Math.PI;   // never upside down
+    ctx.save(); ctx.font = `${size}px ${F.font}`; const w = ctx.measureText(F.brands[bc.index]).width; ctx.restore();
+    const mid = 3*k + size*0.5 + w/2;   // the nearest letter is within a character of the hub
+    side = { size, w, rot, x: cx + Math.sin(t)*mid + Math.sin(n)*off, y: cy - Math.cos(t)*mid - Math.cos(n)*off };
+  }
+  { const bf = `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, by = arc ? cy + Math.sin(arc.mid)*arc.r : cy + down*k; ctx.save(); ctx.font = bf;
     const bw = ctx.measureText(F.brands[bc.index]).width, hh = Math.max(8*k, 7.5)*1.3; ctx.restore();
     const nowB = performance.now(), dtB = Math.min(100, nowB - (brandT || nowB)); brandT = nowB;
-    const wantB = LabelLayer.clashes({ x: cx - bw/2, y: by - hh/2, w: bw, h: hh }) ? 0 : 1;
+    const sw = side && Math.abs(Math.cos(side.rot))*side.w + Math.abs(Math.sin(side.rot))*side.size, sh = side && Math.abs(Math.sin(side.rot))*side.w + Math.abs(Math.cos(side.rot))*side.size;
+    const wantB = LabelLayer.clashes(side ? { x: side.x - sw/2, y: side.y - sh/2, w: sw, h: sh } : { x: bx - bw/2, y: by - (arc ? bw/4 : 0) - hh/2, w: bw, h: hh + (arc ? bw/2 : 0) }) ? 0 : 1;
     brandVis = wantB > brandVis ? Math.min(1, brandVis + dtB/600) : Math.max(0, brandVis - dtB/500);
     bc.alpha *= brandVis; }
-  if(bc.alpha > 0 && ClockStyles.windowAt == null && !['nixie', 'spotlight', 'odometer', 'rosewindow'].includes(ClockStyles.shownId)){   // 9.16: no watermark on these                    // 5.11: not on 24 Hour Simple — only its window shows                    // 5.11: not on 24 Hour Simple — only its window shows
-    Ink.brandReq = { a: F.brandAlpha * bc.alpha * nk, font: `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, text: F.brands[bc.index], x: cx, y: cy + (ClockStyles.digitalBox ? 32 : 22)*k };
+  if(bc.alpha > 0){                    // 5.11: not on 24 Hour Simple — only its window shows                    // 5.11: not on 24 Hour Simple — only its window shows
+    Ink.brandReq = { a: F.brandAlpha * bc.alpha * nk, font: `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, text: F.brands[bc.index], x: bx, y: arc ? cy + Math.sin(arc.mid)*arc.r : cy + down*k, arc };
+    if(side) Object.assign(Ink.brandReq, { a: F.brandAlpha * bc.alpha * nk * 0.75 * wedgeFade, font: `${side.size}px ${F.font}`, x: side.x, y: side.y, rot: side.rot });
   }
   ctx.restore();
   }
@@ -5521,7 +5554,7 @@ const withAlpha = (css, f) => css.replace(/rgba?\(([^)]+)\)/, (_, p)=>{
   const v = p.split(',').map(x => x.trim()); const a = v.length > 3 ? +v[3] : 1;
   return `rgba(${v[0]},${v[1]},${v[2]},${(a*f).toFixed(3)})`;
 });
-let brandVis = 1, brandT = 0;   // 8.43: the watermark's own fade for the labels
+let brandVis = 1, brandT = 0, wedgeSide = 0, wedgeFade = 1, wedgeT = 0;   // 8.43: the watermark's own fade for the labels
 function walnutHand(angleDeg, len, tail, w, color, isSec, alpha = 1){
   const { cx, cy, R } = L, k = R/100, r = (angleDeg-90)*DEG, d = L.dpr;
   if(alpha < 1) color = withAlpha(color, alpha);
@@ -7453,7 +7486,7 @@ const ClockStyles = (()=>{
   /** 8.39: Deco's own numerals — thin, geometric, one even line: a round-topped 2, a flat-topped angular 3, a 6 and 9 of a
       ring and a straight stem, a 1 with a small flag. Drawn on a 6 × 10 grid (centre 0,0), u = one unit in pixels. */
   const DECO_GLYPH = {
-    '1': p => { p.moveTo(0.6, 5); p.lineTo(0.6, -5); p.lineTo(-1.6, -3.4); },
+    '1': p => { p.moveTo(0.6, 5.425); p.lineTo(0.6, -5); p.lineTo(-1.6, -3.4); },   /* 9.55: its flat end reaches the underside of the 2's base stroke (half the 0.85 line below 5) */
     '2': p => { p.arc(0, -2.6, 2.4, Math.PI, Math.PI*2.2); p.lineTo(-2.7, 5); p.lineTo(3, 5); },
     '3': p => { p.moveTo(-2.5, -5); p.lineTo(2.3, -5); p.lineTo(-0.76, -0.43); p.arc(0.2, 2.2, 2.8, -110*DEG2, 150*DEG2); },
     '6': p => { p.moveTo(1.9, -5); p.bezierCurveTo(-1.8, -4.2, -2.8, -0.6, -2.8, 2.2); p.moveTo(2.8, 2.2); p.arc(0, 2.2, 2.8, 0, Math.PI*2); },
@@ -7482,9 +7515,19 @@ const ClockStyles = (()=>{
      Each is drawn once per size into its own canvas. */
   const COIN_HEAD = 'M-4 -29 C-14 -28 -19 -20 -18 -12 C-19 -8 -20 -6 -24 1 C-25 3 -23 4 -19 4 C-20 6 -20 8 -18 9 C-19 11 -18 12 -17 13 C-19 17 -18 21 -13 22 C-9 23 -6 22 -4 21 C-3 26 -4 31 -8 34 C0 39 14 39 22 33 C16 29 13 24 13 18 C22 12 24 2 22 -8 C20 -23 9 -31 -4 -29 Z';
   const coinCache = {};
-  function coinPaint(q, queen){                                  // in a box of radius 50
+  function coinPaint(q, kind){                                   // in a box of radius 50; kind: false, true (the queen) or 'bronze'
+    const queen = kind === true, bronze = kind === 'bronze';
     const TAU = Math.PI*2, grad = (a, b, r = 46) => { const l = q.createLinearGradient(-r, -r, r, r); l.addColorStop(0, a); l.addColorStop(1, b); return l; };
     const circle = (r, fill, line, w) => { q.beginPath(); q.arc(0, 0, r, 0, TAU); if(fill){ q.fillStyle = fill; q.fill(); } if(line){ q.strokeStyle = line; q.lineWidth = w; q.stroke(); } };
+    if(bronze){ // 9.57: the third coin: darker bronze, a bearded king in a crown, a beaded rim
+      circle(48.5, grad('#d9a35e', '#4a2c0c'), '#2e1b05', 3); circle(41, grad('#7d4f1d', '#b27c3a'), '#3d2508', 2.5);
+      q.fillStyle = '#e6b877'; for(let i = 0; i < 28; i++){ const a = i*TAU/28; q.beginPath(); q.arc(36*Math.cos(a), 36*Math.sin(a), 2.2, 0, TAU); q.fill(); }
+      const head = new Path2D(COIN_HEAD), beard = new Path2D('M-19 8 C-23 18 -17 31 -5 33 C2 31 5 24 1 18 C-4 21 -11 20 -13 16 Z'), crown = new Path2D('M-17 -20 L-20 -37 L-10 -29 L-3 -42 L4 -29 L15 -37 L14 -20 C5 -25 -8 -25 -17 -20 Z');
+      q.save(); q.translate(2.6, 2.6); q.fillStyle = '#34200a'; q.fill(head); q.fill(crown); q.restore();
+      q.fillStyle = grad('#eec182', '#96652c', 34); q.fill(head); q.fillStyle = '#f2ca8c'; q.fill(crown);
+      q.strokeStyle = '#4a2c0c'; q.lineWidth = 2; q.lineCap = 'round'; q.stroke(crown); q.fillStyle = '#a8763a'; q.fill(beard); q.stroke(beard);
+      q.stroke(new Path2D('M-15 -9 Q-11 -12 -7 -9 M-13 -7 Q-11 -6 -9 -7 M-15 10 Q-12 9 -9 10'));
+      return; }
     circle(48.5, grad(queen ? '#ffe9c4' : '#fff0b8', queen ? '#8a5a20' : '#7c5718'), '#4e340a', 2.5);
     if(!queen){ q.strokeStyle = '#6e4c14'; q.lineWidth = 1.6; for(let i = 0; i < 48; i++){ const a = i*TAU/48; q.beginPath(); q.moveTo(43*Math.cos(a), 43*Math.sin(a)); q.lineTo(48*Math.cos(a), 48*Math.sin(a)); q.stroke(); } }
     circle(queen ? 40 : 42, grad(queen ? '#b98538' : '#c2933a', queen ? '#e9c888' : '#ecca79'), '#6e4c14', queen ? 3 : 2);
@@ -7509,7 +7552,7 @@ const ClockStyles = (()=>{
     q.restore();
   }
   function coin(x, y, r, queen){                                 // x, y in pixels; r in dial units
-    const m = g.getTransform(), px = Math.max(8, Math.ceil(r*k*2*Math.hypot(m.a, m.b))), key = (queen ? 'q' : 'k') + px;
+    const m = g.getTransform(), px = Math.max(8, Math.ceil(r*k*2*Math.hypot(m.a, m.b))), key = (queen === 'bronze' ? 'b' : queen ? 'q' : 'k') + px;
     let c = coinCache[key];
     if(!c){ c = coinCache[key] = document.createElement('canvas'); c.width = c.height = px; const q = c.getContext('2d'); q.translate(px/2, px/2); q.scale(px/100, px/100); coinPaint(q, queen); }
     g.save(); g.globalAlpha *= A; g.drawImage(c, x - r*k, y - r*k, r*2*k, r*2*k); g.restore();
@@ -7543,9 +7586,10 @@ const ClockStyles = (()=>{
   function tube(x, ch, sc = 1, hue = BLUE){
     wires = wires || WIRE.map(d => new Path2D(d));
     g.save(); g.translate(cx + px(x), cy + px(31*(1 - sc))); g.scale(k*sc, k*sc); g.lineJoin = 'round'; g.lineCap = 'round';
-    const glass = new Path2D(); glass.moveTo(-13.2, 25); glass.lineTo(-13.2, -18); glass.bezierCurveTo(-13.2, -28, -7, -32, 0, -32); glass.bezierCurveTo(7, -32, 13.2, -28, 13.2, -18); glass.lineTo(13.2, 25); glass.closePath();
+    const e = sc < 1 ? 6 : 0;   // 9.59: the seconds' tubes stand a little taller, for more room over their digits
+    const glass = new Path2D(); glass.moveTo(-13.2, 25); glass.lineTo(-13.2, -18 - e); glass.bezierCurveTo(-13.2, -28 - e, -7, -32 - e, 0, -32 - e); glass.bezierCurveTo(7, -32 - e, 13.2, -28 - e, 13.2, -18 - e); glass.lineTo(13.2, 25); glass.closePath();
     g.fillStyle = col('#05080f', 0.82); g.fill(glass);
-    g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5); g.lineTo(0, -36); g.lineTo(2, -31.5); g.fill();   // the seal tip
+    g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5 - e); g.lineTo(0, -36 - e); g.lineTo(2, -31.5 - e); g.fill();   // the seal tip
     const d = ch ? +ch : -1, lift = (14 - 31*(1 - sc))/sc - 14;   // 9.21: one baseline for all six digits
     for(let i = 9; i >= 0; i--){ if(i === d) continue; g.save(); g.translate((i - 4.5)*0.22, (4.5 - i)*0.3 - 1 + lift); g.strokeStyle = col('#a9b8d0', 0.2); g.lineWidth = 0.6; g.stroke(wires[i]); g.restore(); }
     if(d >= 0){ g.save(); g.translate(0, lift - 1); if(hue === WHITE) g.globalAlpha *= 0.85; g.globalCompositeOperation = 'lighter';
@@ -7556,9 +7600,9 @@ const ClockStyles = (()=>{
       for(const [lw, c] of [[2.9, hue.core[0]], [2, hue.core[1]]]){ g.lineWidth = lw; g.strokeStyle = col(c); g.stroke(wires[d]); }   // white hot
       g.restore(); }
     g.strokeStyle = col('#b9c6da', 0.09); g.lineWidth = 0.35; g.beginPath();   // the anode mesh in front
-    for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22); g.lineTo(i*4.4, 21); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
+    for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22 - e); g.lineTo(i*4.4, 21); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
     g.strokeStyle = col('#cfe0ff', 0.42); g.lineWidth = 0.7; g.stroke(glass);
-    g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, 19); g.lineTo(-10.2, -17); g.quadraticCurveTo(-10, -25, -4, -28.5); g.stroke();   // glint
+    g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, 19); g.lineTo(-10.2, -17 - e); g.quadraticCurveTo(-10, -25 - e, -4, -28.5 - e); g.stroke();   // glint
     const m = g.createLinearGradient(-13.6, 0, 13.6, 0); [[0, '#0d0e11'], [0.3, '#3a3e47'], [0.6, '#1b1d22'], [1, '#08090b']].forEach(([o, c]) => m.addColorStop(o, col(c)));
     g.fillStyle = m; g.beginPath(); g.moveTo(-13.8, 24); g.lineTo(13.8, 24); g.lineTo(13, 31); g.lineTo(-13, 31); g.closePath(); g.fill();
     g.strokeStyle = col(hue.lip, d >= 0 ? 0.6 : 0.15); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-12.5, 24.4); g.lineTo(12.5, 24.4); g.stroke();   // the glow caught on its lip
@@ -7935,18 +7979,19 @@ const ClockStyles = (()=>{
       minute(a){ poly(a, [[-2.4, 16], [2.4, 16], [1.8, -88], [-1.8, -88]], ['#f4f1ea','#151515']); },
       second(a){ disc(a, -62, 5.2, '#e2312b'); },   // 6.19: the red disc alone, no stem
       cap(){ hub(2.2, '#e2312b'); } },
-    { id:'regent', name:'Regent', note:'Gold Roman numerals, ringed hands, two coins', face:'SCRegent',
+    { id:'regent', name:'Regent', note:'Gold Roman numerals, three coins for hands', face:'SCRegent',
       markers(){ numerals(['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map(s => s.replace(/I{4}/, 'IIII')), 82, ['#e6c27a','#6e4c14'], 'SCRegent', 15, { radial:true, face:'SCRegent' });
         ticks(60, 94, 97, 0.6, ['#e6c27a','#6e4c14']); },
-      ringHand(a, Ln, ring){ const c = ['#e6c27a','#6e4c14'];
-        stick(a, Ln - ring*2, 10, 2.2, c);
-        at(a); g.strokeStyle = col(c); g.fillStyle = col(c); g.lineWidth = 2*k;
-        g.beginPath(); g.arc(0, -(Ln - ring)*k, ring*0.62*k, 0, Math.PI*2); g.stroke();
-        g.beginPath(); g.moveTo(-1.1*k, -(Ln - ring*0.38)*k); g.lineTo(0, -(Ln + 6)*k); g.lineTo(1.1*k, -(Ln - ring*0.38)*k); g.fill(); g.restore(); },
-      hour(a){ this.ringHand(a, 54, 8); }, minute(a){ this.ringHand(a, 82, 6); },
-      // 9.14 (to-do 101): a gold coin circles the dial once a minute, centred on its edge (98); a smaller one is the hub
-      second(a){ const t = ang(a); coin(cx + Math.cos(t)*98*k, cy + Math.sin(t)*98*k, 9.6, false); },
-      cap(){ coin(cx, cy, 6.4, true); } },
+      // 9.57: each hand carries a coin where its ring was (the large one on the hour hand, the smaller on the minute hand),
+      // standing upright, with the pointed tip carried on past it
+      coinHand(a, Ln, ring, r, queen){ const c = ['#e6c27a','#6e4c14'], mid = Ln - ring, t = ang(a);
+        stick(a, mid, 10, 2.2, c);
+        at(a); g.fillStyle = col(c); g.beginPath(); g.moveTo(-1.6*k, -(mid + r - 0.8)*k); g.lineTo(0, -(Math.max(Ln + 6, mid + r + 5))*k); g.lineTo(1.6*k, -(mid + r - 0.8)*k); g.fill(); g.restore();
+        coin(cx + Math.cos(t)*mid*k, cy + Math.sin(t)*mid*k, r, queen); },
+      hour(a){ this.coinHand(a, 54, 8, 9.6, false); }, minute(a){ this.coinHand(a, 82, 6, 6.4, true); },
+      // the second hand is a third coin, darker bronze and a little smaller than the minute's, circling on the edge (98)
+      second(a){ const t = ang(a); coin(cx + Math.cos(t)*98*k, cy + Math.sin(t)*98*k, 5.4, 'bronze'); },
+      cap(){ hub(3, ['#e6c27a','#6e4c14']); } },
     { id:'nixie', name:'Nixie', note:'Blue neon digits in glass tubes', noDial:true,
       markers(){ nixie(); }, hour(){}, minute(){}, second(){}, cap(){} },
     { id:'rosewindow', rim: 98, name:'Rose Window', note:'Clear colored panes; the hour’s pane is brighter',
@@ -8178,17 +8223,17 @@ const ClockStyles = (()=>{
         A = A0; g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
       // 6.64/9.34: the second hand is a shooting star — a sheer gold five-point star riding just inside the rim, three gently
       // arced trails streaming behind it (following its orbit, staggered in length), fading out
-      second(a){ const c = ['#ffd36a','#8a6200'], R = 91, N = 18;
+      second(a){ const c = ['#ffdc3d','#ffcc00'], R = 91, N = 18;   // 9.54: a bright yellow gold day and night (the day's dark gold read as brown)
         g.save(); g.lineCap = 'butt';
         for(const [dr, len, w] of [[-2.8, 26, 0.7], [0, 38, 0.95], [2.8, 20, 0.7]]){
           for(let i = 0; i < N; i++){ const f0 = i/N, f1 = (i + 1)/N, fa = 1 - (f0 + f1)/2;
-            g.strokeStyle = col(c, 0.5*(0.6 + 0.2*T)*fa*fa);   // 6.69: the whole shooting star at half opacity g.lineWidth = w*k*(0.5 + 0.5*fa);
+            g.strokeStyle = col(c, 0.85*fa*fa);   // 9.54: nearly full strength (6.69 had it at half) g.lineWidth = w*k*(0.5 + 0.5*fa);
             g.beginPath(); g.arc(cx, cy, (R + dr*(0.4 + 0.6*fa))*k, ang(a - 4.5 - f0*len), ang(a - 4.5 - f1*len), true); g.stroke(); } }
         g.restore();
         at(a); g.translate(0, -R*k); g.rotate(0.35 + 3*a*DEG);           // 6.70: spinning clockwise (6.71: four turns per lap — one from the orbit, three of its own)
         g.beginPath(); for(let i = 0; i < 10; i++){ const r = (i % 2 ? 2.1 : 5.2)*k, t = i*Math.PI/5 - Math.PI/2; i ? g.lineTo(Math.cos(t)*r, Math.sin(t)*r) : g.moveTo(Math.cos(t)*r, Math.sin(t)*r); }
-        g.closePath(); g.lineJoin = 'round'; g.fillStyle = col(c, 0.36 + 0.06*T); g.fill();   // 9.34: solid but sheer, the faintest edge
-        g.strokeStyle = col(c, 0.5); g.lineWidth = Math.max(0.5/L.dpr, 0.25*k); g.stroke(); g.restore(); },
+        g.closePath(); g.lineJoin = 'round'; g.fillStyle = col(c, 1); g.fill();   // 9.54: opaque, so the sky can't muddy it
+        g.strokeStyle = col(['#fff0a0','#d99a00'], 1); g.lineWidth = Math.max(0.5/L.dpr, 0.35*k); g.stroke(); g.restore(); },
       cap(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T); g.beginPath(); g.arc(cx, cy, 1.8*k, 0, Math.PI*2); g.fill(); } },
     /* 6.38: Arc — no disc, only a thin white rim. The time, digital, rides round the rim in a curved box (its outer edge
        is the rim) that moves steadily with the minutes, once an hour; the time in it changes each minute. On the top
@@ -12153,11 +12198,13 @@ const KnobMenu = (()=>{
       if(!on) return; const us = Float.user(); dr = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: us.x, uy: us.y, moved: false }; });
     canvas.addEventListener('pointermove', e => {
       if(!dr || e.pointerId !== dr.id) return;
+      if(!(e.buttons & 1)){ end(e); return; }   // 9.58: the button is up (it was let go over a menu): not a drag
       const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
       if(!dr.moved){ if(Math.hypot(dx, dy) <= 10) return; dr.moved = true; dr.ux = L.cx - L.homeCx; dr.uy = L.cy - L.homeCy - Float.drift().y; Float.dragging = true; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
       canvas.style.cursor = 'grabbing'; Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
     const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ canvas.style.cursor = 'grab'; Float.dragging = false; Float.save(); Render.kick(); } };
-    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); }
+    // 9.58: heard anywhere in the window: a release over the long-press menu never reached the clock, so it followed the mouse later
+    window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true); }
   // 5.91: the finger that opened the menu (long press) lifts over it, and its click must not pick an item: only a
   // tap that starts on the menu counts
   let armed = false;

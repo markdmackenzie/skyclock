@@ -1,5 +1,55 @@
 [
   {
+    "build": "9.60",
+    "items": [
+      "Rose Window and Spotlight: the watermark curves just outside the rim, from about 5:30 to 4:30",
+      "Nixie and Odometer: the watermark shows below the tubes and drums",
+      "Sundial and Essential: a small, faint watermark runs out from the hub along the higher side of the wedge"
+    ]
+  },
+  {
+    "build": "9.59",
+    "items": [
+      "Nixie: slightly taller seconds tubes"
+    ]
+  },
+  {
+    "build": "9.58",
+    "items": [
+      "Mouse: the clock no longer follows the cursor after choosing a style"
+    ]
+  },
+  {
+    "build": "9.57",
+    "items": [
+      "Regent: coins now tip the hour and minute hands, a bronze coin marks the seconds, and the hub is plain gold"
+    ]
+  },
+  {
+    "build": "9.56",
+    "items": [
+      "Clock style picker: no sideways scroll bar in landscape"
+    ]
+  },
+  {
+    "build": "9.55",
+    "items": [
+      "Deco: the 1 and the 2 of the 12 share one baseline"
+    ]
+  },
+  {
+    "build": "9.54",
+    "items": [
+      "Aurora: the shooting star is a bright yellow gold"
+    ]
+  },
+  {
+    "build": "9.53",
+    "items": [
+      "Opening card for returning visits: shorter, with the empty space gone"
+    ]
+  },
+  {
     "build": "9.52",
     "items": [
       "Repeat: the top of the dialog stays put when you switch between Dates and Series"

@@ -4,6 +4,32 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.60**
+- Rose Window and Spotlight: the watermark curves just outside the rim, from about 5:30 to 4:30
+- Nixie and Odometer: the watermark shows below the tubes and drums
+- Sundial and Essential: a small, faint watermark runs out from the hub along the higher side of the wedge
+
+**9.59**
+- Nixie: slightly taller seconds tubes
+
+**9.58**
+- Mouse: the clock no longer follows the cursor after choosing a style
+
+**9.57**
+- Regent: coins now tip the hour and minute hands, a bronze coin marks the seconds, and the hub is plain gold
+
+**9.56**
+- Clock style picker: no sideways scroll bar in landscape
+
+**9.55**
+- Deco: the 1 and the 2 of the 12 share one baseline
+
+**9.54**
+- Aurora: the shooting star is a bright yellow gold
+
+**9.53**
+- Opening card for returning visits: shorter, with the empty space gone
+
 **9.52**
 - Repeat: the top of the dialog stays put when you switch between Dates and Series
 
