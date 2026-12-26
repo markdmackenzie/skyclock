@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.36",
+"items": [
+"Opening card: the icon’s second hand sweeps smoothly"
+]
+},
+{
 "build": "9.35",
 "items": [
 "First run: the default Yes button is solid gold, like the buttons before and after it"
