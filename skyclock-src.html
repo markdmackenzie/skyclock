@@ -644,6 +644,8 @@ body.imm.imm-idle #imCap .imPlace{opacity:0}
 #imCap .imDate{font-size:14px;letter-spacing:.06em;color:#fff;opacity:.55;text-shadow:0 0 3px rgba(0,0,0,0.9),0 0 6px rgba(0,0,0,0.6);font-variant-numeric:tabular-nums}   /* 9.42: subtle, and every digit in a held slot */
 body.imm.bench-day #imCap{color:#000}
 body.imm.bench-day #imCap .imPlace{text-shadow:0 1px 4px rgba(255,255,255,0.6)}
+@keyframes imIn{from{opacity:0}to{opacity:1}}
+body.imm #imCap{animation:imIn .6s ease 1s both}   /* after the clock (and its place label) has gone */
 body.imm #imCtl{display:block;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--sab));width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:4px 10px 10px;border-radius:12px;background:rgba(0,0,0,0.6);transition:opacity .4s ease}
 #imCtl .tbLapse{--dialW:90px;--dialR:0px}
 body.imm #tbCorner,body.imm #tbMini{transition:opacity .4s ease}
@@ -1274,7 +1276,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.44 · 2026-12-25';
+const BUILD = '9.45 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -14830,6 +14832,14 @@ const Reveal = (()=>{
 })();
 
 canvas.addEventListener('contextrestored', ()=>{ Bg.stale(); requestLayout(); Render.kick(); });   // 9.37: repaint everything
+/* 9.45: going immersive, the clock fades off where it stood (it used to cut out). Each frame of the fade keeps the sky as it was
+   before the clock, draws the clock, and lays the kept sky back over it, more each time — the faces set their own opacity */
+var ImFade = { at: null, t0: 0, keep: document.createElement('canvas'),
+  start(){ this.at = { cx: L.cx, cy: L.cy + canvas.getBoundingClientRect().top, R: L.R }; this.t0 = 0; },
+  stop(){ this.at = null; this.keep.width = this.keep.height = 0; },
+  /** how much of the clock is left, 1 → 0 */
+  left(){ if(!this.at) return 0; if(!this.t0) this.t0 = performance.now();
+    const u = (performance.now() - this.t0)/1200; if(u >= 1){ this.stop(); return 0; } return 1 - u*u*(3 - 2*u); } };
 function frame(ts){
   if(Reveal.on) Bg.stale();
   const fT0 = performance.now(); let pT = fT0;
@@ -14897,7 +14907,12 @@ function frame(ts){
   Fireflies.draw(State);                                // 4.98
   Whimsy.draw(State);
   if(Reveal.on) Reveal.keep('wx');
-  if(!imm){
+  const clockA = imm ? ImFade.left() : 1;
+  let was = null;
+  if(clockA > 0){
+    if(imm){ const k = ImFade.keep; if(k.width !== canvas.width || k.height !== canvas.height){ k.width = canvas.width; k.height = canvas.height; }
+      const g = k.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(canvas, 0, 0);
+      was = { cx: L.cx, cy: L.cy, R: L.R }; L.cx = ImFade.at.cx; L.cy = ImFade.at.cy - canvas.getBoundingClientRect().top; L.R = ImFade.at.R; }
   Ink.begin();
   AlarmBell.reserve();
   Timers.reserve();
@@ -14915,6 +14930,7 @@ function frame(ts){
   FogWipe.draw(State);                                  // 4.98: fog on the glass, wiped by the second hand
   if(CONFIG.weatherDraw) HandWx.draw(State, Snow.active);
   pT = Perf.t('clock', pT);
+    if(was){ Object.assign(L, was); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - clockA; ctx.drawImage(ImFade.keep, 0, 0); ctx.restore(); Render.kick(); }
   } else if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.5*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }
   Glass.draw(State);                                    // 5.58: rain on the glass, over everything on the stage
   pT = Perf.t('glass', pT);
@@ -15057,7 +15073,7 @@ const makeTestBar = ()=>{
   function imSync(){
     const on = isFull && (playing || lapsed);
     document.body.classList.toggle('imm-run', on && playing);
-    if(on !== imm){ imm = on; document.body.classList.toggle('imm', on);
+    if(on !== imm){ imm = on; if(on) ImFade.start(); else ImFade.stop(); document.body.classList.toggle('imm', on);
       if(on){ lapseHome = lapse.el.parentNode; imCtl.appendChild(lapse.el); }
       else { if(lapseHome) lapseHome.insertBefore(lapse.el, lapseHome.querySelector('.tbLapseNote')); clearTimeout(idleTO); document.body.classList.remove('imm-idle'); requestAnimationFrame(()=>{ fitLapse(); fsBar.place(); }); }
       requestLayout(); Render.kick(); if(on) requestAnimationFrame(()=> spd.paint()); }

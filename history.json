@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.45",
+"items": [
+"Going immersive, the clock fades off instead of cutting out"
+]
+},
+{
 "build": "9.44",
 "items": [
 "Immersive view date: Dec 25 2026"

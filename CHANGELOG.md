@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.45**
+- Going immersive, the clock fades off instead of cutting out
+
 **9.44**
 - Immersive view date: Dec 25 2026
 
