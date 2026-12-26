@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.31**
+- The icon on the opening card now tells the time, with a sweeping second hand
+
 **9.30**
 - Test bench: no satellites, shooting stars or other extras while the time-lapse plays
 
