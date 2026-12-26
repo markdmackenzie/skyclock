@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.57 · 2026-12-26';
+const BUILD = '9.58 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -12164,11 +12164,13 @@ const KnobMenu = (()=>{
       if(!on) return; const us = Float.user(); dr = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: us.x, uy: us.y, moved: false }; });
     canvas.addEventListener('pointermove', e => {
       if(!dr || e.pointerId !== dr.id) return;
+      if(!(e.buttons & 1)){ end(e); return; }   // 9.58: the button is up (it was let go over a menu): not a drag
       const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
       if(!dr.moved){ if(Math.hypot(dx, dy) <= 10) return; dr.moved = true; dr.ux = L.cx - L.homeCx; dr.uy = L.cy - L.homeCy - Float.drift().y; Float.dragging = true; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
       canvas.style.cursor = 'grabbing'; Float.setUser(dr.ux + dx, dr.uy + dy); stageGeometry(); Render.kick(); });
     const end = e => { if(!dr || e.pointerId !== dr.id) return; const was = dr.moved; dr = null; if(was){ canvas.style.cursor = 'grab'; Float.dragging = false; Float.save(); Render.kick(); } };
-    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); }
+    // 9.58: heard anywhere in the window: a release over the long-press menu never reached the clock, so it followed the mouse later
+    window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true); }
   // 5.91: the finger that opened the menu (long press) lifts over it, and its click must not pick an item: only a
   // tap that starts on the menu counts
   let armed = false;

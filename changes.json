@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.58",
+    "items": [
+      "Mouse: the clock no longer follows the cursor after choosing a style"
+    ]
+  },
+  {
     "build": "9.57",
     "items": [
       "Regent: coins now tip the hour and minute hands, a bronze coin marks the seconds, and the hub is plain gold"
