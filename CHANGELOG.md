@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.19**
+- Nixie glows hotter, white at the center with a blue halo, and sits in dark sockets
+- New trial style: Odometer, rolling drum digits
+- Porcelain removed
+
 **9.18**
 - Trial styles: Nixie now glows blue, with the unlit digits visible inside glass tubes
 - New trial style: Porcelain, a white enamel dial with blued steel hands

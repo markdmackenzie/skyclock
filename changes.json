@@ -1,5 +1,13 @@
 [
   {
+    "build": "9.19",
+    "items": [
+      "Nixie glows hotter, white at the center with a blue halo, and sits in dark sockets",
+      "New trial style: Odometer, rolling drum digits",
+      "Porcelain removed"
+    ]
+  },
+  {
     "build": "9.18",
     "items": [
       "Trial styles: Nixie now glows blue, with the unlit digits visible inside glass tubes",
