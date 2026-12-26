@@ -1,5 +1,13 @@
 [
   {
+    "build": "9.37",
+    "items": [
+      "Opening card: a clean Jupiter under the live hands",
+      "First run: simpler wording for the daily clock question",
+      "Fixed: the clock could be drawn at half size in the corner"
+    ]
+  },
+  {
     "build": "9.36",
     "items": [
       "Opening card: the icon’s second hand sweeps smoothly"
