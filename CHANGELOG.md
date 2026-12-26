@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.50**
+- Alarm dialog: fixed a stretched, cut-off dial on some screens
+
 **9.49**
 - Alarm list: tapping the day (Today, Tomorrow) opens the full alarm dialog
 
