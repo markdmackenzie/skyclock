@@ -1270,7 +1270,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.40 · 2026-12-25';
+const BUILD = '9.41 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -15088,7 +15088,9 @@ const makeTestBar = ()=>{
   if(BENCH){ skyTone(); toneTO = setInterval(skyTone, 500); }
   // a touch on the clock in full screen wakes the controls (it no longer leaves full screen)
   window.addEventListener('pointerdown', e => { if(!isFull) return; fsWake(); fsBar.wake();
-    if(fsRoot.contains(e.target) || corner.contains(e.target) || imCtl.contains(e.target) || (imm && e.target.closest && e.target.closest('.spMenu,.pWheel,.tbUI,[role="listbox"],[role="dialog"]'))) return;
+    // 9.41: only a touch on the clock itself is held back. A list of what to let through missed the alerts: their buttons
+    // were swallowed, and the only way out was to quit the app
+    if(!(e.target.closest && e.target.closest('#stageWrap'))) return;
     e.stopPropagation(); e.preventDefault(); try{ Ghost.arm(e); }catch(_){} }, { capture:true });
   window.addEventListener('pointermove', ()=>{ if(isFull) fsWake(); }, { capture:true, passive:true });
   Esc.on(bar, ()=> isFull, ()=> full(false));

@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.41",
+    "items": [
+      "Fixed: in the test bench’s full screen, alerts couldn’t be dismissed"
+    ]
+  },
+  {
     "build": "9.40",
     "items": [
       "Test bench: full screen during a time-lapse is now just the sky, the place and the date; tap for the controls. Paused, TEST BENCH and the corner buttons stay up"
