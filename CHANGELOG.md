@@ -7,7 +7,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 **9.60**
 - Rose Window and Spotlight: the watermark curves just outside the rim, from about 5:30 to 4:30
 - Nixie and Odometer: the watermark shows below the tubes and drums
-- Sundial and Essential: a smaller, fainter watermark runs along the higher side of the wedge
+- Sundial and Essential: a small, faint watermark runs out from the hub along the higher side of the wedge
 
 **9.59**
 - Nixie: slightly taller seconds tubes

@@ -2894,9 +2894,10 @@ function stageGeometry(){
   L.skyR = L.R;                                           // 5.35: the sky's own scale (planet sizes, animations) — never the small clock's
   // 5.35: Small clock — into the upper-right quarter of the stage. Analog faces shrink to fit it; digital faces keep their size
   // (5.42: digital faces shrink too — everything scales from L.R, and the dial-sized circle also holds the Flip astronaut's orbit)
+  L.smallR = Math.min(sw/2, shR/2)*CONFIG.dialFill/2;   // 9.60: the small clock's radius, whichever size is showing (the wedge watermark uses its text size)
   if(ClockSize.small){ let dig = false; try{ dig = !!ClockStyles.digitalBox; }catch(_){}   // (the face showing, previews included)
     const qw = sw/2, qh = shR/2, m = Math.max(8, Math.min(qw, qh)*0.06);
-    L.R = Math.min(qw, qh)*CONFIG.dialFill/2;
+    L.R = L.smallR;
     // 5.48: one corner for every face — the digital box's top-right corner and the analog dial's bounding square's
     // sit at the same point, the same gap from the top as from the right (5.47: the gap doubled)
     const k = L.R/100, g = Math.max(28, 48*k);
@@ -5512,7 +5513,8 @@ function drawDial(st){
   const bx = arc ? cx + Math.cos(arc.mid)*arc.r : cx;
   const down = ClockStyles.shownId === 'nixie' ? 42 : ClockStyles.shownId === 'odometer' ? 37 : ClockStyles.digitalBox ? 32 : 22;   // 9.60: below Nixie's tubes and Odometer's drums
   // 9.60: Sundial and Essential show only a wedge: a smaller, fainter watermark runs along the outside of whichever side
-  //       is higher, no longer than half that side; when the other side becomes the higher one it fades out, then in there
+  //       is higher, starting at the hub, no longer than half that side, and at the small clock's text size at either clock
+  //       size; when the other side becomes the higher one it fades out, then in there
   let side = null;
   const wa = ClockStyles.windowAt;
   if(wa != null){
@@ -5523,10 +5525,11 @@ function drawDial(st){
     if(wedgeFade === 0) wedgeSide = want;
     ctx.save(); ctx.font = `${10*k}px ${F.font}`;
     const widest = Math.max(...F.brands.map(t => ctx.measureText(t).width)); ctx.restore();
-    const size = Math.max(Math.min(6.5*k, 10*k*49*k/widest), ClockSize.small ? 6 : 0);
-    const t = (wa + wedgeSide*hw)*DEG, n = t + wedgeSide*Math.PI/2, mid = 66*k, off = size*0.5 + 2.5*k;
+    const ks = (L.smallR || L.R)/100, size = Math.max(Math.min(6.5*ks, 10*ks*49*ks/widest), 6);
+    const t = (wa + wedgeSide*hw)*DEG, n = t + wedgeSide*Math.PI/2, off = size*0.5 + 1.5*k;
     let rot = Math.atan2(-Math.cos(t), Math.sin(t)); if(Math.cos(rot) < 0) rot += Math.PI;   // never upside down
     ctx.save(); ctx.font = `${size}px ${F.font}`; const w = ctx.measureText(F.brands[bc.index]).width; ctx.restore();
+    const mid = 3*k + size*0.5 + w/2;   // the nearest letter is within a character of the hub
     side = { size, w, rot, x: cx + Math.sin(t)*mid + Math.sin(n)*off, y: cy - Math.cos(t)*mid - Math.cos(n)*off };
   }
   { const bf = `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, by = arc ? cy + Math.sin(arc.mid)*arc.r : cy + down*k; ctx.save(); ctx.font = bf;
