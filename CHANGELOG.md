@@ -4,6 +4,21 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.27**
+- Arc clock style: the ring and the pointer now sit on the inner edge of the time box, pointing to the hub
+
+**9.26**
+- First run: the location card has Use my location and Not now, and every path ends on a card with Open the clock, followed by the layered build
+
+**9.25**
+- First run: one tap on Yes or No answers the daily-style question
+
+**9.24**
+- Returning opening: the splash fades to blue sky, then the place, sky color, astronomy, weather and clock fade in over 3 seconds
+
+**9.23**
+- New opening: the splash card on a plain blue sky. First-time users choose a clock, answer the daily-style question and hear why location is needed before the device asks. Returning users just see the splash.
+
 **9.22**
 - Nixie seconds are white
 

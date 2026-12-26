@@ -1058,39 +1058,37 @@ html.lt #tbEvents{font-size:16.5px}
 #spAll::after{inset:-16px -10px}
 .tcMini .tcPlayM::after,#ipTabs button::after{inset:-6px -2px}
 .lpFavDel::after{inset:-8px}
-/* 9.10/9.11: the splash (every load) and the first-run welcome: one card, two states, with black between */
+/* 9.23: the opening. A plain blue sky (no clock, no place) with the splash card centered on it; a first run keeps the card
+   up with a button under it, and the two questions that follow sit on the same sky */
 #intro{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;color:#f2f2f2;
-  padding:calc(var(--sat) + 10px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px);background:rgba(0,0,0,0);transition:opacity .6s ease,background-color .6s ease}
-#intro.black,#intro.welcome{background:#000}
-#intro.black #inCard{opacity:0}
+  padding:calc(var(--sat) + 10px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px);background:linear-gradient(#0d2457 0%,#2f64a8 55%,#8fc0ea 100%);transition:opacity .7s ease}
 #intro.gone{opacity:0;pointer-events:none}
+#intro.picking{display:none}
+#intro.asking #inCard{visibility:hidden}
+#intro.leaving #inCard{opacity:0}
+#handle{transition:opacity .4s ease}
+body.revealing #handle{opacity:0 !important;pointer-events:none}
 #inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);min-height:min(38vh,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
-  transition:opacity .6s ease;padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
-#intro.welcome #inCard{width:min(100%,400px);min-height:0;justify-content:flex-start}
+  padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);transition:opacity .5s ease}
+#intro.first #inCard{min-height:min(calc(38vh + 62px),482px)}
 #inTop{display:flex;align-items:flex-start;gap:12px}
 #inTop img{width:96px;height:96px;border-radius:22px;flex:none}
 #inName{white-space:nowrap;font-size:28px;font-weight:500;line-height:1.1;letter-spacing:.03em}
 #inCopy{white-space:nowrap;margin-top:6px;font-size:9.5px;font-weight:300;color:rgba(255,255,255,.55);letter-spacing:.03em}
 #inBlurb{font-size:19px;font-weight:300;line-height:1.4;text-wrap:balance}
-#inMore{display:none;font-size:18px;font-weight:300;line-height:1.45}
-#intro.welcome #inMore{display:block}
-#intro.welcome #inBlurb{display:none}
-#inMore p{margin:0 0 10px;text-wrap:pretty}
-#inMore b{font-weight:600;color:#ffc93c}
-#inMore #inHead{margin:6px 0 12px;font-size:28px;font-weight:400;line-height:1.25;text-wrap:balance}
-#inMore #inHead+p{color:rgba(255,255,255,.75);font-size:16px}
-#inGo{display:block;width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#ffc93c;color:#111;font:500 18px Oswald,sans-serif;letter-spacing:.05em}
+#inGo{display:none;width:100%;flex:none;padding:12px;border:0;border-radius:10px;background:#ffc93c;color:#111;font:500 18px Oswald,sans-serif;letter-spacing:.05em}
+#intro.first #inGo{display:block}
 /* 9.12: the first run's one question, after the style picker */
-#firstDaily{position:fixed;inset:0;z-index:38;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45);font-family:Oswald,sans-serif;color:#f2f2f2}
-#firstDaily.open{display:flex}
-#firstDaily>div{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow:auto;padding:20px;text-align:center;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
-#fdQ{font-size:22px;font-weight:500;letter-spacing:.02em}
-#firstDaily p{margin:8px 0 14px;font-size:15px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.75);text-wrap:balance}
+#firstDaily,#firstLoc,#firstDone{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;padding:16px;font-family:Oswald,sans-serif;color:#f2f2f2}
+#firstDaily.open,#firstLoc.open,#firstDone.open{display:flex}
+#firstDaily>div,#firstLoc>div,#firstDone>div{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow:auto;padding:20px;text-align:center;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#fdQ,#flQ,#dnQ{font-size:22px;font-weight:500;letter-spacing:.02em}
+#firstDaily p,#firstLoc p,#firstDone p{margin:8px 0 14px;font-size:15px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.75);text-wrap:balance}
 #fdOpts{display:flex;gap:10px}
-#firstDaily button{flex:1;padding:11px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#f2f2f2;font:400 17px Oswald,sans-serif;letter-spacing:.05em}
+#firstDaily button,#firstLoc button,#firstDone button{flex:1;padding:11px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#f2f2f2;font:400 17px Oswald,sans-serif;letter-spacing:.05em}
 #fdOpts button.on{border-color:#ffc93c;color:#ffc93c;background:rgba(255,201,60,.14)}
-#firstDaily #fdGo{width:100%;margin-top:14px;border:0;background:#ffc93c;color:#111;font-weight:500}
-#firstDaily #fdGo:disabled{opacity:.35;cursor:default}
+#firstLoc button,#firstDone button{width:100%;margin-top:10px}
+#firstDaily #flGo,#firstLoc #flGo,#firstDone #dnGo{border:0;background:#ffc93c;color:#111;font-weight:500}
 </style>
 </head>
 <body class="portrait">
@@ -1099,19 +1097,30 @@ html.lt #tbEvents{font-size:16.5px}
   <div>
     <div id="fdQ">A new clock style every day?</div>
     <p>At 3 AM, Sky Clock can surprise you with a different one. You can change this later in Settings.</p>
-    <div id="fdOpts"><button data-fd="yes" aria-pressed="false">Yes</button><button data-fd="no" aria-pressed="false">No</button></div>
-    <button id="fdGo" disabled>Open the clock</button>
+    <div id="fdOpts"><button data-fd="yes" class="on">Yes</button><button data-fd="no">No</button></div>
+  </div>
+</div>
+<div id="firstLoc" role="dialog" aria-label="Your location">
+  <div>
+    <div id="flQ">Your live weather</div>
+    <p>To show your sky and live weather, we need your location.</p>
+    <button id="flGo">Use my location</button>
+    <button id="flNo">Not now</button>
+  </div>
+</div>
+<div id="firstDone" role="dialog" aria-label="You’re good to go">
+  <div>
+    <div id="dnQ">You’re good to go</div>
+    <p id="dnMsg"></p>
+    <button id="dnCity">Choose a city</button>
+    <button id="dnGo">Open the clock</button>
   </div>
 </div>
 <div id="intro" role="dialog" aria-label="Sky Clock">
   <div id="inCard">
     <div id="inTop"><img alt="" src="data:image/webp;base64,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"><div><div id="inName">Sky Clock</div><div id="inCopy">© 2026–2027 Mark MacKenzie</div></div></div>
     <div id="inBlurb">A beautiful clock, with a live window onto your sky.</div>
-    <div id="inMore">
-      <p id="inHead">A live view of the sky, behind a beautiful clock.</p>
-      <p>Where you are or anywhere on Earth, with real weather and astronomy. <b id="inCount">30 clock styles</b>.</p>
-      <button id="inGo">Choose your clock</button>
-    </div>
+    <button id="inGo">Choose your clock</button>
   </div>
 </div>
 <!-- 7.04: the close icon, drawn once (used by every × button) -->
@@ -1241,7 +1250,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.22 · 2026-12-25';
+const BUILD = '9.27 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2486,6 +2495,7 @@ const CeresLive = (()=>{
    Shown immediately: last known GPS fix → else device-timezone city.
    Then geolocation is requested; a fix replaces the fallback.
    ════════════════════════════════════════════════════════════════════ */
+const FirstRun = !BENCH && !/^skyclock-/.test(window.name) && !Store.get('welcomed', false) && !Store.get('lastLoc', null);
 const Location = (()=>{
   const deviceTz = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(e){ return 'UTC'; } })();
   let current = null, status = '', listeners = [], pending = false, perm = 'unknown', pickGen = 0;
@@ -2650,10 +2660,12 @@ const Location = (()=>{
       return;
     }
     current = fromTimezone();
+    if(FirstRun) return;   // 9.23: asked after the first run's heads-up (the intro, at the end of this script)
     watchPermission();
+    if(Store.get('locLater', false)) return;   // 9.26: said "Not now" or declined — ask again only when they choose current location
     request();
   }
-  return { init, request, set, nearest: nearestCity, get:()=>current, refine: loc => refineName(loc),   /* 6.36 */ status:()=>status, pending:()=>pending, perm:()=>perm,
+  return { init, watch: watchPermission, request, set, nearest: nearestCity, get:()=>current, refine: loc => refineName(loc),   /* 6.36 */ status:()=>status, pending:()=>pending, perm:()=>perm,
            onChange:f=>listeners.push(f), deviceTz };
 })();
 
@@ -7150,8 +7162,10 @@ const LocPicker = (()=>{
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('lp-open'); StatusBarTone.dark(stay === true); ptrs.clear(); drag = pinch = null;
     const was = pm; pm = null; el.classList.remove('passes');
     if(was && stay !== true) was.onExit();
+    if(after){ const f = after; after = null; f(); }
   }
-  return { open, close, get isOpen(){ return isOpen; } };
+  let after = null;
+  return { open, close, /** 9.26: once, when it next closes */ whenClosed(f){ after = f; }, get isOpen(){ return isOpen; } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
@@ -8099,7 +8113,7 @@ const ClockStyles = (()=>{
     { id:'arc', name:'Arc', note:'The time in a curved box riding the rim with the hour', noDial: true,
       // 6.65: just a hint of a rim, as on the 24 and 12 Hour Simple faces — where the dial is, not a thing (so no rain plinks)
       markers(){ g.save(); g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.14); g.lineWidth = 1/L.dpr;
-        g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); g.restore(); },
+        g.beginPath(); g.arc(cx, cy, 79.6*k, 0, Math.PI*2); g.stroke(); g.restore(); },   // 9.27: along the box's inner edge (Ri below)
       hour(){}, 
       minute(){ const w = State.wall, t = TimeFmt.h24 ? `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`
                                                      : `${(w.h % 12) || 12}:${String(w.m).padStart(2, '0')}`;
@@ -8122,10 +8136,10 @@ const ClockStyles = (()=>{
         this._box = { o0: P(Ro, a - half), o1: P(Ro, a + half), i0: P(Ri, a - half), i1: P(Ri, a + half), k, at: performance.now() };
         g.fillStyle = col(['#ffffff','#ffffff'], 0.14); g.fill();
         g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.55); g.lineWidth = Math.max(1/L.dpr, 0.5*k); g.stroke();
-        // 6.41: a small point at the middle of the outer edge, just past the rim: exactly where the box is on the dial
-        { const bw = 2.2*k/Ro, tip = Ro + 3.4*k;
-          g.beginPath(); g.moveTo(cx + Math.cos(a - bw)*Ro, cy + Math.sin(a - bw)*Ro); g.lineTo(cx + Math.cos(a)*tip, cy + Math.sin(a)*tip);
-          g.lineTo(cx + Math.cos(a + bw)*Ro, cy + Math.sin(a + bw)*Ro); g.closePath(); g.fillStyle = col(['#ffffff','#1a1a1a'], 0.8); g.fill(); }
+        // 6.41/9.27: a small point at the middle of the inner edge, aimed at the hub: exactly where the box is on the dial
+        { const bw = 2.2*k/Ri, tip = Ri - 3.4*k;
+          g.beginPath(); g.moveTo(cx + Math.cos(a - bw)*Ri, cy + Math.sin(a - bw)*Ri); g.lineTo(cx + Math.cos(a)*tip, cy + Math.sin(a)*tip);
+          g.lineTo(cx + Math.cos(a + bw)*Ri, cy + Math.sin(a + bw)*Ri); g.closePath(); g.fillStyle = col(['#ffffff','#1a1a1a'], 0.8); g.fill(); }
         // the time along the arc: clockwise with tops out on the top half; anticlockwise with feet out on the bottom half
         const top = Math.cos(deg*DEG) >= 0;                                // 9 → 12 → 3
         g.fillStyle = col(['#f4f1ea','#151515']);
@@ -14501,6 +14515,7 @@ const Bg = (()=>{
       if(live || jump || k !== key || now - at > 1000){ key = k; at = now; simAt = st.now; return true; }
       return false;
     },
+    /** 9.24: repaint the background next frame (the opening build needs it layer by layer) */ stale(){ key = ''; },
     save(){ g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.globalAlpha = 1; g.drawImage(canvas, 0, 0); g.globalCompositeOperation = 'source-over';
       // 5.98: the page behind the canvas takes the colour of the bottom of the sky, so wherever the browser shows more than it
       // reports (the strip over the home indicator in Safari), it reads as more sky, not a black band. Five samples, the median.
@@ -14612,7 +14627,42 @@ const Render = (()=>{
   };
 })();
 
+/* 9.24: the returning opening. After the splash, on the plain blue sky: the place, the sky's color, the astronomy, the
+   weather, then the clock, 3 s in all. Each frame of the build keeps a copy of itself at those stages and crossfades
+   them, so everything stays live while it arrives. */
+const Reveal = (()=>{
+  const BEAT = 0.4, FADE = 0.52, buf = {};
+  let t0 = null;
+  function keep(name){
+    const c = buf[name] || (buf[name] = document.createElement('canvas'));
+    if(c.width !== canvas.width || c.height !== canvas.height){ c.width = canvas.width; c.height = canvas.height; }
+    const g = c.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(canvas, 0, 0);
+  }
+  function end(){ t0 = null; for(const k in buf) delete buf[k]; document.body.classList.remove('revealing'); Bg.stale(); }
+  return {
+    get on(){ return t0 != null; }, keep,
+    start(){ t0 = performance.now(); document.body.classList.add('revealing'); Render.kick(3600); },
+    skip(){ if(t0 != null){ end(); Render.kick(); } },
+    /** the end of a frame: replace the finished picture with the build as it stands now */
+    compose(st){
+      if(t0 == null) return;
+      const t = (performance.now() - t0)/1000 - BEAT, a = i => { const u = clamp01((t - i*FADE)/FADE); return u*u*(3 - 2*u); };
+      if(a(4) >= 1){ end(); return; }
+      keep('all');
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+      Ink.begin(); LocGadget.draw(st); Ink.end(); keep('place');   // the place name by itself
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const q = ctx.createLinearGradient(0, 0, 0, canvas.height); q.addColorStop(0, '#0d2457'); q.addColorStop(0.55, '#2f64a8'); q.addColorStop(1, '#8fc0ea');
+      ctx.globalAlpha = 1; ctx.fillStyle = q; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for(const [name, al] of [['sky', a(1)], ['astro', a(2)], ['wx', a(3)], ['all', a(4)], ['place', a(0)*(1 - a(4))]])
+        if(al > 0 && buf[name]){ ctx.globalAlpha = al; ctx.drawImage(buf[name], 0, 0); }
+      ctx.restore();
+    }
+  };
+})();
+
 function frame(ts){
+  if(Reveal.on) Bg.stale();
   const fT0 = performance.now(); let pT = fT0;
   if(needLayout){ needLayout = false; layout(); }
   if(needSide){ needSide = false; Side.apply(); }
@@ -14642,6 +14692,7 @@ function frame(ts){
     // 4.91: night dimming, stage 1 — the sky's colour alone (before the stars and planets): with stage 2
     // (in drawDial) the sky ends at 20 %, while stars, planets and weather keep 50 % — still a night sky
     if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.6*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }
+    if(Reveal.on) Reveal.keep('sky');
   } else Bg.blit();
   LabelLayer.reset();
   LocGadget.layout(State);
@@ -14660,6 +14711,7 @@ function frame(ts){
   Starlink.draw(State);
   Meteors.draw(State);                                  // 4.97: meteor showers
   Whimsy.drawBehind(State);
+  if(Reveal.on) Reveal.keep('astro');
   pT = Perf.t('sky', pT);
   Clouds.draw(State);
   Storm.draw(State);
@@ -14671,6 +14723,7 @@ function frame(ts){
   Drifters.draw(State);                                 // 4.98: leaves and petals on the wind
   Fireflies.draw(State);                                // 4.98
   Whimsy.draw(State);
+  if(Reveal.on) Reveal.keep('wx');
   Ink.begin();
   AlarmBell.reserve();
   Timers.reserve();
@@ -14691,6 +14744,7 @@ function frame(ts){
   Glass.draw(State);                                    // 5.58: rain on the glass, over everything on the stage
   pT = Perf.t('glass', pT);
   ISS.drawAlert(State);
+  Reveal.compose(State);
 
   if(State.now - lastPanel > 1000){
     lastPanel = State.now;
@@ -15082,27 +15136,65 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
   // 4.94: the web font for Deco arrives after the first frames — redraw once it does
   if(document.fonts && document.fonts.load) document.fonts.load('28px "Poiret One"').then(()=>Render.kick(), ()=>{});
 })();
-/* 9.10: the splash, on every load; a tap ends it sooner. 9.11: it holds 3.5 s, then fades to black. From black, a first
-   launch (or the one after Restore default settings, which clears the flag with everything else) brings up the welcome,
-   whose button opens the style picker; otherwise the clock fades in. Skipped for the reloads the test bench makes itself. */
+/* 9.23: the opening. Every load: the splash card on a plain blue sky. A returning user gets it for 3.5 s (a tap ends it
+   sooner), then the clock. A first run (also after Restore default settings) keeps the card up with "Choose your clock":
+   the style picker, then the daily-style question, then a word about location, and only then the device's own prompt.
+   Skipped for the reloads the test bench makes itself. */
 (()=>{
   const el = $('intro'); let done = false;
   if(BENCH || /^skyclock-/.test(window.name)){ el.remove(); return; }
-  $('inCount').textContent = `${ClockStyles.list.length} clock styles`;
-  const out = ()=>{ el.classList.add('gone'); setTimeout(()=> el.remove(), 700); };
-  const next = ()=>{ if(done) return; done = true; el.classList.add('black');
-    setTimeout(()=>{ if(Store.get('welcomed', false)){ out(); return; }
-      el.classList.replace('black', 'welcome'); $('inGo').focus({ preventScroll:true }); }, 650); };
-  setTimeout(next, 3500);
-  el.addEventListener('click', next);
-  $('inGo').addEventListener('click', e => { e.stopPropagation(); StylePicker.open({ done: ask }); out(); });
-  /* 9.12: then one question. 'welcomed' is stored only here, so quitting part way shows the welcome again. */
-  function ask(){
-    const box = $('firstDaily'), go = $('fdGo'), opts = [...box.querySelectorAll('[data-fd]')]; let pick = null;
-    box.classList.add('open'); opts[0].focus({ preventScroll:true });
-    opts.forEach(b => b.addEventListener('click', ()=>{ pick = b.dataset.fd; go.disabled = false;
-      opts.forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); }); }));
-    go.addEventListener('click', ()=>{ AutoStyle.set(pick === 'yes'); Store.set('welcomed', true); Settings.refresh && Settings.refresh(); box.remove(); });
+    /** the canvas (the same blue) takes over from this overlay and builds the screen; a tap moves it along */
+  function build(){ done = true; UI.sleep(); Reveal.start(); requestAnimationFrame(()=> requestAnimationFrame(()=> el.remove()));
+    setTimeout(()=> window.addEventListener('pointerdown', ()=> Reveal.skip(), { capture:true, once:true }), 0); }
+  if(!FirstRun){   // 3 s, the card fades, and the canvas (the same blue) takes over and builds the screen; a tap moves it along
+    let left = false;
+    const leave = ()=>{ if(left) return; left = true; el.classList.add('leaving');
+      setTimeout(build, 500); };
+    setTimeout(leave, 3000); el.addEventListener('click', leave); return; }
+  el.classList.add('first');
+  $('inGo').addEventListener('click', ()=>{ el.classList.add('picking'); StylePicker.open({ done: daily }); });
+  function daily(){
+    el.classList.remove('picking'); el.classList.add('asking');
+    const box = $('firstDaily'), opts = [...box.querySelectorAll('[data-fd]')];
+    box.classList.add('open');
+    // 9.25: one tap answers. Yes is the default (Enter); focused a tick later, so the Enter that closed the picker can't answer too
+    setTimeout(()=> opts[0].focus({ preventScroll:true }), 0);
+    opts.forEach(b => b.addEventListener('click', ()=>{ AutoStyle.set(b.dataset.fd === 'yes'); Settings.refresh && Settings.refresh(); box.remove(); place(); }, { once:true }));
+  }
+  function place(){
+    const box = $('firstLoc'), go = $('flGo');
+    box.classList.add('open'); setTimeout(()=> go.focus({ preventScroll:true }), 0);
+    go.addEventListener('click', ()=>{
+      box.remove(); Location.request();   // the device's own prompt, over the blue sky
+      const t0 = performance.now(), wait = setInterval(()=>{
+        if(Location.pending() && performance.now() - t0 < 60000) return;
+        clearInterval(wait);
+        const here = Location.get(), perm = Location.perm();
+        if(perm === 'denied') Store.set('locLater', true);
+        ready(here.source === 'gps' ? 'found' : perm === 'denied' ? 'denied' : perm === 'preview' ? 'preview' : 'none');
+      }, 250);
+    }, { once:true });
+    $('flNo').addEventListener('click', ()=>{ Store.set('locLater', true); box.remove(); ready('later'); }, { once:true });
+  }
+  /* 9.26: the last card. Every path ends here; without a fix it offers a city */
+  function ready(kind){
+    const box = $('firstDone'), here = Location.get(), picked = here.source !== 'timezone' && here.source !== 'gps';
+    const name = here.name === 'Current location' ? 'where you are' : here.name;
+    const ua = navigator.userAgent;
+    const where = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPhone Settings › Privacy & Security › Location Services › Safari Websites'
+      : /Android/.test(ua) ? 'the icon beside the address bar › Permissions › Location' : 'your browser’s site settings, under Location';
+    $('dnMsg').textContent = kind === 'found' || picked ? `Showing the sky and weather for ${name}.`
+      : kind === 'preview' ? `Showing the sky for ${name}. (This preview can’t show the device’s location prompt.)`
+      : kind === 'none' ? `We couldn’t find you yet. We’ll show the sky for ${name} until we do.`
+      : `We’ll show the sky for ${name} for now.` + (kind === 'denied' ? ` To turn location on later: ${where}.` : '');
+    $('dnCity').style.display = kind === 'found' || kind === 'preview' ? 'none' : '';
+    box.classList.add('open'); setTimeout(()=> $('dnGo').focus({ preventScroll:true }), 0);
+    $('dnCity').onclick = ()=>{ box.classList.remove('open'); el.classList.add('picking');
+      LocPicker.whenClosed(()=>{ el.classList.remove('picking'); ready(kind); }); LocPicker.open(); };
+    $('dnGo').onclick = ()=>{
+      Store.set('welcomed', true);   // stored only here, so quitting part way shows the opening again (unless a place was saved)
+      box.remove(); Location.watch(); build();
+    };
   }
 })();
 </script>
