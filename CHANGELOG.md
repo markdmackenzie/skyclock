@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.44**
+- Immersive view date: Dec 25 2026
+
 **9.43**
 - Immersive view date reads like DEC 25 2026
 

@@ -640,7 +640,7 @@ body.imm #tbFsBar{display:none}
 body.imm #imCap{display:block;left:calc(14px + var(--sal));bottom:calc(14px + var(--sab));pointer-events:none;color:#fff;line-height:1.3}
 #imCap .imPlace{font-size:19px;letter-spacing:.04em;text-shadow:0 1px 4px rgba(0,0,0,0.9);transition:opacity .4s ease}   /* 9.42: the place goes with the controls */
 body.imm.imm-idle #imCap .imPlace{opacity:0}
-#imCap .imMon{display:inline-block;width:2.55em;text-align:right}   /* even spaces; the day and year never move */
+#imCap .imMon{display:inline-block;width:2.15em;text-align:right}   /* even spaces; the day and year never move */
 #imCap .imDate{font-size:14px;letter-spacing:.06em;color:#fff;opacity:.55;text-shadow:0 0 3px rgba(0,0,0,0.9),0 0 6px rgba(0,0,0,0.6);font-variant-numeric:tabular-nums}   /* 9.42: subtle, and every digit in a held slot */
 body.imm.bench-day #imCap{color:#000}
 body.imm.bench-day #imCap .imPlace{text-shadow:0 1px 4px rgba(255,255,255,0.6)}
@@ -1274,7 +1274,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.43 · 2026-12-25';
+const BUILD = '9.44 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -15052,8 +15052,8 @@ const makeTestBar = ()=>{
       document.body.classList.add('imm-idle'); }, 3000); }
   function imCaption(){ if(!imm) return; const loc = Location.get(), place = loc.name || '';
     const date = new Intl.DateTimeFormat('en-US', { timeZone: loc.tz, month:'short', day:'2-digit', year:'numeric' }).format(sim ? nowMs() : Date.now());
-    const a = imCap.firstChild, b = imCap.lastChild; if(a.textContent !== place) a.textContent = place; if(b.dataset.d !== date){ b.dataset.d = date; const [mon, day, year] = date.replace(',', '').split(' ');   // 9.43: DEC 25 2026, the month in a held slot too
-      b.innerHTML = `<span class="imMon">${mon.toUpperCase()}</span> ${fixedDigits(day + ' ' + year)}`; } }
+    const a = imCap.firstChild, b = imCap.lastChild; if(a.textContent !== place) a.textContent = place; if(b.dataset.d !== date){ b.dataset.d = date; const [mon, day, year] = date.replace(',', '').split(' ');   // 9.44: Dec 25 2026, the month in a held slot too
+      b.innerHTML = `<span class="imMon">${mon}</span> ${fixedDigits(day + ' ' + year)}`; } }
   function imSync(){
     const on = isFull && (playing || lapsed);
     document.body.classList.toggle('imm-run', on && playing);

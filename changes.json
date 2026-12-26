@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.44",
+    "items": [
+      "Immersive view date: Dec 25 2026"
+    ]
+  },
+  {
     "build": "9.43",
     "items": [
       "Immersive view date reads like DEC 25 2026"
