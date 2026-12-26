@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.28",
+    "items": [
+      "The Sun in the solar system tracker is now alive: a churning surface, flames and prominences"
+    ]
+  },
+  {
     "build": "9.27",
     "items": [
       "Arc clock style: the ring and the pointer now sit on the inner edge of the time box, pointing to the hub"

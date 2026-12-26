@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.28**
+- The Sun in the solar system tracker is now alive: a churning surface, flames and prominences
+
 **9.27**
 - Arc clock style: the ring and the pointer now sit on the inner edge of the time box, pointing to the hub
 
