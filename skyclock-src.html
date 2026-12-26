@@ -5525,7 +5525,7 @@ function drawDial(st){
     if(wedgeFade === 0) wedgeSide = want;
     ctx.save(); ctx.font = `${10*k}px ${F.font}`;
     const widest = Math.max(...F.brands.map(t => ctx.measureText(t).width)); ctx.restore();
-    const ks = (L.smallR || L.R)/100, size = Math.max(Math.min(6.5*ks, 10*ks*49*ks/widest), 6);
+    const ks = (L.smallR || L.R)/100, size = Math.max(Math.min(6.5*ks, 10*k*49*ks/widest), 6);   // (widest was measured at 10·k)
     const t = (wa + wedgeSide*hw)*DEG, n = t + wedgeSide*Math.PI/2, off = size*0.5 + 1.5*k;
     let rot = Math.atan2(-Math.cos(t), Math.sin(t)); if(Math.cos(rot) < 0) rot += Math.PI;   // never upside down
     ctx.save(); ctx.font = `${size}px ${F.font}`; const w = ctx.measureText(F.brands[bc.index]).width; ctx.restore();
