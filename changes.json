@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.50",
+    "items": [
+      "Alarm dialog: fixed a stretched, cut-off dial on some screens"
+    ]
+  },
+  {
     "build": "9.49",
     "items": [
       "Alarm list: tapping the day (Today, Tomorrow) opens the full alarm dialog"
