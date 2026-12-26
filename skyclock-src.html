@@ -632,6 +632,20 @@ body.bench-full #tbCorner.calm{opacity:0.15;pointer-events:none}   /* 8.15: as f
 /* 8.14: full screen — the trackers' time bar along the bottom (TIME TRAVEL ▶, or the date and time with ↻ ❚❚ Settings); TEST BENCH upper left; leave-full-screen and close upper right */
 #tbFsBar{display:none;position:fixed;top:auto;bottom:calc(10px + var(--sab));left:calc(12px + var(--sal));right:calc(12px + var(--sar));width:auto;transform:none;padding:0;border:0;z-index:21}   /* 8.14: along the bottom, as on the trackers */
 body.bench-full #tbFsBar{display:block}
+/* 9.40: IMMERSIVE (the test bench's time-lapse, full screen): the sky, the place and the date. A tap or the mouse brings up
+   play/pause and speed, TEST BENCH, leave-full-screen and close for 3 s. Paused, the last three stay up, so a stopped sky is
+   never taken for a broken clock */
+body.imm #tbFsBar{display:none}
+#imCap,#imCtl{display:none;position:fixed;z-index:21;font-family:Oswald,sans-serif}
+body.imm #imCap{display:block;left:calc(14px + var(--sal));bottom:calc(14px + var(--sab));pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9);line-height:1.3}
+#imCap .imPlace{font-size:19px;letter-spacing:.04em}#imCap .imDate{font-size:14px;letter-spacing:.06em;opacity:.85}
+body.imm.bench-day #imCap{color:#000;text-shadow:0 1px 4px rgba(255,255,255,0.6)}
+body.imm #imCtl{display:block;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--sab));width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:4px 10px 10px;border-radius:12px;background:rgba(0,0,0,0.6);transition:opacity .4s ease}
+#imCtl .tbLapse{--dialW:90px;--dialR:0px}
+body.imm #tbCorner,body.imm #tbMini{transition:opacity .4s ease}
+body.imm #tbCorner.calm{opacity:1;pointer-events:auto}
+body.imm.imm-idle #imCtl{opacity:0;pointer-events:none}
+body.imm.imm-idle.imm-run #tbCorner,body.imm.imm-idle.imm-run #tbMini{opacity:0;pointer-events:none}
 /* 8.05: all four buttons alike, whatever they're doing (▶ and ❚❚ used to differ): white on a dark overlay by night, black on a light one by day */
 #tbFsBar .tcReset,#tbFsBar .tcPlayM,#tbFsBar .tcPlayM.on,#tbFsBar .tcSet,#tbFsBar .tcTail{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:8px;box-shadow:none}
 #tbFsBar .tcReset:active,#tbFsBar .tcPlayM:active,#tbFsBar .tcSet:active,#tbFsBar .tcTail:active{background:rgba(0,0,0,0.75)}
@@ -1256,7 +1270,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.39 · 2026-12-25';
+const BUILD = '9.40 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2737,12 +2751,13 @@ function layout(){
   // left plain black. Native app and landscape: whole window.
   // 8.29: in the test bench the clock starts below a band for the TEST BENCH title and the corner buttons (full screen, close), so they
   // never sit over the clock's own controls; the band is the status-bar inset + 48 px (10 above, 32 for the buttons, 6 below)
-  const cut = BENCH ? Math.round(((L.safe ? L.safe.t : 0) + 48)*L.benchK) : 0;   // 5.98: the sky now runs up behind the status bar on the web page too (the black strip above it looked empty)
+  const imm = document.body.classList.contains('imm');   // 9.40: the immersive time-lapse view is edge to edge
+  const cut = BENCH && !imm ? Math.round(((L.safe ? L.safe.t : 0) + 48)*L.benchK) : 0;   // 5.98: the sky now runs up behind the status bar on the web page too (the black strip above it looked empty)
   L.top = cut;
   L.stageSafe = { ...L.safe, t: cut ? 0 : L.safe.t };
   document.documentElement.style.setProperty('--topCut', cut+'px');
   // 8.30: in full screen the time bar sits along the bottom, so the clock stops above it (a band as tall as the bar, plus its inset)
-  const fsBar = document.getElementById('tbFsBar'), cutB = BENCH && document.body.classList.contains('bench-full')
+  const fsBar = document.getElementById('tbFsBar'), cutB = BENCH && !imm && document.body.classList.contains('bench-full')
     ? Math.round((fsBar && fsBar.offsetHeight ? fsBar.offsetHeight : 56) + 20 + (L.safe ? L.safe.b : 0)) : 0;
   L.cutB = cutB;
   L.fullW = vw; L.fullH = vh - cut - cutB;
@@ -14437,6 +14452,7 @@ const HandWx = (()=>{
       geo.push({ key, c, sn, x0: cx - c*tail*kd, y0: cy - sn*tail*kd, x1: cx + c*len*kd, y1: cy + sn*len*kd, hw: wd*kd/2, k, slope: Math.abs(sn) });
     }
   }
+  /** 9.40: nothing to land on */ function none(){ geo = []; }
   /** where a point falling from ya to yb at x meets a hand's upper edge, or null */
   let asFlake = false, abEdge = '';
   function cross(x, ya, yb){
@@ -14620,7 +14636,7 @@ const HandWx = (()=>{
     }
     ctx.restore();
   }
-  return { update, rain, flake, draw };
+  return { none,  update, rain, flake, draw };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
@@ -14868,7 +14884,8 @@ function frame(ts){
   Clouds.draw(State);
   Storm.draw(State);
   pT = Perf.t('clouds', pT);
-  HandWx.update(State);                                 // 4.73: hand positions for drops and flakes that land on them
+  const imm = document.body.classList.contains('imm');   // 9.40: immersive: the sky and weather only
+  if(!imm) HandWx.update(State); else HandWx.none();    // 4.73: hand positions for drops and flakes that land on them
   Rain.draw(State);
   Snow.draw(State);
   pT = Perf.t('rain/snow', pT);
@@ -14876,6 +14893,7 @@ function frame(ts){
   Fireflies.draw(State);                                // 4.98
   Whimsy.draw(State);
   if(Reveal.on) Reveal.keep('wx');
+  if(!imm){
   Ink.begin();
   AlarmBell.reserve();
   Timers.reserve();
@@ -14893,9 +14911,10 @@ function frame(ts){
   FogWipe.draw(State);                                  // 4.98: fog on the glass, wiped by the second hand
   if(CONFIG.weatherDraw) HandWx.draw(State, Snow.active);
   pT = Perf.t('clock', pT);
+  } else if(NightDim.d > 0){ ctx.fillStyle = `rgba(0,0,0,${(0.5*NightDim.d).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); }
   Glass.draw(State);                                    // 5.58: rain on the glass, over everything on the stage
   pT = Perf.t('glass', pT);
-  if(!window.SkyLapse) ISS.drawAlert(State);
+  if(!window.SkyLapse && !imm) ISS.drawAlert(State);
   Reveal.compose(State);
 
   if(State.now - lastPanel > 1000){
@@ -15018,7 +15037,27 @@ const makeTestBar = ()=>{
   // bottom (TIME TRAVEL ▶, or while playing the date and time with ↻ ❚❚ Settings, the buttons fading after 3 s); the
   // exit button upper right, shown at first, fading after 3 s. A touch or the mouse brings them back; Settings or the
   // exit button bring the bench back.
-  let isFull = false;
+  let isFull = false, lapsed = false, imm = false, idleTO = 0;
+  // 9.40: the immersive view: full screen while a time-lapse plays or is paused
+  const imCap = document.createElement('div'); imCap.id = 'imCap'; imCap.innerHTML = '<div class="imPlace"></div><div class="imDate"></div>';
+  const imCtl = document.createElement('div'); imCtl.id = 'imCtl'; imCtl.className = 'tbUI';
+  document.body.append(imCap, imCtl);
+  let lapseHome = null;
+  function imWake(){ if(!imm) return; document.body.classList.remove('imm-idle'); clearTimeout(idleTO);
+    idleTO = setTimeout(()=>{ if(document.querySelector('.spMenu') || imCtl.querySelector('.wOpen') || imCtl.matches(':active')) return imWake();
+      document.body.classList.add('imm-idle'); }, 3000); }
+  function imCaption(){ if(!imm) return; const loc = Location.get(), place = loc.name || '';
+    const date = new Intl.DateTimeFormat('en-US', { timeZone: loc.tz, weekday:'long', month:'long', day:'numeric', year:'numeric' }).format(sim ? nowMs() : Date.now());
+    const a = imCap.firstChild, b = imCap.lastChild; if(a.textContent !== place) a.textContent = place; if(b.textContent !== date) b.textContent = date; }
+  function imSync(){
+    const on = isFull && (playing || lapsed);
+    document.body.classList.toggle('imm-run', on && playing);
+    if(on !== imm){ imm = on; document.body.classList.toggle('imm', on);
+      if(on){ lapseHome = lapse.el.parentNode; imCtl.appendChild(lapse.el); }
+      else { if(lapseHome) lapseHome.insertBefore(lapse.el, lapseHome.querySelector('.tbLapseNote')); clearTimeout(idleTO); document.body.classList.remove('imm-idle'); requestAnimationFrame(()=>{ fitLapse(); fsBar.place(); }); }
+      requestLayout(); Render.kick(); if(on) requestAnimationFrame(()=> spd.paint()); }
+    imWake(); imCaption(); }
+  for(const t of ['pointerdown', 'pointermove', 'keydown']) window.addEventListener(t, imWake, { capture:true, passive:true });
   const fsRoot = document.createElement('div'); fsRoot.id = 'tbFsBar'; fsRoot.className = 'tc tbUI'; document.body.appendChild(fsRoot);
   const fsFull = corner.querySelector('#tbFull');   // 8.14: the corner's full-screen button is also the way out of it
   const fsWake = ()=>{};
@@ -15043,12 +15082,13 @@ const makeTestBar = ()=>{
   function full(on){ isFull = on; document.body.classList.toggle('bench-full', on); requestLayout(); show();
     fsFull.innerHTML = on ? ICON_SHRINK : FULL; fsFull.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen — hide the controls (tap to bring them back)');
     if(!on) corner.classList.remove('calm');
-    if(on){ fsWake(); fsBar.wake(); requestAnimationFrame(fsBar.place); } }
+    if(on){ fsWake(); fsBar.wake(); requestAnimationFrame(fsBar.place); }
+    imSync(); }
   // 8.14: TEST BENCH and the corner buttons take their colour (white by night, black by day) from the sky behind them, panel open or full screen
   if(BENCH){ skyTone(); toneTO = setInterval(skyTone, 500); }
   // a touch on the clock in full screen wakes the controls (it no longer leaves full screen)
   window.addEventListener('pointerdown', e => { if(!isFull) return; fsWake(); fsBar.wake();
-    if(fsRoot.contains(e.target) || corner.contains(e.target)) return;
+    if(fsRoot.contains(e.target) || corner.contains(e.target) || imCtl.contains(e.target) || (imm && e.target.closest && e.target.closest('.spMenu,.pWheel,.tbUI,[role="listbox"],[role="dialog"]'))) return;
     e.stopPropagation(); e.preventDefault(); try{ Ghost.arm(e); }catch(_){} }, { capture:true });
   window.addEventListener('pointermove', ()=>{ if(isFull) fsWake(); }, { capture:true, passive:true });
   Esc.on(bar, ()=> isFull, ()=> full(false));
@@ -15092,7 +15132,7 @@ const makeTestBar = ()=>{
   function show(){
     if(isFull){ if(mini.textContent !== 'TEST BENCH') mini.textContent = 'TEST BENCH'; fsBar.paint(); }   // 8.04: just the label; the time bar below
   }
-  const manual = ()=>{ stop(); light = null; Sim.follow = null; };
+  const manual = ()=>{ stop(); light = null; Sim.follow = null; lapsed = false; imSync(); };
   function goTo(t){ sim = true; Sim.t = t; sync(t); apply(); }
 
   // 7.42–7.63: THE DATE AND THE TIME — now the shared DTRow (above)
@@ -15120,16 +15160,16 @@ const makeTestBar = ()=>{
     const dt = Math.min(100, now - lastTick); lastTick = now;
     window.SkyLapse = rate();                                            // 8.15: the sky's speed (the labels' colour ease follows it)
     Sim.t += rate()*dt;                                                  // rate: seconds of sky per second
-    sync(Sim.t); apply();
+    sync(Sim.t); apply(); imCaption();
     requestAnimationFrame(tick);
   }
   function play(){
     const t = nowMs(); Sim.follow = null; light = null;
     sim = true; Sim.t = t;
-    playing = true; lapse.setPlaying(true); updateHands();
+    playing = true; lapsed = true; lapse.setPlaying(true); updateHands(); imSync();
     lastTick = performance.now(); requestAnimationFrame(tick);
   }
-  function stop(){ if(!playing) return; playing = false; window.SkyLapse = 0; lapse.setPlaying(false); updateHands(); show(); }
+  function stop(){ if(!playing) return; playing = false; window.SkyLapse = 0; lapse.setPlaying(false); updateHands(); show(); imSync(); }
   $b('#tbNow').addEventListener('click', ()=>{ manual(); sim = false; Sim.t = null; sync(Date.now()); apply(); });   // 7.42: Now (was Live)
   // Day / Twilight / Night / Moonlit: today's moment at this place (Moonlit: the next dark night with a bright moon high
   // up), then real speed

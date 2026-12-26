@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.40",
+    "items": [
+      "Test bench: full screen during a time-lapse is now just the sky, the place and the date; tap for the controls. Paused, TEST BENCH and the corner buttons stay up"
+    ]
+  },
+  {
     "build": "9.39",
     "items": [
       "Jupiter’s moons: the To Earth arrow sits well clear of Callisto’s orbit"

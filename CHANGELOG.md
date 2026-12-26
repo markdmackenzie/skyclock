@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.40**
+- Test bench: full screen during a time-lapse is now just the sky, the place and the date; tap for the controls. Paused, TEST BENCH and the corner buttons stay up
+
 **9.39**
 - Jupiter’s moons: the To Earth arrow sits well clear of Callisto’s orbit
 
