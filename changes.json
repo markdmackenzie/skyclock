@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.56",
+    "items": [
+      "Clock style picker: no sideways scroll bar in landscape"
+    ]
+  },
+  {
     "build": "9.55",
     "items": [
       "Deco: the 1 and the 2 of the 12 share one baseline"

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.56**
+- Clock style picker: no sideways scroll bar in landscape
+
 **9.55**
 - Deco: the 1 and the 2 of the 12 share one baseline
 
