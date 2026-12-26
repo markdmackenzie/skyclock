@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.35**
+- First run: the default Yes button is solid gold, like the buttons before and after it
+
 **9.34**
 - Aurora: the shooting-star second hand is now gold, with a sheer solid star
 
