@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.26",
+    "items": [
+      "First run: the location card has Use my location and Not now, and every path ends on a card with Open the clock, followed by the layered build"
+    ]
+  },
+  {
     "build": "9.25",
     "items": [
       "First run: one tap on Yes or No answers the daily-style question"

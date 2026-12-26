@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.26**
+- First run: the location card has Use my location and Not now, and every path ends on a card with Open the clock, followed by the layered build
+
 **9.25**
 - First run: one tap on Yes or No answers the daily-style question
 

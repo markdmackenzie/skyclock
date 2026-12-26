@@ -1067,7 +1067,7 @@ html.lt #tbEvents{font-size:16.5px}
 #intro.asking #inCard{visibility:hidden}
 #intro.leaving #inCard{opacity:0}
 #handle{transition:opacity .4s ease}
-body.revealing #handle{opacity:0;pointer-events:none}
+body.revealing #handle{opacity:0 !important;pointer-events:none}
 #inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);min-height:min(38vh,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
   padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);transition:opacity .5s ease}
 #intro.first #inCard{min-height:min(calc(38vh + 62px),482px)}
@@ -1079,15 +1079,16 @@ body.revealing #handle{opacity:0;pointer-events:none}
 #inGo{display:none;width:100%;flex:none;padding:12px;border:0;border-radius:10px;background:#ffc93c;color:#111;font:500 18px Oswald,sans-serif;letter-spacing:.05em}
 #intro.first #inGo{display:block}
 /* 9.12: the first run's one question, after the style picker */
-#firstDaily,#firstLoc{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;padding:16px;font-family:Oswald,sans-serif;color:#f2f2f2}
-#firstDaily.open,#firstLoc.open{display:flex}
-#firstDaily>div,#firstLoc>div{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow:auto;padding:20px;text-align:center;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
-#fdQ,#flQ{font-size:22px;font-weight:500;letter-spacing:.02em}
-#firstDaily p,#firstLoc p{margin:8px 0 14px;font-size:15px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.75);text-wrap:balance}
+#firstDaily,#firstLoc,#firstDone{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;padding:16px;font-family:Oswald,sans-serif;color:#f2f2f2}
+#firstDaily.open,#firstLoc.open,#firstDone.open{display:flex}
+#firstDaily>div,#firstLoc>div,#firstDone>div{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow:auto;padding:20px;text-align:center;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#fdQ,#flQ,#dnQ{font-size:22px;font-weight:500;letter-spacing:.02em}
+#firstDaily p,#firstLoc p,#firstDone p{margin:8px 0 14px;font-size:15px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.75);text-wrap:balance}
 #fdOpts{display:flex;gap:10px}
-#firstDaily button,#firstLoc button{flex:1;padding:11px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#f2f2f2;font:400 17px Oswald,sans-serif;letter-spacing:.05em}
+#firstDaily button,#firstLoc button,#firstDone button{flex:1;padding:11px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#f2f2f2;font:400 17px Oswald,sans-serif;letter-spacing:.05em}
 #fdOpts button.on{border-color:#ffc93c;color:#ffc93c;background:rgba(255,201,60,.14)}
-#firstLoc button{width:100%;border:0;background:#ffc93c;color:#111;font-weight:500}
+#firstLoc button,#firstDone button{width:100%;margin-top:10px}
+#firstDaily #flGo,#firstLoc #flGo,#firstDone #dnGo{border:0;background:#ffc93c;color:#111;font-weight:500}
 </style>
 </head>
 <body class="portrait">
@@ -1101,9 +1102,18 @@ body.revealing #handle{opacity:0;pointer-events:none}
 </div>
 <div id="firstLoc" role="dialog" aria-label="Your location">
   <div>
-    <div id="flQ">Next: your location</div>
-    <p>Sky Clock uses it to show your sky and your weather. Your device will ask; choose Allow.</p>
-    <button id="flGo">OK</button>
+    <div id="flQ">Your live weather</div>
+    <p>To show your sky and live weather, we need your location.</p>
+    <button id="flGo">Use my location</button>
+    <button id="flNo">Not now</button>
+  </div>
+</div>
+<div id="firstDone" role="dialog" aria-label="You’re good to go">
+  <div>
+    <div id="dnQ">You’re good to go</div>
+    <p id="dnMsg"></p>
+    <button id="dnCity">Choose a city</button>
+    <button id="dnGo">Open the clock</button>
   </div>
 </div>
 <div id="intro" role="dialog" aria-label="Sky Clock">
@@ -1240,7 +1250,7 @@ body.revealing #handle{opacity:0;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.25 · 2026-12-25';
+const BUILD = '9.26 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2652,6 +2662,7 @@ const Location = (()=>{
     current = fromTimezone();
     if(FirstRun) return;   // 9.23: asked after the first run's heads-up (the intro, at the end of this script)
     watchPermission();
+    if(Store.get('locLater', false)) return;   // 9.26: said "Not now" or declined — ask again only when they choose current location
     request();
   }
   return { init, watch: watchPermission, request, set, nearest: nearestCity, get:()=>current, refine: loc => refineName(loc),   /* 6.36 */ status:()=>status, pending:()=>pending, perm:()=>perm,
@@ -7151,8 +7162,10 @@ const LocPicker = (()=>{
     isOpen = false; el.classList.remove('open'); document.body.classList.remove('lp-open'); StatusBarTone.dark(stay === true); ptrs.clear(); drag = pinch = null;
     const was = pm; pm = null; el.classList.remove('passes');
     if(was && stay !== true) was.onExit();
+    if(after){ const f = after; after = null; f(); }
   }
-  return { open, close, get isOpen(){ return isOpen; } };
+  let after = null;
+  return { open, close, /** 9.26: once, when it next closes */ whenClosed(f){ after = f; }, get isOpen(){ return isOpen; } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
@@ -15130,12 +15143,13 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
 (()=>{
   const el = $('intro'); let done = false;
   if(BENCH || /^skyclock-/.test(window.name)){ el.remove(); return; }
-  const out = ()=>{ if(done) return; done = true; el.classList.add('gone'); setTimeout(()=> el.remove(), 800); };
+    /** the canvas (the same blue) takes over from this overlay and builds the screen; a tap moves it along */
+  function build(){ done = true; UI.sleep(); Reveal.start(); requestAnimationFrame(()=> requestAnimationFrame(()=> el.remove()));
+    setTimeout(()=> window.addEventListener('pointerdown', ()=> Reveal.skip(), { capture:true, once:true }), 0); }
   if(!FirstRun){   // 3 s, the card fades, and the canvas (the same blue) takes over and builds the screen; a tap moves it along
     let left = false;
     const leave = ()=>{ if(left) return; left = true; el.classList.add('leaving');
-      setTimeout(()=>{ Reveal.start(); requestAnimationFrame(()=> requestAnimationFrame(()=> el.remove()));
-        window.addEventListener('pointerdown', ()=> Reveal.skip(), { capture:true, once:true }); }, 500); };
+      setTimeout(build, 500); };
     setTimeout(leave, 3000); el.addEventListener('click', leave); return; }
   el.classList.add('first');
   $('inGo').addEventListener('click', ()=>{ el.classList.add('picking'); StylePicker.open({ done: daily }); });
@@ -15149,13 +15163,38 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
   }
   function place(){
     const box = $('firstLoc'), go = $('flGo');
-    box.classList.add('open'); go.focus({ preventScroll:true });
+    box.classList.add('open'); setTimeout(()=> go.focus({ preventScroll:true }), 0);
     go.addEventListener('click', ()=>{
-      Store.set('welcomed', true);   // stored only here, so quitting part way shows the opening again
-      box.remove(); Location.watch(); Location.request();
-      // the blue sky stays behind the device's prompt until it is answered (12 s at most), then the clock
-      const t0 = performance.now(), wait = setInterval(()=>{ if(!Location.pending() || performance.now() - t0 > 12000){ clearInterval(wait); out(); } }, 250);
-    });
+      box.remove(); Location.request();   // the device's own prompt, over the blue sky
+      const t0 = performance.now(), wait = setInterval(()=>{
+        if(Location.pending() && performance.now() - t0 < 60000) return;
+        clearInterval(wait);
+        const here = Location.get(), perm = Location.perm();
+        if(perm === 'denied') Store.set('locLater', true);
+        ready(here.source === 'gps' ? 'found' : perm === 'denied' ? 'denied' : perm === 'preview' ? 'preview' : 'none');
+      }, 250);
+    }, { once:true });
+    $('flNo').addEventListener('click', ()=>{ Store.set('locLater', true); box.remove(); ready('later'); }, { once:true });
+  }
+  /* 9.26: the last card. Every path ends here; without a fix it offers a city */
+  function ready(kind){
+    const box = $('firstDone'), here = Location.get(), picked = here.source !== 'timezone' && here.source !== 'gps';
+    const name = here.name === 'Current location' ? 'where you are' : here.name;
+    const ua = navigator.userAgent;
+    const where = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPhone Settings › Privacy & Security › Location Services › Safari Websites'
+      : /Android/.test(ua) ? 'the icon beside the address bar › Permissions › Location' : 'your browser’s site settings, under Location';
+    $('dnMsg').textContent = kind === 'found' || picked ? `Showing the sky and weather for ${name}.`
+      : kind === 'preview' ? `Showing the sky for ${name}. (This preview can’t show the device’s location prompt.)`
+      : kind === 'none' ? `We couldn’t find you yet. We’ll show the sky for ${name} until we do.`
+      : `We’ll show the sky for ${name} for now.` + (kind === 'denied' ? ` To turn location on later: ${where}.` : '');
+    $('dnCity').style.display = kind === 'found' || kind === 'preview' ? 'none' : '';
+    box.classList.add('open'); setTimeout(()=> $('dnGo').focus({ preventScroll:true }), 0);
+    $('dnCity').onclick = ()=>{ box.classList.remove('open'); el.classList.add('picking');
+      LocPicker.whenClosed(()=>{ el.classList.remove('picking'); ready(kind); }); LocPicker.open(); };
+    $('dnGo').onclick = ()=>{
+      Store.set('welcomed', true);   // stored only here, so quitting part way shows the opening again (unless a place was saved)
+      box.remove(); Location.watch(); build();
+    };
   }
 })();
 </script>
