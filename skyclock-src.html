@@ -1109,7 +1109,7 @@ html.lt #tbEvents{font-size:16.5px}
     <div id="inBlurb">A beautiful clock, with a live window onto your sky.</div>
     <div id="inMore">
       <p id="inHead">A live view of the sky, behind a beautiful clock.</p>
-      <p>Where you are or anywhere on Earth, with real weather and astronomy. <b id="inCount">25 clock styles</b>.</p>
+      <p>Where you are or anywhere on Earth, with real weather and astronomy. <b id="inCount">24 clock styles</b>.</p>
       <button id="inGo">Choose your clock</button>
     </div>
   </div>
@@ -1241,7 +1241,7 @@ html.lt #tbEvents{font-size:16.5px}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.14 · 2026-12-25';
+const BUILD = '9.15 · 2026-12-25';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5413,7 +5413,7 @@ function drawDial(st){
     const wantB = LabelLayer.clashes({ x: cx - bw/2, y: by - hh/2, w: bw, h: hh }) ? 0 : 1;
     brandVis = wantB > brandVis ? Math.min(1, brandVis + dtB/600) : Math.max(0, brandVis - dtB/500);
     bc.alpha *= brandVis; }
-  if(bc.alpha > 0 && ClockStyles.windowAt == null && ClockStyles.shownId !== 'orrery'){   // 9.14: no watermark across Orrery's planets                    // 5.11: not on 24 Hour Simple — only its window shows
+  if(bc.alpha > 0 && ClockStyles.windowAt == null){                    // 5.11: not on 24 Hour Simple — only its window shows                    // 5.11: not on 24 Hour Simple — only its window shows
     Ink.brandReq = { a: F.brandAlpha * bc.alpha * nk, font: `${Math.max(8*k, ClockSize.small ? 7.5 : 0)}px ${F.font}`, text: F.brands[bc.index], x: cx, y: cy + (ClockStyles.digitalBox ? 32 : 22)*k };
   }
   ctx.restore();
@@ -7417,74 +7417,6 @@ const ClockStyles = (()=>{
     if(!c){ c = coinCache[key] = document.createElement('canvas'); c.width = c.height = px; const q = c.getContext('2d'); q.translate(px/2, px/2); q.scale(px/100, px/100); coinPaint(q, queen); }
     g.save(); g.globalAlpha *= A; g.drawImage(c, x - r*k, y - r*k, r*2*k, r*2*k); g.restore();
   }
-  /* 9.14: Orrery (V1 item 26): a faraway, made-up star with its worlds, seen from 22° above their plane; short hands ride
-     the rim so they never cross the system. The orbits are fixed curves chosen (offline search) so that no two ever come
-     closer than the bodies on them, ring and moon included, plus 3 units: nothing can collide, whatever the timing.
-     [a, e, inclination, node, periapsis (radians), body radius]. Periods follow a^1.5, 12 s for the innermost. */
-  const ORB = [
-    { o:[14.26, 0.021, 0.018, 1.32, 0.877], r:2.2, c:['#ffd2a6', '#e2502c', '#3a0d08'] },               // lava
-    { o:[39.59, 0.010, -0.077, 5.223, 4.526], r:3.0, c:['#c9fff2', '#1fb5a4', '#06302e'] },             // ocean
-    { o:[65.8, 0.010, 0.031, 3.703, 2.113], r:4.2, c:['#fff0cf', '#e0a15c', '#4a2410'], ring:7.5, bands:true },
-    { o:[50.11, 0.009, 0.827, 1.568, 3.153], r:2.6, c:['#eadcff', '#9460e6', '#220d48'] },              // tipped one way
-    { o:[30.46, 0.049, -0.95, 1.478, 3.252], r:2.0, c:['#e4ffd0', '#69c148', '#0f3310'], moon:2.6 },    // and the other
-    { o:[41.21, 0.570, 0.509, 5.022, 3.543], r:1.9, c:['#ffe0ee', '#f0619b', '#4a0c28'] },              // eccentric
-    { o:[37.27, 0.430, -0.392, 4.282, 0.865], r:1.7, c:['#e6f6ff', '#6fb8f2', '#0c2a52'] } ];
-  const EL = 22*DEG2, SE = Math.sin(EL), CE = Math.cos(EL);
-  /** a point on an orbit at true anomaly v, as [screen x, screen y, depth toward the viewer] in dial units */
-  function orbPt(o, v){
-    const [a, e, inc, node, argp] = o, r = a*(1 - e*e)/(1 + e*Math.cos(v)), x = r*Math.cos(v + argp), y = r*Math.sin(v + argp),
-      cn = Math.cos(node), sn = Math.sin(node), u = x*cn + y*sn, w0 = -x*sn + y*cn, z = w0*Math.sin(inc), w = w0*Math.cos(inc),
-      X = u*cn - w*sn, Y = u*sn + w*cn;
-    return [X, Y*SE - z*CE, Y*CE + z*SE];
-  }
-  function anomaly(e, M){ let E = M; for(let i = 0; i < 6; i++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); return 2*Math.atan2(Math.sqrt(1 + e)*Math.sin(E/2), Math.sqrt(1 - e)*Math.cos(E/2)); }
-  const SPARKS = Array.from({ length: 70 }, (_, i) => { const f = n => { const x = Math.sin(i*n)*43758.5453; return x - Math.floor(x); };
-    return [Math.sqrt(f(12.9898))*92, f(78.233)*Math.PI*2, 0.18 + f(39.425)*0.42, 0.25 + f(7.77)*0.6]; });
-  function orrery(){
-    Render.mark(30);
-    const A0 = g.globalAlpha, now = Date.now()/1000, TAU = Math.PI*2;
-    g.save(); g.translate(cx, cy); g.scale(k, k); g.globalAlpha = A0*A;
-    const orb = (x, y, r, stops) => { const q = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([p, c]) => q.addColorStop(p, c)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
-    // open space: a deep field that fades out at its edge, with faint far stars
-    orb(0, 0, 108, [[0, 'rgba(26,22,58,.96)'], [0.62, 'rgba(10,12,34,.93)'], [0.86, 'rgba(6,8,22,.8)'], [1, 'rgba(6,8,22,0)']]);
-    for(const [d, a, r, al] of SPARKS){ g.fillStyle = `rgba(225,232,255,${al})`; g.beginPath(); g.arc(d*Math.cos(a), d*Math.sin(a), r, 0, TAU); g.fill(); }
-    const list = ORB.map((b, i) => {
-      const [a, e] = b.o, P = 12*Math.pow(a/ORB[0].o[0], 1.5), M = ((now/P + i*0.37) % 1)*TAU, v = anomaly(e, M), p = orbPt(b.o, v);
-      // a fading wake over the last third of an orbit (no full orbit lines)
-      let prev = p; const trail = [];
-      for(let s = 1; s <= 28; s++){ const q = orbPt(b.o, anomaly(e, M - s/28*TAU*0.34)); trail.push([prev, q, 1 - s/29]); prev = q; }
-      return { b, p, trail };
-    });
-    const wake = front => { g.lineWidth = 0.45; g.lineCap = 'butt';
-      for(const { b, trail } of list) for(const [p, q, f] of trail){ if(((p[2] + q[2])/2 > 0) !== front) continue;
-        g.strokeStyle = b.c[1]; g.globalAlpha = A0*A*0.55*f; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
-      g.globalAlpha = A0*A; };
-    const body = ({ b, p }) => {
-      const [x, y, depth] = p, s = 1 + depth/260, r = b.r*1.25*s, len = Math.hypot(x, y, depth) || 1, lx = -x/len, ly = -y/len;
-      const ball = (bx, by, br, c) => { const q = g.createRadialGradient(bx + lx*br*0.6, by + ly*br*0.6, 0, bx, by, br*1.25);
-        q.addColorStop(0, depth > len*0.55 ? c[1] : c[0]); q.addColorStop(0.45, c[1]); q.addColorStop(1, c[2]); g.fillStyle = q; g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill(); };
-      const ring = (a0, a1) => { g.lineWidth = 1.5*s; g.strokeStyle = 'rgba(232,200,150,.75)'; g.beginPath(); g.ellipse(x, y, b.ring*s*0.9, b.ring*s*0.3, -0.3, a0, a1); g.stroke(); };
-      const moon = front => { const m = now*1.9, mz = Math.sin(m); if((mz > 0) !== front) return; ball(x + Math.cos(m)*b.moon*s*1.6, y + mz*b.moon*s*0.6, 0.85*s, ['#ffffff', '#b9bfd0', '#3a3f52']); };
-      if(b.ring) ring(Math.PI, TAU);
-      if(b.moon) moon(false);
-      ball(x, y, r, b.c);
-      if(b.bands){ g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(-0.3); g.fillStyle = 'rgba(120,56,30,.35)';
-        for(const [o, h] of [[-0.55, 0.18], [0, 0.26], [0.5, 0.14]]) g.fillRect(-r, o*r, r*2, h*r); g.restore(); }
-      if(b.ring) ring(0, Math.PI);
-      if(b.moon) moon(true);
-    };
-    const star = () => { const pulse = 1 + 0.035*Math.sin(now*1.7) + 0.02*Math.sin(now*3.1);
-      orb(0, 0, 24*pulse, [[0, 'rgba(255,244,230,.95)'], [0.22, 'rgba(255,190,220,.55)'], [0.5, 'rgba(150,120,255,.2)'], [1, 'rgba(90,140,255,0)']]);
-      orb(0, 0, 7.5, [[0, '#ffffff'], [0.6, '#fff3d8'], [1, '#ffc7a8']]); };
-    list.sort((u, v) => u.p[2] - v.p[2]);
-    wake(false); list.filter(o => o.p[2] <= 0).forEach(body); star(); wake(true); list.filter(o => o.p[2] > 0).forEach(body);
-    g.restore();
-  }
-  /** the Orrery's rim hands: light on the dark field */
-  function rimHand(a, r0, r1, w0, w1, color){
-    at(a); g.fillStyle = col(color, 0.28); g.beginPath(); g.moveTo(-(w0 + 1.2)*k, -(r0 - 1.2)*k); g.lineTo(0, -(r1 + 2)*k); g.lineTo((w0 + 1.2)*k, -(r0 - 1.2)*k); g.closePath(); g.fill();
-    g.fillStyle = col(color); g.beginPath(); g.moveTo(-w0*k, -r0*k); g.lineTo(-w1*k, -r1*k); g.lineTo(w1*k, -r1*k); g.lineTo(w0*k, -r0*k); g.closePath(); g.fill(); g.restore();
-  }
   // (5.92: hand shadows retired — a blurred shadow on every hand, every frame, is one of Safari's slow canvas paths)
   const shadowOff = ()=>{ g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = g.shadowOffsetY = 0; };
   function at(deg){ g.save(); g.translate(cx, cy); g.rotate(deg*DEG2); }
@@ -7817,13 +7749,6 @@ const ClockStyles = (()=>{
       // 9.14 (to-do 101): a gold coin circles the dial once a minute, centred on its edge (98); a smaller one is the hub
       second(a){ const t = ang(a); coin(cx + Math.cos(t)*98*k, cy + Math.sin(t)*98*k, 9.6, false); },
       cap(){ coin(cx, cy, 6.4, true); } },
-    { id:'orrery', name:'Orrery', note:'A faraway star and its worlds; hands at the rim', noDial:true,
-      markers(){ orrery(); for(let i = 0; i < 12; i++){ const t = ang(i*30), big = i % 3 === 0; g.fillStyle = col('#dfe6ff', big ? 0.95 : 0.6);
-        g.beginPath(); g.arc(cx + Math.cos(t)*93*k, cy + Math.sin(t)*93*k, (big ? 1.5 : 0.85)*k, 0, Math.PI*2); g.fill(); } },
-      hour(a){ rimHand(a, 75, 88, 4.2, 0.9, '#ffc93c'); },
-      minute(a){ rimHand(a, 75, 101, 1.5, 0.45, '#f4f7ff'); },
-      second(a){ for(let i = 8; i >= 0; i--){ const t = ang(a - i*2.2); g.fillStyle = col('#7fe3ff', i ? 0.45*(1 - i/9) : 1); g.beginPath(); g.arc(cx + Math.cos(t)*97*k, cy + Math.sin(t)*97*k, (i ? 1.3*(1 - i/11) : 1.9)*k, 0, Math.PI*2); g.fill(); } },
-      cap(){} },
     { id:'pebble', hidden:true, name:'Pebble', note:'Dots only, slim hands, orange second',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']); },   // 6.47: all twelve the same, the smaller size
       hour(a){ stick(a, 50, 0, 4.2, ['#ffffff','#1c1c1c']); }, minute(a){ stick(a, 78, 0, 2.6, ['#ffffff','#1c1c1c']); },
@@ -14190,7 +14115,7 @@ const Frost = (()=>{
 /* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
 const HAND_GEO = {
   radar:[[52,0,9],[77,0,6.6]], gradient:[[0,0,0],[0,0,0]],
-  orrery:[[0,0,0],[0,0,0]], meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
+  meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],

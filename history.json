@@ -6,10 +6,15 @@
 "summary": "",
 "builds": [
 {
+"build": "9.15",
+"items": [
+"The trial Orrery clock style has been taken out."
+]
+},
+{
 "build": "9.14",
 "items": [
-"Regent: a gold coin with a monarch's head now circles the dial as the second hand, and a smaller coin with a different monarch sits at the hub.",
-"A new clock style, Orrery: a faraway star and its planets in tilted and eccentric orbits, with short hands at the rim."
+"Regent: a gold coin with a monarch's head now circles the dial as the second hand, and a smaller coin with a different monarch sits at the hub."
 ]
 },
 {
