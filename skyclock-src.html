@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.54 · 2026-12-26';
+const BUILD = '9.55 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7453,7 +7453,7 @@ const ClockStyles = (()=>{
   /** 8.39: Deco's own numerals — thin, geometric, one even line: a round-topped 2, a flat-topped angular 3, a 6 and 9 of a
       ring and a straight stem, a 1 with a small flag. Drawn on a 6 × 10 grid (centre 0,0), u = one unit in pixels. */
   const DECO_GLYPH = {
-    '1': p => { p.moveTo(0.6, 5); p.lineTo(0.6, -5); p.lineTo(-1.6, -3.4); },
+    '1': p => { p.moveTo(0.6, 5.425); p.lineTo(0.6, -5); p.lineTo(-1.6, -3.4); },   /* 9.55: its flat end reaches the underside of the 2's base stroke (half the 0.85 line below 5) */
     '2': p => { p.arc(0, -2.6, 2.4, Math.PI, Math.PI*2.2); p.lineTo(-2.7, 5); p.lineTo(3, 5); },
     '3': p => { p.moveTo(-2.5, -5); p.lineTo(2.3, -5); p.lineTo(-0.76, -0.43); p.arc(0.2, 2.2, 2.8, -110*DEG2, 150*DEG2); },
     '6': p => { p.moveTo(1.9, -5); p.bezierCurveTo(-1.8, -4.2, -2.8, -0.6, -2.8, 2.2); p.moveTo(2.8, 2.2); p.arc(0, 2.2, 2.8, 0, Math.PI*2); },
