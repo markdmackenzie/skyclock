@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.47**
+- Location picker: the selected city’s 10-day forecast is back
+
 **9.46**
 - A hidden way to see the first run again without losing anything
 
