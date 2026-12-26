@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "9.61",
+"items": [
+"The Regent clock style is now called Forum",
+"Arc: the 24 marks now run inward from the inner circle"
+]
+},
+{
 "build": "9.60",
 "items": [
 "Rose Window and Spotlight: the watermark curves just outside the rim, from about 5:30 to 4:30",

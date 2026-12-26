@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.61**
+- The Regent clock style is now called Forum
+- Arc: the 24 marks now run inward from the inner circle
+
 **9.60**
 - Rose Window and Spotlight: the watermark curves just outside the rim, from about 5:30 to 4:30
 - Nixie and Odometer: the watermark shows below the tubes and drums
