@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-25
 
+**9.18**
+- Trial styles: Nixie now glows blue, with the unlit digits visible inside glass tubes
+- New trial style: Porcelain, a white enamel dial with blued steel hands
+- Compass, Beacon and Headline removed
+
 **9.17**
 - Trial clock styles, second round: Compass, Nixie and Rose Window are reworked; Beacon, Headline and Spotlight are new; Ensō, Skeleton and Words are gone.
 

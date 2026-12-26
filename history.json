@@ -6,6 +6,14 @@
 "summary": "",
 "builds": [
 {
+"build": "9.18",
+"items": [
+"Trial styles: Nixie now glows blue, with the unlit digits visible inside glass tubes",
+"New trial style: Porcelain, a white enamel dial with blued steel hands",
+"Compass, Beacon and Headline removed"
+]
+},
+{
 "build": "9.17",
 "items": [
 "Trial clock styles, second round: Compass, Nixie and Rose Window are reworked; Beacon, Headline and Spotlight are new; Ensō, Skeleton and Words are gone."
