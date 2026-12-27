@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.83**
+- Essential: faint hour marks around the dial, as on Arc
+
 **9.82**
 - Clock style picker: the style count and View all are now a larger row of their own
 
