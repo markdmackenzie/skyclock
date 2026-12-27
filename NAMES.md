@@ -15,6 +15,16 @@ A beautiful clock with a window into the live sky (splash card: "A beautiful clo
 ## Suggested by Claude, unchecked
 Skydial, Skypane, Skyface, Under This Sky, Skyframe, Window Sky, The Sky Window, Skyloom, Zenithal, Sunpane Clock, Oversky.
 
+## Suggested by Claude, Dec 27 (second round, unchecked)
+- Window words: Oriel (a bay window that juts out), Casement, Lucarne (a small roof window), Clerestory
+- Old word for the sky: Welkin (note: used in the game Genshin Impact, "Welkin Moon")
+- Plain or coined: Skysill, Overhead Clock, Open Sky Clock, Sky Now, Hour and Sky
+- Shape to consider: short name plus subtitle, e.g. "Oriel: Live Sky Clock"
+- Earlier list: Zenithal sits close to Zenith, a watch brand; check carefully before liking it
+
+## Shortlist
+None yet.
+
 ## Checks so far
 - **Sky Clock** (current working name): he has three apps by that name on his phone. App Store names must be unique.
 - **Skylight Clock:** he found no App Store app by that name. But Glimpse LLC (Skylight calendars and frames) holds a registered SKYLIGHT trademark (no. 6039920, listing covers digital photo frames that show a calendar) and also sells a kids' alarm clock and an app. Tried in build 9.87, undone in 9.88. Would need an attorney's opinion.
