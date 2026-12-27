@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.73**
+- Corner rounding follows one rule: cards and dialogs, pop-up menus, buttons, and the pieces inside a control each have one size
+
 **9.72**
 - The Repeat and Favorites titles are gold, like the other dialogs
 
