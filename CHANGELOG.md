@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.68**
+- The time-lapse number menu matches the units menu: same foot, spacing and text, ten numbers showing, fading at the top and bottom
+
 **9.67**
 - The pop-up menus share one look: frosted box, light spaced text, taller rounded rows and a gold current choice
 

@@ -868,11 +868,16 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 .pWheel{position:fixed;z-index:60;font-family:Oswald,sans-serif}   /* 7.56 */
 .pWheel.inl{position:relative;z-index:auto;flex:none}   /* 7.57: inline (the date picker's year) */
 .spd .spN.wOpen{visibility:hidden}
+.pWheel.pMenu{background:rgba(12,18,28,0.9);border-color:rgba(255,255,255,0.14);box-shadow:0 6px 28px rgba(0,0,0,0.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:300;letter-spacing:.04em;font-size:15px}   /* 9.68 */
+html.lt .pWheel.pMenu{font-size:21px}
 .pWheel .wBand{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);border-radius:8px;background:rgba(255,201,60,0.12);border:1px solid rgba(255,201,60,0.35)}
 .pWheel .wIt{position:absolute;left:0;right:0;text-align:center;font-weight:300;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none;will-change:transform}
 .pWheel::before,.pWheel::after{content:'';position:absolute;left:0;right:0;height:30%;z-index:1;pointer-events:none}
 .pWheel::before{top:0;background:linear-gradient(rgba(16,22,34,0.95),rgba(16,22,34,0))}
 .pWheel::after{bottom:0;background:linear-gradient(rgba(16,22,34,0),rgba(16,22,34,0.95))}
+.pWheel.pMenu::before,.pWheel.pMenu::after{height:84px;max-height:30%}
+.pWheel.pMenu::before{background:linear-gradient(rgba(12,18,28,0.95),rgba(12,18,28,0))}
+.pWheel.pMenu::after{background:linear-gradient(rgba(12,18,28,0),rgba(12,18,28,0.95))}
 #apAP{width:2.4em;text-align:left;font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
 #alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:rgba(255,255,255,0.92);padding:2px 4px;margin-left:8px;border:none !important;vertical-align:baseline;line-height:1.3}   /* 5.53: no frame — still tappable */
@@ -1296,7 +1301,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.67 · 2026-12-26';
+const BUILD = '9.68 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8870,13 +8875,14 @@ const NumWheel = (()=>{
     const el = document.createElement('div'); el.className = 'pWheel' + (o.inline ? ' inl open' : ''); el.setAttribute('role', 'listbox');
     el.innerHTML = '<div class="wBand"></div>'; const its = [];
     for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; el.appendChild(d); its.push(d); }
-    el.style.height = WI*WN + 'px'; el.querySelector('.wBand').style.height = (WI - 4) + 'px';
+    const pad = o.pad || 0, H0 = WI*WN + 2*pad + (o.midRow != null ? 2 : 0), midRow = o.midRow != null ? o.midRow : (WN - 1)/2, MID = pad + (midRow + 0.5)*WI;   // 9.68
+    el.style.height = H0 + 'px'; const band = el.querySelector('.wBand'); band.style.height = (WI - (o.flat ? 2 : 4)) + 'px'; if(o.midRow != null) band.style.top = MID + 'px';
     const W = { items: o.items, pos: Math.max(0, o.items.indexOf(o.cur)), last: o.cur, anim: 0 }; let wd = null;
     const clampP = p => loop ? p : Math.max(0, Math.min(W.items.length - 1, p));
-    function draw(){ const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
-      its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
+    function draw(){ const n = W.items.length, base = Math.floor(W.pos) - Math.floor(midRow) - 1;
+      its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = o.flat ? 1 : Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
         d.textContent = loop || (k >= 0 && k < n) ? String(W.items[mod(k, n)]) : '';
-        d.style.transform = `translateY(calc(${H/2 + off*WI - WI/2}px - ${NUDGE}em)) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
+        d.style.transform = `translateY(calc(${MID + off*WI - WI/2}px - ${NUDGE}em)) scale(${o.flat ? 1 : 1 - Math.min(1, Math.abs(off))*0.12})`;
         d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; }); }
     function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); o.onChange(v); } }
     function settle(to, ms){ to = clampP(to); cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
@@ -8889,7 +8895,7 @@ const NumWheel = (()=>{
       if(wd.moved){ const p = wd.p0 - dy/WI; W.pos = loop ? p : Math.max(-0.4, Math.min(W.items.length - 0.6, p)); draw(); apply(); }
       wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
     const up = e => { if(!wd || e.pointerId !== wd.id) return; const d = wd; wd = null; e.preventDefault(); e.stopPropagation();
-      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI);
+      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + 1 + MID))/WI);
         if(off === 0){ if(o.onCentre) o.onCentre(); } else settle(Math.round(W.pos) + off); return; }
       const now = performance.now(), hl = d.hist[d.hist.length - 1], h0 = d.hist.find(([t]) => hl[0] - t < 150) || hl;
       const dt = hl[0] - h0[0], v = dt > 8 && now - hl[0] < 120 ? (hl[1] - h0[1])/dt : 0;
@@ -8920,16 +8926,20 @@ const PopWheel = (()=>{
   let cur = null, outside = false;
   function open(btn, items, v, onChange, opts = {}){
     if(cur && cur.btn === btn){ close(); return; } close();
-    const r = btn.getBoundingClientRect(), w = MINW, H = WI*WN;   // 7.60: one width everywhere
-    const wh = NumWheel.make({ items, cur: v, onChange, rowH: WI, rows: WN, loop: opts.loop, onCentre: close });
-    const el = wh.el; el.style.fontSize = FONT + 'px'; el.style.width = w + 'px';
+    const r = btn.getBoundingClientRect(), w = MINW;   // 7.60: one width everywhere
+    // 9.68: opts.menu — the wheel as a pop-up menu (the time-lapse number): the value menus' rows (42 px apart) and text, up to
+    // ten showing (fewer on a short screen), its foot where their foot is, 6 px above the button
+    const M = !!opts.menu, rowH = M ? 42 : WI, pad = M ? 3 : 0;   // (the box is border-box)
+    const rows = M ? Math.max(3, Math.min(10, Math.floor((r.top - 6 - 6 - 2 - 2*pad)/rowH))) : WN, H = rowH*rows + 2*pad + (M ? 2 : 0);
+    const wh = NumWheel.make({ items, cur: v, onChange, rowH, rows, pad, midRow: M ? Math.floor(rows/2) : null, flat: M, loop: opts.loop, onCentre: close });
+    const el = wh.el; if(M) el.classList.add('pMenu'); el.style.fontSize = M ? '' : FONT + 'px'; el.style.width = w + 'px';
     el.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width/2 - w/2)) + 'px';
     // 7.97: never into the iPhone's bottom edge (a swipe there opens the app switcher), and no lower than opts.bottom
     // when given (the time-lapse speed: the bottom of its controls panel)
     let sb = 0; try{ sb = readSafe().b || 0; }catch(_){}
     const maxTop = Math.min(innerHeight - H - 6 - sb, opts.bottom != null ? opts.bottom - H : Infinity);
-    el.style.top = Math.max(6, Math.min(maxTop, r.top + r.height/2 - H/2)) + 'px';
-    document.body.appendChild(el); el.classList.add('open'); btn.classList.add('wOpen'); cur = { btn, wh, onClose: opts.onClose };
+    el.style.top = (M ? Math.max(6, r.top - 6 - H) : Math.max(6, Math.min(maxTop, r.top + r.height/2 - H/2))) + 'px';
+    document.body.appendChild(el); el.classList.add('open'); if(!M) btn.classList.add('wOpen'); cur = { btn, wh, onClose: opts.onClose };
     if(!outside){ outside = true;
       document.addEventListener('pointerdown', e => { if(cur && !cur.wh.el.contains(e.target) && !cur.btn.contains(e.target)) close(); }, true);
       Esc.on(()=> cur && cur.wh.el, ()=> !!cur, close); } }
@@ -9014,8 +9024,7 @@ const SpeedCtl = (()=>{
       fadeDots(g, w, h, -turn*w/2);   // 8.59 (to-do 47): the dots travel with the finger
     }
     const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
-    nB.addEventListener('click', ()=>{ const box = nB.closest('.tc') || nB.closest('.tbUI');   // 7.97: bottom-aligned with its controls panel
-      PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u), { bottom: box ? box.getBoundingClientRect().bottom : null }); });   // 7.56: the alarm's wheel
+    nB.addEventListener('click', ()=> PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u), { menu: true }));   // 9.68: a menu to match the units'
     uB.addEventListener('click', ()=> openMenu(uB, units.map(([x]) => [x + 's', x]), u, v => set(Math.max(1, n), v)));
     // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
     const PX = 7; let drag = null, coast = null;
