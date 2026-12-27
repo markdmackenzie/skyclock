@@ -12,6 +12,9 @@ Reactions (Dec 27): avoid the word "window" (too techy, sounds like Microsoft Wi
 ## Front runner (Dec 27): Hour and Sky
 He searched the App Store and found nothing even close. Not yet cleared for trademarks. Not final; rename nothing.
 
+- Subtitle he chose (Dec 27): **Beautiful clocks & live skies** (29 of 30 characters)
+- Waiting on him: trademark check at tmsearch.uspto.gov, Field tag and Search builder: `CM:"hour and sky"`, then `CM:hour AND CM:sky`; look for live marks in classes 009, 042, 014
+
 ## His list
 - Hour and Sky (likes it, Dec 27)
 - Oriel / Oriel Clock (likes the direction, Dec 27; doubts people will know the word)
