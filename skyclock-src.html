@@ -229,6 +229,8 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpFavAdd:disabled{cursor:default;background:transparent}
 #lpFavAdd:disabled i,#lpFavAdd:disabled b{color:rgba(255,255,255,0.45)}
 #lpFavs.edit #lpFavAdd{display:none}
+#lpFavList:empty{display:none}
+#lpFavAdd:has(+ #lpFavList:empty){border-bottom:none}
 #lpFavList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 #lpFavs.edit #lpFavList{touch-action:none}
 .lpFav{display:flex;align-items:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1331,7 +1333,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.89 · 2026-12-27';
+const BUILD = '9.90 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7088,7 +7090,7 @@ const LocPicker = (()=>{
       const a = all();
       box.classList.toggle('edit', edit && a.length > 0);
       addRow();
-      if(!a.length){ edit = false; list.innerHTML = '<div class="lpResNote">No favorites yet.</div>'; return; }
+      if(!a.length){ edit = false; list.innerHTML = ''; return; }   // 9.90: the add row says it all
       list.innerHTML = a.map((c, i) => {
         const sub = escHTML([c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '));   // 5.85: escaped
         return `<div class="lpRes lpFav${i === dragI ? ' drag' : ''}" data-i="${i}"><div class="lpFavGrip"></div>`
