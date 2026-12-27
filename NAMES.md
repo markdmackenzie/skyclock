@@ -34,8 +34,15 @@ Sky Window Clock, Window on the Sky, Look Up Clock, Skyhung Clock, Roofsky.
 ## Suggested by Claude, Dec 27 (no "window", unchecked)
 Skyhours, Open Sky Clock, The Sky Above, Clock and Sky, Overhead, Atrium Clock, Sunroof Clock, Aloft Clock, Hung in the Sky.
 
-## Shortlist
-None yet.
+## Suggested by Claude, Dec 27 (riffs on "a clock with a view of the open sky", unchecked)
+Clock With a View, Open Air Clock, Rooftop Clock, Courtyard Clock, Clock Under Open Sky.
+
+## Liked so far (not yet a confirmed shortlist, unchecked)
+- Hour and Sky
+- Clock and Sky
+- Open Sky Clock ("interesting")
+- Skylight Clock (trademark concern below)
+- Direction only: Atrium Clock (a clock with a view of the open sky; he dislikes the word "atrium")
 
 ## Checks so far
 - **Sky Clock** (current working name): he has three apps by that name on his phone. App Store names must be unique.
