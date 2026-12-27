@@ -7,6 +7,8 @@ A beautiful clock with a window into the live sky (splash card: "A beautiful clo
 
 His picture of it (Dec 27): a clock hung in a skylight, with the live sky behind it. He wants a name that tells that story.
 
+Reactions (Dec 27): avoid the word "window" (too techy, sounds like Microsoft Windows, doesn't roll off the tongue). Likes Hour and Sky. Still likes Skylight Clock.
+
 ## His list
 - Hour and Sky (likes it, Dec 27)
 - Oriel / Oriel Clock (likes the direction, Dec 27; doubts people will know the word)
@@ -28,6 +30,9 @@ Skydial, Skypane, Skyface, Under This Sky, Skyframe, Window Sky, The Sky Window,
 
 ## Suggested by Claude, Dec 27 (the skylight story, unchecked)
 Sky Window Clock, Window on the Sky, Look Up Clock, Skyhung Clock, Roofsky.
+
+## Suggested by Claude, Dec 27 (no "window", unchecked)
+Skyhours, Open Sky Clock, The Sky Above, Clock and Sky, Overhead, Atrium Clock, Sunroof Clock, Aloft Clock, Hung in the Sky.
 
 ## Shortlist
 None yet.
