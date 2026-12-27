@@ -216,7 +216,7 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpFavs{position:absolute;z-index:4;display:none;background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden}
 #lpFavs.open{display:block}
 #lpFavHead{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 6px 0 10px;border-bottom:1px solid rgba(255,255,255,0.08);
-  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.6)}
+  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:#ffc93c}
 #lpFavDone{display:none;height:24px;padding:0 10px;border-radius:6px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.04em;
   color:#fff;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25)}
 #lpFavs.edit #lpFavDone{display:block}
@@ -941,7 +941,7 @@ body.landscape #alarmPage.repOpen #apCal{left:50%;padding:6px 8px;background:#10
 body.landscape #alarmPage.repOpen #apBox:has(#apCal.open) .rpHead span{visibility:hidden}
 body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 .rpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.rpHead span{font-size:13px;letter-spacing:.3em;color:rgba(255,255,255,0.6)}
+.rpHead span{font-size:13px;letter-spacing:.35em;color:#ffc93c}   /* 9.72: a dialog title, gold like the others */
 #alarmPage .rpHead button{height:32px;padding:0 12px;border-radius:8px;font-size:15px;color:#fff}
 #alarmPage #rpDone{background:#ffc93c;border-color:#ffc93c;color:#111}
 .rpTabs{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:12px}
@@ -1302,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.71 · 2026-12-26';
+const BUILD = '9.72 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;

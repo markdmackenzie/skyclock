@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.72**
+- The Repeat and Favorites titles are gold, like the other dialogs
+
 **9.71**
 - The About page title matches the other pages: gold and centered
 
