@@ -40,7 +40,7 @@ json.dump({'about': about, 'days': out}, open(os.path.join(ROOT, 'history.json')
 recent = [{'build': b, 'items': items} for _, b, items in entries[:40]]
 json.dump(recent, open(os.path.join(ROOT, 'tools', 'recent.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # the same list as a readable document
-md = ['# Skylight Clock — change log', '', 'Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.', '']
+md = ['# Sky Clock — change log', '', 'Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.', '']
 for d in out:
     md += [f"## {d['date']}", ''] + ([f"*{d['summary']}*", ''] if d['summary'] else [])
     for b in d['builds']:

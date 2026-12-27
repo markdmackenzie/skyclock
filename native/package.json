@@ -2,7 +2,7 @@
   "name": "skyclock-native",
   "version": "1.0.0",
   "private": true,
-  "description": "Skylight Clock as an iOS app (Capacitor). The app is the same index.html as the website.",
+  "description": "Sky Clock as an iOS app (Capacitor). The app is the same index.html as the website.",
   "scripts": {
     "web": "node copy-web.js",
     "sync": "node copy-web.js && npx cap sync ios",

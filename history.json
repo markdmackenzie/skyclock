@@ -6,12 +6,6 @@
 "summary": "",
 "builds": [
 {
-"build": "9.87",
-"items": [
-"New name: Skylight Clock"
-]
-},
-{
 "build": "9.86",
 "items": [
 "Aurora: hour and minute hands twice as wide"

@@ -1,47 +1,10 @@
 [
-  {
-    "build": "9.87",
-    "items": [
-      "New name: Skylight Clock"
-    ]
-  },
-  {
-    "build": "9.86",
-    "items": [
-      "Aurora: hour and minute hands twice as wide"
-    ]
-  },
-  {
-    "build": "9.85",
-    "items": [
-      "ISS tracker: opens on the hand tab, now first, with the station centered",
-      "Location and ISS passes: the city name is gold, in the same type as the time"
-    ]
-  },
-  {
-    "build": "9.84",
-    "items": [
-      "Trackers: during a time-lapse, Show clock fades out with the other controls"
-    ]
-  },
-  {
-    "build": "9.83",
-    "items": [
-      "Essential: faint hour marks around the dial, as on Arc"
-    ]
-  },
-  {
-    "build": "9.82",
-    "items": [
-      "Clock style picker: the style count and View all are now a larger row of their own"
-    ]
-  },
-  {
-    "build": "9.81",
-    "items": [
-      "Arc: 12 hour marks instead of 24"
-    ]
-  },
+  {"build": "9.86", "items": ["Aurora: hour and minute hands twice as wide"]},
+  {"build": "9.85", "items": ["ISS tracker: opens on the hand tab, now first, with the station centered", "Location and ISS passes: the city name is gold, in the same type as the time"]},
+  {"build": "9.84", "items": ["Trackers: during a time-lapse, Show clock fades out with the other controls"]},
+  {"build": "9.83", "items": ["Essential: faint hour marks around the dial, as on Arc"]},
+  {"build": "9.82", "items": ["Clock style picker: the style count and View all are now a larger row of their own"]},
+  {"build": "9.81", "items": ["Arc: 12 hour marks instead of 24"]},
   {
     "build": "9.80",
     "items": [

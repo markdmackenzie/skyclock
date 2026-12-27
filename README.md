@@ -1,4 +1,4 @@
-# Skylight Clock
+# Sky Clock
 
 A living-sky clock: the real sky for your place and time (sun, moon, planets, stars, weather) behind a choice of 22 clock faces, with alarms. One self-contained web page.
 
@@ -47,7 +47,7 @@ Add `?bench` to the address (or Settings → Test bench) for time, place and wea
 
 ## iPhone status bar (6.55)
 
-Skylight Clock no longer uses `apple-mobile-web-app-status-bar-style: black-translucent`. Since iOS 26.1, Home Screen web apps
+Sky Clock no longer uses `apple-mobile-web-app-status-bar-style: black-translucent`. Since iOS 26.1, Home Screen web apps
 drawn under the status bar get a grey scrim from iOS that no page code can remove (WebKit bug 317153; Apple has
 deprecated the key). The status bar is now solid. WebKit colours it from a fixed bar at the top edge (it does not read
 `theme-color` there), so 6.56 adds `#sbTint`: an 11px full-width fixed strip that declares a background colour but paints

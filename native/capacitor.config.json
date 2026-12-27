@@ -1,6 +1,6 @@
 {
-  "appId": "com.markmackenzie.skylightclock",
-  "appName": "Skylight Clock",
+  "appId": "com.markmackenzie.skyclock",
+  "appName": "Sky Clock",
   "webDir": "www",
   "backgroundColor": "#050a18",
   "ios": {
