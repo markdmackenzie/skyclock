@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.75**
+- The ecliptic is fainter at night, and its name sits low on the left side of the line
+
 **9.74**
 - The ecliptic: whenever the sky names are showing, a faint dotted curve with its name running along it
 

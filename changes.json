@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.75",
+    "items": [
+      "The ecliptic is fainter at night, and its name sits low on the left side of the line"
+    ]
+  },
+  {
     "build": "9.74",
     "items": [
       "The ecliptic: whenever the sky names are showing, a faint dotted curve with its name running along it"

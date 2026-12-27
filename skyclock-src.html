@@ -1302,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.74 · 2026-12-26';
+const BUILD = '9.75 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3391,11 +3391,11 @@ function fitLabel(x, y, w, h){
    on screen and overlaps nothing already placed. Planet labels that find no
    free spot are still shown (nudged on screen); star names are dropped.      */
 /* ── 9.74: THE ECLIPTIC — whenever the sky's names show, a faint dotted curve where the Sun, Moon and planets travel, with
-   its name set small, widely spaced and turned to run along it. The name takes the roomiest (and steepest) stretch there
-   is when the names come up, and stays at that point of the sky until something gets in its way. */
+   its name set small, widely spaced and turned to run along it. 9.75: the name reads upward on the outer side of the left
+   (eastern) leg, as low as it fits while keeping clear of the little globe and every other name. The dots are fainter and
+   farther apart at night. */
 const Ecliptic = (()=>{
-  const WORD = 'ECLIPTIC', GAP = 7;   // px between dots
-  let anchor = null;                  // ecliptic longitude at the middle of the word
+  const WORD = 'ECLIPTIC';
   function runs(st){                  // the parts above the horizon, as screen polylines [x, y, longitude, length so far]
     const d = Sky.dayNum(st.now), out = []; let run = null;
     const SET = -0.57, sky = l => { const eq = Sky.eclToEq(l % 360, 0, d); return Sky.altAz(eq.ra, eq.dec, st.now, st.loc.lat, st.loc.lon); };
@@ -3425,56 +3425,51 @@ const Ecliptic = (()=>{
     return { x:a[0] + (b[0] - a[0])*k, y:a[1] + (b[1] - a[1])*k, ang:Math.atan2(b[1] - a[1], b[0] - a[0]), lon:a[2] + (b[2] - a[2])*k };
   }
   const gapTo = (x, y, o) => Math.hypot(Math.max(o.x - x, 0, x - o.x - o.w), Math.max(o.y - y, 0, y - o.y - o.h));
-  /** the word laid from length s0: its letters and how good the spot is, or null if it doesn't fit there */
-  function lay(run, s0, len, widths, sp, size, placed){
+  /** the word laid from length s0, reading upward, to the left of the line: its letters, or null if it doesn't fit there */
+  function lay(run, s0, len, widths, sp, size, placed, offClock){
     if(s0 < 0 || s0 + len > run[run.length - 1][3]) return null;
-    const a = at(run, s0), b = at(run, s0 + len), dx = b.x - a.x, dy = b.y - a.y;
-    const back = Math.abs(dx) < Math.abs(dy)*0.15 ? dy > 0 : dx < 0;   // read left to right; straight up and down, bottom to top
-    const sf = L.stageSafe || { t:0 }, off = size*0.95, out = [];
-    let u = 0, room = 60, steep = 0, first = null, bend = 0;
+    const a = at(run, s0), b = at(run, s0 + len), back = b.y > a.y;   // (reading up, "above" the letters is to the left)
+    const sf = L.stageSafe || { t:0, l:0 }, off = size*0.95, out = [];
+    let u = 0, first = null;
     for(let i = 0; i < widths.length; i++){
       const c = at(run, back ? s0 + len - u - widths[i]/2 : s0 + u + widths[i]/2);
-      const ang = back ? c.ang + Math.PI : c.ang, x = c.x + Math.sin(ang)*off, y = c.y - Math.cos(ang)*off;   // just above the line
-      if(x < 8 || x > L.w - 8 || y < (sf.t || 0) + 10 || y > L.horizonY - 10) return null;
-      for(const o of placed){ const g = gapTo(x, y, o) - size*0.6; if(g < room) room = g; if(room < 4) return null; }
-      if(L.R) { const g = Math.hypot(x - L.cx, y - L.cy) - L.R*1.04; if(g < room) room = g; }   // off the clock if it can be
-      if(first == null) first = ang; else bend = Math.max(bend, Math.abs(Math.atan2(Math.sin(ang - first), Math.cos(ang - first))));
-      steep += Math.abs(Math.sin(ang))/widths.length;
+      const ang = back ? c.ang + Math.PI : c.ang, x = c.x + Math.sin(ang)*off, y = c.y - Math.cos(ang)*off;
+      if(Math.sin(ang) > -0.5) return null;                           // steep stretches only, climbing
+      if(x < (sf.l || 0) + size*0.7 || x > L.w/2 || y < (sf.t || 0) + 10 || y > L.horizonY - 6) return null;
+      // the little globe's place and the city name (hard) get a wider berth, whether or not the globe is showing
+      for(const o of placed) if(gapTo(x, y, o) < size*0.6 + (o.hard ? 12 : 4)) return null;
+      if(offClock && L.R && Math.hypot(x - L.cx, y - L.cy) < L.R*1.04) return null;
+      if(first == null) first = ang; else if(Math.abs(Math.atan2(Math.sin(ang - first), Math.cos(ang - first))) > 0.6) return null;
       out.push({ x, y, ang }); u += widths[i] + sp;
     }
-    if(bend > 0.9) return null;
-    return { letters:out, score: Math.min(room, 40) + 30*steep - 10*bend - (room < 0 ? 100 : 0), mid: at(run, s0 + len/2).lon };
+    return out;
   }
   return {
-    reset(){ anchor = null; },
     draw(ctx, placed, drawn){
       const st = State; if(!st.loc || !st.sun) return;
       const all = runs(st); if(!all.length) return;
-      // the dots, evenly spaced on screen, broken wherever a body or a name is
-      ctx.fillStyle = Ink.w('rgba(255,255,255,0.34)');
-      for(const run of all) for(let u = 0, end = run[run.length - 1][3]; u <= end; u += GAP){
+      // the dots, evenly spaced on screen, broken wherever a body or a name is; 9.75: at night fainter and farther apart
+      const night = skyDarkness(st.sun.alt), gap = 7 + 5*night;
+      ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.34 - 0.15*night).toFixed(3)})`);
+      for(const run of all) for(let u = 0, end = run[run.length - 1][3]; u <= end; u += gap){
         const c = at(run, u); if(c.x < 0 || c.x > L.w || c.y > L.horizonY - 2) continue;
         if(placed.some(o => c.x > o.x - 3 && c.x < o.x + o.w + 3 && c.y > o.y - 3 && c.y < o.y + o.h + 3)) continue;
-        ctx.beginPath(); ctx.arc(c.x, c.y, 0.8, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(c.x, c.y, 0.8 - 0.1*night, 0, Math.PI*2); ctx.fill();
       }
       const size = Math.round(8*bodyScale()*TextSize.canvas()), sp = size*0.6;
       ctx.save(); ctx.font = `300 ${size}px Oswald, sans-serif`; ctx.textAlign = 'center';
       const widths = [...WORD].map(ch => ctx.measureText(ch).width), len = widths.reduce((a, w) => a + w, 0) + sp*(widths.length - 1);
-      let best = null;
-      if(anchor != null) for(const run of all){          // where it was, if it still fits there
-        const p = run.find(q => Math.abs(q[2] - anchor) <= 0.75); if(!p) continue;
-        const i = run.indexOf(p), q = run[Math.min(run.length - 1, i + 1)], k = Math.max(0, Math.min(1, (anchor - p[2])/((q[2] - p[2]) || 1)));
-        const r = lay(run, p[3] + (q[3] - p[3])*k - len/2, len, widths, sp, size, placed);
-        if(r && r.score > -40){ best = r; break; }
-      }
-      if(!best){
-        for(const run of all) for(let u = 0, end = run[run.length - 1][3] - len; u <= end; u += 6){
-          const r = lay(run, u, len, widths, sp, size, placed); if(r && (!best || r.score > best.score)) best = r; }
-        anchor = best ? best.mid : null;
+      let best = null, low = -1e9;
+      for(const offClock of [true, false]){               // the lowest fit on the left, clear of the clock if it can be
+        for(const run of all) for(let u = 0, end = run[run.length - 1][3] - len; u <= end; u += 2){
+          const r = lay(run, u, len, widths, sp, size, placed, offClock);
+          if(r && r[0].y > low){ low = r[0].y; best = r; }
+        }
+        if(best) break;
       }
       if(best){
-        ctx.fillStyle = Ink.w('rgba(255,255,255,0.55)');
-        best.letters.forEach((c, i) => {
+        ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.55 - 0.13*night).toFixed(3)})`);
+        best.forEach((c, i) => {
           ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.ang); ctx.fillText(WORD[i], 0, 0); ctx.restore();
           drawn.push({ x:c.x - size/2, y:c.y - size/2, w:size, h:size });   // the watermark keeps clear of it too
         });
@@ -3504,7 +3499,7 @@ const LabelLayer = (()=>{
     add(l){ queue.push(l); },
     draw(){
       hitBoxes = []; drawn = [];
-      const fade = labelFade(); if(fade <= 0){ Ecliptic.reset(); return; }
+      const fade = labelFade(); if(fade <= 0) return;
       const ctx = Ink.g;                                      // 4.63: label text is ink (coloured by the sky behind it)
       ctx.save(); ctx.globalAlpha = fade*NightDim.sky; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       // 5.84: the bodies themselves are in the way too: no label is drawn over another planet, the moon, the sun or a named star
