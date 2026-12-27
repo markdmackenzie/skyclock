@@ -42,6 +42,8 @@ Clock With a View, Open Air Clock, Rooftop Clock, Courtyard Clock, Clock Under O
 - Clock and Sky
 - Open Sky Clock ("interesting")
 - Skylight Clock (trademark concern below)
+- Clock With a View (added by him, Dec 27)
+- Cool, but not a finalist: Courtyard Clock
 - Direction only: Atrium Clock (a clock with a view of the open sky; he dislikes the word "atrium")
 
 ## Checks so far
@@ -51,3 +53,6 @@ Clock With a View, Open Air Clock, Rooftop Clock, Courtyard Clock, Clock Under O
 
 ## Checking a finalist
 App Store search, USPTO trademark search (same word and close spellings, software and clock classes), general web search, domain if he wants one. Say plainly that this is not legal advice. He prefers to have a shortlist checked together.
+
+## Suggested by Claude, Dec 27 (courtyard riffs, unchecked)
+Terrace Clock, Veranda Clock, Porch Clock, Cloister Clock, Garden Sky Clock, Clock in the Clouds, Sun and Moon Clock, Clock in the Open.
