@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.69",
+    "items": [
+      "The time-lapse number menu works like the units menu: solid gold on the chosen number, and a tap picks a number and closes; drag to spin the list"
+    ]
+  },
+  {
     "build": "9.68",
     "items": [
       "The time-lapse number menu matches the units menu: same foot, spacing and text, ten numbers showing, fading at the top and bottom"
