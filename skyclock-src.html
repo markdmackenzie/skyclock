@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.60 · 2026-12-26';
+const BUILD = '9.64 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4251,15 +4251,18 @@ const Wx = (()=>{
   }
 })();
 
-/** 8.43: at twilight only, a small dark plate behind the corner text (place + temperature, and the alarm times), like the plate behind the
-    digital time on Sundial/Essential. It fades in and out with the sky's twilight colors (the sun between about −10° and +10°). */
-const TwBox = {
-  amt(st){ const a = st && st.sun ? st.sun.alt : 90; return sstep(-10, -2, a)*(1 - sstep(2, 10, a)); },
-  draw(c, x, y, w, h, a, s){ if(a < 0.01) return; const r = 6*s; c.save(); c.globalAlpha = a;
-    c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h);
-    c.fillStyle = 'rgba(255,255,255,0.14)'; c.fill();   // (as the plate behind the digital time: a light veil, an edge in the ink's own tone)
-    let dk = 0; try{ dk = Ink.toneAt(x + w/2, y + h/2); }catch(_){}
-    c.strokeStyle = dk > 0.5 ? 'rgba(26,26,26,0.55)' : 'rgba(255,255,255,0.45)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+/** 9.64: one glass plate for the digital time (Sundial, Essential), the place and temperature, and the alarm times. It follows
+    the sky right behind it: a white veil with dark words on a light sky, a light dark tint with cream words on a dim one (a white
+    veil left cream words too faint on dusky mauve). draw() returns the color for the words. */
+const Plate = {
+  draw(c, x, y, w, h, a, r){
+    let dk = false; try{ dk = Ink.toneAt(x + w/2, y + h/2) > 0.5; }catch(_){}
+    if(a >= 0.01){ c.save(); c.globalAlpha = a;
+      c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h);
+      c.fillStyle = dk ? 'rgba(255,255,255,0.14)' : 'rgba(10,12,24,0.28)'; c.fill();
+      c.strokeStyle = dk ? 'rgba(26,26,26,0.55)' : 'rgba(255,255,255,0.45)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+    return dk ? '#151515' : '#f4f1ea';
+  }
 };
 const LocGadget = (()=>{
   const WX_EVERY = 15*60000, WX_RETRY = 60000;
@@ -4344,9 +4347,9 @@ const LocGadget = (()=>{
       flagEl.style.cssText = 'position:fixed;z-index:3;pointer-events:none;display:none';
       document.body.appendChild(flagEl);
     }
-    if(flagEl.getAttribute('src') !== fi.overlay) flagEl.src = fi.overlay;
+    if(flagEl.getAttribute('src') !== fi.overlay){ flagEl.onload = ()=> Render.kick(); flagEl.src = fi.overlay; }
     const r = canvas.getBoundingClientRect();
-    Object.assign(flagEl.style, { display:'block', left:(r.left + x) + 'px', top:(r.top + y) + 'px', width:w + 'px', height:h + 'px', opacity:String(alpha) });
+    Object.assign(flagEl.style, { display: flagEl.complete && flagEl.naturalWidth ? 'block' : 'none', left:(r.left + x) + 'px', top:(r.top + y) + 'px', width:w + 'px', height:h + 'px', opacity:String(alpha) });
     flagShown = true;
   }
   return {
@@ -4392,7 +4395,7 @@ const LocGadget = (()=>{
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
       ctx.restore();
-      const gBot = Math.min(hy - padB, tabTop() - 6) - desc + cdy, gY = gBot - (11*T + 3)*s - gR - 2*s;   // 8.43: 6 px (×s) higher than before, clear of the twilight box behind the text
+      const gBot = Math.min(hy - padB, tabTop() - 6) - desc + cdy, gY = gBot - (11*T + 9)*s - gR - 2*s;   // 9.63: 6 more (×s), clear air between the globe and the glass nameplate   // 8.43: 6 px (×s) higher than before, clear of the twilight box behind the text
       const flagH = 10*s, flagW = flagH*1.33, flagTop = gY - gR - 2*s - flagH*1.1;
       const live = Math.abs(nowMs() - Date.now()) < 30*60000;
       let temp = '', unit = '';
@@ -4442,18 +4445,17 @@ const LocGadget = (()=>{
       ctx.beginPath(); ctx.arc(gX, tipY, 1.0*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(210,30,30,0.97)'; ctx.fill();
       }
       ctx.restore();
-      { const tw = TwBox.amt(st), pd = 4*s, wd = geo.textR - lockX, T = geo.T || 1;   // 8.43: the twilight plate behind the place and temperature
-        TwBox.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, tw*NightDim.sky, s); }
-      // City + temperature lockup: ink (4.63), at the dial's numeral opacity
-      { const ctx = Ink.g; ctx.save();
-      ctx.fillStyle = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
+      { const pd = 4*s, wd = geo.textR - lockX, T = geo.T || 1;
+        var words = Plate.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, NightDim.sky, 8*s); }
+      // City + temperature lockup, in the color the glass asks for (9.64)
+      ctx.save();
+      ctx.fillStyle = words; ctx.globalAlpha = NightDim.sky;
       ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
       ctx.font = cityFont;
-      ctx.globalAlpha = 0.78;
       ctx.fillText(loc.name || '', lockX, gBot);
       const tx = lockX + cityW;
       if(temp){ ctx.font = tempFont; fillFixed(ctx, temp, tx, gBot, 'left'); ctx.font = unitFont; ctx.fillText(unit, tx + tempW, gBot); }
-      ctx.restore(); }
+      ctx.restore();
     }
   };
 })();
@@ -7689,13 +7691,13 @@ const ClockStyles = (()=>{
     for(let d = maxD; d >= -maxD; d -= 2*k) if(!hits(cy + d)) return cy + d;
     return cy + maxD;
   }
-  /** 8.06: the backing plate behind the digital time (Sundial, Essential): a small rounded rectangle, black at 50 %, a thin dark-gray edge.
+  /** 8.06: the backing plate behind the digital time (Sundial, Essential): a small rounded rectangle, the shared glass (Plate).
       Sized for the widest reading (`widest`, e.g. 12:00 AM), so it never changes size as the time does. g.font must be set. */
   const PLATE_PAD = 7, PLATE_H = 22;
   function digitsPlate(widest, x, y){
     const w = fixedWidth(g, widest) + 2*PLATE_PAD*k, h = PLATE_H*k;
-    g.save(); g.globalAlpha = A; rrect(x - w/2, y - h/2, w, h, 6*k, col(['#ffffff','#ffffff'], 0.14), col(['#ffffff','#1a1a1a'], 0.55));   // 8.08: the Arc face's box (white 14 %, a 55 % edge)
-    g.restore(); }
+    g.fillStyle = Plate.draw(g, x - w/2, y - h/2, w, h, A, 6*k);   // 9.64: the shared glass; the digits that follow take its color
+    g.globalAlpha = A; }
   /** 8.08: the baseline that puts the digits' ink (not the em box) on the centre y. Measured on a reference reading, so it never moves as the time changes. */
   function inkBase(g, y, ref){ const m = g.measureText(ref); return y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)/2; }
   /** 6.47: a smooth neon glow — many thin layers whose alphas add up to a soft falloff (it was 3 steps you could see)
@@ -7979,7 +7981,7 @@ const ClockStyles = (()=>{
       minute(a){ poly(a, [[-2.4, 16], [2.4, 16], [1.8, -88], [-1.8, -88]], ['#f4f1ea','#151515']); },
       second(a){ disc(a, -62, 5.2, '#e2312b'); },   // 6.19: the red disc alone, no stem
       cap(){ hub(2.2, '#e2312b'); } },
-    { id:'regent', name:'Regent', note:'Gold Roman numerals, three coins for hands', face:'SCRegent',
+    { id:'regent', name:'Forum', note:'Gold Roman numerals, three coins for hands', face:'SCRegent',
       markers(){ numerals(['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map(s => s.replace(/I{4}/, 'IIII')), 82, ['#e6c27a','#6e4c14'], 'SCRegent', 15, { radial:true, face:'SCRegent' });
         ticks(60, 94, 97, 0.6, ['#e6c27a','#6e4c14']); },
       // 9.57: each hand carries a coin where its ring was (the large one on the hour hand, the smaller on the minute hand),
@@ -8258,11 +8260,11 @@ const ClockStyles = (()=>{
         g.font = `300 ${fs}px Oswald, sans-serif`;
         const tw = ws.reduce((x, y) => x + y, 0) + (suf ? sgap + sw : 0);
         const half = (tw/2 + pad*1.6)/Rm;                                  // the box's half-width, as an angle
-        // 9.33: 24 faint marks on the rim, one every 15 degrees, all alike; none under the box
+        // 9.61: 24 faint marks, one every 15 degrees, running inward from the inner circle (the box's inner edge); none under the pointer
         { g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.24); g.lineWidth = Math.max(1/L.dpr, 0.45*k); g.beginPath();
           for(let i = 0; i < 24; i++){ const m = ang(i*15), c = Math.cos(m), sn = Math.sin(m);
-            if(Math.abs(Math.atan2(Math.sin(m - a), Math.cos(m - a))) < half + 0.012) continue;
-            g.moveTo(cx + c*94*k, cy + sn*94*k); g.lineTo(cx + c*99*k, cy + sn*99*k); }
+            if(Math.abs(Math.atan2(Math.sin(m - a), Math.cos(m - a))) < 2.2*k/Ri + 0.012) continue;
+            g.moveTo(cx + c*(Ri - 2.5*k), cy + sn*(Ri - 2.5*k)); g.lineTo(cx + c*Ri, cy + sn*Ri); }
           g.stroke(); }
         // the box: an arc-shaped band from the rim inward, just big enough for the time
         g.beginPath(); g.arc(cx, cy, Ro, a - half, a + half); g.arc(cx, cy, Ri, a + half, a - half, true); g.closePath();
@@ -8544,6 +8546,12 @@ const ClockStyles = (()=>{
         const a = (w.h*60 + w.m + w.s/60)/4, a0 = ang(a - 15), a1 = ang(a + 15);
         g.save(); g.globalAlpha = A*0.14; g.strokeStyle = '#ffffff'; g.lineWidth = 1/L.dpr;   /* 5.39: fainter still */   // 5.34: the rim, along the ball's path (5.37: a hairline, one device pixel)
         g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke(); g.restore();
+        // 9.61: barely-there white hour dots all round, level with the wedge's own hour ticks (none inside the wedge, which has them)
+        g.save(); g.globalAlpha = A*0.2; g.fillStyle = '#ffffff'; g.beginPath();
+        for(let h = 0; h < 24; h++){ const t = ang(h*15), d = Math.atan2(Math.sin(t - ang(a)), Math.cos(t - ang(a)));
+          if(Math.abs(d) <= (a1 - a0)/2 + 0.005) continue;
+          const x = cx + Math.cos(t)*90.25*k, y = cy + Math.sin(t)*90.25*k; g.moveTo(x + 0.8*k, y); g.arc(x, y, 0.8*k, 0, Math.PI*2); }
+        g.fill(); g.restore();
         g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 100*k, a0, a1); g.closePath(); g.clip();
         ticks(96, 90.5, 93.5, 0.45, c, i => i % 4 === 0);
         ticks(24, 87, 93.5, 1.3, c, i => i % 6 === 0);
@@ -11599,7 +11607,7 @@ const AlarmBell = (()=>{
     // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
     const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.TB || geo.T || 1),   // 7.27: the bell keeps its larger size; the times follow the text (lh)
       rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset + Math.min(6, L.fdx || 0), hB = h*1.2, x = right - hB*0.46;   // 8.62: hB — the corner bell, 1.2× (was 1.5×), all four of its states
-    const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
+    const ink = ctx;   // 9.64: on the shared glass
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
     // then '+N more' below them (6.05: two lines at most, see below). Measured first, so the block can step up clear of the INFO tab when they'd overlap.
     let lines = [], wmax = 0; const gap = h*0.35, tx = x - hB*0.75, lh = 12*s*(geo.T || 1);
@@ -11656,12 +11664,12 @@ const AlarmBell = (()=>{
     let left = x - hB*0.5, top = yb - hB;
     // the times, with the labels awake
     if(lines.length){
-      { const pd = 4*s, tw = TwBox.amt(st)*u*NightDim.sky, wx = tx - wmax - pd, top0 = y - (lines.length - 1)*lh - 11*s*(geo.T || 1) - pd;   // 8.43: the twilight plate behind the times
-        TwBox.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, tw, s); }
-      ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = tone;
+      { const pd = 4*s, wx = tx - wmax - pd, top0 = y - (lines.length - 1)*lh - 11*s*(geo.T || 1) - pd;   // the glass behind the times
+        var words = Plate.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, u*NightDim.sky, 8*s); }
+      ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = words;
       lines.forEach((l, j) => { const yy = y - (lines.length - 1 - j)*lh;
-        ink.globalAlpha = 0.78*u; ink.fillText(l.more || l.time, tx, yy);
-        if(l.day){ ink.globalAlpha = 0.5*u; ink.fillText(l.day, tx - l.tw - gap, yy); } });
+        ink.globalAlpha = u*NightDim.sky; ink.fillText(l.more || l.time, tx, yy);
+        if(l.day){ ink.globalAlpha = 0.85*u*NightDim.sky; ink.fillText(l.day, tx - l.tw - gap, yy); } });
       ink.restore();
       left = tx - wmax; top = Math.min(top, y - (lines.length - 1)*lh - lh*0.8);
     }

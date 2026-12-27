@@ -4,6 +4,21 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.64**
+- The digital time, the place and temperature, and the alarm times share one glass plate that follows the sky: cream words on a light dark tint when the sky is dim, dark words on a white veil when it is bright
+- A flag that doesn't load no longer shows a broken picture on the globe
+
+**9.63**
+- A little space between the globe and the place nameplate
+
+**9.62**
+- The place, temperature and alarm times now sit on smoked glass with white text, at every hour
+
+**9.61**
+- The Regent clock style is now called Forum
+- Arc: the 24 marks now run inward from the inner circle, at half the length
+- Sundial: 24 very faint white hour dots around the whole circle
+
 **9.60**
 - Rose Window and Spotlight: the watermark curves just outside the rim, from about 5:30 to 4:30
 - Nixie and Odometer: the watermark shows below the tubes and drums
