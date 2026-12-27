@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.66**
+- Earth and Moon: the tilt buttons moved down to the Earth–Moon view they control
+
 **9.65**
 - The little globe shows no flagpole when the flag can't be loaded
 
