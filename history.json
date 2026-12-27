@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.89",
+"items": [
+"The favorites list in the location picker and the ISS passes tab now starts with “Add selected location to favorites”."
+]
+},
+{
 "build": "9.88",
 "items": [
 "The name is Sky Clock again"

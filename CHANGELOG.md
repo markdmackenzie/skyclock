@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.89**
+- The favorites list in the location picker and the ISS passes tab now starts with “Add selected location to favorites”.
+
 **9.88**
 - The name is Sky Clock again
 
