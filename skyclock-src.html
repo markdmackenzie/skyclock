@@ -125,18 +125,18 @@ body.landscape.side-closed.ui-awake #handle{opacity:1;pointer-events:auto;
 /* 9.09: one set of cursors — hand: click; open hand, closed while held: drag or spin; resize arrows: dividers */
 .tbUI .tbStrip:active,.spd .spWheel:active,.pWheel:active,input[type=range]:active,#lpFavs.edit .lpFav:active,#stylePick:not(:has(*:hover)):active{cursor:grabbing}
 input[type=range],#lpFavs.edit .lpFav,#stylePick:not(:has(*:hover)){cursor:grab}
-#lpSearchBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
+#lpSearchBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:10px}
 #lpSearch{position:absolute;z-index:4;display:none;touch-action:auto}
 #lpSearch.open{display:block}
 #lpSearchRow{position:relative}
-#lpSearchIn{width:100%;box-sizing:border-box;height:34px;padding:0 34px 0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.25);
+#lpSearchIn{width:100%;box-sizing:border-box;height:34px;padding:0 34px 0 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);
   background:rgba(8,12,20,0.92);color:#fff;font-family:Oswald,sans-serif;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
 #lpSearchIn::-webkit-search-cancel-button{display:none}
 #lpSearchIn::placeholder{color:rgba(255,255,255,0.4)}
 #lpSearchClear{position:absolute;right:4px;top:4px;width:26px;height:26px;padding:0;border:none;border-radius:4px;display:none;
   align-items:center;justify-content:center;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);cursor:pointer}
 #lpSearchClear.show{display:flex}
-#lpResults{margin-top:4px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:6px;
+#lpResults{margin-top:4px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px;
   background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12)}
 #lpResults:empty{display:none}
 .lpRes{padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.06);line-height:1.25}
@@ -212,12 +212,12 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 /* 4.80: a panel too narrow for the name beside ♡ and ×: the name goes under them */
 #locPicker.lpNarrowHead #lpPin .apHdr{padding-right:0;margin-top:40px}
 #locPicker.lpNarrowHead #lpCity .apNowRow .apDate{white-space:normal}
-#lpFavBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:5px}
-#lpFavs{position:absolute;z-index:4;display:none;background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden}
+#lpFavBtn{position:absolute;z-index:3;width:45px;height:45px;padding:0;border:none;background:transparent;cursor:pointer;border-radius:10px}
+#lpFavs{position:absolute;z-index:4;display:none;background:rgba(8,12,20,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:12px;overflow:hidden}
 #lpFavs.open{display:block}
 #lpFavHead{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 6px 0 10px;border-bottom:1px solid rgba(255,255,255,0.08);
-  font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.6)}
-#lpFavDone{display:none;height:24px;padding:0 10px;border-radius:6px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.04em;
+  font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:#ffc93c}
+#lpFavDone{display:none;height:24px;padding:0 10px;border-radius:10px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.04em;
   color:#fff;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25)}
 #lpFavs.edit #lpFavDone{display:block}
 .lpFavTime{margin-left:auto;padding-left:10px;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
@@ -336,7 +336,7 @@ html.lt .lpPassT,html.lt .lpPassN{font-size:15px}
 html.lt .lpPassTip{font-size:17px}
 #ipCv{touch-action:none}
 #astroPopup{display:none;position:fixed;z-index:9;left:-9999px;top:-9999px;
-  background:rgba(12,18,28,0.80);border:1px solid rgba(255,255,255,0.12);border-radius:8px;
+  background:rgba(12,18,28,0.80);border:1px solid rgba(255,255,255,0.12);border-radius:16px;
   padding:10px 12px;min-width:160px;width:max-content;max-width:min(360px, calc(100vw - 16px));
   box-shadow:0 4px 24px rgba(0,0,0,0.7);font-family:Oswald,sans-serif;font-weight:300;
   font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,0.8);
@@ -370,7 +370,7 @@ html.lt .lpPassTip{font-size:17px}
 #astroPopup .apSec{padding:0}
 #astroPopup .apX{top:9px;right:9px}   /* inside its 1 px border → 10 px from the card's edge */
 .apX{position:absolute;top:10px;right:10px;width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;
-  color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px;cursor:pointer}
+  color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:10px;cursor:pointer}
 .apX svg{display:block}
 #astroPopup .apHdr{padding-right:46px}
 /* Splitter between clock and panel (44 px hit area) */
@@ -390,16 +390,16 @@ body.portrait.splitting{cursor:row-resize}
   font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.75);
   position:sticky;top:0;z-index:2;background:#070c18;padding:10px 6px 6px 0;margin-right:-6px;box-shadow:0 -2px 0 #070c18}   /* 4.26: × 10 px from the top and right */
 body.landscape #panelHead{padding-top:calc(10px + var(--sat))}
-#btnClose{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;
+#btnClose{width:32px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;
   color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22)}
 #btnClose svg{display:block}
 /* 4.28: the panel switches between INFO and SETTINGS (6.17: by tabs; the gear is gone) */
 #panelBtns{display:flex;gap:8px}
 /* 6.17: two tabs at the top of the panel in place of the title and the gear */
-#panelTabs{display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.06);flex:0 1 auto;min-width:0}
-#panelTabs button{height:28px;padding:0 12px;border:none;border-radius:7px;background:transparent;margin:0;white-space:nowrap;
+#panelTabs{display:flex;gap:2px;padding:2px;border-radius:10px;background:rgba(255,255,255,0.06);flex:0 1 auto;min-width:0}
+#panelTabs button{height:28px;padding:0 12px;border:none;border-radius:8px;background:transparent;margin:0;white-space:nowrap;
   font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.55)}
-#panelTabs button.on{background:rgba(255,255,255,0.16);color:#fff}
+#panelTabs button.on{background:rgba(255,201,60,0.12);color:#ffc93c}   /* 9.70: a tab — gold tint, as the alarm tabs */
 /* 6.37: never under the × — when both tabs and the × don't fit on one line, the tabs stack */
 #panelHead{gap:10px}
 #panelBtns{flex-shrink:0}
@@ -413,11 +413,11 @@ body.show-settings #astroSec{display:none}
 .setRow:first-child{border-top:none}
 .setName{font-size:13px;color:rgba(255,255,255,0.92)}
 .setNote{font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px;line-height:1.35}
-.seg{display:inline-flex;flex:none;border:1px solid rgba(255,255,255,0.22);border-radius:8px;overflow:hidden}
+.seg{display:inline-flex;flex:none;border:1px solid rgba(255,255,255,0.22);border-radius:10px;overflow:hidden}
 .seg button{border:none;border-radius:0;background:transparent;margin:0;padding:6px 11px;font-family:Oswald,sans-serif;font-weight:300;
   font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,0.7);min-width:44px}
 .seg button + button{border-left:1px solid rgba(255,255,255,0.22)}
-.seg button.on{background:rgba(255,255,255,0.18);color:#fff;font-weight:400}
+.seg button.on{background:rgba(255,201,60,0.9);color:#111;font-weight:400}   /* 9.70: a value picked — solid gold, as in the menus */
 .seg button:active{transform:none}
 /* 4.29: radio choices (one per line) */
 .setRadio{display:block}
@@ -425,8 +425,8 @@ body.show-settings #astroSec{display:none}
   font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;color:rgba(255,255,255,0.85)}
 .setRadio .radio:active{transform:none;background:none}
 .radio .dot{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.45);box-sizing:border-box;position:relative}
-.radio.on .dot{border-color:#fff}
-.radio.on .dot::after{content:'';position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#fff}
+.radio.on .dot{border-color:#ffc93c}
+.radio.on .dot::after{content:'';position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#ffc93c}
 .setOpt{display:block;font-size:12px}
 .radio.on .setOpt{color:#fff}
 
@@ -447,7 +447,7 @@ table.bodies tr.down td{color:var(--ink-dim)}
 .row span:first-child{color:var(--ink-dim)}
 .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 button,select{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,0.08);
-  border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 10px;cursor:pointer}
+  border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:6px 10px;cursor:pointer}
 button:active{background:rgba(255,255,255,0.2);transform:scale(0.97)}
 button.busy{opacity:.6;pointer-events:none}
 button.on{background:rgba(120,170,255,0.3);border-color:rgba(150,190,255,0.6)}
@@ -464,13 +464,13 @@ select option{color:#000}
 #aboutPage.open{display:block}
 /* 6.75: the title and × stay put at the top; only the text below scrolls */
 #abHead{position:absolute;left:0;right:0;top:0;z-index:1;background:#080c14;border-bottom:1px solid rgba(255,255,255,0.08);
-  padding:calc(var(--sat, 0px) + 10px) calc(var(--sar, 0px) + 18px) 10px calc(var(--sal, 0px) + 18px)}
-#abHead .abHi{position:relative;display:flex;align-items:center;min-height:30px;max-width:640px;margin:0 auto;letter-spacing:2px;font-size:15px;color:rgba(255,255,255,0.75)}
-#abHead .apX{top:1px;right:0}
-#abScroll{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat, 0px) + 51px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
+  height:48px;padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px)}   /* 9.71: titled like the other pages */
+#abHead .abHi{display:flex;align-items:center;justify-content:center;height:48px;letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
+#abHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
+#abScroll{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat, 0px) + 49px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
   padding:14px calc(var(--sar, 0px) + 18px) calc(var(--sab, 0px) + 28px) calc(var(--sal, 0px) + 18px)}
 #abScroll > *{max-width:640px;margin-left:auto;margin-right:auto}
-#aboutPage .abLead{font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:400;color:rgba(255,255,255,0.86);margin:0 0 6px}
+#aboutPage .abLead{font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:400;color:rgba(255,255,255,0.86);margin:0 auto 6px}
 #aboutPage h3{font-weight:400;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,201,60,0.8);margin:22px auto 6px;
   padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1)}
 #aboutPage ul{margin:0 auto;padding-left:18px;font-family:-apple-system,system-ui,sans-serif;font-size:14px;line-height:1.45;font-weight:300;color:rgba(255,255,255,0.78)}
@@ -541,12 +541,12 @@ html.lt #aboutPage .abLead{font-size:19px} html.lt #aboutPage ul{font-size:18px}
 .tbUI .tbDTb.dtTime{text-align:right;padding-right:0}   /* 8.15: the time sits against its dial on the right (AM/PM to the dial's edge) */
 .tbUI .tbDTb:hover,.tbUI .tbDTb:active{background:rgba(255,255,255,0.08)}
 .tbUI .tbStrip{display:block;width:100%;min-width:0;height:18px;touch-action:none;cursor:grab}
-.tbUI .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;background:rgba(10,14,24,0.6);max-width:320px}
+.tbUI .tbCal{margin:0 0 8px;padding:8px;border:1px solid rgba(255,255,255,0.14);border-radius:16px;background:rgba(10,14,24,0.6);max-width:320px}
 .tbUI .tbCal[hidden]{display:none}
 .tbUI .tcHead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .tbUI .tcHead button{padding:0 10px;font-size:16px}
 .tbUI .tcTitle{flex:1;font-size:14px !important;letter-spacing:.06em;background:none;border-color:transparent}
-.tbUI .tcX{font-size:14px !important;font-weight:500;letter-spacing:.02em;background:#ffc93c !important;border-color:#ffc93c !important;color:#111 !important;border-radius:8px}   /* 8.36: Done, not ✕ */
+.tbUI .tcX{font-size:14px !important;font-weight:500;letter-spacing:.02em;background:#ffc93c !important;border-color:#ffc93c !important;color:#111 !important;border-radius:10px}   /* 8.36: Done, not ✕ */
 .tbUI .tcWk,.tbUI .tcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .tbUI .tcWk span{font-size:10px;color:rgba(255,255,255,0.45)}
 .tbUI .tcGrid button{padding:5px 0;font-size:13px;border-color:transparent;background:none}
@@ -599,10 +599,14 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
 .spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 2px}
 .spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:grab;display:block}
-.spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
-  box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
-.spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:left;justify-content:flex-start;font-family:inherit;white-space:nowrap}   /* 8.36: every value menu reads left to right */
-.spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
+/* 9.67 (style audit, his go): one look for every pop-up menu — this and the long-press #whimMenu share the frosted box, the
+   light spaced text, 40 px rounded rows and the gold current choice */
+.spMenu{position:fixed;z-index:45;max-height:260px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);
+  box-shadow:0 6px 28px rgba(0,0,0,0.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.spMenu button{flex:none;height:40px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.92);background:none;border:none;border-radius:8px;text-align:left;justify-content:flex-start;font-family:inherit;font-weight:inherit;letter-spacing:inherit;white-space:nowrap}   /* 8.36: every value menu reads left to right */
+.spMenu button:active{background:rgba(255,255,255,0.12);transform:none}
+html.lt .spMenu button{font-size:21px}
+.spMenu button.on{background:rgba(255,201,60,0.9);color:#111;font-weight:400}
 .spMenu.left button{text-align:left;justify-content:flex-start}   /* 8.28 */
 #testBar #tbWx{flex:1;min-width:0;width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}   /* 8.12: a button now */   /* 7.66: the picker fills the row up to Fine-tune */
 #testBar #tbWxAdj{flex:none}
@@ -624,7 +628,7 @@ body.in-bench #tbMini{display:block}
 body.landscape:not(.bench-full) #tbCorner{right:calc(var(--sideW,0px) + var(--benchW,340px) + 12px)}
 body.landscape:not(.bench-full) #tbClose{display:none}
 body.portrait #testBar #tbExit{display:none}   /* portrait: the close button is over the clock, not in the panel */
-#tbCorner button{width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:8px;box-shadow:none}
+#tbCorner button{width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:10px;box-shadow:none}
 #tbCorner button:active{background:rgba(0,0,0,0.75)}
 body.bench-day #tbCorner button{background:rgba(255,255,255,0.6);border-color:rgba(0,0,0,0.45);color:#000}
 body.bench-day #tbCorner button:active{background:rgba(255,255,255,0.85)}
@@ -653,7 +657,7 @@ body.imm #tbCorner.calm{opacity:1;pointer-events:auto}
 body.imm.imm-idle #imCtl{opacity:0;pointer-events:none}
 body.imm.imm-idle.imm-run #tbCorner,body.imm.imm-idle.imm-run #tbMini{opacity:0;pointer-events:none}
 /* 8.05: all four buttons alike, whatever they're doing (▶ and ❚❚ used to differ): white on a dark overlay by night, black on a light one by day */
-#tbFsBar .tcReset,#tbFsBar .tcPlayM,#tbFsBar .tcPlayM.on,#tbFsBar .tcSet,#tbFsBar .tcTail{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:8px;box-shadow:none}
+#tbFsBar .tcReset,#tbFsBar .tcPlayM,#tbFsBar .tcPlayM.on,#tbFsBar .tcSet,#tbFsBar .tcTail{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.45);color:#fff;border-radius:10px;box-shadow:none}
 #tbFsBar .tcReset:active,#tbFsBar .tcPlayM:active,#tbFsBar .tcSet:active,#tbFsBar .tcTail:active{background:rgba(0,0,0,0.75)}
 #tbFsBar .tcState,#tbFsBar .tcTT{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.9)}
 body.bench-day #tbFsBar .tcState,body.bench-day #tbFsBar .tcTT{color:#000;text-shadow:0 1px 4px rgba(255,255,255,0.6)}
@@ -673,8 +677,8 @@ body.landscape #testBar .tbSpeedBox{min-width:0}
 body.landscape #testBar .tbLights .tbDiv{display:none} body.landscape #testBar .tbLights{gap:4px} body.landscape #testBar .tbLights button{padding:0 6px}   /* one line in the panel */
 
 /* 4.35: knob menu — long press the centre of the dial to play an animation */
-#whimMenu{position:fixed;z-index:15;display:none;min-width:190px;padding:6px 0;background:rgba(12,18,28,0.9);
-  border:1px solid rgba(255,255,255,0.14);border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
+#whimMenu{position:fixed;z-index:15;display:none;min-width:190px;padding:4px;background:rgba(12,18,28,0.9);
+  border:1px solid rgba(255,255,255,0.14);border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;
   transform-origin:50% 50%;animation:wmIn .16s ease-out;
   max-height:80vh;max-height:80dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}   /* 4.59 */
@@ -698,11 +702,10 @@ body.ap-open #handle{display:none !important}
 .apInfo{min-width:0}
 #alarmPage .apName{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin:0 0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}   /* 7.26: scoped (it clashed with the info cards' titles) */
 .apRow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
-.apRow.pressed{background:rgba(255,255,255,0.06)}
 .apEmpty{padding:18px 4px;border-top:1px solid rgba(255,255,255,0.08);font-size:16px;color:rgba(255,255,255,0.5);font-weight:300}
 /* 5.85: the keep-awake note */
 .apWarn{margin:2px 0 8px;padding:9px 11px;border-radius:10px;background:rgba(255,201,60,0.10);border:1px solid rgba(255,201,60,0.35);font-size:13px;line-height:1.35;color:rgba(255,255,255,0.85);font-weight:300}
-#alarmPage .apWarn button{display:block;margin-top:7px;height:32px;padding:0 12px;border-radius:8px;background:rgba(255,201,60,0.18);border:1px solid rgba(255,201,60,0.55);color:#ffc93c;font-size:14px}
+#alarmPage .apWarn button{display:block;margin-top:7px;height:32px;padding:0 12px;border-radius:10px;background:rgba(255,201,60,0.18);border:1px solid rgba(255,201,60,0.55);color:#ffc93c;font-size:14px}
 #alarmPage .apAdd{display:block;width:100%;height:42px;margin-top:6px;border-radius:10px;border:1px dashed rgba(255,255,255,0.28);font-size:15px;letter-spacing:.06em;color:#ffc93c}
 /* 8.42: the list in edit mode (swipe left or long-press a row): a grip to drag by, a red − to delete, no switches */
 .apGrip{display:none}
@@ -713,12 +716,8 @@ body.ap-open #handle{display:none !important}
 #alarmPage .apDelBtn{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;margin-right:4px;border-radius:50%;border:none;background:#e5484d;color:#fff;font-size:18px;line-height:1}
 #apList .apRow.drag{background:rgba(255,255,255,0.1)}
 #apList{max-height:min(60vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#apMenu{display:none;position:absolute;right:16px;z-index:2;flex-direction:column;min-width:150px;padding:4px 0;border-radius:10px;background:rgba(28,36,52,0.98);
-  border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 28px rgba(0,0,0,0.6)}
-#apMenu.open{display:flex}
-#alarmPage #apMenu button{height:40px;padding:0 16px;text-align:left;font-size:16px}
-#alarmPage #apMenu button.danger,#alarmPage #apDel{color:#ff7a6b}
-#apLbl{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:9px;font-family:inherit;font-size:17px;color:#fff;
+#alarmPage #apDel{color:#ff7a6b}
+#apLbl{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:10px;font-family:inherit;font-size:17px;color:#fff;
   background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);outline:none;text-align:center;letter-spacing:.04em}
 #apEdit .apSound{border-top:none;padding:10px 0 0}
 #alarmPage #apDel{display:block;margin:10px auto 0;height:32px;font-size:14px;letter-spacing:.06em}
@@ -726,10 +725,10 @@ body.ap-open #handle{display:none !important}
 .apSw{position:relative;width:52px;height:30px;flex:none}
 .apSound{display:flex;align-items:center;gap:10px;padding:12px 0 2px 4px;border-top:1px solid rgba(255,255,255,0.08)}
 .apSound span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.6)}
-.apSound select{flex:1;min-width:0;height:32px;border-radius:8px;padding:0 8px;font-family:inherit;font-size:16px;color:#fff;
+.apSound select{flex:1;min-width:0;height:32px;border-radius:10px;padding:0 8px;font-family:inherit;font-size:16px;color:#fff;
   background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);-webkit-appearance:none;appearance:none}
 .apSound select option{color:#000}
-#alarmPage .apSound #apPlay{position:relative;top:auto;right:auto;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px}
+#alarmPage .apSound #apPlay{position:relative;top:auto;right:auto;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:10px}
 .apSound select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-opacity='.7' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px}
 .apSw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
 .apSw span{position:absolute;inset:0;border-radius:15px;background:rgba(255,255,255,0.18);transition:background .2s}
@@ -771,10 +770,10 @@ body.landscape #alarmPage.editing #apDel{grid-column:2;grid-row:7;margin:2px aut
 #alarmPage .tmAct{height:44px;padding:0 12px;margin-left:6px;border-radius:10px;border:1px solid rgba(255,255,255,0.22)}
 #alarmPage .tmAct.gold,#alarmPage .swBtns button.gold{background:#ffc93c;border-color:#ffc93c;color:#111}
 .tmEd{text-align:center}
-.tmEd input{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:9px;font-family:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);outline:none;text-align:center}
+.tmEd input{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:10px;font-family:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);outline:none;text-align:center}
 .tmWheels{display:flex;justify-content:center;gap:10px}
 .tmWheels div{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
-#alarmPage .tmWheels button{display:block;width:72px;font-size:40px;font-weight:300;border-radius:8px;background:rgba(255,255,255,0.07)}
+#alarmPage .tmWheels button{display:block;width:72px;font-size:40px;font-weight:300;border-radius:10px;background:rgba(255,255,255,0.07)}
 #alarmPage .tmWheels button.wOpen{visibility:hidden}
 .tmBtns,.swBtns{display:flex;gap:8px;margin-top:14px}
 #alarmPage .tmBtns button,#alarmPage .swBtns button{flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);font-size:15px}
@@ -800,7 +799,7 @@ button.wxNow{font:inherit;background:none;border:none;padding:4px 0 4px 6px;colo
 #apEdTitle{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:2px 0 8px}
 #apClock{width:min(250px,64vw);height:min(250px,64vw);touch-action:none;display:block;margin:0 auto}
 #apDigi{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:6px;font-size:44px;font-weight:300}
-#apDigi button{font-size:44px;font-weight:300;padding:0 6px;border-radius:8px;line-height:1.15}
+#apDigi button{font-size:44px;font-weight:300;padding:0 6px;border-radius:10px;line-height:1.15}
 #apDigi .dg{display:inline-block;width:.56em;text-align:center}
 #apDigi button:active,#apDigi button:hover{background:rgba(255,255,255,0.08)}
 #apDigi button.wOpen{visibility:hidden}
@@ -821,11 +820,11 @@ button.wxNow{font:inherit;background:none;border:none;padding:4px 0 4px 6px;colo
 #optNote{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
 #optNote.open{display:flex;animation:ntIn .3s ease-out}
-#opBox{width:min(330px,calc(100vw - 28px));display:flex;flex-direction:column;gap:14px;padding:20px 18px 16px;border-radius:18px;
+#opBox{width:min(330px,calc(100vw - 28px));display:flex;flex-direction:column;gap:14px;padding:20px 18px 16px;border-radius:16px;
   background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #opTitle{font-size:13px;letter-spacing:.35em;color:#ffc93c;text-align:center}
 .opRow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:300}
-.opRow select{height:34px;border-radius:8px;padding:0 28px 0 10px;font-family:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,0.08);
+.opRow select{height:34px;border-radius:10px;padding:0 28px 0 10px;font-family:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,0.08);
   border:1px solid rgba(255,255,255,0.22);-webkit-appearance:none;appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-opacity='.7' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 10px center}
@@ -839,7 +838,7 @@ button.wxNow{font:inherit;background:none;border:none;padding:4px 0 4px 6px;colo
 #opCancel{background:rgba(255,255,255,0.12);color:#fff}
 .setNote a{color:rgba(255,201,60,0.85);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px} html.lt #opBlurb{font-size:18px}
-#unBox,#cfBox{width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 80px);display:flex;flex-direction:column;padding:20px 18px 16px;border-radius:18px;text-align:center;
+#unBox,#cfBox{width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 80px);display:flex;flex-direction:column;padding:20px 18px 16px;border-radius:16px;text-align:center;
   background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #unTitle,#cfTitle{font-size:13px;letter-spacing:.35em;color:#ffc93c}
 #unMain,#cfMain{margin:10px 0 14px;font-size:26px;font-weight:300;line-height:1.25}
@@ -859,7 +858,7 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #updNote.hist #unX{display:flex;top:12px;right:12px}
 #updNote.hist #unBtns{display:none}
 #updNote.hist #unList{flex:1;min-height:0;margin-bottom:0}
-#unBtns button,#cfBtns button{flex:1;height:50px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer;color:#fff;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.22)}
+#unBtns button,#cfBtns button{flex:1;height:50px;border-radius:10px;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer;color:#fff;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.22)}
 #unBtns button.go,#cfBtns button.go{background:#ffc93c;border-color:#ffc93c;color:#111}
 #cfBtns button.danger{background:#c0392b;border-color:#c0392b;color:#fff}
 #cfMain{font-size:17px}
@@ -869,11 +868,17 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 .pWheel{position:fixed;z-index:60;font-family:Oswald,sans-serif}   /* 7.56 */
 .pWheel.inl{position:relative;z-index:auto;flex:none}   /* 7.57: inline (the date picker's year) */
 .spd .spN.wOpen{visibility:hidden}
+.pWheel.pMenu{background:rgba(12,18,28,0.9);border-color:rgba(255,255,255,0.14);box-shadow:0 6px 28px rgba(0,0,0,0.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:300;letter-spacing:.04em;font-size:15px}   /* 9.68 */
+html.lt .pWheel.pMenu{font-size:21px}
+.pWheel.pMenu .wBand{background:rgba(255,201,60,0.9);border:0}   /* 9.69: the same solid gold as the value menus */
 .pWheel .wBand{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);border-radius:8px;background:rgba(255,201,60,0.12);border:1px solid rgba(255,201,60,0.35)}
 .pWheel .wIt{position:absolute;left:0;right:0;text-align:center;font-weight:300;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none;will-change:transform}
 .pWheel::before,.pWheel::after{content:'';position:absolute;left:0;right:0;height:30%;z-index:1;pointer-events:none}
 .pWheel::before{top:0;background:linear-gradient(rgba(16,22,34,0.95),rgba(16,22,34,0))}
 .pWheel::after{bottom:0;background:linear-gradient(rgba(16,22,34,0),rgba(16,22,34,0.95))}
+.pWheel.pMenu::before,.pWheel.pMenu::after{height:84px;max-height:30%}
+.pWheel.pMenu::before{background:linear-gradient(rgba(12,18,28,0.95),rgba(12,18,28,0))}
+.pWheel.pMenu::after{background:linear-gradient(rgba(12,18,28,0),rgba(12,18,28,0.95))}
 #apAP{width:2.4em;text-align:left;font-size:20px !important;letter-spacing:.1em;color:#ffc93c !important;margin-left:6px}
 /* 5.34: when it rings (today / tonight / tomorrow / weekday / date) — tap for a month to pick a date */
 #alarmPage .apDay{font-family:inherit;font-size:15px;letter-spacing:.06em;color:rgba(255,255,255,0.92);padding:2px 4px;margin-left:8px;border:none !important;vertical-align:baseline;line-height:1.3}   /* 5.53: no frame — still tappable */
@@ -891,15 +896,15 @@ html.lt .opRow{font-size:22px} html.lt .opRow select{font-size:22px;height:42px}
 #apCal.open{display:block}
 #apCal .acHead{display:flex;align-items:center;gap:6px;margin:0 0 10px;min-height:32px}
 #apCal #acMonth{flex:1;text-align:center;font-size:17px;letter-spacing:.08em}
-#alarmPage #apCal .acNav{width:36px;height:32px;font-size:24px;line-height:1;border-radius:8px;color:#fff}
+#alarmPage #apCal .acNav{width:36px;height:32px;font-size:24px;line-height:1;border-radius:10px;color:#fff}
 #alarmPage #apCal .acNav:disabled{opacity:.2;cursor:default}
-#alarmPage #apCal #acX{position:static;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:8px}
+#alarmPage #apCal #acX{position:static;flex:none;width:32px;height:32px;color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:10px}
 #apCal .acWk,#acGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 #apCal .acWk span{font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,0.45);padding-bottom:4px}
 #alarmPage #acGrid button{height:38px;border-radius:8px;font-size:16px;font-weight:300;border:1.5px solid transparent !important;padding:0}
 #alarmPage #acGrid button:disabled{color:rgba(255,255,255,0.22);cursor:default}
 #alarmPage #acGrid button.today{color:#ffc93c}
-#alarmPage #acGrid button.on{border-color:#ffc93c !important;background:rgba(255,201,60,0.12)}
+#alarmPage #acGrid button.on{border-color:transparent !important;background:rgba(255,201,60,0.9);color:#111}
 #apBtns{display:flex;gap:10px;margin-top:12px}
 /* 5.97: repeat */
 #alarmPage .apRepBtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 0 2px;   /* 6.42: no side padding — REPEAT lines up with SOUND */border:none !important;border-top:1px solid rgba(255,255,255,0.08) !important;border-radius:0;text-align:left;font-family:inherit}
@@ -936,33 +941,33 @@ body.landscape #alarmPage.repOpen #apCal{left:50%;padding:6px 8px;background:#10
 body.landscape #alarmPage.repOpen #apBox:has(#apCal.open) .rpHead span{visibility:hidden}
 body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 .rpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.rpHead span{font-size:13px;letter-spacing:.3em;color:rgba(255,255,255,0.6)}
-#alarmPage .rpHead button{height:32px;padding:0 12px;border-radius:8px;font-size:15px;color:#fff}
+.rpHead span{font-size:13px;letter-spacing:.35em;color:#ffc93c}   /* 9.72: a dialog title, gold like the others */
+#alarmPage .rpHead button{height:32px;padding:0 12px;border-radius:10px;font-size:15px;color:#fff}
 #alarmPage #rpDone{background:#ffc93c;border-color:#ffc93c;color:#111}
 .rpTabs{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:12px}
-#alarmPage .rpTabs button{flex:1;height:30px;border-radius:7px;border:none !important;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,0.75);padding:0}
-#alarmPage .rpTabs button.on{background:rgba(255,201,60,0.22);color:#ffc93c}
+#alarmPage .rpTabs button{flex:1;height:30px;border-radius:8px;border:none !important;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,0.75);padding:0}
+#alarmPage .rpTabs button.on{background:rgba(255,201,60,0.12);color:#ffc93c}
 .rpRow{display:flex;align-items:center;gap:8px;min-height:38px;font-size:15px;color:rgba(255,255,255,0.9);font-weight:300}
 .rpRow > label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);min-width:58px}
 .rpStep{display:flex;align-items:center;gap:6px}
-#alarmPage .rpStep button{width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1;padding:0;color:#fff}
+#alarmPage .rpStep button{width:30px;height:30px;border-radius:10px;font-size:18px;line-height:1;padding:0;color:#fff}
 .rpStep b{min-width:26px;text-align:center;font-weight:400;font-size:17px}
 .rpDays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px}
 #alarmPage .rpDays button{height:36px;border-radius:50%;font-size:14px;padding:0;color:rgba(255,255,255,0.8)}
-#alarmPage .rpDays button.on,#alarmPage .rpOpt.on{background:rgba(255,201,60,0.22);border-color:rgba(255,201,60,0.7) !important;color:#ffc93c}
+#alarmPage .rpDays button.on,#alarmPage .rpOpt.on{background:rgba(255,201,60,0.9);color:#111;border-color:transparent !important;font-weight:400}
 .rpQuick{display:flex;gap:6px;margin-bottom:6px}
-#alarmPage .rpQuick button,#alarmPage .rpOpt,#alarmPage .rpDate{height:30px;padding:0 10px;border-radius:8px;font-size:13px;color:rgba(255,255,255,0.85)}
+#alarmPage .rpQuick button,#alarmPage .rpOpt,#alarmPage .rpDate{height:30px;padding:0 10px;border-radius:10px;font-size:13px;color:rgba(255,255,255,0.85)}
 #alarmPage .rpDate{color:#fff;font-size:14px}
-.rpRow select{height:30px;border-radius:8px;padding:0 6px;font-family:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2)}
+.rpRow select{height:30px;border-radius:10px;padding:0 6px;font-family:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2)}
 .rpRow select option{color:#000}
 .rpHint{font-size:12px;color:rgba(255,255,255,0.5);font-weight:300;line-height:1.35;margin:2px 0 8px}
 .rpCal .rcHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .rpCal .rcHead span{font-size:15px;letter-spacing:.08em}
-#alarmPage .rpCal .rcNav{width:34px;height:30px;font-size:22px;line-height:1;border-radius:8px;padding:0;color:#fff}
+#alarmPage .rpCal .rcNav{width:34px;height:30px;font-size:22px;line-height:1;border-radius:10px;padding:0;color:#fff}
 .rpCal .rcWk,.rpCal .rcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
 .rpCal .rcWk span{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.45)}
 #alarmPage .rpCal .rcGrid button{height:34px;border-radius:8px;font-size:15px;font-weight:300;padding:0;border:1.5px solid transparent !important}
-#alarmPage .rpCal .rcGrid button.on{background:rgba(255,201,60,0.25);border-color:rgba(255,201,60,0.8) !important;color:#ffc93c}
+#alarmPage .rpCal .rcGrid button.on{background:rgba(255,201,60,0.9);color:#111}
 #alarmPage .rpCal .rcGrid button.today{text-decoration:underline;text-underline-offset:3px}
 #alarmPage .rpCal .rcGrid button:disabled{color:rgba(255,255,255,0.2)}
 .rpChips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
@@ -974,14 +979,14 @@ body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 #alarmRing,#tmRing{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
 #alarmRing.open,#tmRing.open{display:flex;animation:ntIn .3s ease-out}
-#arBox,#tmBox{width:min(340px,calc(100vw - 28px));padding:22px 18px 18px;border-radius:18px;text-align:center;background:rgba(16,22,34,0.92);
+#arBox,#tmBox{width:min(340px,calc(100vw - 28px));padding:22px 18px 18px;border-radius:16px;text-align:center;background:rgba(16,22,34,0.92);
   border:1px solid rgba(255,201,60,0.45);box-shadow:0 0 50px rgba(255,190,40,0.25),0 10px 40px rgba(0,0,0,0.6)}
 #arTitle,#tmRTitle{font-size:14px;letter-spacing:.35em;color:#ffc93c;animation:arPulse 1.4s ease-in-out infinite}
 @keyframes arPulse{50%{opacity:.45}}
 #arTime,#tmRTime{font-size:64px;font-weight:300;line-height:1.05;margin:6px 0 2px}
 #arLabel,#tmRLabel{font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,0.55);font-weight:300}
 #arBtns,#tmRBtns{display:flex;gap:8px;margin-top:18px}
-#arBtns button,#tmRBtns button{flex:1;height:58px;border-radius:12px;font-family:inherit;font-size:16px;letter-spacing:.06em;cursor:pointer;color:#fff;
+#arBtns button,#tmRBtns button{flex:1;height:58px;border-radius:10px;font-family:inherit;font-size:16px;letter-spacing:.06em;cursor:pointer;color:#fff;
   background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #arBtns button small,#tmRBtns button small{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.5);margin-top:1px}
 #arBtns button[data-a="dismiss"],#tmRBtns button[data-a="dismiss"]{background:#ffc93c;border-color:#ffc93c;color:#111}
@@ -989,13 +994,13 @@ body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 #alarmMissed{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Oswald,sans-serif;color:#fff}
 #alarmMissed.open{display:flex;animation:ntIn .3s ease-out}
-#amBox{width:min(320px,calc(100vw - 28px));padding:20px 18px 16px;border-radius:18px;text-align:center;background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+#amBox{width:min(320px,calc(100vw - 28px));padding:20px 18px 16px;border-radius:16px;text-align:center;background:rgba(16,22,34,0.94);border:1px solid rgba(255,255,255,0.22);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
 #amTitle{font-size:13px;letter-spacing:.35em;color:#ffc93c}
 #amList{margin:10px 0 6px;font-size:26px;font-weight:300;line-height:1.25}
 #amList small{display:block;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,0.55)}
 #amList div + div{margin-top:8px}
 #amNote{font-size:12px;line-height:1.4;color:rgba(255,255,255,0.55);font-weight:300;margin:6px 4px 14px}
-#amOk{width:100%;height:50px;border-radius:12px;background:#ffc93c;border:1px solid #ffc93c;color:#111;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer}
+#amOk{width:100%;height:50px;border-radius:10px;background:#ffc93c;border:1px solid #ffc93c;color:#111;font-family:inherit;font-size:16px;letter-spacing:.08em;cursor:pointer}
 #alarmToast{position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 70px);display:none;padding:9px 16px;border-radius:10px;
   background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);font-family:Oswald,sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;
   color:rgba(255,255,255,0.9);transition:opacity .8s;opacity:1;white-space:nowrap}
@@ -1005,7 +1010,7 @@ body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 #stylePick.open{display:block}
 body.sp-open #handle{display:none !important}
 #spBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 14px);width:min(320px,calc(100vw - 24px));
-  padding:8px 8px 8px;border-radius:14px;background:rgba(10,14,24,0.42);border:1px solid rgba(255,255,255,0.10);
+  padding:8px 8px 8px;border-radius:16px;background:rgba(10,14,24,0.42);border:1px solid rgba(255,255,255,0.10);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:Oswald,sans-serif;color:rgba(255,255,255,0.92);text-align:center}
 #spRow{display:flex;align-items:center;gap:4px}
 #spRow button{flex:none;width:40px;height:44px;font-size:28px;line-height:1;color:rgba(255,255,255,0.85);background:none;border:none;cursor:pointer;font-family:inherit;padding:0 0 4px}
@@ -1036,18 +1041,18 @@ body.sp-open #handle{display:none !important}
 #spSecRow{border-top:1px solid rgba(255,255,255,0.09);margin-top:8px;padding-top:8px}
 #spAutoRow .apSw{transform:scale(0.85);transform-origin:right center}
 #spSizeRow > span,.spRow2 > span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
-#spSize,#spSec{display:flex;width:180px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)}
-#spSize button,#spSec button{flex:1;font-family:inherit;font-size:13px;letter-spacing:.1em;height:26px;border-radius:7px;color:rgba(255,255,255,0.6);background:none;border:none;cursor:pointer;transition:background .15s,color .15s}
-#spSize button.on,#spSec button.on{background:rgba(255,255,255,0.18);color:#fff}
+#spSize,#spSec{display:flex;width:180px;padding:2px;border-radius:10px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)}
+#spSize button,#spSec button{flex:1;font-family:inherit;font-size:13px;letter-spacing:.1em;height:26px;border-radius:8px;color:rgba(255,255,255,0.6);background:none;border:none;cursor:pointer;transition:background .15s,color .15s}
+#spSize button.on,#spSec button.on{background:rgba(255,201,60,0.9);color:#111}
 #spSize button,#spSec button{display:flex;align-items:center;justify-content:center;padding:0 0 1px;line-height:1}   /* 5.50: words centred in their pills (Oswald sits low) */
-#spBtns button{flex:1;height:34px;border-radius:9px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
+#spBtns button{flex:1;height:34px;border-radius:10px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
 #spBtns #spUse{color:#101418;background:#ffc93c;border-color:transparent}   /* 8.24: gold, like every primary button */
 @keyframes wmIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-#whimMenu .wmDiv{height:1px;margin:6px 12px;background:rgba(255,255,255,0.14)}
+#whimMenu .wmDiv{height:1px;margin:4px 8px;background:rgba(255,255,255,0.14)}
 #whimMenu .wmHead{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:4px 14px 6px}
-#whimMenu button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 14px;border:none;border-radius:0;background:none;
-  text-align:left;font-family:inherit;font-weight:300;letter-spacing:inherit;font-size:14px;color:rgba(255,255,255,0.92)}
+#whimMenu button{display:flex;align-items:center;gap:10px;width:100%;height:40px;margin:2px 0 0;padding:0 14px;border:none;border-radius:8px;background:none;
+  text-align:left;font-family:inherit;font-weight:300;letter-spacing:inherit;font-size:15px;color:rgba(255,255,255,0.92)}
 #whimMenu button:active{background:rgba(255,255,255,0.12);transform:none}
 #whimMenu button span{width:18px;text-align:center;opacity:.8}
 html.lt #whimMenu button{font-size:21px}
@@ -1115,7 +1120,7 @@ html.lt #tbEvents{font-size:16.5px}
 #handle{transition:opacity .4s ease}
 body.revealing #handle{opacity:0 !important;pointer-events:none}
 #inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
-  padding:18px;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);transition:opacity .5s ease}
+  padding:18px;background:#262a31;border:2px solid #000;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.55);transition:opacity .5s ease}
 #intro.first #inCard{min-height:min(calc(38vh + 62px),482px)}
 #inTop{display:flex;align-items:flex-start;gap:12px}
 #inIcon{position:relative;width:96px;height:96px;flex:none}
@@ -1129,7 +1134,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* 9.12: the first run's one question, after the style picker */
 #firstDaily,#firstLoc,#firstDone{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;padding:16px;font-family:Oswald,sans-serif;color:#f2f2f2}
 #firstDaily.open,#firstLoc.open,#firstDone.open{display:flex}
-#firstDaily>div,#firstLoc>div,#firstDone>div{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow:auto;padding:20px;text-align:center;background:#262a31;border:2px solid #000;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#firstDaily>div,#firstLoc>div,#firstDone>div{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow:auto;padding:20px;text-align:center;background:#262a31;border:2px solid #000;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
 #fdQ,#flQ,#dnQ{font-size:22px;font-weight:500;letter-spacing:.02em}
 #firstDaily p,#firstLoc p,#firstDone p{margin:8px 0 14px;font-size:15px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.75);text-wrap:balance}
 #fdOpts{display:flex;gap:10px}
@@ -1192,7 +1197,6 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
     </div>
     <div id="apCal" role="dialog" aria-label="Choose a date"><div class="acHead"><button class="acNav" data-d="-1" aria-label="Previous month">‹</button><span id="acMonth"></span><button class="acNav" data-d="1" aria-label="Next month">›</button><button id="acX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div>
       <div class="acWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div id="acGrid"></div></div>
-    <div id="apMenu"><button data-a="edit">Edit</button><button data-a="delete" class="danger">Delete</button></div>
     <div id="apEdit">
       <input id="apLbl" name="sc-alarm-lbl" type="text" maxlength="40" placeholder="Morning, Gym, Pills…" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-form-type="other" aria-label="Alarm label" enterkeyhint="done">
       <canvas id="apClock"></canvas>
@@ -1298,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.64 · 2026-12-26';
+const BUILD = '9.76 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2420,7 +2424,7 @@ const Sky = (()=>{
   function helio(name, t){ const d = dayNum(t);
     if(name === 'earth'){ const s = sunEcl(d); return { lon: rev(s.lon + 180), lat: 0, r: s.r }; }
     return heliocentric(name, d); }
-  return { PLANETS, planet, moon, moonGeoEq, helio, events, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum,
+  return { PLANETS, planet, moon, moonGeoEq, helio, events, stars, galilean, moonDay, planetDay, nextPhases, moonPhaseName, altAz, dayNum, eclToEq,
            sunEquatorial, planetGeoLon, sunGeoLon, setCeresLive };
 })();
 
@@ -3119,9 +3123,10 @@ const UI = (()=>{
 function skyXY(alt, az, facing){
   let rel = wrap180(az - facing);            // −180..180, + = to the right
   // Near the zenith, azimuth swings wildly (on days the sun passes almost
-  // overhead it sweeps ~180° in minutes). Pull x toward centre above 60°
-  // so the path stays continuous through the top of the sky.
-  if(alt > 60) rel *= Math.cos(alt*DEG) / Math.cos(60*DEG);
+  // overhead it sweeps ~180° in minutes). Pull x toward centre with height, so
+  // every path crosses the top of the sky continuously. 9.76: √cos(alt), from
+  // the horizon up (a squeeze that began at 60° put three corners in each arc)
+  if(alt > 0) rel *= Math.sqrt(Math.max(0, Math.cos(alt*DEG)));
   const horizonY = L.horizonY;
   // 6.60: the zenith lands right at the top edge (was 95 % of the way up, which left a starless band above it — the sky
   // past the zenith, where there is nothing to draw)
@@ -3386,6 +3391,109 @@ function fitLabel(x, y, w, h){
    left, below, above, then the diagonals — and takes the first that is fully
    on screen and overlaps nothing already placed. Planet labels that find no
    free spot are still shown (nudged on screen); star names are dropped.      */
+/* ── 9.74: THE ECLIPTIC — whenever the sky's names show, a faint dotted curve where the Sun, Moon and planets travel, with
+   its name set small, widely spaced and turned to run along it. 9.76: the name takes the emptiest spot on the lower part of
+   the curve, wholly above the little globe's flag, on the outer side: of the left (eastern) leg reading upward if it can,
+   else of the right leg reading downward. The dots are fainter and farther apart at night. */
+const Ecliptic = (()=>{
+  const WORD = 'ECLIPTIC';
+  let last = null;   // where it was: { side, y }, so it doesn't hop between spots that are nearly as good
+  function runs(st){                  // the parts above the horizon, as screen polylines [x, y, longitude, length so far]
+    const d = Sky.dayNum(st.now), out = []; let run = null;
+    const SET = -0.57, sky = l => { const eq = Sky.eclToEq(l % 360, 0, d); return Sky.altAz(eq.ra, eq.dec, st.now, st.loc.lat, st.loc.lon); };
+    // whole degrees, plus the exact points where it meets the horizon (the sky's scale is so stretched down there that a
+    // degree's step can stop well short of it)
+    const lons = []; let was = null;
+    for(let l = 0; l <= 360; l++){
+      const up = sky(l).alt >= SET;
+      if(was != null && up !== was){ let lo = l - 1, hi = l;
+        for(let i = 0; i < 16; i++){ const m = (lo + hi)/2; (sky(m).alt >= SET) === was ? lo = m : hi = m; }
+        lons.push(up ? hi : lo); }
+      lons.push(l); was = up;
+    }
+    for(const l of lons){
+      const h = sky(l);
+      if(h.alt < SET){ run = null; continue; }
+      const p = apparentXY(h.alt, h.az, st), q = run && run[run.length - 1];
+      if(q && Math.abs(p.x - q[0]) > L.w/2) run = null;            // wrapped round behind the viewer
+      if(!run){ run = []; out.push(run); run.push([p.x, p.y, l, 0]); }
+      else { const e = run[run.length - 1]; run.push([p.x, p.y, l, e[3] + Math.hypot(p.x - e[0], p.y - e[1])]); }
+    }
+    // the two ends of the list are the same point of the sky (0° and 360°): one piece there, not two
+    if(out.length > 1 && out[0][0][2] === 0 && out[out.length - 1][out[out.length - 1].length - 1][2] === 360){
+      const tail = out.shift(), head = out[out.length - 1], base = head[head.length - 1][3];
+      for(const q of tail.slice(1)) head.push([q[0], q[1], q[2], base + q[3]]);
+    }
+    return out.filter(r => r.length > 1);
+  }
+  function at(run, len){              // the point and direction that far along
+    let i = 1; while(i < run.length - 1 && run[i][3] < len) i++;
+    const a = run[i - 1], b = run[i], k = (len - a[3])/((b[3] - a[3]) || 1);
+    return { x:a[0] + (b[0] - a[0])*k, y:a[1] + (b[1] - a[1])*k, ang:Math.atan2(b[1] - a[1], b[0] - a[0]), lon:a[2] + (b[2] - a[2])*k };
+  }
+  const gapTo = (x, y, o) => Math.hypot(Math.max(o.x - x, 0, x - o.x - o.w), Math.max(o.y - y, 0, y - o.y - o.h));
+  /** the word laid from length s0 on the outer side of the left (side −1, reading up) or right (+1, reading down) leg:
+      its letters and how much empty sky is round it, or null if it doesn't fit there */
+  function lay(run, s0, len, widths, sp, size, placed, side){
+    if(s0 < 0 || s0 + len > run[run.length - 1][3]) return null;
+    const a = at(run, s0), b = at(run, s0 + len), back = side < 0 ? b.y > a.y : b.y < a.y;
+    const sf = L.stageSafe || { t:0, l:0, r:0 }, off = size*0.95, floor = LocGadget.flagTop - 8, out = [];
+    let u = 0, first = null, room = 60;
+    for(let i = 0; i < widths.length; i++){
+      const c = at(run, back ? s0 + len - u - widths[i]/2 : s0 + u + widths[i]/2);
+      const ang = back ? c.ang + Math.PI : c.ang, x = c.x + Math.sin(ang)*off, y = c.y - Math.cos(ang)*off;
+      if(Math.sin(ang)*side < 0.5) return null;                       // steep stretches only
+      if(x < (sf.l || 0) + size*0.7 || x > L.w - (sf.r || 0) - size*0.7 || (x - L.w/2)*side < 0) return null;
+      if(y < (sf.t || 0) + 10 || y + size/2 > floor) return null;
+      for(const o of placed){ const g = gapTo(x, y, o) - size*0.6; if(g < room) room = g; if(room < 3) return null; }
+      if(L.R){ const g = Math.hypot(x - L.cx, y - L.cy) - L.R*1.02; if(g < room) room = g; }
+      if(first == null) first = ang; else if(Math.abs(Math.atan2(Math.sin(ang - first), Math.cos(ang - first))) > 0.6) return null;
+      out.push({ x, y, ang }); u += widths[i] + sp;
+    }
+    return { letters:out, room, y:out[0].y, side };
+  }
+  return {
+    draw(ctx, placed, drawn){
+      const st = State; if(!st.loc || !st.sun) return;
+      const all = runs(st); if(!all.length) return;
+      // the dots, evenly spaced on screen, broken wherever a body or a name is; at night fainter and farther apart
+      const night = skyDarkness(st.sun.alt), gap = 7 + 5*night, deep = clamp01((night - 0.7)/0.3);   // 9.76: a touch brighter in full night only
+      ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.34 - 0.15*night + 0.05*deep).toFixed(3)})`);
+      for(const run of all) for(let u = 0, end = run[run.length - 1][3]; u <= end; u += gap){
+        const c = at(run, u); if(c.x < 0 || c.x > L.w || c.y > L.horizonY - 2) continue;
+        if(placed.some(o => c.x > o.x - 3 && c.x < o.x + o.w + 3 && c.y > o.y - 3 && c.y < o.y + o.h + 3)) continue;
+        ctx.beginPath(); ctx.arc(c.x, c.y, 0.8 - 0.1*night, 0, Math.PI*2); ctx.fill();
+      }
+      const size = Math.round(8*bodyScale()*TextSize.canvas()), sp = size*0.6;
+      ctx.save(); ctx.font = `300 ${size}px Oswald, sans-serif`; ctx.textAlign = 'center';
+      const widths = [...WORD].map(ch => ctx.measureText(ch).width), len = widths.reduce((a, w) => a + w, 0) + sp*(widths.length - 1);
+      // the lower part first (below mid-sky), left before right; higher up only if neither has room down there
+      let best = null;
+      search: for(const floorY of [L.horizonY*0.5, 0]) for(const side of [-1, 1]){
+        let top = null, held = null;
+        for(const run of all) for(let u = 0, end = run[run.length - 1][3] - len; u <= end; u += 3){
+          const r = lay(run, u, len, widths, sp, size, placed, side);
+          if(!r || r.y < floorY) continue;
+          r.score = Math.min(r.room, 40) + 12*r.y/L.horizonY;          // emptiest; between equals, the lower
+          if(!top || r.score > top.score) top = r;
+          if(last && last.side === side && Math.abs(r.y - last.y) < 5 && (!held || r.score > held.score)) held = r;
+        }
+        best = held && held.score > top.score - 10 ? held : top;
+        if(best) break search;
+      }
+      last = best && { side:best.side, y:best.y };
+      if(best){
+        ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.55 - 0.13*night + 0.05*deep).toFixed(3)})`);
+        best.letters.forEach((c, i) => {
+          ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.ang); ctx.fillText(WORD[i], 0, 0); ctx.restore();
+          drawn.push({ x:c.x - size/2, y:c.y - size/2, w:size, h:size });   // the watermark keeps clear of it too
+        });
+      }
+      ctx.restore();
+    }
+  };
+})();
+
 const LabelLayer = (()=>{
   let queue = [], placed = [], hitBoxes = [], drawn = [], solid = [];   // 8.43: drawn — the names drawn last frame (the watermark keeps clear of them)      // hitBoxes: where body labels were drawn last frame (3.87: tappable)
   const FONT = 'Oswald, sans-serif', PAD = 2;   // 8.24: Oswald, like the city name beside them (was the system font)
@@ -3443,6 +3551,7 @@ const LabelLayer = (()=>{
         if(l.body && !l.optional){ solid.push({ l, x:best[0], y:best[1], w, h, font:ctx.font, a:ctx.globalAlpha }); continue; }
         ctx.fillStyle = Ink.w(l.color); ctx.fillText(l.text, best[0], best[1]);
       }
+      Ecliptic.draw(ctx, placed, drawn);   // 9.74: with the names, and after them, so it keeps clear of every one
       ctx.restore();
     },
     /** 9.03: the planets', Moon's and Sun's names: solid dark or cream by the sky behind each, with no halo */
@@ -4371,6 +4480,7 @@ const LocGadget = (()=>{
     /** 4.23: a tap on the city name / temperature (always shown) — a generous 10 px margin for fingers */
     /** 8.19: the city + temperature text's box in stage px (or null), for placing the test bench's note */
     get labelBox(){ return tbox; },
+    get flagTop(){ return geo ? geo.flagTop : L.horizonY - 110; },   // 9.76
     hitLabel(x, y){ return !!tbox && x > tbox.x - 10 && x < tbox.x + tbox.w + 10 && y > tbox.y - 10 && y < tbox.y + tbox.h + 10; },
     hit(x, y){ return !BENCH && !!geo && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // 8.15: not in the test bench   // 6.43: always — like the city name beside it, the first tap opens the picker (it used to need the labels awake, so a first tap only woke them)
     /** compute geometry and reserve the area (before labels are placed) */
@@ -4438,15 +4548,17 @@ const LocGadget = (()=>{
       // Pin: pole from the flag down to the location dot
       const tipY = gY - gR*Math.sin(loc.lat*DEG), poleTop = flagTop + flagH*0.15;
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(gX, poleTop); ctx.lineTo(gX, tipY); ctx.stroke();
       const fi = flag(loc.cc);
+      // 9.65: no flag picture, no flagpole (the location dot stays)
+      const flown = fi && (!fi.overlay || (flagEl && flagEl.getAttribute('src') === fi.overlay && flagEl.complete && flagEl.naturalWidth > 0));
+      if(flown){ ctx.beginPath(); ctx.moveTo(gX, poleTop); ctx.lineTo(gX, tipY); ctx.stroke(); }
       if(fi) drawFlag(fi, gX, flagTop, flagW, flagH, ctx.globalAlpha);
       ctx.beginPath(); ctx.arc(gX, tipY, 1.8*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
       ctx.beginPath(); ctx.arc(gX, tipY, 1.0*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(210,30,30,0.97)'; ctx.fill();
       }
       ctx.restore();
       { const pd = 4*s, wd = geo.textR - lockX, T = geo.T || 1;
-        var words = Plate.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, NightDim.sky, 8*s); }
+        var words = Plate.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, NightDim.sky, 10*s); }
       // City + temperature lockup, in the color the glass asks for (9.64)
       ctx.save();
       ctx.fillStyle = words; ctx.globalAlpha = NightDim.sky;
@@ -6066,7 +6178,7 @@ const ZoomTray = (()=>{
   function draw(g, ox, oy, items){
     const n = items.length, ix = M + C/2, hits = {};
     g.save(); g.translate(ox, oy);
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(M, M, C, C*n, 7) : g.rect(M, M, C, C*n); g.fill();
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.roundRect ? g.roundRect(M, M, C, C*n, 10) : g.rect(M, M, C, C*n); g.fill();
     g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
     items.forEach((it, k) => { const y = M + C*k + C/2, c = col(it.dim ? (it.dimA || 0.3) : 1);
       g.strokeStyle = c; g.fillStyle = c; ICON[it.icon || it.key](g, ix, y, it.on);
@@ -8870,26 +8982,31 @@ const NumWheel = (()=>{
     const el = document.createElement('div'); el.className = 'pWheel' + (o.inline ? ' inl open' : ''); el.setAttribute('role', 'listbox');
     el.innerHTML = '<div class="wBand"></div>'; const its = [];
     for(let i = 0; i < WN + 2; i++){ const d = document.createElement('div'); d.className = 'wIt'; el.appendChild(d); its.push(d); }
-    el.style.height = WI*WN + 'px'; el.querySelector('.wBand').style.height = (WI - 4) + 'px';
+    const pad = o.pad || 0, H0 = WI*WN + 2*pad + (o.midRow != null ? 2 : 0), midRow = o.midRow != null ? o.midRow : (WN - 1)/2, MID = pad + (midRow + 0.5)*WI;   // 9.68
+    el.style.height = H0 + 'px'; const band = el.querySelector('.wBand'); band.style.height = (WI - (o.flat ? 2 : 4)) + 'px'; if(o.midRow != null) band.style.top = MID + 'px';
     const W = { items: o.items, pos: Math.max(0, o.items.indexOf(o.cur)), last: o.cur, anim: 0 }; let wd = null;
     const clampP = p => loop ? p : Math.max(0, Math.min(W.items.length - 1, p));
-    function draw(){ const n = W.items.length, H = WI*WN, base = Math.floor(W.pos) - Math.floor((WN + 1)/2);
-      its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
+    function draw(){ const n = W.items.length, base = Math.floor(W.pos) - Math.floor(midRow) - 1;
+      its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = o.flat ? 1 : Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
         d.textContent = loop || (k >= 0 && k < n) ? String(W.items[mod(k, n)]) : '';
-        d.style.transform = `translateY(calc(${H/2 + off*WI - WI/2}px - ${NUDGE}em)) scale(${1 - Math.min(1, Math.abs(off))*0.12})`;
-        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? '#ffc93c' : '#fff'; }); }
+        d.style.transform = `translateY(calc(${MID + off*WI - WI/2}px - ${NUDGE}em)) scale(${o.flat ? 1 : 1 - Math.min(1, Math.abs(off))*0.12})`;
+        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? (o.flat ? '#111' : '#ffc93c') : '#fff'; if(o.flat) d.style.fontWeight = c ? '400' : ''; }); }
     function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); o.onChange(v); } }
     function settle(to, ms){ to = clampP(to); cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
+      W.busy = true;
       const step = now => { const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
-        W.pos = from + (to - from)*e; draw(); apply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; draw(); apply(); } };
+        W.pos = from + (to - from)*e; draw(); apply(); if(k < 1) W.anim = requestAnimationFrame(step); else { W.pos = to; W.busy = false; draw(); apply(); } };
       W.anim = requestAnimationFrame(step); }
     el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(W.anim);
-      wd = { id: e.pointerId, y0: e.clientY, p0: W.pos, moved: false, hist: [[performance.now(), e.clientY]] }; el.setPointerCapture(e.pointerId); });
+      wd = { id: e.pointerId, y0: e.clientY, p0: W.pos, moved: false, spun: !!W.busy, hist: [[performance.now(), e.clientY]] }; W.busy = false; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => { if(!wd || e.pointerId !== wd.id) return; const dy = e.clientY - wd.y0; if(Math.abs(dy) > 5) wd.moved = true;
       if(wd.moved){ const p = wd.p0 - dy/WI; W.pos = loop ? p : Math.max(-0.4, Math.min(W.items.length - 0.6, p)); draw(); apply(); }
       wd.hist.push([performance.now(), e.clientY]); if(wd.hist.length > 6) wd.hist.shift(); });
     const up = e => { if(!wd || e.pointerId !== wd.id) return; const d = wd; wd = null; e.preventDefault(); e.stopPropagation();
-      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height/2))/WI);
+      if(!d.moved){ const r = el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + 1 + MID))/WI);
+        if(o.tapPicks){   // 9.69: a menu — a tap picks that number and closes; a tap on a spinning list only stops it
+          if(d.spun || e.type === 'pointercancel'){ settle(Math.round(W.pos)); return; }
+          W.pos = Math.round(W.pos) + Math.max(-Math.floor(midRow), Math.min(Math.floor(WN - 1 - midRow), off)); apply(); if(o.onCentre) o.onCentre(); return; }
         if(off === 0){ if(o.onCentre) o.onCentre(); } else settle(Math.round(W.pos) + off); return; }
       const now = performance.now(), hl = d.hist[d.hist.length - 1], h0 = d.hist.find(([t]) => hl[0] - t < 150) || hl;
       const dt = hl[0] - h0[0], v = dt > 8 && now - hl[0] < 120 ? (hl[1] - h0[1])/dt : 0;
@@ -8920,16 +9037,20 @@ const PopWheel = (()=>{
   let cur = null, outside = false;
   function open(btn, items, v, onChange, opts = {}){
     if(cur && cur.btn === btn){ close(); return; } close();
-    const r = btn.getBoundingClientRect(), w = MINW, H = WI*WN;   // 7.60: one width everywhere
-    const wh = NumWheel.make({ items, cur: v, onChange, rowH: WI, rows: WN, loop: opts.loop, onCentre: close });
-    const el = wh.el; el.style.fontSize = FONT + 'px'; el.style.width = w + 'px';
+    const r = btn.getBoundingClientRect(), w = MINW;   // 7.60: one width everywhere
+    // 9.68: opts.menu — the wheel as a pop-up menu (the time-lapse number): the value menus' rows (42 px apart) and text, up to
+    // ten showing (fewer on a short screen), its foot where their foot is, 6 px above the button
+    const M = !!opts.menu, rowH = M ? 42 : WI, pad = M ? 3 : 0;   // (the box is border-box)
+    const rows = M ? Math.max(3, Math.min(10, Math.floor((r.top - 6 - 6 - 2 - 2*pad)/rowH))) : WN, H = rowH*rows + 2*pad + (M ? 2 : 0);
+    const wh = NumWheel.make({ items, cur: v, onChange, rowH, rows, pad, midRow: M ? Math.floor(rows/2) : null, flat: M, tapPicks: M, loop: opts.loop, onCentre: close });
+    const el = wh.el; if(M) el.classList.add('pMenu'); el.style.fontSize = M ? '' : FONT + 'px'; el.style.width = w + 'px';
     el.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width/2 - w/2)) + 'px';
     // 7.97: never into the iPhone's bottom edge (a swipe there opens the app switcher), and no lower than opts.bottom
     // when given (the time-lapse speed: the bottom of its controls panel)
     let sb = 0; try{ sb = readSafe().b || 0; }catch(_){}
     const maxTop = Math.min(innerHeight - H - 6 - sb, opts.bottom != null ? opts.bottom - H : Infinity);
-    el.style.top = Math.max(6, Math.min(maxTop, r.top + r.height/2 - H/2)) + 'px';
-    document.body.appendChild(el); el.classList.add('open'); btn.classList.add('wOpen'); cur = { btn, wh, onClose: opts.onClose };
+    el.style.top = (M ? Math.max(6, r.top - 6 - H) : Math.max(6, Math.min(maxTop, r.top + r.height/2 - H/2))) + 'px';
+    document.body.appendChild(el); el.classList.add('open'); if(!M) btn.classList.add('wOpen'); cur = { btn, wh, onClose: opts.onClose };
     if(!outside){ outside = true;
       document.addEventListener('pointerdown', e => { if(cur && !cur.wh.el.contains(e.target) && !cur.btn.contains(e.target)) close(); }, true);
       Esc.on(()=> cur && cur.wh.el, ()=> !!cur, close); } }
@@ -9014,8 +9135,7 @@ const SpeedCtl = (()=>{
       fadeDots(g, w, h, -turn*w/2);   // 8.59 (to-do 47): the dots travel with the finger
     }
     const set = (n2, u2) => { n = n2; u = u2; paint(); onChange && onChange(); };
-    nB.addEventListener('click', ()=>{ const box = nB.closest('.tc') || nB.closest('.tbUI');   // 7.97: bottom-aligned with its controls panel
-      PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u), { bottom: box ? box.getBoundingClientRect().bottom : null }); });   // 7.56: the alarm's wheel
+    nB.addEventListener('click', ()=> PopWheel.open(nB, Array.from({ length: MAX_N }, (_, i) => i + 1), n, v => set(+v, u), { menu: true }));   // 9.68: a menu to match the units'
     uB.addEventListener('click', ()=> openMenu(uB, units.map(([x]) => [x + 's', x]), u, v => set(Math.max(1, n), v)));
     // the wheel: a step of the ladder per 7 px; the ridges turn with the finger even past the ends
     const PX = 7; let drag = null, coast = null;
@@ -10335,8 +10455,10 @@ const EmPage = (()=>{
   function skip(){ if(live) return; t0 = performance.now() - END - 60000; land(0); }
 
   /* ── tilt, swing and the way back ── */
-  const rightX = ()=> lay.W - lay.sf.r - ZoomTray.M - ZoomTray.C - 8;
-  const trayY = ()=> lay.top;
+  // 9.66: the tilt buttons belong to the Earth–Moon view, so they stand at its right side, not beside the big Moon:
+  // under the divider in portrait, just left of it in landscape
+  const rightX = ()=> (lay.land ? lay.A.x - 6 : lay.W - lay.sf.r) - ZoomTray.M - ZoomTray.C - 8;
+  const trayY = ()=> lay.land ? lay.top : lay.A.y + lay.A.s + 14;
   const around = a => ((a % 360) + 540) % 360 - 180;
   const atHome = ()=> Math.abs(around(swing)) < 0.3 && Math.abs(tilt - LOOK) < 0.3;
   const items = ()=> [{ key: 'flat', dim: tilt <= 0.01 }, { key: 'round', dim: tilt >= 89.99 }, { key: 'reset', dim: atHome() }];
@@ -11665,7 +11787,7 @@ const AlarmBell = (()=>{
     // the times, with the labels awake
     if(lines.length){
       { const pd = 4*s, wx = tx - wmax - pd, top0 = y - (lines.length - 1)*lh - 11*s*(geo.T || 1) - pd;   // the glass behind the times
-        var words = Plate.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, u*NightDim.sky, 8*s); }
+        var words = Plate.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, u*NightDim.sky, 10*s); }
       ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = words;
       lines.forEach((l, j) => { const yy = y - (lines.length - 1 - j)*lh;
         ink.globalAlpha = u*NightDim.sky; ink.fillText(l.more || l.time, tx, yy);
@@ -11817,7 +11939,6 @@ const AlarmPage = (()=>{
       + `<div class="apTime"><span class="apHM">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '</span> <small class="apm">$1</small>')}${/ (AM|PM)/.test(Alarms.fmt(a.h, a.m)) ? '' : '</span>'}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
       + (editList ? `<button class="apDelBtn" data-del="${i}" aria-label="Delete ${esc(a.name || 'alarm')}">−</button></div>` : `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`)).join('');
     listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + (editList ? '<button class="apAdd" id="apEditDone">Done</button>' : '<button class="apAdd" id="apAdd">+ Add alarm</button>');
-    $('apMenu').classList.remove('open');
     zoneNote();
     fitList();
   }
@@ -11987,7 +12108,7 @@ const AlarmPage = (()=>{
   /* list: tap a row to edit; the switch turns it on/off */
   /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
   listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); if(!!listEl.querySelector('.apWarn') !== !!awakeWarn()) renderList(); });   // 5.85: show/hide the keep-awake note
-  let press = null, menuFor = -1, editList = false, rdrag = null;
+  let press = null, editList = false, rdrag = null;
   /* 8.42: swipe a row left, or long-press it: the list goes into edit mode (a grip to rdrag a row to a new place, a − to delete,
      Done) — the same as the favorites list in the location picker */
   const enterEdit = ()=>{ editList = true; renderList(); Haptic.bump(); };
@@ -12023,13 +12144,6 @@ const AlarmPage = (()=>{
     if(!p.long && !p.moved && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
   listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } if(rdrag){ rdrag = null; if(editList) renderList(); } });
   listEl.addEventListener('contextmenu', e => e.preventDefault());
-  function showMenu(i, row){ menuFor = i; const m = $('apMenu'), b = row.getBoundingClientRect(), box = $('apBox').getBoundingClientRect();
-    m.style.top = Math.round(b.top - box.top + $('apBox').scrollTop + b.height*0.5) + 'px'; m.classList.add('open');
-    row.classList.add('pressed'); Haptic.bump(); }   // 7.01: through Haptic
-  $('apMenu').addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
-    const i = menuFor; $('apMenu').classList.remove('open'); listEl.querySelectorAll('.pressed').forEach(r => r.classList.remove('pressed'));
-    if(b.dataset.a === 'edit') showEdit(i);
-    else if(b.dataset.a === 'delete'){ const n = Alarms.list[i] && Alarms.list[i].name; const ok = Alarms.remove(i); renderList(); Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); } });
   /* the editor */
   $('apCancel').addEventListener('click', ()=>{ if(tonly){ close(); return; } if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
   $('apDay').addEventListener('pointerup', e => { e.preventDefault(); if(W) wClose();

@@ -4,6 +4,43 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.76**
+- The high sky is drawn as one smooth arch: no more corners in the paths of the Sun, Moon, planets or the ecliptic
+- The ecliptic’s name stays above the little globe, in the emptiest spot, and the night line is a touch brighter
+
+**9.75**
+- The ecliptic is fainter at night, and its name sits low on the left side of the line
+
+**9.74**
+- The ecliptic: whenever the sky names are showing, a faint dotted curve with its name running along it
+
+**9.73**
+- Corner rounding follows one rule: cards and dialogs, pop-up menus, buttons, and the pieces inside a control each have one size
+
+**9.72**
+- The Repeat and Favorites titles are gold, like the other dialogs
+
+**9.71**
+- The About page title matches the other pages: gold and centered
+
+**9.70**
+- One way to show what is chosen: solid gold for a picked value, a gold tint for the current tab, a gold ring on picture buttons
+
+**9.69**
+- The time-lapse number menu works like the units menu: solid gold on the chosen number, and a tap picks a number and closes; drag to spin the list
+
+**9.68**
+- The time-lapse number menu matches the units menu: same foot, spacing and text, ten numbers showing, fading at the top and bottom
+
+**9.67**
+- The pop-up menus share one look: frosted box, light spaced text, taller rounded rows and a gold current choice
+
+**9.66**
+- Earth and Moon: the tilt buttons moved down to the Earth–Moon view they control
+
+**9.65**
+- The little globe shows no flagpole when the flag can't be loaded
+
 **9.64**
 - The digital time, the place and temperature, and the alarm times share one glass plate that follows the sky: cream words on a light dark tint when the sky is dim, dark words on a white veil when it is bright
 - A flag that doesn't load no longer shows a broken picture on the globe

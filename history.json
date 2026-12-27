@@ -6,6 +6,79 @@
 "summary": "",
 "builds": [
 {
+"build": "9.76",
+"items": [
+"The high sky is drawn as one smooth arch: no more corners in the paths of the Sun, Moon, planets or the ecliptic",
+"The ecliptic’s name stays above the little globe, in the emptiest spot, and the night line is a touch brighter"
+]
+},
+{
+"build": "9.75",
+"items": [
+"The ecliptic is fainter at night, and its name sits low on the left side of the line"
+]
+},
+{
+"build": "9.74",
+"items": [
+"The ecliptic: whenever the sky names are showing, a faint dotted curve with its name running along it"
+]
+},
+{
+"build": "9.73",
+"items": [
+"Corner rounding follows one rule: cards and dialogs, pop-up menus, buttons, and the pieces inside a control each have one size"
+]
+},
+{
+"build": "9.72",
+"items": [
+"The Repeat and Favorites titles are gold, like the other dialogs"
+]
+},
+{
+"build": "9.71",
+"items": [
+"The About page title matches the other pages: gold and centered"
+]
+},
+{
+"build": "9.70",
+"items": [
+"One way to show what is chosen: solid gold for a picked value, a gold tint for the current tab, a gold ring on picture buttons"
+]
+},
+{
+"build": "9.69",
+"items": [
+"The time-lapse number menu works like the units menu: solid gold on the chosen number, and a tap picks a number and closes; drag to spin the list"
+]
+},
+{
+"build": "9.68",
+"items": [
+"The time-lapse number menu matches the units menu: same foot, spacing and text, ten numbers showing, fading at the top and bottom"
+]
+},
+{
+"build": "9.67",
+"items": [
+"The pop-up menus share one look: frosted box, light spaced text, taller rounded rows and a gold current choice"
+]
+},
+{
+"build": "9.66",
+"items": [
+"Earth and Moon: the tilt buttons moved down to the Earth–Moon view they control"
+]
+},
+{
+"build": "9.65",
+"items": [
+"The little globe shows no flagpole when the flag can't be loaded"
+]
+},
+{
 "build": "9.64",
 "items": [
 "The digital time, the place and temperature, and the alarm times share one glass plate that follows the sky: cream words on a light dark tint when the sky is dim, dark words on a white veil when it is bright",
