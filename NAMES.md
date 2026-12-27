@@ -5,7 +5,11 @@ _Owned by the name chat. Last updated Dec 27, 2026. Nothing is renamed until Mar
 ## What the name must say
 A beautiful clock with a window into the live sky (splash card: "A beautiful clock, with a live window onto your sky."). He wants something he loves and that is unique.
 
+His picture of it (Dec 27): a clock hung in a skylight, with the live sky behind it. He wants a name that tells that story.
+
 ## His list
+- Hour and Sky (likes it, Dec 27)
+- Oriel / Oriel Clock (likes the direction, Dec 27; doubts people will know the word)
 - Sky Dial Clock (he finds "dial" a little ambiguous)
 - Clock in the Sky
 - Skylight Clock (loved it; see the trademark concern below)
@@ -21,6 +25,9 @@ Skydial, Skypane, Skyface, Under This Sky, Skyframe, Window Sky, The Sky Window,
 - Plain or coined: Skysill, Overhead Clock, Open Sky Clock, Sky Now, Hour and Sky
 - Shape to consider: short name plus subtitle, e.g. "Oriel: Live Sky Clock"
 - Earlier list: Zenithal sits close to Zenith, a watch brand; check carefully before liking it
+
+## Suggested by Claude, Dec 27 (the skylight story, unchecked)
+Sky Window Clock, Window on the Sky, Look Up Clock, Skyhung Clock, Roofsky.
 
 ## Shortlist
 None yet.
