@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.67",
+"items": [
+"The pop-up menus share one look: frosted box, light spaced text, taller rounded rows and a gold current choice"
+]
+},
+{
 "build": "9.66",
 "items": [
 "Earth and Moon: the tilt buttons moved down to the Earth–Moon view they control"

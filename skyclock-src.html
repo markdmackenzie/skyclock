@@ -599,10 +599,14 @@ body.portrait #testBar .tbLapse{margin-top:2px}
 .tbUI .spd .spU{flex:none;width:60px;padding:0;font-size:14px;color:#ffc93c}
 .spd .spPer{font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap;margin:0 2px}
 .spd .spWheel{flex:1;min-width:60px;height:18px;touch-action:none;cursor:grab;display:block}
-.spMenu{position:fixed;z-index:45;max-height:240px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.96);border:1px solid rgba(255,255,255,0.16);
-  box-shadow:0 8px 30px rgba(0,0,0,0.6);font-family:Oswald,sans-serif;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
-.spMenu button{height:32px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.9);background:none;border:none;border-radius:8px;text-align:left;justify-content:flex-start;font-family:inherit;white-space:nowrap}   /* 8.36: every value menu reads left to right */
-.spMenu button.on{background:rgba(255,201,60,0.9);color:#111}
+/* 9.67 (style audit, his go): one look for every pop-up menu — this and the long-press #whimMenu share the frosted box, the
+   light spaced text, 40 px rounded rows and the gold current choice */
+.spMenu{position:fixed;z-index:45;max-height:260px;overflow-y:auto;padding:4px;border-radius:12px;background:rgba(12,18,28,0.9);border:1px solid rgba(255,255,255,0.14);
+  box-shadow:0 6px 28px rgba(0,0,0,0.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.spMenu button{flex:none;height:40px;padding:0 14px;font-size:15px;color:rgba(255,255,255,0.92);background:none;border:none;border-radius:8px;text-align:left;justify-content:flex-start;font-family:inherit;font-weight:inherit;letter-spacing:inherit;white-space:nowrap}   /* 8.36: every value menu reads left to right */
+.spMenu button:active{background:rgba(255,255,255,0.12);transform:none}
+html.lt .spMenu button{font-size:21px}
+.spMenu button.on{background:rgba(255,201,60,0.9);color:#111;font-weight:400}
 .spMenu.left button{text-align:left;justify-content:flex-start}   /* 8.28 */
 #testBar #tbWx{flex:1;min-width:0;width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}   /* 8.12: a button now */   /* 7.66: the picker fills the row up to Fine-tune */
 #testBar #tbWxAdj{flex:none}
@@ -673,8 +677,8 @@ body.landscape #testBar .tbSpeedBox{min-width:0}
 body.landscape #testBar .tbLights .tbDiv{display:none} body.landscape #testBar .tbLights{gap:4px} body.landscape #testBar .tbLights button{padding:0 6px}   /* one line in the panel */
 
 /* 4.35: knob menu — long press the centre of the dial to play an animation */
-#whimMenu{position:fixed;z-index:15;display:none;min-width:190px;padding:6px 0;background:rgba(12,18,28,0.9);
-  border:1px solid rgba(255,255,255,0.14);border-radius:10px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
+#whimMenu{position:fixed;z-index:15;display:none;min-width:190px;padding:4px;background:rgba(12,18,28,0.9);
+  border:1px solid rgba(255,255,255,0.14);border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,0.7);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;
   transform-origin:50% 50%;animation:wmIn .16s ease-out;
   max-height:80vh;max-height:80dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}   /* 4.59 */
@@ -698,7 +702,6 @@ body.ap-open #handle{display:none !important}
 .apInfo{min-width:0}
 #alarmPage .apName{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin:0 0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}   /* 7.26: scoped (it clashed with the info cards' titles) */
 .apRow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
-.apRow.pressed{background:rgba(255,255,255,0.06)}
 .apEmpty{padding:18px 4px;border-top:1px solid rgba(255,255,255,0.08);font-size:16px;color:rgba(255,255,255,0.5);font-weight:300}
 /* 5.85: the keep-awake note */
 .apWarn{margin:2px 0 8px;padding:9px 11px;border-radius:10px;background:rgba(255,201,60,0.10);border:1px solid rgba(255,201,60,0.35);font-size:13px;line-height:1.35;color:rgba(255,255,255,0.85);font-weight:300}
@@ -713,11 +716,7 @@ body.ap-open #handle{display:none !important}
 #alarmPage .apDelBtn{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;margin-right:4px;border-radius:50%;border:none;background:#e5484d;color:#fff;font-size:18px;line-height:1}
 #apList .apRow.drag{background:rgba(255,255,255,0.1)}
 #apList{max-height:min(60vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#apMenu{display:none;position:absolute;right:16px;z-index:2;flex-direction:column;min-width:150px;padding:4px 0;border-radius:10px;background:rgba(28,36,52,0.98);
-  border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 28px rgba(0,0,0,0.6)}
-#apMenu.open{display:flex}
-#alarmPage #apMenu button{height:40px;padding:0 16px;text-align:left;font-size:16px}
-#alarmPage #apMenu button.danger,#alarmPage #apDel{color:#ff7a6b}
+#alarmPage #apDel{color:#ff7a6b}
 #apLbl{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 10px;padding:0 10px;border-radius:9px;font-family:inherit;font-size:17px;color:#fff;
   background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);outline:none;text-align:center;letter-spacing:.04em}
 #apEdit .apSound{border-top:none;padding:10px 0 0}
@@ -1044,10 +1043,10 @@ body.sp-open #handle{display:none !important}
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
 #spBtns #spUse{color:#101418;background:#ffc93c;border-color:transparent}   /* 8.24: gold, like every primary button */
 @keyframes wmIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-#whimMenu .wmDiv{height:1px;margin:6px 12px;background:rgba(255,255,255,0.14)}
+#whimMenu .wmDiv{height:1px;margin:4px 8px;background:rgba(255,255,255,0.14)}
 #whimMenu .wmHead{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);padding:4px 14px 6px}
-#whimMenu button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 14px;border:none;border-radius:0;background:none;
-  text-align:left;font-family:inherit;font-weight:300;letter-spacing:inherit;font-size:14px;color:rgba(255,255,255,0.92)}
+#whimMenu button{display:flex;align-items:center;gap:10px;width:100%;height:40px;margin:2px 0 0;padding:0 14px;border:none;border-radius:8px;background:none;
+  text-align:left;font-family:inherit;font-weight:300;letter-spacing:inherit;font-size:15px;color:rgba(255,255,255,0.92)}
 #whimMenu button:active{background:rgba(255,255,255,0.12);transform:none}
 #whimMenu button span{width:18px;text-align:center;opacity:.8}
 html.lt #whimMenu button{font-size:21px}
@@ -1192,7 +1191,6 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
     </div>
     <div id="apCal" role="dialog" aria-label="Choose a date"><div class="acHead"><button class="acNav" data-d="-1" aria-label="Previous month">‹</button><span id="acMonth"></span><button class="acNav" data-d="1" aria-label="Next month">›</button><button id="acX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div>
       <div class="acWk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div id="acGrid"></div></div>
-    <div id="apMenu"><button data-a="edit">Edit</button><button data-a="delete" class="danger">Delete</button></div>
     <div id="apEdit">
       <input id="apLbl" name="sc-alarm-lbl" type="text" maxlength="40" placeholder="Morning, Gym, Pills…" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-form-type="other" aria-label="Alarm label" enterkeyhint="done">
       <canvas id="apClock"></canvas>
@@ -1298,7 +1296,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.66 · 2026-12-26';
+const BUILD = '9.67 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -11821,7 +11819,6 @@ const AlarmPage = (()=>{
       + `<div class="apTime"><span class="apHM">${Alarms.fmt(a.h, a.m).replace(/ (AM|PM)/, '</span> <small class="apm">$1</small>')}${/ (AM|PM)/.test(Alarms.fmt(a.h, a.m)) ? '' : '</span>'}<button class="apDay" data-i="${i}">${Alarms.dayLabel(a.on && a.at ? a.at : Alarms.when(a))}</button></div></div>`
       + (editList ? `<button class="apDelBtn" data-del="${i}" aria-label="Delete ${esc(a.name || 'alarm')}">−</button></div>` : `<label class="apSw"><input type="checkbox" data-i="${i}" ${a.on ? 'checked' : ''}><span></span></label></div>`)).join('');
     listEl.innerHTML = awakeWarn() + (rows || '<div class="apEmpty">No alarms</div>') + (editList ? '<button class="apAdd" id="apEditDone">Done</button>' : '<button class="apAdd" id="apAdd">+ Add alarm</button>');
-    $('apMenu').classList.remove('open');
     zoneNote();
     fitList();
   }
@@ -11991,7 +11988,7 @@ const AlarmPage = (()=>{
   /* list: tap a row to edit; the switch turns it on/off */
   /* the list: tap a row to edit it; long-press it for Edit / Delete; the switch turns it on or off; + adds one */
   listEl.addEventListener('change', e => { const i = e.target.dataset && e.target.dataset.i; if(i == null) return; Alarms.toggle(+i, e.target.checked); if(!!listEl.querySelector('.apWarn') !== !!awakeWarn()) renderList(); });   // 5.85: show/hide the keep-awake note
-  let press = null, menuFor = -1, editList = false, rdrag = null;
+  let press = null, editList = false, rdrag = null;
   /* 8.42: swipe a row left, or long-press it: the list goes into edit mode (a grip to rdrag a row to a new place, a − to delete,
      Done) — the same as the favorites list in the location picker */
   const enterEdit = ()=>{ editList = true; renderList(); Haptic.bump(); };
@@ -12027,13 +12024,6 @@ const AlarmPage = (()=>{
     if(!p.long && !p.moved && !e.target.closest('.apSw')){ e.preventDefault(); showEdit(p.i); } });
   listEl.addEventListener('pointercancel', ()=>{ if(press){ clearTimeout(press.t); press = null; } if(rdrag){ rdrag = null; if(editList) renderList(); } });
   listEl.addEventListener('contextmenu', e => e.preventDefault());
-  function showMenu(i, row){ menuFor = i; const m = $('apMenu'), b = row.getBoundingClientRect(), box = $('apBox').getBoundingClientRect();
-    m.style.top = Math.round(b.top - box.top + $('apBox').scrollTop + b.height*0.5) + 'px'; m.classList.add('open');
-    row.classList.add('pressed'); Haptic.bump(); }   // 7.01: through Haptic
-  $('apMenu').addEventListener('pointerup', e => { const b = e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
-    const i = menuFor; $('apMenu').classList.remove('open'); listEl.querySelectorAll('.pressed').forEach(r => r.classList.remove('pressed'));
-    if(b.dataset.a === 'edit') showEdit(i);
-    else if(b.dataset.a === 'delete'){ const n = Alarms.list[i] && Alarms.list[i].name; const ok = Alarms.remove(i); renderList(); Alarms.toast(ok ? `${n || 'Alarm'} deleted` : `${n || 'Alarm'} is ringing — dismiss it first`); } });
   /* the editor */
   $('apCancel').addEventListener('click', ()=>{ if(tonly){ close(); return; } if(isNew){ Alarms.remove(editing); isNew = false; } renderList(); showEdit(-1); });
   $('apDay').addEventListener('pointerup', e => { e.preventDefault(); if(W) wClose();
