@@ -6,6 +6,36 @@
 "summary": "",
 "builds": [
 {
+"build": "9.91",
+"items": [
+"For a saved place, the favorites list reads “Selected location is a favorite”."
+]
+},
+{
+"build": "9.90",
+"items": [
+"An empty favorites list shows only “Add selected location to favorites”."
+]
+},
+{
+"build": "9.89",
+"items": [
+"The favorites list in the location picker and the ISS passes tab now starts with “Add selected location to favorites”."
+]
+},
+{
+"build": "9.88",
+"items": [
+"The name is Sky Clock again"
+]
+},
+{
+"build": "9.87",
+"items": [
+"A trial of a different name, undone in 9.88"
+]
+},
+{
 "build": "9.86",
 "items": [
 "Aurora: hour and minute hands twice as wide"

@@ -222,6 +222,15 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpFavs.edit #lpFavDone{display:block}
 .lpFavTime{margin-left:auto;padding-left:10px;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
 .lpFavTime small{display:block;font-size:11px;color:rgba(255,255,255,0.55)}
+#lpFavAdd{display:flex;align-items:center;gap:10px;width:100%;margin:0;border:none;border-radius:0;border-bottom:1px solid rgba(255,255,255,0.14);background:transparent;font:inherit;color:inherit;text-align:left}
+#lpFavAdd i{flex:none;width:14px;font-style:normal;font-size:20px;line-height:1;text-align:center;color:#ff5a6e}
+#lpFavAdd>div{flex:1;min-width:0}
+#lpFavAdd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lpFavAdd:disabled{cursor:default;background:transparent}
+#lpFavAdd:disabled i,#lpFavAdd:disabled b{color:rgba(255,255,255,0.45)}
+#lpFavs.edit #lpFavAdd{display:none}
+#lpFavList:empty{display:none}
+#lpFavAdd:has(+ #lpFavList:empty){border-bottom:none}
 #lpFavList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 #lpFavs.edit #lpFavList{touch-action:none}
 .lpFav{display:flex;align-items:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1082,6 +1091,7 @@ html.lt #lpSearchIn{font-size:24px}
 html.lt .lpRes b{font-size:22.5px}
 html.lt .lpRes span{font-size:16.5px}
 html.lt .lpResNote{font-size:18px}
+html.lt #lpFavAdd i{font-size:30px}
 html.lt #lpFavHead{font-size:16.5px}
 html.lt #lpFavDone{font-size:18px}
 html.lt #lpFavs.edit .lpFavDel{font-size:27px}
@@ -1277,7 +1287,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
   <div id="lpHead">LOCATION</div>   <!-- 8.14: the page title, gold, over the globe -->
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
   <button id="lpFavBtn" aria-label="Favorites"></button>
-  <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button></div><div id="lpFavList"></div></div>
+  <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button></div><button id="lpFavAdd" class="lpRes" type="button"><i aria-hidden="true"></i><div><b></b><span></span></div></button><div id="lpFavList"></div></div>
   <div id="lpSearch">
     <div id="lpSearchRow">
       <input id="lpSearchIn" type="search" placeholder="Search places" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
@@ -1323,7 +1333,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.86 · 2026-12-27';
+const BUILD = '9.91 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7037,10 +7047,12 @@ const LocPicker = (()=>{
   /* ── Favorites (4.30) ─────────────────────────────────────────────────
      ♡ beside the × in the details adds / removes the shown place; the ♥ in
      the tray (under 🔍) lists them, newest first. Tap a row to go there.
+     9.89: the list's first row adds the selected place (sel: in passes mode the
+     yellow dot, or the clock's location until another place is chosen).
      Press and hold a row to edit: drag rows to reorder, − to remove, Done. */
   const Favs = (()=>{
-    const btn = $('lpFavBtn'), box = $('lpFavs'), list = $('lpFavList'), done = $('lpFavDone');
-    let isOn = false, edit = false, geom = '', g0 = null;
+    const btn = $('lpFavBtn'), box = $('lpFavs'), list = $('lpFavList'), done = $('lpFavDone'), add = $('lpFavAdd');
+    let isOn = false, edit = false, geom = '', g0 = null, listH = 0;
     const key = c => c.lat.toFixed(2) + ',' + c.lon.toFixed(2);
     const all = ()=> { const a = Store.get('favorites', []); return Array.isArray(a) ? a : []; };
     const save = a => Store.set('favorites', a);
@@ -7057,7 +7069,16 @@ const LocPicker = (()=>{
       const right = 10 + (ZW < W ? 0 : (L.safe ? L.safe.r : 0));
       const py = Math.max(sy, 52);   // 8.30: both panels start below the page's X (search and favorites share this spot)
       Object.assign(box.style, { left: sx + 'px', top: py + 'px', width: Math.max(160, Math.min(360, ZW - sx - right)) + 'px' });
-      list.style.maxHeight = Math.max(120, ZH - py - 34 - 20) + 'px';
+      listH = ZH - py - 34 - 20; fit();
+    }
+    const fit = ()=>{ list.style.maxHeight = Math.max(120, listH - add.offsetHeight) + 'px'; };
+    function addRow(){
+      const on = has(sel);
+      add.disabled = !sel || on;
+      add.querySelector('i').textContent = on ? '♥' : '+';
+      add.querySelector('b').textContent = on ? 'Selected location is a favorite' : 'Add selected location to favorites';
+      add.querySelector('span').textContent = sel ? sel.name : '';
+      fit();
     }
     /* 8.59 (to-do 45): the place's time, and its day beside this device's */
     function favTime(tz){
@@ -7068,7 +7089,8 @@ const LocPicker = (()=>{
     function render(dragI){
       const a = all();
       box.classList.toggle('edit', edit && a.length > 0);
-      if(!a.length){ edit = false; list.innerHTML = '<div class="lpResNote">No favorites yet. Tap ♡ beside a place’s name to add it.</div>'; return; }
+      addRow();
+      if(!a.length){ edit = false; list.innerHTML = ''; return; }   // 9.90: the add row says it all
       list.innerHTML = a.map((c, i) => {
         const sub = escHTML([c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '));   // 5.85: escaped
         return `<div class="lpRes lpFav${i === dragI ? ' drag' : ''}" data-i="${i}"><div class="lpFavGrip"></div>`
@@ -7081,6 +7103,7 @@ const LocPicker = (()=>{
     function hide(){ isOn = false; edit = false; g0 = null; box.classList.remove('open', 'edit'); dirty = true; }
     btn.addEventListener('click', e => { e.stopPropagation(); isOn ? hide() : show(); });
     done.addEventListener('click', e => { e.stopPropagation(); edit = false; render(); });
+    add.addEventListener('click', e => { e.stopPropagation(); if(!sel || has(sel)) return; toggle(sel); list.scrollTop = 0; panel(); });
     // one pointer handler for tap / press-and-hold / drag
     list.addEventListener('pointerdown', e => {
       const row = e.target.closest('.lpFav'); if(!row) return;
@@ -7118,7 +7141,7 @@ const LocPicker = (()=>{
     list.addEventListener('pointerup', e => end(e, false));
     list.addEventListener('pointercancel', e => end(e, true));
     box.addEventListener('pointerdown', e => e.stopPropagation());
-    return { place, show, hide, has, toggle, get isOn(){ return isOn; } };
+    return { place, show, hide, has, toggle, sync(){ if(isOn) render(); }, get isOn(){ return isOn; } };
   })();
 
   /* ── animation loop (runs only while open) ──────────────────────────── */
@@ -7223,7 +7246,7 @@ const LocPicker = (()=>{
     }, { enableHighAccuracy:false, timeout:10000, maximumAge:120000 });
   }
   function choose(city){
-    sel = city; changed = true; panned = false; panel();
+    sel = city; changed = true; panned = false; panel(); Favs.sync();
     // 3.53: a choice applies at once (no SAVE step) — the clock moves to it behind the picker
     if(!pm) Location.set({ name:city.name, region:city.region, cc:city.cc, lat:city.lat, lon:city.lon, tz:city.tz, source: city.source || 'manual' });
     animate({ lon: city.lon*DEG, lat: city.lat*DEG - tilt }, 750);
