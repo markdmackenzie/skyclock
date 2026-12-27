@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.62 · 2026-12-26';
+const BUILD = '9.63 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4390,7 +4390,7 @@ const LocGadget = (()=>{
       const mt = ctx.measureText((loc.name || '') + ' 0°');
       const desc = Math.max(mt.actualBoundingBoxDescent || 0, 0);
       ctx.restore();
-      const gBot = Math.min(hy - padB, tabTop() - 6) - desc + cdy, gY = gBot - (11*T + 3)*s - gR - 2*s;   // 8.43: 6 px (×s) higher than before, clear of the twilight box behind the text
+      const gBot = Math.min(hy - padB, tabTop() - 6) - desc + cdy, gY = gBot - (11*T + 9)*s - gR - 2*s;   // 9.63: 6 more (×s), clear air between the globe and the glass nameplate   // 8.43: 6 px (×s) higher than before, clear of the twilight box behind the text
       const flagH = 10*s, flagW = flagH*1.33, flagTop = gY - gR - 2*s - flagH*1.1;
       const live = Math.abs(nowMs() - Date.now()) < 30*60000;
       let temp = '', unit = '';

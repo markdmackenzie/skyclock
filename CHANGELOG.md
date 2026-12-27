@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.63**
+- A little space between the globe and the place nameplate
+
 **9.62**
 - The place, temperature and alarm times now sit on smoked glass with white text, at every hour
 

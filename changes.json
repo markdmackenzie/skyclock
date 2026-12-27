@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.63",
+    "items": [
+      "A little space between the globe and the place nameplate"
+    ]
+  },
+  {
     "build": "9.62",
     "items": [
       "The place, temperature and alarm times now sit on smoked glass with white text, at every hour"
