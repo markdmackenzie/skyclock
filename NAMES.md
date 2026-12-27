@@ -62,3 +62,23 @@ Reactions (Dec 27): the name must cover the whole live sky, not one part of it (
 
 ## Suggested by Claude, Dec 27 (riffs on Clock in the Sky, unchecked)
 Clock in Your Sky, Time in the Sky, Hands in the Sky, Clock of the Sky.
+
+## Idea from him (Dec 27): clockwork
+Planets and clock hands both go round in a predictable, mechanical circle. Find a word or phrase that alludes to both. Suggested, unchecked: Orrery, Orbit Clock, Round and Round the Sky. Added to the check below: Clockwork Sky.
+
+## First check, Dec 27 (not legal advice)
+How far it got:
+- App Store: its own search returned an error in the cloud browser, so **no name is confirmed free there**. Findings are from web searches only.
+- USPTO: one search for the seven exact phrases (CM:"...") returned no results. The next, broader search was refused (403), so there was **no control search** to prove the first worked, and **no check of close spellings or word pairs**. Treat trademarks as not yet cleared.
+
+| Name | Found on the web | Read |
+|---|---|---|
+| Hour and Sky | No exact app seen. "Lumen: Golden Hour and Sky" (Google Play) | Promising |
+| Clock and Sky | No exact app seen. World Sky Clock is near | Promising, plain |
+| Clock in the Sky | No exact app seen | Promising |
+| Clock With a View | Nothing seen | Promising |
+| Open Sky Clock | No app by that name seen; several "Sky Clock" apps and sites (skyclockapp.com; "Sky Clock: Star Map & Aurora"; skyclock.app) | Crowded |
+| Skylight Clock | iPhone app "Skylight - Solar Widgets", billed as "the sun clock" (Jetson Creative, id1107759911); plus Glimpse LLC's SKYLIGHT mark | Weakest |
+| Clockwork Sky | Chrome extension "Clockwork Sky" (live solar system new tab); a book series and music releases; many CLOCKWORK marks | Close product already uses it |
+
+Still to do: App Store search on his phone (or reserve the name in App Store Connect once enrolled, which settles availability there); USPTO word-pair and spelling search.
