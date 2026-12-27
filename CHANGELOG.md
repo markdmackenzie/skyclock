@@ -2,6 +2,14 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-27
+
+**9.78**
+- Nixie: rain splashes off the tops of the glass tubes
+
+**9.77**
+- Nixie: the glass of all six tubes ends at the same height
+
 ## 2026-12-26
 
 **9.76**

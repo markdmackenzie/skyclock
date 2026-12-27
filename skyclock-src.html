@@ -1302,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.76 · 2026-12-26';
+const BUILD = '9.78 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7701,7 +7701,8 @@ const ClockStyles = (()=>{
     wires = wires || WIRE.map(d => new Path2D(d));
     g.save(); g.translate(cx + px(x), cy + px(31*(1 - sc))); g.scale(k*sc, k*sc); g.lineJoin = 'round'; g.lineCap = 'round';
     const e = sc < 1 ? 6 : 0;   // 9.59: the seconds' tubes stand a little taller, for more room over their digits
-    const glass = new Path2D(); glass.moveTo(-13.2, 25); glass.lineTo(-13.2, -18 - e); glass.bezierCurveTo(-13.2, -28 - e, -7, -32 - e, 0, -32 - e); glass.bezierCurveTo(7, -32 - e, 13.2, -28 - e, 13.2, -18 - e); glass.lineTo(13.2, 25); glass.closePath();
+    const base = 31 - 7/sc;   // 9.77: glass, lip and collar meet at one height in all six tubes (collars the same depth)
+    const glass = new Path2D(); glass.moveTo(-13.2, base + 1); glass.lineTo(-13.2, -18 - e); glass.bezierCurveTo(-13.2, -28 - e, -7, -32 - e, 0, -32 - e); glass.bezierCurveTo(7, -32 - e, 13.2, -28 - e, 13.2, -18 - e); glass.lineTo(13.2, base + 1); glass.closePath();
     g.fillStyle = col('#05080f', 0.82); g.fill(glass);
     g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5 - e); g.lineTo(0, -36 - e); g.lineTo(2, -31.5 - e); g.fill();   // the seal tip
     const d = ch ? +ch : -1, lift = (14 - 31*(1 - sc))/sc - 14;   // 9.21: one baseline for all six digits
@@ -7714,22 +7715,24 @@ const ClockStyles = (()=>{
       for(const [lw, c] of [[2.9, hue.core[0]], [2, hue.core[1]]]){ g.lineWidth = lw; g.strokeStyle = col(c); g.stroke(wires[d]); }   // white hot
       g.restore(); }
     g.strokeStyle = col('#b9c6da', 0.09); g.lineWidth = 0.35; g.beginPath();   // the anode mesh in front
-    for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22 - e); g.lineTo(i*4.4, 21); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
+    for(let i = -2; i <= 2; i++){ g.moveTo(i*4.4, -22 - e); g.lineTo(i*4.4, base - 3); } for(let j = -2; j <= 2; j++){ g.moveTo(-10.5, j*9); g.lineTo(10.5, j*9); } g.stroke();
     g.strokeStyle = col('#cfe0ff', 0.42); g.lineWidth = 0.7; g.stroke(glass);
-    g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, 19); g.lineTo(-10.2, -17 - e); g.quadraticCurveTo(-10, -25 - e, -4, -28.5 - e); g.stroke();   // glint
+    g.strokeStyle = col('#ffffff', 0.22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10.2, base - 5); g.lineTo(-10.2, -17 - e); g.quadraticCurveTo(-10, -25 - e, -4, -28.5 - e); g.stroke();   // glint
     const m = g.createLinearGradient(-13.6, 0, 13.6, 0); [[0, '#0d0e11'], [0.3, '#3a3e47'], [0.6, '#1b1d22'], [1, '#08090b']].forEach(([o, c]) => m.addColorStop(o, col(c)));
-    g.fillStyle = m; g.beginPath(); g.moveTo(-13.8, 24); g.lineTo(13.8, 24); g.lineTo(13, 31); g.lineTo(-13, 31); g.closePath(); g.fill();
-    g.strokeStyle = col(hue.lip, d >= 0 ? 0.6 : 0.15); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-12.5, 24.4); g.lineTo(12.5, 24.4); g.stroke();   // the glow caught on its lip
+    g.fillStyle = m; g.beginPath(); g.moveTo(-13.8, base); g.lineTo(13.8, base); g.lineTo(13, 31); g.lineTo(-13, 31); g.closePath(); g.fill();
+    g.strokeStyle = col(hue.lip, d >= 0 ? 0.6 : 0.15); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-12.5, base + 0.4); g.lineTo(12.5, base + 0.4); g.stroke();   // the glow caught on its lip
     g.restore();
   }
-  function nixie(){
-    const w = State.wall; if(!w) return;
+  /** where the tubes stand, left to right: { ch, x (dial units), sc } (also read by the rain, 9.78) */
+  function nixieTubes(){
+    const w = State.wall; if(!w) return [];
     const secs = Settings.secondHand !== 'off' && !Sim.hideSec;
     const t = hour12(w).padStart(2, '0') + String(w.m).padStart(2, '0') + (secs ? String(Math.floor(w.s)).padStart(2, '0') : '');
     const size = i => i >= 4 ? 0.75 : 1, adv = [...t].map((_, i) => 28.4*size(i)), gap = 5;
     let x = -(adv.reduce((a, b) => a + b, 0) + (t.length/2 - 1)*gap)/2;
-    for(let i = 0; i < t.length; i++){ if(i && i % 2 === 0) x += gap; tube(x + adv[i]/2, t[i].trim(), size(i), i >= 4 ? WHITE : BLUE); x += adv[i]; }
+    return [...t].map((ch, i) => { if(i && i % 2 === 0) x += gap; const o = { ch: ch.trim(), x: x + adv[i]/2, sc: size(i) }; x += adv[i]; return o; });
   }
+  function nixie(){ nixieTubes().forEach((o, i) => tube(o.x, o.ch, o.sc, i >= 4 ? WHITE : BLUE)); }
   // ---- Rose Window: twelve clear panes; the hour's pane is the brighter one
   const GLASS = ['#c0243c', '#d8661e', '#e08a1e', '#e8c22a', '#7fa82a', '#2e9e5b', '#1c8fb8', '#2a72c8', '#3355c4', '#5a44bc', '#7a3fb4', '#b4337c'];
   function roseWindow(){
@@ -8785,6 +8788,9 @@ const ClockStyles = (()=>{
     /** 4.94: [len, tail, width] of the hour and minute hands, for rain and snow landing on them */
     get handGeo(){ return HAND_GEO[active().id] || HAND_GEO.meridian; },
     get hasHands(){ return !active().digital; },
+    /** 9.78: the domed tops of Nixie's tubes on screen ({key, x, y, R}: the dome's centre and radius), or null on other faces */
+    get tubes(){ if(active().id !== 'nixie') return null; const kk = L.R/100;
+      return nixieTubes().map((o, i) => ({ key: 'n' + i, x: L.cx + o.x*kk, y: L.cy + (31*(1 - o.sc) - (o.sc < 1 ? 24 : 18)*o.sc)*kk, R: 13.2*o.sc*kk })); },
     get is24(){ return !!active().day24; },
     /** 6.35: the radius (dial units) of a line drawn at the rim — only faces that draw one (Deco, Neon Modern, the 24 and 12 Hour faces); 0 otherwise */
     get rim(){ const s = active(); return (!s.digital && s.rim) || 0; },
@@ -14663,6 +14669,8 @@ const HandWx = (()=>{
         geo.push({ key:'ab', c, sn, x0, y0, x1, y1, hw: 0.4*k, k, slope: Math.abs(sn) }); } }
     const bb = ClockStyles.bubbles;
     if(bb){ for(const b of bb) geo.push({ key: b.key, circle: true, cx: b.x, cy: b.y, R: b.R, k, slope: 0, c: 1, sn: 0 }); return; }   // 5.31
+    const tb = ClockStyles.tubes;                             // 9.78: rain plinks off the glass domes (snow falls past)
+    if(tb){ for(const t of tb) geo.push({ key: t.key, circle: true, rainOnly: true, cx: t.x, cy: t.y, R: t.R, k, slope: 0, c: 1, sn: 0 }); return; }
     const bx = ClockStyles.digitalBox;
     if(bx){                                                   // 4.96: digital faces — rain splashes on, and snow settles on, the box's flat top
       const hw = 0.6*k, inset = bx.r*0.7;
@@ -14684,6 +14692,7 @@ const HandWx = (()=>{
   let asFlake = false, abEdge = '';
   function cross(x, ya, yb){
     for(const g of geo){
+      if(asFlake && g.rainOnly) continue;
       if(g.circle){ const dx = x - g.cx; if(Math.abs(dx) > g.R*0.97) continue;   // 5.31: the bubble's upper surface (plus any snow on it)
         const th = Math.asin(dx/g.R), top = g.cy - Math.sqrt(g.R*g.R - dx*dx);
         if(ya <= top && yb > top){
@@ -14774,6 +14783,7 @@ const HandWx = (()=>{
   }
   function step(dt, isSnow){
     for(const g of geo){
+      if(g.rainOnly) continue;
       if(g.circle){ const b = snow[g.key];                    // 5.31: past what the curve holds, snow creeps outward and drops off the sides
         for(let i = 0; i < NB; i++){ const th = ((i/(NB - 1)) - 0.5)*2*ARC, cap = bubbleCap(g, th), over = b[i] - cap;
           if(over > 0.02){ const out = i < NB/2 ? -1 : 1, j = i + out, mv = over*Math.min(1, dt*3);
@@ -14810,6 +14820,7 @@ const HandWx = (()=>{
     ctx.save();
     const sc = `rgba(${Math.round(205 + 50*day)},${Math.round(212 + 43*day)},${Math.round(228 + 27*day)},${(0.95*dim).toFixed(3)})`;
     for(const g of geo){                                      // snow along each hand's upper edge
+      if(g.rainOnly) continue;
       const b = snow[g.key]; let any = false; for(let i = 0; i < NB; i++) if(b[i] > 0.08){ any = true; break; }
       if(!any) continue;
       if(g.circle){                                           // 5.31: a cap of snow following the bubble's curve
