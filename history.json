@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "9.80",
+"items": [
+"Location and the trackers now have a Show clock button in place of the X",
+"Tracker titles: “not to scale” sits on its own smaller line; the space station is “Int. Space Station”"
+]
+},
+{
 "build": "9.79",
 "items": [
 "Nixie: snow settles on the tops of the glass tubes"

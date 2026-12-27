@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.80**
+- Location and the trackers now have a Show clock button in place of the X
+- Tracker titles: “not to scale” sits on its own smaller line; the space station is “Int. Space Station”
+
 **9.79**
 - Nixie: snow settles on the tops of the glass tubes
 
