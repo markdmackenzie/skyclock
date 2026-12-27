@@ -1,4 +1,4 @@
-# About Sky Clock (draft for Marco, updated Dec 23)
+# About Skylight Clock (draft for Marco, updated Dec 23)
 
 A clock whose face is a living sky: the sun, moon, stars and weather above any place on Earth, as they are right now.
 

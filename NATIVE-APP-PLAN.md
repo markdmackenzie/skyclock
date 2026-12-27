@@ -1,9 +1,9 @@
-# Sky Clock — native app plan
+# Skylight Clock — native app plan
 
 _Drafted Dec 26, 2026 (app build 9.61). A plan only: nothing in the app has changed. Apple, Google and plugin facts were checked on the web that day; recheck before acting._
 
 ## Where we start
-`native/` already holds a Capacitor project for iPhone (added at build 4.42): bundle ID `com.markmackenzie.skyclock`, iOS 16+, icon, launch screen, location permission text, setup steps in `native/README.md`. I found no record that it has been built or run on a Mac.
+`native/` already holds a Capacitor project for iPhone (added at build 4.42): bundle ID `com.markmackenzie.skylightclock`, iOS 16+, icon, launch screen, location permission text, setup steps in `native/README.md`. I found no record that it has been built or run on a Mac.
 
 ## Check first: the Mac
 `native/package.json` asks for Capacitor 9, which needs **Xcode 27**. Xcode 27 runs only on **Apple silicon (M1 or later)** with **macOS Tahoe 26.6 or later**.
@@ -31,7 +31,7 @@ _Drafted Dec 26, 2026 (app build 9.61). A plan only: nothing in the app has chan
 Follow `native/README.md`. A free Apple ID is enough. Check: location asked once, keep-screen-awake, rotation and notch, weather, flags and ISS data, saved settings after a restart.
 
 ### 2. Make it a real app (the main work)
-- **Alarms and timers through AlarmKit.** An existing plugin (`@capawesome/capacitor-alarm`) covers one-time and weekday alarms. Its page shows nothing for specific calendar dates, which Sky Clock offers, so we will likely need a small Swift plugin of our own. Check its license if used.
+- **Alarms and timers through AlarmKit.** An existing plugin (`@capawesome/capacitor-alarm`) covers one-time and weekday alarms. Its page shows nothing for specific calendar dates, which Skylight Clock offers, so we will likely need a small Swift plugin of our own. Check its license if used.
 - Reschedule when the app opens and when the time zone changes (V1 item 9).
 - Keep screen awake and location through native plugins if phase 1 shows the web versions fall short.
 - Test on the device: Silent, Focus, locked, app closed, after a restart.

@@ -1,9 +1,9 @@
-# Sky Clock — iOS app
+# Skylight Clock — iOS app
 
 The app is the website: `copy-web.js` copies `index.html`, `cities/`, `coast/` and the icon from the repo root into `www/`, and Capacitor bundles that into an Xcode project in `ios/`. Change the website as usual; to update the app, run `npm run sync` and build again in Xcode.
 
-- App name: **Sky Clock**
-- Bundle ID: **com.markmackenzie.skyclock** (change it in `capacitor.config.json` *and* in Xcode → Signing before the first upload; it can't change after that)
+- App name: **Skylight Clock**
+- Bundle ID: **com.markmackenzie.skylightclock** (change it in `capacitor.config.json` *and* in Xcode → Signing before the first upload; it can't change after that)
 - iPhone only for now (iPad would need its own App Store screenshots). iOS 16 or later.
 - Icon and launch screen are generated from `assets/` (`npm run assets`).
 
@@ -48,7 +48,7 @@ then ▶ in Xcode.
 
 ## Things to check on the first run
 
-- **Location**: the app should ask once ("Sky Clock would like to use your location"). If a second prompt appears naming "localhost", that's the web view asking too — we can remove it with the Capacitor Geolocation plugin.
+- **Location**: the app should ask once ("Skylight Clock would like to use your location"). If a second prompt appears naming "localhost", that's the web view asking too — we can remove it with the Capacitor Geolocation plugin.
 - **Keep screen awake** (Settings): uses the browser's Wake Lock, which may not work inside the app. If not, it needs a small native plugin.
 - Weather, flags, ISS data and the location search all load from the internet as on the website.
 - Rotation, the status bar (light text over the sky) and the notch area.

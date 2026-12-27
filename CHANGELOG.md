@@ -1,8 +1,11 @@
-# Sky Clock — change log
+# Skylight Clock — change log
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
 ## 2026-12-27
+
+**9.87**
+- New name: Skylight Clock
 
 **9.86**
 - Aurora: hour and minute hands twice as wide
