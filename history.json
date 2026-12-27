@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "9.76",
+"items": [
+"The high sky is drawn as one smooth arch: no more corners in the paths of the Sun, Moon, planets or the ecliptic",
+"The ecliptic’s name stays above the little globe, in the emptiest spot, and the night line is a touch brighter"
+]
+},
+{
 "build": "9.75",
 "items": [
 "The ecliptic is fainter at night, and its name sits low on the left side of the line"

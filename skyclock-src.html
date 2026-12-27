@@ -1302,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.75 · 2026-12-26';
+const BUILD = '9.76 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3123,9 +3123,10 @@ const UI = (()=>{
 function skyXY(alt, az, facing){
   let rel = wrap180(az - facing);            // −180..180, + = to the right
   // Near the zenith, azimuth swings wildly (on days the sun passes almost
-  // overhead it sweeps ~180° in minutes). Pull x toward centre above 60°
-  // so the path stays continuous through the top of the sky.
-  if(alt > 60) rel *= Math.cos(alt*DEG) / Math.cos(60*DEG);
+  // overhead it sweeps ~180° in minutes). Pull x toward centre with height, so
+  // every path crosses the top of the sky continuously. 9.76: √cos(alt), from
+  // the horizon up (a squeeze that began at 60° put three corners in each arc)
+  if(alt > 0) rel *= Math.sqrt(Math.max(0, Math.cos(alt*DEG)));
   const horizonY = L.horizonY;
   // 6.60: the zenith lands right at the top edge (was 95 % of the way up, which left a starless band above it — the sky
   // past the zenith, where there is nothing to draw)
@@ -3391,11 +3392,12 @@ function fitLabel(x, y, w, h){
    on screen and overlaps nothing already placed. Planet labels that find no
    free spot are still shown (nudged on screen); star names are dropped.      */
 /* ── 9.74: THE ECLIPTIC — whenever the sky's names show, a faint dotted curve where the Sun, Moon and planets travel, with
-   its name set small, widely spaced and turned to run along it. 9.75: the name reads upward on the outer side of the left
-   (eastern) leg, as low as it fits while keeping clear of the little globe and every other name. The dots are fainter and
-   farther apart at night. */
+   its name set small, widely spaced and turned to run along it. 9.76: the name takes the emptiest spot on the lower part of
+   the curve, wholly above the little globe's flag, on the outer side: of the left (eastern) leg reading upward if it can,
+   else of the right leg reading downward. The dots are fainter and farther apart at night. */
 const Ecliptic = (()=>{
   const WORD = 'ECLIPTIC';
+  let last = null;   // where it was: { side, y }, so it doesn't hop between spots that are nearly as good
   function runs(st){                  // the parts above the horizon, as screen polylines [x, y, longitude, length so far]
     const d = Sky.dayNum(st.now), out = []; let run = null;
     const SET = -0.57, sky = l => { const eq = Sky.eclToEq(l % 360, 0, d); return Sky.altAz(eq.ra, eq.dec, st.now, st.loc.lat, st.loc.lon); };
@@ -3417,6 +3419,11 @@ const Ecliptic = (()=>{
       if(!run){ run = []; out.push(run); run.push([p.x, p.y, l, 0]); }
       else { const e = run[run.length - 1]; run.push([p.x, p.y, l, e[3] + Math.hypot(p.x - e[0], p.y - e[1])]); }
     }
+    // the two ends of the list are the same point of the sky (0° and 360°): one piece there, not two
+    if(out.length > 1 && out[0][0][2] === 0 && out[out.length - 1][out[out.length - 1].length - 1][2] === 360){
+      const tail = out.shift(), head = out[out.length - 1], base = head[head.length - 1][3];
+      for(const q of tail.slice(1)) head.push([q[0], q[1], q[2], base + q[3]]);
+    }
     return out.filter(r => r.length > 1);
   }
   function at(run, len){              // the point and direction that far along
@@ -3425,32 +3432,33 @@ const Ecliptic = (()=>{
     return { x:a[0] + (b[0] - a[0])*k, y:a[1] + (b[1] - a[1])*k, ang:Math.atan2(b[1] - a[1], b[0] - a[0]), lon:a[2] + (b[2] - a[2])*k };
   }
   const gapTo = (x, y, o) => Math.hypot(Math.max(o.x - x, 0, x - o.x - o.w), Math.max(o.y - y, 0, y - o.y - o.h));
-  /** the word laid from length s0, reading upward, to the left of the line: its letters, or null if it doesn't fit there */
-  function lay(run, s0, len, widths, sp, size, placed, offClock){
+  /** the word laid from length s0 on the outer side of the left (side −1, reading up) or right (+1, reading down) leg:
+      its letters and how much empty sky is round it, or null if it doesn't fit there */
+  function lay(run, s0, len, widths, sp, size, placed, side){
     if(s0 < 0 || s0 + len > run[run.length - 1][3]) return null;
-    const a = at(run, s0), b = at(run, s0 + len), back = b.y > a.y;   // (reading up, "above" the letters is to the left)
-    const sf = L.stageSafe || { t:0, l:0 }, off = size*0.95, out = [];
-    let u = 0, first = null;
+    const a = at(run, s0), b = at(run, s0 + len), back = side < 0 ? b.y > a.y : b.y < a.y;
+    const sf = L.stageSafe || { t:0, l:0, r:0 }, off = size*0.95, floor = LocGadget.flagTop - 8, out = [];
+    let u = 0, first = null, room = 60;
     for(let i = 0; i < widths.length; i++){
       const c = at(run, back ? s0 + len - u - widths[i]/2 : s0 + u + widths[i]/2);
       const ang = back ? c.ang + Math.PI : c.ang, x = c.x + Math.sin(ang)*off, y = c.y - Math.cos(ang)*off;
-      if(Math.sin(ang) > -0.5) return null;                           // steep stretches only, climbing
-      if(x < (sf.l || 0) + size*0.7 || x > L.w/2 || y < (sf.t || 0) + 10 || y > L.horizonY - 6) return null;
-      // the little globe's place and the city name (hard) get a wider berth, whether or not the globe is showing
-      for(const o of placed) if(gapTo(x, y, o) < size*0.6 + (o.hard ? 12 : 4)) return null;
-      if(offClock && L.R && Math.hypot(x - L.cx, y - L.cy) < L.R*1.04) return null;
+      if(Math.sin(ang)*side < 0.5) return null;                       // steep stretches only
+      if(x < (sf.l || 0) + size*0.7 || x > L.w - (sf.r || 0) - size*0.7 || (x - L.w/2)*side < 0) return null;
+      if(y < (sf.t || 0) + 10 || y + size/2 > floor) return null;
+      for(const o of placed){ const g = gapTo(x, y, o) - size*0.6; if(g < room) room = g; if(room < 3) return null; }
+      if(L.R){ const g = Math.hypot(x - L.cx, y - L.cy) - L.R*1.02; if(g < room) room = g; }
       if(first == null) first = ang; else if(Math.abs(Math.atan2(Math.sin(ang - first), Math.cos(ang - first))) > 0.6) return null;
       out.push({ x, y, ang }); u += widths[i] + sp;
     }
-    return out;
+    return { letters:out, room, y:out[0].y, side };
   }
   return {
     draw(ctx, placed, drawn){
       const st = State; if(!st.loc || !st.sun) return;
       const all = runs(st); if(!all.length) return;
-      // the dots, evenly spaced on screen, broken wherever a body or a name is; 9.75: at night fainter and farther apart
-      const night = skyDarkness(st.sun.alt), gap = 7 + 5*night;
-      ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.34 - 0.15*night).toFixed(3)})`);
+      // the dots, evenly spaced on screen, broken wherever a body or a name is; at night fainter and farther apart
+      const night = skyDarkness(st.sun.alt), gap = 7 + 5*night, deep = clamp01((night - 0.7)/0.3);   // 9.76: a touch brighter in full night only
+      ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.34 - 0.15*night + 0.05*deep).toFixed(3)})`);
       for(const run of all) for(let u = 0, end = run[run.length - 1][3]; u <= end; u += gap){
         const c = at(run, u); if(c.x < 0 || c.x > L.w || c.y > L.horizonY - 2) continue;
         if(placed.some(o => c.x > o.x - 3 && c.x < o.x + o.w + 3 && c.y > o.y - 3 && c.y < o.y + o.h + 3)) continue;
@@ -3459,17 +3467,24 @@ const Ecliptic = (()=>{
       const size = Math.round(8*bodyScale()*TextSize.canvas()), sp = size*0.6;
       ctx.save(); ctx.font = `300 ${size}px Oswald, sans-serif`; ctx.textAlign = 'center';
       const widths = [...WORD].map(ch => ctx.measureText(ch).width), len = widths.reduce((a, w) => a + w, 0) + sp*(widths.length - 1);
-      let best = null, low = -1e9;
-      for(const offClock of [true, false]){               // the lowest fit on the left, clear of the clock if it can be
-        for(const run of all) for(let u = 0, end = run[run.length - 1][3] - len; u <= end; u += 2){
-          const r = lay(run, u, len, widths, sp, size, placed, offClock);
-          if(r && r[0].y > low){ low = r[0].y; best = r; }
+      // the lower part first (below mid-sky), left before right; higher up only if neither has room down there
+      let best = null;
+      search: for(const floorY of [L.horizonY*0.5, 0]) for(const side of [-1, 1]){
+        let top = null, held = null;
+        for(const run of all) for(let u = 0, end = run[run.length - 1][3] - len; u <= end; u += 3){
+          const r = lay(run, u, len, widths, sp, size, placed, side);
+          if(!r || r.y < floorY) continue;
+          r.score = Math.min(r.room, 40) + 12*r.y/L.horizonY;          // emptiest; between equals, the lower
+          if(!top || r.score > top.score) top = r;
+          if(last && last.side === side && Math.abs(r.y - last.y) < 5 && (!held || r.score > held.score)) held = r;
         }
-        if(best) break;
+        best = held && held.score > top.score - 10 ? held : top;
+        if(best) break search;
       }
+      last = best && { side:best.side, y:best.y };
       if(best){
-        ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.55 - 0.13*night).toFixed(3)})`);
-        best.forEach((c, i) => {
+        ctx.fillStyle = Ink.w(`rgba(255,255,255,${(0.55 - 0.13*night + 0.05*deep).toFixed(3)})`);
+        best.letters.forEach((c, i) => {
           ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.ang); ctx.fillText(WORD[i], 0, 0); ctx.restore();
           drawn.push({ x:c.x - size/2, y:c.y - size/2, w:size, h:size });   // the watermark keeps clear of it too
         });
@@ -4465,6 +4480,7 @@ const LocGadget = (()=>{
     /** 4.23: a tap on the city name / temperature (always shown) — a generous 10 px margin for fingers */
     /** 8.19: the city + temperature text's box in stage px (or null), for placing the test bench's note */
     get labelBox(){ return tbox; },
+    get flagTop(){ return geo ? geo.flagTop : L.horizonY - 110; },   // 9.76
     hitLabel(x, y){ return !!tbox && x > tbox.x - 10 && x < tbox.x + tbox.w + 10 && y > tbox.y - 10 && y < tbox.y + tbox.h + 10; },
     hit(x, y){ return !BENCH && !!geo && Math.hypot(x - geo.gX, y - geo.gY) < geo.gR + 8; },   // 8.15: not in the test bench   // 6.43: always — like the city name beside it, the first tap opens the picker (it used to need the labels awake, so a first tap only woke them)
     /** compute geometry and reserve the area (before labels are placed) */

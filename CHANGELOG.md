@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.76**
+- The high sky is drawn as one smooth arch: no more corners in the paths of the Sun, Moon, planets or the ecliptic
+- The ecliptic’s name stays above the little globe, in the emptiest spot, and the night line is a touch brighter
+
 **9.75**
 - The ecliptic is fainter at night, and its name sits low on the left side of the line
 
