@@ -464,13 +464,13 @@ select option{color:#000}
 #aboutPage.open{display:block}
 /* 6.75: the title and × stay put at the top; only the text below scrolls */
 #abHead{position:absolute;left:0;right:0;top:0;z-index:1;background:#080c14;border-bottom:1px solid rgba(255,255,255,0.08);
-  padding:calc(var(--sat, 0px) + 10px) calc(var(--sar, 0px) + 18px) 10px calc(var(--sal, 0px) + 18px)}
-#abHead .abHi{position:relative;display:flex;align-items:center;min-height:30px;max-width:640px;margin:0 auto;letter-spacing:2px;font-size:15px;color:rgba(255,255,255,0.75)}
-#abHead .apX{top:1px;right:0}
-#abScroll{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat, 0px) + 51px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
+  height:48px;padding:var(--sat,0px) calc(var(--sar,0px) + 52px) 0 calc(var(--sal,0px) + 52px)}   /* 9.71: titled like the other pages */
+#abHead .abHi{display:flex;align-items:center;justify-content:center;height:48px;letter-spacing:.28em;font-size:13px;color:rgba(255,201,60,0.85)}
+#abHead .apX{top:calc(var(--sat,0px) + 10px);right:calc(var(--sar,0px) + 10px)}
+#abScroll{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat, 0px) + 49px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
   padding:14px calc(var(--sar, 0px) + 18px) calc(var(--sab, 0px) + 28px) calc(var(--sal, 0px) + 18px)}
 #abScroll > *{max-width:640px;margin-left:auto;margin-right:auto}
-#aboutPage .abLead{font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:400;color:rgba(255,255,255,0.86);margin:0 0 6px}
+#aboutPage .abLead{font-family:-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:400;color:rgba(255,255,255,0.86);margin:0 auto 6px}
 #aboutPage h3{font-weight:400;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,201,60,0.8);margin:22px auto 6px;
   padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1)}
 #aboutPage ul{margin:0 auto;padding-left:18px;font-family:-apple-system,system-ui,sans-serif;font-size:14px;line-height:1.45;font-weight:300;color:rgba(255,255,255,0.78)}
@@ -1302,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.70 · 2026-12-26';
+const BUILD = '9.71 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.71**
+- The About page title matches the other pages: gold and centered
+
 **9.70**
 - One way to show what is chosen: solid gold for a picked value, a gold tint for the current tab, a gold ring on picture buttons
 
