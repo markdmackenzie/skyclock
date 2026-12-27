@@ -1029,8 +1029,10 @@ body.sp-open #handle{display:none !important}
 #spRow button{flex:none;width:40px;height:44px;font-size:28px;line-height:1;color:rgba(255,255,255,0.85);background:none;border:none;cursor:pointer;font-family:inherit;padding:0 0 4px}
 #spInfo{flex:1;min-width:0}
 #spName{font-size:19px;letter-spacing:.1em;text-transform:uppercase;font-weight:400}
-#spCount{font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,0.5);margin-top:1px}
-#spAll{margin-left:8px;color:rgba(255,201,60,0.85);text-decoration:underline;text-underline-offset:2px;letter-spacing:.08em}
+/* 9.82: the count and View all, one full-width soft gold row, in button-sized text */
+#spAll{display:flex;align-items:center;justify-content:space-between;height:40px;margin-top:8px;padding:0 14px;border-radius:10px;font-size:14px;letter-spacing:.08em;text-decoration:none;color:#ffc93c;background:rgba(255,201,60,.12);border:1px solid rgba(255,201,60,.28)}
+#spCountN{color:rgba(255,255,255,.8)}
+#spAll .spAllGo i{font-style:normal;font-size:19px;line-height:1;margin-left:4px}
 /* 6.74: every clock style at once — live tiles over the current sky (no weather) */
 #allStyles{position:fixed;inset:0;z-index:35;display:none;background:#060a14;font-family:Oswald,sans-serif;color:rgba(255,255,255,0.85)}
 #allStyles.open{display:block}
@@ -1115,11 +1117,10 @@ html.lt #tbEvents{font-size:16.5px}
 .apSw.sm::after{inset:-12px -5px}
 .tbTog::after{inset:-10px -2px}
 .tbDT button::after{inset:-9px 0}
-#spSizeRow button,.spRow2 button,#spBtns button,#spAll,#ipTabs button,.lpFavDel{position:relative}
-#spSizeRow button::after,.spRow2 button::after,#spBtns button::after,.tcMini .tcReset::after,.tcMini .tcSet::after,#spAll::after,#ipTabs button::after,.tcMini .tcPlayM::after,.lpFavDel::after{content:'';position:absolute;inset:-6px 0}
+#spSizeRow button,.spRow2 button,#spBtns button,#ipTabs button,.lpFavDel{position:relative}
+#spSizeRow button::after,.spRow2 button::after,#spBtns button::after,.tcMini .tcReset::after,.tcMini .tcSet::after,#ipTabs button::after,.tcMini .tcPlayM::after,.lpFavDel::after{content:'';position:absolute;inset:-6px 0}
 #spSizeRow button::after,.spRow2 button::after{inset:-9px 0}
 .tcMini .tcReset::after,.tcMini .tcSet::after{inset:-6px -2px}
-#spAll::after{inset:-16px -10px}
 .tcMini .tcPlayM::after,#ipTabs button::after{inset:-6px -2px}
 .lpFavDel::after{inset:-8px}
 /* 9.23: the opening. A plain blue sky (no clock, no place) with the splash card centered on it; a first run keeps the card
@@ -1250,8 +1251,9 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 <div id="stylePick" role="dialog" aria-label="Clock style">
   <div id="spBar">
     <div id="spRow"><button id="spPrev" aria-label="Previous style">‹</button>
-      <div id="spInfo"><div id="spName"></div><div id="spCount"><span id="spCountN"></span><a href="#" id="spAll">View all</a></div></div>
+      <div id="spInfo"><div id="spName"></div></div>
       <button id="spNext" aria-label="Next style">›</button></div>
+    <a href="#" id="spAll"><span id="spCountN"></span><span class="spAllGo">View all <i>›</i></span></a>
     <div id="spSizeRow"><span>Size</span><div id="spSize" class="spSeg" role="group" aria-label="Clock size"><button data-sz="regular">Large</button><button data-sz="small">Small</button></div></div>
     <div id="spAutoRow" class="spRow2"><span>Random style daily</span><label class="apSw"><input type="checkbox" id="spAuto"><span></span></label></div>
     <div id="spSecRow" class="spRow2"><span>Seconds</span><div id="spSec" class="spSeg" role="group" aria-label="Second hand"><button data-sh="sweep">Sweep</button><button data-sh="tick">Tick</button><button data-sh="off">Off</button></div></div>
@@ -1315,7 +1317,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.81 · 2026-12-27';
+const BUILD = '9.82 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;

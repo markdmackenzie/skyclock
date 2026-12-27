@@ -1,4 +1,5 @@
 [
+  {"build": "9.82", "items": ["Clock style picker: the style count and View all are now a larger row of their own"]},
   {"build": "9.81", "items": ["Arc: 12 hour marks instead of 24"]},
   {
     "build": "9.80",

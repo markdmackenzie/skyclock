@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.82**
+- Clock style picker: the style count and View all are now a larger row of their own
+
 **9.81**
 - Arc: 12 hour marks instead of 24
 
