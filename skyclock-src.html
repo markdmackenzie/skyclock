@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.63 · 2026-12-26';
+const BUILD = '9.64 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4251,13 +4251,18 @@ const Wx = (()=>{
   }
 })();
 
-/** 8.43: at twilight only, a small dark plate behind the corner text (place + temperature, and the alarm times), like the plate behind the
-    digital time on Sundial/Essential. It fades in and out with the sky's twilight colors (the sun between about −10° and +10°). */
-const Smoked = {   // 9.62 (his pick of six): smoked glass behind the place, temperature and alarm times, at every hour; the words on it are white
-  draw(c, x, y, w, h, a, s){ if(a < 0.01) return; const r = 8*s; c.save(); c.globalAlpha = a;
-    c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h);
-    c.fillStyle = 'rgba(10,12,24,0.48)'; c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+/** 9.64: one glass plate for the digital time (Sundial, Essential), the place and temperature, and the alarm times. It follows
+    the sky right behind it: a white veil with dark words on a light sky, a light dark tint with cream words on a dim one (a white
+    veil left cream words too faint on dusky mauve). draw() returns the color for the words. */
+const Plate = {
+  draw(c, x, y, w, h, a, r){
+    let dk = false; try{ dk = Ink.toneAt(x + w/2, y + h/2) > 0.5; }catch(_){}
+    if(a >= 0.01){ c.save(); c.globalAlpha = a;
+      c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h);
+      c.fillStyle = dk ? 'rgba(255,255,255,0.14)' : 'rgba(10,12,24,0.28)'; c.fill();
+      c.strokeStyle = dk ? 'rgba(26,26,26,0.55)' : 'rgba(255,255,255,0.45)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+    return dk ? '#151515' : '#f4f1ea';
+  }
 };
 const LocGadget = (()=>{
   const WX_EVERY = 15*60000, WX_RETRY = 60000;
@@ -4342,9 +4347,9 @@ const LocGadget = (()=>{
       flagEl.style.cssText = 'position:fixed;z-index:3;pointer-events:none;display:none';
       document.body.appendChild(flagEl);
     }
-    if(flagEl.getAttribute('src') !== fi.overlay) flagEl.src = fi.overlay;
+    if(flagEl.getAttribute('src') !== fi.overlay){ flagEl.onload = ()=> Render.kick(); flagEl.src = fi.overlay; }
     const r = canvas.getBoundingClientRect();
-    Object.assign(flagEl.style, { display:'block', left:(r.left + x) + 'px', top:(r.top + y) + 'px', width:w + 'px', height:h + 'px', opacity:String(alpha) });
+    Object.assign(flagEl.style, { display: flagEl.complete && flagEl.naturalWidth ? 'block' : 'none', left:(r.left + x) + 'px', top:(r.top + y) + 'px', width:w + 'px', height:h + 'px', opacity:String(alpha) });
     flagShown = true;
   }
   return {
@@ -4441,10 +4446,10 @@ const LocGadget = (()=>{
       }
       ctx.restore();
       { const pd = 4*s, wd = geo.textR - lockX, T = geo.T || 1;
-        Smoked.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, NightDim.sky, s); }
-      // City + temperature lockup: white on the glass (9.62; the sky-toned ink went dark on light skies)
+        var words = Plate.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, NightDim.sky, 8*s); }
+      // City + temperature lockup, in the color the glass asks for (9.64)
       ctx.save();
-      ctx.fillStyle = '#fff'; ctx.globalAlpha = NightDim.sky;
+      ctx.fillStyle = words; ctx.globalAlpha = NightDim.sky;
       ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
       ctx.font = cityFont;
       ctx.fillText(loc.name || '', lockX, gBot);
@@ -7686,13 +7691,13 @@ const ClockStyles = (()=>{
     for(let d = maxD; d >= -maxD; d -= 2*k) if(!hits(cy + d)) return cy + d;
     return cy + maxD;
   }
-  /** 8.06: the backing plate behind the digital time (Sundial, Essential): a small rounded rectangle, black at 50 %, a thin dark-gray edge.
+  /** 8.06: the backing plate behind the digital time (Sundial, Essential): a small rounded rectangle, the shared glass (Plate).
       Sized for the widest reading (`widest`, e.g. 12:00 AM), so it never changes size as the time does. g.font must be set. */
   const PLATE_PAD = 7, PLATE_H = 22;
   function digitsPlate(widest, x, y){
     const w = fixedWidth(g, widest) + 2*PLATE_PAD*k, h = PLATE_H*k;
-    g.save(); g.globalAlpha = A; rrect(x - w/2, y - h/2, w, h, 6*k, col(['#ffffff','#ffffff'], 0.14), col(['#ffffff','#1a1a1a'], 0.55));   // 8.08: the Arc face's box (white 14 %, a 55 % edge)
-    g.restore(); }
+    g.fillStyle = Plate.draw(g, x - w/2, y - h/2, w, h, A, 6*k);   // 9.64: the shared glass; the digits that follow take its color
+    g.globalAlpha = A; }
   /** 8.08: the baseline that puts the digits' ink (not the em box) on the centre y. Measured on a reference reading, so it never moves as the time changes. */
   function inkBase(g, y, ref){ const m = g.measureText(ref); return y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)/2; }
   /** 6.47: a smooth neon glow — many thin layers whose alphas add up to a soft falloff (it was 3 steps you could see)
@@ -11602,7 +11607,7 @@ const AlarmBell = (()=>{
     // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
     const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.TB || geo.T || 1),   // 7.27: the bell keeps its larger size; the times follow the text (lh)
       rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset + Math.min(6, L.fdx || 0), hB = h*1.2, x = right - hB*0.46;   // 8.62: hB — the corner bell, 1.2× (was 1.5×), all four of its states
-    const ink = ctx;   // 9.62: white on the glass, not the sky-toned ink
+    const ink = ctx;   // 9.64: on the shared glass
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
     // then '+N more' below them (6.05: two lines at most, see below). Measured first, so the block can step up clear of the INFO tab when they'd overlap.
     let lines = [], wmax = 0; const gap = h*0.35, tx = x - hB*0.75, lh = 12*s*(geo.T || 1);
@@ -11660,11 +11665,11 @@ const AlarmBell = (()=>{
     // the times, with the labels awake
     if(lines.length){
       { const pd = 4*s, wx = tx - wmax - pd, top0 = y - (lines.length - 1)*lh - 11*s*(geo.T || 1) - pd;   // the glass behind the times
-        Smoked.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, u*NightDim.sky, s); }
-      ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = '#fff';
+        var words = Plate.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, u*NightDim.sky, 8*s); }
+      ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = words;
       lines.forEach((l, j) => { const yy = y - (lines.length - 1 - j)*lh;
         ink.globalAlpha = u*NightDim.sky; ink.fillText(l.more || l.time, tx, yy);
-        if(l.day){ ink.globalAlpha = 0.7*u*NightDim.sky; ink.fillText(l.day, tx - l.tw - gap, yy); } });
+        if(l.day){ ink.globalAlpha = 0.85*u*NightDim.sky; ink.fillText(l.day, tx - l.tw - gap, yy); } });
       ink.restore();
       left = tx - wmax; top = Math.min(top, y - (lines.length - 1)*lh - lh*0.8);
     }

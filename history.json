@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "9.64",
+"items": [
+"The digital time, the place and temperature, and the alarm times share one glass plate that follows the sky: cream words on a light dark tint when the sky is dim, dark words on a white veil when it is bright",
+"A flag that doesn't load no longer shows a broken picture on the globe"
+]
+},
+{
 "build": "9.63",
 "items": [
 "A little space between the globe and the place nameplate"
