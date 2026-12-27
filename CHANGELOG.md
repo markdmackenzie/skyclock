@@ -8,7 +8,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 - The name is Sky Clock again
 
 **9.87**
-- Rename to Skylight Clock
+- A trial of a different name, undone in 9.88
 
 **9.86**
 - Aurora: hour and minute hands twice as wide
