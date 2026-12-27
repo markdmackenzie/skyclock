@@ -1,29 +1,46 @@
 # Sky Clock — Handoff
 
-_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 25, 2026, about noon Pacific, by the chat that built 8.69–9.07._
+_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 27, 2026, early afternoon Pacific, by the chat that handled the name trial and split the work into three chats._
+
+## Three chats (Marco, Dec 27)
+Know which one you are from his opening message. Stay in your lane: all three share this repo, so `git pull` before editing, commit small, push right away, and edit only your own part of shared files.
+
+| Chat | Does | Owns |
+|---|---|---|
+| **App development** | features, fixes, sandbox builds, publishing the web app | `skyclock-src.html` and built files, `sandbox` branch, sandbox page, `TODO.md`, `V1-NEXT.md`, `WISHLIST.md`, `changes.json` |
+| **iOS pipeline** | cloud build, signing, TestFlight, App Store submission | `native/`, `NATIVE-APP-PLAN.md`, `.github/workflows/` (new iOS files) |
+| **Name** | brainstorm and check names until Marco picks one | `NAMES.md` |
+
+- Each chat updates this file only under its own heading in "Next work", plus any new standing rule.
+- The pipeline chat does not edit app source. List needed app changes in `NATIVE-APP-PLAN.md` and tell Marco, who takes them to the development chat.
+- The name chat renames nothing. Once Marco picks, the development chat does the rename in the app, and the pipeline chat does it in `native/`.
 
 ## What this is
-Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves **9.08** from `main`.
+Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves what `version.json` on `main` says.
 
-Marco: experienced Director/Lingo developer; maps new web ideas to Director's Score/Stage model; tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
+Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his request); tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
-## Where things stand (Dec 25, noon)
-- **Live and sandbox are 9.86 (published 2026-12-27: Show clock buttons on the location picker and trackers, fading during time-lapse; tracker titles; ISS opens on the hand, station centred; gold city name; larger View all row in the style picker; 12 hour marks on Arc and Essential; wider Aurora hands; snow settles on the Nixie tubes).** Next in line: TODO 102, a softer gold on secondary controls (not started). Before that: 9.76 (published 2026-12-26: ecliptic with its name in annotated view; smooth high-sky curve (x squeezed by √cos(alt)); number menus match the other pop-up menus; one selected-choice rule, gold page titles and one corner-radius rule from the style audit).** Before that: 9.64 (published Dec 26 at his request: one glass plate, following the sky, for the digital time, place and alarm times; more space above the nameplate; broken flag hidden; Regent renamed Forum; Arc marks inside the inner circle; faint hour dots on Sundial). Before that: 9.60 (published Dec 26 at his request: shorter opening card for returning visits; brighter gold shooting star on Aurora; Deco 1 and 2 share a baseline; no sideways scroll bar in the style picker; Regent coins on the hour and minute hands, bronze coin for seconds; mouse: the clock no longer follows the cursor after choosing a style, a bug also in live; taller Nixie seconds tubes; watermark curved below the rim on Rose Window and Spotlight, and shown under Nixie and Odometer, and small, out from the hub along the higher side of the wedge on Sundial and Essential). Before that: 9.52 (published Dec 26 at his request: the day in the alarm list opens the full dialog; stretched alarm dial fixed; Repeat in two halves in landscape with its top locked). Before that: 9.48 (published Dec 26 at his request: 10-day forecast back below a big globe; hidden first-run replay). Before that: 9.45 (published Dec 25 at his request: the clock fades off going immersive; immersive view fades the place with the controls; subtle Dec 25 2026 date in fixed digit slots). Before that: 9.41 (published Dec 25 at his request: fixed alerts that could not be dismissed in bench full screen, a bug also in live 9.39; immersive time-lapse view in the test bench; paused keeps TEST BENCH, restore and close up, his call). Before that: 9.39 (published Dec 25 at his request: To Earth arrow in Jupiter moons moved halfway to the screen edge; clock centered on screen in the home screen app; Center the clock restarts the drift at the middle). Before that: 9.37 (published Dec 25 at his request: clean Jupiter on the opening card, daily question wording, half-size drawing fix). Before that: 9.36 (published Dec 25 at his request: opening card second hand stutter fixed). Before that: 9.35 (9.30–9.35: no extras during test bench time-lapse, live hands on the opening card icon, landscape style picker beside the clock, 24 rim marks on Arc (half-hour spacing on its 12-hour dial: flagged to him), gold shooting star on Aurora, solid gold first-run Yes; awaiting his device test, also of 9.28–9.29)**. Also awaiting test, from 9.27 (returning opening builds in layers over 3 s; first run: chooser, one-tap daily question, Use my location / Not now, “good to go” card; Arc ring and pointer on the inner edge. Awaiting his device test, especially the real location prompt, Allow and Don’t Allow, and a daytime build). 9.08 (ISS calendar, V1 item 25) also awaits his test. He reported 9.01–9.07 look good (Dec 25).
-- **9.01–9.07:** he reported that everything looks good (Dec 25).
+## Where things stand (Dec 27)
+- **Live: 9.86. Sandbox: 9.88**, which differs only by build number and two history notes (a rename to Skylight Clock in 9.87, undone in 9.88). Nothing needs publishing. Notes for each build are in `changes.json`.
+- **Awaiting his device tests:** anything recent he hasn't reported on, including 9.08 (ISS calendar, V1 item 25) and the 9.27 first-run location prompt (Allow and Don't Allow).
 - **Offered, not requested:** brighten the first view of the Jupiter opening move (overhead, pole half in shadow, looks muted). Callisto is dark and may be hard to see.
-- Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
-- **He has device-tested at least through 8.68** and has sent notes on later builds. Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 (closed Dec 26: Marco does not want time-lapse speed or zoom saved; spelling fixed in 9.01). Built since: 1 (immersive bench), 6 (cursors, 9.09), 10, 11, 21 (tap targets, 9.01). Not built: 8, 15, 16, 17, 18, 19, 20 (changes not defined), 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
-- **Waiting on Marco:** his testing; ISS passes (calendar) tab ideas. He decided Dec 23: no opening animation for the ISS tracker.
 - **Low clock (8.44, cause found 9.38):** in the home screen app the page starts below a solid status bar, and the middle of the screen was applied in page coordinates, so the dial sat low by the bar's height. 9.38 subtracts it (`L.barTop`). Waiting for his device check.
 - **Star card diameters (8.49):** some differ from references and 13 need a catalog check; see the end of `V1-NEXT.md`. Proposed, not requested.
 - Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided; includes reintroducing the compass and its interaction model, and pinch to switch clock size).
 
 ## Next work
-- **App Store name not chosen (Dec 27).** Working name stays Sky Clock; Marco wants something unique (other apps already use "Sky Clock"). His ideas so far: Sky Dial Clock, Clock in the Sky. Skylight Clock was tried in 9.87 and undone over a SKYLIGHT trademark concern.
-- Nothing queued. TODO.md is built through 99; the next number is 100.
-- Waiting on Marco: his device tests; ISS passes tab (define the spec with him before any work).
-- After a publish, remind him of the tests in `TODO.md` ("After publishing"): the Update Now link in Weather, the mixed weather icons, the live weather on clock toggle.
+
+### App development
+- **TODO 102** (softer gold on secondary controls): not built. Build only on his go. The next to-do number is 103.
+- ISS passes tab: define the spec with him before any work.
+- After a publish, remind him of the tests in `TODO.md` ("After publishing").
+
+### iOS pipeline
+- He is enrolling in the Apple Developer Program (Dec 27). Start at "Update, Dec 27" in `NATIVE-APP-PLAN.md`. First goal: an unsigned cloud build that compiles.
+
+### Name
+- Not chosen. Start at `NAMES.md`.
 
 ## Standing rules (Marco's)
 
@@ -55,7 +72,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- **Latest version id: see `get_artifact`** (build 9.22). Get the current one from `get_artifact` if unsure.
+- Latest version at this handoff: `1798406010-10cd` (build 9.88). Confirm with `get_artifact`.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
@@ -79,4 +96,4 @@ Before Marco moves to a new chat, rewrite these parts so the next chat can start
 Keep it short. Facts that live in `TODO.md`, `V1-NEXT.md`, `WISHLIST.md` or `changes.json` are pointed to, not copied.
 
 ## Native app
-Plan drafted Dec 26: `NATIVE-APP-PLAN.md`. Build nothing from it until Marco says go. His home internet is down (power failure), so he wants no Mac session until it is back.
+See `NATIVE-APP-PLAN.md` (iOS pipeline chat).

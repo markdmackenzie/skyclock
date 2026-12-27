@@ -2,6 +2,14 @@
 
 _Drafted Dec 26, 2026 (app build 9.61). A plan only: nothing in the app has changed. Apple, Google and plugin facts were checked on the web that day; recheck before acting._
 
+## Update, Dec 27 (this overrides anything below that disagrees)
+- **Marco's Mac can't do the release build.** Intel (2.9 GHz quad-core i7, 16 GB), macOS Ventura 13.7.8. **Route: build in the cloud** with GitHub Actions macOS runners (free for public repos; Xcode 27 image generally available). He works on Windows and iPhone. A Mac mini (from $899) is the fallback if debugging native features remotely gets painful.
+- **Order:** (1) unsigned cloud build to prove `native/` compiles (never built so far), needs no account; (2) signing, with keys stored as GitHub secrets that he enters himself (never in chat or the repo, which is public); (3) TestFlight; (4) submit.
+- **Enrollment:** he is doing it himself in the Apple Developer app, as an individual. Seller name is his legal name.
+- **Review risks:** guideline 4.2 (more than a repackaged website) and 4.3(b) (crowded categories such as simple timers). Lead with the live sky; real alarms, widgets, nightstand mode and offline behavior help.
+- **Before any upload:** settle the bundle ID (permanent afterwards; it need not match the app name). The app name is still open (`NAMES.md`).
+- **Testing:** outside TestFlight testers need Beta App Review of the build; builds expire after 90 days.
+
 ## Where we start
 `native/` already holds a Capacitor project for iPhone (added at build 4.42): bundle ID `com.markmackenzie.skyclock`, iOS 16+, icon, launch screen, location permission text, setup steps in `native/README.md`. I found no record that it has been built or run on a Mac.
 
