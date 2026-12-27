@@ -13,7 +13,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 - **Offered, not requested:** brighten the first view of the Jupiter opening move (overhead, pole half in shadow, looks muted). Callisto is dark and may be hard to see.
 - Built Dec 22: to-dos 52–74 from his test notes, the test bench opening and closing without a reload (69), a narrower timer hourglass, Airplane in the animation menu on every face, an "Under development" banner on the ISS calendar tab, and What's new now holding 40 builds' notes.
 - **He has device-tested at least through 8.68** and has sent notes on later builds. Item 68 (dimmed pause button needing two taps) was changed but its cause on iOS was never confirmed.
-- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 (time-lapse speed and zoom not saved: Marco to say; spelling fixed in 9.01). Built since: 1 (immersive bench), 6 (cursors, 9.09), 10, 11, 21 (tap targets, 9.01). Not built: 8, 15, 16, 17, 18, 19, 20 (changes not defined), 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
+- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 (closed Dec 26: Marco does not want time-lapse speed or zoom saved; spelling fixed in 9.01). Built since: 1 (immersive bench), 6 (cursors, 9.09), 10, 11, 21 (tap targets, 9.01). Not built: 8, 15, 16, 17, 18, 19, 20 (changes not defined), 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
 - **Waiting on Marco:** his testing; ISS passes (calendar) tab ideas. He decided Dec 23: no opening animation for the ISS tracker.
 - **Low clock (8.44, cause found 9.38):** in the home screen app the page starts below a solid status bar, and the middle of the screen was applied in page coordinates, so the dial sat low by the bar's height. 9.38 subtracts it (`L.barTop`). Waiting for his device check.
 - **Star card diameters (8.49):** some differ from references and 13 need a catalog check; see the end of `V1-NEXT.md`. Proposed, not requested.
@@ -75,3 +75,6 @@ Before Marco moves to a new chat, rewrite these parts so the next chat can start
 3. Any new standing rule or correction Marco gave (add it to "Standing rules" in his words).
 4. "Next work": what he said to do next and what is waiting on him.
 Keep it short. Facts that live in `TODO.md`, `V1-NEXT.md`, `WISHLIST.md` or `changes.json` are pointed to, not copied.
+
+## Native app
+Plan drafted Dec 26: `NATIVE-APP-PLAN.md`. Build nothing from it until Marco says go. His home internet is down (power failure), so he wants no Mac session until it is back.
