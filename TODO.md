@@ -235,7 +235,7 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 - **8.67** (branch `sandbox`; not published to main): "Under development" banner on the ISS tracker's calendar tab (Marco: not working right, not fixing now; see V1 item 25). The tab still works as before. Headless check only.
 - **8.68** (branch `sandbox`; not published to main): Animations setting note reworded to "Also trigger manually with a long press on the center of a clock face."
 
-- **9.89** (branch `sandbox`; not published to main; Marco, Dec 27): the favorites list (location picker and ISS passes tab) starts with "Add selected location to favorites", with the place's name under it. Passes tab: the yellow-dot place, or the clock's location (red dot) until another is chosen. Headless checks only.
+- **9.89–9.91** (published Dec 27 as 9.91; Marco, Dec 27): the favorites list (location picker and ISS passes tab) starts with "Add selected location to favorites", with the place's name under it. Passes tab: the yellow-dot place, or the clock's location (red dot) until another is chosen. Headless checks only.
   - Judgment calls: the row sits at the top of the list; the list stays open after adding; for a place already saved the row is grayed and reads "Selected location is a favorite" (Marco's wording, 9.91) (removing stays with the heart and the list's edit mode); it is hidden in edit mode; 9.90 (Marco): the empty list shows only the add row, with no "No favorites yet" line.
 
 ## Sandbox builds (agreed Dec 22)
