@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.81",
+"items": [
+"Arc: 12 hour marks instead of 24"
+]
+},
+{
 "build": "9.80",
 "items": [
 "Location and the trackers now have a Show clock button in place of the X",

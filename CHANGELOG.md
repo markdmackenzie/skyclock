@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.81**
+- Arc: 12 hour marks instead of 24
+
 **9.80**
 - Location and the trackers now have a Show clock button in place of the X
 - Tracker titles: “not to scale” sits on its own smaller line; the space station is “Int. Space Station”
