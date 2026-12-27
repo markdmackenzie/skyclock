@@ -367,6 +367,8 @@ html.lt .lpPassTip{font-size:17px}
 .apName{font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);line-height:1.15;margin:0 0 3px 2px}   /* 7.26: the look the cards have really had (an alarm-page rule was overriding a 17px one); no cut-off */
 .apSub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:3px;line-height:1.35}
 .apNow{font-size:15px;color:rgba(255,255,255,0.92);margin-top:8px}
+/* 9.85: the picker's city name (and the ISS calendar's) in the time line's type, in gold */
+#lpCityHead .apName{font-size:15px;font-weight:inherit;letter-spacing:.56px;text-transform:none;color:#ffc93c}
 .apDate{font-size:12px;color:rgba(255,255,255,0.6)}
 .apGrid{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);column-gap:10px;row-gap:4px;margin-top:9px;align-items:baseline}
 .ap.c2 .apGrid{grid-template-columns:max-content minmax(0,1fr)}
@@ -678,6 +680,9 @@ body.bench-day #tbFsBar .tcReset,body.bench-day #tbFsBar .tcPlayM,body.bench-day
 body.bench-day #tbFsBar .tcReset:active,body.bench-day #tbFsBar .tcPlayM:active,body.bench-day #tbFsBar .tcSet:active,body.bench-day #tbFsBar .tcTail:active{background:rgba(255,255,255,0.85)}
 .tc .tcTail{width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--pill-bg);border:var(--pill-line);color:rgba(255,255,255,0.88)}
 .tc .tcMini.calm .tcTail{opacity:0;pointer-events:none}
+/* 9.84: a tracker's Show clock fades with the time bar's controls */
+.goClock{transition:opacity .2s}
+.tcCalm .apX.goClock{opacity:0;pointer-events:none;transition-duration:.75s}
 /* Portrait: the bar sits along the bottom of the clock, above the info panel when it is open */
 body.portrait #testBar{width:100%;bottom:var(--panelH,0px)}
 /* 7.44: landscape — the bench is a panel down the right (left of the info panel when that's open); the clock narrows */
@@ -1086,6 +1091,7 @@ html.lt #astroPopup{font-size:16.5px}
 html.lt .apName{font-size:25.5px}
 html.lt .apSub{font-size:16.5px}
 html.lt .apNow{font-size:22.5px}
+html.lt #lpCityHead .apName{font-size:22.5px}
 html.lt .apDate{font-size:18px}
 html.lt .apL{font-size:15px}
 html.lt .apV{font-size:18px}
@@ -1263,7 +1269,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 <div id="ssPage" role="dialog" aria-label="Solar system"><div id="ssHead"><span class="pgTtl">SOLAR SYSTEM<span class="ssNts">NOT TO SCALE</span></span><button id="ssClose" class="apX goClock" aria-label="Show clock">Show clock</button></div><canvas id="ssCv"></canvas></div>
 <div id="emPage" role="dialog" aria-label="Earth and Moon"><div id="emHead"><span class="pgTtl">EARTH AND MOON<span class="ssNts">NOT TO SCALE</span></span><button id="emClose" class="apX goClock" aria-label="Show clock">Show clock</button></div><canvas id="emCv"></canvas></div>
 <div id="galPage" role="dialog" aria-label="Jupiter’s moons"><div id="gpHead"><span class="pgTtl">JUPITER’S MOONS<span class="ssNts">NOT TO SCALE</span></span><button id="gpClose" class="apX goClock" aria-label="Show clock">Show clock</button></div><canvas id="gpCv"></canvas></div>
-<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHead"><span class="pgTtl">INT. SPACE STATION</span><button id="ipClose" class="apX goClock" aria-label="Show clock">Show clock</button></div></div>
+<div id="issPage" role="dialog" aria-label="ISS tracker"><canvas id="ipCv"></canvas><div id="ipTabs" role="tablist" aria-label="What stays still"><button data-m="free" role="tab" aria-label="Drag the globe or the map"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V4.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M10.7 10.4V2.9a1.6 1.6 0 0 1 3.2 0v7.6"/><path d="M13.9 10.6V4.6a1.6 1.6 0 0 1 3.2 0v8.2"/><path d="M17.1 9.4a1.6 1.6 0 0 1 3.2 0v5.2c0 4.6-3.2 7.9-7.6 7.9h-1.2c-2.6 0-4.4-1.1-5.9-3.2L2.4 14a1.6 1.6 0 0 1 2.5-2l2.6 3"/></svg></button><button data-m="home" role="tab" aria-label="Keep the Earth still, centred on you"><canvas data-i="home"></canvas></button><button data-m="iss" role="tab" aria-label="Keep the ISS in the centre"><canvas data-i="iss"></canvas></button><button data-m="passes" role="tab" aria-label="Upcoming passes over any place"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8.5h15M6.5 2.5v3M13.5 2.5v3"/><path d="M6.5 12h1.2M9.4 12h1.2M12.3 12h1.2M6.5 14.8h1.2M9.4 14.8h1.2"/></svg></button></div><div id="ipHead"><span class="pgTtl">INT. SPACE STATION</span><button id="ipClose" class="apX goClock" aria-label="Show clock">Show clock</button></div></div>
 <div id="allStyles" role="dialog" aria-label="All clock styles"><canvas id="asCv"></canvas><div id="asHead">ALL CLOCK STYLES<button id="asClose" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button></div></div>
 <div id="handle" role="button" aria-label="Open info, weather and settings panel"><span class="h1">INFO • WEATHER • <span data-s>SETTINGS</span></span><span class="h3">INFO<br>WEATHER<br><span data-s>SETTINGS</span></span></div>
 <div id="locPicker" role="dialog" aria-label="Choose location">
@@ -1317,7 +1323,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.83 · 2026-12-27';
+const BUILD = '9.86 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8351,9 +8357,9 @@ const ClockStyles = (()=>{
       markers(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.42 + 0.2*T); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
         [['12', 0], ['3', 3], ['6', 6], ['9', 9]].forEach(([t, h]) => { const a = ang(h*30); text(t, cx + Math.cos(a)*82*k, cy + Math.sin(a)*82*k); }); },
       hour(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T);   // 8.38: the hands don't dim
-        A = A0; g.lineWidth = 1.6*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
+        A = A0; g.lineWidth = 3.2*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke(); g.restore(); },
       minute(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T);
-        A = A0; g.lineWidth = 1.1*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
+        A = A0; g.lineWidth = 2.2*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke(); g.restore(); },
       // 6.64/9.34: the second hand is a shooting star — a sheer gold five-point star riding just inside the rim, three gently
       // arced trails streaming behind it (following its orbit, staggered in length), fading out
       second(a){ const c = ['#ffdc3d','#ffcc00'], R = 91, N = 18;   // 9.54: a bright yellow gold day and night (the day's dark gold read as brown)
@@ -9406,8 +9412,9 @@ const TimeBar = (()=>{
     setB.addEventListener('click', ()=> o.onSettings());
     tt.style.cursor = 'pointer'; tt.addEventListener('click', ()=> o.onSettings());   // 8.08: the words open the time-travel panel; only ▶ plays
     /** while playing: the buttons show, then fade after 3 s left alone */
-    function wake(){ mini.classList.remove('calm'); clearTimeout(calmTO);
-      if(o.playing()) calmTO = setTimeout(()=>{ if(o.playing()) mini.classList.add('calm'); }, 3000); }
+    const hush = on => { mini.classList.toggle('calm', on); o.host.classList.toggle('tcCalm', on && !o.root.classList.contains('open')); };   // 9.84
+    function wake(){ hush(false); clearTimeout(calmTO);
+      if(o.playing()) calmTO = setTimeout(()=>{ if(o.playing()) hush(true); }, 3000); }
     for(const t of ['pointerdown', 'pointermove', 'keydown']) o.host.addEventListener(t, wake, true);
     /** the date (and time) centred on the screen at its widest (the digits are in fixed slots), the buttons to its right;
         Settings as a gear when the word won't fit; if even that won't, the lockup moves left just enough */
@@ -9445,7 +9452,7 @@ const TimeBar = (()=>{
     function paint(){
       const t = o.now(), live = o.live(), playing = o.playing(), m = mode();
       if(mini.dataset.m !== m){ mini.dataset.m = m;
-        if(m === 'run') wake(); else { clearTimeout(calmTO); mini.classList.remove('calm'); }
+        if(m === 'run') wake(); else { clearTimeout(calmTO); hush(false); }
         requestAnimationFrame(place); }
       if(playM.dataset.p !== String(playing)){ playM.dataset.p = String(playing); playM.textContent = playing ? '❚❚' : '▶'; playM.classList.toggle('on', playing); playM.setAttribute('aria-label', playing ? 'Pause' : 'Play the time-lapse'); }
       const w = Time.wall(o.tz(), t), tm = Time.fmtTime(o.tz(), t), st = live ? 'Now' : `${w.y}-${w.mo}-${w.d} ${tm}`;
@@ -9608,7 +9615,8 @@ const IssPage = (()=>{
   // 6.78: 'home' — the Earth stays still, centred on your longitude, and the ISS moves round it (both views);
   //       'iss'  — the ISS stays at the horizontal centre, and the globe and the map turn beneath it.
   // 6.82: 'free' — drag the globe or the map; both turn together (one centre longitude for both views, in every mode)
-  let mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home', freeLon = null;
+  // 9.85: it opens on the hand every time, with the station in the middle (wantISS: until its position is known)
+  let mode = 'free', freeLon = null, wantISS = true;
   // 6.87: tilt — pull the globe down or push it up (7.09: with the hand chosen), as in the location picker: up to 23.5° either way, with a
   // 4° notch at level that holds it there for a moment (and a bump on a phone that can)
   const TILT_MAX = 23.5, NOTCH = 4; let tiltV = 0, tilt = 0, notchHeld = true;
@@ -9617,7 +9625,8 @@ const IssPage = (()=>{
   const tabUI = ()=> tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   function target(t){ const loc = State.loc, s0 = ISS.sub(t);
     if(mode === 'iss' && s0) return s0[1];
-    if(mode === 'free') return freeLon != null ? freeLon : (freeLon = loc ? loc.lon : 0);
+    if(mode === 'free'){ if(wantISS && s0){ freeLon = s0[1]; wantISS = false; }
+      return freeLon != null ? freeLon : wantISS ? (loc ? loc.lon : 0) : (freeLon = loc ? loc.lon : 0); }
     return loc ? loc.lon : 0; }
   // 6.84: switching what stays still glides both views to the new centre, easing in to land (0.9 s, ease-out)
   let shown = null, glide = null;
@@ -9628,7 +9637,8 @@ const IssPage = (()=>{
   tabs.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     if(b.dataset.m === 'free' && mode !== 'free') freeLon = shown != null ? shown : target(tc.now());   // start from where the views are now
     else if(b.dataset.m !== mode && shown != null){ glide = { from: shown, t0: performance.now() }; const step = ()=>{ draw(); if(glide && page.isOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-    const was = mode; mode = b.dataset.m; if(mode !== 'passes') Store.set('issLock', mode); tabUI(); icons(); cv.style.cursor = '';
+    wantISS = false;
+    const was = mode; mode = b.dataset.m; tabUI(); icons(); cv.style.cursor = '';
     if(mode === 'passes' && was !== 'passes') enterPasses(); else if(mode !== 'passes' && was === 'passes') leavePasses();
     draw(); if(mode !== 'free' && tiltV) level(); });
   /** 9.08: the calendar tab is the location picker in its passes mode, over this page, with these tabs on its divider */
@@ -9740,7 +9750,7 @@ const IssPage = (()=>{
   cv.addEventListener('pointermove', e => { if(!drag){ if(e.pointerType === 'mouse') cv.style.cursor = hover(e); return; } if(e.pointerId !== drag.id) return;
     if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= TAP_SLOP) drag.moved = true;
     if(mode !== 'free') return;
-    if(drag.moved) cv.style.cursor = 'grabbing';
+    if(drag.moved){ cv.style.cursor = 'grabbing'; wantISS = false; }
     freeLon = ((drag.lon - (e.clientX - drag.x)*drag.per) % 360 + 540) % 360 - 180;
     if(drag.globe) setTiltV(drag.tv + (e.clientY - drag.y)/(lay.gr*DEG));          // pull down → tilt toward the north (as the picker; with the hand only)
     kick(); });
@@ -9749,7 +9759,7 @@ const IssPage = (()=>{
   /** 7.09: a tap on the globe — you back in the middle, the globe level (Earth lock), gliding there */
   function home(){
     if(mode !== 'home' && shown != null) glide = { from: shown, t0: performance.now() };
-    mode = 'home'; Store.set('issLock', mode); tabUI(); icons(); cv.style.cursor = 'pointer'; level(); }
+    mode = 'home'; tabUI(); icons(); cv.style.cursor = 'pointer'; level(); }
   /** ease the globe back to level (0.6 s) */
   function level(){ const tv0 = tiltV, t0 = performance.now();
     const step = ()=>{ const p = Math.min(1, (performance.now() - t0)/600), e = 1 - Math.pow(1 - p, 3);
@@ -9757,7 +9767,8 @@ const IssPage = (()=>{
     requestAnimationFrame(step); }
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   const page = makePage({ el, closeBtn: $('ipClose'), layout, draw: ()=>{ draw(); tc.paint(); }, idleMs: 500, busy: ()=> tc.playing,   // 7.05
-    onOpen: ()=>{ if(mode === 'passes'){ mode = ['home', 'iss', 'free'].includes(Store.get('issLock', 'home')) ? Store.get('issLock', 'home') : 'home'; leavePasses(); } tabUI(); tc.reset(); }, ready: icons });
+    onOpen: ()=>{ if(mode === 'passes') leavePasses();
+      mode = 'free'; freeLon = null; wantISS = true; shown = null; glide = null; setTiltV(0); tabUI(); tc.reset(); }, ready: icons });
   return { open: page.open, close: page.close, get isOpen(){ return page.isOpen; }, /** test hook */ get shown(){ return shown; } };
 })();
 

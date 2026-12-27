@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.86",
+"items": [
+"Aurora: hour and minute hands twice as wide"
+]
+},
+{
 "build": "9.83",
 "items": [
 "Essential: faint hour marks around the dial, as on Arc"
