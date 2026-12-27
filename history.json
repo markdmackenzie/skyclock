@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.62",
+"items": [
+"The place, temperature and alarm times now sit on smoked glass with white text, at every hour"
+]
+},
+{
 "build": "9.61",
 "items": [
 "The Regent clock style is now called Forum",

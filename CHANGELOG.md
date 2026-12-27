@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.62**
+- The place, temperature and alarm times now sit on smoked glass with white text, at every hour
+
 **9.61**
 - The Regent clock style is now called Forum
 - Arc: the 24 marks now run inward from the inner circle, at half the length

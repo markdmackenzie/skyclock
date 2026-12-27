@@ -1298,7 +1298,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.61 · 2026-12-26';
+const BUILD = '9.62 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -4253,13 +4253,11 @@ const Wx = (()=>{
 
 /** 8.43: at twilight only, a small dark plate behind the corner text (place + temperature, and the alarm times), like the plate behind the
     digital time on Sundial/Essential. It fades in and out with the sky's twilight colors (the sun between about −10° and +10°). */
-const TwBox = {
-  amt(st){ const a = st && st.sun ? st.sun.alt : 90; return sstep(-10, -2, a)*(1 - sstep(2, 10, a)); },
-  draw(c, x, y, w, h, a, s){ if(a < 0.01) return; const r = 6*s; c.save(); c.globalAlpha = a;
+const Smoked = {   // 9.62 (his pick of six): smoked glass behind the place, temperature and alarm times, at every hour; the words on it are white
+  draw(c, x, y, w, h, a, s){ if(a < 0.01) return; const r = 8*s; c.save(); c.globalAlpha = a;
     c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h);
-    c.fillStyle = 'rgba(255,255,255,0.14)'; c.fill();   // (as the plate behind the digital time: a light veil, an edge in the ink's own tone)
-    let dk = 0; try{ dk = Ink.toneAt(x + w/2, y + h/2); }catch(_){}
-    c.strokeStyle = dk > 0.5 ? 'rgba(26,26,26,0.55)' : 'rgba(255,255,255,0.45)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+    c.fillStyle = 'rgba(10,12,24,0.48)'; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 1; c.stroke(); c.restore(); }
 };
 const LocGadget = (()=>{
   const WX_EVERY = 15*60000, WX_RETRY = 60000;
@@ -4442,18 +4440,17 @@ const LocGadget = (()=>{
       ctx.beginPath(); ctx.arc(gX, tipY, 1.0*s, 0, Math.PI*2); ctx.fillStyle = 'rgba(210,30,30,0.97)'; ctx.fill();
       }
       ctx.restore();
-      { const tw = TwBox.amt(st), pd = 4*s, wd = geo.textR - lockX, T = geo.T || 1;   // 8.43: the twilight plate behind the place and temperature
-        TwBox.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, tw*NightDim.sky, s); }
-      // City + temperature lockup: ink (4.63), at the dial's numeral opacity
-      { const ctx = Ink.g; ctx.save();
-      ctx.fillStyle = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
+      { const pd = 4*s, wd = geo.textR - lockX, T = geo.T || 1;
+        Smoked.draw(ctx, lockX - pd - 1, gBot - 11*s*T - pd, wd + 2*pd + 2, 11*s*T + 2*pd + 2.5*s, NightDim.sky, s); }
+      // City + temperature lockup: white on the glass (9.62; the sky-toned ink went dark on light skies)
+      ctx.save();
+      ctx.fillStyle = '#fff'; ctx.globalAlpha = NightDim.sky;
       ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
       ctx.font = cityFont;
-      ctx.globalAlpha = 0.78;
       ctx.fillText(loc.name || '', lockX, gBot);
       const tx = lockX + cityW;
       if(temp){ ctx.font = tempFont; fillFixed(ctx, temp, tx, gBot, 'left'); ctx.font = unitFont; ctx.fillText(unit, tx + tempW, gBot); }
-      ctx.restore(); }
+      ctx.restore();
     }
   };
 })();
@@ -11605,7 +11602,7 @@ const AlarmBell = (()=>{
     // 6.94: pinned to the stage's own lower-right corner (its margin plus the right-hand safe inset), not mirrored from the place's left edge
     const { s, gBot, cityFont, textR } = geo, h = 12*s*(geo.TB || geo.T || 1),   // 7.27: the bell keeps its larger size; the times follow the text (lh)
       rInset = (L.landscape && Side.cur > 0) ? 0 : ((L.stageSafe && L.stageSafe.r) || 0), right = L.w - 12 - rInset + Math.min(6, L.fdx || 0), hB = h*1.2, x = right - hB*0.46;   // 8.62: hB — the corner bell, 1.2× (was 1.5×), all four of its states
-    const ink = Ink.g, tone = Ink.w((st.dc && st.dc.n) || 'rgba(255,255,255,0.75)');
+    const ink = ctx;   // 9.62: white on the glass, not the sky-toned ink
     // 5.38: the times beside the bell: 'day  time' per line, times right-aligned against the bell — the first two,
     // then '+N more' below them (6.05: two lines at most, see below). Measured first, so the block can step up clear of the INFO tab when they'd overlap.
     let lines = [], wmax = 0; const gap = h*0.35, tx = x - hB*0.75, lh = 12*s*(geo.T || 1);
@@ -11662,12 +11659,12 @@ const AlarmBell = (()=>{
     let left = x - hB*0.5, top = yb - hB;
     // the times, with the labels awake
     if(lines.length){
-      { const pd = 4*s, tw = TwBox.amt(st)*u*NightDim.sky, wx = tx - wmax - pd, top0 = y - (lines.length - 1)*lh - 11*s*(geo.T || 1) - pd;   // 8.43: the twilight plate behind the times
-        TwBox.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, tw, s); }
-      ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = tone;
+      { const pd = 4*s, wx = tx - wmax - pd, top0 = y - (lines.length - 1)*lh - 11*s*(geo.T || 1) - pd;   // the glass behind the times
+        Smoked.draw(ctx, wx, top0, tx + pd - wx, y + 2.5*s + pd - top0, u*NightDim.sky, s); }
+      ink.save(); ink.font = cityFont; ink.textAlign = 'right'; ink.textBaseline = 'alphabetic'; ink.fillStyle = '#fff';
       lines.forEach((l, j) => { const yy = y - (lines.length - 1 - j)*lh;
-        ink.globalAlpha = 0.78*u; ink.fillText(l.more || l.time, tx, yy);
-        if(l.day){ ink.globalAlpha = 0.5*u; ink.fillText(l.day, tx - l.tw - gap, yy); } });
+        ink.globalAlpha = u*NightDim.sky; ink.fillText(l.more || l.time, tx, yy);
+        if(l.day){ ink.globalAlpha = 0.7*u*NightDim.sky; ink.fillText(l.day, tx - l.tw - gap, yy); } });
       ink.restore();
       left = tx - wmax; top = Math.min(top, y - (lines.length - 1)*lh - lh*0.8);
     }
