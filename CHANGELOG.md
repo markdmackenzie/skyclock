@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.91**
+- For a saved place, the favorites list reads “Selected location is a favorite”.
+
 **9.90**
 - An empty favorites list shows only “Add selected location to favorites”.
 

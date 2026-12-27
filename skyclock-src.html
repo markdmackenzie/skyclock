@@ -1333,7 +1333,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.90 · 2026-12-27';
+const BUILD = '9.91 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7076,7 +7076,7 @@ const LocPicker = (()=>{
       const on = has(sel);
       add.disabled = !sel || on;
       add.querySelector('i').textContent = on ? '♥' : '+';
-      add.querySelector('b').textContent = on ? 'Selected location is in favorites' : 'Add selected location to favorites';
+      add.querySelector('b').textContent = on ? 'Selected location is a favorite' : 'Add selected location to favorites';
       add.querySelector('span').textContent = sel ? sel.name : '';
       fit();
     }
