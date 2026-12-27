@@ -1302,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.78 · 2026-12-27';
+const BUILD = '9.79 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -14646,7 +14646,7 @@ const HAND_GEO = {
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
   let wind = { f:0, side:0 }, sloughT = 0;               // 4.97: wind strength 0–1 and which way it blows across the screen (−1 left … +1 right)
-  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB), bh: new Float32Array(NB), bm: new Float32Array(NB), bs: new Float32Array(NB), rim: new Float32Array(NB), ab: new Float32Array(NB) };   // (4.96: b = the digital box's top; 5.31: bh/bm/bs = Bubble's bubbles)
+  const snow = { h: new Float32Array(NB), m: new Float32Array(NB), b: new Float32Array(NB), bh: new Float32Array(NB), bm: new Float32Array(NB), bs: new Float32Array(NB), n0: new Float32Array(NB), n1: new Float32Array(NB), n2: new Float32Array(NB), n3: new Float32Array(NB), n4: new Float32Array(NB), n5: new Float32Array(NB), rim: new Float32Array(NB), ab: new Float32Array(NB) };   // (4.96: b = the digital box's top; 5.31: bh/bm/bs = Bubble's bubbles)
   const ARC = 78*DEG;                                        // 5.31: a bubble's snow cap spans ±78° from its top
   let geo = [], last = performance.now(), slideT = { h:0, m:0, ab:0 };
   /** hour and minute hands this frame (same geometry as walnutHand) */
@@ -14669,8 +14669,8 @@ const HandWx = (()=>{
         geo.push({ key:'ab', c, sn, x0, y0, x1, y1, hw: 0.4*k, k, slope: Math.abs(sn) }); } }
     const bb = ClockStyles.bubbles;
     if(bb){ for(const b of bb) geo.push({ key: b.key, circle: true, cx: b.x, cy: b.y, R: b.R, k, slope: 0, c: 1, sn: 0 }); return; }   // 5.31
-    const tb = ClockStyles.tubes;                             // 9.78: rain plinks off the glass domes (snow falls past)
-    if(tb){ for(const t of tb) geo.push({ key: t.key, circle: true, rainOnly: true, cx: t.x, cy: t.y, R: t.R, k, slope: 0, c: 1, sn: 0 }); return; }
+    const tb = ClockStyles.tubes;                             // 9.78: rain plinks off the glass domes; 9.79: snow caps them
+    if(tb){ for(const t of tb) geo.push({ key: t.key, circle: true, cx: t.x, cy: t.y, R: t.R, k, slope: 0, c: 1, sn: 0 }); return; }
     const bx = ClockStyles.digitalBox;
     if(bx){                                                   // 4.96: digital faces — rain splashes on, and snow settles on, the box's flat top
       const hw = 0.6*k, inset = bx.r*0.7;
@@ -14692,7 +14692,6 @@ const HandWx = (()=>{
   let asFlake = false, abEdge = '';
   function cross(x, ya, yb){
     for(const g of geo){
-      if(asFlake && g.rainOnly) continue;
       if(g.circle){ const dx = x - g.cx; if(Math.abs(dx) > g.R*0.97) continue;   // 5.31: the bubble's upper surface (plus any snow on it)
         const th = Math.asin(dx/g.R), top = g.cy - Math.sqrt(g.R*g.R - dx*dx);
         if(ya <= top && yb > top){
@@ -14783,7 +14782,6 @@ const HandWx = (()=>{
   }
   function step(dt, isSnow){
     for(const g of geo){
-      if(g.rainOnly) continue;
       if(g.circle){ const b = snow[g.key];                    // 5.31: past what the curve holds, snow creeps outward and drops off the sides
         for(let i = 0; i < NB; i++){ const th = ((i/(NB - 1)) - 0.5)*2*ARC, cap = bubbleCap(g, th), over = b[i] - cap;
           if(over > 0.02){ const out = i < NB/2 ? -1 : 1, j = i + out, mv = over*Math.min(1, dt*3);
@@ -14820,7 +14818,6 @@ const HandWx = (()=>{
     ctx.save();
     const sc = `rgba(${Math.round(205 + 50*day)},${Math.round(212 + 43*day)},${Math.round(228 + 27*day)},${(0.95*dim).toFixed(3)})`;
     for(const g of geo){                                      // snow along each hand's upper edge
-      if(g.rainOnly) continue;
       const b = snow[g.key]; let any = false; for(let i = 0; i < NB; i++) if(b[i] > 0.08){ any = true; break; }
       if(!any) continue;
       if(g.circle){                                           // 5.31: a cap of snow following the bubble's curve

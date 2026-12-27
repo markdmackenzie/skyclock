@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.79",
+"items": [
+"Nixie: snow settles on the tops of the glass tubes"
+]
+},
+{
 "build": "9.78",
 "items": [
 "Nixie: rain splashes off the tops of the glass tubes"
