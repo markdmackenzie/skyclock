@@ -16,6 +16,7 @@ He searched the App Store and found nothing even close. Not yet cleared for trad
 - Waiting on him: trademark check at tmsearch.uspto.gov, Field tag and Search builder: `CM:"hour and sky"`, then `CM:hour AND CM:sky`; look for live marks in classes 009, 042, 014
 
 ## His list
+- Here and Now (his idea, Dec 27, afternoon). Quick web search: crowded; apps "Here & Now: Relaxing Sounds" and "Here & Now Social"
 - Hour and Sky (likes it, Dec 27)
 - Oriel / Oriel Clock (likes the direction, Dec 27; doubts people will know the word)
 - Sky Dial Clock (he finds "dial" a little ambiguous)
