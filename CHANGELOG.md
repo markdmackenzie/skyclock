@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.74**
+- The ecliptic: whenever the sky names are showing, a faint dotted curve with its name running along it
+
 **9.73**
 - Corner rounding follows one rule: cards and dialogs, pop-up menus, buttons, and the pieces inside a control each have one size
 

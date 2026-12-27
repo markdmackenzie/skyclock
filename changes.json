@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.74",
+    "items": [
+      "The ecliptic: whenever the sky names are showing, a faint dotted curve with its name running along it"
+    ]
+  },
+  {
     "build": "9.73",
     "items": [
       "Corner rounding follows one rule: cards and dialogs, pop-up menus, buttons, and the pieces inside a control each have one size"
