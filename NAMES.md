@@ -9,6 +9,9 @@ His picture of it (Dec 27): a clock hung in a skylight, with the live sky behind
 
 Reactions (Dec 27): avoid the word "window" (too techy, sounds like Microsoft Windows, doesn't roll off the tongue). Likes Hour and Sky. Still likes Skylight Clock.
 
+## Front runner (Dec 27): Hour and Sky
+He searched the App Store and found nothing even close. Not yet cleared for trademarks. Not final; rename nothing.
+
 ## His list
 - Hour and Sky (likes it, Dec 27)
 - Oriel / Oriel Clock (likes the direction, Dec 27; doubts people will know the word)
