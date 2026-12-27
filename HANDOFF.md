@@ -20,6 +20,7 @@ Marco: experienced Director/Lingo developer; maps new web ideas to Director's Sc
 - Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided; includes reintroducing the compass and its interaction model, and pinch to switch clock size).
 
 ## Next work
+- **App Store name not chosen (Dec 27).** Working name stays Sky Clock; Marco wants something unique (other apps already use "Sky Clock"). His ideas so far: Sky Dial Clock, Clock in the Sky. Skylight Clock was tried in 9.87 and undone over a SKYLIGHT trademark concern.
 - Nothing queued. TODO.md is built through 99; the next number is 100.
 - Waiting on Marco: his device tests; ISS passes tab (define the spec with him before any work).
 - After a publish, remind him of the tests in `TODO.md` ("After publishing"): the Update Now link in Weather, the mixed weather icons, the live weather on clock toggle.
