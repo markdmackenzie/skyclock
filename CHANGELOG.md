@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-26
 
+**9.70**
+- One way to show what is chosen: solid gold for a picked value, a gold tint for the current tab, a gold ring on picture buttons
+
 **9.69**
 - The time-lapse number menu works like the units menu: solid gold on the chosen number, and a tap picks a number and closes; drag to spin the list
 

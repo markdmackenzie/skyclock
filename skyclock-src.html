@@ -399,7 +399,7 @@ body.landscape #panelHead{padding-top:calc(10px + var(--sat))}
 #panelTabs{display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.06);flex:0 1 auto;min-width:0}
 #panelTabs button{height:28px;padding:0 12px;border:none;border-radius:7px;background:transparent;margin:0;white-space:nowrap;
   font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.14em;font-weight:400;color:rgba(255,255,255,0.55)}
-#panelTabs button.on{background:rgba(255,255,255,0.16);color:#fff}
+#panelTabs button.on{background:rgba(255,201,60,0.12);color:#ffc93c}   /* 9.70: a tab — gold tint, as the alarm tabs */
 /* 6.37: never under the × — when both tabs and the × don't fit on one line, the tabs stack */
 #panelHead{gap:10px}
 #panelBtns{flex-shrink:0}
@@ -417,7 +417,7 @@ body.show-settings #astroSec{display:none}
 .seg button{border:none;border-radius:0;background:transparent;margin:0;padding:6px 11px;font-family:Oswald,sans-serif;font-weight:300;
   font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,0.7);min-width:44px}
 .seg button + button{border-left:1px solid rgba(255,255,255,0.22)}
-.seg button.on{background:rgba(255,255,255,0.18);color:#fff;font-weight:400}
+.seg button.on{background:rgba(255,201,60,0.9);color:#111;font-weight:400}   /* 9.70: a value picked — solid gold, as in the menus */
 .seg button:active{transform:none}
 /* 4.29: radio choices (one per line) */
 .setRadio{display:block}
@@ -425,8 +425,8 @@ body.show-settings #astroSec{display:none}
   font-family:Oswald,sans-serif;font-weight:300;letter-spacing:.04em;color:rgba(255,255,255,0.85)}
 .setRadio .radio:active{transform:none;background:none}
 .radio .dot{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.45);box-sizing:border-box;position:relative}
-.radio.on .dot{border-color:#fff}
-.radio.on .dot::after{content:'';position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#fff}
+.radio.on .dot{border-color:#ffc93c}
+.radio.on .dot::after{content:'';position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#ffc93c}
 .setOpt{display:block;font-size:12px}
 .radio.on .setOpt{color:#fff}
 
@@ -904,7 +904,7 @@ html.lt .pWheel.pMenu{font-size:21px}
 #alarmPage #acGrid button{height:38px;border-radius:8px;font-size:16px;font-weight:300;border:1.5px solid transparent !important;padding:0}
 #alarmPage #acGrid button:disabled{color:rgba(255,255,255,0.22);cursor:default}
 #alarmPage #acGrid button.today{color:#ffc93c}
-#alarmPage #acGrid button.on{border-color:#ffc93c !important;background:rgba(255,201,60,0.12)}
+#alarmPage #acGrid button.on{border-color:transparent !important;background:rgba(255,201,60,0.9);color:#111}
 #apBtns{display:flex;gap:10px;margin-top:12px}
 /* 5.97: repeat */
 #alarmPage .apRepBtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 0 2px;   /* 6.42: no side padding — REPEAT lines up with SOUND */border:none !important;border-top:1px solid rgba(255,255,255,0.08) !important;border-radius:0;text-align:left;font-family:inherit}
@@ -946,7 +946,7 @@ body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 #alarmPage #rpDone{background:#ffc93c;border-color:#ffc93c;color:#111}
 .rpTabs{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:12px}
 #alarmPage .rpTabs button{flex:1;height:30px;border-radius:7px;border:none !important;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,0.75);padding:0}
-#alarmPage .rpTabs button.on{background:rgba(255,201,60,0.22);color:#ffc93c}
+#alarmPage .rpTabs button.on{background:rgba(255,201,60,0.12);color:#ffc93c}
 .rpRow{display:flex;align-items:center;gap:8px;min-height:38px;font-size:15px;color:rgba(255,255,255,0.9);font-weight:300}
 .rpRow > label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);min-width:58px}
 .rpStep{display:flex;align-items:center;gap:6px}
@@ -954,7 +954,7 @@ body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 .rpStep b{min-width:26px;text-align:center;font-weight:400;font-size:17px}
 .rpDays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px}
 #alarmPage .rpDays button{height:36px;border-radius:50%;font-size:14px;padding:0;color:rgba(255,255,255,0.8)}
-#alarmPage .rpDays button.on,#alarmPage .rpOpt.on{background:rgba(255,201,60,0.22);border-color:rgba(255,201,60,0.7) !important;color:#ffc93c}
+#alarmPage .rpDays button.on,#alarmPage .rpOpt.on{background:rgba(255,201,60,0.9);color:#111;border-color:transparent !important;font-weight:400}
 .rpQuick{display:flex;gap:6px;margin-bottom:6px}
 #alarmPage .rpQuick button,#alarmPage .rpOpt,#alarmPage .rpDate{height:30px;padding:0 10px;border-radius:8px;font-size:13px;color:rgba(255,255,255,0.85)}
 #alarmPage .rpDate{color:#fff;font-size:14px}
@@ -967,7 +967,7 @@ body.landscape #alarmPage.repOpen #acGrid button{height:32px}
 .rpCal .rcWk,.rpCal .rcGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
 .rpCal .rcWk span{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,0.45)}
 #alarmPage .rpCal .rcGrid button{height:34px;border-radius:8px;font-size:15px;font-weight:300;padding:0;border:1.5px solid transparent !important}
-#alarmPage .rpCal .rcGrid button.on{background:rgba(255,201,60,0.25);border-color:rgba(255,201,60,0.8) !important;color:#ffc93c}
+#alarmPage .rpCal .rcGrid button.on{background:rgba(255,201,60,0.9);color:#111}
 #alarmPage .rpCal .rcGrid button.today{text-decoration:underline;text-underline-offset:3px}
 #alarmPage .rpCal .rcGrid button:disabled{color:rgba(255,255,255,0.2)}
 .rpChips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
@@ -1043,7 +1043,7 @@ body.sp-open #handle{display:none !important}
 #spSizeRow > span,.spRow2 > span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
 #spSize,#spSec{display:flex;width:180px;padding:2px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12)}
 #spSize button,#spSec button{flex:1;font-family:inherit;font-size:13px;letter-spacing:.1em;height:26px;border-radius:7px;color:rgba(255,255,255,0.6);background:none;border:none;cursor:pointer;transition:background .15s,color .15s}
-#spSize button.on,#spSec button.on{background:rgba(255,255,255,0.18);color:#fff}
+#spSize button.on,#spSec button.on{background:rgba(255,201,60,0.9);color:#111}
 #spSize button,#spSec button{display:flex;align-items:center;justify-content:center;padding:0 0 1px;line-height:1}   /* 5.50: words centred in their pills (Oswald sits low) */
 #spBtns button{flex:1;height:34px;border-radius:9px;font-family:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer;
   color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
@@ -1302,7 +1302,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.69 · 2026-12-26';
+const BUILD = '9.70 · 2026-12-26';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
