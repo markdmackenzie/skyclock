@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.92",
+"items": [
+"The ecliptic is easier to see: dark or light by the sky right behind it, and much stronger in twilight."
+]
+},
+{
 "build": "9.91",
 "items": [
 "For a saved place, the favorites list reads “Selected location is a favorite”."
