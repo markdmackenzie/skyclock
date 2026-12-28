@@ -1,5 +1,12 @@
 [
   {
+    "build": "10.15",
+    "items": [
+      "The faint corner stars now turn with the rest of the sky.",
+      "First run: the default answer to the once-a-day question is a filled gold button again, like the other first-run screens."
+    ]
+  },
+  {
     "build": "10.14",
     "items": [
       "A sprinkling of very faint stars fills the upper corners of the night sky, where the wide view leaves no room for real ones."
