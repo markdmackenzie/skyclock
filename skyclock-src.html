@@ -1376,7 +1376,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.12 · 2026-12-27';
+const BUILD = '10.13 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1662,16 +1662,20 @@ function Morph(el, html){
 const Esc = (()=>{
   const list = [];
   const elOf = r => typeof r.el === 'function' ? r.el() : r.el;
-  const z = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
+  /* 10.13: how high a layer stands: its own z-index or the highest of what holds it */
+  const z = el => { let v = 0; for(; el && el !== document.body; el = el.parentElement) v = Math.max(v, parseInt(getComputedStyle(el).zIndex, 10) || 0); return v; };
   addEventListener('keydown', e => {
     if(e.key !== 'Escape' || e.defaultPrevented) return;
     let top = null;
     for(const r of list){ if(!r.isOpen()) continue; const el = elOf(r); if(!el) continue;
       if(!top){ top = { r, el }; continue; }
-      const a = z(el), b = z(top.el);
-      if(a > b || (a === b && (top.el.contains(el) || !el.contains(top.el)))) top = { r, el }; }
+      // a layer inside another is above it, whatever its z-index; otherwise the higher one, then the later registered
+      const inside = top.el !== el && top.el.contains(el), holds = top.el !== el && el.contains(top.el);
+      if(inside || (!holds && z(el) >= z(top.el))) top = { r, el }; }
     if(!top) return;
-    e.preventDefault(); e.stopImmediatePropagation();   // 8.32: Escape no longer closes pop-ups (the user uses Cancel, Save, OK, Done or X)
+    e.preventDefault(); e.stopImmediatePropagation();
+    // 10.13 (TODO 103): Escape does what the layer's Cancel, X, Done or Show clock does. A held key counts once
+    if(!e.repeat && !e.isComposing) top.r.close();
   });
   return { on(el, isOpen, close){ list.push({ el, isOpen, close }); },
     /** 7.26: is any registered layer other than el open? (for the I key) */
@@ -3704,7 +3708,7 @@ function parallacticAt(ra, dec, st){
   const { lat, lon } = st.loc, H = Sky.altAz(ra, dec, st.now, lat, lon).H;
   return Math.atan2(Math.sin(H*DEG), Math.tan(lat*DEG)*Math.cos(dec*DEG) - Math.sin(dec*DEG)*Math.cos(H*DEG))/DEG;
 }
-/* 10.07: Saturn (rings) and Jupiter (belts and moons) are turned to the ECLIPTIC LINE as drawn instead: the sky view
+/* 10.07: Saturn (rings) and Jupiter (belts and moons), and since 10.11 Mars (polar cap), are turned to the ECLIPTIC LINE as drawn instead: the sky view
    stretches directions, so against the horizon they sat at the wrong angle to the dotted line, which is what the eye
    compares them with. Returns the stand-in for q that puts the ecliptic's position angle along the line's slope on
    screen, so each pole keeps its true angle to it. */
@@ -3890,7 +3894,7 @@ const GRS = (()=>{
 window.SkyClockGRS = GRS;
 const PLANET_DISC = { mercury:0.30, venus:0.42, mars:0.36, jupiter:0.58, saturn:0.46, uranus:0.30, neptune:0.28, ceres:0.20, pluto:0.18 };  // × sun disc radius
 function drawPlanetBody(pl, r, a, st){
-  const north = (pl.name === 'jupiter' || pl.name === 'saturn') ? eclipticUp(pl, st) : pl.name === 'mars' ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
+  const north = (pl.name === 'jupiter' || pl.name === 'saturn' || pl.name === 'mars') ? eclipticUp(pl, st) : 0;   // q (10.11: Mars too)
   const S = PLANET_STYLE[pl.name];
   if(pl.name === 'jupiter'){
     /* 6.01: the first version's Jupiter (Dec 4) — warm tan, three belts, the Red Spot — drawn flat, as the eye sees the
@@ -7042,6 +7046,7 @@ const LocPicker = (()=>{
       refresh();
     }
     function hide(){ isOn = false; box.classList.remove('open'); inp.blur(); }
+    Esc.on(box, ()=> isOn && $('locPicker').classList.contains('open'), hide);   // 10.13
     function clear(){ inp.value = ''; refresh(); inp.focus({ preventScroll:true }); }
     function render(note){
       list.innerHTML = '';
@@ -7277,7 +7282,7 @@ const LocPicker = (()=>{
     list.addEventListener('touchmove', e => { if(drag) e.preventDefault(); }, { passive:false });   // once lifted, the list doesn't scroll under the finger
     // 9.96: right-click starts editing, as on the MBTA map (a touch long press that also raises this is already dragging)
     list.addEventListener('contextmenu', e => { e.preventDefault(); if(!drag && !edit && e.target.closest('.lpFav')){ dropPress(); startEdit(); } });
-    // 9.96: Escape closes this list. Heard before Esc, which swallows the key for everything registered with it (8.32).
+    // 9.96: Escape closes this list, before anything under it hears the key.
     document.addEventListener('keydown', e => { if(e.key !== 'Escape' || !isOn) return; e.preventDefault(); e.stopImmediatePropagation(); hide(); }, true);
     box.addEventListener('pointerdown', e => e.stopPropagation());
     return { place, show, hide, has, toggle, sync(){ if(isOn && !drag && !press) render(); }, get isOn(){ return isOn; } };
@@ -7445,7 +7450,7 @@ const LocPicker = (()=>{
     zoom = Math.max(Z_MIN, Math.min(Z_MAX, zoom*(e.deltaY < 0 ? 1.12 : 0.89)));
     lat = zoom <= 1 ? 0 : clampLat(lat); dirty = true;
   }, { passive:false });
-  Esc.on($('locPicker'), ()=> isOpen, close);   // 7.22
+  Esc.on($('locPicker'), ()=> isOpen, ()=> $('lpClose').click());   // 10.13: as Show clock
   $('lpClose').addEventListener('click', ()=> close());
   $('lpHeart').addEventListener('click', e => { e.stopPropagation(); if(sel){ Favs.toggle(sel); panel(); } });   // 4.30
 
@@ -8521,10 +8526,10 @@ const ClockStyles = (()=>{
         [['12', 0], ['3', 3], ['6', 6], ['9', 9]].forEach(([t, h]) => { const a = ang(h*30); text(t, cx + Math.cos(a)*82*k, cy + Math.sin(a)*82*k); }); },
       hour(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T);   // 8.38: the hands don't dim
         A = A0; g.lineWidth = 3.2*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke();
-        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -52*k, 1.6*k, 0, Math.PI*2); g.fill(); g.restore(); },   // 10.02: a gold tip, as wide as the hand (the second hand's gold)
+        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -52*k, 3.2*k, 0, Math.PI*2); g.fill(); g.restore(); },   // 10.02: a gold tip (the second hand's gold); 10.11: twice the hand's width
       minute(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T);
         A = A0; g.lineWidth = 2.2*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke();
-        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -80*k, 1.1*k, 0, Math.PI*2); g.fill(); g.restore(); },
+        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -80*k, 2.2*k, 0, Math.PI*2); g.fill(); g.restore(); },
       // 6.64/9.34: the second hand is a shooting star — a sheer gold five-point star riding just inside the rim, three gently
       // arced trails streaming behind it (following its orbit, staggered in length), fading out
       second(a){ const c = ['#ffdc3d','#ffcc00'], R = 91, N = 18;   // 9.54: a bright yellow gold day and night (the day's dark gold read as brown)
@@ -9315,7 +9320,7 @@ const SpeedCtl = (()=>{
     m.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; e.stopPropagation(); closeMenu(); pick(b.dataset.v); });
     setTimeout(()=> document.addEventListener('pointerdown', function off(e){ if(menu && !menu.contains(e.target)){ closeMenu(); } document.removeEventListener('pointerdown', off, true); }, true), 0);
   }
-  Esc.on(document.body, ()=> !!menu, closeMenu);
+  Esc.on(()=> menu, ()=> !!menu, closeMenu);
   function make(onChange, start = { n: 1, u: 'day' }, units = UNITS){
     const steps = units === UNITS ? LADDER : ladder(units);   // 7.89: this control's own units
     const el = document.createElement('div'); el.className = 'spd';
@@ -9694,6 +9699,8 @@ const TimeCtl = (()=>{
       rate = lapse.spd.rate;
       full.append(dt.row, dt.cal, dt.timeG, lapse.el);
       const setOpen = on => { if(!on) dt.close(false); el.classList.toggle('open', on); changed(); if(on) requestAnimationFrame(fit); };
+      { const page = host.closest('#ssPage,#galPage,#emPage,#issPage,#panel');   // 10.13: Escape folds the settings away first
+        Esc.on(el, ()=> el.classList.contains('open') && el.getClientRects().length > 0 && (!page || (page.id === 'panel' ? Side.isOpen() : page.classList.contains('open'))), ()=> setOpen(false)); }
       el.querySelector('.tcMin').addEventListener('click', ()=> setOpen(false));
       // 8.04: the folded row is the shared TimeBar (the test bench's full screen uses it too)
       const bar = TimeBar.make({ root: el, host, tz, now, dateOnly: !!opts.dateOnly, live: ()=> live, playing: ()=> playing,
@@ -9766,7 +9773,7 @@ function makePage(o){
     once(); rt = [120, 350, 700, 1200].map(ms => setTimeout(once, ms)); };
   addEventListener('resize', relayout); addEventListener('orientationchange', relayout);
   if(window.visualViewport) visualViewport.addEventListener('resize', relayout);
-  Esc.on(o.el, ()=> isOpen, close);   // 7.22
+  Esc.on(o.el, ()=> isOpen, ()=> o.closeBtn.click());   // 10.13: as Show clock
   return { open, close, get isOpen(){ return isOpen; } };
 }
 
@@ -11219,7 +11226,7 @@ const OptDialog = (()=>{
     $('opMin').addEventListener('change', e => { pend.min = +e.target.value; });
     $('opCancel').addEventListener('click', close);
     $('opSave').addEventListener('click', save);
-    // 8.31: no tap-outside or Escape close here — the user chooses Cancel or Save
+    // 8.31: no tap-outside close here (10.13: Escape is Cancel)
   }, 0);
   return { open, close, get isOpen(){ return !!k; } };
 })();
@@ -12476,6 +12483,24 @@ const AlarmPage = (()=>{
   ['pointerdown','pointermove','pointerup','wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
   return { open, close, pickTime, inlineTime, inlineClose, get isOpen(){ return el.classList.contains('open'); } };
 })();
+
+/* 10.13 (TODO 103): the dialogs that didn't answer Escape. Escape = Cancel or X; changes not yet saved are dropped.
+   A ringing alarm or timer and the missed-alarm notice ignore it, so a stray key can't silence or clear one. */
+{ const open = id => ()=> $(id).classList.contains('open');
+  const dlg = (id, close) => Esc.on($(id), open(id), close);
+  dlg('alarmPage', ()=>{ const el = $('alarmPage'), draft = el.querySelector('button[data-a="cancel"]');   // the top layer of the alarm page
+    if($('apCal').classList.contains('open')) $('apCal').classList.remove('open');
+    else if($('apRep').classList.contains('open')) $('rpCancel').click();
+    else if(el.classList.contains('editing')) $('apCancel').click();
+    else if(draft && draft.getClientRects().length) draft.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }));   // the timer editor
+    else $('apDone').click(); });
+  dlg('cfNote', ()=> $('cfNo').click());
+  dlg('optNote', ()=> $('opCancel').click());
+  dlg('updNote', ()=> $($('unB1').textContent === 'Update' ? 'unB2' : 'unX').click());   // an offered update: Later
+  dlg('alarmMissed', ()=>{});
+  dlg('tmRing', ()=>{});
+  dlg('alarmRing', ()=>{});
+}
 
 const KnobMenu = (()=>{
   const menu = $('whimMenu'), HOLD_MS = 500, HIT = 28;

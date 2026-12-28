@@ -6,9 +6,22 @@
 "summary": "",
 "builds": [
 {
+"build": "10.13",
+"items": [
+"The Escape key now closes dialogs, menus and full-screen views, the same as Cancel, X or Show clock. A ringing alarm and the missed-alarm notice ignore it."
+]
+},
+{
 "build": "10.12",
 "items": [
 "The splash card no longer jumps just after it appears."
+]
+},
+{
+"build": "10.11",
+"items": [
+"Aurora: the gold tips on the hour and minute hands are twice as wide.",
+"Mars’s polar cap now sits at its true angle to the ecliptic line, like Saturn’s rings and Jupiter’s belts."
 ]
 },
 {

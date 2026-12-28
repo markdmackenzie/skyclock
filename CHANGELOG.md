@@ -4,8 +4,15 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.13**
+- The Escape key now closes dialogs, menus and full-screen views, the same as Cancel, X or Show clock. A ringing alarm and the missed-alarm notice ignore it.
+
 **10.12**
 - The splash card no longer jumps just after it appears.
+
+**10.11**
+- Aurora: the gold tips on the hour and minute hands are twice as wide.
+- Mars’s polar cap now sits at its true angle to the ecliptic line, like Saturn’s rings and Jupiter’s belts.
 
 **10.10**
 - The ecliptic in a dark sky is a little lighter again.

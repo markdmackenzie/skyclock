@@ -20,12 +20,11 @@ Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzi
 
 Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his request); tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
-## Where things stand (Dec 27, late night)
-- **Live: 10.10. Sandbox: 10.10** (same app; nothing waiting to publish). Sandbox page version id `1798441387-0336`. Notes for each build are in `changes.json`.
+## Where things stand (Dec 27, near midnight)
+- **Live: 10.13. Sandbox: 10.13** (same app; nothing waiting to publish). Confirm the sandbox page version with `get_artifact`. Notes for each build are in `changes.json`.
 - **Built and published today** (entries in `TODO.md`): the gold-outline highlight style (TODO 102), favorites menu changes, time-picker menus, the alarm editor's missing clock, Aurora gold hand tips, anemometer cups, Nixie (six tubes one size, seconds with an ice-blue outline), Saturn's rings and Jupiter's moons turned to the drawn ecliptic, and a stronger ecliptic in a dark sky (Marco tuned it in three steps).
-- **Awaiting his device tests:** whatever in today's builds he hasn't reported on, plus older items in `TODO.md` ("Built, waiting…", "After publishing").
-- **Asked, not answered:** should the year and timer-length wheels get the new menu style too? Aurora's gold tips are exactly as wide as the hands (small, especially the minute hand); wider was offered.
-- **Noted, not requested:** Mars's polar cap is still set against the horizon, not the ecliptic.
+- **Device tests:** Marco marked everything through 10.12 as tested (Dec 27). 10.13 (Escape) is new.
+- **Noted, not requested:** nothing new.
 - **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Check that file for what is left.
 - **Star card diameters (8.49):** some differ from references and 13 need a catalog check; see the end of `V1-NEXT.md`. Proposed, not requested.
 - Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided).
@@ -34,7 +33,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 
 ### App development
 - Nothing queued to build; wait for his instructions.
-- **TODO 103** (Escape closes dialogs app-wide): on hold until the favorites work is consolidated; ask before starting. The next to-do number is 104.
+- TODO 103 (Escape) is done in 10.13. The next to-do number is 104.
 - V1 items 8 (style pass), 12 (thumbwheels) and 25 (ISS passes) are done (Marco, Dec 27).
 
 ### iOS pipeline
@@ -49,7 +48,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 - **Clean view and annotated view** (Marco's design principle, Dec 26; use these two names). *Clean view* = labels off: as clean as possible, only what you really see in the sky. *Annotated view* = labels on (the Sky labels setting, or more commonly a tap or mouse movement): tell the user what they are seeing (planet names, star names, the ecliptic, and so on). Anything explanatory belongs only in the annotated view. No constellation outlines in either, ever.
 - **Do not publish to `main` unless he explicitly asks.** After each build, update the private sandbox artifact and give him its link. Say "created" or "updated", never "published". He doesn't care that weather/ISS network features don't work in the sandbox; and he knows the sandbox limits network calls, so don't remind him (Dec 22).
 - He stacks to-dos; build in batches when he says "go on the next batch"; one batch at a time. "Do it now" means build immediately.
-- American spelling. Closing (Marco, Dec 27): full-screen experiences (location picker incl. ISS passes, the four trackers) have a soft gold **Show clock** button upper right, which also closes the panel they were opened from; panels and dialogs (info/settings, alarms, About, pop-ups) keep the X, as does the first-run location picker, which returns to the welcome dialog. No screenshots to Marco unless he asks (looking at them yourself is fine). Escape on the keyboard should close dialogs, as is conventional (Marco, Dec 27, replacing "never Escape"; app-wide work is TODO 103, on hold; only the favorites list does it so far). Otherwise pop-ups close only from an explicit button, never an outside tap; menus that pick a value keep outside-tap close.
+- American spelling. Closing (Marco, Dec 27): full-screen experiences (location picker incl. ISS passes, the four trackers) have a soft gold **Show clock** button upper right, which also closes the panel they were opened from; panels and dialogs (info/settings, alarms, About, pop-ups) keep the X, as does the first-run location picker, which returns to the welcome dialog. No screenshots to Marco unless he asks (looking at them yourself is fine). Escape closes dialogs, as Cancel/X/Done/Show clock would, dropping unsaved changes with no prompt; ringing alarms and the missed-alarm notice ignore it (10.13; register any new dialog with `Esc.on`). Otherwise pop-ups close only from an explicit button, never an outside tap; menus that pick a value keep outside-tap close.
 - **Highlight style (Marco, Dec 27, 9.97):** a picked or "on" control (segments, tabs, toggles, radios, picker values) is a **2px solid gold (`#ffc93c`) outline with no fill**, text colored to suit its background. Primary buttons (Done, OK, Save) stay solid gold. See the CSS block marked "9.97 (TODO 102)".
 - **Check claims against source before saying something is done or open.**
 - **"What's next?" (Dec 23):** don't suggest anything Marco has marked post V1 (`WISHLIST.md`).
@@ -76,7 +75,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- Latest version at this handoff: `1798441387-0336` (build 10.10). Confirm with `get_artifact`.
+- Build on it at this handoff: 10.13. Confirm the version id with `get_artifact`.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
