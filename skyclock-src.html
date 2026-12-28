@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.27 · 2026-12-28';
+const BUILD = '10.28 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8693,7 +8693,7 @@ const ClockStyles = (()=>{
       fish(path, o){ const N = 22, L0 = o.len, W = o.len*0.135, t = performance.now()/1000, pts = [];
         for(let i = 0; i <= N; i++){ const q = i/N, d = q*L0*1.3, a = path(Math.max(0, d - 0.6)), b = path(d + 0.6), c = path(d);
           let nx = a[1] - b[1], ny = b[0] - a[0]; const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
-          const sway = Math.sin(t*o.beat - q*4.6 + o.ph)*L0*0.075*Math.pow(q, 1.5);      // the body's wave grows toward the tail
+          const sway = Math.sin(t*o.beat - q*4.6 + o.ph)*L0*(o.sway || 0.075)*Math.pow(q, 1.5);      // the body's wave grows toward the tail
           pts.push({ x: cx + (c[0] + nx*sway)*k, y: cy + (c[1] + ny*sway)*k, nx, ny, tx: -ny, ty: nx }); }     // (t points forward, toward the nose)
         const at = q => pts[Math.round(Math.max(0, Math.min(1, q/1.3))*N)];
         const half = q => W*k*(q < 0.26 ? 0.42 + 0.58*Math.sin(Math.PI/2*q/0.26) : Math.max(0.16, 1 - 0.84*Math.pow((q - 0.26)/0.66, 1.25)));
@@ -8702,6 +8702,7 @@ const ClockStyles = (()=>{
           for(let i = 1; i <= n1; i++) g.lineTo(...off(pts[i], half(i/N*1.3)));
           for(let i = n1; i >= 0; i--) g.lineTo(...off(pts[i], -half(i/N*1.3)));
           g.quadraticCurveTo(...off(p0, 0, half(0)*1.1), ...off(p0, half(0))); g.closePath(); };      // a blunt, rounded nose
+        if(o.cut){ g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; body(); g.fill(); g.restore(); }      // nothing below shows through the body
         // fins first: thin and see-through
         const fin = col(o.fin, 0.42*o.a), ray = col('#ffffff', 0.22*o.a), flap = Math.sin(t*o.beat*0.8 + o.ph)*0.25;
         for(const side of [-1, 1]) for(const [q, sz, spread] of [[0.24, 1, 1 + flap*side], [0.56, 0.55, 0.8 - flap*side*0.5]]){
@@ -8727,12 +8728,10 @@ const ClockStyles = (()=>{
         g.lineCap = 'round'; g.strokeStyle = col('#ffffff', 0.26*o.a); g.lineWidth = W*k*0.28; g.beginPath();
         for(let i = 3; i <= 13; i++) i === 3 ? g.moveTo(pts[i].x, pts[i].y) : g.lineTo(pts[i].x, pts[i].y); g.stroke();
         for(const side of [-1, 1]){ const [x, y] = off(at(0.09), side*half(0.09)*0.66); g.fillStyle = col('#14181c', 0.85*o.a); g.beginPath(); g.arc(x, y, W*k*0.1, 0, Math.PI*2); g.fill(); } },
-      /** the wake: two soft lines spreading back from the nose, and a few crescents left astern */
+      /** the wake: a few crescents left astern */
       wake(a, RS){ const t = performance.now()/1000, P = (d, out) => { const u = a - d/RS, r = RS + out; return [cx + Math.cos(u)*r*k, cy + Math.sin(u)*r*k]; };
         g.save(); g.lineCap = 'round';
-        for(const side of [-1, 1]) for(let d = 6; d < 92; d += 4){ const f = 1 - d/92, out = q => side*(3 + q*0.2 + Math.sin(q*0.22 - t*5)*1.1);
-          g.strokeStyle = col('#e4f6fc', 0.42*f*f); g.lineWidth = (0.5 + 0.9*f)*k; g.beginPath(); g.moveTo(...P(d, out(d))); g.lineTo(...P(d + 4, out(d + 4))); g.stroke(); }
-        for(let i = 0; i < 4; i++){ const d = 48 + ((t*14 + i*13) % 52), f = 1 - (d - 48)/52, w = 3 + d*0.17, fade = Math.min(1, (d - 48)/8);
+        for(let i = 0; i < 4; i++){ const d = 56 + ((t*14 + i*13) % 52), f = 1 - (d - 56)/52, w = 3 + d*0.17, fade = Math.min(1, (d - 56)/8);
           g.strokeStyle = col('#e4f6fc', 0.22*f*fade); g.lineWidth = 0.6*k; g.beginPath(); g.moveTo(...P(d - 4, -w)); g.quadraticCurveTo(...P(d + 5, 0), ...P(d - 4, w)); g.stroke(); }
         g.restore(); },
       /** a tile of the net of light that moving water throws (made once; it repeats without a seam) */
@@ -8755,7 +8754,7 @@ const ClockStyles = (()=>{
         q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in';
         const m = q.createRadialGradient(px/2, px/2, 0, px/2, px/2, px/2); m.addColorStop(0, 'rgba(0,0,0,0.75)'); m.addColorStop(0.7, 'rgba(0,0,0,0.9)'); m.addColorStop(1, 'rgba(0,0,0,0)');
         q.fillStyle = m; q.fillRect(0, 0, px, px);
-        g.save(); g.globalAlpha = A*(0.21 + 0.05*T); g.drawImage(c, cx - R, cy - R, 2*R, 2*R); g.restore();
+        g.save(); g.globalAlpha = A*(0.11 + 0.03*T); g.drawImage(c, cx - R, cy - R, 2*R, 2*R); g.restore();
         for(let i = 0; i < 3; i++){ const life = 9, n = Math.floor(t/life + i/3), f = (t/life + i/3) % 1, h = v => { const x = Math.sin(n*127.1 + i*311.7 + v*74.7)*43758.5; return x - Math.floor(x); };
           const u = h(1)*Math.PI*2, rr = Math.sqrt(h(2))*58*k, x = cx + Math.cos(u)*rr, y = cy + Math.sin(u)*rr;
           for(const [lag, al] of [[0, 1], [0.12, 0.6]]){ if(f <= lag) continue; g.strokeStyle = col('#e4f6fc', 0.2*al*(1 - f)*Math.min(1, f*8)); g.lineWidth = 0.7*k;
@@ -8766,13 +8765,26 @@ const ClockStyles = (()=>{
         g.fillStyle = water; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();
         // the others: smaller, fainter and slow, each on its own wandering loop
         const WH = '#e6e0d4', RED = '#c4562f', BLK = '#2a2c30', GOLD = '#cfa45a';
-        [ [ 14,  18, 44, 1/17, 46, 0.44, WH,   '#d8d4cc', [[0.3, 0.2, 1.5, 0.9, RED], [0.62, -0.3, 1.2, 0.8, RED]]],
-          [-22, -12, 40, -1/23, 38, 0.36, GOLD, '#d9bc84', [[0.4, 0, 2.4, 0.5, '#e2bd74']]],
-          [  8, -26, 52, 1/31, 54, 0.3, WH,   '#d8d4cc', [[0.18, -0.4, 0.9, 0.8, BLK], [0.45, 0.3, 1.4, 0.9, RED], [0.7, -0.2, 0.9, 0.7, BLK]]],
-          [ -6,  28, 36, -1/19, 32, 0.4,  '#4a5258', '#7d878c', [[0.35, 0.1, 1.6, 0.6, '#6d5a4c']]] ].forEach(([ox, oy, r, sp, len, a, base, fin, spots], n) => {
-          const th = t*sp + n*2.1;
-          const path = d => { const u = th - Math.sign(sp)*d/r, rr = r + 5*Math.sin(u*3 + n); return [ox + Math.cos(u)*rr, oy + Math.sin(u)*rr]; };
-          this.fish(path, { len, a, base, fin, spots, beat: 1.7, ph: n*1.9 }); });
+        // (each on its own long oval: straight runs with a turn at each end. They share a sheet, so an upper koi hides a lower one)
+        const px = Math.min(760, Math.ceil(2*R*(L.dpr || 1))), sc = px/(2*R);
+        const sheet = this._deep || (this._deep = document.createElement('canvas')); if(sheet.width !== px) sheet.width = sheet.height = px;
+        const q = sheet.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, px, px); q.setTransform(sc, 0, 0, sc, -(cx - R)*sc, -(cy - R)*sc);
+        const main = g; g = q;
+        // centre x, y · straight run · turn radius · tilt · speed (units a second) · length · strength
+        [ [ -8,  24, 84, 19,  0.25,  3.0, 46, 0.46, WH,   '#d8d4cc', [[0.3, 0.2, 1.5, 0.9, RED], [0.62, -0.3, 1.2, 0.8, RED]]],
+          [-18,  -6, 80, 18,  1.75, -2.2, 38, 0.38, GOLD, '#d9bc84', [[0.4, 0, 2.4, 0.5, '#e2bd74']]],
+          [  6, -22, 88, 20, -0.2,   2.4, 52, 0.33, WH,   '#d8d4cc', [[0.18, -0.4, 0.9, 0.8, BLK], [0.45, 0.3, 1.4, 0.9, RED], [0.7, -0.2, 0.9, 0.7, BLK]]],
+          [ 20,   4, 76, 18,  1.2,  -2.7, 34, 0.42, '#4a5258', '#7d878c', [[0.35, 0.1, 1.6, 0.6, '#6d5a4c']]] ].forEach(([ox, oy, run, rr, tilt, v, len, a, base, fin, spots], n) => {
+          const turn = Math.PI*rr, lap = 2*(run + turn), ct = Math.cos(tilt), st = Math.sin(tilt), dir = Math.sign(v);
+          const oval = u => { u = ((u % lap) + lap) % lap; let x, y;
+            if(u < run){ x = u - run/2; y = -rr; }
+            else if(u < run + turn){ const w = (u - run)/rr - Math.PI/2; x = run/2 + Math.cos(w)*rr; y = Math.sin(w)*rr; }
+            else if(u < 2*run + turn){ x = run/2 - (u - run - turn); y = rr; }
+            else { const w = (u - 2*run - turn)/rr + Math.PI/2; x = -run/2 + Math.cos(w)*rr; y = Math.sin(w)*rr; }
+            return [ox + x*ct - y*st, oy + x*st + y*ct]; };
+          const at = t*v + n*lap*0.29;
+          this.fish(d => oval(at - dir*d), { len, a, base, fin, spots, beat: 1.7, ph: n*1.9, sway: 0.045, cut: true }); });
+        g = main; g.drawImage(sheet, cx - R, cy - R, 2*R, 2*R);
         // the one that keeps the seconds: nearest the surface, its nose at the second
         const mode = Settings.secondHand, w = State.wall;
         if(mode !== 'off' && !Sim.hideSec && NightDim.d < 0.99 && w){
@@ -8784,12 +8796,16 @@ const ClockStyles = (()=>{
             spots: [[0.13, 0, 0.6, 0.55, '#d9531f'], [0.43, -0.35, 1.35, 0.8, '#d9531f'], [0.72, 0.3, 0.8, 0.6, '#d9531f']] });
           A = A0; }
         this.surface(t, R);
-        const A0 = A; A = A0*0.85; ticks(12, 89, 95, 1.6, ['#eef4f6','#ffffff'], i => i % 3 === 0, 'round'); ticks(4, 89, 95, 2.8, ['#eef4f6','#ffffff'], null, 'round'); A = A0;
+        g.strokeStyle = col('#ffffff', 0.34); g.lineWidth = 0.55*k; g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke();
         Render.mark(30); },
-      soft(a, len, tail, w){ stick(a, len, tail, w + 1.3, '#16333f', 'round'); stick(a, len, tail, w, '#f4f7f8', 'round'); },
-      hour(a){ this.soft(a, 50, 8, 5.8); }, minute(a){ this.soft(a, 80, 9, 3.4); },
+      hour(a){ this._h = [[a, 50, 8, 5.8]]; }, minute(a){ (this._h || (this._h = [])).push([a, 80, 9, 3.4]); },
       second(){},                                                     // (the swimming koi, drawn under the hands)
-      cap(){ hub(2.6, '#f4f7f8'); } },
+      cap(){ g.beginPath();
+        for(const [a, len, tail, w] of this._h || []){ const t = ang(a), c = Math.cos(t), n = Math.sin(t), r = w*k/2, u = t + Math.PI/2,
+            x0 = cx - c*tail*k, y0 = cy - n*tail*k, x1 = cx + c*len*k, y1 = cy + n*len*k;
+          g.moveTo(x0 + Math.cos(u)*r, y0 + Math.sin(u)*r); g.arc(x0, y0, r, u, u + Math.PI); g.arc(x1, y1, r, u + Math.PI, u + 2*Math.PI); g.closePath(); }
+        g.strokeStyle = col('#16333f', 0.85); g.lineWidth = 1.3*k; g.lineJoin = 'round'; g.stroke(); g.fillStyle = col('#f4f7f8'); g.fill();
+        this._h = []; hub(2.6, '#f4f7f8'); } },
     { id:'mist', name:'Mist', note:'The second hand wipes the fogged glass clear', noDial:true,
       // the fog is thickest just ahead of the second hand and gone just behind it, so it returns over the minute
       markers(){ const w = State.wall, s = Settings.secondHand === 'tick' ? Math.floor(w.s) : w.s, sa = s*6, day = T, R = 98*k;

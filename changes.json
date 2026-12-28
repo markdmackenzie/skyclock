@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.28",
+    "items": [
+      "Small behind-the-scenes changes."
+    ]
+  },
+  {
     "build": "10.27",
     "items": [
       "Small behind-the-scenes changes."
