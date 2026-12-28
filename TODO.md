@@ -337,3 +337,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.24, sandbox only (Dec 28):** Pure's edge is a faint gray, and the two hands are one shape with one edge (he said it looks great before these two refinements).
 - **10.25, published (Dec 28):** 10.16 to 10.25 went live together. The minimal face is named Zen (id `pure`), in the lab.
 - **Built 10.26, sandbox only (Dec 28):** Ripple's hands and marks are a light silvery blue. New lab face `koi`: one koi swims the seconds beneath the hands, four fainter ones drift slowly under the water (not photo-real, not cartoony: his words).
+- **Built 10.27, sandbox only (Dec 28):** Marco called Koi gorgeous. Drop shadow removed (didn't work for him); a gently shimmering surface with slow rings, and a wake behind the seconds koi. To watch: drawing cost on the phone (about 6x Bubble's in a headless test).
