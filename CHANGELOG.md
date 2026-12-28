@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.29**
+- New clock style: Koi, a pond where one koi swims the seconds.
+
 **10.28**
 - Small behind-the-scenes changes.
 

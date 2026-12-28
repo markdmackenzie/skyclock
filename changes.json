@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.29",
+    "items": [
+      "New clock style: Koi, a pond where one koi swims the seconds."
+    ]
+  },
+  {
     "build": "10.28",
     "items": [
       "Small behind-the-scenes changes."
