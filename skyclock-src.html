@@ -1376,7 +1376,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.17 · 2026-12-28';
+const BUILD = '10.18 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8647,41 +8647,32 @@ const ClockStyles = (()=>{
       second(a){ stick(a, 66, 0, 0.6, ['#ffffff','#1e1e1e'], 'round'); },
       cap(){ hub(1.6, ['#ffffff','#1e1e1e']); } },
     /* 10.16 (Marco): five new faces — Cast, Fireflies, Mist, Prism, Ripple. See-through, with the sky doing part of the work. */
-    { id:'cast', name:'Cast', note:'Backlit: shadows fall forward onto the glass', noDial:true,
-      /** the light behind the clock: the sun, else the moon, else none; x, y is the shadows' shift away from it */
+    { id:'cast', name:'Cast', note:'Shadows that fall away from the sun or moon', noDial:true,
+      /** the light in the sky that casts them: the sun, else the moon, else none */
       light(){ const su = State.sun, mo = State.sky && State.sky.moon;
-        const b = su && su.alt > 0 ? { o:su, a:0.36*clamp01(su.alt/6) } : mo && mo.alt > 0 ? { o:mo, a:0.44*clamp01(mo.alt/6) } : null;
+        const b = su && su.alt > 0 ? { o:su, a:0.34*clamp01(su.alt/6) } : mo && mo.alt > 0 ? { o:mo, a:0.42*clamp01(mo.alt/6) } : null;
         if(!b) return null;
-        const q = apparentXY(b.o.alt, b.o.az, State), dx = L.cx - q.x, dy = L.cy - q.y, n = Math.hypot(dx, dy) || 1, d = (6 + 6*(1 - clamp01(b.o.alt/70)))*k;
+        const q = apparentXY(b.o.alt, b.o.az, State), dx = L.cx - q.x, dy = L.cy - q.y, n = Math.hypot(dx, dy) || 1, d = (5 + 9*(1 - clamp01(b.o.alt/70)))*k;
         return { x: dx/n*d, y: dy/n*d, a: b.a }; },
       /** one soft shadow stroke: three widening, faint passes (no ctx.filter: Safari has none) */
-      shade(l, a, len, tail, w){ const t = ang(a), c = Math.cos(t), n = Math.sin(t);
-        g.strokeStyle = `rgba(6,14,34,${(l.a*A*0.42).toFixed(3)})`;
-        for(const e of [3.2, 1.6, 0]){ g.lineWidth = (w + e)*k; g.beginPath(); g.moveTo(cx - c*tail*k, cy - n*tail*k); g.lineTo(cx + c*len*k, cy + n*len*k); g.stroke(); } },
+      cast1(a, len, tail, w){ const t = ang(a), c = Math.cos(t), n = Math.sin(t), l = this._l; if(!l) return;
+        g.save(); g.lineCap = 'round'; g.strokeStyle = `rgba(6,14,34,${(l.a*A*0.45).toFixed(3)})`;
+        for(const e of [3.2, 1.6, 0]){ g.lineWidth = (w + e)*k; g.beginPath(); g.moveTo(cx + l.x - c*tail*k, cy + l.y - n*tail*k); g.lineTo(cx + l.x + c*len*k, cy + l.y + n*len*k); g.stroke(); }
+        g.restore(); },
       bar(a, len, tail, w, c){ const t = ang(a); g.save(); g.lineCap = 'round'; g.strokeStyle = c; g.lineWidth = w*k; g.beginPath();
         g.moveTo(cx - Math.cos(t)*tail*k, cy - Math.sin(t)*tail*k); g.lineTo(cx + Math.cos(t)*len*k, cy + Math.sin(t)*len*k); g.stroke(); g.restore(); },
-      markers(){ this._h = [];
-        g.fillStyle = `rgba(255,255,255,${((0.14 - 0.075*T)*A).toFixed(3)})`; g.beginPath(); g.arc(cx, cy, 98*k, 0, Math.PI*2); g.fill();
-        for(let i = 0; i < 12; i++) this.bar(i*30, 95, -87, i % 3 ? 2.4 : 4.2, col('#ffffff', 0.95)); },
-      hour(a){ this._h.push([a, 52, 8, 6.5]); this.bar(a, 52, 8, 6.5, col('#ffffff')); },
-      minute(a){ this._h.push([a, 82, 10, 4]); this.bar(a, 82, 10, 4, col('#ffffff')); },
-      second(a){ this._h.push([a, 86, 16, 1.2]); this.bar(a, 86, 16, 1.2, col('#ff5a36')); },
-      // drawn last, over hands and marks: the glass between us and the clock, a little larger for being nearer
-      cap(){ hub(3.6, '#ff5a36');
-        const l = this.light(), R = 103*k;
-        if(l){ g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.clip();
-          g.translate(cx + l.x, cy + l.y); g.scale(1.07, 1.07); g.translate(-cx, -cy); g.lineCap = 'round';
-          for(let i = 0; i < 12; i++) this.shade(l, i*30, 95, -87, i % 3 ? 2.4 : 4.2);
-          for(const h of this._h) this.shade(l, ...h);
-          g.restore(); }
-        g.save(); g.lineCap = 'round'; g.strokeStyle = `rgba(255,255,255,${(0.22*A).toFixed(3)})`; g.lineWidth = 0.6*k;      // the pane's edge and a glint
-        g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.stroke();
-        g.strokeStyle = `rgba(255,255,255,${(0.3*A).toFixed(3)})`; g.lineWidth = 1.4*k; g.beginPath(); g.arc(cx, cy, R - 2.5*k, ang(292), ang(332)); g.stroke(); g.restore(); } },
+      markers(){ this._l = this.light();
+        /* a fuller wash at night, so the moon's shadows read */ g.fillStyle = `rgba(255,255,255,${((0.14 - 0.075*T)*A).toFixed(3)})`; g.beginPath(); g.arc(cx, cy, 98*k, 0, Math.PI*2); g.fill();
+        for(let i = 0; i < 12; i++){ const w = i % 3 ? 2.4 : 4.2; this.cast1(i*30, 95, -87, w); this.bar(i*30, 95, -87, w, col('#ffffff', 0.95)); } },
+      hour(a){ this.cast1(a, 52, 8, 6.5); this.bar(a, 52, 8, 6.5, col('#ffffff')); },
+      minute(a){ this.cast1(a, 82, 10, 4); this.bar(a, 82, 10, 4, col('#ffffff')); },
+      second(a){ this.cast1(a, 86, 16, 1.2); this.bar(a, 86, 16, 1.2, col('#ff5a36')); },
+      cap(){ hub(3.6, '#ff5a36'); } },
     { id:'ripple', name:'Ripple', note:'The second hand leaves rings on still water',
       markers(){ ticks(12, 88, 95, 2, ['#ffffff','#141414'], i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, ['#ffffff','#141414'], null, 'round'); },
       hour(a){ stick(a, 52, 8, 6.5, ['#e8f4ff','#14202c'], 'round'); },
       minute(a){ stick(a, 82, 10, 4, ['#e8f4ff','#14202c'], 'round'); },
-      // no second hand: a small dot leads, leaving a soft ring behind each second and a longer-lasting one every fifth
+      // no second hand: the ripples mark the seconds, a soft ring each second and a longer-lasting one every fifth
       second(a){ const c = ['#bfe1ff','#12507a'], w = State.wall, R = 70, tick = Settings.secondHand === 'tick';
         const now = tick ? Math.floor(w.s) + (Date.now() % 1000)/1000 : w.s;
         const ring = (n, age, life, r0, grow, a0) => { if(age < 0 || age >= life) return;
@@ -8691,7 +8682,6 @@ const ClockStyles = (()=>{
         const n = Math.floor(now);
         for(let i = 0; i < 3; i++) ring(n - i, now - n + i, 2.5, 3, 11, 0.45);
         for(let m = n - n % 5, i = 0; i < 4; i++, m -= 5) ring(m, now - m, 18, 4, 26, 0.45);
-        disc(a, -R, 2.6, ['#ffffff','#0b3552']);
         Render.mark(30); },
       cap(){ hub(2.4, ['#e8f4ff','#14202c']); } },
     { id:'mist', name:'Mist', note:'The second hand wipes the fogged glass clear', noDial:true,
@@ -8715,7 +8705,7 @@ const ClockStyles = (()=>{
       minute(a){ stick(a, 82, 10, 4, ['#ffffff','#141414'], 'round'); },
       second(a){ stick(a, 95, 16, 1.2, ['#7fe0ff','#0a6c96'], 'round'); },
       cap(){ hub(3.6, ['#7fe0ff','#0a6c96']); } },
-    { id:'prism', name:'Prism', note:'Glass hands that break sunlight into rainbows',
+    { id:'prism', name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
       markers(){ g.save(); g.globalAlpha = 0.75; ticks(12, 88, 95, 2, '#ffffff', i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, '#ffffff', null, 'round'); g.restore(); },
       /** the light reaching a hand, from the sun (or moon) side, and the rainbow it leaves by on the other side */
       beam(a, at0, spread, len){ const su = State.sun, mo = State.sky && State.sky.moon;
@@ -8723,8 +8713,7 @@ const ClockStyles = (()=>{
         const q = apparentXY(b.alt, b.az, State), t = ang(a), x = cx + Math.cos(t)*at0*k, y = cy + Math.sin(t)*at0*k;
         const from = Math.atan2(y - q.y, x - q.x), str = (b === su ? clamp01((su.alt + 1)/6) : 0.45*clamp01(mo.alt/6))*A; if(!str) return;
         const P = (d, r) => [x + Math.cos(d)*r*k, y + Math.sin(d)*r*k];
-        let gr = g.createLinearGradient(x, y, ...P(from + Math.PI, 34)); gr.addColorStop(0, `rgba(255,252,235,${(0.6*str).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,252,235,0)');
-        g.strokeStyle = gr; g.lineWidth = 1.6*k; g.beginPath(); g.moveTo(x, y); g.lineTo(...P(from + Math.PI, 34)); g.stroke();
+        let gr;
         ['255,60,60','255,150,40','255,230,60','70,230,110','60,170,255','150,100,255'].forEach((c, i) => {
           const d0 = from + (i/6 - 0.5)*spread*DEG2, d1 = from + ((i + 1)/6 - 0.5)*spread*DEG2, e = P(d0, len);
           gr = g.createLinearGradient(x, y, ...e); gr.addColorStop(0, `rgba(${c},${(0.85*str).toFixed(3)})`); gr.addColorStop(0.55, `rgba(${c},${(0.55*str).toFixed(3)})`); gr.addColorStop(1, `rgba(${c},0)`);
@@ -8738,27 +8727,10 @@ const ClockStyles = (()=>{
         gr.addColorStop(0.5, `rgba(215,238,255,${(0.2*A).toFixed(3)})`); gr.addColorStop(1, `rgba(255,255,255,${(0.34*A).toFixed(3)})`);
         g.fillStyle = gr; body(); g.fill(); g.strokeStyle = `rgba(255,255,255,${(0.9*A).toFixed(3)})`; g.lineWidth = 0.6*k; g.stroke();
         g.strokeStyle = `rgba(255,255,255,${(0.55*A).toFixed(3)})`; g.lineWidth = 0.4*k; g.beginPath(); g.moveTo(...tail); g.lineTo(...tip); g.stroke(); g.restore(); },
-      hour(a){ this.glass(a, 54, 10); this.beam(a, 30, 22, 36); },
-      minute(a){ this.glass(a, 82, 8); this.beam(a, 52, 26, 46); },
+      hour(a){ this.glass(a, 54, 10); this.beam(a, 30, 24, 54); },
+      minute(a){ stick(a, 82, 12, 1.8, '#ffffff', 'round'); },
       second(a){ stick(a, 86, 14, 0.6, '#ffffff', 'round'); },
       cap(){ hub(3.2, '#ffffff'); } },
-    { id:'fireflies', name:'Fireflies', note:'Twelve hovering lights, and one that circles the minutes',
-      fly(x, y, halo, core, a){ const c = T > 0.5 ? '255,232,60' : '220,255,110', q = g.createRadialGradient(x, y, 0, x, y, halo*k);
-        q.addColorStop(0, `rgba(${c},${(a*A).toFixed(3)})`); q.addColorStop(1, `rgba(${c},0)`);
-        g.fillStyle = q; g.beginPath(); g.arc(x, y, halo*k, 0, Math.PI*2); g.fill();
-        g.fillStyle = col(['#f8ffd0','#7a5200'], a); g.beginPath(); g.arc(x, y, core*k, 0, Math.PI*2); g.fill(); },
-      markers(){ const t = performance.now()/1000, hr = State.wall.h % 12;
-        for(let i = 0; i < 12; i++){ const now = i === hr, m = ang(i*30);
-          const x = cx + Math.cos(m)*89*k + Math.sin(t*(0.5 + (i % 5)*0.13) + i*2.1)*1.8*k, y = cy + Math.sin(m)*89*k + Math.cos(t*(0.4 + (i % 7)*0.11) + i)*1.8*k;
-          this.fly(x, y, now ? 15 : 7, now ? 3.4 : 1.7, now ? 1 : 0.72 + 0.28*Math.sin(t*1.3 + i*1.7)); }
-        Render.mark(30); },
-      hour(a){ stick(a, 52, 8, 6.5, ['#ffffff','#141414'], 'round'); },
-      minute(a){ stick(a, 82, 10, 4, ['#ffffff','#141414'], 'round'); },
-      second(a){ const t = performance.now()/1000;
-        for(let j = 14; j >= 0; j--){ const d = a - j*3.4, r = 74 + Math.sin(j*0.9 + t*3)*2.5*(j/14), m = ang(d), x = cx + Math.cos(m)*r*k, y = cy + Math.sin(m)*r*k;
-          if(!j){ this.fly(x, y, 13, 3.2, 1); break; }
-          g.fillStyle = col(['#dcff78','#8a6400'], 0.75*(1 - j/15)); g.beginPath(); g.arc(x, y, 2.2*(1 - j/17)*k, 0, Math.PI*2); g.fill(); } },
-      cap(){ hub(3, ['#ffffff','#141414']); } },
     { id:'statement', hidden:true, name:'Statement', note:'One big 12, bold batons, red tip', face:'SCStatement',
       markers(){ numerals(['12'], 70, ['#ffffff','#141414'], 'SCStatement', 46, { face:'SCStatement' }); ticks(12, 90, 97, 2.6, ['#ffffff','#141414'], i => i === 0); },
       hour(a){ poly(a, [[-4.6, 10], [4.6, 10], [4.6, -54], [-4.6, -54]], ['#ffffff','#141414']); },
@@ -15030,7 +15002,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], arc:[[0,0,0],[0,0,0]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], cast:[[52,8,6.5],[82,10,4]], ripple:[[52,8,6.5],[82,10,4]], mist:[[52,8,6.5],[82,10,4]], prism:[[54,10,7],[82,10,5]], fireflies:[[52,8,6.5],[82,10,4]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], arc:[[0,0,0],[0,0,0]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], cast:[[52,8,6.5],[82,10,4]], ripple:[[52,8,6.5],[82,10,4]], mist:[[52,8,6.5],[82,10,4]], prism:[[54,10,7],[82,12,1.8]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];

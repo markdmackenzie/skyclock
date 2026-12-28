@@ -6,6 +6,15 @@
 "summary": "",
 "builds": [
 {
+"build": "10.18",
+"items": [
+"Prism: only the hour hand is glass, with a longer rainbow; the minute hand is a fine line.",
+"Ripple: just the ripples, without the leading dot.",
+"Cast is back to its first version, with soft shadows behind the hands.",
+"The Fireflies style is gone."
+]
+},
+{
 "build": "10.17",
 "items": [
 "Cast is backlit: the shadows now fall forward onto glass in front of the clock.",

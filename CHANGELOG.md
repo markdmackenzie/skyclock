@@ -4,6 +4,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.18**
+- Prism: only the hour hand is glass, with a longer rainbow; the minute hand is a fine line.
+- Ripple: just the ripples, without the leading dot.
+- Cast is back to its first version, with soft shadows behind the hands.
+- The Fireflies style is gone.
+
 **10.17**
 - Cast is backlit: the shadows now fall forward onto glass in front of the clock.
 - Fireflies: the circling firefly is the second hand.
