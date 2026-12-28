@@ -40,7 +40,7 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 
 
 _Pulled in from the wish list, Dec 22:_
 
-8. **Style pass.** One look and one shared component for pop-up menus (the vertical lists, some scrollable), then the other control families. Do it with the UI consistency audit from 7.86 (~70 findings, 19 style rules, 12 decisions; project doc claude/sky-clock-ui-consistency.md). Suggested timing: after the native-app work, before the App Store screenshots. **Needs definition.**
+8. **Style pass.** **Done (Marco, Dec 27).** One look and one shared component for pop-up menus (the vertical lists, some scrollable), then the other control families. Do it with the UI consistency audit from 7.86 (~70 findings, 19 style rules, 12 decisions; project doc claude/sky-clock-ui-consistency.md). Suggested timing: after the native-app work, before the App Store screenshots. **Needs definition.**
 
     **Re-check at 9.61 (Dec 26):** (a) pop-up menus come in three designs: value menus (`.spMenu`: 32 px rows, 12 px corners, gold selected), the long-press menu (`#whimMenu`: square full-width rows) and the alarm menu (`#apMenu`: 40 px rows, 10 px corners, another background); (b) the selected choice looks different on alarm tabs (gold tint), style picker segments (white tint) and ISS tabs (gold ring); (c) the About title is white and left-aligned where other page titles are gold and centered; (d) small corner radii vary, 7 to 10 px. Not checked: Settings panel, confirm and update dialogs, alarm editor, date and time pop-ups, landscape.
 
@@ -99,7 +99,7 @@ _Pulled in from the wish list, Dec 22:_
    - Agreed (Dec 22): in Earth–Moon the Sun stays where the date puts it; the user swings the viewpoint around Earth and Moon instead.
    - All questions answered; no build until Marco says go.
 
-12. **Replace the time-travel thumbwheels.** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
+12. **Replace the time-travel thumbwheels.** **Done (Marco, Dec 27).** The horizontal ridged wheels in the time travel Settings panel (date, time, time-lapse speed) are too skeuomorphic. Wanted: a more authentically digital control (a plain scrubbable timeline or tick ruler, a slider with a value readout, drag-on-the-number). Mockups first, then a pick. The shared number wheel (`NumWheel`) used in the alarm and the bench may want the same look.
 
 13. **Tap a star's name for an info overlay.** **Built 8.49; see below.** Planets open an info panel when you tap their names, but stars like Sirius do nothing, and people don't know the difference. Wanted: tap a star name, get an overlay with minimal information. **Defined Dec 22 (first wave):**
     - Name; "Star · in <constellation>" (as the planet panels read, "Planet · in Leo"); brightness (magnitude); distance in light-years; diameter relative to the Sun (as "about 660 million miles – 760 × the Sun" (km when units are metric). No "up now" line.
@@ -129,7 +129,7 @@ _Pulled in from the wish list, Dec 22:_
 
 24. **Repeat dialog: better landscape layout.** (Marco, Dec 22.) **BUILT in 9.51 (sandbox, Dec 26): calendar right, the rest left; Series: how often left, Starts, Ends and summary right. Waiting for his test.**
 
-25. **ISS tracker passes (calendar) tab: better interaction.** (Marco, Dec 22.) **Define the spec before any work.** Zoom the globe, go to a very specific location (search, favorites and the rest), and drag the list of upcoming times out of the way without closing it, to use the other half of the screen. Possibly other refinements.
+25. **ISS tracker passes (calendar) tab: better interaction.** **Done (Marco, Dec 27).** (Marco, Dec 22.) **Define the spec before any work.** Zoom the globe, go to a very specific location (search, favorites and the rest), and drag the list of upcoming times out of the way without closing it, to use the other half of the screen. Possibly other refinements.
 
     - **BUILT in 9.08, published Dec 25; waiting for Marco’s test.** His spec: no flat map on this tab; one globe with the location picker's tools (zoom, search, current location, favorites, shared list); the clock's location centered with a red dot he can't move; a chosen place gets a yellow dot; no station or path; below, the place (name, country, flag, coordinates, heart) and next 5 passes or a message; a tip to select another location.
     - **Judgment calls:** the tab is the location picker itself in a "passes" mode, so choosing a place never moves the clock; a tap on the globe picks the nearest city (as the picker does), no longer any spot on land or sea; titled ISS PASSES; local time and date shown under the name; orbit data more than 3 days old adds a warning (covers item 22 on this tab); the "Under development" banner is gone; the current-location button returns to the clock's location (no new GPS fix); the divider can be dragged and is remembered separately; X closes the whole tracker; reopening the tracker returns to your last other tab.
