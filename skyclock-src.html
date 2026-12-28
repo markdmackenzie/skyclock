@@ -1352,7 +1352,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.99 · 2026-12-27';
+const BUILD = '10.01 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9144,7 +9144,7 @@ const NumWheel = (()=>{
       its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = o.flat ? 1 : Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
         d.textContent = loop || (k >= 0 && k < n) ? String(W.items[mod(k, n)]) : '';
         d.style.transform = `translateY(calc(${MID + off*WI - WI/2}px - ${NUDGE}em)) scale(${o.flat ? 1 : 1 - Math.min(1, Math.abs(off))*0.12})`;
-        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? (o.flat ? '#111' : '#ffc93c') : '#fff'; if(o.flat) d.style.fontWeight = c ? '400' : ''; }); }
+        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c && !o.flat ? '#ffc93c' : '#fff'; if(o.flat) d.style.fontWeight = c ? '400' : ''; }); }
     function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); o.onChange(v); } }
     function settle(to, ms){ to = clampP(to); cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
       W.busy = true;
@@ -9415,7 +9415,7 @@ const DTRow = (()=>{
       const base = o.get(), w = Time.wall(tz(), base), m0 = w.h*60 + w.m;
       timeG.hidden = false; relayout();
       const apply = mins => { const w2 = Time.wall(tz(), o.get()); if(mins === w2.h*60 + w2.m) return; o.set(Time.localMidnight(tz(), base) + mins*60000, 'time'); };   // 8.23: compared with the time shown now, not the time it opened at
-      AlarmPage.inlineTime(q(timeG, '.tgHost'), m0, mins => { if(o.live) return; apply(mins); }, o.live ? apply : null);   // live (the bench): every change applies at once
+      AlarmPage.inlineTime(q(timeG, '.tgHost'), m0, mins => { if(o.live) return; apply(mins); }, o.live ? apply : null, ()=> closeTime(true));   // live (the bench): every change applies at once
       relayout(); requestAnimationFrame(relayout); }   // (again once the clock is in: the trackers lift the panel by its new height)
     function closeTime(set){ if(timeG.hidden) return; AlarmPage.inlineClose(set); timeG.hidden = true; relayout(); }
     timeB.addEventListener('click', ()=> timeG.hidden ? openTime() : closeTime(true));
@@ -12122,6 +12122,7 @@ const AlarmPage = (()=>{
     return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
   function open(tab){ if(BENCH) return;   // 8.01: no alarms in the test bench
+    reclaim();
     editList = false; renderList(); showEdit(-1); TimerUI.show(tab || (Alarms.any ? 'alarms' : Store.get('clockTab', 'alarms'))); el.classList.add('open'); document.body.classList.add('ap-open'); fitList(); }
   function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Timers.clear(); TimerUI.hide(); Render.kick();
     if(tonly){ tonly = null; el.classList.remove('tonly', 'editing'); $('apTitle').textContent = 'ALARMS'; $('apSave').textContent = 'Save'; } }
@@ -12131,15 +12132,18 @@ const AlarmPage = (()=>{
   /** 7.55: the same clock and digits shown inside another surface (the test bench), smaller: moved into host while
       open, put back on close; close(true) hands the time (mins after midnight) to done */
   let inl = null;
-  function inlineTime(host, mins, done, live){
-    if(inl) inlineClose(false);
+  function inlineTime(host, mins, done, live, release){
+    reclaim();
     const parts = [cv, $('apDigi')];
-    inl = { done, back: parts.map(p => [p, p.parentNode, p.nextSibling]), host };
+    inl = { done, back: parts.map(p => [p, p.parentNode, p.nextSibling]), host, release };
     parts.forEach(p => host.appendChild(p));
     T = ((Math.round(mins) % 1440) + 1440) % 1440; draftDate = null; draftRep = null;
     digital(); requestAnimationFrame(()=> paint());
     inl.off = ()=> {}; inl.live = live || null;   // 8.23: live(T) on every change, when asked (the test bench applies the time at once)
   }
+  /* 10.01: the clock and digits are borrowed by a time picker elsewhere (a tracker, the bench). Anything here that needs
+     them takes them back first: a tracker left with its picker open used to leave the alarm with no way to set the time. */
+  function reclaim(){ if(!inl) return; if(inl.release) inl.release(); if(inl) inlineClose(false); }
   function inlineClose(set){
     if(!inl) return; wClose(); const { done, back, host, off } = inl; inl = null; host.removeEventListener('pointerdown', off, true);
     back.slice().reverse().forEach(([p, par, nx]) => par.insertBefore(p, nx && nx.parentNode === par ? nx : null));
@@ -12257,7 +12261,7 @@ const AlarmPage = (()=>{
     PopWheel.open(btn, labels, wLabel(what, cur), s => {            // the value under the band becomes the time
       const v = items[labels.indexOf(s)], h = Math.floor(T/60) % 24, m = T % 60;
       const nt = what === 'h' ? (TimeFmt.h24 ? v*60 + m : ((v % 12) + (h >= 12 ? 12 : 0))*60 + m) : h*60 + v;   // 12-hour: AM/PM stays put
-      if(nt !== T){ T = nt; digital(); btn.classList.add('wOpen'); paint(); } }, { onClose: ()=> { W = null; } });
+      if(nt !== T){ T = nt; digital(); paint(); } }, { menu: true, onClose: ()=> { W = null; } });   // 10.00: the same pop-up menu as the time-lapse number and units
   }
   function wClose(){ if(W) PopWheel.close(); W = null; }
   $('apH').addEventListener('pointerup', e => { e.preventDefault(); e.stopPropagation(); wOpen('h'); });
@@ -15448,7 +15452,7 @@ const makeTestBar = ()=>{
   document.body.append(imCap, imCtl);
   let lapseHome = null;
   function imWake(){ if(!imm) return; document.body.classList.remove('imm-idle'); clearTimeout(idleTO);
-    idleTO = setTimeout(()=>{ if(document.querySelector('.spMenu') || imCtl.querySelector('.wOpen') || imCtl.matches(':active')) return imWake();
+    idleTO = setTimeout(()=>{ if(document.querySelector('.spMenu') || imCtl.querySelector('.wOpen') || document.querySelector('.pWheel.pMenu') || imCtl.matches(':active')) return imWake();
       document.body.classList.add('imm-idle'); }, 3000); }
   function imCaption(){ if(!imm) return; const loc = Location.get(), place = loc.name || '';
     const date = new Intl.DateTimeFormat('en-US', { timeZone: loc.tz, month:'short', day:'2-digit', year:'numeric' }).format(sim ? nowMs() : Date.now());

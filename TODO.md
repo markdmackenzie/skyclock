@@ -257,9 +257,9 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **Built 9.99 and published (Dec 27):** the Time format row keeps room for its second line whether or not it shows, so its height and the label don’t move (Marco).
 
-- **Built 10.00 (Dec 27), sandbox only:** the hour and minute pickers when setting a time (trackers and alarms) use the same pop-up menu as the time-lapse number. Also fixes a 9.97 bug, live in 9.97–9.99: the chosen number in those menus was dark text on no fill. The year and timer-length wheels keep the old wheel style (ask Marco).
+- **Built 10.00 and published (Dec 27):** the hour and minute pickers when setting a time (trackers and alarms) use the same pop-up menu as the time-lapse number. Also fixes a 9.97 bug, live in 9.97–9.99: the chosen number in those menus was dark text on no fill. The year and timer-length wheels keep the old wheel style (ask Marco).
 
-- **Built 10.01 (Dec 27), sandbox only:** alarm editor had no clock or digits after a tracker was left (Show clock, Escape) with its time picker open; the alarm now takes them back when it opens. The bug is older than today (also in 9.92).
+- **Built 10.01 and published (Dec 27):** alarm editor had no clock or digits after a tracker was left (Show clock, Escape) with its time picker open; the alarm now takes them back when it opens. The bug is older than today (also in 9.92).
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
