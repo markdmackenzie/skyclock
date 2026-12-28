@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.04",
+    "items": [
+      "Nixie: the seconds’ tubes and digits are now the same size as the hours’ and minutes’."
+    ]
+  },
+  {
     "build": "10.03",
     "items": [
       "Fixed: the anemometer’s cups now face the right way for the direction they spin."

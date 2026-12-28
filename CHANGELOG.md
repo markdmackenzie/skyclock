@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.04**
+- Nixie: the seconds’ tubes and digits are now the same size as the hours’ and minutes’.
+
 **10.03**
 - Fixed: the anemometer’s cups now face the right way for the direction they spin.
 
