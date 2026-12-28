@@ -1,6 +1,6 @@
 # Sky Clock — Handoff
 
-_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 27, 2026, early afternoon Pacific, by the chat that handled the name trial and split the work into three chats._
+_Read this first. It is the one document a new chat needs to get to work. The chat that Marco leaves **must update it before he moves on** (see "How to update this file" at the end). Last updated: Dec 27, 2026, late night Pacific, by the app development chat._
 
 ## Three chats (Marco, Dec 27)
 Know which one you are from his opening message. Stay in your lane: all three share this repo, so `git pull` before editing, commit small, push right away, and edit only your own part of shared files.
@@ -16,25 +16,26 @@ Know which one you are from his opening message. Stay in your lane: all three sh
 - The name chat renames nothing. Once Marco picks, the development chat does the rename in the app, and the pipeline chat does it in `native/`.
 
 ## What this is
-Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~14.5k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves what `version.json` on `main` says.
+Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzie/skyclock`; clone it to `/home/claude/skyclock` (attach with `add_repo`, then clone, then `register_repo_root`). Source is `skyclock-src.html` (~15.8k lines); `strip.py` makes the minified `index.html`. Live site: https://markdmackenzie.github.io/skyclock/ — serves what `version.json` on `main` says.
 
 Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his request); tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
-## Where things stand (Dec 27)
-- **Live: 9.86. Sandbox: 9.88**, which differs only by build number and two history notes (a rename to Skylight Clock in 9.87, undone in 9.88). Nothing needs publishing. Notes for each build are in `changes.json`.
-- **Awaiting his device tests:** anything recent he hasn't reported on, including 9.08 (ISS calendar, V1 item 25) and the 9.27 first-run location prompt (Allow and Don't Allow).
-- **Offered, not requested:** brighten the first view of the Jupiter opening move (overhead, pole half in shadow, looks muted). Callisto is dark and may be hard to see.
-- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Built: 2, 3, 4, 5, 7, 12, 13; done: 14. Partly: 9 (left: native re-scheduling, optional pin to a city), 22 ("here" wording in offline location search), 23 (closed Dec 26: Marco does not want time-lapse speed or zoom saved; spelling fixed in 9.01). Built since: 1 (immersive bench), 6 (cursors, 9.09), 10, 11, 21 (tap targets, 9.01). Not built: 8, 15, 16, 17, 18, 19, 20 (changes not defined), 24 (Repeat dialog in landscape), 25 (ISS passes interaction; define the spec before any work).
-- **Low clock (8.44, cause found 9.38):** in the home screen app the page starts below a solid status bar, and the middle of the screen was applied in page coordinates, so the dial sat low by the bar's height. 9.38 subtracts it (`L.barTop`). Waiting for his device check.
+## Where things stand (Dec 27, late night)
+- **Live: 10.10. Sandbox: 10.10** (same app; nothing waiting to publish). Sandbox page version id `1798441387-0336`. Notes for each build are in `changes.json`.
+- **Built and published today** (entries in `TODO.md`): the gold-outline highlight style (TODO 102), favorites menu changes, time-picker menus, the alarm editor's missing clock, Aurora gold hand tips, anemometer cups, Nixie (six tubes one size, seconds with an ice-blue outline), Saturn's rings and Jupiter's moons turned to the drawn ecliptic, and a stronger ecliptic in a dark sky (Marco tuned it in three steps).
+- **Awaiting his device tests:** whatever in today's builds he hasn't reported on, plus older items in `TODO.md` ("Built, waiting…", "After publishing").
+- **Asked, not answered:** should the year and timer-length wheels get the new menu style too? Aurora's gold tips are exactly as wide as the hands (small, especially the minute hand); wider was offered.
+- **Noted, not requested:** Mars's polar cap is still set against the horizon, not the ecliptic.
+- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Check that file for what is left; item 25 (ISS passes interaction) needs a spec first.
 - **Star card diameters (8.49):** some differ from references and 13 need a catalog check; see the end of `V1-NEXT.md`. Proposed, not requested.
-- Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided; includes reintroducing the compass and its interaction model, and pinch to switch clock size).
+- Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided).
 
 ## Next work
 
 ### App development
-- **TODO 102** (softer gold on secondary controls): not built. Build only on his go. TODO 103 (Escape closes dialogs app-wide): on hold until the favorites work is consolidated. The next to-do number is 104.
+- Nothing queued to build; wait for his instructions.
+- **TODO 103** (Escape closes dialogs app-wide): on hold until the favorites work is consolidated; ask before starting. The next to-do number is 104.
 - ISS passes tab: define the spec with him before any work.
-- After a publish, remind him of the tests in `TODO.md` ("After publishing").
 
 ### iOS pipeline
 - He is enrolling in the Apple Developer Program (Dec 27). Start at "Update, Dec 27" in `NATIVE-APP-PLAN.md`. First goal: an unsigned cloud build that compiles.
@@ -49,6 +50,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 - **Do not publish to `main` unless he explicitly asks.** After each build, update the private sandbox artifact and give him its link. Say "created" or "updated", never "published". He doesn't care that weather/ISS network features don't work in the sandbox; and he knows the sandbox limits network calls, so don't remind him (Dec 22).
 - He stacks to-dos; build in batches when he says "go on the next batch"; one batch at a time. "Do it now" means build immediately.
 - American spelling. Closing (Marco, Dec 27): full-screen experiences (location picker incl. ISS passes, the four trackers) have a soft gold **Show clock** button upper right, which also closes the panel they were opened from; panels and dialogs (info/settings, alarms, About, pop-ups) keep the X, as does the first-run location picker, which returns to the welcome dialog. No screenshots to Marco unless he asks (looking at them yourself is fine). Escape on the keyboard should close dialogs, as is conventional (Marco, Dec 27, replacing "never Escape"; app-wide work is TODO 103, on hold; only the favorites list does it so far). Otherwise pop-ups close only from an explicit button, never an outside tap; menus that pick a value keep outside-tap close.
+- **Highlight style (Marco, Dec 27, 9.97):** a picked or "on" control (segments, tabs, toggles, radios, picker values) is a **2px solid gold (`#ffc93c`) outline with no fill**, text colored to suit its background. Primary buttons (Done, OK, Save) stay solid gold. See the CSS block marked "9.97 (TODO 102)".
 - **Check claims against source before saying something is done or open.**
 - **"What's next?" (Dec 23):** don't suggest anything Marco has marked post V1 (`WISHLIST.md`).
 - **Message prefixes Marco uses:** a message that starts with the to-do prefix ("to-do", "to do") goes into `TODO.md`; one that starts with the wish-list prefix ("wish list", "backlog") goes into `WISHLIST.md`; one that starts with the post-to-do prefix ("post to-do", "V1") goes into `V1-NEXT.md`. In each case: add the item, commit and push, and **do not build it**. Build only on "go" / "go on the next batch" / "do it now". _(The exact words for the to-do and post-to-do prefixes were inferred on Dec 22; if Marco uses different ones, record them here.)_
@@ -68,17 +70,20 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 7. Commit on `sandbox` with the trailer `Co-Authored-By: Claude <noreply@anthropic.com>`; `git push origin sandbox`.
 8. Update the sandbox artifact: copy `index.html` to `/home/claude/sandbox-build/index.html`, re-inserting the existing `<meta name="claude:search" ...>` tag (regex it from the old sandbox-build file, or from the live artifact) right after `</title>`; then `publish_files` with the slug below, `base_version` = the latest version id, and `index.html` and `history.json` from `/home/claude/sandbox-build/` (other files on the page are kept). The minified build string reads `BUILD="9.xx` (double quotes, no spaces): check it before uploading.
 9. `git checkout main`; update `TODO.md` / `V1-NEXT.md` (mark built; add a "Built, waiting" entry with judgment calls); commit, push `main`; `git checkout sandbox && git merge main`. **Never merge sandbox into main.**
-10. **Publishing (only when he asks):** on `main`, `git restore --source=sandbox --staged --worktree .`, commit, push; check the live `version.json`; then merge `main` into `sandbox`.
+10. **Publishing (only when he asks):** merge `main` into `sandbox`; on `main`, `git restore --source=sandbox --staged --worktree .`; rename that build's `TODO.md` entries from "Built X, sandbox only" to "Built X and published"; commit "Publish X", push; then merge `main` into `sandbox`.
+    Verify: `gh api "repos/markdmackenzie/skyclock/deployments?sha=$SHA"` then the latest state at its `statuses_url`. Another chat's push right after yours cancels your deploy (shows `error`): check that the newest deployment on `main` succeeded and that its `version.json` has your build.
+- The clone's fetch refspec tracks only `main`: use `git fetch origin main sandbox`.
 
 ## Sandbox artifact
 - Private page "Sky Clock sandbox build", slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb.
-- Latest version at this handoff: `1798406010-10cd` (build 9.88). Confirm with `get_artifact`.
+- Latest version at this handoff: `1798441387-0336` (build 10.10). Confirm with `get_artifact`.
 
 ## Code map (skyclock-src.html)
 - `L` layout object (`cx, cy, R, w, h, vh, landscape, fdx, fdy, fA`…); `layout()` and `stageGeometry()` ~2555–2700; `Float` (draggable, drifting clock) just before `stageGeometry`. `frame(ts)` drives `Side.step`, `Float.tick`, `UI.step`.
 - Drawing: `Render.kick()`, `Store` (localStorage keys prefixed `skyclock.`), `Ink` (text recolors from sampled sky luminance), `Bg`, `LabelLayer`, `LocGadget`, `AlarmBell`, `TwBox` (twilight plate).
 - `TimeCtl.make(host, onChange, opts)` is the time-travel bar and panel (`opts.units`, `dateOnly`, `fadeLabels`; `tc.playing`, `tc.halt()`, `tc.reset()`, `tc.fadeLbl`).
 - Trackers (`makePage()` shell): `SolPage` (Solar System, four views), `GalPage` (Jupiter's moons), `EmPage` (Earth–Moon; `MoonNorth` polar discs), `IssPage` (four tabs: home, iss, free, passes; `IssMap`, `ISS.passesAt`). Orthographic helpers: `Ortho.fwd/inv`. Location: `Location.nearest` (nearest listed city; no true tz lookup).
+- Sky: `Ecliptic` (the dotted line and its strengths), `eclipticUp` (turns Saturn and Jupiter to that line), `drawPlanetBody`, `jupMoons`. Nixie: `tube()`, `nixieTubes()`.
 - Moon art: `MOON_MAP_B64` (near side, `MoonMap`/`MoonPaint`), `MOON_NORTH_B64` / `MOON_SOUTH_B64` (192 px polar discs, cut from NASA's CGI Moon Kit `lroc_color_2k.jpg`).
 
 ## Sandbox network notes
