@@ -220,6 +220,10 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpFavDone{display:none;height:24px;padding:0 10px;border-radius:10px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.04em;
   color:#fff;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25)}
 #lpFavs.edit #lpFavDone{display:block}
+/* 9.95: close ✕ in the list's corner; Done takes its place while editing */
+#lpFavX{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:auto;padding:0;border:none;border-radius:8px;background:transparent;color:rgba(255,255,255,0.8);cursor:pointer}
+#lpFavX::after{content:'';position:absolute;inset:-8px -6px}
+#lpFavs.edit #lpFavX{display:none}
 .lpFavTime{margin-left:auto;padding-left:10px;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
 .lpFavTime small{display:block;font-size:11px;color:rgba(255,255,255,0.55)}
 #lpFavAdd{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;margin:0;border:none;border-radius:0;border-bottom:1px solid rgba(255,255,255,0.14);background:transparent;font:inherit;color:inherit;text-align:left}
@@ -1293,7 +1297,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
   <div id="lpHead">LOCATION</div>   <!-- 8.14: the page title, gold, over the globe -->
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
   <button id="lpFavBtn" aria-label="Favorites"></button>
-  <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button></div><button id="lpFavAdd" class="lpRes" type="button"><i aria-hidden="true"></i><div><b></b></div></button><div id="lpFavList"></div></div>
+  <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button><button id="lpFavX" type="button" aria-label="Close favorites"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l10 10M12 2 2 12"/></svg></button></div><button id="lpFavAdd" class="lpRes" type="button"><i aria-hidden="true"></i><div><b></b></div></button><div id="lpFavList"></div></div>
   <div id="lpSearch">
     <div id="lpSearchRow">
       <input id="lpSearchIn" type="search" placeholder="Search places" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
@@ -1339,7 +1343,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.94 · 2026-12-27';
+const BUILD = '9.95 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7122,6 +7126,7 @@ const LocPicker = (()=>{
     function show(){ Search.hide(); isOn = true; edit = false; box.classList.add('open'); render(); dirty = true; }
     function hide(){ isOn = false; edit = false; endDrag(); box.classList.remove('open', 'edit'); dirty = true; }
     btn.addEventListener('click', e => { e.stopPropagation(); isOn ? hide() : show(); });
+    $('lpFavX').addEventListener('click', e => { e.stopPropagation(); hide(); });
     done.addEventListener('click', e => { e.stopPropagation(); edit = false; render(); });
     add.addEventListener('click', e => { e.stopPropagation(); if(!sel || has(sel)) return; toggle(sel); list.scrollTop = 0; panel(); });
     // tap / press-and-hold / swipe left / drag. Moves and lifts are heard on the window, so none are lost off the list.

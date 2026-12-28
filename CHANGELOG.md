@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.95**
+- The favorites list has a close ✕, which Done replaces while you edit.
+
 **9.94**
 - The favorites list names the place: “Add Lisbon to favorites”.
 

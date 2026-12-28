@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.95",
+    "items": [
+      "The favorites list has a close ✕, which Done replaces while you edit."
+    ]
+  },
+  {
     "build": "9.94",
     "items": [
       "The favorites list names the place: “Add Lisbon to favorites”."
