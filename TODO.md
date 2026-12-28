@@ -244,6 +244,9 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 - **9.93** (branch `sandbox`; not published to main; Marco, Dec 27): drag to reorder favorites. Press and hold lifts a ghost of the row (45%), its place stays empty, the other rows part where it can be dropped, and it glides into the gap or back. Follows `lift`/`aim`/`openGap`/`release` in markdmackenzie/mbta-live-map (preview, 18411ea). Headless mouse and touch checks only.
   - Judgment calls: the add row now stays visible in edit mode (hiding it shifted the rows under the finger); 450 ms hold to start, 150 ms or a 4 px move once editing, as on the map.
 
+- **9.94** (branch `sandbox`; not published to main; Marco, Dec 27): the favorites add row is one line naming the place, "Add Lisbon to favorites".
+  - Judgment call: a saved place reads "Lisbon is a favorite" (was "Selected location is a favorite"); long names wrap.
+
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
 Builds are committed to a branch other than main and delivered as a sandbox link. Not publishing keeps cost down. A sandboxed page may block weather and ISS network fetches (the CSP `fetch()` limit), so it shows layout and look, not live data. When Marco needs the full behavior he asks for a publish.
