@@ -241,15 +241,15 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 - **9.92** (published Dec 27; Marco, Dec 27): the ecliptic was nearly invisible in a Seattle twilight with thin cloud. It is now drawn on the sky (under the dial and hands), each stretch and the word taking walnut or cream from the sky right behind it; with the sun between about -6 and +3 degrees (easing to -10 and +7) dots go from about 34% to 80% and the word from 55% to 95%. Headless checks only (cloud bands did not render there).
   - Judgment calls: day and night strength unchanged; in twilight walnut takes over on a dimmer sky than for planet names, so the line can be dark low down and cream higher up.
 
-- **9.93** (branch `sandbox`; not published to main; Marco, Dec 27): drag to reorder favorites. Press and hold lifts a ghost of the row (45%), its place stays empty, the other rows part where it can be dropped, and it glides into the gap or back. Follows `lift`/`aim`/`openGap`/`release` in markdmackenzie/mbta-live-map (preview, 18411ea). Headless mouse and touch checks only.
+- **9.93** (published Dec 27 in 9.96; Marco, Dec 27): drag to reorder favorites. Press and hold lifts a ghost of the row (45%), its place stays empty, the other rows part where it can be dropped, and it glides into the gap or back. Follows `lift`/`aim`/`openGap`/`release` in markdmackenzie/mbta-live-map (preview, 18411ea). Headless mouse and touch checks only.
   - Judgment calls: the add row now stays visible in edit mode (hiding it shifted the rows under the finger); 450 ms hold to start, 150 ms or a 4 px move once editing, as on the map.
 
-- **9.94** (branch `sandbox`; not published to main; Marco, Dec 27): the favorites add row is one line naming the place, "Add Lisbon to favorites".
+- **9.94** (published Dec 27 in 9.96; Marco, Dec 27): the favorites add row is one line naming the place, "Add Lisbon to favorites".
   - Judgment call: a saved place reads "Lisbon is a favorite" (was "Selected location is a favorite"); long names wrap.
 
-- **9.95** (branch `sandbox`; not published to main; Marco, Dec 27): a close X in the upper right of the favorites list; Done replaces it while editing.
+- **9.95** (published Dec 27 in 9.96; Marco, Dec 27): a close X in the upper right of the favorites list; Done replaces it while editing.
 
-- **9.96** (branch `sandbox`; not published to main; Marco, Dec 27): favorites list: right-click starts editing; Escape closes the list (the picker stays). Headless checks only.
+- **9.96** (published Dec 27 in 9.96; Marco, Dec 27): favorites list: right-click starts editing; Escape closes the list (the picker stays). Headless checks only.
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
