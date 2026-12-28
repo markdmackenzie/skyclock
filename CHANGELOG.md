@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.06**
+- Nixie: the seconds are now white with a soft ice-blue outline.
+
 **10.05**
 - Nixie: the seconds are now white with a dark green outline.
 

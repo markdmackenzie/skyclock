@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.06",
+"items": [
+"Nixie: the seconds are now white with a soft ice-blue outline."
+]
+},
+{
 "build": "10.05",
 "items": [
 "Nixie: the seconds are now white with a dark green outline."
