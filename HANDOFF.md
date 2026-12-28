@@ -40,7 +40,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 - He is enrolling in the Apple Developer Program (Dec 27). Start at "Update, Dec 27" in `NATIVE-APP-PLAN.md`. First goal: an unsigned cloud build that compiles.
 
 ### Name
-- Not final. Front runner (Dec 27): **Hour and Sky**, pending his trademark check. See `NAMES.md`.
+- Not final, no front runner (Dec 27 night): Hour and Sky cooling, Caelora interests him. See `NAMES.md`.
 
 ## Standing rules (Marco's)
 
