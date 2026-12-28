@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.09**
+- The ecliptic in a dark sky is a little softer than in 10.08.
+
 **10.08**
 - The ecliptic is easier to see against a dark sky.
 
