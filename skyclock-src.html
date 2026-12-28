@@ -8821,6 +8821,10 @@ const ClockStyles = (()=>{
       splash(x, y, n, now, power){ const list = this._splash || (this._splash = []);
         for(let i = 0; i < n; i++){ const u = Math.random()*Math.PI*2, v = (10 + Math.random()*38)*power;      // flung well out, so it reads as spray
           list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: now, life: 0.3 + Math.random()*0.45, r: 0.35 + Math.random()*0.85*power }); }
+        const out = Math.hypot(x, y);      // near the edge, some of it flies clean over the rim
+        if(out > 38) for(let i = 0; i < n/4; i++){ const u = Math.atan2(y, x) + (Math.random() - 0.5)*1.1, life = 0.55 + Math.random()*0.35,
+            v = (97 - out + 3 + Math.random()*20)/life;
+          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: now, life, r: 0.5 + Math.random()*0.8*power }); }
         for(let i = 0; i < 3; i++) list.push({ x, y, crest: Math.random()*Math.PI*2, t: now, life: 0.35 + Math.random()*0.3, r: (2 + Math.random()*4)*power, len: 0.7 + Math.random()*1.3 });
         if(list.length > 420) list.splice(0, list.length - 420);
         (this._rings || (this._rings = [])).push({ x: x + (Math.random() - 0.5)*3, y: y + (Math.random() - 0.5)*3, t: now, s: 0.35 + 0.45*power }); },
@@ -8833,9 +8837,10 @@ const ClockStyles = (()=>{
         g.save(); g.beginPath(); g.arc(cx, cy, 96.5*k, 0, Math.PI*2); g.clip(); g.lineCap = 'round';
         for(const o of this._rings){ const q = (now - o.t)/1.4; g.strokeStyle = col('#e4f6fc', 0.42*(1 - q)); g.lineWidth = 0.7*k;
           g.beginPath(); g.arc(cx + o.x*k, cy + o.y*k, (1 + 17*q*o.s)*k, 0, Math.PI*2); g.stroke(); }
+        g.restore(); g.save(); g.lineCap = 'round';
         this._splash = (this._splash || []).filter(d => now - d.t < d.life);
         for(const d of this._splash){ const age = now - d.t, q = age/d.life;
-          if(d.crest !== undefined){ g.strokeStyle = col('#f4fcff', 0.75*(1 - q)); g.lineWidth = (1.5 - q)*k;
+          if(d.crest !== undefined){ if(Math.hypot(d.x, d.y) > 88) continue; g.strokeStyle = col('#f4fcff', 0.75*(1 - q)); g.lineWidth = (1.5 - q)*k;
             g.beginPath(); g.arc(cx + d.x*k, cy + d.y*k, d.r*(1 + 1.6*q)*k, d.crest, d.crest + d.len); g.stroke(); continue; }
           const x = d.x + d.vx*age, y = d.y + d.vy*age, high = Math.sin(Math.PI*q), r = d.r*(1 + 0.9*high), fade = 1 - q*q;
           g.strokeStyle = col('#e4f6fc', 0.45*fade); g.lineWidth = r*0.9*k; g.beginPath(); g.moveTo(cx + (x - d.vx*0.07)*k, cy + (y - d.vy*0.07)*k); g.lineTo(cx + x*k, cy + y*k); g.stroke();
