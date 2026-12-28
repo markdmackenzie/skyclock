@@ -4,6 +4,50 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.39**
+- Port Ludlow, Washington, added to the built-in cities.
+
+**10.38**
+- Koi: much more rippling on the water as they feed, livelier splashes, two fewer fish, and a lighter load when left on as a display.
+
+**10.37**
+- Koi: splashes now come with a swipe of a tail, and look more like water.
+- Koi: four little ones have joined the pond.
+
+**10.36**
+- Koi: plenty of splashing while they feed.
+
+**10.35**
+- Koi: feeding fish stay inside the pond.
+
+**10.34**
+- Koi: the fish rise to the surface and open their mouths to eat, and no longer come apart on the way back.
+
+**10.33**
+- Koi: tap the pond to feed the fish.
+- Ripple: one outline round both hands.
+
+**10.32**
+- Small behind-the-scenes changes.
+
+**10.31**
+- Koi: hands now a deep aquamarine to match the water.
+
+**10.30**
+- Koi: a finer, fainter edge on the hands.
+
+**10.29**
+- New clock style: Koi, a pond where one koi swims the seconds.
+
+**10.28**
+- Small behind-the-scenes changes.
+
+**10.27**
+- Small behind-the-scenes changes.
+
+**10.26**
+- Ripple: softer hands and marks in a light silvery blue.
+
 **10.25**
 - Small behind-the-scenes changes.
 

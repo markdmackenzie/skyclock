@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.25 · 2026-12-28';
+const BUILD = '10.39 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1699,6 +1699,7 @@ const CITIES = [
   ['Los Angeles','US',34.05,-118.24,'America/Los_Angeles'],
   ['Seattle','US',47.61,-122.33,'America/Los_Angeles'],
   ['San Rafael','US',37.97,-122.53,'America/Los_Angeles'],
+  ['Port Ludlow','US',47.925,-122.683,'America/Los_Angeles'],
   ['San Francisco','US',37.77,-122.42,'America/Los_Angeles'],
   ['Venice Beach','US',33.985,-118.4695,'America/Los_Angeles'],
   ['Studio City','US',34.1395,-118.3871,'America/Los_Angeles'],
@@ -6432,16 +6433,16 @@ const BodyPopup = (()=>{
         close(); LocPicker.open(); return; }
       if(AlarmBell.downHit && AlarmBell.hit(x, y)){ AlarmBell.clear(); close(); AlarmPage.open(); return; }
       if(Timers.downTab){ const t = Timers.downTab; Timers.clear(); close(); AlarmPage.open(t); return; } }   // 5.03
-    const b = hit(e);
+    const b = hit(e), r0 = canvas.getBoundingClientRect(), x0 = e.clientX - r0.left, y0 = e.clientY - r0.top;
     if(b){ if(b.name === open) close(); else show(b.name, b); }
     else if(open) close();
-    else NightDim.tap(e);                                              // 4.39: double-tap on open sky
+    else { ClockStyles.feed(x0, y0); NightDim.tap(e); }               // 4.39: double-tap on open sky · 10.33: on Koi, a tap on the pond feeds
   });
   // 4.14: tapping a body opens its overlay without bringing up the labels, INFO tab or globe
   // 4.23: nor does tapping the city name, which goes straight to the location picker
   UI.skipWhen(e => { if(e.target !== canvas || e.button > 0) return false;
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    return !!hit(e) || LocGadget.hitLabel(x, y) || LocGadget.hit(x, y); });   // 6.43: the globe too
+    return !!hit(e) || LocGadget.hitLabel(x, y) || LocGadget.hit(x, y) || ClockStyles.onPond(x, y); });   // 6.43: the globe too · 10.33: feeding the koi
   // Mouse: pointer cursor over a tappable body or the location globe
   canvas.addEventListener('pointermove', e=>{
     if(e.pointerType !== 'mouse' || e.buttons) return;
@@ -8671,9 +8672,9 @@ const ClockStyles = (()=>{
       second(a){ this.cast1(a, 86, 16, 1.2); this.bar(a, 86, 16, 1.2, col('#ff5a36')); },
       cap(){ hub(3.6, '#ff5a36'); } },
     { id:'ripple', name:'Ripple', note:'The second hand leaves rings on still water',
-      markers(){ ticks(12, 88, 95, 2, ['#ffffff','#141414'], i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, ['#ffffff','#141414'], null, 'round'); },
-      hour(a){ stick(a, 52, 8, 6.5, ['#e8f4ff','#14202c'], 'round'); },
-      minute(a){ stick(a, 82, 10, 4, ['#e8f4ff','#14202c'], 'round'); },
+      // 10.26: hands and marks in a light silvery blue; by day a soft deeper edge holds them against a pale sky
+      markers(){ const A0 = A; A = A0*0.8; ticks(12, 88, 95, 2, ['#bccde2','#dbe8f7'], i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.2, ['#bccde2','#dbe8f7'], null, 'round'); A = A0; },
+      hour(a){ this._h = [[a, 52, 8, 5.8]]; }, minute(a){ (this._h || (this._h = [])).push([a, 82, 10, 3.4]); },
       // no second hand: the ripples mark the seconds, a soft ring each second and a longer-lasting one every fifth
       second(a){ const c = ['#bfe1ff','#12507a'], w = State.wall, R = 70, tick = Settings.secondHand === 'tick';
         const now = tick ? Math.floor(w.s) + (Date.now() % 1000)/1000 : w.s;
@@ -8685,7 +8686,262 @@ const ClockStyles = (()=>{
         for(let i = 0; i < 3; i++) ring(n - i, now - n + i, 2.5, 3, 11, 0.45);
         for(let m = n - n % 5, i = 0; i < 4; i++, m -= 5) ring(m, now - m, 18, 4, 26, 0.45);
         Render.mark(30); },
-      cap(){ hub(2.4, ['#e8f4ff','#14202c']); } },
+      // 10.33: both hands as one shape with a single edge round it, as on Zen and Koi
+      cap(){ g.beginPath();
+        for(const [a, len, tail, w] of this._h || []){ const t = ang(a), c = Math.cos(t), n = Math.sin(t), r = w*k/2, u = t + Math.PI/2,
+            x0 = cx - c*tail*k, y0 = cy - n*tail*k, x1 = cx + c*len*k, y1 = cy + n*len*k;
+          g.moveTo(x0 + Math.cos(u)*r, y0 + Math.sin(u)*r); g.arc(x0, y0, r, u, u + Math.PI); g.arc(x1, y1, r, u + Math.PI, u + 2*Math.PI); g.closePath(); }
+        g.strokeStyle = col(['#bccde2','#44658c']); g.lineWidth = 1.4*k; g.lineJoin = 'round'; g.stroke(); g.fillStyle = col(['#bccde2','#dbe8f7']); g.fill();
+        this._h = []; hub(2.4, ['#dbe8f7','#eef5fc']); } },
+    { id:'koi', name:'Koi', note:'One koi swims the seconds; others drift below', noDial:true,
+      /** one koi seen from above. path(d): the point d units back from its nose along its course */
+      fish(path, o){ const N = 22, L0 = o.len, W = o.len*0.135, t = performance.now()/1000, pts = [];
+        for(let i = 0; i <= N; i++){ const q = i/N, d = q*L0*1.3, a = path(Math.max(0, d - 0.6)), b = path(d + 0.6), c = path(d);
+          let nx = a[1] - b[1], ny = b[0] - a[0]; const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
+          const sway = Math.sin(t*o.beat - q*4.6 + o.ph)*L0*(o.sway || 0.075)*Math.pow(q, 1.5);      // the body's wave grows toward the tail
+          pts.push({ x: cx + (c[0] + nx*sway)*k, y: cy + (c[1] + ny*sway)*k, nx, ny, tx: -ny, ty: nx }); }     // (t points forward, toward the nose)
+        const at = q => pts[Math.round(Math.max(0, Math.min(1, q/1.3))*N)];
+        const half = q => W*k*(q < 0.26 ? 0.42 + 0.58*Math.sin(Math.PI/2*q/0.26) : Math.max(0.16, 1 - 0.84*Math.pow((q - 0.26)/0.66, 1.25)));
+        const off = (p, side, along = 0) => [p.x + p.nx*side + p.tx*along, p.y + p.ny*side + p.ty*along];
+        const body = () => { const n1 = Math.round(0.9/1.3*N), p0 = pts[0]; g.beginPath(); g.moveTo(...off(p0, half(0)));
+          for(let i = 1; i <= n1; i++) g.lineTo(...off(pts[i], half(i/N*1.3)));
+          for(let i = n1; i >= 0; i--) g.lineTo(...off(pts[i], -half(i/N*1.3)));
+          g.quadraticCurveTo(...off(p0, 0, half(0)*1.1), ...off(p0, half(0))); g.closePath(); };      // a blunt, rounded nose
+        if(o.cut){ g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; body(); g.fill(); g.restore(); }      // nothing below shows through the body
+        // fins first: thin and see-through
+        const fin = col(o.fin, 0.42*o.a), ray = col('#ffffff', 0.22*o.a), flap = Math.sin(t*o.beat*0.8 + o.ph)*0.25;
+        for(const side of [-1, 1]) for(const [q, sz, spread] of [[0.24, 1, 1 + flap*side], [0.56, 0.55, 0.8 - flap*side*0.5]]){
+          const p = at(q), h = half(q)*0.8, r = W*k*sz, root = off(p, side*h, 0), tip = off(p, side*(h + r*1.25*spread), -r*1.5), back = off(p, side*h*0.7, -r*1.1);
+          g.fillStyle = fin; g.beginPath(); g.moveTo(...root); g.quadraticCurveTo(...off(p, side*(h + r*1.35*spread), -r*0.1), ...tip);
+          g.quadraticCurveTo(...off(p, side*(h + r*0.35), -r*1.6), ...back); g.closePath(); g.fill();
+          g.strokeStyle = ray; g.lineWidth = 0.3*k; g.beginPath(); g.moveTo(...root); g.lineTo(...tip); g.stroke(); }
+        { const a = at(0.86), b = at(1.04), c = at(1.3), h = half(0.86), r = W*k;
+          g.fillStyle = col(o.fin, 0.5*o.a); g.beginPath(); g.moveTo(...off(a, h));
+          g.quadraticCurveTo(...off(b, r*0.55), ...off(c, r*1.05, 0)); g.quadraticCurveTo(...off(b, r*0.2, 0), ...off(b, 0, -r*0.25));
+          g.quadraticCurveTo(...off(b, -r*0.2, 0), ...off(c, -r*1.05, 0)); g.quadraticCurveTo(...off(b, -r*0.55), ...off(a, -h)); g.closePath(); g.fill();
+          g.strokeStyle = ray; g.lineWidth = 0.3*k; g.beginPath(); for(const f of [-0.75, -0.4, 0.4, 0.75]){ g.moveTo(a.x, a.y); g.lineTo(...off(c, r*f, r*0.3*Math.abs(f))); } g.stroke(); }
+        // body, its markings, then a soft light down the back
+        body(); g.fillStyle = col(o.base, o.a); g.fill();
+        g.save(); body(); g.clip();
+        for(const [q, side, rx, ry, c] of o.spots){ const p = at(q), [x, y] = off(p, side*W*k);
+          g.fillStyle = col(c, 0.92*o.a); g.beginPath();
+          for(let i = 0; i <= 14; i++){ const u = i/14*Math.PI*2, wob = 1 + 0.22*Math.sin(u*3 + q*17) + 0.12*Math.sin(u*5 + side*9);
+            const px = x + p.tx*Math.cos(u)*rx*W*k*wob + p.nx*Math.sin(u)*ry*W*k*wob, py = y + p.ty*Math.cos(u)*rx*W*k*wob + p.ny*Math.sin(u)*ry*W*k*wob;
+            i ? g.lineTo(px, py) : g.moveTo(px, py); } g.fill(); }
+        g.lineJoin = 'round'; body(); g.strokeStyle = col('#10242e', 0.34*o.a); g.lineWidth = W*k*0.55; g.stroke();      // the flanks fall into shade
+        g.restore();
+        g.lineCap = 'round'; g.strokeStyle = col('#ffffff', 0.26*o.a); g.lineWidth = W*k*0.28; g.beginPath();
+        for(let i = 3; i <= 13; i++) i === 3 ? g.moveTo(pts[i].x, pts[i].y) : g.lineTo(pts[i].x, pts[i].y); g.stroke();
+        for(const side of [-1, 1]){ const [x, y] = off(at(0.09), side*half(0.09)*0.66); g.fillStyle = col('#14181c', 0.85*o.a); g.beginPath(); g.arc(x, y, W*k*0.1, 0, Math.PI*2); g.fill(); }
+        if(o.gape > 0.03){ const p0 = pts[0], m = o.gape, [x, y] = off(p0, 0, half(0)*(0.52 + 0.25*m)), r = W*k*(0.17 + 0.25*m);      // the open mouth, round as a koi's is
+          g.fillStyle = col(o.lip || '#e8b49c', o.a); g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
+          g.fillStyle = col('#3a140e', o.a); g.beginPath(); g.arc(x, y, r*(0.3 + 0.36*m), 0, Math.PI*2); g.fill();
+          g.strokeStyle = col(o.lip || '#e8b49c', 0.9*o.a); g.lineWidth = 0.55*k; g.beginPath();      // whiskers
+          for(const side of [-1, 1]){ g.moveTo(...off(p0, side*r*0.8, half(0)*0.5)); g.quadraticCurveTo(...off(p0, side*r*2, half(0)*0.6), ...off(p0, side*r*2.2, -r*0.3)); } g.stroke(); } },
+      /** the wake: a few crescents left astern */
+      wake(a, RS){ const t = performance.now()/1000, P = (d, out) => { const u = a - d/RS, r = RS + out; return [cx + Math.cos(u)*r*k, cy + Math.sin(u)*r*k]; };
+        g.save(); g.lineCap = 'round';
+        for(let i = 0; i < 4; i++){ const d = 56 + ((t*14 + i*13) % 52), f = 1 - (d - 56)/52, w = 3 + d*0.17, fade = Math.min(1, (d - 56)/8);
+          g.strokeStyle = col('#e4f6fc', 0.22*f*fade); g.lineWidth = 0.6*k; g.beginPath(); g.moveTo(...P(d - 4, -w)); g.quadraticCurveTo(...P(d + 5, 0), ...P(d - 4, w)); g.stroke(); }
+        g.restore(); },
+      /** a tile of the net of light that moving water throws (made once; it repeats without a seam) */
+      tile(){ if(this._tile) return this._tile; const N = 192, c = document.createElement('canvas'); c.width = c.height = N;
+        const q = c.getContext('2d'), im = q.createImageData(N, N), F = 2*Math.PI/N; let z = 11; const rnd = ()=> (z = (z*16807) % 2147483647)/2147483647;
+        const pts = []; for(let i = 0; i < 5; i++) for(let j = 0; j < 5; j++) pts.push([(i + 0.15 + 0.7*rnd())*N/5, (j + 0.15 + 0.7*rnd())*N/5]);
+        for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){ const u = x + 6*Math.sin(y*F*3) + 3*Math.sin((x + y)*F*5), v = y + 6*Math.sin(x*F*2) + 3*Math.sin((x - y)*F*4);
+          let d1 = 1e9, d2 = 1e9; for(const [px, py] of pts){ let dx = Math.abs(u - px) % N, dy = Math.abs(v - py) % N; if(dx > N/2) dx = N - dx; if(dy > N/2) dy = N - dy;
+            const d = Math.hypot(dx, dy); if(d < d1){ d2 = d1; d1 = d; } else if(d < d2) d2 = d; }
+          const o = (y*N + x)*4; im.data[o] = 214; im.data[o+1] = 242; im.data[o+2] = 250; im.data[o+3] = 255*Math.pow(Math.max(0, 1 - (d2 - d1)/13), 2.4); }
+        q.putImageData(im, 0, 0); return this._tile = c; },
+      /** the surface over everything in the pond: two nets of light sliding across each other, and slow spreading rings */
+      surface(t, R){ const px = Math.min(384, Math.ceil(2*R*(L.dpr || 1))), sc = px/(2*R);   // (soft light: half the pixels look the same and cost far less)
+        const c = this._buf || (this._buf = document.createElement('canvas')); if(c.width !== px) c.width = c.height = px;
+        const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over';
+        const tile = this.tile();
+        if(c.drawn === undefined || Math.abs(t - c.drawn) >= 0.1 || c.was !== px){ c.drawn = t; c.was = px; q.clearRect(0, 0, px, px);      // the light drifts slowly: ten redraws a second is plenty
+        for(const [size, vx, vy, al] of [[1.25, 3.1, 1.7, 0.5], [0.85, -2.3, 2.6, 0.38]]){ const step = R*sc*size/192*1.0, W = 192;
+          const ox = ((t*vx + 5*Math.sin(t*0.37)) % W + W) % W, oy = ((t*vy + 5*Math.cos(t*0.29)) % W + W) % W;
+          q.setTransform(step, 0, 0, step, -ox*step, -oy*step); q.globalAlpha = al; q.fillStyle = q.createPattern(tile, 'repeat'); q.fillRect(0, 0, px/step + 2*W, px/step + 2*W); }
+        q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in';
+        q.beginPath(); q.arc(px/2, px/2, px/2, 0, Math.PI*2); q.fillStyle = 'rgba(0,0,0,0.88)'; q.fill();      // the same shimmer all the way to the edge
+        } else q.setTransform(1, 0, 0, 1, 0, 0);
+        g.save(); g.globalAlpha = A*(0.11 + 0.03*T); g.drawImage(c, cx - R, cy - R, 2*R, 2*R); g.restore();
+        for(let i = 0; i < 3; i++){ const life = 9, n = Math.floor(t/life + i/3), f = (t/life + i/3) % 1, h = v => { const x = Math.sin(n*127.1 + i*311.7 + v*74.7)*43758.5; return x - Math.floor(x); };
+          const u = h(1)*Math.PI*2, rr = Math.sqrt(h(2))*58*k, x = cx + Math.cos(u)*rr, y = cy + Math.sin(u)*rr;
+          for(const [lag, al] of [[0, 1], [0.12, 0.6]]){ if(f <= lag) continue; g.strokeStyle = col('#e4f6fc', 0.2*al*(1 - f)*Math.min(1, f*8)); g.lineWidth = 0.7*k;
+            g.beginPath(); g.arc(x, y, (2 + (f - lag)*34)*k, 0, Math.PI*2); g.stroke(); } } },
+      /** 10.33: a tap on the pond sprinkles flakes (x, y in dial units); each koi has a couple of its own, so every one comes up to eat */
+      feed(x, y){ const now = performance.now()/1000, r = Math.hypot(x, y), f = r > 58 ? 58/r : 1; x *= f; y *= f;
+        const who = [0, 1, 2, 5, 6, 7]; if(Settings.secondHand !== 'off' && !Sim.hideSec && NightDim.d < 0.99) who.push(4);
+        const food = this._food || (this._food = []);
+        const spin = Math.random()*Math.PI*2;
+        for(const own of [...who, ...who, ...who.filter(i => i < 5)]){      // (two each for the little ones, three for the rest)
+          const u = spin + who.indexOf(own)/who.length*Math.PI*2 + (Math.random() - 0.5)*0.9, d = 7 + Math.random()*9;
+          food.push({ x: x + Math.cos(u)*d, y: y + Math.sin(u)*d, own, born: now, r: 0.8 + Math.random()*0.7, c: Math.random() < 0.5 ? '#d8a65a' : '#b5763a', ph: Math.random()*7 }); }
+        if(food.length > 60) food.splice(0, food.length - 60);
+        (this._rings || (this._rings = [])).push({ x, y, t: now, s: 1 }); },
+      /** where koi i swims this frame. Undisturbed it is simply its route. While feeding, its head steers and its body is a
+          chain of joints drawn after it, each able to bend only so far, so it can never fold or come apart.
+          up: 0 down in the water → 1 at the surface; gape: how far the mouth is open. route(d): d units back from the nose */
+      swim(i, route, len, vr, now, dt){ const sims = this._sim || (this._sim = {}), N = 24; let s = sims[i];
+        const mine = (this._food || []).filter(f => f.own === i && now - f.born > [0.5, 1.1, 0.7, 1.4, 0.15, 0.3, 0.9, 0.6, 1.2][i]), small = i > 4;
+        if(!s){ if(!mine.length) return { path: route, up: 0, gape: 0 };
+          const pts = []; for(let j = 0; j <= N; j++) pts.push(route(j*len*1.3/N));
+          const a = route(1.5); s = sims[i] = { p: pts, h: Math.atan2(pts[0][1] - a[1], pts[0][0] - a[0]), sp: Math.max(5, vr), rest: 0, gulp: -9, up: 0, gape: 0, w: 0 }; }
+        let [x, y] = s.p[0];
+        const H = route(0), a = route(1.5), th = Math.atan2(H[1] - a[1], H[0] - a[0]), wrap = v => Math.atan2(Math.sin(v), Math.cos(v)),
+          vmax = [22, 19, 21, 18, 28, 23, 25, 22, 24][i];
+        let goal, speed, near = 99;
+        if(mine.length){ s.w = 0;
+          let best = mine[0]; for(const f of mine){ const e = Math.hypot(f.x - x, f.y - y); if(e < near){ near = e; best = f; } }
+          goal = [best.x, best.y]; speed = Math.min(vmax, 6 + near);
+          if(near < 5 && now > s.rest){ this._food.splice(this._food.indexOf(best), 1); s.rest = now + 0.9; s.gulp = now; this.splash(best.x, best.y, s.h + (Math.random() - 0.5)*2.4, now, small ? 0.25 : 0.45); } }
+        else { const gap = Math.hypot(H[0] - x, H[1] - y), along = (H[0] - x)*Math.cos(th) + (H[1] - y)*Math.sin(th);
+          goal = route(-12); speed = Math.max(vr*0.45, Math.min(i === 4 ? vmax : 16, gap > 22 ? vmax : vr + along*0.8 + 0.3*gap));
+          if(s.w || (gap < 6 && Math.abs(wrap(th - s.h)) < 0.6 && s.up < 0.08)) s.w += dt/2.5;      // on course again: melt into the route
+          if(s.w >= 1){ delete sims[i]; return { path: route, up: 0, gape: 0 }; } }
+        if(Math.hypot(x, y) > 72) goal = [0, 0];      // near the rim: turn back
+        const most = (near < 14 ? 4.5 : 2.8)*dt, turn = Math.max(-most, Math.min(most, wrap(Math.atan2(goal[1] - y, goal[0] - x) - s.h)));
+        s.h += turn;
+        s.sp += (speed - s.sp)*Math.min(1, 2.5*dt); x += Math.cos(s.h)*s.sp*dt; y += Math.sin(s.h)*s.sp*dt;
+        // up to the surface near its food, and back down afterwards; the mouth opens as it closes in, then chews
+        const top = (mine.length && near < 26) || now - s.gulp < 1.3 ? 1 : 0; s.up += (top - s.up)*Math.min(1, 2.6*dt);
+        const chew = now - s.gulp, open = chew < 0.9 ? Math.abs(Math.cos(chew*7.5)) : mine.length ? clamp01((18 - near)/10) : 0;
+        s.gape += (open*s.up - s.gape)*Math.min(1, 14*dt);
+        { const R2 = this._rings || (this._rings = []), size = small ? 0.4 : 1, [hx, hy] = s.p[0], out2 = s.up > 0.55;
+          if(out2 !== !!s.out){ s.out = out2; const m = s.p[out2 ? 2 : 6]; R2.push({ x: m[0], y: m[1], t: now, s: 0.85*size }, { x: hx, y: hy, t: now + 0.18, s: 0.55*size }); s.stir = now + 0.4; }
+          else if(out2 && !small && now > (s.stir || 0)){ s.stir = now + 0.8 + Math.random()*0.8; const m = s.p[Math.floor(Math.random()*12)]; R2.push({ x: m[0], y: m[1], t: now, s: (0.55 + Math.random()*0.4)*size }); } }
+        const ds = len*(1 + (i === 4 ? 0.12 : 0.24)*s.up)*1.3/N, fence = (px, py, R) => { const m = Math.hypot(px, py); return m > R ? [px*R/m, py*R/m] : [px, py]; };
+        s.p[0] = fence(x, y, 80);
+        for(let j = 1, dir = s.h + Math.PI; j <= N; j++){ const q = s.p[j - 1];
+          dir += Math.max(-0.17, Math.min(0.17, wrap(Math.atan2(s.p[j][1] - q[1], s.p[j][0] - q[0]) - dir)));
+          s.p[j] = fence(q[0] + Math.cos(dir)*ds, q[1] + Math.sin(dir)*ds, 85); }      // the tail slides along the rim, fins inside it
+        // a sudden movement — a sharp turn, or now and then a swipe of the tail — throws water, once, where the tail is
+        const sharp = dt > 0 && Math.abs(turn)/dt > 2.6, onset = sharp && !s.sharp; s.sharp = sharp;
+        if(s.up > 0.55 && (mine.length || chew < 1.2) && now > (s.cool || 0) && (small || now - (this._last_splash || 0) > 0.28) && (onset || now > (s.next || 0))){
+          const side = turn > 0 ? -1 : turn < 0 ? 1 : Math.random() < 0.5 ? 1 : -1, q = s.p[N - 2], r = s.p[N - 5];
+          s.flick = now; s.side = side; s.cool = now + 0.9; s.next = now + 1.2 + Math.random()*1.8; if(!small) this._last_splash = now;
+          this.splash(q[0], q[1], Math.atan2(q[1] - r[1], q[0] - r[0]) + side*Math.PI/2, now + 0.1, small ? 0.4 : 0.75 + Math.random()*0.35); }      // (a little one only spatters)
+        const chain = s.p, e = s.w*s.w*(3 - 2*s.w);
+        return { up: s.up, gape: s.gape, path: d => { const u = d/ds, j = Math.max(0, Math.min(N - 1, Math.floor(u))), f = u - j, m = chain[j], n = chain[j + 1];
+          let px = m[0] + (n[0] - m[0])*f, py = m[1] + (n[1] - m[1])*f;
+          const f2 = now - (s.flick === undefined ? -9 : s.flick);
+          if(f2 < 0.45){ const L2 = Math.hypot(n[0] - m[0], n[1] - m[1]) || 1, sw = s.side*7*(len/44)*Math.sin(Math.PI*2*f2/0.45)*Math.pow(Math.min(1, u/N), 2.2);
+            px -= (n[1] - m[1])/L2*sw; py += (n[0] - m[0])/L2*sw; }
+          if(e){ const r = route(d); px += (r[0] - px)*e; py += (r[1] - py)*e; }
+          return [px, py]; } }; },
+      /** one splash: water thrown from a point toward dir — a ragged sheet that fans out and breaks up, and slender drops
+          that outrun it (near the edge a few clear the rim). at: when it happens */
+      splash(x, y, dir, at, power){ const list = this._splash || (this._splash = []), rnd = Math.random;
+        if(power > 0.6){ list.push({ x, y, dir, wash: true, t: at, life: 0.55, r: (10 + rnd()*5)*power });      // the churned patch
+          for(let i = 0, m = 9 + Math.floor(rnd()*4); i < m; i++){ const u = dir + ((i + rnd())/m - 0.5)*2.1;      // ropes of water flung out
+            list.push({ x, y, u, far: (11 + rnd()*18)*power, bend: (rnd() - 0.5)*7, t: at + rnd()*0.05, life: 0.38 + rnd()*0.26, r: 0.55 + rnd()*0.95 }); }
+          (this._rings || (this._rings = [])).push({ x, y, t: at, s: 0.9*power }); }
+        const n = Math.round((11 + rnd()*9)*power), out = Math.hypot(x, y);
+        for(let i = 0; i < n; i++){ const u = dir + (rnd() - 0.5)*1.5, v = (16 + rnd()*34)*power;
+          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: at + rnd()*0.07, life: 0.3 + rnd()*0.38, r: 0.28 + rnd()*0.55, land: rnd() < 0.3 }); }      // (land: it comes down and rings the water)
+        if(out > 42 && power > 0.6) for(let i = 0; i < 3; i++){ const u = Math.atan2(y, x) + (rnd() - 0.5)*0.8, life = 0.55 + rnd()*0.3, v = (97 - out + 2 + rnd()*15)/life;
+          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: at, life, r: 0.4 + rnd()*0.55 }); } },
+      /** the flakes on the water, and the little rings where they land or are taken */
+      flakes(now){ this._food = (this._food || []).filter(f => now - f.born < 14);
+        for(const f of this._food){ const age = now - f.born, land = Math.min(1, age/0.25), r = f.r*(1.9 - 0.9*land)*k,
+            x = cx + (f.x + 0.5*Math.sin(now*1.3 + f.ph))*k, y = cy + (f.y + 0.5*Math.cos(now*1.1 + f.ph))*k;
+          g.fillStyle = col(f.c, land*Math.min(1, (14 - age)/2)); g.beginPath(); g.ellipse(x, y, r, r*0.7, f.ph, 0, Math.PI*2); g.fill(); }
+        for(const d of this._splash || []) if(d.land && now - d.t >= d.life){ d.land = false; const x = d.x + d.vx*d.life, y = d.y + d.vy*d.life;
+          if(Math.hypot(x, y) < 92) (this._rings || (this._rings = [])).push({ x, y, t: now, s: 0.22 + d.r*0.25 }); }
+        this._rings = (this._rings || []).filter(o => now - o.t < 2).slice(-70);
+        g.save(); g.beginPath(); g.arc(cx, cy, 96.5*k, 0, Math.PI*2); g.clip();
+        for(const o of this._rings){ const age = now - o.t; if(age < 0) continue;
+          if(o.ph === undefined) o.ph = Math.random()*7;
+          const life = 0.9 + Math.min(1.1, o.s), q = age/life; if(q >= 1) continue;
+          const big = o.s > 0.4, N = big ? 30 : 14, fade = (1 - q)*(1 - q)*Math.min(1, age*9);
+          for(let wave = 0; wave < (big ? 3 : 1); wave++){ const R = 1 + 24*o.s*Math.pow(q, 0.7) - wave*(2.6 + 3*q); if(R <= 0.6) continue;
+            const path = dr => { g.beginPath(); for(let i = 0; i <= N; i++){ const u = i/N*Math.PI*2, w = R + dr + (big ? 0.5*q*Math.sin(u*3 + o.ph + wave) : 0);
+              i ? g.lineTo(cx + (o.x + Math.cos(u)*w)*k, cy + (o.y + Math.sin(u)*w)*k) : g.moveTo(cx + (o.x + Math.cos(u)*w)*k, cy + (o.y + Math.sin(u)*w)*k); } };
+            if(big){ path(-0.9); g.strokeStyle = col('#0d3947', 0.3*fade/(1 + wave*0.5)); g.lineWidth = 1.1*k; g.stroke(); }      // the trough
+            path(0); g.strokeStyle = col('#dcf2f9', (big ? 0.55 : 0.34)*fade/(1 + wave*0.5)); g.lineWidth = (big ? 0.75 : 0.5)*k; g.stroke(); } }      // the crest
+        g.restore(); g.save(); g.lineJoin = 'round';
+        this._splash = (this._splash || []).filter(d => now - d.t < d.life);
+        const WET = '#d3edf4';
+        for(const d of this._splash){ const age = now - d.t; if(age < 0) continue; const q = age/d.life;
+          if(d.wash){ g.save(); g.translate(cx + (d.x + Math.cos(d.dir)*d.r*0.5*q)*k, cy + (d.y + Math.sin(d.dir)*d.r*0.5*q)*k); g.rotate(d.dir);
+              const R = d.r*(0.55 + 0.75*Math.sqrt(q))*k; g.scale(1, 0.72);
+              const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, col(WET, 0.55*(1 - q))); gr.addColorStop(0.6, col(WET, 0.24*(1 - q))); gr.addColorStop(1, col(WET, 0));
+              g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, Math.PI*2); g.fill(); g.restore(); continue; }
+          if(d.far){ const ease = v => 1 - (1 - v)*(1 - v), head = 2 + d.far*ease(q), tail = 2 + d.far*ease(Math.max(0, q - 0.45)/0.55)*0.92,
+              c = Math.cos(d.u), n = Math.sin(d.u), M = 7, wide = d.r*(1 - 0.45*q), L = [], Rr = [];
+            for(let i = 0; i <= M; i++){ const f = i/M, r = tail + (head - tail)*f, z = r/d.far, side = d.bend*z*z, x = d.x + c*r - n*side, y = d.y + n*r + c*side,
+                w = wide*(0.12 + 0.88*f*f);
+              L.push([cx + (x - n*w)*k, cy + (y + c*w)*k]); Rr.push([cx + (x + n*w)*k, cy + (y - c*w)*k]); }
+            g.fillStyle = col(WET, 0.8*(1 - q*q)); g.beginPath(); g.moveTo(...L[0]); for(let i = 1; i <= M; i++) g.lineTo(...L[i]);
+            const tipx = (L[M][0] + Rr[M][0])/2 + c*wide*1.6*k, tipy = (L[M][1] + Rr[M][1])/2 + n*wide*1.6*k;
+            g.quadraticCurveTo(tipx, tipy, ...Rr[M]); for(let i = M - 1; i >= 0; i--) g.lineTo(...Rr[i]); g.closePath(); g.fill();
+            g.strokeStyle = col('#ffffff', 0.6*(1 - q)); g.lineWidth = 0.3*k; g.beginPath(); g.moveTo(...L[M - 3]); for(let i = M - 2; i <= M; i++) g.lineTo(...L[i]); g.stroke();      // a glint
+            continue; }
+          // a drop in flight: a slim sliver, round end leading, drawn out behind by its speed
+          const x = d.x + d.vx*age, y = d.y + d.vy*age, v = Math.hypot(d.vx, d.vy) || 1, ux = d.vx/v, uy = d.vy/v,
+            w = d.r*(1 + 0.5*Math.sin(Math.PI*q)), len = Math.min(5.5, v*0.085)*(1 - 0.5*q) + w;
+          g.fillStyle = col(WET, 0.88*(1 - q*q)); g.beginPath();
+          g.moveTo(cx + (x - ux*len)*k, cy + (y - uy*len)*k);
+          g.quadraticCurveTo(cx + (x - uy*w)*k, cy + (y + ux*w)*k, cx + (x + ux*w*0.7)*k, cy + (y + uy*w*0.7)*k);
+          g.quadraticCurveTo(cx + (x + uy*w)*k, cy + (y - ux*w)*k, cx + (x - ux*len)*k, cy + (y - uy*len)*k); g.fill(); }
+        g.restore(); },
+      markers(){ const t = performance.now()/1000, R = 98*k;
+        const live = g === ctx, dt = Math.min(0.1, t - (this._last || t)); if(live){ if(t - (this._last || t) > 1.5){ this._food = []; this._sim = {}; this._rings = []; this._splash = []; } this._last = t; }
+        g.fillStyle = col('#12485a', 0.36); g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.fill();      // flat water out to the line: a pond, not a ball
+        // the others: fainter and slow, each on its own wandering loop
+        const WH = '#e6e0d4', RED = '#c4562f', BLK = '#2a2c30', GOLD = '#cfa45a';
+        // (each on its own long oval: straight runs with a turn at each end. They share a sheet, so an upper koi hides a lower one)
+        const px = Math.min(760, Math.ceil(2*R*(L.dpr || 1))), sc = px/(2*R);
+        const sheet = this._deep || (this._deep = document.createElement('canvas')); if(sheet.width !== px) sheet.width = sheet.height = px;
+        const q = sheet.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, px, px); q.setTransform(sc, 0, 0, sc, -(cx - R)*sc, -(cy - R)*sc);
+        const main = g; g = q; const school = [];
+        // centre x, y · straight run · turn radius · tilt · speed (units a second) · length · strength
+        [ [ -8,  24, 84, 19,  0.25,  3.0, 46, 0.46, WH,   '#d8d4cc', [[0.3, 0.2, 1.5, 0.9, RED], [0.62, -0.3, 1.2, 0.8, RED]]],
+          [-18,  -6, 80, 18,  1.75, -2.2, 38, 0.38, GOLD, '#d9bc84', [[0.4, 0, 2.4, 0.5, '#e2bd74']]],
+          [  6, -22, 88, 20, -0.2,   2.4, 52, 0.33, WH,   '#d8d4cc', [[0.18, -0.4, 0.9, 0.8, BLK], [0.45, 0.3, 1.4, 0.9, RED], [0.7, -0.2, 0.9, 0.7, BLK]]],
+          // and three little ones, quicker about it, in tighter rounds
+          [-36, -30, 22, 12,  0.6,   5.0, 14, 0.56, GOLD,      '#d9bc84', [[0.4, 0, 2.2, 0.6, '#e2bd74']]],
+          [ 38, -22, 18, 14, -0.9,  -4.4, 12, 0.52, WH,        '#d8d4cc', [[0.25, 0.2, 1.5, 0.9, RED]]],
+          [-30,  40, 26, 11, -0.25,  4.6, 13, 0.52, '#d9772f', '#e0a06a', [[0.45, 0, 1.6, 0.7, '#e8e2d6']]] ].forEach(([ox, oy, run, rr, tilt, v, len, a, base, fin, spots], n) => {
+          const turn = Math.PI*rr, lap = 2*(run + turn), ct = Math.cos(tilt), st = Math.sin(tilt), dir = Math.sign(v);
+          const oval = u => { u = ((u % lap) + lap) % lap; let x, y;
+            if(u < run){ x = u - run/2; y = -rr; }
+            else if(u < run + turn){ const w = (u - run)/rr - Math.PI/2; x = run/2 + Math.cos(w)*rr; y = Math.sin(w)*rr; }
+            else if(u < 2*run + turn){ x = run/2 - (u - run - turn); y = rr; }
+            else { const w = (u - 2*run - turn)/rr + Math.PI/2; x = -run/2 + Math.cos(w)*rr; y = Math.sin(w)*rr; }
+            return [ox + x*ct - y*st, oy + x*st + y*ct]; };
+          const at = t*v + n*lap*0.29;
+          const route = d => oval(at - dir*d), m = live ? this.swim(n < 3 ? n : n + 2, route, len, Math.abs(v), t, dt) : { path: route, up: 0, gape: 0 };      // (4 is the second's koi)
+          school.push([m.up*(len < 20 ? 1.5 : 1), m.path, { len: len*(1 + 0.24*m.up), a: a + (0.96 - a)*m.up, base, fin, spots, gape: m.gape, beat: len < 20 ? 4 : 1.7, ph: n*1.9, sway: len < 20 ? 0.07 : 0.045, cut: true }]); });
+        school.sort((p1, p2) => p1[0] - p2[0]).forEach(f => this.fish(f[1], f[2]));
+        g = main; const pond = () => { g.save(); g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.clip(); };
+        pond(); g.drawImage(sheet, cx - R, cy - R, 2*R, 2*R); g.restore();
+        // the one that keeps the seconds: nearest the surface, its nose at the second
+        const mode = Settings.secondHand, w = State.wall;
+        if(mode !== 'off' && !Sim.hideSec && NightDim.d < 0.99 && w){
+          const a = ang((mode === 'tick' ? Math.floor(w.s) : w.s)*6), RS = 74;
+          const path = d => { const u = a - d/RS; return [Math.cos(u)*RS, Math.sin(u)*RS]; };
+          const A0 = A; A = A0*(1 - NightDim.d);
+          const away = live && this._sim && this._sim[4], m = live ? this.swim(4, path, 44, 7.75, t, dt) : { path, up: 0, gape: 0 };
+          if(!away) this.wake(a, RS);
+          pond(); this.fish(m.path, { len: 44*(1 + 0.12*m.up), a: 0.97, base:'#f1ece2', fin:'#f0d9c8', gape: m.gape, beat: 5, ph: 0,
+            spots: [[0.13, 0, 0.6, 0.55, '#d9531f'], [0.43, -0.35, 1.35, 0.8, '#d9531f'], [0.72, 0.3, 0.8, 0.6, '#d9531f']] }); g.restore();
+          A = A0; }
+        else if(live && this._sim) delete this._sim[4];
+        this.surface(t, 97*k);
+        if(live) this.flakes(t);
+        g.strokeStyle = col('#ffffff', 0.34); g.lineWidth = 0.55*k; g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.stroke();
+        const busy = live && ((this._sim && Object.keys(this._sim).length) || (this._splash && this._splash.length) || (this._food && this._food.length));
+        Render.mark(dimFps(busy ? 30 : 20)); },      // left on as a display: 20 a second (10 when dimmed); 30 only while they're at the food
+      hour(a){ this._h = [[a, 50, 8, 5.8]]; }, minute(a){ (this._h || (this._h = [])).push([a, 80, 9, 3.4]); },
+      second(){},                                                     // (the swimming koi, drawn under the hands)
+      cap(){ g.beginPath();
+        for(const [a, len, tail, w] of this._h || []){ const t = ang(a), c = Math.cos(t), n = Math.sin(t), r = w*k/2, u = t + Math.PI/2,
+            x0 = cx - c*tail*k, y0 = cy - n*tail*k, x1 = cx + c*len*k, y1 = cy + n*len*k;
+          g.moveTo(x0 + Math.cos(u)*r, y0 + Math.sin(u)*r); g.arc(x0, y0, r, u, u + Math.PI); g.arc(x1, y1, r, u + Math.PI, u + 2*Math.PI); g.closePath(); }
+        g.strokeStyle = col('#ffffff', 0.34); g.lineWidth = 1.1*k; g.lineJoin = 'round'; g.stroke(); g.fillStyle = col(['#1f7482', '#14586a']); g.fill();   // the water's deep aquamarine, a step lighter at night; the edge as fine as the pond's rim (half of 1.1 shows)
+        this._h = []; hub(2.6, '#ffffff'); } },
     { id:'mist', name:'Mist', note:'The second hand wipes the fogged glass clear', noDial:true,
       // the fog is thickest just ahead of the second hand and gone just behind it, so it returns over the minute
       markers(){ const w = State.wall, s = Settings.secondHand === 'tick' ? Math.floor(w.s) : w.s, sa = s*6, day = T, R = 98*k;
@@ -8715,7 +8971,9 @@ const ClockStyles = (()=>{
     { id:'pure', hidden:true, name:'Zen', note:'Two soft white hands and a dot', noDial:true, noBrand:true,
       // nothing but the time: white with a faint hairline edge, just enough to hold against overcast and twilight skies
       edge(){ return `rgba(70,76,88,${(0.5*A).toFixed(3)})`; },
-      markers(){ this._h = []; }, hour(a){ this._h.push([a, 50, 8]); }, minute(a){ this._h.push([a, 84, 3.6]); },
+      markers(){ this._h = [];      // only a hairline round the whole, to give it some structure (the dot circles just inside)
+        g.strokeStyle = col('#ffffff', 0.28); g.lineWidth = 0.5*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); },
+      hour(a){ this._h.push([a, 50, 8]); }, minute(a){ this._h.push([a, 84, 3.6]); },
       second(a){ const t = ang(a); g.beginPath(); g.arc(cx + Math.cos(t)*94*k, cy + Math.sin(t)*94*k, 2.8*k, 0, Math.PI*2);
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); },
       // both hands as one shape: the edges are stroked first and the fill covers all but what runs round the outside
@@ -9138,6 +9396,9 @@ const ClockStyles = (()=>{
   }
   return {
     list: SHOWN, draw, drawInto,
+    /** 10.33: a point (CSS px) on a face that takes a tap — Koi's pond */
+    onPond(x, y){ return !!active().feed && Math.hypot(x - L.cx, y - L.cy) <= 97*L.R/100; },
+    feed(x, y){ if(!this.onPond(x, y)) return false; const kk = L.R/100; active().feed((x - L.cx)/kk, (y - L.cy)/kk); Render.kick(); return true; },
     /** 10.22: the next of the three lists; back at the first, a lab face that was chosen gives way to Bubble */
     cycleLab(){ Store.set('labStyles', (lab + 1) % 3); fill(); if(!allowed(cur)){ cur = 'bubble'; Store.set('clockStyle', cur); } },
     get isMeridian(){ return active().id === 'meridian'; },
@@ -15036,7 +15297,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], arc:[[0,0,0],[0,0,0]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], cast:[[52,8,6.5],[82,10,4]], ripple:[[52,8,6.5],[82,10,4]], mist:[[52,8,6.5],[82,10,4]], prism:[[54,10,7],[82,12,1.8]], pure:[[50,0,8],[84,0,3.6]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], arc:[[0,0,0],[0,0,0]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], cast:[[52,8,6.5],[82,10,4]], ripple:[[52,8,6.5],[82,10,4]], mist:[[52,8,6.5],[82,10,4]], prism:[[54,10,7],[82,12,1.8]], pure:[[50,0,8],[84,0,3.6]], koi:[[50,8,5.8],[80,9,3.4]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];
