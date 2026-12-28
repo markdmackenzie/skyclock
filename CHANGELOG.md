@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.08**
+- The ecliptic is easier to see against a dark sky.
+
 **10.07**
 - Saturn’s rings and Jupiter’s moons now sit at their true angle to the ecliptic line drawn on the sky.
 

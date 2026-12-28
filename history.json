@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.08",
+"items": [
+"The ecliptic is easier to see against a dark sky."
+]
+},
+{
 "build": "10.07",
 "items": [
 "Saturn’s rings and Jupiter’s moons now sit at their true angle to the ecliptic line drawn on the sky."
