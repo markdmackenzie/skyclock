@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.05",
+    "items": [
+      "Nixie: the seconds are now white with a dark green outline."
+    ]
+  },
+  {
     "build": "10.04",
     "items": [
       "Nixie: the seconds’ tubes and digits are now the same size as the hours’ and minutes’."

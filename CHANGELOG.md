@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.05**
+- Nixie: the seconds are now white with a dark green outline.
+
 **10.04**
 - Nixie: the seconds’ tubes and digits are now the same size as the hours’ and minutes’.
 
