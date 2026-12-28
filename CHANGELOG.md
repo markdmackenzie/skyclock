@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.20**
+- Small behind-the-scenes changes.
+
 **10.19**
 - Mist: the drops of water slide slowly down the glass, each at its own pace.
 - A shorter list of clock styles: Folio, Forum, Rose Window, Spotlight and Station are set aside.
