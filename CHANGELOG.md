@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.12**
+- The splash card no longer jumps just after it appears.
+
 **10.11**
 - Aurora: the gold tips on the hour and minute hands are twice as wide.
 - Mars’s polar cap now sits at its true angle to the ecliptic line, like Saturn’s rings and Jupiter’s belts.

@@ -1161,6 +1161,7 @@ html.lt #tbEvents{font-size:16.5px}
 #intro.picking{display:none}
 #intro.asking #inCard{visibility:hidden}
 #intro.leaving #inCard{opacity:0}
+#intro:not(.up) #inCard{visibility:hidden}   /* 10.12: until its font and the screen size have settled */
 #handle{transition:opacity .4s ease}
 body.revealing #handle{opacity:0 !important;pointer-events:none}
 #inCard{box-sizing:border-box;width:clamp(290px,74vw,380px);max-height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
@@ -1225,6 +1226,29 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
     <button id="inGo">Choose your clock</button>
   </div>
 </div>
+<script>
+/* 10.12: the card jumped just after it appeared, when the screen size was corrected under it (iPhone). It now waits for its
+   font and for the size to hold still for 150 ms, 800 ms at most, and is then pinned where it stands. Here rather than with
+   the rest of the opening (end of the last script), which runs long after the card would first be drawn. */
+window.introUp = new Promise(done => {
+  const el = document.getElementById('intro'), card = document.getElementById('inCard'), t0 = performance.now();
+  try{   // the first run's taller card from the start (the same test as FirstRun)
+    const get = k => JSON.parse(localStorage.getItem(k) || 'null');
+    if((get('skyclockReplay') || {}).pending || (!get('skyclock.welcomed') && !get('skyclock.lastLoc'))) el.classList.add('first');
+  }catch(e){}
+  let fonts = false, size = '', still = t0;
+  Promise.all([300, 500].map(w => document.fonts.load(w + ' 19px Oswald'))).catch(()=>{}).then(()=> fonts = true);
+  (function settle(){
+    const now = performance.now(), pad = getComputedStyle(el).paddingTop, s = [innerWidth, innerHeight, el.clientHeight, pad].join();
+    if(s !== size){ size = s; still = now; }
+    if((!fonts || now - still < 150) && now - t0 < 800){ setTimeout(settle, 30); return; }
+    const w = innerWidth, top = card.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    el.style.alignItems = 'flex-start'; el.style.paddingTop = pad; card.style.marginTop = top - parseFloat(pad) + 'px';
+    addEventListener('resize', ()=>{ if(innerWidth !== w) el.style.alignItems = el.style.paddingTop = card.style.marginTop = ''; });   // turned: centered again
+    el.classList.add('up'); done();
+  })();
+});
+</script>
 <!-- 7.04: the close icon, drawn once (used by every × button) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="xIco" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol></svg>
 <div id="sbTint"></div>
@@ -1352,7 +1376,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.11 · 2026-12-27';
+const BUILD = '10.12 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -15781,7 +15805,7 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
     let left = false;
     const leave = ()=>{ if(left) return; left = true; el.classList.add('leaving');
       setTimeout(build, 500); };
-    setTimeout(leave, 3000); el.addEventListener('click', leave); return; }
+    window.introUp.then(()=> setTimeout(leave, 3000)); el.addEventListener('click', leave); return; }
   el.classList.add('first');
   $('inGo').addEventListener('click', ()=>{ el.classList.add('picking'); StylePicker.open({ done: daily }); });
   function daily(){
