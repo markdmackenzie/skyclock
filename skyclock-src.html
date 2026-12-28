@@ -1182,6 +1182,11 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 #firstDaily #fdOpts button.on{border-color:#ffc93c;background:#ffc93c;color:#111;font-weight:500}   /* 9.35: the same solid gold as the other first-run buttons */
 #firstLoc button,#firstDone button{width:100%;margin-top:10px}
 #firstDaily #flGo,#firstLoc #flGo,#firstDone #dnGo{border:0;background:#ffc93c;color:#111;font-weight:500}
+/* 9.97 (TODO 102): a picked value, tab or switch that is on is a 2px gold outline, no fill; solid gold is for the action buttons only */
+.seg button.on,#spSize button.on,#spSec button.on,#alarmPage .rpDays button.on,#alarmPage .rpOpt.on,#alarmPage #acGrid button.on,#alarmPage .rpCal .rcGrid button.on,.tbUI .tcGrid button.on,.tbUI .tcMonths button.on,.tbUI .tcCol button.on,.tbUI .tcMY button.on,.spMenu button.on,.pWheel.pMenu .wBand,#firstDaily #fdOpts button.on,#panelTabs button.on,#alarmPage #apTabs button.on,#alarmPage .rpTabs button.on,#ipTabs button.on{background:transparent !important;color:#fff !important;border-color:transparent !important;box-shadow:inset 0 0 0 2px #ffc93c !important}
+.apSw input:checked + span{background:transparent !important;box-shadow:inset 0 0 0 2px #ffc93c !important}
+.radio.on .dot{border:2px solid #ffc93c}
+.radio.on .dot::after{background:#fff;left:2.5px;top:2.5px}
 </style>
 </head>
 <body class="portrait">
@@ -1343,7 +1348,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.96 · 2026-12-27';
+const BUILD = '9.97 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
