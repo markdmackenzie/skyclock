@@ -323,3 +323,5 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Device tests (Marco, Dec 27):** everything built through 10.12 that was waiting is marked device tested.
 
 - **Built 10.13 and published (Dec 27), closes TODO 103:** Escape does what Cancel, X, Done or Show clock does, one layer at a time (menus, pop-ups, settings drawer, then the screen under them); unsaved changes are dropped with no prompt; an offered update counts as Later; ringing alarm, ringing timer and missed-alarm notice ignore it. Publishes 10.11 too. Headless checks only.
+
+- **Built 10.14, sandbox only (Dec 27):** faint made-up stars in the upper corners, where no point of the real sky projects (Marco). Judgment calls: fainter and smaller than real stars, thinning out over the edge of the real sky; fixed places; no names, taps or twinkle; they come out as the sky darkens, a little after the bright stars. Headless checks only.
