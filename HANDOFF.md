@@ -21,7 +21,7 @@ Marco's standalone HTML/JS/Canvas "living sky" analog clock. Repo `markdmackenzi
 Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his request); tests on iPhone/Safari and Windows/Chrome; direct, precise ("one third smaller", "four pixel margin"); works in visual feedback cycles. Long-term goals: a native iPhone app, then Android, widgets and an Apple Watch app; a vibe-coding presentation and a YouTube video using Sky Clock.
 
 ## Where things stand (Dec 27, near midnight)
-- **Live: 10.25. Sandbox: 10.30** (Ripple softened; Koi finished enough to join the picker; waiting for his look, not published). Confirm the sandbox page version with `get_artifact`. Notes for each build are in `changes.json`.
+- **Live: 10.25. Sandbox: 10.31** (Ripple softened; Koi finished enough to join the picker; waiting for his look, not published). Confirm the sandbox page version with `get_artifact`. Notes for each build are in `changes.json`.
 - **Built and published today** (entries in `TODO.md`): the gold-outline highlight style (TODO 102), favorites menu changes, time-picker menus, the alarm editor's missing clock, Aurora gold hand tips, anemometer cups, Nixie (six tubes one size, seconds with an ice-blue outline), Saturn's rings and Jupiter's moons turned to the drawn ecliptic, and a stronger ecliptic in a dark sky (Marco tuned it in three steps).
 - **Device tests:** Marco marked everything through 10.12 as tested (Dec 27). 10.13 (Escape) is new.
 - **Noted, not requested:** nothing new.
