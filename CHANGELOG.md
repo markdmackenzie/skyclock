@@ -4,6 +4,27 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.10**
+- The ecliptic in a dark sky is a little lighter again.
+
+**10.09**
+- The ecliptic in a dark sky is a little softer than in 10.08.
+
+**10.08**
+- The ecliptic is easier to see against a dark sky.
+
+**10.07**
+- Saturn’s rings and Jupiter’s moons now sit at their true angle to the ecliptic line drawn on the sky.
+
+**10.06**
+- Nixie: the seconds are now white with a soft ice-blue outline.
+
+**10.05**
+- Nixie: the seconds are now white with a dark green outline.
+
+**10.04**
+- Nixie: the seconds’ tubes and digits are now the same size as the hours’ and minutes’.
+
 **10.03**
 - Fixed: the anemometer’s cups now face the right way for the direction they spin.
 

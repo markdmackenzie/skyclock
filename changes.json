@@ -1,5 +1,47 @@
 [
   {
+    "build": "10.10",
+    "items": [
+      "The ecliptic in a dark sky is a little lighter again."
+    ]
+  },
+  {
+    "build": "10.09",
+    "items": [
+      "The ecliptic in a dark sky is a little softer than in 10.08."
+    ]
+  },
+  {
+    "build": "10.08",
+    "items": [
+      "The ecliptic is easier to see against a dark sky."
+    ]
+  },
+  {
+    "build": "10.07",
+    "items": [
+      "Saturn’s rings and Jupiter’s moons now sit at their true angle to the ecliptic line drawn on the sky."
+    ]
+  },
+  {
+    "build": "10.06",
+    "items": [
+      "Nixie: the seconds are now white with a soft ice-blue outline."
+    ]
+  },
+  {
+    "build": "10.05",
+    "items": [
+      "Nixie: the seconds are now white with a dark green outline."
+    ]
+  },
+  {
+    "build": "10.04",
+    "items": [
+      "Nixie: the seconds’ tubes and digits are now the same size as the hours’ and minutes’."
+    ]
+  },
+  {
     "build": "10.03",
     "items": [
       "Fixed: the anemometer’s cups now face the right way for the direction they spin."

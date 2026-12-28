@@ -1352,7 +1352,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.03 · 2026-12-27';
+const BUILD = '10.10 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3444,7 +3444,7 @@ function fitLabel(x, y, w, h){
 /* ── 9.74: THE ECLIPTIC — whenever the sky's names show, a faint dotted curve where the Sun, Moon and planets travel, with
    its name set small, widely spaced and turned to run along it. 9.76: the name takes the emptiest spot on the lower part of
    the curve, wholly above the little globe's flag, on the outer side: of the left (eastern) leg reading upward if it can,
-   else of the right leg reading downward. The dots are fainter and farther apart at night. */
+   else of the right leg reading downward. (10.08: stronger again at night.) */
 const Ecliptic = (()=>{
   const WORD = 'ECLIPTIC';
   let last = null;   // where it was: { side, y }, so it doesn't hop between spots that are nearly as good
@@ -3511,9 +3511,10 @@ const Ecliptic = (()=>{
       const all = runs(st); if(!all.length) return;
       // 0 by day and night … 1 in twilight (sun −6° to +3°, easing over 4° either side)
       const tw = clamp01(Math.min((st.sun.alt + 10)/4, (7 - st.sun.alt)/4));
-      // the dots, evenly spaced on screen, broken wherever a body or a name is; at night fainter and farther apart
-      const night = skyDarkness(st.sun.alt), gap = 7 + 5*night, deep = clamp01((night - 0.7)/0.3);   // 9.76: a touch brighter in full night only
-      const dotA = 0.34 - 0.15*night + 0.05*deep, dotR = 0.8 - 0.1*night + 0.25*tw;
+      // the dots, evenly spaced on screen, broken wherever a body or a name is; 10.08: stronger in the dark, where they
+      // were lost against a black sky
+      const night = skyDarkness(st.sun.alt), gap = 7 + 3*night;
+      const dotA = 0.34 + 0.06*night, dotR = 0.8 + 0.07*night + 0.25*tw;
       const ink = (key, x, y, w, h, a) => Ink.rgb(Ink.nameInk(key, x, y, w, h, 0.166 - 0.066*tw) ? 1 : 0, a);   // twilight: walnut already on a middling sky
       g.save(); g.globalAlpha = alpha; g.shadowColor = 'transparent';
       for(const run of all) for(let u = 0, end = run[run.length - 1][3]; u <= end; u += gap){
@@ -3541,7 +3542,7 @@ const Ecliptic = (()=>{
       }
       last = best && { side:best.side, y:best.y };
       if(best){
-        const a = 0.55 - 0.13*night + 0.05*deep, xs = best.letters.map(c => c.x), ys = best.letters.map(c => c.y);
+        const a = 0.55 + 0.05*night, xs = best.letters.map(c => c.x), ys = best.letters.map(c => c.y);
         const x0 = Math.min(...xs) - size/2, y0 = Math.min(...ys) - size/2;
         g.fillStyle = ink('eclWord', x0, y0, Math.max(...xs) + size/2 - x0, Math.max(...ys) + size/2 - y0, a + (0.95 - a)*tw);
         best.letters.forEach((c, i) => {
@@ -3678,6 +3679,22 @@ function drawStars(st, mode){                                // 5.83: mode 'stil
 function parallacticAt(ra, dec, st){
   const { lat, lon } = st.loc, H = Sky.altAz(ra, dec, st.now, lat, lon).H;
   return Math.atan2(Math.sin(H*DEG), Math.tan(lat*DEG)*Math.cos(dec*DEG) - Math.sin(dec*DEG)*Math.cos(H*DEG))/DEG;
+}
+/* 10.07: Saturn (rings) and Jupiter (belts and moons) are turned to the ECLIPTIC LINE as drawn instead: the sky view
+   stretches directions, so against the horizon they sat at the wrong angle to the dotted line, which is what the eye
+   compares them with. Returns the stand-in for q that puts the ecliptic's position angle along the line's slope on
+   screen, so each pole keeps its true angle to it. */
+function eclipticUp(pl, st){
+  const d = Sky.dayNum(st.now), E = 23.436*DEG;
+  const lon = Math.atan2(Math.sin(pl.ra*DEG)*Math.cos(E) + Math.tan(pl.dec*DEG)*Math.sin(E), Math.cos(pl.ra*DEG))/DEG;
+  const at = l => { const eq = Sky.eclToEq((l + 360) % 360, 0, d), h = Sky.altAz(eq.ra, eq.dec, st.now, st.loc.lat, st.loc.lon);
+    return { ...apparentXY(h.alt, h.az, st), ra:eq.ra*DEG, dec:eq.dec*DEG }; };
+  let a = at(lon - 0.25), b = at(lon + 0.25);
+  if(Math.abs(b.x - a.x) > L.w/4){ const m = at(lon); Math.abs(m.x - a.x) > L.w/4 ? a = m : b = m; }   // (split behind the viewer)
+  if(Math.hypot(b.x - a.x, b.y - a.y) < 1e-6) return parallacticAt(pl.ra, pl.dec, st);
+  const pa = Math.atan2(Math.cos(b.dec)*Math.sin(b.ra - a.ra),
+                        Math.cos(a.dec)*Math.sin(b.dec) - Math.sin(a.dec)*Math.cos(b.dec)*Math.cos(b.ra - a.ra))/DEG;
+  return Math.atan2(b.y - a.y, b.x - a.x)/DEG + 90 + pa;
 }
 /** Rotate so the direction at position angle `pa` (deg) points to local −y (up) */
 function rotatePAUp(pa, q){ ctx.rotate(-(pa - q)*DEG); }
@@ -3849,7 +3866,7 @@ const GRS = (()=>{
 window.SkyClockGRS = GRS;
 const PLANET_DISC = { mercury:0.30, venus:0.42, mars:0.36, jupiter:0.58, saturn:0.46, uranus:0.30, neptune:0.28, ceres:0.20, pluto:0.18 };  // × sun disc radius
 function drawPlanetBody(pl, r, a, st){
-  const north = (pl.name === 'jupiter' || pl.name === 'saturn' || pl.name === 'mars') ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
+  const north = (pl.name === 'jupiter' || pl.name === 'saturn') ? eclipticUp(pl, st) : pl.name === 'mars' ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
   const S = PLANET_STYLE[pl.name];
   if(pl.name === 'jupiter'){
     /* 6.01: the first version's Jupiter (Dec 4) — warm tan, three belts, the Red Spot — drawn flat, as the eye sees the
@@ -3915,7 +3932,7 @@ function planetR(pl, sunR = BODY_BASE_R()){
     far side (true) or the near side (false), in the planet-centred frame. */
 function jupMoons(pl, r, a, st){
   const moons = Sky.galilean(st.now), K = 0.14*r, MR = Math.max(1, 0.19*r), COL = AstroPanel.MOON_COL;
-  const north = parallacticAt(pl.ra, pl.dec, st);
+  const north = eclipticUp(pl, st);
   const mx = v => Math.abs(v) <= 1 ? v*r : Math.sign(v)*(r + (Math.abs(v) - 1)*K);
   return back => {
     ctx.save(); rotatePoleUp(north, pl.polePA);
@@ -7837,9 +7854,10 @@ const ClockStyles = (()=>{
     'M0,-15C-9,-15 -9,-1 0,-1C9,-1 9,-15 0,-15ZM0,-1C-10.5,-1 -10.5,15 0,15C10.5,15 10.5,-1 0,-1Z',
     'M-6,13.5C2,18 8,9 8,-4C8,-12 4,-15 0,-15C-5,-15 -8,-11 -8,-6C-8,3 4,4 7.6,-3'];
   let wires = null;
-  // 9.20: the seconds are three quarters the size and amber, so the hour and minute read first
+  // 10.04: all six tubes are one size; the seconds keep their own color, so the hour and minute still read first
   const BLUE = { gas:['#1f7dff','#0a55ff'], glow:['#0846ff','#0a5cff','#1479ff','#22a6ff'], core:['#8fe6ff','#ffffff'], lip:'#3f8cff' };
-  const WHITE = { gas:['#c4d4ee','#7f93b8'], glow:['#5a6c92','#7e90b4','#a9b8d6','#d3ddf0'], core:['#eef3ff','#ffffff'], lip:'#c4d4ee' };
+  // 10.06: the seconds are white with a soft ice-blue outline, at the same brightness as the other four (Marco's pick)
+  const ICE = { gas:['#4f7dc8','#3b5e96'], glow:['#37588c','#4166a4','#4973b8','#4f7dc8'], core:['#a7bee4','#ffffff'], lip:'#4f7dc8' };
   function tube(x, ch, sc = 1, hue = BLUE){
     wires = wires || WIRE.map(d => new Path2D(d));
     g.save(); g.translate(cx + px(x), cy + px(31*(1 - sc))); g.scale(k*sc, k*sc); g.lineJoin = 'round'; g.lineCap = 'round';
@@ -7850,7 +7868,7 @@ const ClockStyles = (()=>{
     g.fillStyle = col('#8fa6c4', 0.7); g.beginPath(); g.moveTo(-2, -31.5 - e); g.lineTo(0, -36 - e); g.lineTo(2, -31.5 - e); g.fill();   // the seal tip
     const d = ch ? +ch : -1, lift = (14 - 31*(1 - sc))/sc - 14;   // 9.21: one baseline for all six digits
     for(let i = 9; i >= 0; i--){ if(i === d) continue; g.save(); g.translate((i - 4.5)*0.22, (4.5 - i)*0.3 - 1 + lift); g.strokeStyle = col('#a9b8d0', 0.2); g.lineWidth = 0.6; g.stroke(wires[i]); g.restore(); }
-    if(d >= 0){ g.save(); g.translate(0, lift - 1); if(hue === WHITE) g.globalAlpha *= 0.85; g.globalCompositeOperation = 'lighter';
+    if(d >= 0){ g.save(); g.translate(0, lift - 1); g.globalCompositeOperation = 'lighter';
       const q = g.createRadialGradient(0, 0, 1, 0, 0, 19); q.addColorStop(0, col(hue.gas[0], 0.45)); q.addColorStop(0.55, col(hue.gas[1], 0.24)); q.addColorStop(1, col(hue.gas[1], 0));
       g.fillStyle = q; g.save(); g.scale(1, 1.4); g.beginPath(); g.arc(0, 0, 19, 0, TAU); g.fill(); g.restore();   // the gas lit around the wire, spilling past the glass
       for(const [lw, c, a] of [[13, hue.glow[0], 0.1], [9, hue.glow[1], 0.2], [6.2, hue.glow[2], 0.42], [4.2, hue.glow[3], 0.85]]){ g.lineWidth = lw; g.strokeStyle = col(c, a); g.stroke(wires[d]); }
@@ -7871,11 +7889,11 @@ const ClockStyles = (()=>{
     const w = State.wall; if(!w) return [];
     const secs = Settings.secondHand !== 'off' && !Sim.hideSec;
     const t = hour12(w).padStart(2, '0') + String(w.m).padStart(2, '0') + (secs ? String(Math.floor(w.s)).padStart(2, '0') : '');
-    const size = i => i >= 4 ? 0.75 : 1, adv = [...t].map((_, i) => 28.4*size(i)), gap = 5;
+    const size = () => 1, adv = [...t].map((_, i) => 28.4*size(i)), gap = 5;
     let x = -(adv.reduce((a, b) => a + b, 0) + (t.length/2 - 1)*gap)/2;
     return [...t].map((ch, i) => { if(i && i % 2 === 0) x += gap; const o = { ch: ch.trim(), x: x + adv[i]/2, sc: size(i) }; x += adv[i]; return o; });
   }
-  function nixie(){ nixieTubes().forEach((o, i) => tube(o.x, o.ch, o.sc, i >= 4 ? WHITE : BLUE)); }
+  function nixie(){ nixieTubes().forEach((o, i) => tube(o.x, o.ch, o.sc, i >= 4 ? ICE : BLUE)); }
   // ---- Rose Window: twelve clear panes; the hour's pane is the brighter one
   const GLASS = ['#c0243c', '#d8661e', '#e08a1e', '#e8c22a', '#7fa82a', '#2e9e5b', '#1c8fb8', '#2a72c8', '#3355c4', '#5a44bc', '#7a3fb4', '#b4337c'];
   function roseWindow(){
