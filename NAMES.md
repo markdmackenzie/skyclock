@@ -19,6 +19,7 @@ He searched the App Store and found nothing even close. Not yet cleared for trad
 - Here and Now (his idea, Dec 27, afternoon). Quick web search: crowded; apps "Here & Now: Relaxing Sounds" and "Here & Now Social"
 - When and Where (his idea, Dec 27, afternoon); unchecked
 - Live Sky Now (his idea, Dec 27, afternoon); unchecked
+- Sky & Clock (his idea, Dec 27, night); unchecked, reads close to "Sky Clock"
 - Hour and Sky (likes it, Dec 27)
 - Oriel / Oriel Clock (likes the direction, Dec 27; doubts people will know the word)
 - Sky Dial Clock (he finds "dial" a little ambiguous)
@@ -91,3 +92,6 @@ How far it got:
 | Clockwork Sky | Chrome extension "Clockwork Sky" (live solar system new tab); a book series and music releases; many CLOCKWORK marks | Close product already uses it |
 
 Still to do: App Store search on his phone (or reserve the name in App Store Connect once enrolled, which settles availability there); USPTO word-pair and spelling search.
+
+## Latin play (his question, Dec 27 night; unchecked)
+caelum = sky, hora = hour, horologium = clock, solarium = sundial. Ideas: Hora Caeli ("hour of the sky"), Horologium (also a constellation), Caelora (coined: caelum + hora), Solarium.
