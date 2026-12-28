@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.22",
+    "items": [
+      "Small behind-the-scenes changes."
+    ]
+  },
+  {
     "build": "10.21",
     "items": [
       "Mist: the second hand reaches the edge of the glass it wipes."

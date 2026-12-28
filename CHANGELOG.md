@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.22**
+- Small behind-the-scenes changes.
+
 **10.21**
 - Mist: the second hand reaches the edge of the glass it wipes.
 
