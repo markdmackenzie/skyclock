@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.97**
+- Picked values, tabs and switches that are on now show a thin gold outline instead of a gold fill, so the main buttons (Done, OK, Save) stand out.
+
 **9.96**
 - Favorites list: right-click starts editing, and Escape closes it.
 

@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.97",
+    "items": [
+      "Picked values, tabs and switches that are on now show a thin gold outline instead of a gold fill, so the main buttons (Done, OK, Save) stand out."
+    ]
+  },
+  {
     "build": "9.96",
     "items": [
       "Favorites list: right-click starts editing, and Escape closes it."
