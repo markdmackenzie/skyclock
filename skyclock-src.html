@@ -1352,7 +1352,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.00 · 2026-12-27';
+const BUILD = '10.01 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9415,7 +9415,7 @@ const DTRow = (()=>{
       const base = o.get(), w = Time.wall(tz(), base), m0 = w.h*60 + w.m;
       timeG.hidden = false; relayout();
       const apply = mins => { const w2 = Time.wall(tz(), o.get()); if(mins === w2.h*60 + w2.m) return; o.set(Time.localMidnight(tz(), base) + mins*60000, 'time'); };   // 8.23: compared with the time shown now, not the time it opened at
-      AlarmPage.inlineTime(q(timeG, '.tgHost'), m0, mins => { if(o.live) return; apply(mins); }, o.live ? apply : null);   // live (the bench): every change applies at once
+      AlarmPage.inlineTime(q(timeG, '.tgHost'), m0, mins => { if(o.live) return; apply(mins); }, o.live ? apply : null, ()=> closeTime(true));   // live (the bench): every change applies at once
       relayout(); requestAnimationFrame(relayout); }   // (again once the clock is in: the trackers lift the panel by its new height)
     function closeTime(set){ if(timeG.hidden) return; AlarmPage.inlineClose(set); timeG.hidden = true; relayout(); }
     timeB.addEventListener('click', ()=> timeG.hidden ? openTime() : closeTime(true));
@@ -12122,6 +12122,7 @@ const AlarmPage = (()=>{
     return '<div class="apWarn">Alarms ring only while the clock is open with the screen on. If the screen locks, the alarm won’t sound.<button id="apAwake">Keep screen awake</button></div>';
   }
   function open(tab){ if(BENCH) return;   // 8.01: no alarms in the test bench
+    reclaim();
     editList = false; renderList(); showEdit(-1); TimerUI.show(tab || (Alarms.any ? 'alarms' : Store.get('clockTab', 'alarms'))); el.classList.add('open'); document.body.classList.add('ap-open'); fitList(); }
   function close(){ wClose && W && wClose(); cal.classList.remove('open'); el.classList.remove('open'); document.body.classList.remove('ap-open'); AlarmBell.clear(); Timers.clear(); TimerUI.hide(); Render.kick();
     if(tonly){ tonly = null; el.classList.remove('tonly', 'editing'); $('apTitle').textContent = 'ALARMS'; $('apSave').textContent = 'Save'; } }
@@ -12131,15 +12132,18 @@ const AlarmPage = (()=>{
   /** 7.55: the same clock and digits shown inside another surface (the test bench), smaller: moved into host while
       open, put back on close; close(true) hands the time (mins after midnight) to done */
   let inl = null;
-  function inlineTime(host, mins, done, live){
-    if(inl) inlineClose(false);
+  function inlineTime(host, mins, done, live, release){
+    reclaim();
     const parts = [cv, $('apDigi')];
-    inl = { done, back: parts.map(p => [p, p.parentNode, p.nextSibling]), host };
+    inl = { done, back: parts.map(p => [p, p.parentNode, p.nextSibling]), host, release };
     parts.forEach(p => host.appendChild(p));
     T = ((Math.round(mins) % 1440) + 1440) % 1440; draftDate = null; draftRep = null;
     digital(); requestAnimationFrame(()=> paint());
     inl.off = ()=> {}; inl.live = live || null;   // 8.23: live(T) on every change, when asked (the test bench applies the time at once)
   }
+  /* 10.01: the clock and digits are borrowed by a time picker elsewhere (a tracker, the bench). Anything here that needs
+     them takes them back first: a tracker left with its picker open used to leave the alarm with no way to set the time. */
+  function reclaim(){ if(!inl) return; if(inl.release) inl.release(); if(inl) inlineClose(false); }
   function inlineClose(set){
     if(!inl) return; wClose(); const { done, back, host, off } = inl; inl = null; host.removeEventListener('pointerdown', off, true);
     back.slice().reverse().forEach(([p, par, nx]) => par.insertBefore(p, nx && nx.parentNode === par ? nx : null));
