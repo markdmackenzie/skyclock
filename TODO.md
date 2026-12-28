@@ -345,3 +345,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.32, sandbox only (Dec 28):** Zen has a very thin, faint white rim for structure (his ask).
 - **Built 10.33, sandbox only (Dec 28):** Koi: a tap on the pond sprinkles flakes; all the koi come up to eat, then go back (the second's koi is off its mark for about ten seconds). A tap on the pond no longer wakes the labels on Koi (judgment call). Ripple: one outline round both hands.
 - **Built 10.34, sandbox only (Dec 28):** Koi rise to the surface (larger, clearer) and open their mouths to eat (his ask). Fixed his bug: fish broke apart after eating (the body folded where the head backed up); bodies are now jointed chains.
+- **Built 10.35, sandbox only (Dec 28):** Feeding koi stay inside the rim (he likes the thrashing; bodies went outside the clock). Food lands further in, heads turn back early, tails slide along the edge, and fish drawing is clipped at the rim.
