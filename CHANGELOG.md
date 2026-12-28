@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.10**
+- The ecliptic in a dark sky is a little lighter again.
+
 **10.09**
 - The ecliptic in a dark sky is a little softer than in 10.08.
 

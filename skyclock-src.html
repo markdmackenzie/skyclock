@@ -1352,7 +1352,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.09 · 2026-12-27';
+const BUILD = '10.10 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3514,7 +3514,7 @@ const Ecliptic = (()=>{
       // the dots, evenly spaced on screen, broken wherever a body or a name is; 10.08: stronger in the dark, where they
       // were lost against a black sky
       const night = skyDarkness(st.sun.alt), gap = 7 + 3*night;
-      const dotA = 0.34 + 0.12*night, dotR = 0.8 + 0.12*night + 0.25*tw;
+      const dotA = 0.34 + 0.06*night, dotR = 0.8 + 0.07*night + 0.25*tw;
       const ink = (key, x, y, w, h, a) => Ink.rgb(Ink.nameInk(key, x, y, w, h, 0.166 - 0.066*tw) ? 1 : 0, a);   // twilight: walnut already on a middling sky
       g.save(); g.globalAlpha = alpha; g.shadowColor = 'transparent';
       for(const run of all) for(let u = 0, end = run[run.length - 1][3]; u <= end; u += gap){
@@ -3542,7 +3542,7 @@ const Ecliptic = (()=>{
       }
       last = best && { side:best.side, y:best.y };
       if(best){
-        const a = 0.55 + 0.1*night, xs = best.letters.map(c => c.x), ys = best.letters.map(c => c.y);
+        const a = 0.55 + 0.05*night, xs = best.letters.map(c => c.x), ys = best.letters.map(c => c.y);
         const x0 = Math.min(...xs) - size/2, y0 = Math.min(...ys) - size/2;
         g.fillStyle = ink('eclWord', x0, y0, Math.max(...xs) + size/2 - x0, Math.max(...ys) + size/2 - y0, a + (0.95 - a)*tw);
         best.letters.forEach((c, i) => {

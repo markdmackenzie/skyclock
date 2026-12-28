@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.10",
+"items": [
+"The ecliptic in a dark sky is a little lighter again."
+]
+},
+{
 "build": "10.09",
 "items": [
 "The ecliptic in a dark sky is a little softer than in 10.08."
