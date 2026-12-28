@@ -1,5 +1,29 @@
 [
   {
+    "build": "9.96",
+    "items": [
+      "Favorites list: right-click starts editing, and Escape closes it."
+    ]
+  },
+  {
+    "build": "9.95",
+    "items": [
+      "The favorites list has a close ✕, which Done replaces while you edit."
+    ]
+  },
+  {
+    "build": "9.94",
+    "items": [
+      "The favorites list names the place: “Add Lisbon to favorites”."
+    ]
+  },
+  {
+    "build": "9.93",
+    "items": [
+      "Reordering favorites: the row lifts and follows your finger, the other rows make room, and it glides into place."
+    ]
+  },
+  {
     "build": "9.92",
     "items": [
       "The ecliptic is easier to see: dark or light by the sky right behind it, and much stronger in twilight."
