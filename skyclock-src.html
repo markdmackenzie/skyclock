@@ -1376,7 +1376,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.18 · 2026-12-28';
+const BUILD = '10.19 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8328,13 +8328,13 @@ const ClockStyles = (()=>{
       hour(a){ this._h.push([a, RS*0.52, 8.5]); }, minute(a){ this._h.push([a, RS*0.77, 6]); }, second(a){ this._h.push([a, RS*0.9, 3]); },
       cap(){ radarHands(this._h); } },
     { id:'meridian', name:'Meridian', note:'The original: thin numerals, walnut and cream' },
-    { id:'station', name:'Station', note:'Railway clarity, red second disc',
+    { id:'station', hidden:true, name:'Station', note:'Railway clarity, red second disc',
       markers(){ ticks(60, 91, 96, 1, ['#f4f1ea','#151515'], i => i % 5 === 0); ticks(12, 80, 96, 3.6, ['#f4f1ea','#151515']); },
       hour(a){ poly(a, [[-3.2, 14], [3.2, 14], [2.6, -62], [-2.6, -62]], ['#f4f1ea','#151515']); },
       minute(a){ poly(a, [[-2.4, 16], [2.4, 16], [1.8, -88], [-1.8, -88]], ['#f4f1ea','#151515']); },
       second(a){ disc(a, -62, 5.2, '#e2312b'); },   // 6.19: the red disc alone, no stem
       cap(){ hub(2.2, '#e2312b'); } },
-    { id:'regent', name:'Forum', note:'Gold Roman numerals, three coins for hands', face:'SCRegent',
+    { id:'regent', hidden:true, name:'Forum', note:'Gold Roman numerals, three coins for hands', face:'SCRegent',
       markers(){ numerals(['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].map(s => s.replace(/I{4}/, 'IIII')), 82, ['#e6c27a','#6e4c14'], 'SCRegent', 15, { radial:true, face:'SCRegent' });
         ticks(60, 94, 97, 0.6, ['#e6c27a','#6e4c14']); },
       // 9.57: each hand carries a coin where its ring was (the large one on the hour hand, the smaller on the minute hand),
@@ -8349,10 +8349,10 @@ const ClockStyles = (()=>{
       cap(){ hub(3, ['#e6c27a','#6e4c14']); } },
     { id:'nixie', name:'Nixie', note:'Blue neon digits in glass tubes', noDial:true,
       markers(){ nixie(); }, hour(){}, minute(){}, second(){}, cap(){} },
-    { id:'rosewindow', rim: 98, name:'Rose Window', note:'Clear colored panes; the hour’s pane is brighter',
+    { id:'rosewindow', hidden:true, rim: 98, name:'Rose Window', note:'Clear colored panes; the hour’s pane is brighter',
       markers(){ roseWindow(); }, hour(a){ bold(a, 50, 12, 5.6, 3, INK); }, minute(a){ bold(a, 82, 14, 3.8, 1.6, INK); },
       second(a){ const p = onRim(a, 93); spot(p[0], p[1], 3.6, HALO, 0.6); spot(p[0], p[1], 2.6, '#ffc93c'); }, cap(){ capDot(4.5, '#ffc93c'); } },
-    { id:'spotlight', rim: 98, name:'Spotlight', note:'The hour’s numeral lights up; one hand for the minutes',
+    { id:'spotlight', hidden:true, rim: 98, name:'Spotlight', note:'The hour’s numeral lights up; one hand for the minutes',
       markers(){ spotlight(); ticks(60, 61, 64, 0.7, ['#8b8f9c', '#6a6e78']); }, hour(){}, minute(a){ bold(a, 58, 10, 3.8, 2, INK); },
       second(a){ const p = onRim(a, 62.5); spot(p[0], p[1], 2.4, '#ff6b5a'); }, cap(){ capDot(4.5, '#ffc93c'); } },
     { id:'odometer', name:'Odometer', note:'Rolling drum digits, like a mileage counter', noDial:true,
@@ -8480,7 +8480,7 @@ const ClockStyles = (()=>{
       minute(a){ const w = State.wall; this.tube(a, 76, 19, String(w.m).padStart(2, '0'), this.NC.m, 0.9); },
       second(a){ const w = State.wall; this.tube(a, 92, 10.5, String(Math.floor(w.s) % 60).padStart(2, '0'), this.NC.s, 0.6); },
       cap(){} },
-    { id:'folio', name:'Folio', note:'Spade hands, a ring of fine dots',
+    { id:'folio', hidden:true, name:'Folio', note:'Spade hands, a ring of fine dots',
       markers(){ dots(60, 94, 0.45, ['#f3e6c8','#3a2a14']); },   // 6.19: no numerals
       spade(a, Ln, w){ const c = ['#f3e6c8','#3a2a14']; stick(a, Ln*0.62, 10, w*0.4, c);
         poly(a, [[0, -Ln*0.56], [w, -Ln*0.7], [w*0.7, -Ln*0.84], [0, -Ln], [-w*0.7, -Ln*0.84], [-w, -Ln*0.7]], c); },
@@ -8694,13 +8694,18 @@ const ClockStyles = (()=>{
         g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();
         let z = 7; const rnd = ()=> (z = (z*16807) % 2147483647)/2147483647;
         const beads = State.sun ? clamp01((State.sun.alt + 6)/4) : 1;            // gone by nightfall: they'd pass for stars
-        for(let i = 0; beads && i < 240; i++){ const deg = rnd()*360, rr = Math.sqrt(rnd())*95, sz = (0.35 + rnd()*0.9)*k;
-          const back = ((sa - deg) % 360 + 360) % 360, f = clamp01((back - 40)/150)*beads; if(!f) continue;    // beads again once the fog has
-          const t = ang(deg), x = cx + Math.cos(t)*rr*k, y = cy + Math.sin(t)*rr*k;
+        const now = performance.now()/1000;
+        for(let i = 0; beads && i < 240; i++){ const px = (rnd()*2 - 1)*95, h = Math.sqrt(95*95 - px*px), y0 = rnd(), sz = (0.35 + rnd()*0.9)*k;
+          const v = 0.5 + 3.5*rnd()*rnd();                                        // each drop creeps down at its own slow pace (units a second)
+          if(rnd() > h/95) continue;                                              // fewer in the short columns, so the glass stays even
+          const py = h > 1 ? (y0*2*h + v*now) % (2*h) - h : 0;
+          const deg = Math.atan2(px, -py)/DEG2, back = ((sa - deg) % 360 + 360) % 360;
+          const f = clamp01((back - 40)/150)*clamp01((h - Math.abs(py))/8)*beads; if(!f) continue;   // wiped by the hand; soft at the rim
+          const x = cx + px*k, y = cy + py*k;
           g.fillStyle = `rgba(255,255,255,${(0.28*f*A).toFixed(3)})`; g.beginPath(); g.arc(x, y, sz, 0, Math.PI*2); g.fill();
           g.fillStyle = `rgba(255,255,255,${(0.75*f*A).toFixed(3)})`; g.beginPath(); g.arc(x - sz*0.3, y - sz*0.3, sz*0.35, 0, Math.PI*2); g.fill(); }
         ticks(12, 88, 95, 2, ['#ffffff','#141414'], i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, ['#ffffff','#141414'], null, 'round');
-        Render.mark(20); },
+        Render.mark(30); },
       hour(a){ stick(a, 52, 8, 6.5, ['#ffffff','#141414'], 'round'); },
       minute(a){ stick(a, 82, 10, 4, ['#ffffff','#141414'], 'round'); },
       second(a){ stick(a, 95, 16, 1.2, ['#7fe0ff','#0a6c96'], 'round'); },
@@ -9048,7 +9053,7 @@ const ClockStyles = (()=>{
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
   ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
 
-  const SHOWN = ST.filter(s => !s.hidden);                     // 8.61: Pebble and Statement stay in the build, out of sight
+  const SHOWN = ST.filter(s => !s.hidden);                     // 8.61, 10.19: the lab: kept in the build, out of sight (Pebble, Statement, Folio, Forum, Rose Window, Spotlight, Station)
   let cur = Store.get('clockStyle', 'bubble'); if(!SHOWN.some(s => s.id === cur)) cur = 'bubble';   // 5.28: Bubble is the default face
   let preview = null;
   const active = ()=> ST.find(s => s.id === (preview || cur)) || ST[0];

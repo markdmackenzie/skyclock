@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "10.19",
+"items": [
+"Mist: the drops of water slide slowly down the glass, each at its own pace.",
+"A shorter list of clock styles: Folio, Forum, Rose Window, Spotlight and Station are set aside."
+]
+},
+{
 "build": "10.18",
 "items": [
 "Prism: only the hour hand is glass, with a longer rainbow; the minute hand is a fine line.",
