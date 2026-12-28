@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.94**
+- The favorites list names the place: “Add Lisbon to favorites”.
+
 **9.93**
 - Reordering favorites: the row lifts and follows your finger, the other rows make room, and it glides into place.
 

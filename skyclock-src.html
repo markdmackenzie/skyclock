@@ -222,10 +222,10 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpFavs.edit #lpFavDone{display:block}
 .lpFavTime{margin-left:auto;padding-left:10px;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
 .lpFavTime small{display:block;font-size:11px;color:rgba(255,255,255,0.55)}
-#lpFavAdd{display:flex;align-items:center;gap:10px;width:100%;margin:0;border:none;border-radius:0;border-bottom:1px solid rgba(255,255,255,0.14);background:transparent;font:inherit;color:inherit;text-align:left}
+#lpFavAdd{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;margin:0;border:none;border-radius:0;border-bottom:1px solid rgba(255,255,255,0.14);background:transparent;font:inherit;color:inherit;text-align:left}
 #lpFavAdd i{flex:none;width:14px;font-style:normal;font-size:20px;line-height:1;text-align:center;color:#ff5a6e}
 #lpFavAdd>div{flex:1;min-width:0}
-#lpFavAdd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lpFavAdd b{overflow-wrap:anywhere}   /* 9.94: one sentence with the place's name, wrapping if long */
 #lpFavAdd:disabled{cursor:default;background:transparent}
 #lpFavAdd:disabled i,#lpFavAdd:disabled b{color:rgba(255,255,255,0.45)}
 #lpFavList:empty{display:none}
@@ -1293,7 +1293,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
   <div id="lpHead">LOCATION</div>   <!-- 8.14: the page title, gold, over the globe -->
   <button id="lpSearchBtn" aria-label="Search for a place"></button>
   <button id="lpFavBtn" aria-label="Favorites"></button>
-  <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button></div><button id="lpFavAdd" class="lpRes" type="button"><i aria-hidden="true"></i><div><b></b><span></span></div></button><div id="lpFavList"></div></div>
+  <div id="lpFavs"><div id="lpFavHead"><span id="lpFavTitle">Favorites</span><button id="lpFavDone">Done</button></div><button id="lpFavAdd" class="lpRes" type="button"><i aria-hidden="true"></i><div><b></b></div></button><div id="lpFavList"></div></div>
   <div id="lpSearch">
     <div id="lpSearchRow">
       <input id="lpSearchIn" type="search" placeholder="Search places" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
@@ -1339,7 +1339,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.93 · 2026-12-27';
+const BUILD = '9.94 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7095,8 +7095,8 @@ const LocPicker = (()=>{
       const on = has(sel);
       add.disabled = !sel || on;
       add.querySelector('i').textContent = on ? '♥' : '+';
-      add.querySelector('b').textContent = on ? 'Selected location is a favorite' : 'Add selected location to favorites';
-      add.querySelector('span').textContent = sel ? sel.name : '';
+      const name = sel ? sel.name : '';
+      add.querySelector('b').textContent = on ? `${name} is a favorite` : `Add ${name} to favorites`;
       fit();
     }
     /* 8.59 (to-do 45): the place's time, and its day beside this device's */
