@@ -333,3 +333,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.20, sandbox only (Dec 28):** secret switches, both three quick taps: the word SIZE in the style picker shows or hides the lab faces (saved as `labStyles`; they join the daily random style while shown); the build line replays the first run (was five). Keep them out of public release notes.
 - **Built 10.21, sandbox only (Dec 28):** Mist's second hand reaches the fog's edge.
 - **Built 10.22, sandbox only (Dec 28):** the triple tap on SIZE now cycles three lists: faces in (27), all (34), lab only (7); `labStyles` 0/1/2.
+- **Built 10.23, sandbox only (Dec 28):** new lab face `pure` (name is a placeholder; he may pick a better word): white hour and minute hands with rounded ends and a hairline black edge, a dot for the seconds, no marks, dial or signature. Lab now holds 8.
