@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.33**
+- Koi: tap the pond to feed the fish.
+- Ripple: one outline round both hands.
+
 **10.32**
 - Small behind-the-scenes changes.
 

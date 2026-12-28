@@ -1,5 +1,12 @@
 [
   {
+    "build": "10.33",
+    "items": [
+      "Koi: tap the pond to feed the fish.",
+      "Ripple: one outline round both hands."
+    ]
+  },
+  {
     "build": "10.32",
     "items": [
       "Small behind-the-scenes changes."
