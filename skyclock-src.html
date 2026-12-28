@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.20 · 2026-12-28';
+const BUILD = '10.21 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8710,7 +8710,7 @@ const ClockStyles = (()=>{
         Render.mark(30); },
       hour(a){ stick(a, 52, 8, 6.5, ['#ffffff','#141414'], 'round'); },
       minute(a){ stick(a, 82, 10, 4, ['#ffffff','#141414'], 'round'); },
-      second(a){ stick(a, 95, 16, 1.2, ['#7fe0ff','#0a6c96'], 'round'); },
+      second(a){ stick(a, 97.4, 16, 1.2, ['#7fe0ff','#0a6c96'], 'round'); },   // out to the fog's edge (98 with its round tip)
       cap(){ hub(3.6, ['#7fe0ff','#0a6c96']); } },
     { id:'prism', name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
       markers(){ g.save(); g.globalAlpha = 0.75; ticks(12, 88, 95, 2, '#ffffff', i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, '#ffffff', null, 'round'); g.restore(); },
