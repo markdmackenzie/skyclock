@@ -95,3 +95,5 @@ Still to do: App Store search on his phone (or reserve the name in App Store Con
 
 ## Latin play (his question, Dec 27 night; unchecked)
 caelum = sky, hora = hour, horologium = clock, solarium = sundial. Ideas: Hora Caeli ("hour of the sky"), Horologium (also a constellation), Caelora (coined: caelum + hora), Solarium.
+
+**Caelora: on his list (Dec 27 night).** He likes making up a brand name (worked at Encarta). One quick web search: no exact "Caelora" seen. Near spellings: Caelor (maker of Jira/Confluence apps), Kaelora (AI photo app), Caliora (App Store apps). App Store and trademarks not checked.
