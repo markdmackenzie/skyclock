@@ -267,6 +267,8 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **Built 10.04 (Dec 27), sandbox only:** Nixie: the seconds’ tubes and digits are the same size as the other four, keeping their pale color (Marco).
 
+- **Built 10.05 (Dec 27), sandbox only:** Nixie: the seconds are white with a dark green outline, so they look the same size as the blue-outlined digits (Marco).
+
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
 Builds are committed to a branch other than main and delivered as a sandbox link. Not publishing keeps cost down. A sandboxed page may block weather and ISS network fetches (the CSP `fetch()` limit), so it shows layout and look, not live data. When Marco needs the full behavior he asks for a publish.
