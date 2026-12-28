@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "10.37",
+"items": [
+"Koi: splashes now come with a swipe of a tail, and look more like water.",
+"Koi: four little ones have joined the pond."
+]
+},
+{
 "build": "10.36",
 "items": [
 "Koi: plenty of splashing while they feed."

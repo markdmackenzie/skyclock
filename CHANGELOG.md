@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.37**
+- Koi: splashes now come with a swipe of a tail, and look more like water.
+- Koi: four little ones have joined the pond.
+
 **10.36**
 - Koi: plenty of splashing while they feed.
 

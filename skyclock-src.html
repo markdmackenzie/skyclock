@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.36 · 2026-12-28';
+const BUILD = '10.37 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8769,36 +8769,37 @@ const ClockStyles = (()=>{
             g.beginPath(); g.arc(x, y, (2 + (f - lag)*34)*k, 0, Math.PI*2); g.stroke(); } } },
       /** 10.33: a tap on the pond sprinkles flakes (x, y in dial units); each koi has a couple of its own, so every one comes up to eat */
       feed(x, y){ const now = performance.now()/1000, r = Math.hypot(x, y), f = r > 58 ? 58/r : 1; x *= f; y *= f;
-        const who = [0, 1, 2, 3]; if(Settings.secondHand !== 'off' && !Sim.hideSec && NightDim.d < 0.99) who.push(4);
+        const who = [0, 1, 2, 3, 5, 6, 7, 8]; if(Settings.secondHand !== 'off' && !Sim.hideSec && NightDim.d < 0.99) who.push(4);
         const food = this._food || (this._food = []);
         const spin = Math.random()*Math.PI*2;
-        for(const own of [...who, ...who, ...who]){ const u = spin + who.indexOf(own)/who.length*Math.PI*2 + (Math.random() - 0.5)*0.9, d = 7 + Math.random()*9;
+        for(const own of [...who, ...who, ...who.filter(i => i < 5)]){      // (two each for the little ones, three for the rest)
+          const u = spin + who.indexOf(own)/who.length*Math.PI*2 + (Math.random() - 0.5)*0.9, d = 7 + Math.random()*9;
           food.push({ x: x + Math.cos(u)*d, y: y + Math.sin(u)*d, own, born: now, r: 0.8 + Math.random()*0.7, c: Math.random() < 0.5 ? '#d8a65a' : '#b5763a', ph: Math.random()*7 }); }
-        if(food.length > 40) food.splice(0, food.length - 40);
+        if(food.length > 60) food.splice(0, food.length - 60);
         (this._rings || (this._rings = [])).push({ x, y, t: now, s: 1 }); },
       /** where koi i swims this frame. Undisturbed it is simply its route. While feeding, its head steers and its body is a
           chain of joints drawn after it, each able to bend only so far, so it can never fold or come apart.
           up: 0 down in the water → 1 at the surface; gape: how far the mouth is open. route(d): d units back from the nose */
       swim(i, route, len, vr, now, dt){ const sims = this._sim || (this._sim = {}), N = 24; let s = sims[i];
-        const mine = (this._food || []).filter(f => f.own === i && now - f.born > [0.5, 1.1, 0.7, 1.4, 0.15][i]);
+        const mine = (this._food || []).filter(f => f.own === i && now - f.born > [0.5, 1.1, 0.7, 1.4, 0.15, 0.3, 0.9, 0.6, 1.2][i]), small = i > 4;
         if(!s){ if(!mine.length) return { path: route, up: 0, gape: 0 };
           const pts = []; for(let j = 0; j <= N; j++) pts.push(route(j*len*1.3/N));
           const a = route(1.5); s = sims[i] = { p: pts, h: Math.atan2(pts[0][1] - a[1], pts[0][0] - a[0]), sp: Math.max(5, vr), rest: 0, gulp: -9, up: 0, gape: 0, w: 0 }; }
         let [x, y] = s.p[0];
         const H = route(0), a = route(1.5), th = Math.atan2(H[1] - a[1], H[0] - a[0]), wrap = v => Math.atan2(Math.sin(v), Math.cos(v)),
-          vmax = [22, 19, 21, 18, 28][i];
+          vmax = [22, 19, 21, 18, 28, 23, 25, 22, 24][i];
         let goal, speed, near = 99;
         if(mine.length){ s.w = 0;
           let best = mine[0]; for(const f of mine){ const e = Math.hypot(f.x - x, f.y - y); if(e < near){ near = e; best = f; } }
           goal = [best.x, best.y]; speed = Math.min(vmax, 6 + near);
-          if(near < 5 && now > s.rest){ this._food.splice(this._food.indexOf(best), 1); s.rest = now + 0.9; s.gulp = now; this.splash(best.x, best.y, 16, now, 1); } }
+          if(near < 5 && now > s.rest){ this._food.splice(this._food.indexOf(best), 1); s.rest = now + 0.9; s.gulp = now; this.splash(best.x, best.y, s.h + (Math.random() - 0.5)*2.4, now, small ? 0.25 : 0.45); } }
         else { const gap = Math.hypot(H[0] - x, H[1] - y), along = (H[0] - x)*Math.cos(th) + (H[1] - y)*Math.sin(th);
           goal = route(-12); speed = Math.max(vr*0.45, Math.min(i === 4 ? vmax : 16, gap > 22 ? vmax : vr + along*0.8 + 0.3*gap));
           if(s.w || (gap < 6 && Math.abs(wrap(th - s.h)) < 0.6 && s.up < 0.08)) s.w += dt/2.5;      // on course again: melt into the route
           if(s.w >= 1){ delete sims[i]; return { path: route, up: 0, gape: 0 }; } }
         if(Math.hypot(x, y) > 72) goal = [0, 0];      // near the rim: turn back
-        const most = (near < 14 ? 4.5 : 2.8)*dt;
-        s.h += Math.max(-most, Math.min(most, wrap(Math.atan2(goal[1] - y, goal[0] - x) - s.h)));
+        const most = (near < 14 ? 4.5 : 2.8)*dt, turn = Math.max(-most, Math.min(most, wrap(Math.atan2(goal[1] - y, goal[0] - x) - s.h)));
+        s.h += turn;
         s.sp += (speed - s.sp)*Math.min(1, 2.5*dt); x += Math.cos(s.h)*s.sp*dt; y += Math.sin(s.h)*s.sp*dt;
         // up to the surface near its food, and back down afterwards; the mouth opens as it closes in, then chews
         const top = (mine.length && near < 26) || now - s.gulp < 1.3 ? 1 : 0; s.up += (top - s.up)*Math.min(1, 2.6*dt);
@@ -8809,25 +8810,31 @@ const ClockStyles = (()=>{
         for(let j = 1, dir = s.h + Math.PI; j <= N; j++){ const q = s.p[j - 1];
           dir += Math.max(-0.17, Math.min(0.17, wrap(Math.atan2(s.p[j][1] - q[1], s.p[j][0] - q[0]) - dir)));
           s.p[j] = fence(q[0] + Math.cos(dir)*ds, q[1] + Math.sin(dir)*ds, 85); }      // the tail slides along the rim, fins inside it
-        if(s.up > 0.45 && (mine.length || chew < 1.3)){
-          if(Math.random() < dt*7){ const q = s.p[N - 5 + Math.floor(Math.random()*6)]; this.splash(q[0], q[1], 7, now, 0.8); }      // the tail
-          if(Math.random() < dt*4){ const q = s.p[3 + Math.floor(Math.random()*8)]; this.splash(q[0], q[1], 4, now, 0.55); } }      // the flanks
+        // a sudden movement — a sharp turn, or now and then a swipe of the tail — throws water, once, where the tail is
+        const sharp = dt > 0 && Math.abs(turn)/dt > 2.6, onset = sharp && !s.sharp; s.sharp = sharp;
+        if(s.up > 0.55 && (mine.length || chew < 1.2) && now > (s.cool || 0) && (small || now - (this._last_splash || 0) > 0.28) && (onset || now > (s.next || 0))){
+          const side = turn > 0 ? -1 : turn < 0 ? 1 : Math.random() < 0.5 ? 1 : -1, q = s.p[N - 2], r = s.p[N - 5];
+          s.flick = now; s.side = side; s.cool = now + 0.9; s.next = now + 1.2 + Math.random()*1.8; if(!small) this._last_splash = now;
+          this.splash(q[0], q[1], Math.atan2(q[1] - r[1], q[0] - r[0]) + side*Math.PI/2, now + 0.1, small ? 0.4 : 0.75 + Math.random()*0.35); }      // (a little one only spatters)
         const chain = s.p, e = s.w*s.w*(3 - 2*s.w);
         return { up: s.up, gape: s.gape, path: d => { const u = d/ds, j = Math.max(0, Math.min(N - 1, Math.floor(u))), f = u - j, m = chain[j], n = chain[j + 1];
           let px = m[0] + (n[0] - m[0])*f, py = m[1] + (n[1] - m[1])*f;
+          const f2 = now - (s.flick === undefined ? -9 : s.flick);
+          if(f2 < 0.45){ const L2 = Math.hypot(n[0] - m[0], n[1] - m[1]) || 1, sw = s.side*7*(len/44)*Math.sin(Math.PI*2*f2/0.45)*Math.pow(Math.min(1, u/N), 2.2);
+            px -= (n[1] - m[1])/L2*sw; py += (n[0] - m[0])/L2*sw; }
           if(e){ const r = route(d); px += (r[0] - px)*e; py += (r[1] - py)*e; }
           return [px, py]; } }; },
-      /** water thrown up at a point: drops that fly out (and, rising toward us, swell), crests of broken water, a ring */
-      splash(x, y, n, now, power){ const list = this._splash || (this._splash = []);
-        for(let i = 0; i < n; i++){ const u = Math.random()*Math.PI*2, v = (10 + Math.random()*38)*power;      // flung well out, so it reads as spray
-          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: now, life: 0.3 + Math.random()*0.45, r: 0.35 + Math.random()*0.85*power }); }
-        const out = Math.hypot(x, y);      // near the edge, some of it flies clean over the rim
-        if(out > 38) for(let i = 0; i < n/4; i++){ const u = Math.atan2(y, x) + (Math.random() - 0.5)*1.1, life = 0.55 + Math.random()*0.35,
-            v = (97 - out + 3 + Math.random()*20)/life;
-          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: now, life, r: 0.5 + Math.random()*0.8*power }); }
-        for(let i = 0; i < 3; i++) list.push({ x, y, crest: Math.random()*Math.PI*2, t: now, life: 0.35 + Math.random()*0.3, r: (2 + Math.random()*4)*power, len: 0.7 + Math.random()*1.3 });
-        if(list.length > 420) list.splice(0, list.length - 420);
-        (this._rings || (this._rings = [])).push({ x: x + (Math.random() - 0.5)*3, y: y + (Math.random() - 0.5)*3, t: now, s: 0.35 + 0.45*power }); },
+      /** one splash: water thrown from a point toward dir — a ragged sheet that fans out and breaks up, and slender drops
+          that outrun it (near the edge a few clear the rim). at: when it happens */
+      splash(x, y, dir, at, power){ const list = this._splash || (this._splash = []), rnd = Math.random;
+        if(power > 0.6){ list.push({ x, y, dir, wash: true, t: at, life: 0.5, r: (8 + rnd()*4)*power });      // the churned patch
+          for(let i = 0, m = 7 + Math.floor(rnd()*4); i < m; i++){ const u = dir + ((i + rnd())/m - 0.5)*2.1;      // ropes of water flung out
+            list.push({ x, y, u, far: (9 + rnd()*15)*power, bend: (rnd() - 0.5)*7, t: at + rnd()*0.05, life: 0.34 + rnd()*0.24, r: 0.45 + rnd()*0.8 }); } }
+        const n = Math.round((9 + rnd()*7)*power), out = Math.hypot(x, y);
+        for(let i = 0; i < n; i++){ const u = dir + (rnd() - 0.5)*1.5, v = (16 + rnd()*34)*power;
+          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: at + rnd()*0.07, life: 0.26 + rnd()*0.3, r: 0.22 + rnd()*0.5 }); }
+        if(out > 42 && power > 0.6) for(let i = 0; i < 3; i++){ const u = Math.atan2(y, x) + (rnd() - 0.5)*0.8, life = 0.55 + rnd()*0.3, v = (97 - out + 2 + rnd()*15)/life;
+          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: at, life, r: 0.35 + rnd()*0.45 }); } },
       /** the flakes on the water, and the little rings where they land or are taken */
       flakes(now){ this._food = (this._food || []).filter(f => now - f.born < 14);
         for(const f of this._food){ const age = now - f.born, land = Math.min(1, age/0.25), r = f.r*(1.9 - 0.9*land)*k,
@@ -8837,19 +8844,36 @@ const ClockStyles = (()=>{
         g.save(); g.beginPath(); g.arc(cx, cy, 96.5*k, 0, Math.PI*2); g.clip(); g.lineCap = 'round';
         for(const o of this._rings){ const q = (now - o.t)/1.4; g.strokeStyle = col('#e4f6fc', 0.42*(1 - q)); g.lineWidth = 0.7*k;
           g.beginPath(); g.arc(cx + o.x*k, cy + o.y*k, (1 + 17*q*o.s)*k, 0, Math.PI*2); g.stroke(); }
-        g.restore(); g.save(); g.lineCap = 'round';
+        g.restore(); g.save(); g.lineJoin = 'round';
         this._splash = (this._splash || []).filter(d => now - d.t < d.life);
-        for(const d of this._splash){ const age = now - d.t, q = age/d.life;
-          if(d.crest !== undefined){ if(Math.hypot(d.x, d.y) > 88) continue; g.strokeStyle = col('#f4fcff', 0.75*(1 - q)); g.lineWidth = (1.5 - q)*k;
-            g.beginPath(); g.arc(cx + d.x*k, cy + d.y*k, d.r*(1 + 1.6*q)*k, d.crest, d.crest + d.len); g.stroke(); continue; }
-          const x = d.x + d.vx*age, y = d.y + d.vy*age, high = Math.sin(Math.PI*q), r = d.r*(1 + 0.9*high), fade = 1 - q*q;
-          g.strokeStyle = col('#e4f6fc', 0.45*fade); g.lineWidth = r*0.9*k; g.beginPath(); g.moveTo(cx + (x - d.vx*0.07)*k, cy + (y - d.vy*0.07)*k); g.lineTo(cx + x*k, cy + y*k); g.stroke();
-          g.fillStyle = col('#ffffff', 0.92*fade); g.beginPath(); g.arc(cx + x*k, cy + y*k, r*k, 0, Math.PI*2); g.fill(); }
+        const WET = '#d3edf4';
+        for(const d of this._splash){ const age = now - d.t; if(age < 0) continue; const q = age/d.life;
+          if(d.wash){ g.save(); g.translate(cx + (d.x + Math.cos(d.dir)*d.r*0.5*q)*k, cy + (d.y + Math.sin(d.dir)*d.r*0.5*q)*k); g.rotate(d.dir);
+              const R = d.r*(0.55 + 0.75*Math.sqrt(q))*k; g.scale(1, 0.72);
+              const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, col(WET, 0.55*(1 - q))); gr.addColorStop(0.6, col(WET, 0.24*(1 - q))); gr.addColorStop(1, col(WET, 0));
+              g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, Math.PI*2); g.fill(); g.restore(); continue; }
+          if(d.far){ const ease = v => 1 - (1 - v)*(1 - v), head = 2 + d.far*ease(q), tail = 2 + d.far*ease(Math.max(0, q - 0.45)/0.55)*0.92,
+              c = Math.cos(d.u), n = Math.sin(d.u), M = 7, wide = d.r*(1 - 0.45*q), L = [], Rr = [];
+            for(let i = 0; i <= M; i++){ const f = i/M, r = tail + (head - tail)*f, z = r/d.far, side = d.bend*z*z, x = d.x + c*r - n*side, y = d.y + n*r + c*side,
+                w = wide*(0.12 + 0.88*f*f);
+              L.push([cx + (x - n*w)*k, cy + (y + c*w)*k]); Rr.push([cx + (x + n*w)*k, cy + (y - c*w)*k]); }
+            g.fillStyle = col(WET, 0.8*(1 - q*q)); g.beginPath(); g.moveTo(...L[0]); for(let i = 1; i <= M; i++) g.lineTo(...L[i]);
+            const tipx = (L[M][0] + Rr[M][0])/2 + c*wide*1.6*k, tipy = (L[M][1] + Rr[M][1])/2 + n*wide*1.6*k;
+            g.quadraticCurveTo(tipx, tipy, ...Rr[M]); for(let i = M - 1; i >= 0; i--) g.lineTo(...Rr[i]); g.closePath(); g.fill();
+            g.strokeStyle = col('#ffffff', 0.6*(1 - q)); g.lineWidth = 0.3*k; g.beginPath(); g.moveTo(...L[M - 3]); for(let i = M - 2; i <= M; i++) g.lineTo(...L[i]); g.stroke();      // a glint
+            continue; }
+          // a drop in flight: a slim sliver, round end leading, drawn out behind by its speed
+          const x = d.x + d.vx*age, y = d.y + d.vy*age, v = Math.hypot(d.vx, d.vy) || 1, ux = d.vx/v, uy = d.vy/v,
+            w = d.r*(1 + 0.5*Math.sin(Math.PI*q)), len = Math.min(5.5, v*0.085)*(1 - 0.5*q) + w;
+          g.fillStyle = col(WET, 0.88*(1 - q*q)); g.beginPath();
+          g.moveTo(cx + (x - ux*len)*k, cy + (y - uy*len)*k);
+          g.quadraticCurveTo(cx + (x - uy*w)*k, cy + (y + ux*w)*k, cx + (x + ux*w*0.7)*k, cy + (y + uy*w*0.7)*k);
+          g.quadraticCurveTo(cx + (x + uy*w)*k, cy + (y - ux*w)*k, cx + (x - ux*len)*k, cy + (y - uy*len)*k); g.fill(); }
         g.restore(); },
       markers(){ const t = performance.now()/1000, R = 98*k;
         const live = g === ctx, dt = Math.min(0.1, t - (this._last || t)); if(live){ if(t - (this._last || t) > 1.5){ this._food = []; this._sim = {}; this._rings = []; this._splash = []; } this._last = t; }
         g.fillStyle = col('#12485a', 0.36); g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.fill();      // flat water out to the line: a pond, not a ball
-        // the others: smaller, fainter and slow, each on its own wandering loop
+        // the others: fainter and slow, each on its own wandering loop
         const WH = '#e6e0d4', RED = '#c4562f', BLK = '#2a2c30', GOLD = '#cfa45a';
         // (each on its own long oval: straight runs with a turn at each end. They share a sheet, so an upper koi hides a lower one)
         const px = Math.min(760, Math.ceil(2*R*(L.dpr || 1))), sc = px/(2*R);
@@ -8860,7 +8884,12 @@ const ClockStyles = (()=>{
         [ [ -8,  24, 84, 19,  0.25,  3.0, 46, 0.46, WH,   '#d8d4cc', [[0.3, 0.2, 1.5, 0.9, RED], [0.62, -0.3, 1.2, 0.8, RED]]],
           [-18,  -6, 80, 18,  1.75, -2.2, 38, 0.38, GOLD, '#d9bc84', [[0.4, 0, 2.4, 0.5, '#e2bd74']]],
           [  6, -22, 88, 20, -0.2,   2.4, 52, 0.33, WH,   '#d8d4cc', [[0.18, -0.4, 0.9, 0.8, BLK], [0.45, 0.3, 1.4, 0.9, RED], [0.7, -0.2, 0.9, 0.7, BLK]]],
-          [ 20,   4, 76, 18,  1.2,  -2.7, 34, 0.42, '#4a5258', '#7d878c', [[0.35, 0.1, 1.6, 0.6, '#6d5a4c']]] ].forEach(([ox, oy, run, rr, tilt, v, len, a, base, fin, spots], n) => {
+          [ 20,   4, 76, 18,  1.2,  -2.7, 34, 0.42, '#4a5258', '#7d878c', [[0.35, 0.1, 1.6, 0.6, '#6d5a4c']]],
+          // and four little ones, quicker about it, in tighter rounds
+          [-36, -30, 22, 12,  0.6,   5.0, 14, 0.56, GOLD,      '#d9bc84', [[0.4, 0, 2.2, 0.6, '#e2bd74']]],
+          [ 38, -22, 18, 14, -0.9,  -4.4, 12, 0.52, WH,        '#d8d4cc', [[0.25, 0.2, 1.5, 0.9, RED]]],
+          [-30,  40, 26, 11, -0.25,  4.6, 13, 0.52, '#d9772f', '#e0a06a', [[0.45, 0, 1.6, 0.7, '#e8e2d6']]],
+          [ 30,  38, 16, 13,  1.1,  -5.2, 12, 0.5,  WH,        '#d8d4cc', [[0.3, -0.2, 1.3, 0.8, BLK], [0.6, 0.3, 1.2, 0.7, RED]]] ].forEach(([ox, oy, run, rr, tilt, v, len, a, base, fin, spots], n) => {
           const turn = Math.PI*rr, lap = 2*(run + turn), ct = Math.cos(tilt), st = Math.sin(tilt), dir = Math.sign(v);
           const oval = u => { u = ((u % lap) + lap) % lap; let x, y;
             if(u < run){ x = u - run/2; y = -rr; }
@@ -8869,8 +8898,8 @@ const ClockStyles = (()=>{
             else { const w = (u - 2*run - turn)/rr + Math.PI/2; x = -run/2 + Math.cos(w)*rr; y = Math.sin(w)*rr; }
             return [ox + x*ct - y*st, oy + x*st + y*ct]; };
           const at = t*v + n*lap*0.29;
-          const route = d => oval(at - dir*d), m = live ? this.swim(n, route, len, Math.abs(v), t, dt) : { path: route, up: 0, gape: 0 };
-          school.push([m.up, m.path, { len: len*(1 + 0.24*m.up), a: a + (0.96 - a)*m.up, base, fin, spots, gape: m.gape, beat: 1.7, ph: n*1.9, sway: 0.045, cut: true }]); });
+          const route = d => oval(at - dir*d), m = live ? this.swim(n < 4 ? n : n + 1, route, len, Math.abs(v), t, dt) : { path: route, up: 0, gape: 0 };      // (4 is the second's koi)
+          school.push([m.up*(len < 20 ? 1.5 : 1), m.path, { len: len*(1 + 0.24*m.up), a: a + (0.96 - a)*m.up, base, fin, spots, gape: m.gape, beat: len < 20 ? 4 : 1.7, ph: n*1.9, sway: len < 20 ? 0.07 : 0.045, cut: true }]); });
         school.sort((p1, p2) => p1[0] - p2[0]).forEach(f => this.fish(f[1], f[2]));
         g = main; const pond = () => { g.save(); g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.clip(); };
         pond(); g.drawImage(sheet, cx - R, cy - R, 2*R, 2*R); g.restore();
