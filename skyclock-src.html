@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.38 · 2026-12-28';
+const BUILD = '10.39 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -1699,6 +1699,7 @@ const CITIES = [
   ['Los Angeles','US',34.05,-118.24,'America/Los_Angeles'],
   ['Seattle','US',47.61,-122.33,'America/Los_Angeles'],
   ['San Rafael','US',37.97,-122.53,'America/Los_Angeles'],
+  ['Port Ludlow','US',47.925,-122.683,'America/Los_Angeles'],
   ['San Francisco','US',37.77,-122.42,'America/Los_Angeles'],
   ['Venice Beach','US',33.985,-118.4695,'America/Los_Angeles'],
   ['Studio City','US',34.1395,-118.3871,'America/Los_Angeles'],

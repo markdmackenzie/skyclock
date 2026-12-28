@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.39",
+"items": [
+"Port Ludlow, Washington, added to the built-in cities."
+]
+},
+{
 "build": "10.38",
 "items": [
 "Koi: much more rippling on the water as they feed, livelier splashes, two fewer fish, and a lighter load when left on as a display."

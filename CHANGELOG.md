@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.39**
+- Port Ludlow, Washington, added to the built-in cities.
+
 **10.38**
 - Koi: much more rippling on the water as they feed, livelier splashes, two fewer fish, and a lighter load when left on as a display.
 
