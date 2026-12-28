@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.30 · 2026-12-28';
+const BUILD = '10.31 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8801,7 +8801,7 @@ const ClockStyles = (()=>{
         for(const [a, len, tail, w] of this._h || []){ const t = ang(a), c = Math.cos(t), n = Math.sin(t), r = w*k/2, u = t + Math.PI/2,
             x0 = cx - c*tail*k, y0 = cy - n*tail*k, x1 = cx + c*len*k, y1 = cy + n*len*k;
           g.moveTo(x0 + Math.cos(u)*r, y0 + Math.sin(u)*r); g.arc(x0, y0, r, u, u + Math.PI); g.arc(x1, y1, r, u + Math.PI, u + 2*Math.PI); g.closePath(); }
-        g.strokeStyle = col('#ffffff', 0.34); g.lineWidth = 1.1*k; g.lineJoin = 'round'; g.stroke(); g.fillStyle = col('#16346a'); g.fill();   // dark blue; the edge as fine as the pond's rim (half of 1.1 shows)
+        g.strokeStyle = col('#ffffff', 0.34); g.lineWidth = 1.1*k; g.lineJoin = 'round'; g.stroke(); g.fillStyle = col(['#1f7482', '#14586a']); g.fill();   // the water's deep aquamarine, a step lighter at night; the edge as fine as the pond's rim (half of 1.1 shows)
         this._h = []; hub(2.6, '#ffffff'); } },
     { id:'mist', name:'Mist', note:'The second hand wipes the fogged glass clear', noDial:true,
       // the fog is thickest just ahead of the second hand and gone just behind it, so it returns over the minute
