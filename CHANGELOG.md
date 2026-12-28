@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.34**
+- Koi: the fish rise to the surface and open their mouths to eat, and no longer come apart on the way back.
+
 **10.33**
 - Koi: tap the pond to feed the fish.
 - Ripple: one outline round both hands.
