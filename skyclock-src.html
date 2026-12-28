@@ -1352,7 +1352,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.99 · 2026-12-27';
+const BUILD = '10.00 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9144,7 +9144,7 @@ const NumWheel = (()=>{
       its.forEach((d, j) => { const k = base + j, off = k - W.pos, a = o.flat ? 1 : Math.max(0, 1 - Math.abs(off)/((WN + 1)/2)), c = Math.abs(off) < 0.5;
         d.textContent = loop || (k >= 0 && k < n) ? String(W.items[mod(k, n)]) : '';
         d.style.transform = `translateY(calc(${MID + off*WI - WI/2}px - ${NUDGE}em)) scale(${o.flat ? 1 : 1 - Math.min(1, Math.abs(off))*0.12})`;
-        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c ? (o.flat ? '#111' : '#ffc93c') : '#fff'; if(o.flat) d.style.fontWeight = c ? '400' : ''; }); }
+        d.style.height = d.style.lineHeight = WI + 'px'; d.style.opacity = a.toFixed(3); d.style.color = c && !o.flat ? '#ffc93c' : '#fff'; if(o.flat) d.style.fontWeight = c ? '400' : ''; }); }
     function apply(){ const v = W.items[mod(Math.round(W.pos), W.items.length)]; if(v !== W.last){ W.last = v; Haptic.tick(); o.onChange(v); } }
     function settle(to, ms){ to = clampP(to); cancelAnimationFrame(W.anim); const from = W.pos, t0 = performance.now(), dur = ms || Math.min(700, 180 + Math.abs(to - from)*55);
       W.busy = true;
@@ -12257,7 +12257,7 @@ const AlarmPage = (()=>{
     PopWheel.open(btn, labels, wLabel(what, cur), s => {            // the value under the band becomes the time
       const v = items[labels.indexOf(s)], h = Math.floor(T/60) % 24, m = T % 60;
       const nt = what === 'h' ? (TimeFmt.h24 ? v*60 + m : ((v % 12) + (h >= 12 ? 12 : 0))*60 + m) : h*60 + v;   // 12-hour: AM/PM stays put
-      if(nt !== T){ T = nt; digital(); btn.classList.add('wOpen'); paint(); } }, { onClose: ()=> { W = null; } });
+      if(nt !== T){ T = nt; digital(); paint(); } }, { menu: true, onClose: ()=> { W = null; } });   // 10.00: the same pop-up menu as the time-lapse number and units
   }
   function wClose(){ if(W) PopWheel.close(); W = null; }
   $('apH').addEventListener('pointerup', e => { e.preventDefault(); e.stopPropagation(); wOpen('h'); });
@@ -15448,7 +15448,7 @@ const makeTestBar = ()=>{
   document.body.append(imCap, imCtl);
   let lapseHome = null;
   function imWake(){ if(!imm) return; document.body.classList.remove('imm-idle'); clearTimeout(idleTO);
-    idleTO = setTimeout(()=>{ if(document.querySelector('.spMenu') || imCtl.querySelector('.wOpen') || imCtl.matches(':active')) return imWake();
+    idleTO = setTimeout(()=>{ if(document.querySelector('.spMenu') || imCtl.querySelector('.wOpen') || document.querySelector('.pWheel.pMenu') || imCtl.matches(':active')) return imWake();
       document.body.classList.add('imm-idle'); }, 3000); }
   function imCaption(){ if(!imm) return; const loc = Location.get(), place = loc.name || '';
     const date = new Intl.DateTimeFormat('en-US', { timeZone: loc.tz, month:'short', day:'2-digit', year:'numeric' }).format(sim ? nowMs() : Date.now());

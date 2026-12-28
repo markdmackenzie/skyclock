@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.00**
+- Tapping the hour or minute when setting a time now opens the same style of menu as the time-lapse controls.
+- Fixed: the chosen number in these menus was nearly invisible inside its new gold outline.
+
 **9.99**
 - The Time format setting no longer changes height or shifts when you pick System.
 
