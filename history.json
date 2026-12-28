@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.16",
+"items": [
+"Five new clock styles: Cast (shadows that fall away from the sun or moon), Fireflies, Mist (the second hand wipes the fog), Prism and Ripple."
+]
+},
+{
 "build": "10.15",
 "items": [
 "The faint corner stars now turn with the rest of the sky.",

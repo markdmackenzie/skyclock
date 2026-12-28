@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.16**
+- Five new clock styles: Cast (shadows that fall away from the sun or moon), Fireflies, Mist (the second hand wipes the fog), Prism and Ripple.
+
 **10.15**
 - The faint corner stars now turn with the rest of the sky.
 - First run: the default answer to the once-a-day question is a filled gold button again, like the other first-run screens.
