@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.36**
+- Koi: plenty of splashing while they feed.
+
 **10.35**
 - Koi: feeding fish stay inside the pond.
 

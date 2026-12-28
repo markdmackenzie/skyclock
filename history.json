@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.36",
+"items": [
+"Koi: plenty of splashing while they feed."
+]
+},
+{
 "build": "10.35",
 "items": [
 "Koi: feeding fish stay inside the pond."
