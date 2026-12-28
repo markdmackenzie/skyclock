@@ -2,7 +2,16 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-28
+
+**10.15**
+- The faint corner stars now turn with the rest of the sky.
+- First run: the default answer to the once-a-day question is a filled gold button again, like the other first-run screens.
+
 ## 2026-12-27
+
+**10.14**
+- A sprinkling of very faint stars fills the upper corners of the night sky, where the wide view leaves no room for real ones.
 
 **10.13**
 - The Escape key now closes dialogs, menus and full-screen views, the same as Cancel, X or Show clock. A ringing alarm and the missed-alarm notice ignore it.

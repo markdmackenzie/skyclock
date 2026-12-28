@@ -1188,7 +1188,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 #firstLoc button,#firstDone button{width:100%;margin-top:10px}
 #firstDaily #flGo,#firstLoc #flGo,#firstDone #dnGo{border:0;background:#ffc93c;color:#111;font-weight:500}
 /* 9.97 (TODO 102): a picked value, tab or switch that is on is a 2px gold outline, no fill; solid gold is for the action buttons only */
-.seg button.on,#spSize button.on,#spSec button.on,#alarmPage .rpDays button.on,#alarmPage .rpOpt.on,#alarmPage #acGrid button.on,#alarmPage .rpCal .rcGrid button.on,.tbUI .tcGrid button.on,.tbUI .tcMonths button.on,.tbUI .tcCol button.on,.tbUI .tcMY button.on,.spMenu button.on,.pWheel.pMenu .wBand,#firstDaily #fdOpts button.on,#panelTabs button.on,#alarmPage #apTabs button.on,#alarmPage .rpTabs button.on,#ipTabs button.on{background:transparent !important;color:#fff !important;border-color:transparent !important;box-shadow:inset 0 0 0 2px #ffc93c !important}
+.seg button.on,#spSize button.on,#spSec button.on,#alarmPage .rpDays button.on,#alarmPage .rpOpt.on,#alarmPage #acGrid button.on,#alarmPage .rpCal .rcGrid button.on,.tbUI .tcGrid button.on,.tbUI .tcMonths button.on,.tbUI .tcCol button.on,.tbUI .tcMY button.on,.spMenu button.on,.pWheel.pMenu .wBand,#panelTabs button.on,#alarmPage #apTabs button.on,#alarmPage .rpTabs button.on,#ipTabs button.on{background:transparent !important;color:#fff !important;border-color:transparent !important;box-shadow:inset 0 0 0 2px #ffc93c !important}
 .apSw input:checked + span{background:transparent !important;box-shadow:inset 0 0 0 2px #ffc93c !important}
 .radio.on .dot{border:2px solid #ffc93c}
 .radio.on .dot::after{background:#fff;left:2.5px;top:2.5px}
@@ -1376,7 +1376,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.13 · 2026-12-27';
+const BUILD = '10.15 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3668,6 +3668,53 @@ const STAR_FACTS = {
   'Pollux':[34, 9], 'Fomalhaut':[25, 1.8], 'Mimosa':[280, 8.4], 'Deneb':[1400, 200], 'Acrux':[320, 7.8],
   'Regulus':[79, 3.8], 'Adhara':[410, 14]
 };
+/* 10.14 (Marco): CORNER DUST. skyXY pulls x toward the centre with height (√cos alt), so near the top even a star
+   straight behind (180°) lands short of the screen's sides: no real point of the sky reaches the upper corners. They
+   get a few faint made-up dots, only there (thinning out over the edge of the real sky, so no border shows), fainter
+   and smaller than the faintest real star, never named, tappable or twinkling. The one exception to the clean view's
+   "only what is really in the sky". 10.15 (Marco): they TURN WITH THE SKY — when the view swings round (new place,
+   tropics at dusk) and as the hours pass — at the same sideways rate as a real star at that height; still ones looked
+   broken. The pattern repeats every screen width, and each dot fades in and out at the inner edge of its corner. */
+const CornerDust = (()=>{
+  let seed = 0x5eed1e55;
+  const rnd = ()=>{ seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; };
+  const POOL = Array.from({ length: 3000 }, ()=> [rnd(), rnd(), rnd(), rnd(), rnd()]);   // x, y, keep, size, strength
+  let key = '', list = [], turn = 0, lastFace = null, lastNow = 0;
+  /* degrees the dust has turned: against the view's swing, plus the hours (left→right facing south, the reverse north) */
+  function step(st){
+    if(lastFace != null)
+      turn += -wrap180(st.face - lastFace) - Math.cos(st.face*DEG)*(st.now - lastNow)/86164090*360;
+    lastFace = st.face; lastNow = +st.now;
+  }
+  function build(){
+    const w = L.w, hy = L.horizonY, k = `${w}|${hy}|${altToPx(45, hy).toFixed(1)}|${Proj.fov()}`;
+    if(k === key) return list;
+    key = k; list = [];
+    const up = []; for(let a = 0; a <= 90; a++) up.push(altToPx(a, hy));              // height above the horizon, per degree
+    const n = Math.min(POOL.length, Math.round(w*hy/1100)), soft = w*0.06;            // about the real stars' spacing
+    for(let i = 0; i < n; i++){
+      const [u, v, q, size, str] = POOL[i], x = u*w, y = v*hy, h = hy - y;
+      let a = 0; while(a < 89 && up[a + 1] < h) a++;
+      const alt = a + clamp01((h - up[a])/Math.max(0.01, up[a + 1] - up[a]));
+      const squeeze = Math.sqrt(Math.max(0, Math.cos(alt*DEG)));
+      const edge = 180/Proj.fov()*w*squeeze;                                          // as far out as any real star can be
+      // px per degree of turn, as skyXY has it (not quite still right at the top)
+      list.push({ x, y, q, edge, rate: Math.max(0.35, squeeze)*w/Proj.fov(), r: 0.4 + 0.14*size, a: 0.34 + 0.24*str });
+    }
+    return list;
+  }
+  return { draw(st, dark, sc, occ){
+    step(st);
+    const w = L.w, soft = w*0.06;
+    for(const d of build()){
+      const x = ((d.x + turn*d.rate) % w + w) % w;
+      const seen = clamp01((clamp01((Math.abs(x - w/2) - d.edge + soft)/(soft*1.5)) - d.q)*6);
+      if(!seen || (occ.length && hiddenBy(occ, x, d.y))) continue;
+      ctx.fillStyle = `rgba(184,200,222,${seen*d.a*clamp01(dark*1.5 - 0.5)})`;         // out after the brighter stars
+      ctx.beginPath(); ctx.arc(x, d.y, d.r*sc, 0, Math.PI*2); ctx.fill();
+    } } };
+})();
 function drawStars(st, mode){                                // 5.83: mode 'still' | 'twinkle' (low stars) | all
   const dark = Sim.showAll ? 1 : skyDarkness(st.sun.alt);
   if(dark <= 0) return;
@@ -3675,6 +3722,7 @@ function drawStars(st, mode){                                // 5.83: mode 'stil
   const tw = Date.now()/1000;                                // twinkle runs on real time
   ctx.save(); clipAboveHorizon();
   const occ = occluders(st);                                  // 5.90: stars behind the Moon, Venus or Mercury are hidden
+  if(mode !== 'twinkle') CornerDust.draw(st, dark, sc, occ);
   st.sky.stars.forEach((s, i) => {
     if(s.mag > limit + 0.5) return;
     const p = apparentXY(s.alt, s.az, st);
