@@ -253,9 +253,9 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **Built 9.97 and published (Dec 27), closes TODO 102:** picked values, tabs and on switches show a 2px gold outline with no fill and white text, in place of gold fills; action buttons (Done, OK, Save) stay solid gold. Marco chose this over an 80%-strength fill and a gold-knob switch. Radio buttons keep a white center dot.
 
-- **Built 9.98 (Dec 27), sandbox only:** two- and three-way settings have rounded corners inside their frame, so the gold outline is no longer cut off at the ends (Marco screenshot).
+- **Built 9.98 and published (Dec 27):** two- and three-way settings have rounded corners inside their frame, so the gold outline is no longer cut off at the ends (Marco screenshot).
 
-- **Built 9.99 (Dec 27), sandbox only:** the Time format row keeps room for its second line whether or not it shows, so its height and the label don’t move (Marco).
+- **Built 9.99 and published (Dec 27):** the Time format row keeps room for its second line whether or not it shows, so its height and the label don’t move (Marco).
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
