@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.25 · 2026-12-28';
+const BUILD = '10.26 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8671,9 +8671,11 @@ const ClockStyles = (()=>{
       second(a){ this.cast1(a, 86, 16, 1.2); this.bar(a, 86, 16, 1.2, col('#ff5a36')); },
       cap(){ hub(3.6, '#ff5a36'); } },
     { id:'ripple', name:'Ripple', note:'The second hand leaves rings on still water',
-      markers(){ ticks(12, 88, 95, 2, ['#ffffff','#141414'], i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, ['#ffffff','#141414'], null, 'round'); },
-      hour(a){ stick(a, 52, 8, 6.5, ['#e8f4ff','#14202c'], 'round'); },
-      minute(a){ stick(a, 82, 10, 4, ['#e8f4ff','#14202c'], 'round'); },
+      // 10.26: hands and marks in a light silvery blue; by day a soft deeper edge holds them against a pale sky
+      soft(a, len, tail, w){ stick(a, len, tail, w + 1.4, ['#bccde2','#44658c'], 'round'); stick(a, len, tail, w, ['#bccde2','#dbe8f7'], 'round'); },
+      markers(){ const A0 = A; A = A0*0.8; ticks(12, 88, 95, 2, ['#bccde2','#dbe8f7'], i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.2, ['#bccde2','#dbe8f7'], null, 'round'); A = A0; },
+      hour(a){ this.soft(a, 52, 8, 5.8); },
+      minute(a){ this.soft(a, 82, 10, 3.4); },
       // no second hand: the ripples mark the seconds, a soft ring each second and a longer-lasting one every fifth
       second(a){ const c = ['#bfe1ff','#12507a'], w = State.wall, R = 70, tick = Settings.secondHand === 'tick';
         const now = tick ? Math.floor(w.s) + (Date.now() % 1000)/1000 : w.s;
@@ -8685,7 +8687,77 @@ const ClockStyles = (()=>{
         for(let i = 0; i < 3; i++) ring(n - i, now - n + i, 2.5, 3, 11, 0.45);
         for(let m = n - n % 5, i = 0; i < 4; i++, m -= 5) ring(m, now - m, 18, 4, 26, 0.45);
         Render.mark(30); },
-      cap(){ hub(2.4, ['#e8f4ff','#14202c']); } },
+      cap(){ hub(2.4, ['#dbe8f7','#eef5fc']); } },
+    { id:'koi', hidden:true, name:'Koi', note:'One koi swims the seconds; others drift below', noDial:true,
+      /** one koi seen from above. path(d): the point d units back from its nose along its course */
+      fish(path, o){ const N = 22, L0 = o.len, W = o.len*0.135, t = performance.now()/1000, pts = [];
+        for(let i = 0; i <= N; i++){ const q = i/N, d = q*L0*1.3, a = path(Math.max(0, d - 0.6)), b = path(d + 0.6), c = path(d);
+          let nx = a[1] - b[1], ny = b[0] - a[0]; const n = Math.hypot(nx, ny) || 1; nx /= n; ny /= n;
+          const sway = Math.sin(t*o.beat - q*4.6 + o.ph)*L0*0.075*Math.pow(q, 1.5);      // the body's wave grows toward the tail
+          pts.push({ x: cx + (c[0] + nx*sway)*k, y: cy + (c[1] + ny*sway)*k, nx, ny, tx: -ny, ty: nx }); }     // (t points forward, toward the nose)
+        const at = q => pts[Math.round(Math.max(0, Math.min(1, q/1.3))*N)];
+        const half = q => W*k*(q < 0.26 ? 0.42 + 0.58*Math.sin(Math.PI/2*q/0.26) : Math.max(0.16, 1 - 0.84*Math.pow((q - 0.26)/0.66, 1.25)));
+        const off = (p, side, along = 0) => [p.x + p.nx*side + p.tx*along, p.y + p.ny*side + p.ty*along];
+        const body = () => { const n1 = Math.round(0.9/1.3*N), p0 = pts[0]; g.beginPath(); g.moveTo(...off(p0, half(0)));
+          for(let i = 1; i <= n1; i++) g.lineTo(...off(pts[i], half(i/N*1.3)));
+          for(let i = n1; i >= 0; i--) g.lineTo(...off(pts[i], -half(i/N*1.3)));
+          g.quadraticCurveTo(...off(p0, 0, half(0)*1.1), ...off(p0, half(0))); g.closePath(); };      // a blunt, rounded nose
+        // fins first: thin and see-through
+        const fin = col(o.fin, 0.42*o.a), ray = col('#ffffff', 0.22*o.a), flap = Math.sin(t*o.beat*0.8 + o.ph)*0.25;
+        for(const side of [-1, 1]) for(const [q, sz, spread] of [[0.24, 1, 1 + flap*side], [0.56, 0.55, 0.8 - flap*side*0.5]]){
+          const p = at(q), h = half(q)*0.8, r = W*k*sz, root = off(p, side*h, 0), tip = off(p, side*(h + r*1.25*spread), -r*1.5), back = off(p, side*h*0.7, -r*1.1);
+          g.fillStyle = fin; g.beginPath(); g.moveTo(...root); g.quadraticCurveTo(...off(p, side*(h + r*1.35*spread), -r*0.1), ...tip);
+          g.quadraticCurveTo(...off(p, side*(h + r*0.35), -r*1.6), ...back); g.closePath(); g.fill();
+          g.strokeStyle = ray; g.lineWidth = 0.3*k; g.beginPath(); g.moveTo(...root); g.lineTo(...tip); g.stroke(); }
+        { const a = at(0.86), b = at(1.04), c = at(1.3), h = half(0.86), r = W*k;
+          g.fillStyle = col(o.fin, 0.5*o.a); g.beginPath(); g.moveTo(...off(a, h));
+          g.quadraticCurveTo(...off(b, r*0.55), ...off(c, r*1.05, 0)); g.quadraticCurveTo(...off(b, r*0.2, 0), ...off(b, 0, -r*0.25));
+          g.quadraticCurveTo(...off(b, -r*0.2, 0), ...off(c, -r*1.05, 0)); g.quadraticCurveTo(...off(b, -r*0.55), ...off(a, -h)); g.closePath(); g.fill();
+          g.strokeStyle = ray; g.lineWidth = 0.3*k; g.beginPath(); for(const f of [-0.75, -0.4, 0.4, 0.75]){ g.moveTo(a.x, a.y); g.lineTo(...off(c, r*f, r*0.3*Math.abs(f))); } g.stroke(); }
+        // body, its markings, then a soft light down the back
+        body(); g.fillStyle = col(o.base, o.a); g.fill();
+        g.save(); body(); g.clip();
+        for(const [q, side, rx, ry, c] of o.spots){ const p = at(q), [x, y] = off(p, side*W*k);
+          g.fillStyle = col(c, 0.92*o.a); g.beginPath();
+          for(let i = 0; i <= 14; i++){ const u = i/14*Math.PI*2, wob = 1 + 0.22*Math.sin(u*3 + q*17) + 0.12*Math.sin(u*5 + side*9);
+            const px = x + p.tx*Math.cos(u)*rx*W*k*wob + p.nx*Math.sin(u)*ry*W*k*wob, py = y + p.ty*Math.cos(u)*rx*W*k*wob + p.ny*Math.sin(u)*ry*W*k*wob;
+            i ? g.lineTo(px, py) : g.moveTo(px, py); } g.fill(); }
+        g.lineJoin = 'round'; body(); g.strokeStyle = col('#10242e', 0.34*o.a); g.lineWidth = W*k*0.55; g.stroke();      // the flanks fall into shade
+        g.restore();
+        g.lineCap = 'round'; g.strokeStyle = col('#ffffff', 0.26*o.a); g.lineWidth = W*k*0.28; g.beginPath();
+        for(let i = 3; i <= 13; i++) i === 3 ? g.moveTo(pts[i].x, pts[i].y) : g.lineTo(pts[i].x, pts[i].y); g.stroke();
+        for(const side of [-1, 1]){ const [x, y] = off(at(0.09), side*half(0.09)*0.66); g.fillStyle = col('#14181c', 0.85*o.a); g.beginPath(); g.arc(x, y, W*k*0.1, 0, Math.PI*2); g.fill(); } },
+      markers(){ const t = performance.now()/1000, R = 98*k;
+        const water = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+        water.addColorStop(0, col('#0e3d4a', 0.34)); water.addColorStop(0.75, col('#12485a', 0.28)); water.addColorStop(1, col('#2b6a7a', 0.16));
+        g.fillStyle = water; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();
+        // the others: smaller, fainter and slow, each on its own wandering loop
+        const WH = '#e6e0d4', RED = '#c4562f', BLK = '#2a2c30', GOLD = '#cfa45a';
+        [ [ 14,  18, 44, 1/17, 46, 0.44, WH,   '#d8d4cc', [[0.3, 0.2, 1.5, 0.9, RED], [0.62, -0.3, 1.2, 0.8, RED]]],
+          [-22, -12, 40, -1/23, 38, 0.36, GOLD, '#d9bc84', [[0.4, 0, 2.4, 0.5, '#e2bd74']]],
+          [  8, -26, 52, 1/31, 54, 0.3, WH,   '#d8d4cc', [[0.18, -0.4, 0.9, 0.8, BLK], [0.45, 0.3, 1.4, 0.9, RED], [0.7, -0.2, 0.9, 0.7, BLK]]],
+          [ -6,  28, 36, -1/19, 32, 0.4,  '#4a5258', '#7d878c', [[0.35, 0.1, 1.6, 0.6, '#6d5a4c']]] ].forEach(([ox, oy, r, sp, len, a, base, fin, spots], n) => {
+          const th = t*sp + n*2.1;
+          const path = d => { const u = th - Math.sign(sp)*d/r, rr = r + 5*Math.sin(u*3 + n); return [ox + Math.cos(u)*rr, oy + Math.sin(u)*rr]; };
+          this.fish(path, { len, a, base, fin, spots, beat: 1.7, ph: n*1.9 }); });
+        // the one that keeps the seconds: nearest the surface, its nose at the second
+        const mode = Settings.secondHand, w = State.wall;
+        if(mode !== 'off' && !Sim.hideSec && NightDim.d < 0.99 && w){
+          const a = ang((mode === 'tick' ? Math.floor(w.s) : w.s)*6), RS = 74;
+          const path = d => { const u = a - d/RS; return [Math.cos(u)*RS, Math.sin(u)*RS]; };
+          const A0 = A; A = A0*(1 - NightDim.d);
+          g.save(); g.translate(3*k, 5*k); this.fish(path, { len: 44, a: 0.2, base:'#04141c', fin:'#04141c', spots: [], beat: 5, ph: 0 }); g.restore();    // its shadow below
+          this.fish(path, { len: 44, a: 0.97, base:'#f1ece2', fin:'#f0d9c8', beat: 5, ph: 0,
+            spots: [[0.13, 0, 0.6, 0.55, '#d9531f'], [0.43, -0.35, 1.35, 0.8, '#d9531f'], [0.72, 0.3, 0.8, 0.6, '#d9531f']] });
+          for(let n = Math.floor(w.s/4)*4, i = 0; i < 2; i++, n -= 4){ const age = w.s - n - 0.0; if(age < 0 || age > 7) continue;      // the odd ring where it broke the surface
+            const u = ang(n*6); g.strokeStyle = col('#d4ecf4', 0.28*(1 - age/7)); g.lineWidth = 0.6*k; g.beginPath(); g.arc(cx + Math.cos(u)*RS*k, cy + Math.sin(u)*RS*k, (3 + age*2.6)*k, 0, Math.PI*2); g.stroke(); }
+          A = A0; }
+        const A0 = A; A = A0*0.85; ticks(12, 89, 95, 1.6, ['#eef4f6','#ffffff'], i => i % 3 === 0, 'round'); ticks(4, 89, 95, 2.8, ['#eef4f6','#ffffff'], null, 'round'); A = A0;
+        Render.mark(30); },
+      soft(a, len, tail, w){ stick(a, len, tail, w + 1.3, '#16333f', 'round'); stick(a, len, tail, w, '#f4f7f8', 'round'); },
+      hour(a){ this.soft(a, 50, 8, 5.8); }, minute(a){ this.soft(a, 80, 9, 3.4); },
+      second(){},                                                     // (the swimming koi, drawn under the hands)
+      cap(){ hub(2.6, '#f4f7f8'); } },
     { id:'mist', name:'Mist', note:'The second hand wipes the fogged glass clear', noDial:true,
       // the fog is thickest just ahead of the second hand and gone just behind it, so it returns over the minute
       markers(){ const w = State.wall, s = Settings.secondHand === 'tick' ? Math.floor(w.s) : w.s, sa = s*6, day = T, R = 98*k;
@@ -9066,7 +9138,7 @@ const ClockStyles = (()=>{
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
   ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
 
-  // 8.61, 10.19: the lab: kept in the build, out of sight (Pebble, Statement, Folio, Forum, Rose Window, Spotlight, Station, Zen)
+  // 8.61, 10.19: the lab: kept in the build, out of sight (Pebble, Statement, Folio, Forum, Koi, Rose Window, Spotlight, Station, Zen)
   // 10.22: three taps on the picker's word Size step round three lists: the faces that are in, all of them, the lab's alone
   const SHOWN = [];                                            // (one array, refilled in place: ClockStyles.list)
   let lab = 0;                                                 // 0 in · 1 all · 2 lab only
@@ -15036,7 +15108,7 @@ const HAND_GEO = {
   pebble:[[50,0,4.2],[78,0,2.6]], bauhaus:[[52,0,6.8],[84,0,4.4]], kanji:[[56,8,6],[84,8,4]],
   deco:[[56,6,8],[86,6,6]], aviator:[[54,8,8.4],[84,8,6]], neon:[[50,0,2],[80,0,2]],
   folio:[[56,10,5],[84,10,3.8]], minutes:[[48,8,3],[74,8,1.8]], candy:[[46,0,7],[72,0,5]],
-  celestial:[[50,6,3],[90,6,2]], arc:[[0,0,0],[0,0,0]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], cast:[[52,8,6.5],[82,10,4]], ripple:[[52,8,6.5],[82,10,4]], mist:[[52,8,6.5],[82,10,4]], prism:[[54,10,7],[82,12,1.8]], pure:[[50,0,8],[84,0,3.6]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
+  celestial:[[50,6,3],[90,6,2]], arc:[[0,0,0],[0,0,0]], aurora:[[52,6,1.6],[80,6,1.1]], statement:[[54,10,9.2],[86,10,6.8]], cast:[[52,8,6.5],[82,10,4]], ripple:[[52,8,6.5],[82,10,4]], mist:[[52,8,6.5],[82,10,4]], prism:[[54,10,7],[82,12,1.8]], pure:[[50,0,8],[84,0,3.6]], koi:[[50,8,5.8],[80,9,3.4]], h24:[[72,16,2.4],[0,0,0]], h24s:[[93.5,0,1.1],[0,0,0]], bubble:[[0,0,0],[0,0,0]], neonmod:[[0,0,0],[0,0,0]], h12s:[[58,6,4.2],[0,0,0]]
 };
 const HandWx = (()=>{
   const NB = 28, splashes = [], clumps = [], puffs = [];

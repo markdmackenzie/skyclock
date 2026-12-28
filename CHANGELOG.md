@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.26**
+- Ripple: softer hands and marks in a light silvery blue.
+
 **10.25**
 - Small behind-the-scenes changes.
 

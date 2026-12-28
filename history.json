@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.26",
+"items": [
+"Ripple: softer hands and marks in a light silvery blue."
+]
+},
+{
 "build": "10.25",
 "items": [
 "Small behind-the-scenes changes."
