@@ -26,7 +26,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 - **Awaiting his device tests:** whatever in today's builds he hasn't reported on, plus older items in `TODO.md` ("Built, waiting…", "After publishing").
 - **Asked, not answered:** should the year and timer-length wheels get the new menu style too? Aurora's gold tips are exactly as wide as the hands (small, especially the minute hand); wider was offered.
 - **Noted, not requested:** Mars's polar cap is still set against the horizon, not the ecliptic.
-- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Check that file for what is left; item 25 (ISS passes interaction) needs a spec first.
+- **V1 (`V1-NEXT.md`), one item at a time, only when he says go.** Check that file for what is left.
 - **Star card diameters (8.49):** some differ from references and 13 need a catalog check; see the end of `V1-NEXT.md`. Proposed, not requested.
 - Three buckets: `TODO.md` (fixes), `V1-NEXT.md` (V1 items), `WISHLIST.md` (post V1, postponed, undecided).
 
@@ -35,7 +35,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 ### App development
 - Nothing queued to build; wait for his instructions.
 - **TODO 103** (Escape closes dialogs app-wide): on hold until the favorites work is consolidated; ask before starting. The next to-do number is 104.
-- ISS passes tab: define the spec with him before any work.
+- V1 items 8 (style pass), 12 (thumbwheels) and 25 (ISS passes) are done (Marco, Dec 27).
 
 ### iOS pipeline
 - He is enrolling in the Apple Developer Program (Dec 27). Start at "Update, Dec 27" in `NATIVE-APP-PLAN.md`. First goal: an unsigned cloud build that compiles.
