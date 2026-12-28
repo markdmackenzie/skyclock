@@ -4,6 +4,14 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.17**
+- Cast is backlit: the shadows now fall forward onto glass in front of the clock.
+- Fireflies: the circling firefly is the second hand.
+- Mist: the beads of water clear as the stars come out.
+- Prism: clearer glass hands, with rainbows coming through them from the direction of the sun.
+- Ripple: softer rings, and a small dot in place of the second hand.
+- The temperature under the clock has the font's natural digit spacing.
+
 **10.16**
 - Five new clock styles: Cast (shadows that fall away from the sun or moon), Fireflies, Mist (the second hand wipes the fog), Prism and Ripple.
 
