@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.96",
+    "items": [
+      "Favorites list: right-click starts editing, and Escape closes it."
+    ]
+  },
+  {
     "build": "9.95",
     "items": [
       "The favorites list has a close ✕, which Done replaces while you edit."

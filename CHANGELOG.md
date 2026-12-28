@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.96**
+- Favorites list: right-click starts editing, and Escape closes it.
+
 **9.95**
 - The favorites list has a close ✕, which Done replaces while you edit.
 

@@ -1343,7 +1343,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.95 · 2026-12-27';
+const BUILD = '9.96 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7225,7 +7225,10 @@ const LocPicker = (()=>{
     addEventListener('pointerup', e => end(e, false));
     addEventListener('pointercancel', e => end(e, true));
     list.addEventListener('touchmove', e => { if(drag) e.preventDefault(); }, { passive:false });   // once lifted, the list doesn't scroll under the finger
-    list.addEventListener('contextmenu', e => e.preventDefault());
+    // 9.96: right-click starts editing, as on the MBTA map (a touch long press that also raises this is already dragging)
+    list.addEventListener('contextmenu', e => { e.preventDefault(); if(!drag && !edit && e.target.closest('.lpFav')){ dropPress(); startEdit(); } });
+    // 9.96: Escape closes this list. Heard before Esc, which swallows the key for everything registered with it (8.32).
+    document.addEventListener('keydown', e => { if(e.key !== 'Escape' || !isOn) return; e.preventDefault(); e.stopImmediatePropagation(); hide(); }, true);
     box.addEventListener('pointerdown', e => e.stopPropagation());
     return { place, show, hide, has, toggle, sync(){ if(isOn && !drag && !press) render(); }, get isOn(){ return isOn; } };
   })();
