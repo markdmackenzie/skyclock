@@ -92,3 +92,6 @@ How far it got:
 | Clockwork Sky | Chrome extension "Clockwork Sky" (live solar system new tab); a book series and music releases; many CLOCKWORK marks | Close product already uses it |
 
 Still to do: App Store search on his phone (or reserve the name in App Store Connect once enrolled, which settles availability there); USPTO word-pair and spelling search.
+
+## Latin play (his question, Dec 27 night; unchecked)
+caelum = sky, hora = hour, horologium = clock, solarium = sundial. Ideas: Hora Caeli ("hour of the sky"), Horologium (also a constellation), Caelora (coined: caelum + hora), Solarium.
