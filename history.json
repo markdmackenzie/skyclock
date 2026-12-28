@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.30",
+"items": [
+"Koi: a finer, fainter edge on the hands."
+]
+},
+{
 "build": "10.29",
 "items": [
 "New clock style: Koi, a pond where one koi swims the seconds."
