@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.34 · 2026-12-28';
+const BUILD = '10.35 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8768,7 +8768,7 @@ const ClockStyles = (()=>{
           for(const [lag, al] of [[0, 1], [0.12, 0.6]]){ if(f <= lag) continue; g.strokeStyle = col('#e4f6fc', 0.2*al*(1 - f)*Math.min(1, f*8)); g.lineWidth = 0.7*k;
             g.beginPath(); g.arc(x, y, (2 + (f - lag)*34)*k, 0, Math.PI*2); g.stroke(); } } },
       /** 10.33: a tap on the pond sprinkles flakes (x, y in dial units); each koi has a couple of its own, so every one comes up to eat */
-      feed(x, y){ const now = performance.now()/1000, r = Math.hypot(x, y), f = r > 70 ? 70/r : 1; x *= f; y *= f;
+      feed(x, y){ const now = performance.now()/1000, r = Math.hypot(x, y), f = r > 58 ? 58/r : 1; x *= f; y *= f;
         const who = [0, 1, 2, 3]; if(Settings.secondHand !== 'off' && !Sim.hideSec && NightDim.d < 0.99) who.push(4);
         const food = this._food || (this._food = []);
         const spin = Math.random()*Math.PI*2;
@@ -8796,7 +8796,7 @@ const ClockStyles = (()=>{
           goal = route(-12); speed = Math.max(vr*0.45, Math.min(i === 4 ? vmax : 16, gap > 22 ? vmax : vr + along*0.8 + 0.3*gap));
           if(s.w || (gap < 6 && Math.abs(wrap(th - s.h)) < 0.6 && s.up < 0.08)) s.w += dt/2.5;      // on course again: melt into the route
           if(s.w >= 1){ delete sims[i]; return { path: route, up: 0, gape: 0 }; } }
-        if(Math.hypot(x, y) > 90) goal = [0, 0];
+        if(Math.hypot(x, y) > 72) goal = [0, 0];      // near the rim: turn back
         const most = (near < 14 ? 4.5 : 2.8)*dt;
         s.h += Math.max(-most, Math.min(most, wrap(Math.atan2(goal[1] - y, goal[0] - x) - s.h)));
         s.sp += (speed - s.sp)*Math.min(1, 2.5*dt); x += Math.cos(s.h)*s.sp*dt; y += Math.sin(s.h)*s.sp*dt;
@@ -8804,11 +8804,11 @@ const ClockStyles = (()=>{
         const top = (mine.length && near < 26) || now - s.gulp < 1.3 ? 1 : 0; s.up += (top - s.up)*Math.min(1, 2.6*dt);
         const chew = now - s.gulp, open = chew < 0.9 ? Math.abs(Math.cos(chew*7.5)) : mine.length ? clamp01((18 - near)/10) : 0;
         s.gape += (open*s.up - s.gape)*Math.min(1, 14*dt);
-        const ds = len*(1 + (i === 4 ? 0.12 : 0.24)*s.up)*1.3/N;
-        s.p[0] = [x, y];
+        const ds = len*(1 + (i === 4 ? 0.12 : 0.24)*s.up)*1.3/N, fence = (px, py, R) => { const m = Math.hypot(px, py); return m > R ? [px*R/m, py*R/m] : [px, py]; };
+        s.p[0] = fence(x, y, 80);
         for(let j = 1, dir = s.h + Math.PI; j <= N; j++){ const q = s.p[j - 1];
           dir += Math.max(-0.17, Math.min(0.17, wrap(Math.atan2(s.p[j][1] - q[1], s.p[j][0] - q[0]) - dir)));
-          s.p[j] = [q[0] + Math.cos(dir)*ds, q[1] + Math.sin(dir)*ds]; }
+          s.p[j] = fence(q[0] + Math.cos(dir)*ds, q[1] + Math.sin(dir)*ds, 85); }      // the tail slides along the rim, fins inside it
         const chain = s.p, e = s.w*s.w*(3 - 2*s.w);
         return { up: s.up, gape: s.gape, path: d => { const u = d/ds, j = Math.max(0, Math.min(N - 1, Math.floor(u))), f = u - j, m = chain[j], n = chain[j + 1];
           let px = m[0] + (n[0] - m[0])*f, py = m[1] + (n[1] - m[1])*f;
@@ -8848,7 +8848,8 @@ const ClockStyles = (()=>{
           const route = d => oval(at - dir*d), m = live ? this.swim(n, route, len, Math.abs(v), t, dt) : { path: route, up: 0, gape: 0 };
           school.push([m.up, m.path, { len: len*(1 + 0.24*m.up), a: a + (0.96 - a)*m.up, base, fin, spots, gape: m.gape, beat: 1.7, ph: n*1.9, sway: 0.045, cut: true }]); });
         school.sort((p1, p2) => p1[0] - p2[0]).forEach(f => this.fish(f[1], f[2]));
-        g = main; g.drawImage(sheet, cx - R, cy - R, 2*R, 2*R);
+        g = main; const pond = () => { g.save(); g.beginPath(); g.arc(cx, cy, 97*k, 0, Math.PI*2); g.clip(); };
+        pond(); g.drawImage(sheet, cx - R, cy - R, 2*R, 2*R); g.restore();
         // the one that keeps the seconds: nearest the surface, its nose at the second
         const mode = Settings.secondHand, w = State.wall;
         if(mode !== 'off' && !Sim.hideSec && NightDim.d < 0.99 && w){
@@ -8857,8 +8858,8 @@ const ClockStyles = (()=>{
           const A0 = A; A = A0*(1 - NightDim.d);
           const away = live && this._sim && this._sim[4], m = live ? this.swim(4, path, 44, 7.75, t, dt) : { path, up: 0, gape: 0 };
           if(!away) this.wake(a, RS);
-          this.fish(m.path, { len: 44*(1 + 0.12*m.up), a: 0.97, base:'#f1ece2', fin:'#f0d9c8', gape: m.gape, beat: 5, ph: 0,
-            spots: [[0.13, 0, 0.6, 0.55, '#d9531f'], [0.43, -0.35, 1.35, 0.8, '#d9531f'], [0.72, 0.3, 0.8, 0.6, '#d9531f']] });
+          pond(); this.fish(m.path, { len: 44*(1 + 0.12*m.up), a: 0.97, base:'#f1ece2', fin:'#f0d9c8', gape: m.gape, beat: 5, ph: 0,
+            spots: [[0.13, 0, 0.6, 0.55, '#d9531f'], [0.43, -0.35, 1.35, 0.8, '#d9531f'], [0.72, 0.3, 0.8, 0.6, '#d9531f']] }); g.restore();
           A = A0; }
         else if(live && this._sim) delete this._sim[4];
         this.surface(t, 97*k);

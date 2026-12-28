@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.35",
+"items": [
+"Koi: feeding fish stay inside the pond."
+]
+},
+{
 "build": "10.34",
 "items": [
 "Koi: the fish rise to the surface and open their mouths to eat, and no longer come apart on the way back."
