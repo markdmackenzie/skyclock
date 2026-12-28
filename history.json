@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.23",
+"items": [
+"Small behind-the-scenes changes."
+]
+},
+{
 "build": "10.22",
 "items": [
 "Small behind-the-scenes changes."

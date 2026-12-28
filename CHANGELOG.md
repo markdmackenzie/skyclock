@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.23**
+- Small behind-the-scenes changes.
+
 **10.22**
 - Small behind-the-scenes changes.
 
