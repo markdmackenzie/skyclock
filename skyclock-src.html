@@ -228,7 +228,6 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpFavAdd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lpFavAdd:disabled{cursor:default;background:transparent}
 #lpFavAdd:disabled i,#lpFavAdd:disabled b{color:rgba(255,255,255,0.45)}
-#lpFavs.edit #lpFavAdd{display:none}
 #lpFavList:empty{display:none}
 #lpFavAdd:has(+ #lpFavList:empty){border-bottom:none}
 #lpFavList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
@@ -237,11 +236,18 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 .lpFav .lpFavTxt{flex:1;min-width:0}
 .lpFav .lpFavTxt b,.lpFav .lpFavTxt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lpFavGrip,.lpFavDel{display:none}
-#lpFavs.edit .lpFavGrip{display:block;flex:none;width:14px;height:10px;opacity:.55;
+#lpFavs.edit .lpFavGrip,.lpFavGhost .lpFavGrip{display:block;flex:none;width:14px;height:10px;opacity:.55;
   background:linear-gradient(#fff,#fff) 0 0/100% 1.5px no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 1.5px no-repeat,linear-gradient(#fff,#fff) 0 100%/100% 1.5px no-repeat}
-#lpFavs.edit .lpFavDel{display:flex;flex:none;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:50%;
+#lpFavs.edit .lpFavDel,.lpFavGhost .lpFavDel{display:flex;flex:none;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:50%;
   border:none;background:#e5484d;color:#fff;font-size:18px;line-height:1}
-.lpFav.drag{background:rgba(255,255,255,0.14);position:relative;z-index:1;box-shadow:0 4px 14px rgba(0,0,0,0.6)}
+.lpFav{transition:margin .18s ease,height .18s ease,padding .18s ease}
+#lpFavs.edit .lpFavTime{display:none}
+/* 9.93: drag to reorder — the row lifts as a ghost, its place stays empty, a gap opens where it can be dropped */
+.lpFav.lifted{visibility:hidden}
+#lpFavList.dragging,#lpFavList.dragging *{cursor:grabbing!important}
+.lpFavGhost{position:fixed;z-index:1200;pointer-events:none;opacity:.45}
+.lpFavGhost .lpRes{background:#1a2233;border:1px solid rgba(255,255,255,0.3);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+.lpFavGhost .lpFavTime{display:none}
 #lpWx{font-size:12px;color:rgba(255,255,255,0.7);margin-top:1px;line-height:1.35}
 #lpHint{font-size:9px;color:rgba(255,255,255,0.25);margin-top:10px;letter-spacing:.06em;line-height:1.5}
 /* Tap a body → info overlay (styling from the original project's popup) */
@@ -1094,7 +1100,7 @@ html.lt .lpResNote{font-size:18px}
 html.lt #lpFavAdd i{font-size:30px}
 html.lt #lpFavHead{font-size:16.5px}
 html.lt #lpFavDone{font-size:18px}
-html.lt #lpFavs.edit .lpFavDel{font-size:27px}
+html.lt #lpFavs.edit .lpFavDel,html.lt .lpFavGhost .lpFavDel{font-size:27px}
 html.lt #lpWx{font-size:18px}
 html.lt #lpHint{font-size:13.5px}
 html.lt #astroPopup{font-size:16.5px}
@@ -1333,7 +1339,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '9.92 · 2026-12-27';
+const BUILD = '9.93 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7060,10 +7066,12 @@ const LocPicker = (()=>{
      the tray (under 🔍) lists them, newest first. Tap a row to go there.
      9.89: the list's first row adds the selected place (sel: in passes mode the
      yellow dot, or the clock's location until another place is chosen).
-     Press and hold a row to edit: drag rows to reorder, − to remove, Done. */
+     Press and hold a row to edit: drag rows to reorder, − to remove, Done.
+     9.93: dragging lifts a ghost of the row (as on Marco's MBTA map). The list is never redrawn
+     under a finger: that would end the touch. */
   const Favs = (()=>{
     const btn = $('lpFavBtn'), box = $('lpFavs'), list = $('lpFavList'), done = $('lpFavDone'), add = $('lpFavAdd');
-    let isOn = false, edit = false, geom = '', g0 = null, listH = 0;
+    let isOn = false, edit = false, geom = '', press = null, drag = null, listH = 0;
     const key = c => c.lat.toFixed(2) + ',' + c.lon.toFixed(2);
     const all = ()=> { const a = Store.get('favorites', []); return Array.isArray(a) ? a : []; };
     const save = a => Store.set('favorites', a);
@@ -7097,62 +7105,124 @@ const LocPicker = (()=>{
         return `${escHTML(Time.fmtTime(tz, t))}<small>${d > 0 ? 'tomorrow' : d < 0 ? 'yesterday' : 'today'}</small>`; }catch(_){ return ''; }
     }
     setInterval(()=>{ if(isOn) list.querySelectorAll('.lpFavTime').forEach(n => { n.innerHTML = favTime(n.dataset.tz); }); }, 5000);
-    function render(dragI){
+    function render(){
+      endDrag();
       const a = all();
       box.classList.toggle('edit', edit && a.length > 0);
       addRow();
       if(!a.length){ edit = false; list.innerHTML = ''; return; }   // 9.90: the add row says it all
       list.innerHTML = a.map((c, i) => {
         const sub = escHTML([c.region, c.cc ? regionNameOf(c.cc.toUpperCase()) : ''].filter(Boolean).join(', '));   // 5.85: escaped
-        return `<div class="lpRes lpFav${i === dragI ? ' drag' : ''}" data-i="${i}"><div class="lpFavGrip"></div>`
+        return `<div class="lpRes lpFav" data-i="${i}"><div class="lpFavGrip"></div>`
           + `<div class="lpFavTxt"><b>${escHTML(c.name)}</b>${sub ? `<span>${sub}</span>` : ''}</div>`
-          + (c.tz && !edit ? `<div class="lpFavTime" data-tz="${escHTML(c.tz)}">${favTime(c.tz)}</div>` : '')   // 8.59 (to-do 45)
+          + (c.tz ? `<div class="lpFavTime" data-tz="${escHTML(c.tz)}">${favTime(c.tz)}</div>` : '')   // 8.59 (to-do 45)
           + `<button class="lpFavDel" data-del="${i}" aria-label="Remove ${escHTML(c.name)}">−</button></div>`;
       }).join('');
     }
     function show(){ Search.hide(); isOn = true; edit = false; box.classList.add('open'); render(); dirty = true; }
-    function hide(){ isOn = false; edit = false; g0 = null; box.classList.remove('open', 'edit'); dirty = true; }
+    function hide(){ isOn = false; edit = false; endDrag(); box.classList.remove('open', 'edit'); dirty = true; }
     btn.addEventListener('click', e => { e.stopPropagation(); isOn ? hide() : show(); });
     done.addEventListener('click', e => { e.stopPropagation(); edit = false; render(); });
     add.addEventListener('click', e => { e.stopPropagation(); if(!sel || has(sel)) return; toggle(sel); list.scrollTop = 0; panel(); });
-    // one pointer handler for tap / press-and-hold / drag
+    // tap / press-and-hold / swipe left / drag. Moves and lifts are heard on the window, so none are lost off the list.
+    const dropPress = ()=>{ if(press && press.timer) clearTimeout(press.timer); press = null; };
+    const startEdit = ()=>{ edit = true; box.classList.add('edit'); fit(); Haptic.bump(); };   // 7.01: through Haptic (reaches the native app)
+    function lift(p){
+      if(p.timer) clearTimeout(p.timer); press = null;
+      const row = p.row, r = row.getBoundingClientRect(), top = list.getBoundingClientRect().top;
+      const rows = [...list.querySelectorAll('.lpFav')];
+      const tops = rows.map(x => x.getBoundingClientRect().top - top + list.scrollTop);
+      tops.push(tops[tops.length - 1] + rows[rows.length - 1].offsetHeight);   // the boundaries between rows, as the list lies now
+      const ghost = document.createElement('div'), cs = getComputedStyle(row);
+      ghost.className = 'lpFavGhost'; ghost.appendChild(row.cloneNode(true));
+      Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px',
+        fontFamily: cs.fontFamily, fontSize: cs.fontSize, lineHeight: cs.lineHeight, letterSpacing: cs.letterSpacing, color: cs.color });
+      document.body.appendChild(ghost);
+      row.classList.add('lifted'); list.classList.add('dragging');
+      drag = { id:p.id, row, rows, tops, from: rows.indexOf(row), at:null, ghost, h:r.height, left:r.left, dx:p.x - r.left, dy:p.y - r.top, x:p.x, y:p.y, raf:0, done:false, timer:null };
+      drag.raf = requestAnimationFrame(autoScroll);
+    }
+    function openGap(at){
+      const d = drag; d.at = at;
+      d.rows.forEach((row, i) => { row.style.marginTop = at === i ? d.h + 'px' : ''; row.style.marginBottom = at === d.rows.length && i === at - 1 ? d.h + 'px' : ''; });
+    }
+    function aim(){
+      const d = drag, b = box.getBoundingClientRect(), n = d.rows.length;
+      d.ghost.style.left = (d.x - d.dx) + 'px'; d.ghost.style.top = (d.y - d.dy) + 'px';
+      const y = d.y - d.dy + d.h/2 - list.getBoundingClientRect().top + list.scrollTop;   // the ghost's middle
+      let at = null;
+      if(d.x > b.left - 30 && d.x < b.right + 30){
+        const inside = (i, slack) => { const t = d.tops[i], open = d.at === i;
+          return y >= t - d.h*(i === 0 ? 1 : .45) - slack && y <= t + d.h*(open ? (i === n ? 2 : 1.1) : (i === n ? 1 : .45)) + slack; };
+        const legal = i => i !== d.from && i !== d.from + 1;   // the two boundaries touching the empty place leave the order as it is
+        if(d.at !== null && inside(d.at, 4)) at = d.at;
+        else for(let i = 0; i <= n; i++) if(legal(i) && inside(i, 0)){ at = i; break; }
+      }
+      if(at !== d.at) openGap(at);
+    }
+    function autoScroll(){
+      if(!drag) return;
+      const r = list.getBoundingClientRect(), old = list.scrollTop;
+      if(list.scrollHeight > list.clientHeight + 1){
+        if(drag.y < r.top + 28) list.scrollTop -= 6; else if(drag.y > r.bottom - 28) list.scrollTop += 6;
+        if(list.scrollTop !== old) aim();
+      }
+      drag.raf = requestAnimationFrame(autoScroll);
+    }
+    function release(cancelled){   // glide into the gap, or back to the empty place
+      const d = drag; if(d.done) return; d.done = true; cancelAnimationFrame(d.raf);
+      const at = cancelled ? null : d.at, top = list.getBoundingClientRect().top - list.scrollTop;
+      let y = d.tops[d.from];
+      if(at !== null){
+        y = d.tops[at] - (at > d.from ? d.h : 0);
+        Object.assign(d.row.style, { overflow:'hidden', height:'0px', minHeight:'0', paddingTop:'0', paddingBottom:'0', borderBottomWidth:'0' });
+      } else openGap(null);
+      d.ghost.style.transition = 'left .18s ease,top .18s ease,opacity .18s ease';
+      Object.assign(d.ghost.style, { left: d.left + 'px', top: (top + y) + 'px', opacity: '.9' });
+      d.timer = setTimeout(()=>{
+        const scroll = list.scrollTop;
+        endDrag();
+        if(at !== null){ const a = all(), [c] = a.splice(d.from, 1); a.splice(at > d.from ? at - 1 : at, 0, c); save(a); render(); list.scrollTop = scroll; }
+      }, 200);
+    }
+    function endDrag(){
+      dropPress();
+      const d = drag; if(!d) return; drag = null;
+      cancelAnimationFrame(d.raf); clearTimeout(d.timer); d.ghost.remove();
+      list.classList.remove('dragging'); d.row.classList.remove('lifted'); d.rows.forEach(r => r.removeAttribute('style'));
+    }
     list.addEventListener('pointerdown', e => {
-      const row = e.target.closest('.lpFav'); if(!row) return;
+      const row = e.target.closest('.lpFav'); if(!row || e.button || drag) return;
+      dropPress();
       const del = e.target.closest('.lpFavDel');
-      g0 = { id:e.pointerId, x:e.clientX, y:e.clientY, i:+row.dataset.i, st:list.scrollTop, del: del ? +del.dataset.del : null,
-             drag:false, h: row.getBoundingClientRect().height, timer:null };
-      if(edit && g0.del == null){ g0.drag = true; try{ list.setPointerCapture(e.pointerId); }catch(_){} render(g0.i); return; }
-      if(!edit) g0.timer = setTimeout(()=>{                         // press and hold → edit mode, holding this row
-        if(!g0) return; edit = true; g0.drag = true; g0.timer = null;
-        try{ list.setPointerCapture(g0.id); }catch(_){}
-        render(g0.i); Haptic.bump();   // 7.01: through Haptic (reaches the native app)
-      }, 450);
+      const p = press = { row, id:e.pointerId, x:e.clientX, y:e.clientY, st:list.scrollTop, del: del ? +del.dataset.del : null, moved:false, timer:null };
+      if(p.del == null) p.timer = setTimeout(()=>{ p.timer = null; if(!edit) startEdit(); lift(p); }, edit ? 150 : 450);
     });
-    list.addEventListener('pointermove', e => {
-      if(!g0 || e.pointerId !== g0.id) return;
-      if(!g0.drag){ if(Math.hypot(e.clientX - g0.x, e.clientY - g0.y) > 8 && g0.timer){ clearTimeout(g0.timer); g0.timer = null; }
-        if(!edit && e.clientX - g0.x < -50 && Math.abs(e.clientY - g0.y) < 30){ if(g0.timer) clearTimeout(g0.timer); g0 = null; edit = true; render(); Haptic.bump(); }   // 8.42: a swipe left also starts editing, like the alarm list
-        return; }
-      e.preventDefault();
-      const steps = Math.trunc((e.clientY - g0.y)/g0.h), a = all();
-      if(steps){ const j = Math.max(0, Math.min(a.length - 1, g0.i + steps));
-        if(j !== g0.i){ const [c] = a.splice(g0.i, 1); a.splice(j, 0, c); save(a); g0.y += (j - g0.i)*g0.h; g0.i = j; render(j); } }
+    addEventListener('pointermove', e => {
+      if(drag){ if(e.pointerId === drag.id && !drag.done){ drag.x = e.clientX; drag.y = e.clientY; aim(); } return; }
+      const p = press; if(!p || e.pointerId !== p.id) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if(edit){ if(p.del == null && Math.hypot(dx, dy) > 4){ lift(p); drag.x = e.clientX; drag.y = e.clientY; aim(); } return; }
+      if(dx < -50 && Math.abs(dy) < 30){ dropPress(); startEdit(); return; }   // 8.42: a swipe left also starts editing, like the alarm list
+      if(Math.hypot(dx, dy) > 8){ p.moved = true; if(p.timer){ clearTimeout(p.timer); p.timer = null; } }
     });
     const end = (e, cancel) => {
-      if(!g0 || e.pointerId !== g0.id) return;
-      const g = g0; g0 = null; if(g.timer) clearTimeout(g.timer);
-      if(g.drag){ render(); return; }
-      if(cancel || Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8 || Math.abs(list.scrollTop - g.st) > 2) return;
+      if(drag){ if(e.pointerId === drag.id) release(cancel); return; }
+      const p = press; if(!p || e.pointerId !== p.id) return;
+      dropPress();
+      if(cancel || p.moved || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8 || Math.abs(list.scrollTop - p.st) > 2) return;
       const a = all();
-      if(edit){ if(g.del != null){ a.splice(g.del, 1); save(a); render(); panel(); } return; }
-      const c = a[g.i]; if(!c) return;
+      if(edit){ if(p.del != null){ a.splice(p.del, 1); save(a); render(); panel(); } return; }
+      const c = a[+p.row.dataset.i]; if(!c) return;
       e.preventDefault(); hide(); homeMsg = '';
       choose({ name:c.name, region:c.region, cc:c.cc, lat:c.lat, lon:c.lon, tz:c.tz });
     };
-    list.addEventListener('pointerup', e => end(e, false));
-    list.addEventListener('pointercancel', e => end(e, true));
+    addEventListener('pointerup', e => end(e, false));
+    addEventListener('pointercancel', e => end(e, true));
+    list.addEventListener('touchmove', e => { if(drag) e.preventDefault(); }, { passive:false });   // once lifted, the list doesn't scroll under the finger
+    list.addEventListener('contextmenu', e => e.preventDefault());
     box.addEventListener('pointerdown', e => e.stopPropagation());
-    return { place, show, hide, has, toggle, sync(){ if(isOn) render(); }, get isOn(){ return isOn; } };
+    return { place, show, hide, has, toggle, sync(){ if(isOn && !drag && !press) render(); }, get isOn(){ return isOn; } };
   })();
 
   /* ── animation loop (runs only while open) ──────────────────────────── */

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.93**
+- Reordering favorites: the row lifts and follows your finger, the other rows make room, and it glides into place.
+
 **9.92**
 - The ecliptic is easier to see: dark or light by the sky right behind it, and much stronger in twilight.
 

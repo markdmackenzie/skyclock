@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "9.93",
+"items": [
+"Reordering favorites: the row lifts and follows your finger, the other rows make room, and it glides into place."
+]
+},
+{
 "build": "9.92",
 "items": [
 "The ecliptic is easier to see: dark or light by the sky right behind it, and much stronger in twilight."
