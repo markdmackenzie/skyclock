@@ -265,19 +265,19 @@ Items up to 74 are built (8.36–8.64); 69 (built in 8.64) awaits Marco's device
 
 - **Built 10.03 and published (Dec 27):** the anemometer’s cups were drawn hollow side leading; they now travel rounded side first, as wind would drive them (Marco).
 
-- **Built 10.04 (Dec 27), sandbox only:** Nixie: the seconds’ tubes and digits are the same size as the other four, keeping their pale color (Marco).
+- **Built 10.04 and published (Dec 27):** Nixie: the seconds’ tubes and digits are the same size as the other four, keeping their pale color (Marco).
 
-- **Built 10.05 (Dec 27), sandbox only:** Nixie: the seconds are white with a dark green outline, so they look the same size as the blue-outlined digits (Marco).
+- **Built 10.05 and published (Dec 27):** Nixie: the seconds are white with a dark green outline, so they look the same size as the blue-outlined digits (Marco).
 
-- **Built 10.06 (Dec 27), sandbox only:** Nixie: the seconds are white with a soft ice-blue outline, picked from ten options (Marco).
+- **Built 10.06 and published (Dec 27):** Nixie: the seconds are white with a soft ice-blue outline, picked from ten options (Marco).
 
-- **Built 10.07 (Dec 27), sandbox only:** Saturn (rings) and Jupiter (belts and moons) are turned to the ecliptic line as drawn, keeping their true angle to it, not to the horizon (Marco). Mars’s polar cap is still set against the horizon (judgment call: not asked for).
+- **Built 10.07 and published (Dec 27):** Saturn (rings) and Jupiter (belts and moons) are turned to the ecliptic line as drawn, keeping their true angle to it, not to the horizon (Marco). Mars’s polar cap is still set against the horizon (judgment call: not asked for).
 
-- **Built 10.08 (Dec 27), sandbox only:** the ecliptic’s dots and name are stronger in a dark sky, and the dots a little closer and larger; day and twilight unchanged (Marco).
+- **Built 10.08 and published (Dec 27):** the ecliptic’s dots and name are stronger in a dark sky, and the dots a little closer and larger; day and twilight unchanged (Marco).
 
-- **Built 10.09 (Dec 27), sandbox only:** the dark-sky ecliptic of 10.08 pulled back a bit, about halfway (Marco).
+- **Built 10.09 and published (Dec 27):** the dark-sky ecliptic of 10.08 pulled back a bit, about halfway (Marco).
 
-- **Built 10.10 (Dec 27), sandbox only:** the dark-sky ecliptic one step fainter than 10.09 (Marco: “a little bit lighter”, read as less strong).
+- **Built 10.10 and published (Dec 27):** the dark-sky ecliptic one step fainter than 10.09 (Marco: “a little bit lighter”, read as less strong).
 
 ## Sandbox builds (agreed Dec 22)
 The sandbox link is a private artifact, "Sky Clock sandbox build" (slug `446ac823-6733-4d75-8f9f-881262e9cc1a`, https://claude.ai/artifact/9T1YUroUdhvstiatvNhZMb). To update it: copy `index.html` from the sandbox branch to a working folder, add `<meta name="claude:search" content="...">` right after `<title>`, and republish with `publish_files` using the current `base_version` from `get_artifact`. Builds live on the `sandbox` branch; main only changes when Marco asks to publish.
