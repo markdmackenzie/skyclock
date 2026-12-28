@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.38",
+    "items": [
+      "Koi: much more rippling on the water as they feed, livelier splashes, two fewer fish, and a lighter load when left on as a display."
+    ]
+  },
+  {
     "build": "10.37",
     "items": [
       "Koi: splashes now come with a swipe of a tail, and look more like water.",
