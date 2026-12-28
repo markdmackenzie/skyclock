@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.14**
+- A sprinkling of very faint stars fills the upper corners of the night sky, where the wide view leaves no room for real ones.
+
 **10.13**
 - The Escape key now closes dialogs, menus and full-screen views, the same as Cancel, X or Show clock. A ringing alarm and the missed-alarm notice ignore it.
 
