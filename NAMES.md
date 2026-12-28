@@ -102,3 +102,5 @@ caelum = sky, hora = hour, horologium = clock, solarium = sundial. Ideas: Hora C
 
 ## Suggested by Claude: warm made-up names (Dec 27 night; unchecked)
 Solora (sol, sun + hora), Horalia (hora), Orbella (orbis, circle + bella, beautiful), Siderra (sidera, stars), Vespera (Latin, evening; a real word).
+
+**Orbella: he loves it (Dec 27 night): "sounds circular. sounds beautiful."** Two quick web searches: no clock or sky app by this name seen. Watch out: Ôrəbella / "Orebella" is Bella Hadid's fragrance brand (launched 2024), nearly the same name by ear; one press release URL even spells it "orbella". Trademarks and App Store not checked. Check its classes and whether 009/042/014 are covered.
