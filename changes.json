@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.12",
+    "items": [
+      "The splash card no longer jumps just after it appears."
+    ]
+  },
+  {
     "build": "10.10",
     "items": [
       "The ecliptic in a dark sky is a little lighter again."
