@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.03",
+"items": [
+"Fixed: the anemometer’s cups now face the right way for the direction they spin."
+]
+},
+{
 "build": "10.02",
 "items": [
 "Aurora clock: the hour and minute hands have gold tips."
