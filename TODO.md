@@ -342,3 +342,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.29, sandbox only (Dec 28):** Koi's water is flat to the white line (it looked like a crystal ball); dark blue hands with a white edge; Koi moved out of the lab into the picker (28 faces, 36 with the lab).
 - **Built 10.30, sandbox only (Dec 28):** Koi's hand edge now matches the rim (fine, faint). Flagged to him: dark blue hands are hard to read on the night pond.
 - **Built 10.31, sandbox only (Dec 28):** Koi's hands are a deep aquamarine matching the water, a step lighter at night so they stay readable.
+- **Built 10.32, sandbox only (Dec 28):** Zen has a very thin, faint white rim for structure (his ask).
