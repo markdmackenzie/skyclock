@@ -335,3 +335,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.22, sandbox only (Dec 28):** the triple tap on SIZE now cycles three lists: faces in (27), all (34), lab only (7); `labStyles` 0/1/2.
 - **Built 10.23, sandbox only (Dec 28):** new lab face `pure` (name is a placeholder; he may pick a better word): white hour and minute hands with rounded ends and a hairline black edge, a dot for the seconds, no marks, dial or signature. Lab now holds 8.
 - **Built 10.24, sandbox only (Dec 28):** Pure's edge is a faint gray, and the two hands are one shape with one edge (he said it looks great before these two refinements).
+- **10.25, published (Dec 28):** 10.16 to 10.25 went live together. The minimal face is named Zen (id `pure`), in the lab.

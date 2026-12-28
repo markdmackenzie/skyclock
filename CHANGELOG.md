@@ -4,6 +4,45 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.25**
+- Small behind-the-scenes changes.
+
+**10.24**
+- Small behind-the-scenes changes.
+
+**10.23**
+- Small behind-the-scenes changes.
+
+**10.22**
+- Small behind-the-scenes changes.
+
+**10.21**
+- Mist: the second hand reaches the edge of the glass it wipes.
+
+**10.20**
+- Small behind-the-scenes changes.
+
+**10.19**
+- Mist: the drops of water slide slowly down the glass, each at its own pace.
+- A shorter list of clock styles: Folio, Forum, Rose Window, Spotlight and Station are set aside.
+
+**10.18**
+- Prism: only the hour hand is glass, with a longer rainbow; the minute hand is a fine line.
+- Ripple: just the ripples, without the leading dot.
+- Cast is back to its first version, with soft shadows behind the hands.
+- The Fireflies style is gone.
+
+**10.17**
+- Cast is backlit: the shadows now fall forward onto glass in front of the clock.
+- Fireflies: the circling firefly is the second hand.
+- Mist: the beads of water clear as the stars come out.
+- Prism: clearer glass hands, with rainbows coming through them from the direction of the sun.
+- Ripple: softer rings, and a small dot in place of the second hand.
+- The temperature under the clock has the font's natural digit spacing.
+
+**10.16**
+- Five new clock styles: Cast (shadows that fall away from the sun or moon), Fireflies, Mist (the second hand wipes the fog), Prism and Ripple.
+
 **10.15**
 - The faint corner stars now turn with the rest of the sky.
 - First run: the default answer to the once-a-day question is a filled gold button again, like the other first-run screens.
