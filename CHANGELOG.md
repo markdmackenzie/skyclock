@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**9.98**
+- The gold outline on two- and three-way settings now has clean rounded corners.
+
 **9.97**
 - Picked values, tabs and switches that are on now show a thin gold outline instead of a gold fill, so the main buttons (Done, OK, Save) stand out.
 

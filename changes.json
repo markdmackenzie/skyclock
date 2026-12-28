@@ -1,5 +1,11 @@
 [
   {
+    "build": "9.98",
+    "items": [
+      "The gold outline on two- and three-way settings now has clean rounded corners."
+    ]
+  },
+  {
     "build": "9.97",
     "items": [
       "Picked values, tabs and switches that are on now show a thin gold outline instead of a gold fill, so the main buttons (Done, OK, Save) stand out."
