@@ -343,3 +343,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.30, sandbox only (Dec 28):** Koi's hand edge now matches the rim (fine, faint). Flagged to him: dark blue hands are hard to read on the night pond.
 - **Built 10.31, sandbox only (Dec 28):** Koi's hands are a deep aquamarine matching the water, a step lighter at night so they stay readable.
 - **Built 10.32, sandbox only (Dec 28):** Zen has a very thin, faint white rim for structure (his ask).
+- **Built 10.33, sandbox only (Dec 28):** Koi: a tap on the pond sprinkles flakes; all the koi come up to eat, then go back (the second's koi is off its mark for about ten seconds). A tap on the pond no longer wakes the labels on Koi (judgment call). Ripple: one outline round both hands.
