@@ -1352,7 +1352,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.10 · 2026-12-27';
+const BUILD = '10.11 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3680,7 +3680,7 @@ function parallacticAt(ra, dec, st){
   const { lat, lon } = st.loc, H = Sky.altAz(ra, dec, st.now, lat, lon).H;
   return Math.atan2(Math.sin(H*DEG), Math.tan(lat*DEG)*Math.cos(dec*DEG) - Math.sin(dec*DEG)*Math.cos(H*DEG))/DEG;
 }
-/* 10.07: Saturn (rings) and Jupiter (belts and moons) are turned to the ECLIPTIC LINE as drawn instead: the sky view
+/* 10.07: Saturn (rings) and Jupiter (belts and moons), and since 10.11 Mars (polar cap), are turned to the ECLIPTIC LINE as drawn instead: the sky view
    stretches directions, so against the horizon they sat at the wrong angle to the dotted line, which is what the eye
    compares them with. Returns the stand-in for q that puts the ecliptic's position angle along the line's slope on
    screen, so each pole keeps its true angle to it. */
@@ -3866,7 +3866,7 @@ const GRS = (()=>{
 window.SkyClockGRS = GRS;
 const PLANET_DISC = { mercury:0.30, venus:0.42, mars:0.36, jupiter:0.58, saturn:0.46, uranus:0.30, neptune:0.28, ceres:0.20, pluto:0.18 };  // × sun disc radius
 function drawPlanetBody(pl, r, a, st){
-  const north = (pl.name === 'jupiter' || pl.name === 'saturn') ? eclipticUp(pl, st) : pl.name === 'mars' ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
+  const north = (pl.name === 'jupiter' || pl.name === 'saturn' || pl.name === 'mars') ? eclipticUp(pl, st) : 0;   // q (10.11: Mars too)
   const S = PLANET_STYLE[pl.name];
   if(pl.name === 'jupiter'){
     /* 6.01: the first version's Jupiter (Dec 4) — warm tan, three belts, the Red Spot — drawn flat, as the eye sees the
@@ -8497,10 +8497,10 @@ const ClockStyles = (()=>{
         [['12', 0], ['3', 3], ['6', 6], ['9', 9]].forEach(([t, h]) => { const a = ang(h*30); text(t, cx + Math.cos(a)*82*k, cy + Math.sin(a)*82*k); }); },
       hour(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.5 + 0.2*T);   // 8.38: the hands don't dim
         A = A0; g.lineWidth = 3.2*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -52*k); g.stroke();
-        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -52*k, 1.6*k, 0, Math.PI*2); g.fill(); g.restore(); },   // 10.02: a gold tip, as wide as the hand (the second hand's gold)
+        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -52*k, 3.2*k, 0, Math.PI*2); g.fill(); g.restore(); },   // 10.02: a gold tip (the second hand's gold); 10.11: twice the hand's width
       minute(a){ const A0 = A; A = 1; at(a); g.strokeStyle = col(['#eafff4','#0f2e24'], 0.45 + 0.2*T);
         A = A0; g.lineWidth = 2.2*k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6*k); g.lineTo(0, -80*k); g.stroke();
-        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -80*k, 1.1*k, 0, Math.PI*2); g.fill(); g.restore(); },
+        A = 1; g.fillStyle = col(['#ffdc3d','#ffcc00'], 1); A = A0; g.beginPath(); g.arc(0, -80*k, 2.2*k, 0, Math.PI*2); g.fill(); g.restore(); },
       // 6.64/9.34: the second hand is a shooting star — a sheer gold five-point star riding just inside the rim, three gently
       // arced trails streaming behind it (following its orbit, staggered in length), fading out
       second(a){ const c = ['#ffdc3d','#ffcc00'], R = 91, N = 18;   // 9.54: a bright yellow gold day and night (the day's dark gold read as brown)

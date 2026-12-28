@@ -1,5 +1,12 @@
 [
   {
+    "build": "10.11",
+    "items": [
+      "Aurora: the gold tips on the hour and minute hands are twice as wide.",
+      "Mars’s polar cap now sits at its true angle to the ecliptic line, like Saturn’s rings and Jupiter’s belts."
+    ]
+  },
+  {
     "build": "10.10",
     "items": [
       "The ecliptic in a dark sky is a little lighter again."
