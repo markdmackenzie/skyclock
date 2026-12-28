@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.31 · 2026-12-28';
+const BUILD = '10.32 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8832,7 +8832,9 @@ const ClockStyles = (()=>{
     { id:'pure', hidden:true, name:'Zen', note:'Two soft white hands and a dot', noDial:true, noBrand:true,
       // nothing but the time: white with a faint hairline edge, just enough to hold against overcast and twilight skies
       edge(){ return `rgba(70,76,88,${(0.5*A).toFixed(3)})`; },
-      markers(){ this._h = []; }, hour(a){ this._h.push([a, 50, 8]); }, minute(a){ this._h.push([a, 84, 3.6]); },
+      markers(){ this._h = [];      // only a hairline round the whole, to give it some structure (the dot circles just inside)
+        g.strokeStyle = col('#ffffff', 0.28); g.lineWidth = 0.5*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); },
+      hour(a){ this._h.push([a, 50, 8]); }, minute(a){ this._h.push([a, 84, 3.6]); },
       second(a){ const t = ang(a); g.beginPath(); g.arc(cx + Math.cos(t)*94*k, cy + Math.sin(t)*94*k, 2.8*k, 0, Math.PI*2);
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); },
       // both hands as one shape: the edges are stroked first and the fill covers all but what runs round the outside

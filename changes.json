@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.32",
+    "items": [
+      "Small behind-the-scenes changes."
+    ]
+  },
+  {
     "build": "10.31",
     "items": [
       "Koi: hands now a deep aquamarine to match the water."
