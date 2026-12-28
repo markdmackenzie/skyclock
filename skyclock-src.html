@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.26 · 2026-12-28';
+const BUILD = '10.27 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8727,9 +8727,42 @@ const ClockStyles = (()=>{
         g.lineCap = 'round'; g.strokeStyle = col('#ffffff', 0.26*o.a); g.lineWidth = W*k*0.28; g.beginPath();
         for(let i = 3; i <= 13; i++) i === 3 ? g.moveTo(pts[i].x, pts[i].y) : g.lineTo(pts[i].x, pts[i].y); g.stroke();
         for(const side of [-1, 1]){ const [x, y] = off(at(0.09), side*half(0.09)*0.66); g.fillStyle = col('#14181c', 0.85*o.a); g.beginPath(); g.arc(x, y, W*k*0.1, 0, Math.PI*2); g.fill(); } },
+      /** the wake: two soft lines spreading back from the nose, and a few crescents left astern */
+      wake(a, RS){ const t = performance.now()/1000, P = (d, out) => { const u = a - d/RS, r = RS + out; return [cx + Math.cos(u)*r*k, cy + Math.sin(u)*r*k]; };
+        g.save(); g.lineCap = 'round';
+        for(const side of [-1, 1]) for(let d = 6; d < 92; d += 4){ const f = 1 - d/92, out = q => side*(3 + q*0.2 + Math.sin(q*0.22 - t*5)*1.1);
+          g.strokeStyle = col('#e4f6fc', 0.42*f*f); g.lineWidth = (0.5 + 0.9*f)*k; g.beginPath(); g.moveTo(...P(d, out(d))); g.lineTo(...P(d + 4, out(d + 4))); g.stroke(); }
+        for(let i = 0; i < 4; i++){ const d = 48 + ((t*14 + i*13) % 52), f = 1 - (d - 48)/52, w = 3 + d*0.17, fade = Math.min(1, (d - 48)/8);
+          g.strokeStyle = col('#e4f6fc', 0.22*f*fade); g.lineWidth = 0.6*k; g.beginPath(); g.moveTo(...P(d - 4, -w)); g.quadraticCurveTo(...P(d + 5, 0), ...P(d - 4, w)); g.stroke(); }
+        g.restore(); },
+      /** a tile of the net of light that moving water throws (made once; it repeats without a seam) */
+      tile(){ if(this._tile) return this._tile; const N = 192, c = document.createElement('canvas'); c.width = c.height = N;
+        const q = c.getContext('2d'), im = q.createImageData(N, N), F = 2*Math.PI/N; let z = 11; const rnd = ()=> (z = (z*16807) % 2147483647)/2147483647;
+        const pts = []; for(let i = 0; i < 5; i++) for(let j = 0; j < 5; j++) pts.push([(i + 0.15 + 0.7*rnd())*N/5, (j + 0.15 + 0.7*rnd())*N/5]);
+        for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){ const u = x + 6*Math.sin(y*F*3) + 3*Math.sin((x + y)*F*5), v = y + 6*Math.sin(x*F*2) + 3*Math.sin((x - y)*F*4);
+          let d1 = 1e9, d2 = 1e9; for(const [px, py] of pts){ let dx = Math.abs(u - px) % N, dy = Math.abs(v - py) % N; if(dx > N/2) dx = N - dx; if(dy > N/2) dy = N - dy;
+            const d = Math.hypot(dx, dy); if(d < d1){ d2 = d1; d1 = d; } else if(d < d2) d2 = d; }
+          const o = (y*N + x)*4; im.data[o] = 214; im.data[o+1] = 242; im.data[o+2] = 250; im.data[o+3] = 255*Math.pow(Math.max(0, 1 - (d2 - d1)/13), 2.4); }
+        q.putImageData(im, 0, 0); return this._tile = c; },
+      /** the surface over everything in the pond: two nets of light sliding across each other, and slow spreading rings */
+      surface(t, R){ const px = Math.min(384, Math.ceil(2*R*(L.dpr || 1))), sc = px/(2*R);   // (soft light: half the pixels look the same and cost far less)
+        const c = this._buf || (this._buf = document.createElement('canvas')); if(c.width !== px) c.width = c.height = px;
+        const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, px, px);
+        const tile = this.tile();
+        for(const [size, vx, vy, al] of [[1.25, 3.1, 1.7, 0.5], [0.85, -2.3, 2.6, 0.38]]){ const step = R*sc*size/192*1.0, W = 192;
+          const ox = ((t*vx + 5*Math.sin(t*0.37)) % W + W) % W, oy = ((t*vy + 5*Math.cos(t*0.29)) % W + W) % W;
+          q.setTransform(step, 0, 0, step, -ox*step, -oy*step); q.globalAlpha = al; q.fillStyle = q.createPattern(tile, 'repeat'); q.fillRect(0, 0, px/step + 2*W, px/step + 2*W); }
+        q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in';
+        const m = q.createRadialGradient(px/2, px/2, 0, px/2, px/2, px/2); m.addColorStop(0, 'rgba(0,0,0,0.75)'); m.addColorStop(0.7, 'rgba(0,0,0,0.9)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        q.fillStyle = m; q.fillRect(0, 0, px, px);
+        g.save(); g.globalAlpha = A*(0.21 + 0.05*T); g.drawImage(c, cx - R, cy - R, 2*R, 2*R); g.restore();
+        for(let i = 0; i < 3; i++){ const life = 9, n = Math.floor(t/life + i/3), f = (t/life + i/3) % 1, h = v => { const x = Math.sin(n*127.1 + i*311.7 + v*74.7)*43758.5; return x - Math.floor(x); };
+          const u = h(1)*Math.PI*2, rr = Math.sqrt(h(2))*58*k, x = cx + Math.cos(u)*rr, y = cy + Math.sin(u)*rr;
+          for(const [lag, al] of [[0, 1], [0.12, 0.6]]){ if(f <= lag) continue; g.strokeStyle = col('#e4f6fc', 0.2*al*(1 - f)*Math.min(1, f*8)); g.lineWidth = 0.7*k;
+            g.beginPath(); g.arc(x, y, (2 + (f - lag)*34)*k, 0, Math.PI*2); g.stroke(); } } },
       markers(){ const t = performance.now()/1000, R = 98*k;
         const water = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-        water.addColorStop(0, col('#0e3d4a', 0.34)); water.addColorStop(0.75, col('#12485a', 0.28)); water.addColorStop(1, col('#2b6a7a', 0.16));
+        water.addColorStop(0, col('#0b3440', 0.42)); water.addColorStop(0.72, col('#12485a', 0.34)); water.addColorStop(1, col('#2b6a7a', 0));
         g.fillStyle = water; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();
         // the others: smaller, fainter and slow, each on its own wandering loop
         const WH = '#e6e0d4', RED = '#c4562f', BLK = '#2a2c30', GOLD = '#cfa45a';
@@ -8746,12 +8779,11 @@ const ClockStyles = (()=>{
           const a = ang((mode === 'tick' ? Math.floor(w.s) : w.s)*6), RS = 74;
           const path = d => { const u = a - d/RS; return [Math.cos(u)*RS, Math.sin(u)*RS]; };
           const A0 = A; A = A0*(1 - NightDim.d);
-          g.save(); g.translate(3*k, 5*k); this.fish(path, { len: 44, a: 0.2, base:'#04141c', fin:'#04141c', spots: [], beat: 5, ph: 0 }); g.restore();    // its shadow below
+          this.wake(a, RS);
           this.fish(path, { len: 44, a: 0.97, base:'#f1ece2', fin:'#f0d9c8', beat: 5, ph: 0,
             spots: [[0.13, 0, 0.6, 0.55, '#d9531f'], [0.43, -0.35, 1.35, 0.8, '#d9531f'], [0.72, 0.3, 0.8, 0.6, '#d9531f']] });
-          for(let n = Math.floor(w.s/4)*4, i = 0; i < 2; i++, n -= 4){ const age = w.s - n - 0.0; if(age < 0 || age > 7) continue;      // the odd ring where it broke the surface
-            const u = ang(n*6); g.strokeStyle = col('#d4ecf4', 0.28*(1 - age/7)); g.lineWidth = 0.6*k; g.beginPath(); g.arc(cx + Math.cos(u)*RS*k, cy + Math.sin(u)*RS*k, (3 + age*2.6)*k, 0, Math.PI*2); g.stroke(); }
           A = A0; }
+        this.surface(t, R);
         const A0 = A; A = A0*0.85; ticks(12, 89, 95, 1.6, ['#eef4f6','#ffffff'], i => i % 3 === 0, 'round'); ticks(4, 89, 95, 2.8, ['#eef4f6','#ffffff'], null, 'round'); A = A0;
         Render.mark(30); },
       soft(a, len, tail, w){ stick(a, len, tail, w + 1.3, '#16333f', 'round'); stick(a, len, tail, w, '#f4f7f8', 'round'); },
