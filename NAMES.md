@@ -106,3 +106,5 @@ Solora (sol, sun + hora), Horalia (hora), Orbella (orbis, circle + bella, beauti
 **Orbella: he loves it (Dec 27 night): "sounds circular. sounds beautiful."** Two quick web searches: no clock or sky app by this name seen. Watch out: Ôrəbella / "Orebella" is Bella Hadid's fragrance brand (launched 2024), nearly the same name by ear; one press release URL even spells it "orbella". Trademarks and App Store not checked. Check its classes and whether 009/042/014 are covered.
 
 **Siderra: "cool too, harkens to sidereal time" (his words, Dec 27 night).** One quick web search: an app called "Sidera" (space news, Stefano Milani) exists on the App Store; "SideralClock" too. No "Siderra" seen. By ear, close to Sidera and Sierra. Not checked: App Store properly, trademarks.
+
+**Dec 28: a day later he likes Orbella more and more.** He is doing the App Store and trademark checks next (CM:orbella, CM:orebella).
