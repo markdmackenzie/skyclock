@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.02",
+    "items": [
+      "Aurora clock: the hour and minute hands have gold tips."
+    ]
+  },
+  {
     "build": "10.01",
     "items": [
       "Fixed: after leaving a tracker with its time picker open, setting or editing an alarm showed no clock or time."

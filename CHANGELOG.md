@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-27
 
+**10.02**
+- Aurora clock: the hour and minute hands have gold tips.
+
 **10.01**
 - Fixed: after leaving a tracker with its time picker open, setting or editing an alarm showed no clock or time.
 
