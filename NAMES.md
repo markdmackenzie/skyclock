@@ -9,7 +9,9 @@ His picture of it (Dec 27): a clock hung in a skylight, with the live sky behind
 
 Reactions (Dec 27): avoid the word "window" (too techy, sounds like Microsoft Windows, doesn't roll off the tongue). Likes Hour and Sky. Still likes Skylight Clock.
 
-## Front runner (Dec 27): Hour and Sky
+## Was front runner: Hour and Sky (cooling, Dec 27 night: now sounds dry and clinical to him)
+
+No front runner now. Caelora interests him: exotic and cool. No rush; keep brainstorming.
 He searched the App Store and found nothing even close. Not yet cleared for trademarks. Not final; rename nothing.
 
 - Subtitle he chose (Dec 27): **Beautiful clocks & live skies** (29 of 30 characters)
@@ -95,3 +97,8 @@ Still to do: App Store search on his phone (or reserve the name in App Store Con
 
 ## Latin play (his question, Dec 27 night; unchecked)
 caelum = sky, hora = hour, horologium = clock, solarium = sundial. Ideas: Hora Caeli ("hour of the sky"), Horologium (also a constellation), Caelora (coined: caelum + hora), Solarium.
+
+**Caelora: on his list (Dec 27 night).** He likes making up a brand name (worked at Encarta). One quick web search: no exact "Caelora" seen. Near spellings: Caelor (maker of Jira/Confluence apps), Kaelora (AI photo app), Caliora (App Store apps). App Store and trademarks not checked.
+
+## Suggested by Claude: warm made-up names (Dec 27 night; unchecked)
+Solora (sol, sun + hora), Horalia (hora), Orbella (orbis, circle + bella, beautiful), Siderra (sidera, stars), Vespera (Latin, evening; a real word).
