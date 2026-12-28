@@ -1352,7 +1352,7 @@ body.revealing #handle{opacity:0 !important;pointer-events:none}
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.06 · 2026-12-27';
+const BUILD = '10.07 · 2026-12-27';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3679,6 +3679,22 @@ function parallacticAt(ra, dec, st){
   const { lat, lon } = st.loc, H = Sky.altAz(ra, dec, st.now, lat, lon).H;
   return Math.atan2(Math.sin(H*DEG), Math.tan(lat*DEG)*Math.cos(dec*DEG) - Math.sin(dec*DEG)*Math.cos(H*DEG))/DEG;
 }
+/* 10.07: Saturn (rings) and Jupiter (belts and moons) are turned to the ECLIPTIC LINE as drawn instead: the sky view
+   stretches directions, so against the horizon they sat at the wrong angle to the dotted line, which is what the eye
+   compares them with. Returns the stand-in for q that puts the ecliptic's position angle along the line's slope on
+   screen, so each pole keeps its true angle to it. */
+function eclipticUp(pl, st){
+  const d = Sky.dayNum(st.now), E = 23.436*DEG;
+  const lon = Math.atan2(Math.sin(pl.ra*DEG)*Math.cos(E) + Math.tan(pl.dec*DEG)*Math.sin(E), Math.cos(pl.ra*DEG))/DEG;
+  const at = l => { const eq = Sky.eclToEq((l + 360) % 360, 0, d), h = Sky.altAz(eq.ra, eq.dec, st.now, st.loc.lat, st.loc.lon);
+    return { ...apparentXY(h.alt, h.az, st), ra:eq.ra*DEG, dec:eq.dec*DEG }; };
+  let a = at(lon - 0.25), b = at(lon + 0.25);
+  if(Math.abs(b.x - a.x) > L.w/4){ const m = at(lon); Math.abs(m.x - a.x) > L.w/4 ? a = m : b = m; }   // (split behind the viewer)
+  if(Math.hypot(b.x - a.x, b.y - a.y) < 1e-6) return parallacticAt(pl.ra, pl.dec, st);
+  const pa = Math.atan2(Math.cos(b.dec)*Math.sin(b.ra - a.ra),
+                        Math.cos(a.dec)*Math.sin(b.dec) - Math.sin(a.dec)*Math.cos(b.dec)*Math.cos(b.ra - a.ra))/DEG;
+  return Math.atan2(b.y - a.y, b.x - a.x)/DEG + 90 + pa;
+}
 /** Rotate so the direction at position angle `pa` (deg) points to local −y (up) */
 function rotatePAUp(pa, q){ ctx.rotate(-(pa - q)*DEG); }
 /** Kept for API compatibility with older call sites */
@@ -3849,7 +3865,7 @@ const GRS = (()=>{
 window.SkyClockGRS = GRS;
 const PLANET_DISC = { mercury:0.30, venus:0.42, mars:0.36, jupiter:0.58, saturn:0.46, uranus:0.30, neptune:0.28, ceres:0.20, pluto:0.18 };  // × sun disc radius
 function drawPlanetBody(pl, r, a, st){
-  const north = (pl.name === 'jupiter' || pl.name === 'saturn' || pl.name === 'mars') ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
+  const north = (pl.name === 'jupiter' || pl.name === 'saturn') ? eclipticUp(pl, st) : pl.name === 'mars' ? parallacticAt(pl.ra, pl.dec, st) : 0;   // q
   const S = PLANET_STYLE[pl.name];
   if(pl.name === 'jupiter'){
     /* 6.01: the first version's Jupiter (Dec 4) — warm tan, three belts, the Red Spot — drawn flat, as the eye sees the
@@ -3915,7 +3931,7 @@ function planetR(pl, sunR = BODY_BASE_R()){
     far side (true) or the near side (false), in the planet-centred frame. */
 function jupMoons(pl, r, a, st){
   const moons = Sky.galilean(st.now), K = 0.14*r, MR = Math.max(1, 0.19*r), COL = AstroPanel.MOON_COL;
-  const north = parallacticAt(pl.ra, pl.dec, st);
+  const north = eclipticUp(pl, st);
   const mx = v => Math.abs(v) <= 1 ? v*r : Math.sign(v)*(r + (Math.abs(v) - 1)*K);
   return back => {
     ctx.save(); rotatePoleUp(north, pl.polePA);
