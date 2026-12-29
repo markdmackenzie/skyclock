@@ -368,3 +368,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.51, sandbox only (Dec 28):** 24 Hour: date the same size as the hour numbers, regular weight.
 - **Built 10.52, sandbox only (Dec 28):** figures in the date windows and on 24 Hour centered by their ink (checked with Oswald loaded).
 - **Built 10.53, sandbox only (Dec 28):** Arc: the curved box reads day, date, time (TUE 12/29 5:42 AM), pointer at its middle.
+- **Built 10.54, sandbox only (Dec 28):** Celestial: the date in gold, unframed, about 60% of the way out toward 3.
