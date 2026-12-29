@@ -33,7 +33,7 @@ Marco: experienced Director/Lingo developer; no Director/Lingo analogies (his re
 
 ### App development
 - Nothing queued to build; wait for his instructions.
-- TODO 103 (Escape) is done in 10.13. The next to-do number is 104.
+- TODO 103 (Escape) is done in 10.13. To-do 104 (Large ↔ Small in the clock's long-press menu) is queued; the next to-do number is 105.
 - V1 items 8 (style pass), 12 (thumbwheels) and 25 (ISS passes) are done (Marco, Dec 27).
 
 ### iOS pipeline
