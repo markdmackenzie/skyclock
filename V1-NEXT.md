@@ -148,7 +148,9 @@ _Pulled in from the wish list, Dec 22:_
     - App-wide and independent of the clock style: changeable at any time. With the clock layer on (the usual case), Koi is one of the styles to choose from.
     - Why: clock styles such as Koi shouldn't have to assume the astronomy and weather are there. The original prototype had layers.
 31. **One home for each kind of setting** (Marco, Dec 28; not built). Quick settings in the long-press menu and full settings elsewhere are getting messy. Settle this before building Layers (item 30).
-    - Claude's proposal, to discuss: a single Customize clock screen (style, size, second hand, later layers), grown from the style picker; Settings for preferences set once; long press only as a shortcut (Customize clock, Random, Large ↔ Small); animations and the test bench off the menu's first level.
+    - **The real job (Marco):** make it easier for the user to get to the settings they want.
+    - **The long-press menu is not a user feature (Marco):** it is his developer shortcut for seeing things, making quick changes and testing animations. When the time comes it will probably be hidden behind something impossible to discover, such as a triple tap on the center of the clock.
+    - Claude's proposal, to discuss: a single Customize clock screen (style, size, second hand, later layers), grown from the style picker, and Settings for preferences set once. Users shouldn't need the long press for any of it.
 32. **Rationalize getting back from the location picker to the clock** (Marco, Dec 28; follows item 27; not designed or built).
     - The gold Show clock button, upper right, which replaced the X, is better but still not solving it: people struggle with it, and so does he.
     - To weigh: putting the X back as well; the small weather preview in the weather area, which already returns to the clock; and a new way, pulling the divider all the way to the bottom of the screen.
