@@ -355,3 +355,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **To-do 105 (Layers menu): moved to V1** (Marco, Dec 28): see V1-NEXT.md item 30.
 - **Built 10.41, sandbox only (Dec 28), bug he reported:** after picking a style in View all, OK kept the old clock. Found: the tile tap's click fell through to the style picker underneath (‹ ›, Size, Seconds, Cancel). Fixed with Ghost.arm in AllStyles. His exact symptom (new style shown, OK restores the old) was not reproduced; watch for it.
 - **Published 10.41 (Dec 28):** builds 10.40 and 10.41 are live.
+- **Built 10.42, sandbox only (Dec 28):** Koi: the fish at the surface pushes a ripple ahead of its nose and leaves a wake as it swims. Checked in stills only; motion needs his eye.
