@@ -4,6 +4,34 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.49**
+- Zen: the hour hand is now as thin as the minute hand, with a round disc at its tip.
+
+**10.48**
+- Koi: the surface fish's side lines are fainter, and its tail now leaves gentle ripples behind as it swishes.
+
+**10.47**
+- Zen: the minute hand is one even width, and the hour hand widens from that same width at the hub to its full width at the tip.
+
+**10.46**
+- Koi: the surface fish now leaves one continuous, flowing wake in place of separate ripples.
+- Zen: the curve at the hand joint gets smaller as the hands close up, so narrow angles stay crisp.
+
+**10.45**
+- Zen has moved from the hidden lab into the main set of clock styles.
+- Zen: a smaller curve where the hands meet, just enough to take the point off the angle.
+
+**10.44**
+- Zen: a fuller, smoother curve where the minute hand meets the hour hand, on both sides.
+- Koi: the surface fish's ripples are back, still gentle.
+
+**10.43**
+- Koi: the surface fish's wake is much gentler: a faint dimple at the nose, two soft short lines and an occasional ripple.
+- Zen: the minute hand curves into the hour hand where they meet, in place of the sharp inside corner.
+
+**10.42**
+- Koi: the fish at the surface now pushes a ripple ahead of its nose and leaves a steady wake as it swims.
+
 **10.41**
 - Fixed: picking a style in View all could also press a button behind it, changing the style, size or seconds, or closing the picker.
 

@@ -363,3 +363,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.47, sandbox only (Dec 28):** Zen, his new approach in place of the joint curve: minute hand one width with matching round ends; hour hand tapers from that width at the hub to its old width at the tip.
 - **Built 10.48, sandbox only (Dec 28):** surface koi: side lines at about 55% of 10.47, and gentle ripples left by each tail swish.
 - **Built 10.49, sandbox only (Dec 28):** Zen: hour hand the same width as the minute hand, ending in a disc the size of its old round end.
+- **Published 10.49 (Dec 28):** builds 10.42 to 10.49 are live.

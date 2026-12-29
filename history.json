@@ -6,6 +6,58 @@
 "summary": "",
 "builds": [
 {
+"build": "10.49",
+"items": [
+"Zen: the hour hand is now as thin as the minute hand, with a round disc at its tip."
+]
+},
+{
+"build": "10.48",
+"items": [
+"Koi: the surface fish's side lines are fainter, and its tail now leaves gentle ripples behind as it swishes."
+]
+},
+{
+"build": "10.47",
+"items": [
+"Zen: the minute hand is one even width, and the hour hand widens from that same width at the hub to its full width at the tip."
+]
+},
+{
+"build": "10.46",
+"items": [
+"Koi: the surface fish now leaves one continuous, flowing wake in place of separate ripples.",
+"Zen: the curve at the hand joint gets smaller as the hands close up, so narrow angles stay crisp."
+]
+},
+{
+"build": "10.45",
+"items": [
+"Zen has moved from the hidden lab into the main set of clock styles.",
+"Zen: a smaller curve where the hands meet, just enough to take the point off the angle."
+]
+},
+{
+"build": "10.44",
+"items": [
+"Zen: a fuller, smoother curve where the minute hand meets the hour hand, on both sides.",
+"Koi: the surface fish's ripples are back, still gentle."
+]
+},
+{
+"build": "10.43",
+"items": [
+"Koi: the surface fish's wake is much gentler: a faint dimple at the nose, two soft short lines and an occasional ripple.",
+"Zen: the minute hand curves into the hour hand where they meet, in place of the sharp inside corner."
+]
+},
+{
+"build": "10.42",
+"items": [
+"Koi: the fish at the surface now pushes a ripple ahead of its nose and leaves a steady wake as it swims."
+]
+},
+{
 "build": "10.41",
 "items": [
 "Fixed: picking a style in View all could also press a button behind it, changing the style, size or seconds, or closing the picker."
