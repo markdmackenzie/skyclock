@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.54",
+    "items": [
+      "Celestial: today's date in gold on the 3 o'clock side."
+    ]
+  },
+  {
     "build": "10.53",
     "items": [
       "Arc: the curved box now shows the day and date before the time, with its pointer at the middle."

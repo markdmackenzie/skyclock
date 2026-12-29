@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.54**
+- Celestial: today's date in gold on the 3 o'clock side.
+
 **10.53**
 - Arc: the curved box now shows the day and date before the time, with its pointer at the middle.
 
