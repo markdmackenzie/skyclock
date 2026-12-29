@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.49",
+"items": [
+"Zen: the hour hand is now as thin as the minute hand, with a round disc at its tip."
+]
+},
+{
 "build": "10.48",
 "items": [
 "Koi: the surface fish's side lines are fainter, and its tail now leaves gentle ripples behind as it swishes."

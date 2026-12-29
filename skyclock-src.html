@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.48 · 2026-12-28';
+const BUILD = '10.49 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -9003,15 +9003,15 @@ const ClockStyles = (()=>{
       edge(){ return `rgba(70,76,88,${(0.5*A).toFixed(3)})`; },
       markers(){ this._h = [];      // only a hairline round the whole, to give it some structure (the dot circles just inside)
         g.strokeStyle = col('#ffffff', 0.28); g.lineWidth = 0.5*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); },
-      hour(a){ this._h.push([a, 50, 3.6, 8]); }, minute(a){ this._h.push([a, 84, 3.6, 3.6]); },      // [angle, length, width at the hub, width at the far end]
+      hour(a){ this._h.push([a, 50, 3.6, 8]); }, minute(a){ this._h.push([a, 84, 3.6]); },      // [angle, length, width, width of the disc at the end]
       second(a){ const t = ang(a); g.beginPath(); g.arc(cx + Math.cos(t)*94*k, cy + Math.sin(t)*94*k, 2.8*k, 0, Math.PI*2);
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); },
       // both hands as one shape: the edges are stroked first and the fill covers all but what runs round the outside
       cap(){ g.beginPath();
-        // each hand is two round ends joined by straight sides; both start at the same width, centred on the spindle
-        for(const [a, len, w0, w1] of this._h){ const t = ang(a), r0 = w0*k/2, r1 = w1*k/2, x = cx + Math.cos(t)*len*k, y = cy + Math.sin(t)*len*k,
-            lean = Math.asin((r1 - r0)/(len*k)), q = t + Math.PI/2 + lean, q2 = t + 3*Math.PI/2 - lean;
-          g.moveTo(cx + Math.cos(q)*r0, cy + Math.sin(q)*r0); g.arc(cx, cy, r0, q, q2); g.arc(x, y, r1, q2, q + 2*Math.PI); g.closePath(); }
+        // both hands are one even width, centred on the spindle; the hour hand ends in a disc
+        for(const [a, len, w, disc] of this._h){ const t = ang(a), r = w*k/2, x = cx + Math.cos(t)*len*k, y = cy + Math.sin(t)*len*k, q = t + Math.PI/2;
+          g.moveTo(cx + Math.cos(q)*r, cy + Math.sin(q)*r); g.arc(cx, cy, r, q, q + Math.PI); g.arc(x, y, r, q + Math.PI, q + 2*Math.PI); g.closePath();
+          if(disc){ g.moveTo(x + disc*k/2, y); g.arc(x, y, disc*k/2, 0, 2*Math.PI); g.closePath(); } }
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.lineJoin = 'round'; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); } },
     { id:'prism', name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
       markers(){ g.save(); g.globalAlpha = 0.75; ticks(12, 88, 95, 2, '#ffffff', i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, '#ffffff', null, 'round'); g.restore(); },

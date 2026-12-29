@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.49**
+- Zen: the hour hand is now as thin as the minute hand, with a round disc at its tip.
+
 **10.48**
 - Koi: the surface fish's side lines are fainter, and its tail now leaves gentle ripples behind as it swishes.
 
