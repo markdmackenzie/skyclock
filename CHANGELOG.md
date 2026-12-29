@@ -4,6 +4,36 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.57**
+- Arc: the box shows just the time again; the day and date are gone.
+
+**10.56**
+- A tap or click during the opening now jumps straight to the finished clock.
+- Celestial: the date is now set in Cormorant Light.
+- Arc: the day and date sit on a second line under the time, inside the curved box.
+
+**10.55**
+- Arc: the day and date are now small, like AM/PM, with no slash, so the time stands out.
+
+**10.54**
+- Celestial: today's date in gold on the 3 o'clock side.
+
+**10.53**
+- Arc: the curved box now shows the day and date before the time, with its pointer at the middle.
+
+**10.52**
+- Date windows and 24 Hour numbers are now centered exactly, so 18, 6 and the date sit level.
+
+**10.51**
+- 24 Hour: the date is now the same size as the hour numbers, in a regular weight.
+
+**10.50**
+- Folio is back in the main set, with the day and date in two small windows at 3 o'clock.
+- Pebble is back in the main set, with the month and date at 3 o'clock.
+- 24 Hour shows the date on the way out to the 6.
+- At midnight the date windows turn over like a drum, over two minutes.
+- Ripple: much finer hands and hour marks, so the ripples stand out.
+
 **10.49**
 - Zen: the hour hand is now as thin as the minute hand, with a round disc at its tip.
 
