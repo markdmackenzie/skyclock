@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-29
 
+**10.67**
+- Koi: removed the fog that the second hand wiped away. Its moving edge looked like a line the fish was pushing. Rain and snow on the glass are unchanged.
+
 **10.66**
 - Swipe up from the bottom center to open Info, Weather and Settings, in portrait and landscape, whether or not the tab is showing. A drag that starts there no longer moves the clock.
 
