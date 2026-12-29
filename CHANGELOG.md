@@ -4,6 +4,13 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.50**
+- Folio is back in the main set, with the day and date in two small windows at 3 o'clock.
+- Pebble is back in the main set, with the month and date at 3 o'clock.
+- 24 Hour shows the date on the way out to the 6.
+- At midnight the date windows turn over like a drum, over two minutes.
+- Ripple: much finer hands and hour marks, so the ripples stand out.
+
 **10.49**
 - Zen: the hour hand is now as thin as the minute hand, with a round disc at its tip.
 
