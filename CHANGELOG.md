@@ -4,6 +4,15 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-29
 
+**10.67**
+- Koi: removed the fog that the second hand wiped away. Its moving edge looked like a line the fish was pushing. Rain and snow on the glass are unchanged.
+
+**10.66**
+- Swipe up from the bottom center to open Info, Weather and Settings, in portrait and landscape, whether or not the tab is showing. A drag that starts there no longer moves the clock.
+
+**10.65**
+- Hummingbirds redrawn to look more real: a tapered body with a pale belly, a needle bill, a fanned tail, a shimmering throat and wings that blur as they beat. They now come as five real species: Anna’s, Ruby-throated, Rufous, Broad-billed and Costa’s. They’re half again as large.
+
 **10.64**
 - Coming back to the app after it has been in the background goes straight to the clock, without the splash card or build-out. Launching it, or updating it, still shows them.
 - Star cards: corrected diameters for Vega (2.6 × the Sun), Rigel (74), Adhara (11), Acrux (6.8) and Deneb (140), and Deneb's distance (2,000 light-years).

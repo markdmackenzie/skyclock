@@ -6,6 +6,24 @@
 "summary": "",
 "builds": [
 {
+"build": "10.67",
+"items": [
+"Koi: removed the fog that the second hand wiped away. Its moving edge looked like a line the fish was pushing. Rain and snow on the glass are unchanged."
+]
+},
+{
+"build": "10.66",
+"items": [
+"Swipe up from the bottom center to open Info, Weather and Settings, in portrait and landscape, whether or not the tab is showing. A drag that starts there no longer moves the clock."
+]
+},
+{
+"build": "10.65",
+"items": [
+"Hummingbirds redrawn to look more real: a tapered body with a pale belly, a needle bill, a fanned tail, a shimmering throat and wings that blur as they beat. They now come as five real species: Anna’s, Ruby-throated, Rufous, Broad-billed and Costa’s. They’re half again as large."
+]
+},
+{
 "build": "10.64",
 "items": [
 "Coming back to the app after it has been in the background goes straight to the clock, without the splash card or build-out. Launching it, or updating it, still shows them.",
