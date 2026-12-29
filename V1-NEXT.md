@@ -149,6 +149,10 @@ _Pulled in from the wish list, Dec 22:_
     - Why: clock styles such as Koi shouldn't have to assume the astronomy and weather are there. The original prototype had layers.
 31. **One home for each kind of setting** (Marco, Dec 28; not built). Quick settings in the long-press menu and full settings elsewhere are getting messy. Settle this before building Layers (item 30).
     - Claude's proposal, to discuss: a single Customize clock screen (style, size, second hand, later layers), grown from the style picker; Settings for preferences set once; long press only as a shortcut (Customize clock, Random, Large ↔ Small); animations and the test bench off the menu's first level.
+32. **Rationalize getting back from the location picker to the clock** (Marco, Dec 28; follows item 27; not designed or built).
+    - The gold Show clock button, upper right, which replaced the X, is better but still not solving it: people struggle with it, and so does he.
+    - To weigh: putting the X back as well; the small weather preview in the weather area, which already returns to the clock; and a new way, pulling the divider all the way to the bottom of the screen.
+    - Aim: take another look at all of them together and nail it.
 
 ## Built; device test done (Marco, Dec 27) (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
