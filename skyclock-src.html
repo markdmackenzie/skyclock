@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.60 · 2026-12-28';
+const BUILD = '10.61 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8141,6 +8141,7 @@ const ClockStyles = (()=>{
       antennas swept back from the ball. A tiny 3D model: the ball, a seam ring, and four rods from the back of the ball, swept back and splayed.
       Each frame it is turned to face the centre, tilted 20° for the view and drawn back to front (rods behind the
       ball, the ball, rods in front). `front`: the near half of the orbit (drawn over the LCD box) or the far half. */
+  let sputAt = null;      // 10.61: where the ball is on the clock itself, for rain (HandWx)
   function sputnik(w, front){
     const sh = Settings.secondHand;
     if(Sim.hideSec || sh === 'off' || NightDim.d >= 0.99) return;
@@ -8149,6 +8150,7 @@ const ClockStyles = (()=>{
     const lo = Math.log(1/3), hi = Math.log(sm ? 3 : 3.5), sc = Math.exp(lo + (hi - lo)*(z + 1)/2);
     const rx = (sm ? 70 : 84)*k, ry = (z < 0 ? (sm ? 26 : 29) : (sm ? 50 : 58))*k;
     const ox = cx + Math.cos(a)*rx, oy = cy + Math.sin(a)*ry, r = 3.4*k*sc;
+    if(g === ctx) sputAt = { x: ox, y: oy, R: r, at: performance.now() };
     const T20 = 20*DEG, sT = Math.sin(T20), cT = Math.cos(T20);
     // world axes: x right, d toward the viewer (in the orbit's plane), u up out of the plane
     // 7.35: the real Sputnik had no attitude control and slowly tumbled — so it no longer faces the clock (6.76) but
@@ -8966,6 +8968,13 @@ const ClockStyles = (()=>{
           list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: at + rnd()*0.07, life: 0.3 + rnd()*0.38, r: 0.28 + rnd()*0.55, land: rnd() < 0.3 }); }      // (land: it comes down and rings the water)
         if(out > 42 && power > 0.6) for(let i = 0; i < 3; i++){ const u = Math.atan2(y, x) + (rnd() - 0.5)*0.8, life = 0.55 + rnd()*0.3, v = (97 - out + 2 + rnd()*15)/life;
           list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: at, life, r: 0.4 + rnd()*0.55 }); } },
+      /** 10.61: a raindrop or a snowflake reaches the water (HandWx picks which): a small ring, and for rain a tiny crown */
+      drip(x, y, snow){ const now = performance.now()/1000, rnd = Math.random;
+        (this._rings || (this._rings = [])).push({ x, y, t: now, s: snow ? 0.13 + rnd()*0.08 : 0.24 + rnd()*0.16 });
+        if(snow || rnd() < 0.35) return;
+        const list = this._splash || (this._splash = []), turn = rnd()*Math.PI*2, n = 2 + (rnd()*2 | 0);
+        for(let i = 0; i < n; i++){ const u = turn + i/n*Math.PI*2 + rnd()*0.6, v = 12 + rnd()*14;
+          list.push({ x, y, vx: Math.cos(u)*v, vy: Math.sin(u)*v, t: now, life: 0.16 + rnd()*0.14, r: 0.3 + rnd()*0.2, land: false }); } },
       /** the flakes on the water, and the little rings where they land or are taken */
       flakes(now){ this._food = (this._food || []).filter(f => now - f.born < 14);
         for(const f of this._food){ const age = now - f.born, land = Math.min(1, age/0.25), r = f.r*(1.9 - 0.9*land)*k,
@@ -9543,6 +9552,9 @@ const ClockStyles = (()=>{
     get rim(){ const s = active(); return (!s.digital && s.rim) || 0; },
     /** 6.39: Arc's time box as drawn last frame ({o0, o1, i0, i1} corners), or null */
     get winTops(){ const id = active().id; return id === 'folio' && winTops && winTops.id === id && performance.now() - winTops.at < 500 ? winTops.list : null; },
+    get sputnik(){ return active().id === 'lcd' && sputAt && performance.now() - sputAt.at < 500 ? sputAt : null; },
+    get pond(){ return active().id === 'koi' ? { cx: L.cx, cy: L.cy, R: 93*L.R/100 } : null; },
+    drip(x, y, snow){ const kk = L.R/100; if(active().id === 'koi') active().drip((x - L.cx)/kk, (y - L.cy)/kk, snow); },
     get arcBox(){ const s = active(); return s.id === 'arc' && s._box && performance.now() - s._box.at < 500 ? s._box : null; },
     /** 5.31: Bubble's bubbles as drawn last frame ({key, x, y, R}), or null on other faces */
     get bubbles(){ const s = active(); if(s.id !== 'bubble' || !s._geo) return null; const now = performance.now();
@@ -15458,6 +15470,10 @@ const HandWx = (()=>{
     // 10.60: Folio's day and date windows — rain plinks off their tops (rain only: no snow settles)
     { const wt = ClockStyles.winTops;
       if(wt) wt.forEach((b, i) => geo.push({ key:'w' + i, c:1, sn:0, x0:b.x0, y0:b.y, x1:b.x1, y1:b.y, hw:0.3*b.k, k:b.k, slope:0, rainOnly:true })); }
+    // 10.61: Koi — some of the rain and snow comes down on the water
+    { const pd = ClockStyles.pond; if(pd) geo.push({ key:'pond', pond:true, cx:pd.cx, cy:pd.cy, R:pd.R, k }); }
+    // 10.61: LCD's Sputnik — rain plinks off the ball (rain only). Ahead of the box, which returns below.
+    { const sp = ClockStyles.sputnik; if(sp) geo.push({ key:'sput', circle:true, cx:sp.x, cy:sp.y, R:sp.R, k, slope:0, c:1, sn:0, rainOnly:true }); }
     const bb = ClockStyles.bubbles;
     if(bb){ for(const b of bb) geo.push({ key: b.key, circle: true, cx: b.x, cy: b.y, R: b.R, k, slope: 0, c: 1, sn: 0 }); return; }   // 5.31
     const tb = ClockStyles.tubes;                             // 9.78: rain plinks off the glass domes; 9.79: snow caps them
@@ -15480,10 +15496,15 @@ const HandWx = (()=>{
   }
   /** 9.40: nothing to land on */ function none(){ geo = []; }
   /** where a point falling from ya to yb at x meets a hand's upper edge, or null */
-  let asFlake = false, abEdge = '';
+  let asFlake = false, abEdge = '', pondRain = 0, pondSnow = 0;
   function cross(x, ya, yb){
     for(const g of geo){
       if(asFlake && g.rainOnly) continue;
+      if(g.pond){      // the water is seen from above, so a drop can come down anywhere on it
+        const now = performance.now(), y = ya + Math.random()*(yb - ya);
+        if(Math.hypot(x - g.cx, y - g.cy) > g.R || Math.random() > (yb - ya)/(1.4*g.R) || now < (asFlake ? pondSnow : pondRain)) continue;
+        if(asFlake) pondSnow = now + 150; else pondRain = now + 55;      // at most about 18 drops or 7 flakes a second
+        return { g, x, y }; }
       if(g.circle){ const dx = x - g.cx; if(Math.abs(dx) > g.R*0.97) continue;   // 5.31: the bubble's upper surface (plus any snow on it)
         const th = Math.asin(dx/g.R), top = g.cy - Math.sqrt(g.R*g.R - dx*dx);
         if(ya <= top && yb > top){
@@ -15499,6 +15520,7 @@ const HandWx = (()=>{
   /** Rain: true if this drop ends on a hand (and splashes) */
   function rain(x, ya, yb, a){
     asFlake = false; const h = cross(x, ya, yb); if(!h) return false;
+    if(h.g.pond){ ClockStyles.drip(h.x, h.y, false); return true; }
     if(h.g.circle){                                           // 5.31: a plink off the glass — a bright tick and droplets thrown off the curve
       const k = h.g.k, nx = Math.sin(h.t), ny = -Math.cos(h.t), n = 2 + (Math.random()*3 | 0);
       for(let i = 0; i < n; i++){ const sp = (45 + Math.random()*55)*k;
@@ -15521,6 +15543,7 @@ const HandWx = (()=>{
   const bubbleCap = (g, th) => (g.capMax != null ? g.capMax : (g.R/g.k)*0.26)*Math.pow(Math.max(0, 1 - Math.abs(th)/ARC), 0.8);   // (6.35: the rim holds only a thin line)
   function flake(x, ya, yb, r){
     asFlake = true; const h = cross(x, ya, yb); if(!h) return false;
+    if(h.g.pond){ ClockStyles.drip(h.x, h.y, true); return true; }
     if(h.g.circle){ const g = h.g, b = snow[g.key], i = Math.max(0, Math.min(NB - 1, Math.round((h.t/ARC*0.5 + 0.5)*(NB - 1))));
       if(Math.abs(h.t) > ARC) return false;
       const add = 0.4*(r/2.5);                               // small target: each flake counts for more than on a hand

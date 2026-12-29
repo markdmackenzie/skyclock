@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "10.61",
+"items": [
+"Koi: some of the rain and snow now lands on the water, with small ripples and splashes.",
+"LCD: rain plinks off Sputnik."
+]
+},
+{
 "build": "10.60",
 "items": [
 "Folio: rain now splashes off the day and date windows."
