@@ -147,6 +147,8 @@ _Pulled in from the wish list, Dec 22:_
     - Turn layers on and off: clock, weather, astronomy, sky color; perhaps animations. Down to a blank clock face or a blank canvas if wanted, maybe with a chosen canvas color.
     - App-wide and independent of the clock style: changeable at any time. With the clock layer on (the usual case), Koi is one of the styles to choose from.
     - Why: clock styles such as Koi shouldn't have to assume the astronomy and weather are there. The original prototype had layers.
+31. **One home for each kind of setting** (Marco, Dec 28; not built). Quick settings in the long-press menu and full settings elsewhere are getting messy. Settle this before building Layers (item 30).
+    - Claude's proposal, to discuss: a single Customize clock screen (style, size, second hand, later layers), grown from the style picker; Settings for preferences set once; long press only as a shortcut (Customize clock, Random, Large ↔ Small); animations and the test bench off the menu's first level.
 
 ## Built; device test done (Marco, Dec 27) (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
