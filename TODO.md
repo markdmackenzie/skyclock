@@ -381,3 +381,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.56 and published (Dec 28):** a tap during the opening jumps to the finished clock; Celestial date in Cormorant Light; Arc day and date on a second line under the time (Marco is trying it before deciding whether to keep Arc's date).
 - **Built 10.55, sandbox only (Dec 28):** Arc: day and date the size of AM/PM, no slash (TUE 12 29 5:42 AM).
 - **Built 10.64 and published (Dec 29):** no splash or build-out when returning after iOS unloads the app (session marker; to be tested on the iPhone). Star card diameters: Vega 2.6, Rigel 74, Adhara 11, Acrux 6.8, Deneb 140 with distance 2,000 ly. Judgment calls: the splash still shows after tapping Update; in a browser tab, a refresh now skips it. If iOS drops the marker, the fallback is a 12-hour window (not chosen).
+- **Device test (Marco, Dec 29):** everything through 10.63 is good. He is watching 10.64's splash fix.
