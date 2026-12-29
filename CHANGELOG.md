@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.47**
+- Zen: the minute hand is one even width, and the hour hand widens from that same width at the hub to its full width at the tip.
+
 **10.46**
 - Koi: the surface fish now leaves one continuous, flowing wake in place of separate ripples.
 - Zen: the curve at the hand joint gets smaller as the hands close up, so narrow angles stay crisp.

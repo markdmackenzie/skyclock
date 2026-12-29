@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.46 · 2026-12-28';
+const BUILD = '10.47 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8993,33 +8993,15 @@ const ClockStyles = (()=>{
       edge(){ return `rgba(70,76,88,${(0.5*A).toFixed(3)})`; },
       markers(){ this._h = [];      // only a hairline round the whole, to give it some structure (the dot circles just inside)
         g.strokeStyle = col('#ffffff', 0.28); g.lineWidth = 0.5*k; g.beginPath(); g.arc(cx, cy, 99*k, 0, Math.PI*2); g.stroke(); },
-      hour(a){ this._h.push([a, 50, 8]); }, minute(a){ this._h.push([a, 84, 3.6]); },
+      hour(a){ this._h.push([a, 50, 3.6, 8]); }, minute(a){ this._h.push([a, 84, 3.6, 3.6]); },      // [angle, length, width at the hub, width at the far end]
       second(a){ const t = ang(a); g.beginPath(); g.arc(cx + Math.cos(t)*94*k, cy + Math.sin(t)*94*k, 2.8*k, 0, Math.PI*2);
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); },
-      /** a short curve in each inside corner where the minute hand leaves the hour hand: it widens to the hour hand's
-       *  width only at the last moment. Added to the same path as the hands, so the one edge runs round it too */
-      flare(){ if(this._h.length < 2) return;
-        const [[ha, hl, hw], [ma, ml, mw]] = this._h, rh = hw/2, rm = mw/2, open = Math.acos(Math.max(-1, Math.min(1, Math.cos(ang(ha) - ang(ma))))), web = 1/Math.max(0.01, Math.sin(open/2)) - 1;      // (the narrower the angle, the further a curve reaches up it)
-        const h = ang(ha), m = ang(ma), hx = Math.cos(h), hy = Math.sin(h), mx = Math.cos(m), my = Math.sin(m);
-        const near = (x, y) => { const d = Math.max(0, Math.min(hl, x*hx + y*hy)); return [hx*d, hy*d]; };      // nearest point on the hour hand's spine
-        for(const side of [-1, 1]){ const nx = -my*side, ny = mx*side,
-            rf = nx*hx + ny*hy > 0 ? Math.min(2.5, 1/Math.max(0.01, web)) : 2.5,      // inside the angle: never more than 1 unit of fill
-            C = d => [mx*d + nx*(rm + rf), my*d + ny*(rm + rf)];
-          const inside = d => { const [x, y] = C(d), [qx, qy] = near(x, y); return Math.hypot(x - qx, y - qy) < rh + rf; };
-          if(!inside(0) || inside(ml)) continue;
-          let lo = 0, hi = ml; for(let i = 0; i < 24; i++){ const mid = (lo + hi)/2; if(inside(mid)) lo = mid; else hi = mid; }
-          const [ox, oy] = C(lo), [qx, qy] = near(ox, oy), f = rh/(rh + rf);
-          const t1 = [mx*lo + nx*rm, my*lo + ny*rm], t2 = [qx + (ox - qx)*f, qy + (oy - qy)*f];      // where the curve touches each hand
-          const X = v => cx + v*k, Y = v => cy + v*k;
-          const wind = t1[0]*t2[1] - t2[0]*t1[1] > 0, [from, to] = wind ? [t1, t2] : [t2, t1];      // (wound the same way as the hands, or the fill would punch a hole)
-          const a0 = Math.atan2(from[1] - oy, from[0] - ox), a1 = Math.atan2(to[1] - oy, to[0] - ox);
-          g.moveTo(cx, cy); g.lineTo(X(from[0]), Y(from[1]));
-          g.arc(X(ox), Y(oy), rf*k, a0, a1, Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)) < 0); g.closePath(); } },
       // both hands as one shape: the edges are stroked first and the fill covers all but what runs round the outside
       cap(){ g.beginPath();
-        for(const [a, len, w] of this._h){ const t = ang(a), r = w*k/2, x = cx + Math.cos(t)*len*k, y = cy + Math.sin(t)*len*k, q = t + Math.PI/2;
-          g.moveTo(cx + Math.cos(q)*r, cy + Math.sin(q)*r); g.arc(cx, cy, r, q, q + Math.PI); g.arc(x, y, r, q + Math.PI, q + 2*Math.PI); g.closePath(); }
-        this.flare();
+        // each hand is two round ends joined by straight sides; both start at the same width, centred on the spindle
+        for(const [a, len, w0, w1] of this._h){ const t = ang(a), r0 = w0*k/2, r1 = w1*k/2, x = cx + Math.cos(t)*len*k, y = cy + Math.sin(t)*len*k,
+            lean = Math.asin((r1 - r0)/(len*k)), q = t + Math.PI/2 + lean, q2 = t + 3*Math.PI/2 - lean;
+          g.moveTo(cx + Math.cos(q)*r0, cy + Math.sin(q)*r0); g.arc(cx, cy, r0, q, q2); g.arc(x, y, r1, q2, q + 2*Math.PI); g.closePath(); }
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.lineJoin = 'round'; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); } },
     { id:'prism', name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
       markers(){ g.save(); g.globalAlpha = 0.75; ticks(12, 88, 95, 2, '#ffffff', i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, '#ffffff', null, 'round'); g.restore(); },
