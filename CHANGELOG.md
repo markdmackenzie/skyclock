@@ -4,6 +4,11 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.56**
+- A tap or click during the opening now jumps straight to the finished clock.
+- Celestial: the date is now set in Cormorant Light.
+- Arc: the day and date sit on a second line under the time, inside the curved box.
+
 **10.55**
 - Arc: the day and date are now small, like AM/PM, with no slash, so the time stands out.
 
