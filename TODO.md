@@ -369,4 +369,5 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.52, sandbox only (Dec 28):** figures in the date windows and on 24 Hour centered by their ink (checked with Oswald loaded).
 - **Built 10.53, sandbox only (Dec 28):** Arc: the curved box reads day, date, time (TUE 12/29 5:42 AM), pointer at its middle.
 - **Built 10.54, sandbox only (Dec 28):** Celestial: the date in gold, unframed, about 60% of the way out toward 3.
+- **Built 10.56, sandbox only (Dec 28):** a tap during the opening jumps to the finished clock; Celestial date in Cormorant Light; Arc day and date on a second line under the time (Marco is trying it before deciding whether to keep Arc's date).
 - **Built 10.55, sandbox only (Dec 28):** Arc: day and date the size of AM/PM, no slash (TUE 12 29 5:42 AM).
