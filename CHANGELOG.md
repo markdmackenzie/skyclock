@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.60**
+- Folio: rain now splashes off the day and date windows.
+
 **10.59**
 - Prism, Jump Hour and Rotor are in the lab, out of the main set and the daily random pick.
 - Jump Hour and Rotor: just the windows now, with no case around them, and the signature below.

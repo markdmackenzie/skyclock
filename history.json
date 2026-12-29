@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.60",
+"items": [
+"Folio: rain now splashes off the day and date windows."
+]
+},
+{
 "build": "10.59",
 "items": [
 "Prism, Jump Hour and Rotor are in the lab, out of the main set and the daily random pick.",

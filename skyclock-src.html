@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.59 · 2026-12-28';
+const BUILD = '10.60 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8326,7 +8326,9 @@ const ClockStyles = (()=>{
   /* 10.50: little date windows, as on an old watch. x: the middle of the row, on the 3 o'clock axis (dial units).
      kinds: 'day', 'month', 'date'. From midnight to two past, a window that changes turns like a drum behind the dial:
      yesterday's rises out as today's comes up from below. look: { fill, edge, ink, round, font } */
+  let winTops = null;      // 10.60: where the last date windows stand on the clock itself, for rain (HandWx)
   function dateWindows(x, kinds, look){ const w = State.wall; if(!w) return;
+    const tops = []; if(g === ctx) winTops = { list: tops, id: active().id, at: performance.now() };
     const now = new Date(Date.UTC(w.y, w.mo, w.d)), was = new Date(now - 864e5);
     const word = (d, kind) => kind === 'day' ? ['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getUTCDay()]
       : kind === 'month' ? ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getUTCMonth()] : String(d.getUTCDate());
@@ -8336,6 +8338,7 @@ const ClockStyles = (()=>{
     g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `${look.weight || 500} ${size*k}px ${look.font}`;
     kinds.forEach((kind, i) => { const bw = wide[i]*k, bh = H*k, bx = cx + left*k, by = cy - bh/2, t = word(now, kind), old = word(was, kind);
       const box = () => { g.beginPath(); g.roundRect(bx, by, bw, bh, look.round*k); };
+      tops.push({ x0: bx + look.round*k, x1: bx + bw - look.round*k, y: by, k });
       box(); g.fillStyle = col(...look.fill); g.fill();
       g.save(); box(); g.clip(); g.fillStyle = col(look.ink);
       const mid = inkBase(g, cy, '0');      // 10.52: by the figures' own ink, so they sit dead centre whatever the font
@@ -9539,6 +9542,7 @@ const ClockStyles = (()=>{
     /** 6.35: the radius (dial units) of a line drawn at the rim — only faces that draw one (Deco, Neon Modern, the 24 and 12 Hour faces); 0 otherwise */
     get rim(){ const s = active(); return (!s.digital && s.rim) || 0; },
     /** 6.39: Arc's time box as drawn last frame ({o0, o1, i0, i1} corners), or null */
+    get winTops(){ const id = active().id; return id === 'folio' && winTops && winTops.id === id && performance.now() - winTops.at < 500 ? winTops.list : null; },
     get arcBox(){ const s = active(); return s.id === 'arc' && s._box && performance.now() - s._box.at < 500 ? s._box : null; },
     /** 5.31: Bubble's bubbles as drawn last frame ({key, x, y, R}), or null on other faces */
     get bubbles(){ const s = active(); if(s.id !== 'bubble' || !s._geo) return null; const now = performance.now();
@@ -15451,6 +15455,9 @@ const HandWx = (()=>{
         if(abEdge !== id){ abEdge = id; const b = snow.ab; for(let i = 0; i < NB; i++){ if(b[i] > 0.3) clumps.push({ x: x0 + (x1 - x0)*i/(NB - 1), y: y0 + (y1 - y0)*i/(NB - 1), vx: 0, vy: 4*k, r: Math.min(2, 0.4 + b[i]*0.4)*k }); b[i] = 0; } }   // the box turned: what sat on the old edge falls
         const len = Math.hypot(x1 - x0, y1 - y0) || 1, c = (x1 - x0)/len, sn = (y1 - y0)/len;
         geo.push({ key:'ab', c, sn, x0, y0, x1, y1, hw: 0.4*k, k, slope: Math.abs(sn) }); } }
+    // 10.60: Folio's day and date windows — rain plinks off their tops (rain only: no snow settles)
+    { const wt = ClockStyles.winTops;
+      if(wt) wt.forEach((b, i) => geo.push({ key:'w' + i, c:1, sn:0, x0:b.x0, y0:b.y, x1:b.x1, y1:b.y, hw:0.3*b.k, k:b.k, slope:0, rainOnly:true })); }
     const bb = ClockStyles.bubbles;
     if(bb){ for(const b of bb) geo.push({ key: b.key, circle: true, cx: b.x, cy: b.y, R: b.R, k, slope: 0, c: 1, sn: 0 }); return; }   // 5.31
     const tb = ClockStyles.tubes;                             // 9.78: rain plinks off the glass domes; 9.79: snow caps them
@@ -15476,6 +15483,7 @@ const HandWx = (()=>{
   let asFlake = false, abEdge = '';
   function cross(x, ya, yb){
     for(const g of geo){
+      if(asFlake && g.rainOnly) continue;
       if(g.circle){ const dx = x - g.cx; if(Math.abs(dx) > g.R*0.97) continue;   // 5.31: the bubble's upper surface (plus any snow on it)
         const th = Math.asin(dx/g.R), top = g.cy - Math.sqrt(g.R*g.R - dx*dx);
         if(ya <= top && yb > top){
