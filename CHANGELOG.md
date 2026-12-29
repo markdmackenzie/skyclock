@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.41**
+- Fixed: picking a style in View all could also press a button behind it, changing the style, size or seconds, or closing the picker.
+
 **10.40**
 - Press and hold the center of the clock to switch between large and small.
 

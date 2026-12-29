@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.41",
+    "items": [
+      "Fixed: picking a style in View all could also press a button behind it, changing the style, size or seconds, or closing the picker."
+    ]
+  },
+  {
     "build": "10.40",
     "items": [
       "Press and hold the center of the clock to switch between large and small."
