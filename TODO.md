@@ -360,3 +360,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.44, sandbox only (Dec 28):** 10.43's ripples were invisible to him; brought back to about a third of 10.42. Zen joint curve radius 2.2 to 7, both sides (he marked a screenshot).
 - **Built 10.45, sandbox only (Dec 28):** he asked for only the minimum curve at the Zen joint (radius 7 to 2.5), and brought Zen out of the lab into the main styles.
 - **Built 10.46, sandbox only (Dec 28):** he wants the surface koi to disturb the water continually and smoothly: separate ripple rings replaced by one flowing V wake. Zen joint curve now shrinks at narrow angles (he marked a webbed crotch).
+- **Built 10.47, sandbox only (Dec 28):** Zen, his new approach in place of the joint curve: minute hand one width with matching round ends; hour hand tapers from that width at the hub to its old width at the tip.
