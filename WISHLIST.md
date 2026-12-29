@@ -55,3 +55,6 @@ Rainbows, halos and sundogs, aurora in the sky; red/amber night tints; terrain/h
 
 ## Tried, removed, now being reconsidered
 - **Sky panning / the compass scroll view.** The clock face once let you scroll left to right through the sky (the compass); it was taken out and decided against (About stopped listing it in 6.61, "not shown at present"). Marco is considering bringing it back, paired with pinch-to-zoom (post V1, see above). Not scheduled; needs definition first. **(Marco, Dec 22: keep on the wish list: reintroduce the compass and work out the interaction model for using it.)**
+
+## Added Dec 28
+- **Configure your clock** (Marco; not immediate; V1 or wish list still undecided): go beyond choosing a style, size and second hand. A few presets, then pick the layers and clock pieces you want. Builds on the simple Layers menu (V1-NEXT.md item 30).
