@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.57 · 2026-12-28';
+const BUILD = '10.59 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5782,7 +5782,7 @@ function drawDial(st){
   // 9.60: Rose Window and Spotlight curve the watermark just outside the rim, centered at 5 o'clock
   const arc = ['rosewindow', 'spotlight'].includes(ClockStyles.shownId) ? { cx, cy, r: 105*k, mid: 60*DEG } : null;
   const bx = arc ? cx + Math.cos(arc.mid)*arc.r : cx;
-  const down = ClockStyles.shownId === 'nixie' ? 42 : ClockStyles.shownId === 'odometer' ? 37 : ClockStyles.digitalBox ? 32 : 22;   // 9.60: below Nixie's tubes and Odometer's drums
+  const down = ClockStyles.shownId === 'nixie' ? 42 : ClockStyles.shownId === 'odometer' ? 37 : ClockStyles.shownId === 'jump' || ClockStyles.shownId === 'rotor' ? 34 : ClockStyles.digitalBox ? 32 : 22;   // 9.60: below Nixie's tubes and Odometer's drums
   // 9.60: Sundial and Essential show only a wedge: a smaller, fainter watermark runs along the outside of whichever side
   //       is higher, starting at the hub, no longer than half that side, and at the small clock's text size at either clock
   //       size; when the other side becomes the higher one it fades out, then in there
@@ -8384,6 +8384,68 @@ const ClockStyles = (()=>{
       second(a){ const p = onRim(a, 62.5); spot(p[0], p[1], 2.4, '#ff6b5a'); }, cap(){ capDot(4.5, '#ffc93c'); } },
     { id:'odometer', name:'Odometer', note:'Rolling drum digits, like a mileage counter', noDial:true,
       markers(){ odometer(); }, hour(){}, minute(){}, second(){}, cap(){} },
+    /* 10.58 (Marco): two riffs on 1970s watches — a jump hour with a turning minute disc, and rolling drums on a time line.
+       The cases are only outlines and a breath of tint; just the little windows are solid. */
+    { id:'jump', hidden:true, name:'Jump Hour', note:'The hour snaps over; the minutes turn past a pointer', noDial:true,
+      markers(){},
+      hour(){},
+      minute(){ const w = State.wall; if(!w) return;
+        const cream = '#f4ecd6', ink = col('#17130c'), gold = ['#e8c877','#8a6518'];
+        const win = (x, y, W, H) => { g.beginPath(); g.roundRect(cx + x*k, cy + y*k, W*k, H*k, 1.5*k); };
+        const shade = (y, H) => { const gr = g.createLinearGradient(0, cy + y*k, 0, cy + (y + H)*k);
+          gr.addColorStop(0, `rgba(60,40,0,${(0.38*A).toFixed(3)})`); gr.addColorStop(0.28, 'rgba(60,40,0,0)');
+          gr.addColorStop(0.72, 'rgba(60,40,0,0)'); gr.addColorStop(1, `rgba(60,40,0,${(0.38*A).toFixed(3)})`); return gr; };
+        const frame = () => { g.strokeStyle = col(gold); g.lineWidth = 1.6*k; g.stroke(); };
+        g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'middle';
+        // the hour: stands still all hour, then drops to the next in half a second
+        win(-33, -12, 26, 24); g.fillStyle = col(cream, 0.95); g.fill();
+        g.save(); g.clip(); g.fillStyle = ink; g.font = `500 ${16*k}px Oswald, sans-serif`;
+        const name = h => String(TimeFmt.h24 ? (h + 24) % 24 : ((h + 24) % 12) || 12);
+        const j = w.m === 0 && w.s < 0.5 ? w.s/0.5 : 1, x = cx - 20*k;
+        if(j < 1){ const e = j*j; g.fillText(name(w.h - 1), x, cy + 0.8*k + e*24*k); g.fillText(name(w.h), x, cy + 0.8*k - (1 - e)*24*k); Render.mark(30); }
+        else g.fillText(name(w.h), x, cy + 0.8*k);
+        g.fillStyle = shade(-12, 24); g.fillRect(cx - 33*k, cy - 12*k, 26*k, 24*k); g.restore(); win(-33, -12, 26, 24); frame();
+        // the minutes: a disc turning about a point off to the left, read at the pointer
+        win(-4, -22, 40, 43); g.fillStyle = col(cream, 0.95); g.fill();
+        g.save(); g.clip();
+        const m = w.m + w.s/60, ox = cx - 22*k, R = 34*k, STEP = 6*DEG2;
+        g.fillStyle = ink; g.strokeStyle = ink; g.font = `500 ${14.5*k}px Oswald, sans-serif`;
+        for(let n = Math.floor(m) - 9; n <= Math.ceil(m) + 9; n++){ const t = (m - n)*STEP, c = Math.cos(t), sn = Math.sin(t), v = ((n % 60) + 60) % 60;
+          g.lineWidth = (v % 5 ? 0.45 : 0.9)*k; g.beginPath(); const r0 = (v % 5 ? 49 : 46.5)*k, r1 = 52*k;
+          g.moveTo(ox + c*r0, cy + sn*r0); g.lineTo(ox + c*r1, cy + sn*r1); g.stroke();
+          if(v % 5 === 0){ g.save(); g.translate(ox + c*R, cy + sn*R); g.rotate(t); g.fillText(String(v).padStart(2, '0'), 0, 0.6*k); g.restore(); } }
+        g.fillStyle = shade(-22, 43); g.fillRect(cx - 4*k, cy - 22*k, 40*k, 43*k); g.restore(); win(-4, -22, 40, 43); frame();
+        g.fillStyle = col('#17130c'); g.beginPath(); g.moveTo(cx + 30.5*k, cy); g.lineTo(cx + 35.5*k, cy - 3*k); g.lineTo(cx + 35.5*k, cy + 3*k); g.closePath(); g.fill();
+        g.restore(); Render.mark(2); },
+      second(){},
+      cap(){} },
+    { id:'rotor', hidden:true, name:'Rotor', note:'Rolling drums read across a time line', noDial:true,
+      markers(){},
+      hour(){},
+      minute(){ const w = State.wall; if(!w) return;
+        g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.beginPath(); g.roundRect(cx - 72*k, cy - 23*k, 144*k, 45*k, 11*k); g.fillStyle = `rgba(8,10,16,${(0.82*A).toFixed(3)})`; g.fill();
+        g.strokeStyle = col(['#dfe6ee','#4c5661'], 0.7); g.lineWidth = 0.9*k; g.stroke(); g.clip();
+        const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x*x*(3 - 2*x), roll = ease((w.s - 59.2)/0.8);      // they turn over in the minute's last moment
+        if(roll > 0 && roll < 1) Render.mark(30);
+        const drum = (x, W, at, label) => { g.fillStyle = `rgba(255,255,255,${(0.07*A).toFixed(3)})`; g.fillRect(cx + (x - W/2)*k, cy - 23*k, W*k, 45*k);
+          g.font = `500 ${12.5*k}px Oswald, sans-serif`;
+          for(let i = Math.floor(at) - 2; i <= Math.floor(at) + 3; i++){ const t = (i - at)*0.82; if(Math.abs(t) > 1.45) continue; const c = Math.cos(t);
+            g.save(); g.translate(cx + x*k, cy + Math.sin(t)*19.5*k); g.scale(1.3, c); g.fillStyle = `rgba(245,247,250,${(c*c*A).toFixed(3)})`; g.fillText(label(i), 0, 0.6*k); g.restore(); } };
+        const mod = (v, n) => ((v % n) + n) % n;
+        drum(-38, 27, w.h + (w.m === 59 ? roll : 0), i => String(TimeFmt.h24 ? mod(i, 24) : mod(i, 12) || 12));
+        drum(16, 19, Math.floor(w.m/10) + (w.m % 10 === 9 ? roll : 0), i => String(mod(i, 6)));
+        drum(37, 19, w.m + roll, i => String(mod(i, 10)));
+        // the seconds: a red mark stepping down its own little scale
+        g.strokeStyle = `rgba(245,247,250,${(0.55*A).toFixed(3)})`; g.lineWidth = 0.5*k; g.beginPath();
+        for(let i = 0; i <= 12; i++){ const y = cy + (-18 + i*3)*k, half = (i % 3 ? 1.6 : 3)*k; g.moveTo(cx - 11*k - half, y); g.lineTo(cx - 11*k + half, y); } g.stroke();
+        const sy = cy + (-18 + 36*(w.s/60))*k; g.fillStyle = `rgba(255,74,58,${A.toFixed(3)})`; g.fillRect(cx - 15.5*k, sy - 0.8*k, 9*k, 1.6*k); Render.mark(10);
+        // the time line: a pointer at each end
+        for(const side of [-1, 1]){ g.beginPath(); g.moveTo(cx + side*57*k, cy); g.lineTo(cx + side*65*k, cy - 4.5*k); g.lineTo(cx + side*65*k, cy + 4.5*k); g.closePath(); g.fillStyle = `rgba(245,247,250,${(0.9*A).toFixed(3)})`; g.fill();
+          g.strokeStyle = `rgba(245,247,250,${(0.6*A).toFixed(3)})`; g.lineWidth = 0.8*k; g.beginPath();
+          g.moveTo(cx + side*52*k, cy - 17*k); g.lineTo(cx + side*55*k, cy - 17*k); g.lineTo(cx + side*55*k, cy + 16*k); g.lineTo(cx + side*52*k, cy + 16*k); g.stroke(); }
+        g.restore(); },
+      second(){}, cap(){} },
     { id:'pebble', name:'Pebble', note:'Dots, slim hands, the month and date',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']);
         const c = ['#ffffff','#1c1c1c'];      // smooth little pebbles of the same ink
@@ -9042,7 +9104,7 @@ const ClockStyles = (()=>{
           g.moveTo(cx + Math.cos(q)*r, cy + Math.sin(q)*r); g.arc(cx, cy, r, q, q + Math.PI); g.arc(x, y, r, q + Math.PI, q + 2*Math.PI); g.closePath();
           if(disc){ g.moveTo(x + disc*k/2, y); g.arc(x, y, disc*k/2, 0, 2*Math.PI); g.closePath(); } }
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.lineJoin = 'round'; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); } },
-    { id:'prism', name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
+    { id:'prism', hidden:true, name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
       markers(){ g.save(); g.globalAlpha = 0.75; ticks(12, 88, 95, 2, '#ffffff', i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, '#ffffff', null, 'round'); g.restore(); },
       /** the light reaching a hand, from the sun (or moon) side, and the rainbow it leaves by on the other side */
       beam(a, at0, spread, len){ const su = State.sun, mo = State.sky && State.sky.moon;
@@ -9387,7 +9449,7 @@ const ClockStyles = (()=>{
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
   ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
 
-  // 8.61, 10.19: the lab: kept in the build, out of sight (Statement, Forum, Rose Window, Spotlight, Station)
+  // 8.61, 10.19: the lab: kept in the build, out of sight (Statement, Forum, Rose Window, Spotlight, Station, Prism, Jump Hour, Rotor)
   // 10.22: three taps on the picker's word Size step round three lists: the faces that are in, all of them, the lab's alone
   const SHOWN = [];                                            // (one array, refilled in place: ClockStyles.list)
   let lab = 0;                                                 // 0 in · 1 all · 2 lab only
@@ -11663,7 +11725,8 @@ const AutoStyle = (()=>{
   const dayKey = d => { const x = new Date(d - 3*3600000); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; };   // a 'day' runs 3 AM to 3 AM
   if(!Store.get('autoStyleDay', null)) Store.set('autoStyleDay', dayKey(Date.now()));
   function change(){
-    const list = ClockStyles.list.filter(s => s.id !== ClockStyles.current.id), pick = list[(Math.random()*list.length) | 0];
+    const list = ClockStyles.list.filter(s => !s.hidden && s.id !== ClockStyles.current.id), pick = list[(Math.random()*list.length) | 0];      // 10.59: never a lab face
+    if(!pick) return;
     ClockStyles.preview(pick.id); ClockStyles.commit();
     ClockSize.set(Math.random() < 0.5 ? 'small' : 'regular');
     Settings.refresh && Settings.refresh();
