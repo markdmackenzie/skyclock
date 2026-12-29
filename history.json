@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.40",
+"items": [
+"Press and hold the center of the clock to switch between large and small."
+]
+},
+{
 "build": "10.39",
 "items": [
 "Port Ludlow, Washington, added to the built-in cities."
