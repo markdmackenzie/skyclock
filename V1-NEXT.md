@@ -8,7 +8,7 @@ _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 
 - **Third wave:** 5, 6, 8, 10, 15, 16, 18, 19
 - **Done:** 14 (iPad)
 
-1. **Immersive test bench, full screen** (built alone). Marco wanted design ideas from Claude first.
+1. **Immersive test bench, full screen** **Done (Marco, Dec 28).** (built alone). Marco wanted design ideas from Claude first.
    - Only the clock face, the date and time, and a TEST BENCH label are visible. The label is always present, playing or paused, perhaps in a small semi-transparent box over the sky.
    - Controls (exit full screen, pause, close, speed) fade during time-lapse playback. A tap brings them back for a few seconds. When paused, all controls show.
    - The date and time always show.
