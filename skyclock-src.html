@@ -1386,7 +1386,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.65 · 2026-12-29';
+const BUILD = '10.66 · 2026-12-29';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -2952,6 +2952,11 @@ const Float = (()=>{
     tick(){ const d = this.drift(), k = d.y.toFixed(1) + ',' + (d.k === null ? '' : d.k.toFixed(3)); if(k !== this.last){ this.last = k; try{ stageGeometry(); }catch(_){} } }, last: ''
   };
 })();
+
+/** 10.66: where a swipe up opens the panel: 240 px wide at the bottom centre, reaching 90 px above the home indicator */
+function inPullStrip(e){
+  return Math.abs(e.clientX - L.fullW/2) <= 120 && e.clientY >= L.top + L.fullH - ((L.safe && L.safe.b) || 0) - 90;
+}
 
 /** Stage width + dial geometry. Cheap; runs every frame while the side
     panel animates or is dragged.                                           */
@@ -13137,6 +13142,7 @@ const KnobMenu = (()=>{
   { let dr = null;
     canvas.addEventListener('pointerdown', e => {
       if(e.button > 0 || document.body.classList.contains('sp-open') || Float.dragging) return;
+      if(!Side.isOpen() && inPullStrip(e)) return;   // 10.66: a swipe up from here opens the panel, not moves the clock
       const b = ClockStyles.digitalBox, r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       const on = b ? x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h : Math.hypot(x - L.cx, y - L.cy) <= L.R*1.04;
       if(!on) return; const us = Float.user(); dr = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: us.x, uy: us.y, moved: false }; });
@@ -13187,6 +13193,25 @@ const Panel = (()=>{
   const toggle= ()=> { if(!Side.isOpen()) fill(); Side.toggle(); };
 
   function initGestures(){
+    /* 10.66 (Marco): a swipe up from the bottom centre opens the panel, in both orientations, whether or not the tab is
+       showing (in landscape the panel still comes from the right; sideways swipes stay the wiper's) */
+    let up = null;
+    window.addEventListener('pointerdown', e => {
+      up = null;
+      if(!e.isPrimary || e.button > 0 || Side.isOpen() || document.body.classList.contains('sp-open')) return;
+      if((e.target === canvas || (e.target.closest && e.target.closest('#handle'))) && inPullStrip(e))
+        up = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+    }, { capture:true, passive:true });
+    window.addEventListener('pointermove', e => {
+      if(!up || e.pointerId !== up.id) return;
+      if(e.pointerType === 'mouse' && !(e.buttons & 1)){ up = null; return; }
+      const dx = e.clientX - up.x, dy = e.clientY - up.y;
+      if(performance.now() - up.t > 1000){ up = null; return; }
+      if(dy > -36 || Math.abs(dx) > -dy*0.7) return;
+      up = null; Settings.show(false); open();
+    }, { capture:true, passive:true });
+    const drop = ()=>{ up = null; };
+    window.addEventListener('pointerup', drop, { capture:true, passive:true }); window.addEventListener('pointercancel', drop, { capture:true, passive:true });
     // 6.37: tapping the word SETTINGS opens the panel on Settings; anywhere else on the tab, on Info + Weather
     $('handle').addEventListener('click', e => { Settings.show(!!(e.target.closest && e.target.closest('[data-s]'))); open(); });
     $('btnClose').addEventListener('click', close);

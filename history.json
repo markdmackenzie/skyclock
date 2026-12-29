@@ -6,9 +6,22 @@
 "summary": "",
 "builds": [
 {
+"build": "10.66",
+"items": [
+"Swipe up from the bottom center to open Info, Weather and Settings, in portrait and landscape, whether or not the tab is showing. A drag that starts there no longer moves the clock."
+]
+},
+{
 "build": "10.65",
 "items": [
 "Hummingbirds redrawn to look more real: a tapered body with a pale belly, a needle bill, a fanned tail, a shimmering throat and wings that blur as they beat. They now come as five real species: Anna’s, Ruby-throated, Rufous, Broad-billed and Costa’s. They’re half again as large."
+]
+},
+{
+"build": "10.64",
+"items": [
+"Coming back to the app after it has been in the background goes straight to the clock, without the splash card or build-out. Launching it, or updating it, still shows them.",
+"Star cards: corrected diameters for Vega (2.6 × the Sun), Rigel (74), Adhara (11), Acrux (6.8) and Deneb (140), and Deneb's distance (2,000 light-years)."
 ]
 }
 ]
@@ -17,6 +30,312 @@
 "date": "2026-12-28",
 "summary": "",
 "builds": [
+{
+"build": "10.63",
+"items": [
+"Wherever rain plinks off something, snow now lands and builds up there too.",
+"Fixed: the new rain splashes on Folio, Pebble, 24 Hour, Koi, LCD, LED, Aviator, Odometer and Bauhaus weren't drawing."
+]
+},
+{
+"build": "10.62",
+"items": [
+"Rain also plinks off the date windows on Pebble and 24 Hour, the Space Shuttle (LED), the plane (Aviator), the second-hand ball (Bauhaus) and the Odometer's frame."
+]
+},
+{
+"build": "10.61",
+"items": [
+"Koi: some of the rain and snow now lands on the water, with small ripples and splashes.",
+"LCD: rain plinks off Sputnik."
+]
+},
+{
+"build": "10.60",
+"items": [
+"Folio: rain now splashes off the day and date windows."
+]
+},
+{
+"build": "10.59",
+"items": [
+"Prism, Jump Hour and Rotor are in the lab, out of the main set and the daily random pick.",
+"Jump Hour and Rotor: just the windows now, with no case around them, and the signature below."
+]
+},
+{
+"build": "10.58",
+"items": [
+"Two new faces after 1970s watches: Jump Hour (the hour snaps over, the minutes turn past a pointer) and Rotor (rolling drums read across a time line)."
+]
+},
+{
+"build": "10.57",
+"items": [
+"Arc: the box shows just the time again; the day and date are gone."
+]
+},
+{
+"build": "10.56",
+"items": [
+"A tap or click during the opening now jumps straight to the finished clock.",
+"Celestial: the date is now set in Cormorant Light.",
+"Arc: the day and date sit on a second line under the time, inside the curved box."
+]
+},
+{
+"build": "10.55",
+"items": [
+"Arc: the day and date are now small, like AM/PM, with no slash, so the time stands out."
+]
+},
+{
+"build": "10.54",
+"items": [
+"Celestial: today's date in gold on the 3 o'clock side."
+]
+},
+{
+"build": "10.53",
+"items": [
+"Arc: the curved box now shows the day and date before the time, with its pointer at the middle."
+]
+},
+{
+"build": "10.52",
+"items": [
+"Date windows and 24 Hour numbers are now centered exactly, so 18, 6 and the date sit level."
+]
+},
+{
+"build": "10.51",
+"items": [
+"24 Hour: the date is now the same size as the hour numbers, in a regular weight."
+]
+},
+{
+"build": "10.50",
+"items": [
+"Folio is back in the main set, with the day and date in two small windows at 3 o'clock.",
+"Pebble is back in the main set, with the month and date at 3 o'clock.",
+"24 Hour shows the date on the way out to the 6.",
+"At midnight the date windows turn over like a drum, over two minutes.",
+"Ripple: much finer hands and hour marks, so the ripples stand out."
+]
+},
+{
+"build": "10.49",
+"items": [
+"Zen: the hour hand is now as thin as the minute hand, with a round disc at its tip."
+]
+},
+{
+"build": "10.48",
+"items": [
+"Koi: the surface fish's side lines are fainter, and its tail now leaves gentle ripples behind as it swishes."
+]
+},
+{
+"build": "10.47",
+"items": [
+"Zen: the minute hand is one even width, and the hour hand widens from that same width at the hub to its full width at the tip."
+]
+},
+{
+"build": "10.46",
+"items": [
+"Koi: the surface fish now leaves one continuous, flowing wake in place of separate ripples.",
+"Zen: the curve at the hand joint gets smaller as the hands close up, so narrow angles stay crisp."
+]
+},
+{
+"build": "10.45",
+"items": [
+"Zen has moved from the hidden lab into the main set of clock styles.",
+"Zen: a smaller curve where the hands meet, just enough to take the point off the angle."
+]
+},
+{
+"build": "10.44",
+"items": [
+"Zen: a fuller, smoother curve where the minute hand meets the hour hand, on both sides.",
+"Koi: the surface fish's ripples are back, still gentle."
+]
+},
+{
+"build": "10.43",
+"items": [
+"Koi: the surface fish's wake is much gentler: a faint dimple at the nose, two soft short lines and an occasional ripple.",
+"Zen: the minute hand curves into the hour hand where they meet, in place of the sharp inside corner."
+]
+},
+{
+"build": "10.42",
+"items": [
+"Koi: the fish at the surface now pushes a ripple ahead of its nose and leaves a steady wake as it swims."
+]
+},
+{
+"build": "10.41",
+"items": [
+"Fixed: picking a style in View all could also press a button behind it, changing the style, size or seconds, or closing the picker."
+]
+},
+{
+"build": "10.40",
+"items": [
+"Press and hold the center of the clock to switch between large and small."
+]
+},
+{
+"build": "10.39",
+"items": [
+"Port Ludlow, Washington, added to the built-in cities."
+]
+},
+{
+"build": "10.38",
+"items": [
+"Koi: much more rippling on the water as they feed, livelier splashes, two fewer fish, and a lighter load when left on as a display."
+]
+},
+{
+"build": "10.37",
+"items": [
+"Koi: splashes now come with a swipe of a tail, and look more like water.",
+"Koi: four little ones have joined the pond."
+]
+},
+{
+"build": "10.36",
+"items": [
+"Koi: plenty of splashing while they feed."
+]
+},
+{
+"build": "10.35",
+"items": [
+"Koi: feeding fish stay inside the pond."
+]
+},
+{
+"build": "10.34",
+"items": [
+"Koi: the fish rise to the surface and open their mouths to eat, and no longer come apart on the way back."
+]
+},
+{
+"build": "10.33",
+"items": [
+"Koi: tap the pond to feed the fish.",
+"Ripple: one outline round both hands."
+]
+},
+{
+"build": "10.32",
+"items": [
+"Zen: a very thin, faint white rim."
+]
+},
+{
+"build": "10.31",
+"items": [
+"Koi: hands now a deep aquamarine to match the water."
+]
+},
+{
+"build": "10.30",
+"items": [
+"Koi: a finer, fainter edge on the hands."
+]
+},
+{
+"build": "10.29",
+"items": [
+"New clock style: Koi, a pond where one koi swims the seconds."
+]
+},
+{
+"build": "10.28",
+"items": [
+"Koi: no hour marks and a hairline rim; the deeper fish swim straighter and pass under one another; a lighter shimmer; one outline round both hands."
+]
+},
+{
+"build": "10.27",
+"items": [
+"Koi: a gently shimmering surface and a wake behind the seconds fish, with no more drop shadow."
+]
+},
+{
+"build": "10.26",
+"items": [
+"Ripple: softer hands and marks in a light silvery blue."
+]
+},
+{
+"build": "10.25",
+"items": [
+"The minimal clock style is now named Zen."
+]
+},
+{
+"build": "10.24",
+"items": [
+"Zen: a fainter edge, running round both hands as one shape."
+]
+},
+{
+"build": "10.23",
+"items": [
+"A minimal clock style among the extras: white hour and minute hands and a dot for the seconds."
+]
+},
+{
+"build": "10.22",
+"items": [
+"Three quick taps on the word Size in the style picker now step through the usual clock styles, all of them, or only the extras."
+]
+},
+{
+"build": "10.21",
+"items": [
+"Mist: the second hand reaches the edge of the glass it wipes."
+]
+},
+{
+"build": "10.20",
+"items": [
+"Three quick taps on the word Size in the style picker show the extra clock styles; three on the build number replay the first run."
+]
+},
+{
+"build": "10.19",
+"items": [
+"Mist: the drops of water slide slowly down the glass, each at its own pace.",
+"A shorter list of clock styles: Folio, Forum, Rose Window, Spotlight and Station are set aside."
+]
+},
+{
+"build": "10.18",
+"items": [
+"Prism: only the hour hand is glass, with a longer rainbow; the minute hand is a fine line.",
+"Ripple: just the ripples, without the leading dot.",
+"Cast is back to its first version, with soft shadows behind the hands.",
+"The Fireflies style is gone."
+]
+},
+{
+"build": "10.17",
+"items": [
+"Cast is backlit: the shadows now fall forward onto glass in front of the clock.",
+"Fireflies: the circling firefly is the second hand.",
+"Mist: the beads of water clear as the stars come out.",
+"Prism: clearer glass hands, with rainbows coming through them from the direction of the sun.",
+"Ripple: softer rings, and a small dot in place of the second hand.",
+"The temperature under the clock has the font's natural digit spacing."
+]
+},
 {
 "build": "10.16",
 "items": [
@@ -43,10 +362,915 @@
 ]
 },
 {
+"build": "10.13",
+"items": [
+"The Escape key now closes dialogs, menus and full-screen views, the same as Cancel, X or Show clock. A ringing alarm and the missed-alarm notice ignore it."
+]
+},
+{
+"build": "10.12",
+"items": [
+"The splash card no longer jumps just after it appears."
+]
+},
+{
 "build": "10.11",
 "items": [
 "Aurora: the gold tips on the hour and minute hands are twice as wide.",
 "Mars’s polar cap now sits at its true angle to the ecliptic line, like Saturn’s rings and Jupiter’s belts."
+]
+},
+{
+"build": "10.10",
+"items": [
+"The ecliptic in a dark sky is a little lighter again."
+]
+},
+{
+"build": "10.09",
+"items": [
+"The ecliptic in a dark sky is a little softer than in 10.08."
+]
+},
+{
+"build": "10.08",
+"items": [
+"The ecliptic is easier to see against a dark sky."
+]
+},
+{
+"build": "10.07",
+"items": [
+"Saturn’s rings and Jupiter’s moons now sit at their true angle to the ecliptic line drawn on the sky."
+]
+},
+{
+"build": "10.06",
+"items": [
+"Nixie: the seconds are now white with a soft ice-blue outline."
+]
+},
+{
+"build": "10.05",
+"items": [
+"Nixie: the seconds are now white with a dark green outline."
+]
+},
+{
+"build": "10.04",
+"items": [
+"Nixie: the seconds’ tubes and digits are now the same size as the hours’ and minutes’."
+]
+},
+{
+"build": "10.03",
+"items": [
+"Fixed: the anemometer’s cups now face the right way for the direction they spin."
+]
+},
+{
+"build": "10.02",
+"items": [
+"Aurora clock: the hour and minute hands have gold tips."
+]
+},
+{
+"build": "10.01",
+"items": [
+"Fixed: after leaving a tracker with its time picker open, setting or editing an alarm showed no clock or time."
+]
+},
+{
+"build": "10.00",
+"items": [
+"Tapping the hour or minute when setting a time now opens the same style of menu as the time-lapse controls.",
+"Fixed: the chosen number in these menus was nearly invisible inside its new gold outline."
+]
+},
+{
+"build": "9.99",
+"items": [
+"The Time format setting no longer changes height or shifts when you pick System."
+]
+},
+{
+"build": "9.98",
+"items": [
+"The gold outline on two- and three-way settings now has clean rounded corners."
+]
+},
+{
+"build": "9.97",
+"items": [
+"Picked values, tabs and switches that are on now show a thin gold outline instead of a gold fill, so the main buttons (Done, OK, Save) stand out."
+]
+},
+{
+"build": "9.96",
+"items": [
+"Favorites list: right-click starts editing, and Escape closes it."
+]
+},
+{
+"build": "9.95",
+"items": [
+"The favorites list has a close ✕, which Done replaces while you edit."
+]
+},
+{
+"build": "9.94",
+"items": [
+"The favorites list names the place: “Add Lisbon to favorites”."
+]
+},
+{
+"build": "9.93",
+"items": [
+"Reordering favorites: the row lifts and follows your finger, the other rows make room, and it glides into place."
+]
+},
+{
+"build": "9.92",
+"items": [
+"The ecliptic is easier to see: dark or light by the sky right behind it, and much stronger in twilight."
+]
+},
+{
+"build": "9.91",
+"items": [
+"For a saved place, the favorites list reads “Selected location is a favorite”."
+]
+},
+{
+"build": "9.90",
+"items": [
+"An empty favorites list shows only “Add selected location to favorites”."
+]
+},
+{
+"build": "9.89",
+"items": [
+"The favorites list in the location picker and the ISS passes tab now starts with “Add selected location to favorites”."
+]
+},
+{
+"build": "9.88",
+"items": [
+"The name is Sky Clock again"
+]
+},
+{
+"build": "9.87",
+"items": [
+"A trial of a different name, undone in 9.88"
+]
+},
+{
+"build": "9.86",
+"items": [
+"Aurora: hour and minute hands twice as wide"
+]
+},
+{
+"build": "9.83",
+"items": [
+"Essential: faint hour marks around the dial, as on Arc"
+]
+},
+{
+"build": "9.82",
+"items": [
+"Clock style picker: the style count and View all are now a larger row of their own"
+]
+},
+{
+"build": "9.81",
+"items": [
+"Arc: 12 hour marks instead of 24"
+]
+},
+{
+"build": "9.80",
+"items": [
+"Location and the trackers now have a Show clock button in place of the X",
+"Tracker titles: “not to scale” sits on its own smaller line; the space station is “Int. Space Station”"
+]
+},
+{
+"build": "9.79",
+"items": [
+"Nixie: snow settles on the tops of the glass tubes"
+]
+},
+{
+"build": "9.78",
+"items": [
+"Nixie: rain splashes off the tops of the glass tubes"
+]
+},
+{
+"build": "9.77",
+"items": [
+"Nixie: the glass of all six tubes ends at the same height"
+]
+}
+]
+},
+{
+"date": "2026-12-26",
+"summary": "",
+"builds": [
+{
+"build": "9.76",
+"items": [
+"The high sky is drawn as one smooth arch: no more corners in the paths of the Sun, Moon, planets or the ecliptic",
+"The ecliptic’s name stays above the little globe, in the emptiest spot, and the night line is a touch brighter"
+]
+},
+{
+"build": "9.75",
+"items": [
+"The ecliptic is fainter at night, and its name sits low on the left side of the line"
+]
+},
+{
+"build": "9.74",
+"items": [
+"The ecliptic: whenever the sky names are showing, a faint dotted curve with its name running along it"
+]
+},
+{
+"build": "9.73",
+"items": [
+"Corner rounding follows one rule: cards and dialogs, pop-up menus, buttons, and the pieces inside a control each have one size"
+]
+},
+{
+"build": "9.72",
+"items": [
+"The Repeat and Favorites titles are gold, like the other dialogs"
+]
+},
+{
+"build": "9.71",
+"items": [
+"The About page title matches the other pages: gold and centered"
+]
+},
+{
+"build": "9.70",
+"items": [
+"One way to show what is chosen: solid gold for a picked value, a gold tint for the current tab, a gold ring on picture buttons"
+]
+},
+{
+"build": "9.69",
+"items": [
+"The time-lapse number menu works like the units menu: solid gold on the chosen number, and a tap picks a number and closes; drag to spin the list"
+]
+},
+{
+"build": "9.68",
+"items": [
+"The time-lapse number menu matches the units menu: same foot, spacing and text, ten numbers showing, fading at the top and bottom"
+]
+},
+{
+"build": "9.67",
+"items": [
+"The pop-up menus share one look: frosted box, light spaced text, taller rounded rows and a gold current choice"
+]
+},
+{
+"build": "9.66",
+"items": [
+"Earth and Moon: the tilt buttons moved down to the Earth–Moon view they control"
+]
+},
+{
+"build": "9.65",
+"items": [
+"The little globe shows no flagpole when the flag can't be loaded"
+]
+},
+{
+"build": "9.64",
+"items": [
+"The digital time, the place and temperature, and the alarm times share one glass plate that follows the sky: cream words on a light dark tint when the sky is dim, dark words on a white veil when it is bright",
+"A flag that doesn't load no longer shows a broken picture on the globe"
+]
+},
+{
+"build": "9.63",
+"items": [
+"A little space between the globe and the place nameplate"
+]
+},
+{
+"build": "9.62",
+"items": [
+"The place, temperature and alarm times now sit on smoked glass with white text, at every hour"
+]
+},
+{
+"build": "9.61",
+"items": [
+"The Regent clock style is now called Forum",
+"Arc: the 24 marks now run inward from the inner circle, at half the length",
+"Sundial: 24 very faint white hour dots around the whole circle"
+]
+},
+{
+"build": "9.60",
+"items": [
+"Rose Window and Spotlight: the watermark curves just outside the rim, from about 5:30 to 4:30",
+"Nixie and Odometer: the watermark shows below the tubes and drums",
+"Sundial and Essential: a small, faint watermark runs out from the hub along the higher side of the wedge"
+]
+},
+{
+"build": "9.59",
+"items": [
+"Nixie: slightly taller seconds tubes"
+]
+},
+{
+"build": "9.58",
+"items": [
+"Mouse: the clock no longer follows the cursor after choosing a style"
+]
+},
+{
+"build": "9.57",
+"items": [
+"Regent: coins now tip the hour and minute hands, a bronze coin marks the seconds, and the hub is plain gold"
+]
+},
+{
+"build": "9.56",
+"items": [
+"Clock style picker: no sideways scroll bar in landscape"
+]
+},
+{
+"build": "9.55",
+"items": [
+"Deco: the 1 and the 2 of the 12 share one baseline"
+]
+},
+{
+"build": "9.54",
+"items": [
+"Aurora: the shooting star is a bright yellow gold"
+]
+},
+{
+"build": "9.53",
+"items": [
+"Opening card for returning visits: shorter, with the empty space gone"
+]
+},
+{
+"build": "9.52",
+"items": [
+"Repeat: the top of the dialog stays put when you switch between Dates and Series"
+]
+},
+{
+"build": "9.51",
+"items": [
+"Repeat in landscape is laid out in two halves, so it stays full size"
+]
+},
+{
+"build": "9.50",
+"items": [
+"Alarm dialog: fixed a stretched, cut-off dial on some screens"
+]
+},
+{
+"build": "9.49",
+"items": [
+"Alarm list: tapping the day (Today, Tomorrow) opens the full alarm dialog"
+]
+},
+{
+"build": "9.48",
+"items": [
+"Location picker: the globe stays large; scroll or drag the divider for the forecast"
+]
+},
+{
+"build": "9.47",
+"items": [
+"Location picker: the selected city’s 10-day forecast is back"
+]
+},
+{
+"build": "9.46",
+"items": [
+"A hidden way to see the first run again without losing anything"
+]
+}
+]
+},
+{
+"date": "2026-12-25",
+"summary": "",
+"builds": [
+{
+"build": "9.45",
+"items": [
+"Going immersive, the clock fades off instead of cutting out"
+]
+},
+{
+"build": "9.44",
+"items": [
+"Immersive view date: Dec 25 2026"
+]
+},
+{
+"build": "9.43",
+"items": [
+"Immersive view date reads like DEC 25 2026"
+]
+},
+{
+"build": "9.42",
+"items": [
+"Test bench immersive view: the place fades with the controls; the date is a subtle MM/DD/YYYY that holds still"
+]
+},
+{
+"build": "9.41",
+"items": [
+"Fixed: in the test bench’s full screen, alerts couldn’t be dismissed"
+]
+},
+{
+"build": "9.40",
+"items": [
+"Test bench: full screen during a time-lapse is now just the sky, the place and the date; tap for the controls. Paused, TEST BENCH and the corner buttons stay up"
+]
+},
+{
+"build": "9.39",
+"items": [
+"Jupiter’s moons: the To Earth arrow sits well clear of Callisto’s orbit"
+]
+},
+{
+"build": "9.38",
+"items": [
+"Home screen app: the clock is centered on the screen, no longer low by the height of the status bar",
+"Center the clock puts it in the exact middle; the slow drift starts from there"
+]
+},
+{
+"build": "9.37",
+"items": [
+"Opening card: a clean Jupiter under the live hands",
+"First run: simpler wording for the daily clock question",
+"Fixed: the clock could be drawn at half size in the corner"
+]
+},
+{
+"build": "9.36",
+"items": [
+"Opening card: the icon’s second hand sweeps smoothly"
+]
+},
+{
+"build": "9.35",
+"items": [
+"First run: the default Yes button is solid gold, like the buttons before and after it"
+]
+},
+{
+"build": "9.34",
+"items": [
+"Aurora: the shooting-star second hand is now gold, with a sheer solid star"
+]
+},
+{
+"build": "9.33",
+"items": [
+"Arc: 24 faint marks around the rim"
+]
+},
+{
+"build": "9.32",
+"items": [
+"Clock style picker: in landscape the picker sits on the left with the clock beside it"
+]
+},
+{
+"build": "9.31",
+"items": [
+"The icon on the opening card now tells the time, with a sweeping second hand"
+]
+},
+{
+"build": "9.30",
+"items": [
+"Test bench: no satellites, shooting stars or other extras while the time-lapse plays"
+]
+},
+{
+"build": "9.29",
+"items": [
+"Update notices now wait until the clock has been on screen for 5 seconds"
+]
+},
+{
+"build": "9.28",
+"items": [
+"The Sun in the solar system tracker is now alive: a churning surface, flames and prominences"
+]
+},
+{
+"build": "9.27",
+"items": [
+"Arc clock style: the ring and the pointer now sit on the inner edge of the time box, pointing to the hub"
+]
+},
+{
+"build": "9.26",
+"items": [
+"First run: the location card has Use my location and Not now, and every path ends on a card with Open the clock, followed by the layered build"
+]
+},
+{
+"build": "9.25",
+"items": [
+"First run: one tap on Yes or No answers the daily-style question"
+]
+},
+{
+"build": "9.24",
+"items": [
+"Returning opening: the splash fades to blue sky, then the place, sky color, astronomy, weather and clock fade in over 3 seconds"
+]
+},
+{
+"build": "9.23",
+"items": [
+"New opening: the splash card on a plain blue sky. First-time users choose a clock, answer the daily-style question and hear why location is needed before the device asks. Returning users just see the splash."
+]
+},
+{
+"build": "9.22",
+"items": [
+"Nixie seconds are white"
+]
+},
+{
+"build": "9.21",
+"items": [
+"Nixie seconds are aqua and share a baseline with the other digits",
+"Odometer drums are all dark, with amber seconds"
+]
+},
+{
+"build": "9.20",
+"items": [
+"Nixie seconds are smaller and amber",
+"Odometer has a thinner, quieter edge"
+]
+},
+{
+"build": "9.19",
+"items": [
+"Nixie glows hotter, white at the center with a blue halo, and sits in dark sockets",
+"New trial style: Odometer, rolling drum digits",
+"Porcelain removed"
+]
+},
+{
+"build": "9.18",
+"items": [
+"Trial styles: Nixie now glows blue, with the unlit digits visible inside glass tubes",
+"New trial style: Porcelain, a white enamel dial with blued steel hands",
+"Compass, Beacon and Headline removed"
+]
+},
+{
+"build": "9.17",
+"items": [
+"Trial clock styles, second round: Compass, Nixie and Rose Window are reworked; Beacon, Headline and Spotlight are new; Ensō, Skeleton and Words are gone."
+]
+},
+{
+"build": "9.16",
+"items": [
+"Six new clock styles to try: Compass, Ensō, Nixie, Rose Window, Skeleton and Words."
+]
+},
+{
+"build": "9.15",
+"items": [
+"The trial Orrery clock style has been taken out."
+]
+},
+{
+"build": "9.14",
+"items": [
+"Regent: a gold coin with a monarch's head now circles the dial as the second hand, and a smaller coin with a different monarch sits at the hub."
+]
+},
+{
+"build": "9.13",
+"items": [
+"The welcome card now leads with one line, a live view of the sky behind a beautiful clock."
+]
+},
+{
+"build": "9.12",
+"items": [
+"On a first launch, after choosing a clock, Sky Clock asks whether you would like a new style every day, then opens the clock."
+]
+},
+{
+"build": "9.11",
+"items": [
+"The splash card now stays 3.5 seconds and fades to black. The welcome card is much shorter, and its button, Choose your clock, opens the clock style picker."
+]
+},
+{
+"build": "9.10",
+"items": [
+"A splash card shows for two seconds when Sky Clock opens. On a first launch, and after restoring default settings, a welcome card follows with a few things to try and an Open the clock button."
+]
+},
+{
+"build": "9.09",
+"items": [
+"Computer pointer: one set of cursors everywhere. A pointing hand for things you click, an open hand (closed while held) for things you drag or spin, and the same resize arrows on every divider."
+]
+},
+{
+"build": "9.08",
+"items": [
+"ISS tracker, calendar tab: now one globe with the same tools as the location picker (zoom, search, favorites, current location), and below it the chosen place’s name and next five visible passes. The red dot is the clock’s location; a place you choose gets a yellow dot. The clock does not move."
+]
+},
+{
+"build": "9.07",
+"items": [
+"Jupiter's moons: the four moons are now sized in true proportion to one another, Ganymede the largest and Europa the smallest."
+]
+},
+{
+"build": "9.06",
+"items": [
+"Jupiter's moons: Jupiter and the four moons are now lit globes with surfaces, seen from whatever angle you tilt to, with the Red Spot where it really is. On a phone they are twice the size. The surfaces are painted likenesses, not spacecraft maps."
+]
+}
+]
+},
+{
+"date": "2026-12-24",
+"summary": "",
+"builds": [
+{
+"build": "9.05",
+"items": [
+"Jupiter's moons: on a wide screen the names no longer sit on their moons."
+]
+},
+{
+"build": "9.04",
+"items": [
+"Radar face: the targets now move, each slowly along its own straight course, found a little farther on with every sweep."
+]
+},
+{
+"build": "9.03",
+"items": [
+"Planet, Moon and Sun names are solid dark or cream, whichever reads better against the sky behind each, with no halo.",
+"The floating clock drifts only up and down; in portrait it swings between a third of the way down and just below the middle.",
+"Turning the device or resizing the window puts the clock back in the middle.",
+"Aviator and Minutes: the wind instrument travels round the dial opposite the hour hand. Aviator's airliner is a bit faster.",
+"Earth and Moon: the Sun's glow stops at the divider, and the small Moon draws cleanly."
+]
+},
+{
+"build": "9.02",
+"items": [
+"Auto-dim is now on unless you turn it off: at night the clock dims after 4 minutes without a touch.",
+"The one-time nightstand tip is gone."
+]
+}
+]
+},
+{
+"date": "2026-12-23",
+"summary": "",
+"builds": [
+{
+"build": "9.01",
+"items": [
+"Easier tapping: close buttons, tabs, switches, alarm days and test bench controls have larger touch areas.",
+"Two bits of wording tidied."
+]
+},
+{
+"build": "9.00",
+"items": [
+"Under the weather, the update time, Update now and the Open-Meteo link now share one line."
+]
+},
+{
+"build": "8.99",
+"items": [
+"The Jupiter credit in About now uses the OPAL program’s own wording."
+]
+},
+{
+"build": "8.98",
+"items": [
+"Fuller credits in About, with font license notices.",
+"A “Weather data by Open-Meteo.com” link now sits with the weather readings."
+]
+},
+{
+"build": "8.97",
+"items": [
+"About is shorter: a line for each feature, grouped under headings, with credits at the end."
+]
+},
+{
+"build": "8.96",
+"items": [
+"Solar system: the box on the small map is now the same shape as your screen."
+]
+},
+{
+"build": "8.95",
+"items": [
+"10-day forecast: one new icon per day for its most severe weather, with little cloud except on overcast days, and the chance as a plain percentage."
+]
+},
+{
+"build": "8.94",
+"items": [
+"Text on a bright sky no longer turns faint if the clock gets a blank reading of the sky; it keeps its color and reads again."
+]
+},
+{
+"build": "8.93",
+"items": [
+"Turning live weather on or off now redraws the clock and rechecks the text color right away, so labels don’t stay faint."
+]
+},
+{
+"build": "8.92",
+"items": [
+"Solar system: one finger up or down now tilts, as in the other trackers. Two fingers zoom and move the view."
+]
+},
+{
+"build": "8.91",
+"items": [
+"Jupiter’s moons and Earth and Moon now say “Not to scale” in the heading, as the Solar system does."
+]
+},
+{
+"build": "8.90",
+"items": [
+"Earth and Moon: the Earth’s day and night, and the land in view, are now right from every angle."
+]
+},
+{
+"build": "8.89",
+"items": [
+"Solar system, Jupiter’s moons and Earth–Moon: the open time travel panel is no longer cut off at the bottom."
+]
+},
+{
+"build": "8.88",
+"items": [
+"Earth and Moon rebuilt: the camera pulls back from the Moon, then you can tilt and swing all the way round the pair."
+]
+},
+{
+"build": "8.87",
+"items": [
+"Behind the scenes: the two trackers now share one set of code. No change to how they look or work."
+]
+},
+{
+"build": "8.86",
+"items": [
+"Edge-on leader lines stop farther from their planet or moon."
+]
+},
+{
+"build": "8.85",
+"items": [
+"Edge-on leader lines no longer pulse, and are half as bright."
+]
+},
+{
+"build": "8.84",
+"items": [
+"Solar system and Jupiter’s moons near edge-on: names sit well above and below, on faint leader lines."
+]
+},
+{
+"build": "8.83",
+"items": [
+"Solar system and Jupiter’s moons: near edge-on, every name shows, centered under its body.",
+"Jupiter’s moons on the clock face sit closer in; shorter note under Live weather on clock."
+]
+},
+{
+"build": "8.82",
+"items": [
+"Solar system and Jupiter’s moons: names button moved to the right; orbit paths hide near edge-on.",
+"Jupiter’s moons: reset removed, Jupiter a solid color, the Sun’s glow recedes toward edge-on, names shrink smoothly."
+]
+},
+{
+"build": "8.81",
+"items": [
+"Jupiter’s moons: all four names stay up through the opening move, placed so they don’t collide where it rests, then fade out together."
+]
+},
+{
+"build": "8.80",
+"items": [
+"Jupiter’s moons: rebuilt to match the Solar System page: one view with an opening camera move, tilt from the view from Earth to overhead, names on tap or kept up, time travel."
+]
+},
+{
+"build": "8.79",
+"items": [
+"Solar system: names fade out and back in when they need to move; fixed names and controls flickering when left on screen (Jupiter's moons too)."
+]
+},
+{
+"build": "8.78",
+"items": [
+"Solar system: orbit paths dim to half when the controls fade out; names stay up while you zoom, tilt or drag."
+]
+},
+{
+"build": "8.77",
+"items": [
+"Solar system: fainter orbits; names show wherever they fit; after the opening the controls fade in, stay 5 seconds and fade out, and the map fades with them.",
+"Tracker pages no longer outline the close button after a tap."
+]
+},
+{
+"build": "8.76",
+"items": [
+"Solar system: zoom, tilt and pan after the opening move, with a map inset. Tap to skip the opening or to show names; the tag button keeps names up.",
+"Time travel is back on the Solar system page."
+]
+},
+{
+"build": "8.75",
+"items": [
+"Solar system animation: the camera stops closer in, with every planet and dwarf planet in view."
+]
+},
+{
+"build": "8.74",
+"items": [
+"Solar system animation: the camera now sweeps round in an arc as it pulls back."
+]
+},
+{
+"build": "8.73",
+"items": [
+"Solar system animation: each planet and its name now arrive together."
+]
+},
+{
+"build": "8.72",
+"items": [
+"Solar system animation: names are much briefer."
+]
+},
+{
+"build": "8.71",
+"items": [
+"Solar system animation: names shrink with their orbits, hold their place, and fade out a little more slowly."
+]
+},
+{
+"build": "8.70",
+"items": [
+"Solar system (work in progress): a new opening animation, from the Sun out to Pluto. Tap to replay. Controls come later."
+]
+},
+{
+"build": "8.69",
+"items": [
+"Solar system tracker rebuilt: two views instead of four. The side view slides up and folds forward into a view from above.",
+"One zoom drives both views. Drag up or down, or use the slider, to tilt the view from above."
 ]
 }
 ]
@@ -56,15 +1280,240 @@
 "summary": "",
 "builds": [
 {
+"build": "8.68",
+"items": [
+"Settings: clearer wording under Animations."
+]
+},
+{
 "build": "8.67",
 "items": [
 "ISS tracker: the calendar tab now carries an “Under development” banner."
 ]
 },
 {
+"build": "8.66",
+"items": [
+"Airplane is now in the long-press animation menu on every clock face."
+]
+},
+{
 "build": "8.65",
 "items": [
 "The timer’s hourglass is a little narrower."
+]
+},
+{
+"build": "8.64",
+"items": [
+"Test bench: it now opens and closes without reloading. The panel slides in while the clock makes room, and grows back when you leave."
+]
+},
+{
+"build": "8.63",
+"items": [
+"A running timer’s icon is now a simple sand timer, to the right of the digits.",
+"Landscape alarm list: with three alarms, part of the Add alarm button shows below them.",
+"Trackers: the speed’s digits hold still as it changes, and the “Fade out labels” switch sits after its words."
+]
+},
+{
+"build": "8.62",
+"items": [
+"Stopwatch and timers: digits and icons hold still. In landscape the laps sit beside the time, and a new lap slides the others down.",
+"A running timer’s icon is now an hourglass that empties as it counts down.",
+"The lower-right alarm bell is about 20% smaller, and the no-alarm icon sits on the same baseline as the place name.",
+"Editing alarms or timers shows red delete circles, as favorites do.",
+"Gradient style: no gray hand lines. Radar style: a lighter scope. Star cards: a smaller star dot.",
+"Trackers: the pause button pauses on the first tap, a new speed shows at the left of the date row, and “Fade out labels” is a switch.",
+"Test bench: no cut to black on the way in or out.",
+"The weather notice stays away for an hour after OK. Location picker: double-clicking the divider no longer resets it."
+]
+},
+{
+"build": "8.61",
+"items": [
+"Two new clock styles: Gradient, three sweeps of color that change with the light, and Radar, a scope with a five-second sweep.",
+"Pebble and Statement are put away for now."
+]
+},
+{
+"build": "8.58",
+"items": [
+"Snow and rain build up on the glass in random patches, without repeating stripes.",
+"The screen's edge beyond the sky whitens as the snow builds.",
+"Moon card: a smaller Sun glow, clear of the Moon's orbit."
+]
+},
+{
+"build": "8.57",
+"items": [
+"ISS tracker, passes tab: a larger message across the globe says to tap a location, and stays until you do."
+]
+},
+{
+"build": "8.56",
+"items": [
+"The Aviator's passing airliner flies 30% faster."
+]
+},
+{
+"build": "8.55",
+"items": [
+"The Aviator's passing airliner flies four times as fast, and picks a path clear of the second-hand plane."
+]
+},
+{
+"build": "8.54",
+"items": [
+"Aviator clock: an airliner crosses the sky every 15 minutes, going away or coming closer. The second hand's jet waits for it if their paths would cross. Long-press the clock's center and choose Airplane to see it any time."
+]
+},
+{
+"build": "8.53",
+"items": [
+"Minutes clock: the anemometer is smaller, about 60% of its size."
+]
+},
+{
+"build": "8.52",
+"items": [
+"The windsock and anemometer stand beside the hub, across the dial from the hour hand, and fade over when it passes 12 or 6.",
+"Anemometer: the inside of each cup is a softer gray.",
+"The hummingbird visits a fifth as often."
+]
+},
+{
+"build": "8.51",
+"items": [
+"Minutes clock: a three-cup anemometer above the hub, turning with the wind speed. Try it in the test bench: Weather, Fine-tune, Wind."
+]
+},
+{
+"build": "8.50",
+"items": [
+"Aviator clock: a windsock above the 6 shows the wind's direction and strength. Try it in the test bench: Weather, Fine-tune, Wind and Wind from."
+]
+},
+{
+"build": "8.49",
+"items": [
+"Tap a bright star, or its name, for its card: constellation, magnitude, distance, diameter, and a drawing of the star beside the Sun to scale."
+]
+},
+{
+"build": "8.48",
+"items": [
+"Earth–Moon tracker: in the Southern Hemisphere (view from above the South Pole) the small Moon is now the Moon as seen from below its south pole, in the same way, turning once per orbit with one face toward the Earth."
+]
+},
+{
+"build": "8.47",
+"items": [
+"Earth–Moon tracker: the small Moon in the view from above is now the Moon as seen from above its north pole (a picture cut from NASA's Moon map), lit from the Sun's side, instead of a plain disc. It keeps one face toward the Earth, so it turns once for every trip around the Earth. From the Southern Hemisphere (view from above the South Pole) the Moon is still the plain disc."
+]
+},
+{
+"build": "8.46",
+"items": [
+"ISS tracker: a fourth tab (a small calendar icon). It shows the Earth and the map with no path and no station, and the time-lapse controls go away (a running time-lapse stops). A message, “Tap anywhere on the globe to see a list of upcoming ISS passes.”, shows for about 8 seconds, or until you touch the screen.",
+"Tap the globe or the map anywhere, land or sea: a yellow dot with a white ring marks the spot, and a card lists the next visible passes there (up to 5, from the orbit already loaded), in the place's local time, with “All times are local.” If fewer than 5 are found, the card says how many. The X closes the card and removes the dot. Leaving the tab does too."
+]
+},
+{
+"build": "8.45",
+"items": [
+"Floating clock: drag the large clock, or the small one in the corner, anywhere on the screen (press on the dial and move). Its perimeter stays on the screen; a second hand's tail may go past the edge. The place is remembered for each size. A tap, the long press on the center and the wipe swipe work as before.",
+"The place and temperature and the alarm bell drift with the clock (not with a drag).",
+"New Settings item Floating clock, below Keep screen awake: Float (default) — drifts slowly, a few pixels over about half an hour; Move — steps a little every 15 minutes, eased over 3 seconds; Off — stays put. Each has a one-line note.",
+"New Settings button Center the clock, which puts a dragged clock back in the middle."
+]
+},
+{
+"build": "8.44",
+"items": [
+"Portrait: the clock is centered on the phone's own screen height (on an iPhone home-screen app the page's reported height ran longer than the screen and the dial sat about 30 pt low), and in the test bench on the whole screen rather than the canvas under the title band. Landscape is unchanged.",
+"Alarm bell in the lower-right corner: 50 % larger, the same in all four states (none, outline, filled gray, filled gold). The times beside it shift left to make room.",
+"Twilight only: a light rounded plate behind the place and temperature text and another behind the alarm times, like the plate behind the digital time. It fades in and out as the sky's colors change. The tap-to-show globe sits about 6 px higher so it clears the text with or without the plate.",
+"Watermark: it does not fade in where a sky label is, and fades out if a tap brings up labels that would touch it, returning when there is room.",
+"Jupiter on the clock face has its four Galilean moons beside it as small dots at their real places, no names, two thirds as far apart as in the info panel strip. They pass in front of and behind the planet."
+]
+},
+{
+"build": "8.43",
+"items": [
+"Solar System tracker: each of the four panels has a medium-gray title centered along its top (SOLAR SYSTEM FROM ABOVE, SOLAR SYSTEM SIDE VIEW, INNER SOLAR SYSTEM FROM ABOVE, INNER SOLAR SYSTEM SIDE VIEW), kept clear of the zoom tray, full-screen button and planet names.",
+"Solar System zoom tray: the reset button is grayed out when the view is fully zoomed out and not panned.",
+"Solar System and Jupiter's moons: while a time-lapse plays, the names (and the Solar System panel titles) fade out after a few seconds with the other controls, and come back on a tap or mouse move or while the time panel is open. In the two Solar System side views the lineup then slides slowly down to the middle of its panel, and moves back up quickly when the names return. The Jupiter moons strip stays put.",
+"New last line in the time-travel panel of those two trackers: Fade out labels during playback (on by default, remembered). Off keeps the names and the side views up.",
+"Solar System tracker: a pointing hand over the zoom tray, the inset map and the small views (an open hand to drag when zoomed in)."
+]
+},
+{
+"build": "8.42",
+"items": [
+"Alarm list: swipe a row to the left, or press and hold it, to edit the list. Each row gets a grip to drag it to a new place and a red − to delete it, and a Done button replaces Add alarm. This replaces the Edit and Delete pop-up.",
+"Favorites list in the location picker: a swipe to the left starts editing too, the same as a long press, so it works like the alarm list.",
+"Location picker: the 10-day forecast is gone from the details, which leaves more room. In portrait the globe is bigger (72 % of the screen until you drag the divider; double-click the divider to go back to the default).",
+"Location picker: the third tray button uses the three-quarter circular-arrow reset icon.",
+"Location picker: the pointer becomes a pointing hand over every button in the tray (zoom, re-centre, search, favorites, home), and stays an open hand over the globe.",
+"Location picker: lakes down to about 20 km² now show on the detailed tiles (above 6× zoom), including Lake Washington. Lake Sammamish is not in the Natural Earth data, so it can't appear yet. The detailed tiles grew from 5.07 MB to 5.59 MB (the largest tile 160 KB to 177 KB)."
+]
+},
+{
+"build": "8.41",
+"items": [
+"Info panel: a \"Live weather on the clock\" switch sits just above the 10-day forecast. It is the same setting as Settings, which is now labeled \"Live weather on clock\".",
+"Info panel: the X button lines up with the right edge of the cards below it (it stuck out 6 px).",
+"10-day forecast: snow days show a snowflake in place of the cloud; flurry days keep a cloud but with big snow dots, larger than raindrops. The icon beside the chance of precipitation follows the day's most severe kind: a raindrop for rain, a snowflake for snow, three small snowflakes for flurries.",
+"Info panel: the ISS map preview is the same size as the solar system and Earth and Moon previews, all taking one shared size value."
+]
+},
+{
+"build": "8.40",
+"items": [
+"Long-press menu: it now opens with Choose clock style, then Choose random style, then Test bench, a divider, and then the animations. Choose clock style opens the style picker over the clock, and closing the picker returns to the clock without going through Settings.",
+"Settings: the Animations setting's note now reads \"See a menu anytime with a long press on the center of a clock face.\""
+]
+},
+{
+"build": "8.39",
+"items": [
+"Bauhaus: the hub at the center of the dial takes the numerals' color.",
+"Deco: the numbers 12, 3, 6 and 9 are redrawn in a thin, even-line Art Deco style (round-topped 2, flat-topped angular 3, ring-and-stem 6 and 9, a 1 with a small flag), drawn from scratch.",
+"Neon: the moving ball is replaced by 60 lights round the ring, one per second. The current light fires up bright and fades to nothing over the next 5 seconds, leaving a short trail; the rest sit unlit and faint."
+]
+},
+{
+"build": "8.38",
+"items": [
+"Dimming: coming back to the clock (to the foreground, or the screen waking) while it is dim brightens it and restarts the auto-dim timer. This also covers a clock that was dimmed by the timer while it was in the background.",
+"Auto-dim: double-tapping to undim a screen that auto-dim dimmed turns auto-dim off for the rest of that night, or until the app is reloaded. A double-tap to dim again returns it to your setting.",
+"Dimming: the alarm bells (the corner bell and the small bells on the dial) now dim to about an eighth of their brightness, down from half.",
+"Aviator: the numerals now dim as far as the triangle at 12.",
+"Candy: the numbers now dim as far as the 6, 7 and 9 pictures.",
+"Aurora: the hour and minute hands no longer dim."
+]
+},
+{
+"build": "8.37",
+"items": [
+"Time-lapse: changing the date or time with any control (a calendar day, the clock pop-up, the wheels) pauses it at once. This holds in the time-travel bar and in the test bench. It used to carry on after a calendar or clock change.",
+"Trackers: after a time-lapse has faded its controls, tapping the faded pause button now pauses as the controls come back. It used to only wake them.",
+"Trackers: tapping the words TIME TRAVEL opens the time-lapse panel without starting playback. The tap was being ignored.",
+"Solar system: while a time-lapse plays, zooming the view from the north changes the running speed, and the new speed now appears in white to the left of the date (for example, 2 months/sec) for a few seconds."
+]
+},
+{
+"build": "8.36",
+"items": [
+"Alarms: fixed a missed alarm that could start sounding when you clicked a button and then wouldn't stop. A browser holds sound back in a hidden tab, and the alarm used to queue every round of its sound and play them all at once on your first click. Now nothing queues while sound is held back, and stopping a ring silences notes already scheduled.",
+"Alarms: an alarm that came due while the page was hidden, and never made a sound, is now a missed alarm (the notice with its one OK button) when you come back, not a ringing screen with Snooze, Reset and Dismiss.",
+"Missed-alarm notice: it closes only from OK, not from a tap outside it.",
+"Alarm editor: the clock face never spills into the controls in a narrow window; it shrinks to its column.",
+"Repeat pop-up (Dates and Series): it shrinks to fit the screen, so it never needs to scroll.",
+"Calendar and time pop-ups in the time-travel bar and the test bench: a gold Done button replaces the ✕. It sets the date or time and closes.",
+"Menus: the time-lapse unit menu (minutes, hours, days) and the other value menus read left to right."
 ]
 }
 ]

@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.66",
+    "items": [
+      "Swipe up from the bottom center to open Info, Weather and Settings, in portrait and landscape, whether or not the tab is showing. A drag that starts there no longer moves the clock."
+    ]
+  },
+  {
     "build": "10.65",
     "items": [
       "Hummingbirds redrawn to look more real: a tapered body with a pale belly, a needle bill, a fanned tail, a shimmering throat and wings that blur as they beat. They now come as five real species: Anna’s, Ruby-throated, Rufous, Broad-billed and Costa’s. They’re half again as large."
