@@ -2,6 +2,8 @@
 
 _Bucket 2 of 3. These are in V1, and are built after the `TODO.md` batches (all 41 of those are now built and device test done (Marco, Dec 27)). Items 1–7 were here first; items 8–19 were pulled in from the wish list on Dec 22 (Marco's triage). Items marked **needs definition** need Marco's input before any work. The others: `TODO.md` (queued fixes, in batches) and `WISHLIST.md` (triage later). Nothing here gets built until Marco says go. Publishing is off unless Marco asks (see TODO.md)._
 
+**V1 means version 1 of the iPhone app** (Marco, Dec 28). What comes after it goes in `V1.1-NEXT.md`.
+
 ## Waves (Marco, Dec 22; item numbers are unchanged)
 - **First wave:** 2, 3, 4, 7, 13 (sequence to be agreed)
 - **Second wave:** 1, 9, 11, 12, 17
@@ -109,7 +111,7 @@ _Pulled in from the wish list, Dec 22:_
 
 14. **iPad** (first of the ambient screens). **Done** (Marco, Dec 22).
 
-15. **Android app** (Capacitor): AlarmManager, full-screen alarm, re-register after reboot.
+15. **Android app:** moved to V1.1 (Marco, Dec 28); see `V1.1-NEXT.md`.
 
 16. **Performance pass.** Glass rework; Safari composite slow paths; skip redrawing still ink; slower background repaint.
 
