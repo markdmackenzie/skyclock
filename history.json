@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.62",
+"items": [
+"Rain also plinks off the date windows on Pebble and 24 Hour, the Space Shuttle (LED), the plane (Aviator), the second-hand ball (Bauhaus) and the Odometer's frame."
+]
+},
+{
 "build": "10.61",
 "items": [
 "Koi: some of the rain and snow now lands on the water, with small ripples and splashes.",

@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.62**
+- Rain also plinks off the date windows on Pebble and 24 Hour, the Space Shuttle (LED), the plane (Aviator), the second-hand ball (Bauhaus) and the Odometer's frame.
+
 **10.61**
 - Koi: some of the rain and snow now lands on the water, with small ripples and splashes.
 - LCD: rain plinks off Sputnik.
