@@ -359,3 +359,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.43, sandbox only (Dec 28):** he found 10.42's wake far too busy ("like radar"): scaled back about 70% to a faint dimple, two soft short lines and a rare ripple. Zen: the minute hand flares, briefly, into the hour hand's width where they meet.
 - **Built 10.44, sandbox only (Dec 28):** 10.43's ripples were invisible to him; brought back to about a third of 10.42. Zen joint curve radius 2.2 to 7, both sides (he marked a screenshot).
 - **Built 10.45, sandbox only (Dec 28):** he asked for only the minimum curve at the Zen joint (radius 7 to 2.5), and brought Zen out of the lab into the main styles.
+- **Built 10.46, sandbox only (Dec 28):** he wants the surface koi to disturb the water continually and smoothly: separate ripple rings replaced by one flowing V wake. Zen joint curve now shrinks at narrow angles (he marked a webbed crotch).
