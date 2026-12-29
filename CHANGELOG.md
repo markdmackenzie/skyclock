@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.63**
+- Wherever rain plinks off something, snow now lands and builds up there too.
+- Fixed: the new rain splashes on Folio, Pebble, 24 Hour, Koi, LCD, LED, Aviator, Odometer and Bauhaus weren't drawing.
+
 **10.62**
 - Rain also plinks off the date windows on Pebble and 24 Hour, the Space Shuttle (LED), the plane (Aviator), the second-hand ball (Bauhaus) and the Odometer's frame.
 
