@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.41 · 2026-12-28';
+const BUILD = '10.42 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8738,11 +8738,30 @@ const ClockStyles = (()=>{
           g.fillStyle = col('#3a140e', o.a); g.beginPath(); g.arc(x, y, r*(0.3 + 0.36*m), 0, Math.PI*2); g.fill();
           g.strokeStyle = col(o.lip || '#e8b49c', 0.9*o.a); g.lineWidth = 0.55*k; g.beginPath();      // whiskers
           for(const side of [-1, 1]){ g.moveTo(...off(p0, side*r*0.8, half(0)*0.5)); g.quadraticCurveTo(...off(p0, side*r*2, half(0)*0.6), ...off(p0, side*r*2.2, -r*0.3)); } g.stroke(); } },
-      /** the wake: a few crescents left astern */
-      wake(a, RS){ const t = performance.now()/1000, P = (d, out) => { const u = a - d/RS, r = RS + out; return [cx + Math.cos(u)*r*k, cy + Math.sin(u)*r*k]; };
-        g.save(); g.lineCap = 'round';
-        for(let i = 0; i < 4; i++){ const d = 56 + ((t*14 + i*13) % 52), f = 1 - (d - 56)/52, w = 3 + d*0.17, fade = Math.min(1, (d - 56)/8);
-          g.strokeStyle = col('#e4f6fc', 0.22*f*fade); g.lineWidth = 0.6*k; g.beginPath(); g.moveTo(...P(d - 4, -w)); g.quadraticCurveTo(...P(d + 5, 0), ...P(d - 4, w)); g.stroke(); }
+      /** 10.42: the koi that swims at the surface pushes the water: a mound ahead of its nose, two arms falling back
+          from it, and ripples left behind, spreading. Drawn from its course, so it follows wherever it swims. */
+      wake(path){ const t = performance.now()/1000, V = 7.75, LIGHT = '#dcf2f9', DARK = '#0d3947';
+        const at = d => { const [x, y] = path(d), [bx, by] = path(d + 3); return [x, y, Math.atan2(y - by, x - bx)]; };      // point d back, and the way it was heading
+        const X = x => cx + x*k, Y = y => cy + y*k;
+        const arc = (x, y, r, a0, a1, al, w) => { g.strokeStyle = col(LIGHT, al); g.lineWidth = w*k; g.beginPath(); g.arc(X(x), Y(y), r*k, a0, a1); g.stroke();
+          g.strokeStyle = col(DARK, al*0.6); g.lineWidth = w*1.5*k; g.beginPath(); g.arc(X(x), Y(y), Math.max(0.1, r - w*1.2)*k, a0, a1); g.stroke(); };      // crest, and the trough inside it
+        g.save(); g.beginPath(); g.arc(cx, cy, 96.5*k, 0, Math.PI*2); g.clip(); g.lineCap = 'round'; g.lineJoin = 'round';
+        const [nx, ny, h] = at(0), fx = Math.cos(h), fy = Math.sin(h);
+        // the mound at the nose, and the little waves it keeps pushing ahead
+        arc(nx - fx*3, ny - fy*3, 5.6, h - 1.25, h + 1.25, 0.6, 0.9);
+        for(let i = 0; i < 3; i++){ const f = (t*1.1 + i/3) % 1, half = 1.15 - 0.45*f;
+          arc(nx - fx*3, ny - fy*3, 6.5 + 6*f, h - half, h + half, 0.46*(1 - f)*Math.min(1, f*5), 0.7); }
+        // the two arms of the bow wave, falling back and widening
+        const pts = []; for(let d = 0; d <= 36; d += 3) pts.push(d ? at(d) : [nx + fx*2.8, ny + fy*2.8, h]);
+        for(const side of [-1, 1]){ const P = (i, dr) => { const [x, y, u] = pts[i], d = i*3, o = side*((i ? 3 : 0) + d*0.4 + dr) + (i ? 0.6*Math.sin(d*0.55 - t*6.5) : 0);
+              return [X(x - Math.sin(u)*o), Y(y + Math.cos(u)*o)]; };
+          g.lineCap = 'butt'; for(let i = 0; i < pts.length - 1; i++){ const al = Math.pow(1 - i/(pts.length - 1), 1.3);
+            for(const [dr, c, a2, w] of [[-1.1, DARK, 0.34, 1.3], [0, LIGHT, 0.58, 0.8]]){ g.strokeStyle = col(c, a2*al); g.lineWidth = w*(1 - 0.4*i/pts.length)*k;
+              g.beginPath(); g.moveTo(...P(i, dr)); g.lineTo(...P(i + 1, dr)); g.stroke(); } } g.lineCap = 'round'; }
+        // and the ripples it leaves: one born at the nose every 0.45 s, staying where it was made and spreading to the sides
+        const EVERY = 0.55, LIFE = 3.8;
+        for(let age = t % EVERY; age < LIFE; age += EVERY){ const [x, y, u] = at(age*V), r = 3.5 + age*6, al = 0.4*(1 - age/LIFE)*Math.min(1, age*3);
+          for(const side of [-1, 1]) arc(x, y, r, u + side*1.75 - 0.75, u + side*1.75 + 0.75, al, 0.65); }      // (out to the sides, clear of the nose)
         g.restore(); },
       /** a tile of the net of light that moving water throws (made once; it repeats without a seam) */
       tile(){ if(this._tile) return this._tile; const N = 192, c = document.createElement('canvas'); c.width = c.height = N;
@@ -8924,9 +8943,9 @@ const ClockStyles = (()=>{
           const path = d => { const u = a - d/RS; return [Math.cos(u)*RS, Math.sin(u)*RS]; };
           const A0 = A; A = A0*(1 - NightDim.d);
           const away = live && this._sim && this._sim[4], m = live ? this.swim(4, path, 44, 7.75, t, dt) : { path, up: 0, gape: 0 };
-          if(!away) this.wake(a, RS);
           pond(); this.fish(m.path, { len: 44*(1 + 0.12*m.up), a: 0.97, base:'#f1ece2', fin:'#f0d9c8', gape: m.gape, beat: 5, ph: 0,
             spots: [[0.13, 0, 0.6, 0.55, '#d9531f'], [0.43, -0.35, 1.35, 0.8, '#d9531f'], [0.72, 0.3, 0.8, 0.6, '#d9531f']] }); g.restore();
+          this.wake(m.path);
           A = A0; }
         else if(live && this._sim) delete this._sim[4];
         this.surface(t, 97*k);

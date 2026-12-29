@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.42**
+- Koi: the fish at the surface now pushes a ripple ahead of its nose and leaves a steady wake as it swims.
+
 **10.41**
 - Fixed: picking a style in View all could also press a button behind it, changing the style, size or seconds, or closing the picker.
 
