@@ -6,6 +6,12 @@
 "summary": "",
 "builds": [
 {
+"build": "10.58",
+"items": [
+"Two new faces after 1970s watches: Jump Hour (the hour snaps over, the minutes turn past a pointer) and Rotor (rolling drums read across a time line)."
+]
+},
+{
 "build": "10.57",
 "items": [
 "Arc: the box shows just the time again; the day and date are gone."

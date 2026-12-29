@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.58**
+- Two new faces after 1970s watches: Jump Hour (the hour snaps over, the minutes turn past a pointer) and Rotor (rolling drums read across a time line).
+
 **10.57**
 - Arc: the box shows just the time again; the day and date are gone.
 

@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.57 · 2026-12-28';
+const BUILD = '10.58 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8384,6 +8384,87 @@ const ClockStyles = (()=>{
       second(a){ const p = onRim(a, 62.5); spot(p[0], p[1], 2.4, '#ff6b5a'); }, cap(){ capDot(4.5, '#ffc93c'); } },
     { id:'odometer', name:'Odometer', note:'Rolling drum digits, like a mileage counter', noDial:true,
       markers(){ odometer(); }, hour(){}, minute(){}, second(){}, cap(){} },
+    /* 10.58 (Marco): two riffs on 1970s watches — a jump hour with a turning minute disc, and rolling drums on a time line.
+       The cases are only outlines and a breath of tint; just the little windows are solid. */
+    { id:'jump', name:'Jump Hour', note:'The hour snaps over; the minutes turn past a pointer', noDial:true, noBrand:true,
+      markers(){ const gold = ['#e8c877','#8a6518'];
+        g.save(); shadowOff();
+        g.beginPath(); g.roundRect(cx - 86*k, cy - 66*k, 172*k, 132*k, 48*k); g.fillStyle = col(gold, 0.07); g.fill();
+        g.strokeStyle = col(gold, 0.85); g.lineWidth = 2.4*k; g.stroke();
+        g.beginPath(); g.roundRect(cx - 80*k, cy - 60*k, 160*k, 120*k, 43*k); g.strokeStyle = col(gold, 0.35); g.lineWidth = 0.7*k; g.stroke();
+        // the crown
+        g.fillStyle = col(gold, 0.85); g.beginPath(); g.roundRect(cx + 87.5*k, cy - 9*k, 7*k, 18*k, 2*k); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 0.6*k; g.beginPath();
+        for(let y = -6; y <= 6; y += 3){ g.moveTo(cx + 88.5*k, cy + y*k); g.lineTo(cx + 93.5*k, cy + y*k); } g.stroke();
+        g.fillStyle = col(['#f4ead0','#2c1f06'], 0.85); g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `${13*k}px Georgia, serif`; g.fillText('MacKenzie', cx - 56*k, cy - 36*k); g.restore(); },
+      hour(){},
+      minute(){ const w = State.wall; if(!w) return;
+        const cream = '#f4ecd6', ink = col('#17130c'), gold = ['#e8c877','#8a6518'];
+        const win = (x, y, W, H) => { g.beginPath(); g.roundRect(cx + x*k, cy + y*k, W*k, H*k, 1.5*k); };
+        const shade = (y, H) => { const gr = g.createLinearGradient(0, cy + y*k, 0, cy + (y + H)*k);
+          gr.addColorStop(0, `rgba(60,40,0,${(0.38*A).toFixed(3)})`); gr.addColorStop(0.28, 'rgba(60,40,0,0)');
+          gr.addColorStop(0.72, 'rgba(60,40,0,0)'); gr.addColorStop(1, `rgba(60,40,0,${(0.38*A).toFixed(3)})`); return gr; };
+        const frame = () => { g.strokeStyle = col(gold); g.lineWidth = 1.6*k; g.stroke(); };
+        g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'middle';
+        // the hour: stands still all hour, then drops to the next in half a second
+        win(-33, -12, 26, 24); g.fillStyle = col(cream, 0.95); g.fill();
+        g.save(); g.clip(); g.fillStyle = ink; g.font = `500 ${16*k}px Oswald, sans-serif`;
+        const name = h => String(TimeFmt.h24 ? (h + 24) % 24 : ((h + 24) % 12) || 12);
+        const j = w.m === 0 && w.s < 0.5 ? w.s/0.5 : 1, x = cx - 20*k;
+        if(j < 1){ const e = j*j; g.fillText(name(w.h - 1), x, cy + 0.8*k + e*24*k); g.fillText(name(w.h), x, cy + 0.8*k - (1 - e)*24*k); Render.mark(30); }
+        else g.fillText(name(w.h), x, cy + 0.8*k);
+        g.fillStyle = shade(-12, 24); g.fillRect(cx - 33*k, cy - 12*k, 26*k, 24*k); g.restore(); win(-33, -12, 26, 24); frame();
+        // the minutes: a disc turning about a point off to the left, read at the pointer
+        win(-4, -22, 40, 43); g.fillStyle = col(cream, 0.95); g.fill();
+        g.save(); g.clip();
+        const m = w.m + w.s/60, ox = cx - 22*k, R = 34*k, STEP = 6*DEG2;
+        g.fillStyle = ink; g.strokeStyle = ink; g.font = `500 ${14.5*k}px Oswald, sans-serif`;
+        for(let n = Math.floor(m) - 9; n <= Math.ceil(m) + 9; n++){ const t = (m - n)*STEP, c = Math.cos(t), sn = Math.sin(t), v = ((n % 60) + 60) % 60;
+          g.lineWidth = (v % 5 ? 0.45 : 0.9)*k; g.beginPath(); const r0 = (v % 5 ? 49 : 46.5)*k, r1 = 52*k;
+          g.moveTo(ox + c*r0, cy + sn*r0); g.lineTo(ox + c*r1, cy + sn*r1); g.stroke();
+          if(v % 5 === 0){ g.save(); g.translate(ox + c*R, cy + sn*R); g.rotate(t); g.fillText(String(v).padStart(2, '0'), 0, 0.6*k); g.restore(); } }
+        g.fillStyle = shade(-22, 43); g.fillRect(cx - 4*k, cy - 22*k, 40*k, 43*k); g.restore(); win(-4, -22, 40, 43); frame();
+        g.fillStyle = col('#17130c'); g.beginPath(); g.moveTo(cx + 30.5*k, cy); g.lineTo(cx + 35.5*k, cy - 3*k); g.lineTo(cx + 35.5*k, cy + 3*k); g.closePath(); g.fill();
+        g.restore(); },
+      // the seconds: a bead running once a minute round the case
+      second(a){ const t = ang(a), c = Math.cos(t), n = Math.sin(t), W = 86, H = 66, r = 48; let lo = 0, hi = 130;
+        for(let i = 0; i < 18; i++){ const d = (lo + hi)/2, qx = Math.abs(c*d) - (W - r), qy = Math.abs(n*d) - (H - r);
+          if(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r > 0) hi = d; else lo = d; }
+        g.save(); shadowOff(); g.fillStyle = col(['#fff4d0','#4a3405']); g.beginPath(); g.arc(cx + c*lo*k, cy + n*lo*k, 2.3*k, 0, Math.PI*2); g.fill(); g.restore(); Render.mark(15); },
+      cap(){} },
+    { id:'rotor', name:'Rotor', note:'Rolling drums read across a time line', noDial:true, noBrand:true,
+      markers(){ const steel = ['#dfe6ee','#4c5661'];
+        g.save(); shadowOff();
+        const gr = g.createLinearGradient(cx - 80*k, cy - 60*k, cx + 80*k, cy + 60*k);
+        gr.addColorStop(0, col(steel, 0.16)); gr.addColorStop(0.45, col(steel, 0.04)); gr.addColorStop(1, col(steel, 0.14));
+        g.beginPath(); g.roundRect(cx - 90*k, cy - 58*k, 180*k, 116*k, 40*k); g.fillStyle = gr; g.fill();
+        g.strokeStyle = col(steel, 0.8); g.lineWidth = 1.8*k; g.stroke();
+        g.fillStyle = col(['#f4f6f9','#232a33'], 0.8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 600 ${8*k}px Oswald, sans-serif`; g.fillText('S K Y   C L O C K', cx, cy - 39*k); g.restore(); },
+      hour(){},
+      minute(){ const w = State.wall; if(!w) return;
+        g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.beginPath(); g.roundRect(cx - 72*k, cy - 23*k, 144*k, 45*k, 11*k); g.fillStyle = `rgba(8,10,16,${(0.82*A).toFixed(3)})`; g.fill();
+        g.strokeStyle = col(['#dfe6ee','#4c5661'], 0.7); g.lineWidth = 0.9*k; g.stroke(); g.clip();
+        const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x*x*(3 - 2*x), roll = ease((w.s - 59.2)/0.8);      // they turn over in the minute's last moment
+        if(roll > 0 && roll < 1) Render.mark(30);
+        const drum = (x, W, at, label) => { g.fillStyle = `rgba(255,255,255,${(0.07*A).toFixed(3)})`; g.fillRect(cx + (x - W/2)*k, cy - 23*k, W*k, 45*k);
+          g.font = `500 ${12.5*k}px Oswald, sans-serif`;
+          for(let i = Math.floor(at) - 2; i <= Math.floor(at) + 3; i++){ const t = (i - at)*0.82; if(Math.abs(t) > 1.45) continue; const c = Math.cos(t);
+            g.save(); g.translate(cx + x*k, cy + Math.sin(t)*19.5*k); g.scale(1.3, c); g.fillStyle = `rgba(245,247,250,${(c*c*A).toFixed(3)})`; g.fillText(label(i), 0, 0.6*k); g.restore(); } };
+        const mod = (v, n) => ((v % n) + n) % n;
+        drum(-38, 27, w.h + (w.m === 59 ? roll : 0), i => String(TimeFmt.h24 ? mod(i, 24) : mod(i, 12) || 12));
+        drum(16, 19, Math.floor(w.m/10) + (w.m % 10 === 9 ? roll : 0), i => String(mod(i, 6)));
+        drum(37, 19, w.m + roll, i => String(mod(i, 10)));
+        // the seconds: a red mark stepping down its own little scale
+        g.strokeStyle = `rgba(245,247,250,${(0.55*A).toFixed(3)})`; g.lineWidth = 0.5*k; g.beginPath();
+        for(let i = 0; i <= 12; i++){ const y = cy + (-18 + i*3)*k, half = (i % 3 ? 1.6 : 3)*k; g.moveTo(cx - 11*k - half, y); g.lineTo(cx - 11*k + half, y); } g.stroke();
+        const sy = cy + (-18 + 36*(w.s/60))*k; g.fillStyle = `rgba(255,74,58,${A.toFixed(3)})`; g.fillRect(cx - 15.5*k, sy - 0.8*k, 9*k, 1.6*k); Render.mark(10);
+        // the time line: a pointer at each end
+        for(const side of [-1, 1]){ g.beginPath(); g.moveTo(cx + side*57*k, cy); g.lineTo(cx + side*65*k, cy - 4.5*k); g.lineTo(cx + side*65*k, cy + 4.5*k); g.closePath(); g.fillStyle = `rgba(245,247,250,${(0.9*A).toFixed(3)})`; g.fill();
+          g.strokeStyle = `rgba(245,247,250,${(0.6*A).toFixed(3)})`; g.lineWidth = 0.8*k; g.beginPath();
+          g.moveTo(cx + side*52*k, cy - 17*k); g.lineTo(cx + side*55*k, cy - 17*k); g.lineTo(cx + side*55*k, cy + 16*k); g.lineTo(cx + side*52*k, cy + 16*k); g.stroke(); }
+        g.restore(); },
+      second(){}, cap(){} },
     { id:'pebble', name:'Pebble', note:'Dots, slim hands, the month and date',
       markers(){ dots(12, 88, 1.6, ['#ffffff','#1c1c1c']);
         const c = ['#ffffff','#1c1c1c'];      // smooth little pebbles of the same ink
