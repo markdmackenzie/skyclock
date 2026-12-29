@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.53**
+- Arc: the curved box now shows the day and date before the time, with its pointer at the middle.
+
 **10.52**
 - Date windows and 24 Hour numbers are now centered exactly, so 18, 6 and the date sit level.
 

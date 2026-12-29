@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.52 · 2026-12-28';
+const BUILD = '10.53 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8626,7 +8626,7 @@ const ClockStyles = (()=>{
        is the rim) that moves steadily with the minutes, once an hour; the time in it changes each minute. On the top
        half the digits' tops face the rim, on the bottom half their feet do, so it always reads upright. The second
        hand is a thin white line two-thirds of the way out. */
-    { id:'arc', name:'Arc', note:'The time in a curved box riding the rim with the hour', noDial: true,
+    { id:'arc', name:'Arc', note:'Day, date and time in a curved box riding the rim with the hour', noDial: true,
       // 6.65: just a hint of a rim, as on the 24 and 12 Hour Simple faces — where the dial is, not a thing (so no rain plinks)
       markers(){ g.save(); g.strokeStyle = col(['#ffffff','#1a1a1a'], 0.14); g.lineWidth = 1/L.dpr;
         g.beginPath(); g.arc(cx, cy, 79.6*k, 0, Math.PI*2); g.stroke(); g.restore(); },   // 9.27: along the box's inner edge (Ri below)
@@ -8634,13 +8634,14 @@ const ClockStyles = (()=>{
       minute(){ const w = State.wall, t = TimeFmt.h24 ? `${String(w.h).padStart(2, '0')}:${String(w.m).padStart(2, '0')}`
                                                      : `${(w.h % 12) || 12}:${String(w.m).padStart(2, '0')}`;
         const suf = TimeFmt.h24 ? '' : (w.h < 12 ? 'AM' : 'PM');          // 6.66: a small, lighter AM/PM after the time in 12-hour mode
+        const day = `${['SUN','MON','TUE','WED','THU','FRI','SAT'][w.dow]} ${w.mo + 1}/${w.d} `, str = day + t;      // 10.53: TUE 12/29 5:42 AM
         const deg = ((w.h % 12) + w.m/60 + w.s/3600)*30, a = ang(deg);    // 6.40: the box's centre follows the hour hand: once round every 12 hours
         const fs = 13*k, pad = 3.2*k, Ro = 99*k, Ri = Ro - fs - 2*pad, Rm = (Ro + Ri)/2;
         g.save(); g.font = `300 ${fs}px Oswald, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
         // 6.52: every digit gets the same slot (the widest digit's) and sits centred in it, so the digits never shift as
         // they change and the box only resizes when the hour goes between one digit and two
         const dw = Math.max(...'0123456789'.split('').map(d => g.measureText(d).width));
-        const ws = [...t].map(ch => /\d/.test(ch) ? dw : g.measureText(ch).width);
+        const ws = [...str].map((ch, i) => i >= day.length && /\d/.test(ch) ? dw : ch === ' ' ? 4.6*k : g.measureText(ch).width);      // (the last space in the date is the wider break before the time)
         const sfs = 6.2*k, sgap = 1.8*k, sw = suf ? (g.font = `400 ${sfs}px Oswald, sans-serif`, g.measureText(suf).width) : 0;
         g.font = `300 ${fs}px Oswald, sans-serif`;
         const tw = ws.reduce((x, y) => x + y, 0) + (suf ? sgap + sw : 0);
@@ -8668,7 +8669,8 @@ const ClockStyles = (()=>{
         let p = top ? a - tw/2/Rm : a + tw/2/Rm;
         for(let i = 0; i < ws.length; i++){ const mid = p + (top ? 1 : -1)*ws[i]/2/Rm;
           g.save(); g.translate(cx + Math.cos(mid)*Rm, cy + Math.sin(mid)*Rm); g.rotate(top ? mid + Math.PI/2 : mid - Math.PI/2);
-          g.fillText(t[i], 0, 0.5*k); g.restore();
+          g.fillStyle = col(['#f4f1ea','#151515'], i < day.length ? 0.78 : 1);      // the date a shade softer than the time
+          g.fillText(str[i], 0, 0.5*k); g.restore();
           p += (top ? 1 : -1)*ws[i]/Rm; }
         if(suf){ p += (top ? 1 : -1)*sgap/Rm; const mid = p + (top ? 1 : -1)*sw/2/Rm;   // sitting on the digits' baseline
           g.save(); g.translate(cx + Math.cos(mid)*Rm, cy + Math.sin(mid)*Rm); g.rotate(top ? mid + Math.PI/2 : mid - Math.PI/2);

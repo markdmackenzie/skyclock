@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.53",
+    "items": [
+      "Arc: the curved box now shows the day and date before the time, with its pointer at the middle."
+    ]
+  },
+  {
     "build": "10.52",
     "items": [
       "Date windows and 24 Hour numbers are now centered exactly, so 18, 6 and the date sit level."
