@@ -353,3 +353,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Published 10.39 (Dec 28):** builds 10.26–10.39 are live.
 - **To-do 104 (Marco, Dec 28; BUILT in 10.40, sandbox only):** In the long-press menu at the center of the clock, add a third item directly under Random (after Choose clock style and Random): Large, a two-way arrow, Small. One tap immediately switches the current clock between large and small (ClockSize).
 - **To-do 105 (Layers menu): moved to V1** (Marco, Dec 28): see V1-NEXT.md item 30.
+- **Built 10.41, sandbox only (Dec 28), bug he reported:** after picking a style in View all, OK kept the old clock. Found: the tile tap's click fell through to the style picker underneath (‹ ›, Size, Seconds, Cancel). Fixed with Ghost.arm in AllStyles. His exact symptom (new style shown, OK restores the old) was not reproduced; watch for it.
