@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.51 · 2026-12-28';
+const BUILD = '10.52 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8333,12 +8333,12 @@ const ClockStyles = (()=>{
     const turn = w.h === 0 && w.m < 2 ? (w.m*60 + w.s)/120 : 1;
     const size = look.size || 8.4, H = look.high || 13, gap = 2.4, wide = kinds.map(q => (q === 'date' ? 15 : 22)*(look.high ? H/13 : 1));
     let left = x - (wide.reduce((a, b) => a + b, 0) + gap*(kinds.length - 1))/2;
-    g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${look.weight || 500} ${size*k}px ${look.font}`;
+    g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `${look.weight || 500} ${size*k}px ${look.font}`;
     kinds.forEach((kind, i) => { const bw = wide[i]*k, bh = H*k, bx = cx + left*k, by = cy - bh/2, t = word(now, kind), old = word(was, kind);
       const box = () => { g.beginPath(); g.roundRect(bx, by, bw, bh, look.round*k); };
       box(); g.fillStyle = col(...look.fill); g.fill();
       g.save(); box(); g.clip(); g.fillStyle = col(look.ink);
-      const mid = cy + 0.6*k;
+      const mid = inkBase(g, cy, '0');      // 10.52: by the figures' own ink, so they sit dead centre whatever the font
       if(turn < 1 && t !== old){ const step = (size + 1.6)*k; g.fillText(old, bx + bw/2, mid - turn*step); g.fillText(t, bx + bw/2, mid + (1 - turn)*step);      // (close on the drum: halfway, most of both show)
         const shade = g.createLinearGradient(0, by, 0, by + bh); shade.addColorStop(0, `rgba(0,0,0,${(0.32*A).toFixed(3)})`);      // the curve of the drum
         shade.addColorStop(0.3, 'rgba(0,0,0,0)'); shade.addColorStop(0.7, 'rgba(0,0,0,0)'); shade.addColorStop(1, `rgba(0,0,0,${(0.32*A).toFixed(3)})`);
@@ -9211,9 +9211,10 @@ const ClockStyles = (()=>{
         ticks(24, 87, 93.5, 1.3, c, i => i % 6 === 0);                  // every hour
         ticks(4, 84, 93.5, 2.6, c);                                     // midnight, 6, noon, 18
         g.fillStyle = col(c); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.textBaseline = 'alphabetic';      // 10.52: figures centred by their ink, so 18 and 6 sit on their axis with the date
         for(let h = 0; h < 24; h += 2){ const a = ang(h*15), big = h % 6 === 0, r = big ? 74 : 78;
           g.font = `${big ? 500 : 300} ${(big ? 11 : 7.5)*k}px Oswald, sans-serif`;
-          text(h === 0 ? '24' : String(h), cx + Math.cos(a)*r*k, cy + Math.sin(a)*r*k + 0.5*k); }
+          text(h === 0 ? '24' : String(h), cx + Math.cos(a)*r*k, inkBase(g, cy + Math.sin(a)*r*k, '0')); }
         dateWindows(43, ['date'], { fill:[c, 0.1], edge:[c, 0.55], ink:c, round:1.5, font:'Oswald, sans-serif', weight:400, size:11, high:15 }); },      // 10.51: figures the size of the 6     // 10.50: the date, on the way out to 6
       hour(a){ const c = ['#f4f1ea','#1c1c1c']; stick(a, 72, 16, 2.4, c, 'butt');
         poly(a, [[0, -86], [3.4, -74], [0, -71.5], [-3.4, -74]], '#ff8a3d'); },   // an orange arrow tip

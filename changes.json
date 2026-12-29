@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.52",
+    "items": [
+      "Date windows and 24 Hour numbers are now centered exactly, so 18, 6 and the date sit level."
+    ]
+  },
+  {
     "build": "10.51",
     "items": [
       "24 Hour: the date is now the same size as the hour numbers, in a regular weight."

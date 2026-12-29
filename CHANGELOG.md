@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.52**
+- Date windows and 24 Hour numbers are now centered exactly, so 18, 6 and the date sit level.
+
 **10.51**
 - 24 Hour: the date is now the same size as the hour numbers, in a regular weight.
 
