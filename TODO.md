@@ -369,6 +369,7 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.52, sandbox only (Dec 28):** figures in the date windows and on 24 Hour centered by their ink (checked with Oswald loaded).
 - **Built 10.53, sandbox only (Dec 28):** Arc: the curved box reads day, date, time (TUE 12/29 5:42 AM), pointer at its middle.
 - **Built 10.54, sandbox only (Dec 28):** Celestial: the date in gold, unframed, about 60% of the way out toward 3.
+- **Built 10.61, sandbox only (Dec 28):** some rain and snow lands on the koi pond (ripples, small splashes); rain plinks off Sputnik on LCD.
 - **Built 10.60, sandbox only (Dec 28):** rain splashes off Folio's day and date windows (rain only, no snow).
 - **Published 10.59 (Dec 28):** 10.58–10.59.
 - **Built 10.59, sandbox only (Dec 28):** Prism, Jump Hour and Rotor in the lab (30 faces in; Mist stays). Jump Hour and Rotor are first drafts, to improve or remove later.
