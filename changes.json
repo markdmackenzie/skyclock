@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.55",
+    "items": [
+      "Arc: the day and date are now small, like AM/PM, with no slash, so the time stands out."
+    ]
+  },
+  {
     "build": "10.54",
     "items": [
       "Celestial: today's date in gold on the 3 o'clock side."

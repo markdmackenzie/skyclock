@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.55**
+- Arc: the day and date are now small, like AM/PM, with no slash, so the time stands out.
+
 **10.54**
 - Celestial: today's date in gold on the 3 o'clock side.
 
