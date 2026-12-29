@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.51**
+- 24 Hour: the date is now the same size as the hour numbers, in a regular weight.
+
 **10.50**
 - Folio is back in the main set, with the day and date in two small windows at 3 o'clock.
 - Pebble is back in the main set, with the month and date at 3 o'clock.

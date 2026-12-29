@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.51",
+    "items": [
+      "24 Hour: the date is now the same size as the hour numbers, in a regular weight."
+    ]
+  },
+  {
     "build": "10.50",
     "items": [
       "Folio is back in the main set, with the day and date in two small windows at 3 o'clock.",
