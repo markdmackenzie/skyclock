@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.45 · 2026-12-28';
+const BUILD = '10.46 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8740,25 +8740,29 @@ const ClockStyles = (()=>{
           for(const side of [-1, 1]){ g.moveTo(...off(p0, side*r*0.8, half(0)*0.5)); g.quadraticCurveTo(...off(p0, side*r*2, half(0)*0.6), ...off(p0, side*r*2.2, -r*0.3)); } g.stroke(); } },
       /** 10.42: the koi that swims at the surface pushes the water: a mound ahead of its nose, two arms falling back
           from it, and ripples left behind, spreading. Drawn from its course, so it follows wherever it swims. */
-      wake(path){ const t = performance.now()/1000, V = 7.75, LIGHT = '#dcf2f9', DARK = '#0d3947';
-        const at = d => { const [x, y] = path(d), [bx, by] = path(d + 3); return [x, y, Math.atan2(y - by, x - bx)]; };      // point d back, and the way it was heading
+      /** what a fish at the surface does to the water: one unbroken wake, always there, its wavelets flowing back */
+      wake(path){ const t = performance.now()/1000, LIGHT = '#dcf2f9';
         const X = x => cx + x*k, Y = y => cy + y*k;
-        const arc = (x, y, r, a0, a1, al, w) => { g.strokeStyle = col(LIGHT, al); g.lineWidth = w*k; g.beginPath(); g.arc(X(x), Y(y), r*k, a0, a1); g.stroke();
-          g.strokeStyle = col(DARK, al*0.6); g.lineWidth = w*1.5*k; g.beginPath(); g.arc(X(x), Y(y), Math.max(0.1, r - w*1.2)*k, a0, a1); g.stroke(); };      // crest, and the trough inside it
+        const pts = []; for(let d = 0; d <= 54; d += 2){ const [x, y] = path(d), [bx, by] = path(d + 3), u = Math.atan2(y - by, x - bx);
+          pts.push({ d, x, y, fx: Math.cos(u), fy: Math.sin(u), u }); }
         g.save(); g.beginPath(); g.arc(cx, cy, 96.5*k, 0, Math.PI*2); g.clip(); g.lineCap = 'round'; g.lineJoin = 'round';
-        const [nx, ny, h] = at(0), fx = Math.cos(h), fy = Math.sin(h);
-        // one faint dimple just ahead of the nose, barely breathing
-        arc(nx - fx*3, ny - fy*3, 5.4 + 0.3*Math.sin(t*2.2), h - 1.0, h + 1.0, 0.32, 0.8);
-        // two soft, short lines falling back from it
-        const pts = []; for(let d = 0; d <= 24; d += 3) pts.push(d ? at(d) : [nx + fx*2.4, ny + fy*2.4, h]);
-        for(const side of [-1, 1]){ const P = i => { const [x, y, u] = pts[i], d = i*3, o = side*((i ? 3 : 0) + d*0.34) + (i ? 0.25*Math.sin(d*0.4 - t*4) : 0);
-              return [X(x - Math.sin(u)*o), Y(y + Math.cos(u)*o)]; };
-          g.lineCap = 'butt'; for(let i = 0; i < pts.length - 1; i++){ g.strokeStyle = col(LIGHT, 0.3*Math.pow(1 - i/(pts.length - 1), 1.2)); g.lineWidth = 0.75*k;
-            g.beginPath(); g.moveTo(...P(i)); g.lineTo(...P(i + 1)); g.stroke(); } g.lineCap = 'round'; }
-        // and now and then a very faint ripple left where it has been
-        const EVERY = 0.8, LIFE = 3.4;
-        for(let age = t % EVERY; age < LIFE; age += EVERY){ const [x, y, u] = at(age*V), r = 4 + age*4, al = 0.26*(1 - age/LIFE)*Math.min(1, age*2);
-          for(const side of [-1, 1]) arc(x, y, r, u + side*1.75 - 0.6, u + side*1.75 + 0.6, al, 0.65); }
+        // three lines to a side, each peeling off further back along the fish and opening a little wider
+        for(const [from, slope, al] of [[0, 0.4, 0.36], [11, 0.54, 0.26], [24, 0.68, 0.18]]) for(const side of [-1, 1]){
+          const line = pts.filter(p => p.d >= from).map(p => { const s = p.d - from,
+              o = side*((from ? 6 : 6*(1 - Math.exp(-p.d/5))) + s*slope + 0.18*Math.min(1, s/6)*Math.sin(p.d*0.42 - t*4.2)),
+              ahead = p.d ? 0 : 2.6;      // the first line starts just ahead of the nose
+            return [X(p.x - p.fy*o + p.fx*ahead), Y(p.y + p.fx*o + p.fy*ahead)]; });
+          const fade = g.createLinearGradient(...line[0], ...line[line.length - 1]);
+          for(let j = 0; j <= 24; j++){ const q = j/24, a = al*(from ? Math.min(1, q*5) : 1)*(1 - q)*(1 + 0.45*Math.sin(q*17 - t*5.5 + from));      // the light on it runs back, without a break
+            fade.addColorStop(q, col(LIGHT, Math.min(1, a*1.1))); }
+          g.strokeStyle = fade; g.beginPath(); g.moveTo(...line[0]);
+          for(let i = 1; i < line.length - 1; i++) g.quadraticCurveTo(...line[i], (line[i][0] + line[i+1][0])/2, (line[i][1] + line[i+1][1])/2);
+          g.lineTo(...line[line.length - 1]);
+          g.lineWidth = 0.75*k; g.stroke();
+          g.globalAlpha = 0.22; g.lineWidth = 2.6*k; g.stroke(); g.globalAlpha = 1; }      // and the soft swell under it
+        // the swell the nose pushes up, steady
+        const n = pts[0]; g.strokeStyle = col(LIGHT, 0.32); g.lineWidth = 0.8*k; g.beginPath();
+        g.arc(X(n.x - n.fx*3), Y(n.y - n.fy*3), (5.5 + 0.25*Math.sin(t*3))*k, n.u - 1.0, n.u + 1.0); g.stroke();
         g.restore(); },
       /** a tile of the net of light that moving water throws (made once; it repeats without a seam) */
       tile(){ if(this._tile) return this._tile; const N = 192, c = document.createElement('canvas'); c.width = c.height = N;
@@ -8995,10 +8999,12 @@ const ClockStyles = (()=>{
       /** a short curve in each inside corner where the minute hand leaves the hour hand: it widens to the hour hand's
        *  width only at the last moment. Added to the same path as the hands, so the one edge runs round it too */
       flare(){ if(this._h.length < 2) return;
-        const [[ha, hl, hw], [ma, ml, mw]] = this._h, rh = hw/2, rm = mw/2, rf = 2.5;      // (only enough to take the point off the angle)
+        const [[ha, hl, hw], [ma, ml, mw]] = this._h, rh = hw/2, rm = mw/2, open = Math.acos(Math.max(-1, Math.min(1, Math.cos(ang(ha) - ang(ma))))), web = 1/Math.max(0.01, Math.sin(open/2)) - 1;      // (the narrower the angle, the further a curve reaches up it)
         const h = ang(ha), m = ang(ma), hx = Math.cos(h), hy = Math.sin(h), mx = Math.cos(m), my = Math.sin(m);
         const near = (x, y) => { const d = Math.max(0, Math.min(hl, x*hx + y*hy)); return [hx*d, hy*d]; };      // nearest point on the hour hand's spine
-        for(const side of [-1, 1]){ const nx = -my*side, ny = mx*side, C = d => [mx*d + nx*(rm + rf), my*d + ny*(rm + rf)];
+        for(const side of [-1, 1]){ const nx = -my*side, ny = mx*side,
+            rf = nx*hx + ny*hy > 0 ? Math.min(2.5, 1/Math.max(0.01, web)) : 2.5,      // inside the angle: never more than 1 unit of fill
+            C = d => [mx*d + nx*(rm + rf), my*d + ny*(rm + rf)];
           const inside = d => { const [x, y] = C(d), [qx, qy] = near(x, y); return Math.hypot(x - qx, y - qy) < rh + rf; };
           if(!inside(0) || inside(ml)) continue;
           let lo = 0, hi = ml; for(let i = 0; i < 24; i++){ const mid = (lo + hi)/2; if(inside(mid)) lo = mid; else hi = mid; }

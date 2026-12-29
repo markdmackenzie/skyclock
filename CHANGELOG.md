@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.46**
+- Koi: the surface fish now leaves one continuous, flowing wake in place of separate ripples.
+- Zen: the curve at the hand joint gets smaller as the hands close up, so narrow angles stay crisp.
+
 **10.45**
 - Zen has moved from the hidden lab into the main set of clock styles.
 - Zen: a smaller curve where the hands meet, just enough to take the point off the angle.
