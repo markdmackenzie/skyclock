@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.39 · 2026-12-28';
+const BUILD = '10.41 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -11583,7 +11583,7 @@ const AllStyles = (()=>{
   cv.addEventListener('pointerup', e => { if(!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12){ down = null; return; } down = null;
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     const tl = tiles.find(q => x >= q.x && x <= q.x + q.t && y >= q.y && y <= q.y + q.t + 18); if(!tl) return;
-    e.preventDefault(); close(); StylePicker.goTo(tl.id); });
+    e.preventDefault(); Ghost.arm(e); close(); StylePicker.goTo(tl.id); });   // 10.41: the tap's click must not fall through to the picker underneath (it pressed ‹ ›, Size, Seconds or Cancel there)
   $('asClose').addEventListener('click', close);
   let rt = []; const relayout = ()=>{ if(!isOpen) return; rt.forEach(clearTimeout); layout(); rt = [120, 350, 700, 1200].map(ms => setTimeout(()=>{ if(isOpen) layout(); }, ms)); };   // 7.36: as the turn settles
   addEventListener('resize', relayout); addEventListener('orientationchange', relayout);
@@ -12945,6 +12945,7 @@ const KnobMenu = (()=>{
   // 8.39: the menu opens on the clock's own choices (the style picker, a random style, the test bench), a divider, then the animations
   menu.innerHTML = '<button role="menuitem" data-a="style"><span>🕰️</span>Choose clock style</button>'
     + '<button role="menuitem" data-a="randomface"><span>🎲</span>Choose random style</button>'   // 5.72: fade out, a new face and size, fade in
+    + '<button role="menuitem" data-a="size"><span>📐</span>Large \u2194\uFE0E Small</button>'   // to-do 104: one tap swaps the clock's size
     + `<button role="menuitem" data-a="bench"><span>🧪</span><b data-benchlabel style="font-weight:inherit"></b></button>`   // 6.95: also in Settings
     + '<div class="wmDiv"></div>'
     + ITEMS.map(([k, ic, t]) => `<button role="menuitem" data-a="${k}"><span>${k === 'iss' ? issPic : ic}</span>${t}</button>`).join('');
@@ -12995,6 +12996,7 @@ const KnobMenu = (()=>{
     const b = e.target.closest('button[data-a]'); if(!b || !armed) return; armed = false;
     close(); const name = b.dataset.a; if(name === 'randomface'){ AutoStyle.now(); return; }   // 5.72: fade out, a new face and size, fade in
     if(name === 'bench'){ BENCH ? Bench.exit() : Bench.enter(); return; }   // 6.95
+    if(name === 'size'){ ClockSize.set(ClockSize.value === 'small' ? 'regular' : 'small'); Settings.refresh && Settings.refresh(); return; }
     if(name === 'style'){ StylePicker.open(); return; }   // 8.39: the picker opens over the clock; closing it returns to the clock (the panel isn't opened)
     setTimeout(()=> Whimsy.trigger(name), 2000);
   });

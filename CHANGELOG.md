@@ -4,6 +4,12 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.41**
+- Fixed: picking a style in View all could also press a button behind it, changing the style, size or seconds, or closing the picker.
+
+**10.40**
+- Press and hold the center of the clock to switch between large and small.
+
 **10.39**
 - Port Ludlow, Washington, added to the built-in cities.
 
@@ -28,7 +34,7 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 - Ripple: one outline round both hands.
 
 **10.32**
-- Small behind-the-scenes changes.
+- Zen: a very thin, faint white rim.
 
 **10.31**
 - Koi: hands now a deep aquamarine to match the water.
@@ -40,31 +46,31 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 - New clock style: Koi, a pond where one koi swims the seconds.
 
 **10.28**
-- Small behind-the-scenes changes.
+- Koi: no hour marks and a hairline rim; the deeper fish swim straighter and pass under one another; a lighter shimmer; one outline round both hands.
 
 **10.27**
-- Small behind-the-scenes changes.
+- Koi: a gently shimmering surface and a wake behind the seconds fish, with no more drop shadow.
 
 **10.26**
 - Ripple: softer hands and marks in a light silvery blue.
 
 **10.25**
-- Small behind-the-scenes changes.
+- The minimal clock style is now named Zen.
 
 **10.24**
-- Small behind-the-scenes changes.
+- Zen: a fainter edge, running round both hands as one shape.
 
 **10.23**
-- Small behind-the-scenes changes.
+- A minimal clock style among the extras: white hour and minute hands and a dot for the seconds.
 
 **10.22**
-- Small behind-the-scenes changes.
+- Three quick taps on the word Size in the style picker now step through the usual clock styles, all of them, or only the extras.
 
 **10.21**
 - Mist: the second hand reaches the edge of the glass it wipes.
 
 **10.20**
-- Small behind-the-scenes changes.
+- Three quick taps on the word Size in the style picker show the extra clock styles; three on the build number replay the first run.
 
 **10.19**
 - Mist: the drops of water slide slowly down the glass, each at its own pace.
