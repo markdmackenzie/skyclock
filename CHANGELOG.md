@@ -2,6 +2,12 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-29
+
+**10.64**
+- Coming back to the app after it has been in the background goes straight to the clock, without the splash card or build-out. Launching it, or updating it, still shows them.
+- Star cards: corrected diameters for Vega (2.6 × the Sun), Rigel (74), Adhara (11), Acrux (6.8) and Deneb (140), and Deneb's distance (2,000 light-years).
+
 ## 2026-12-28
 
 **10.63**

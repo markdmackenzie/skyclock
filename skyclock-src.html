@@ -1238,6 +1238,14 @@ window.introUp = new Promise(done => {
     const get = k => JSON.parse(localStorage.getItem(k) || 'null');
     if((get('skyclockReplay') || {}).pending || (!get('skyclock.welcomed') && !get('skyclock.lastLoc'))) el.classList.add('first');
   }catch(e){}
+  /* 10.64 (Marco): the opening is for a launch only. iOS unloads a backgrounded app and loads the page afresh on return;
+     the mark below is kept for the session (gone once the app is closed), so finding it means this is a return: no splash,
+     no build-out, straight to the clock. A first run always gets its welcome. */
+  try{
+    const back = sessionStorage.getItem('skyclock.running');
+    sessionStorage.setItem('skyclock.running', '1');
+    if(back && !el.classList.contains('first')){ el.remove(); done(); return; }
+  }catch(e){}
   let fonts = false, size = '', still = t0;
   Promise.all([300, 500].map(w => document.fonts.load(w + ' 19px Oswald'))).catch(()=>{}).then(()=> fonts = true);
   (function settle(){
@@ -1378,7 +1386,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.63 · 2026-12-28';
+const BUILD = '10.64 · 2026-12-29';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -3663,13 +3671,13 @@ const LabelLayer = (()=>{
 })();
 
 /** 8.49: facts for the stars whose names show on the sky (brighter than magnitude 1.6): [light-years, diameter in Suns].
-    Distances: HYG catalog (Hipparcos), rounded. Diameters are approximate; double stars give the main star. */
+    Distances: HYG catalog (Hipparcos), rounded (10.64: Deneb from a 2026 Gaia study, to go with its diameter). Diameters are approximate; double stars give the main star. */
 const STAR_FACTS = {
-  'Sirius':[8.6, 1.7], 'Canopus':[310, 71], 'Arcturus':[37, 25], 'Rigil Kent':[4.3, 1.2], 'Vega':[25, 2.5],
-  'Capella':[43, 12], 'Rigel':[860, 79], 'Procyon':[11, 2.0], 'Achernar':[140, 8], 'Betelgeuse':[500, 760],
+  'Sirius':[8.6, 1.7], 'Canopus':[310, 71], 'Arcturus':[37, 25], 'Rigil Kent':[4.3, 1.2], 'Vega':[25, 2.6],
+  'Capella':[43, 12], 'Rigel':[860, 74], 'Procyon':[11, 2.0], 'Achernar':[140, 8], 'Betelgeuse':[500, 760],
   'Hadar':[390, 9], 'Altair':[17, 1.8], 'Aldebaran':[67, 45], 'Antares':[550, 680], 'Spica':[250, 7.5],
-  'Pollux':[34, 9], 'Fomalhaut':[25, 1.8], 'Mimosa':[280, 8.4], 'Deneb':[1400, 200], 'Acrux':[320, 7.8],
-  'Regulus':[79, 3.8], 'Adhara':[410, 14]
+  'Pollux':[34, 9], 'Fomalhaut':[25, 1.8], 'Mimosa':[280, 8.4], 'Deneb':[2000, 140], 'Acrux':[320, 6.8],
+  'Regulus':[79, 3.8], 'Adhara':[410, 11]
 };
 /* 10.14 (Marco): CORNER DUST. skyXY pulls x toward the centre with height (√cos alt), so near the top even a star
    straight behind (180°) lands short of the screen's sides: no real point of the sky reaches the upper corners. They
@@ -14053,6 +14061,7 @@ const Updater = (()=>{
         + d.builds.map(b => `<li class="unB">${escHTML(b.build)}</li>` + b.items.map(t => `<li>${escHTML(t)}</li>`).join('')).join('')).join('');
     }catch(_){ if(mode === 'history') list.innerHTML = '<li class="unNote">The history couldn’t be loaded. Check the connection and try again.</li>'; } }
   function go(want){ ls('skyclock.updFrom', ver(BUILD)); ls('skyclock.updLater', null);
+    try{ sessionStorage.removeItem('skyclock.running'); }catch(_){}   // 10.64: an update opens like a launch
     location.replace(location.pathname + '?v=' + encodeURIComponent(want.split(' ')[0]) + (BENCH ? '&bench' : '')); }
   // just updated? say so
   // 6.08: the build last opened on this device, however it changed (the notice, or the page simply reloading onto a new one)
@@ -16420,6 +16429,7 @@ let TestBar = CONFIG.testBar || CONFIG.weatherTest ? makeTestBar() : null;
    Skipped for the reloads the test bench makes itself. */
 (()=>{
   const el = $('intro'); let done = false;
+  if(!el) return;                                              // 10.64: back from the background: no opening
   if(BENCH || /^skyclock-/.test(window.name)){ el.remove(); return; }
   /* 9.31: the icon tells the time: the clock's own place's time, the second hand sweeping, while the card is there */
   const hands = [$('inH'), $('inM'), $('inS')];
