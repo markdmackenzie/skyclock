@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.43**
+- Koi: the surface fish's wake is much gentler: a faint dimple at the nose, two soft short lines and an occasional ripple.
+- Zen: the minute hand curves into the hour hand where they meet, in place of the sharp inside corner.
+
 **10.42**
 - Koi: the fish at the surface now pushes a ripple ahead of its nose and leaves a steady wake as it swims.
 
