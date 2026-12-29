@@ -6,6 +6,13 @@
 "summary": "",
 "builds": [
 {
+"build": "10.45",
+"items": [
+"Zen has moved from the hidden lab into the main set of clock styles.",
+"Zen: a smaller curve where the hands meet, just enough to take the point off the angle."
+]
+},
+{
 "build": "10.44",
 "items": [
 "Zen: a fuller, smoother curve where the minute hand meets the hour hand, on both sides.",

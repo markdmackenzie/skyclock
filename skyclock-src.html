@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.44 · 2026-12-28';
+const BUILD = '10.45 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8984,7 +8984,7 @@ const ClockStyles = (()=>{
       minute(a){ stick(a, 82, 10, 4, ['#ffffff','#141414'], 'round'); },
       second(a){ stick(a, 97.4, 16, 1.2, ['#7fe0ff','#0a6c96'], 'round'); },   // out to the fog's edge (98 with its round tip)
       cap(){ hub(3.6, ['#7fe0ff','#0a6c96']); } },
-    { id:'pure', hidden:true, name:'Zen', note:'Two soft white hands and a dot', noDial:true, noBrand:true,
+    { id:'pure', name:'Zen', note:'Two soft white hands and a dot', noDial:true, noBrand:true,
       // nothing but the time: white with a faint hairline edge, just enough to hold against overcast and twilight skies
       edge(){ return `rgba(70,76,88,${(0.5*A).toFixed(3)})`; },
       markers(){ this._h = [];      // only a hairline round the whole, to give it some structure (the dot circles just inside)
@@ -8995,7 +8995,7 @@ const ClockStyles = (()=>{
       /** a short curve in each inside corner where the minute hand leaves the hour hand: it widens to the hour hand's
        *  width only at the last moment. Added to the same path as the hands, so the one edge runs round it too */
       flare(){ if(this._h.length < 2) return;
-        const [[ha, hl, hw], [ma, ml, mw]] = this._h, rh = hw/2, rm = mw/2, rf = 7;      // (big enough to see on a phone, on the open side of the joint too)
+        const [[ha, hl, hw], [ma, ml, mw]] = this._h, rh = hw/2, rm = mw/2, rf = 2.5;      // (only enough to take the point off the angle)
         const h = ang(ha), m = ang(ma), hx = Math.cos(h), hy = Math.sin(h), mx = Math.cos(m), my = Math.sin(m);
         const near = (x, y) => { const d = Math.max(0, Math.min(hl, x*hx + y*hy)); return [hx*d, hy*d]; };      // nearest point on the hour hand's spine
         for(const side of [-1, 1]){ const nx = -my*side, ny = mx*side, C = d => [mx*d + nx*(rm + rf), my*d + ny*(rm + rf)];
@@ -9358,7 +9358,7 @@ const ClockStyles = (()=>{
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
   ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
 
-  // 8.61, 10.19: the lab: kept in the build, out of sight (Pebble, Statement, Folio, Forum, Rose Window, Spotlight, Station, Zen)
+  // 8.61, 10.19: the lab: kept in the build, out of sight (Pebble, Statement, Folio, Forum, Rose Window, Spotlight, Station)
   // 10.22: three taps on the picker's word Size step round three lists: the faces that are in, all of them, the lab's alone
   const SHOWN = [];                                            // (one array, refilled in place: ClockStyles.list)
   let lab = 0;                                                 // 0 in · 1 all · 2 lab only

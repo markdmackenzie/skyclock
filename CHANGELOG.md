@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.45**
+- Zen has moved from the hidden lab into the main set of clock styles.
+- Zen: a smaller curve where the hands meet, just enough to take the point off the angle.
+
 **10.44**
 - Zen: a fuller, smoother curve where the minute hand meets the hour hand, on both sides.
 - Koi: the surface fish's ripples are back, still gentle.
