@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.57",
+    "items": [
+      "Arc: the box shows just the time again; the day and date are gone."
+    ]
+  },
+  {
     "build": "10.56",
     "items": [
       "A tap or click during the opening now jumps straight to the finished clock.",

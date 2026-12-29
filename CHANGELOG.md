@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.57**
+- Arc: the box shows just the time again; the day and date are gone.
+
 **10.56**
 - A tap or click during the opening now jumps straight to the finished clock.
 - Celestial: the date is now set in Cormorant Light.
