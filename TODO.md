@@ -366,3 +366,4 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Published 10.49 (Dec 28):** builds 10.42 to 10.49 are live.
 - **Built 10.50, sandbox only (Dec 28):** Folio (day, date) and Pebble (month, date) back in with 3 o'clock windows; 24 Hour shows the date toward the 6; windows turn like a drum from midnight to 00:02; Ripple's hands and hour marks much finer.
 - **Built 10.51, sandbox only (Dec 28):** 24 Hour: date the same size as the hour numbers, regular weight.
+- **Built 10.52, sandbox only (Dec 28):** figures in the date windows and on 24 Hour centered by their ink (checked with Oswald loaded).
