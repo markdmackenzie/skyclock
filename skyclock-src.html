@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.47 · 2026-12-28';
+const BUILD = '10.48 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8754,15 +8754,25 @@ const ClockStyles = (()=>{
             return [X(p.x - p.fy*o + p.fx*ahead), Y(p.y + p.fx*o + p.fy*ahead)]; });
           const fade = g.createLinearGradient(...line[0], ...line[line.length - 1]);
           for(let j = 0; j <= 24; j++){ const q = j/24, a = al*(from ? Math.min(1, q*5) : 1)*(1 - q)*(1 + 0.45*Math.sin(q*17 - t*5.5 + from));      // the light on it runs back, without a break
-            fade.addColorStop(q, col(LIGHT, Math.min(1, a*1.1))); }
+            fade.addColorStop(q, col(LIGHT, Math.min(1, a*1.1)*0.55)); }
           g.strokeStyle = fade; g.beginPath(); g.moveTo(...line[0]);
           for(let i = 1; i < line.length - 1; i++) g.quadraticCurveTo(...line[i], (line[i][0] + line[i+1][0])/2, (line[i][1] + line[i+1][1])/2);
           g.lineTo(...line[line.length - 1]);
           g.lineWidth = 0.75*k; g.stroke();
           g.globalAlpha = 0.22; g.lineWidth = 2.6*k; g.stroke(); g.globalAlpha = 1; }      // and the soft swell under it
         // the swell the nose pushes up, steady
-        const n = pts[0]; g.strokeStyle = col(LIGHT, 0.32); g.lineWidth = 0.8*k; g.beginPath();
+        const n = pts[0]; g.strokeStyle = col(LIGHT, 0.18); g.lineWidth = 0.8*k; g.beginPath();
         g.arc(X(n.x - n.fx*3), Y(n.y - n.fy*3), (5.5 + 0.25*Math.sin(t*3))*k, n.u - 1.0, n.u + 1.0); g.stroke();
+        // and the tail: each swish leaves a ripple where it turned, which stays there, spreads and dies away
+        const TAIL = 50, V = 7.75, BEAT = 5, LIFE = 3.6, first = (4.6 + Math.PI/2)/BEAT, half = Math.PI/BEAT;      // (the same beat as the fish's own tail)
+        for(let i = Math.floor((t - first)/half); ; i--){ const age = t - (first + i*half); if(age >= LIFE) break;
+          const d = TAIL + age*V, [ax, ay] = path(d - 0.6), [bx, by] = path(d + 0.6), [px, py] = path(d), side = i % 2 ? -1 : 1;
+          const len = Math.hypot(ax - bx, ay - by) || 1, nx = (ay - by)/len, ny = (bx - ax)/len;
+          const x = px + nx*side*3.2, y = py + ny*side*3.2, back = Math.atan2(by - ay, bx - ax) - side*0.55;
+          const al = 0.24*Math.min(1, age*2.2)*Math.pow(1 - age/LIFE, 1.3), r = 2.5 + age*4.6;
+          for(const [dr, m] of [[0, 1], [2.4, 0.5]]){ if(r - dr <= 0.5) continue;
+            for(const [span, a2] of [[1.35, 0.4], [0.8, 0.6]]){ g.strokeStyle = col(LIGHT, al*m*a2); g.lineWidth = 0.7*k;      // (softer toward its ends)
+              g.beginPath(); g.arc(X(x), Y(y), (r - dr)*k, back - span, back + span); g.stroke(); } } }
         g.restore(); },
       /** a tile of the net of light that moving water throws (made once; it repeats without a seam) */
       tile(){ if(this._tile) return this._tile; const N = 192, c = document.createElement('canvas'); c.width = c.height = N;
