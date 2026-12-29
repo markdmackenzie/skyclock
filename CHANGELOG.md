@@ -4,6 +4,10 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-28
 
+**10.59**
+- Prism, Jump Hour and Rotor are in the lab, out of the main set and the daily random pick.
+- Jump Hour and Rotor: just the windows now, with no case around them, and the signature below.
+
 **10.58**
 - Two new faces after 1970s watches: Jump Hour (the hour snaps over, the minutes turn past a pointer) and Rotor (rolling drums read across a time line).
 

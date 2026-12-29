@@ -1378,7 +1378,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.58 · 2026-12-28';
+const BUILD = '10.59 · 2026-12-28';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -5782,7 +5782,7 @@ function drawDial(st){
   // 9.60: Rose Window and Spotlight curve the watermark just outside the rim, centered at 5 o'clock
   const arc = ['rosewindow', 'spotlight'].includes(ClockStyles.shownId) ? { cx, cy, r: 105*k, mid: 60*DEG } : null;
   const bx = arc ? cx + Math.cos(arc.mid)*arc.r : cx;
-  const down = ClockStyles.shownId === 'nixie' ? 42 : ClockStyles.shownId === 'odometer' ? 37 : ClockStyles.digitalBox ? 32 : 22;   // 9.60: below Nixie's tubes and Odometer's drums
+  const down = ClockStyles.shownId === 'nixie' ? 42 : ClockStyles.shownId === 'odometer' ? 37 : ClockStyles.shownId === 'jump' || ClockStyles.shownId === 'rotor' ? 34 : ClockStyles.digitalBox ? 32 : 22;   // 9.60: below Nixie's tubes and Odometer's drums
   // 9.60: Sundial and Essential show only a wedge: a smaller, fainter watermark runs along the outside of whichever side
   //       is higher, starting at the hub, no longer than half that side, and at the small clock's text size at either clock
   //       size; when the other side becomes the higher one it fades out, then in there
@@ -8386,17 +8386,8 @@ const ClockStyles = (()=>{
       markers(){ odometer(); }, hour(){}, minute(){}, second(){}, cap(){} },
     /* 10.58 (Marco): two riffs on 1970s watches — a jump hour with a turning minute disc, and rolling drums on a time line.
        The cases are only outlines and a breath of tint; just the little windows are solid. */
-    { id:'jump', name:'Jump Hour', note:'The hour snaps over; the minutes turn past a pointer', noDial:true, noBrand:true,
-      markers(){ const gold = ['#e8c877','#8a6518'];
-        g.save(); shadowOff();
-        g.beginPath(); g.roundRect(cx - 86*k, cy - 66*k, 172*k, 132*k, 48*k); g.fillStyle = col(gold, 0.07); g.fill();
-        g.strokeStyle = col(gold, 0.85); g.lineWidth = 2.4*k; g.stroke();
-        g.beginPath(); g.roundRect(cx - 80*k, cy - 60*k, 160*k, 120*k, 43*k); g.strokeStyle = col(gold, 0.35); g.lineWidth = 0.7*k; g.stroke();
-        // the crown
-        g.fillStyle = col(gold, 0.85); g.beginPath(); g.roundRect(cx + 87.5*k, cy - 9*k, 7*k, 18*k, 2*k); g.fill();
-        g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 0.6*k; g.beginPath();
-        for(let y = -6; y <= 6; y += 3){ g.moveTo(cx + 88.5*k, cy + y*k); g.lineTo(cx + 93.5*k, cy + y*k); } g.stroke();
-        g.fillStyle = col(['#f4ead0','#2c1f06'], 0.85); g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `${13*k}px Georgia, serif`; g.fillText('MacKenzie', cx - 56*k, cy - 36*k); g.restore(); },
+    { id:'jump', hidden:true, name:'Jump Hour', note:'The hour snaps over; the minutes turn past a pointer', noDial:true,
+      markers(){},
       hour(){},
       minute(){ const w = State.wall; if(!w) return;
         const cream = '#f4ecd6', ink = col('#17130c'), gold = ['#e8c877','#8a6518'];
@@ -8425,21 +8416,11 @@ const ClockStyles = (()=>{
           if(v % 5 === 0){ g.save(); g.translate(ox + c*R, cy + sn*R); g.rotate(t); g.fillText(String(v).padStart(2, '0'), 0, 0.6*k); g.restore(); } }
         g.fillStyle = shade(-22, 43); g.fillRect(cx - 4*k, cy - 22*k, 40*k, 43*k); g.restore(); win(-4, -22, 40, 43); frame();
         g.fillStyle = col('#17130c'); g.beginPath(); g.moveTo(cx + 30.5*k, cy); g.lineTo(cx + 35.5*k, cy - 3*k); g.lineTo(cx + 35.5*k, cy + 3*k); g.closePath(); g.fill();
-        g.restore(); },
-      // the seconds: a bead running once a minute round the case
-      second(a){ const t = ang(a), c = Math.cos(t), n = Math.sin(t), W = 86, H = 66, r = 48; let lo = 0, hi = 130;
-        for(let i = 0; i < 18; i++){ const d = (lo + hi)/2, qx = Math.abs(c*d) - (W - r), qy = Math.abs(n*d) - (H - r);
-          if(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r > 0) hi = d; else lo = d; }
-        g.save(); shadowOff(); g.fillStyle = col(['#fff4d0','#4a3405']); g.beginPath(); g.arc(cx + c*lo*k, cy + n*lo*k, 2.3*k, 0, Math.PI*2); g.fill(); g.restore(); Render.mark(15); },
+        g.restore(); Render.mark(2); },
+      second(){},
       cap(){} },
-    { id:'rotor', name:'Rotor', note:'Rolling drums read across a time line', noDial:true, noBrand:true,
-      markers(){ const steel = ['#dfe6ee','#4c5661'];
-        g.save(); shadowOff();
-        const gr = g.createLinearGradient(cx - 80*k, cy - 60*k, cx + 80*k, cy + 60*k);
-        gr.addColorStop(0, col(steel, 0.16)); gr.addColorStop(0.45, col(steel, 0.04)); gr.addColorStop(1, col(steel, 0.14));
-        g.beginPath(); g.roundRect(cx - 90*k, cy - 58*k, 180*k, 116*k, 40*k); g.fillStyle = gr; g.fill();
-        g.strokeStyle = col(steel, 0.8); g.lineWidth = 1.8*k; g.stroke();
-        g.fillStyle = col(['#f4f6f9','#232a33'], 0.8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 600 ${8*k}px Oswald, sans-serif`; g.fillText('S K Y   C L O C K', cx, cy - 39*k); g.restore(); },
+    { id:'rotor', hidden:true, name:'Rotor', note:'Rolling drums read across a time line', noDial:true,
+      markers(){},
       hour(){},
       minute(){ const w = State.wall; if(!w) return;
         g.save(); shadowOff(); g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -9123,7 +9104,7 @@ const ClockStyles = (()=>{
           g.moveTo(cx + Math.cos(q)*r, cy + Math.sin(q)*r); g.arc(cx, cy, r, q, q + Math.PI); g.arc(x, y, r, q + Math.PI, q + 2*Math.PI); g.closePath();
           if(disc){ g.moveTo(x + disc*k/2, y); g.arc(x, y, disc*k/2, 0, 2*Math.PI); g.closePath(); } }
         g.strokeStyle = this.edge(); g.lineWidth = 1; g.lineJoin = 'round'; g.stroke(); g.fillStyle = `rgba(255,255,255,${A.toFixed(3)})`; g.fill(); } },
-    { id:'prism', name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
+    { id:'prism', hidden:true, name:'Prism', note:'A glass hour hand that breaks sunlight into a rainbow',
       markers(){ g.save(); g.globalAlpha = 0.75; ticks(12, 88, 95, 2, '#ffffff', i => i % 3 === 0, 'round'); ticks(4, 88, 95, 3.4, '#ffffff', null, 'round'); g.restore(); },
       /** the light reaching a hand, from the sun (or moon) side, and the rainbow it leaves by on the other side */
       beam(a, at0, spread, len){ const su = State.sun, mo = State.sky && State.sky.moon;
@@ -9468,7 +9449,7 @@ const ClockStyles = (()=>{
   // 8.02: one list, in alphabetical order by name — the style picker and View all styles both read it
   ST.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric:true, sensitivity:'base' }));
 
-  // 8.61, 10.19: the lab: kept in the build, out of sight (Statement, Forum, Rose Window, Spotlight, Station)
+  // 8.61, 10.19: the lab: kept in the build, out of sight (Statement, Forum, Rose Window, Spotlight, Station, Prism, Jump Hour, Rotor)
   // 10.22: three taps on the picker's word Size step round three lists: the faces that are in, all of them, the lab's alone
   const SHOWN = [];                                            // (one array, refilled in place: ClockStyles.list)
   let lab = 0;                                                 // 0 in · 1 all · 2 lab only
@@ -11744,7 +11725,8 @@ const AutoStyle = (()=>{
   const dayKey = d => { const x = new Date(d - 3*3600000); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; };   // a 'day' runs 3 AM to 3 AM
   if(!Store.get('autoStyleDay', null)) Store.set('autoStyleDay', dayKey(Date.now()));
   function change(){
-    const list = ClockStyles.list.filter(s => s.id !== ClockStyles.current.id), pick = list[(Math.random()*list.length) | 0];
+    const list = ClockStyles.list.filter(s => !s.hidden && s.id !== ClockStyles.current.id), pick = list[(Math.random()*list.length) | 0];      // 10.59: never a lab face
+    if(!pick) return;
     ClockStyles.preview(pick.id); ClockStyles.commit();
     ClockSize.set(Math.random() < 0.5 ? 'small' : 'regular');
     Settings.refresh && Settings.refresh();
