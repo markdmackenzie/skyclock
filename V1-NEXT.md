@@ -138,6 +138,11 @@ _Pulled in from the wish list, Dec 22:_
     - **CLOSED Dec 25 (Marco): dropped.** Tried in 9.14, removed in 9.15: an invented system conflicts with the real astronomy, looked cartoonish and dilutes the truth of Sky Clock. The code is in git history (9.14 on sandbox).
 27. **Getting back to the clock from secondary screens** (Marco, Dec 26; to discuss, not designed or built). A friend chose a place in the location picker and didn't know what to do next: the way back is the small X. Consider going forward with a positive action (Go to clock, Next, Done) in the location picker, style picker, trackers and similar, both for discoverability and so chosen values don't compete with a final OK. **Published in 9.86 (Dec 27)** as a Show clock button on the location picker and trackers; style picker keeps Cancel/OK.
 28. **Show the ecliptic?** (Marco, Dec 26; noted only, to discuss right after the style consistency work; not designed or built.) Possibly a very faint line on the sky, perhaps with labels. **BUILT in 9.74 (sandbox, not published) to his spec: faint dotted curve east to west whenever the names show; small, widely spaced ECLIPTIC turned along the line, placed where there is room. No constellation figures, ever. Waiting for his look.**
+29. **Set an alarm right on the clock** (Marco, Dec 28, an idea from a day of skiing; **needs definition**: spec it with him before any work).
+    - Why: today it takes a tap on the screen, the alarm control, New alarm, then setting a time on a separate dial.
+    - Idea: tap the screen, grab a small alarm bell on the outside of the clock and drag it around; it pulls the hour hand. Then set the minute hand, and confirm the alarm right there, without leaving the clock.
+    - It should teach people that the bell can be dragged to adjust an alarm.
+    - To work out: how it fits with all the existing alarm behavior.
 
 ## Built; device test done (Marco, Dec 27) (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
