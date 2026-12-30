@@ -159,6 +159,7 @@ _Pulled in from the wish list, Dec 22:_
     - The gold Show clock button, upper right, which replaced the X, is better but still not solving it: people struggle with it, and so does he.
     - To weigh: putting the X back as well; the small weather preview in the weather area, which already returns to the clock; and a new way, pulling the divider all the way to the bottom of the screen.
     - Aim: take another look at all of them together and nail it.
+    - **Built 10.69, sandbox only (Dec 30), Marco's call:** a close X at the upper right of the picker's details, portrait only (not landscape). Show clock stays; the X does the same thing. Claude's judgment calls: the heart moved left of the X; ISS passes gets it too (same screen); the first-run picker doesn't (it already has an X that returns to the welcome). Checked headless, not on a device.
 
 ## Built; device test done (Marco, Dec 27) (sandbox branch, not on main)
 - **8.52, Marco's adjustments (Dec 22).** Windsock and anemometer now stand 60% of the way out toward 3 or 9, across from the hour hand, fading over when it passes 12 or 6. Anemometer's cup insides are a mid gray. Hummingbird's automatic visits are a fifth as often (every 4–12½ min; the buddy and UFO/lighthouse visits unchanged).
