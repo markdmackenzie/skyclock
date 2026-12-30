@@ -4,6 +4,9 @@ Every published build, newest first. Rebuilt with each publish by `tools/history
 
 ## 2026-12-30
 
+**10.69**
+- Location picker and ISS passes, in portrait: a close X at the upper right of the details, with the heart beside it. It does the same as Show clock, which stays.
+
 **10.68**
 - The divider handles (between the clock and the panel, and between the globe and the location details or tracker) grow to 8 pixels thick when you drag or swipe anywhere, then shrink back.
 

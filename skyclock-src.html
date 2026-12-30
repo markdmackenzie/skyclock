@@ -211,6 +211,10 @@ html.lt .apLiveWx > span:first-child{font-size:15px}
 #lpClose.apX{right:calc(10px + var(--lpsr, var(--sar)))}
 /* 4.30: favorites — ♡ beside the × (fills when the place is a favorite); a ♥ list from the tray */
 #lpHeart.apX{right:calc(50px + var(--lpsr, var(--sar)))}
+/* 10.69 (V1 item 32): portrait also has a close X at the details' upper right; the heart sits left of it. Show clock stays. */
+#lpX.apX{display:none;right:calc(10px + var(--lpsr, var(--sar)))}
+#locPicker.lpPortrait:not(.lpFirst) #lpX.apX{display:flex}
+#locPicker.lpPortrait:not(.lpFirst) #lpHeart.apX{right:calc(50px + var(--lpsr, var(--sar)))}
 #lpHeart svg path{fill:none}
 #lpHeart.on{color:#ff5a6e;border-color:rgba(255,90,110,0.5)}
 #lpHeart.on svg path{fill:#ff5a6e}
@@ -1360,6 +1364,7 @@ window.introUp = new Promise(done => {
     <div id="lpBtns"></div>
     <div id="lpInfo"><div id="lpPin">
       <button id="lpHeart" class="apX" aria-label="Add to favorites" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.8 2.1 8.1A3.5 3.5 0 0 1 7.2 3.3L8 4.1l.8-.8a3.5 3.5 0 0 1 5.1 4.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="lpX" class="apX" aria-label="Close"><svg width="12" height="12"><use href="#xIco"/></svg></button>
       <button id="lpClose" class="apX goClock" aria-label="Show clock"><span class="gcT">Show clock</span><svg width="12" height="12"><use href="#xIco"/></svg></button>
       <div id="lpCityHead" class="ap"></div></div>
       <div id="lpScroll"><div id="lpCity"></div>
@@ -1393,7 +1398,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.68 · 2026-12-30';
+const BUILD = '10.69 · 2026-12-30';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -7539,6 +7544,7 @@ const LocPicker = (()=>{
   }, { passive:false });
   Esc.on($('locPicker'), ()=> isOpen, ()=> $('lpClose').click());   // 10.13: as Show clock
   $('lpClose').addEventListener('click', ()=> close());
+  $('lpX').addEventListener('click', ()=> $('lpClose').click());   // 10.69: exactly what Show clock does (closes the panel behind, too)
   $('lpHeart').addEventListener('click', e => { e.stopPropagation(); if(sel){ Favs.toggle(sel); panel(); } });   // 4.30
 
   /* ── city panel ─────────────────────────────────────────────────────── */
