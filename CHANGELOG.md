@@ -2,6 +2,11 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-30
+
+**10.68**
+- The divider handles (between the clock and the panel, and between the globe and the location details or tracker) grow to 8 pixels thick when you drag or swipe anywhere, then shrink back.
+
 ## 2026-12-29
 
 **10.67**
