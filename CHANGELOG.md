@@ -2,6 +2,11 @@
 
 Every published build, newest first. Rebuilt with each publish by `tools/history.py`; shown in the app under Settings → History.
 
+## 2026-12-31
+
+**10.70**
+- New clock style, Susan: the twelve signs of the zodiac mark the hours, and a streaking comet is the second hand.
+
 ## 2026-12-30
 
 **10.69**

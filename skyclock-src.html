@@ -1398,7 +1398,7 @@ window.introUp = new Promise(done => {
 /* ════════════════════════════════════════════════════════════════════
    CONFIG
    ════════════════════════════════════════════════════════════════════ */
-const BUILD = '10.69 · 2026-12-30';
+const BUILD = '10.70 · 2026-12-31';
 /** 6.54: tell iOS whether what is under the status bar is dark (light text, no light fade) — the location picker */
 const StatusBarTone = (()=>{ let picker = false, last = '';
   const set = c => { if(c === last) return; last = c; const m = document.getElementById('tcMeta'); if(m) m.content = c;
@@ -8718,6 +8718,48 @@ const ClockStyles = (()=>{
         at(a); g.translate(0, -106*k); g.rotate(Math.PI/2); g.globalAlpha = A;   // 6.68: just outside the dial (edge 98; half its width ≈ 6)
         const hh = 26*k, ww = hh*CSM.naturalWidth/CSM.naturalHeight; g.imageSmoothingQuality = 'high'; g.drawImage(CSM, -ww/2, -hh/2, ww, hh); g.restore(); },
       cap(){ hub(2.2, ['#f0cf7f','#6b4a10']); } },
+    /* 10.70 (Marco): Susan. The twelve signs of the zodiac mark the hours (Aries at 12, clockwise in calendar order),
+       drawn as our own strokes so no phone turns them into emoji; the second hand is a comet streaking round the rim. */
+    { id:'susan', name:'Susan', note:'Signs of the zodiac, and a comet for the seconds',
+      signs:[
+        'M0 8V-2C0-6-3-8-5-8C-9-8-9-2-6-1M0-2C0-6 3-8 5-8C9-8 9-2 6-1',                                  // Aries
+        'M-7-8C-4-8-4-2 0-2C4-2 4-8 7-8M5 3A5 5 0 1 1-5 3A5 5 0 1 1 5 3',                                // Taurus
+        'M-7-8Q0-5 7-8M-7 8Q0 5 7 8M-3-6.6V6.6M3-6.6V6.6',                                               // Gemini
+        'M7-5C3-9-6-8-8-3M-2-2.5A3 3 0 1 1-8-2.5A3 3 0 1 1-2-2.5M-7 5C-3 9 6 8 8 3M8 2.5A3 3 0 1 1 2 2.5A3 3 0 1 1 8 2.5',   // Cancer
+        'M-2 4A3 3 0 1 1-8 4A3 3 0 1 1-2 4C-2 1-5-2-4-5C-3-10 5-10 5-4C5 0 1 3 2 6C3 9 6 8 7 6',         // Leo
+        'M-9-7C-7-7-6-6-6-4V6M-6-4C-5-8-1-8-1-4V6M-1-4C0-8 4-8 4-4V3C4 7 6 8 8 9M4-1C10-5 10 5 1 9',     // Virgo
+        'M-8 7H8M-8 2H-3C-7-2-5-8 0-8C5-8 7-2 3 2H8',                                                    // Libra
+        'M-9-7C-7-7-6-6-6-4V6M-6-4C-5-8-1-8-1-4V6M-1-4C0-8 4-8 4-4V3C4 6 6 7 9 6M7 3.5L9.5 6L7 8.5',     // Scorpio
+        'M-8 8L8-8M1-8H8V-1M-6 0L0 6',                                                                   // Sagittarius
+        'M-9-6C-7-8-5-6-5-3V4M-5-2C-4-9 2-9 2-3C2 2 2 5 5 5C9 5 9-1 5 0C2 1 2 7-2 9',                   // Capricorn
+        'M-9-2L-5-5L-1.5-2L2-5L5.5-2L9-5M-9 5L-5 2L-1.5 5L2 2L5.5 5L9 2',                                // Aquarius
+        'M-7-8C-2-4-2 4-7 8M7-8C2-4 2 4 7 8M-7 0H7'],                                                    // Pisces
+      markers(){ const c = ['#f3dc9b','#5a4310'];
+        ring(0, 0, 96, c, 0.45, 0.6); ring(0, 0, 73, c, 0.45, 0.6);                  // the zodiac wheel
+        g.strokeStyle = col(c, 0.35); g.lineWidth = 0.4*k; g.beginPath();
+        for(let i = 0; i < 12; i++){ const a = ang(i*30 + 15); g.moveTo(cx + Math.cos(a)*73*k, cy + Math.sin(a)*73*k); g.lineTo(cx + Math.cos(a)*96*k, cy + Math.sin(a)*96*k); }
+        g.stroke();
+        const P = this._p || (this._p = this.signs.map(d => new Path2D(d)));
+        P.forEach((path, i) => { const a = ang(i*30);
+          g.save(); g.translate(cx + Math.cos(a)*84.5*k, cy + Math.sin(a)*84.5*k); g.scale(0.66*k, 0.66*k); g.lineCap = 'round'; g.lineJoin = 'round';
+          g.strokeStyle = col(HALO, 0.45); g.lineWidth = 3.6; g.stroke(path); g.strokeStyle = col(c); g.lineWidth = 1.8; g.stroke(path); g.restore(); }); },
+      hour(a){ bold(a, 44, 9, 2.8, 2, ['#f3dc9b','#5a4310']); },
+      minute(a){ bold(a, 66, 11, 2, 1.3, ['#f4f1ea','#16181c']); },
+      second(a){ const c = ['#9fd6ff','#e4f3ff'], core = '#ffffff', edge = '#1d5fae', R = 100, N = 30, len = 105;
+        g.save(); g.lineCap = 'butt';
+        // the tail: a broad faint fan of dust drifting a little outward, and a bright narrow streak along the orbit
+        for(const [dr, span, w, al, ink] of [[0, len*0.8, 6, 0.4*T, edge], [3.2, len*0.62, 3.6, 0.4, c], [0, len, 4.2, 0.75, c], [0, len*0.55, 1.5, 0.95, core]]){   // the blue edge only on a pale sky
+          for(let i = 0; i < N; i++){ const f0 = i/N, f1 = (i + 1)/N, fa = 1 - f0;
+            g.strokeStyle = col(ink, al*fa*fa); g.lineWidth = w*k*(0.2 + 0.8*fa);
+            g.beginPath(); g.arc(cx, cy, (R + dr*f0)*k, ang(a - f0*span), ang(a - f1*span), true); g.stroke(); } }
+        for(let i = 0; i < 9; i++){ const f = (i + 1)/11, q = ang(a - f*len*0.8), rr = R + Math.sin(i*2.4)*3.4*(0.4 + f);   // flecks shed by the head
+          g.fillStyle = col(c, 0.8*(1 - f)); g.beginPath(); g.arc(cx + Math.cos(q)*rr*k, cy + Math.sin(q)*rr*k, (0.75 - 0.4*f)*k, 0, TAU); g.fill(); }
+        const t = ang(a), x = cx + Math.cos(t)*R*k, y = cy + Math.sin(t)*R*k, gl = g.createRadialGradient(x, y, 0, x, y, 8*k);
+        gl.addColorStop(0, col(core, 0.95)); gl.addColorStop(0.35, col(c, 0.55)); gl.addColorStop(1, col(c, 0));
+        g.fillStyle = gl; g.beginPath(); g.arc(x, y, 8*k, 0, TAU); g.fill();
+        if(T > 0.05){ g.fillStyle = col(edge, 0.55*T); g.beginPath(); g.arc(x, y, 3.3*k, 0, TAU); g.fill(); }
+        g.fillStyle = col(core); g.beginPath(); g.arc(x, y, 2.4*k, 0, TAU); g.fill(); g.restore(); },
+      cap(){ capDot(3, ['#f3dc9b','#5a4310']); } },
     // 6.16: Aurora — the northern lights fill the dial; quiet numerals at the quarters and quiet hands (6.28: dark by day, light by night, like the other faces)
     { id:'aurora', name:'Aurora', note:'The northern lights swirling in the dial',
       markers(){ g.fillStyle = col(['#eafff4','#0f2e24'], 0.42 + 0.2*T); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `300 ${15*k}px Oswald, sans-serif`;
@@ -15557,6 +15599,7 @@ const Frost = (()=>{
 
 /* 4.94: per-face hand geometry (dial units) — [hour [len, tail, width], minute [len, tail, width]] */
 const HAND_GEO = {
+  susan:[[44,9,5.6],[66,11,4]],
   radar:[[52,0,9],[77,0,6.6]], gradient:[[0,0,0],[0,0,0]],
   nixie:[[0,0,0],[0,0,0]], spotlight:[[0,0,0],[64,10,6]], odometer:[[0,0,0],[0,0,0]], rosewindow:[[54,12,9],[86,14,6]],
   meridian:[[62,12,5],[82,14,2.5]], station:[[62,14,6.4],[88,16,4.8]], regent:[[60,10,4],[88,10,3]],

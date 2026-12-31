@@ -1,5 +1,11 @@
 [
   {
+    "build": "10.70",
+    "items": [
+      "New clock style, Susan: the twelve signs of the zodiac mark the hours, and a streaking comet is the second hand."
+    ]
+  },
+  {
     "build": "10.69",
     "items": [
       "Location picker and ISS passes, in portrait: a close X at the upper right of the details, with the heart beside it. It does the same as Show clock, which stays."
