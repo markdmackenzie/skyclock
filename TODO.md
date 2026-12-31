@@ -387,3 +387,5 @@ Judgment calls in 8.77: the Time Travel bar fades with the controls only while i
 - **Built 10.67 and published (Dec 29):** Koi no longer gets the fog the second hand wipes (Marco: its edge looked like a line the fish pushed). Judgment call: the whole fog layer is off on Koi, not just the wiping; rain and snow on the glass are unchanged.
 
 - **Built 10.68, sandbox only (Dec 30):** a drag or swipe anywhere enlarges the two divider handles (clock/panel; globe/details, which the ISS tracker shares) to 8 x 60 px, then they shrink 1.5 s after the finger lifts. A tap does nothing. Judgment calls: the 60 px length, the brighter color and the 1.5 s. Checked headless in portrait and landscape; not on a device.
+
+- **Built 10.70, sandbox only (Dec 31):** new face **Susan** (Marco): zodiac signs for the hours, a streaking comet for the second hand. Judgment calls: Aries at 12, clockwise (Cancer at 3, Libra at 6, Capricorn at 9); signs drawn as strokes, not emoji; gold wheel with two thin rings; comet rides just outside the wheel with a tail about a third of the way round; listed after Celestial. Checked headless day and night, not on a device.
