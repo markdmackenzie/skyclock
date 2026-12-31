@@ -1,5 +1,23 @@
 [
   {
+    "build": "10.70",
+    "items": [
+      "New clock style, Susan: the twelve signs of the zodiac mark the hours, and a streaking comet is the second hand."
+    ]
+  },
+  {
+    "build": "10.69",
+    "items": [
+      "Location picker and ISS passes, in portrait: a close X at the upper right of the details, with the heart beside it. It does the same as Show clock, which stays."
+    ]
+  },
+  {
+    "build": "10.68",
+    "items": [
+      "The divider handles (between the clock and the panel, and between the globe and the location details or tracker) grow to 8 pixels thick when you drag or swipe anywhere, then shrink back."
+    ]
+  },
+  {
     "build": "10.67",
     "items": [
       "Koi: removed the fog that the second hand wiped away. Its moving edge looked like a line the fish was pushing. Rain and snow on the glass are unchanged."
