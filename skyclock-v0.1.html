@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vintage Desk Clock</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: sans-serif;
+    }
+    canvas { max-width: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="400" height="300"></canvas>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const cx = W / 2, cy = H / 2 - 10;
+    const rOuter = 98, rInner = 88;
+
+    function drawWood() {
+      ctx.save();
+      ctx.shadowColor = 'rgba(20,8,0,0.45)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetX = -4;
+      ctx.shadowOffsetY = 6;
+      const gWood = ctx.createLinearGradient(0, 0, W, 0);
+      gWood.addColorStop(0,    '#6b3e1a');
+      gWood.addColorStop(0.18, '#a0622b');
+      gWood.addColorStop(0.35, '#7a4820');
+      gWood.addColorStop(0.52, '#b07535');
+      gWood.addColorStop(0.70, '#7a4820');
+      gWood.addColorStop(0.85, '#9a5e28');
+      gWood.addColorStop(1,    '#5c3214');
+      ctx.fillStyle = gWood;
+      roundRect(ctx, 20, 20, W - 40, H - 60, 6);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#4a2810';
+      roundRect(ctx, 20, 20, 10, H - 60, 0);
+      ctx.fill();
+    }
+
+    function drawDial() {
+      ctx.fillStyle = 'rgba(40,16,4,0.28)';
+      roundRect(ctx, 28, 28, W - 56, H - 76, 4);
+      ctx.fill();
+      const gDial = ctx.createLinearGradient(W * 0.8, 0, W * 0.2, H);
+      gDial.addColorStop(0, '#f7f2e8');
+      gDial.addColorStop(1, '#e8dfc8');
+      ctx.fillStyle = gDial;
+      roundRect(ctx, 32, 32, W - 64, H - 80, 3);
+      ctx.fill();
+    }
+
+    function drawTicks() {
+      ctx.strokeStyle = '#6a5535';
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 12; i++) {
+        if (i % 3 === 0) continue;
+        const angle = (i * 30 - 90) * Math.PI / 180;
+        const x1 = cx + Math.cos(angle) * rOuter;
+        const y1 = cy + Math.sin(angle) * rOuter;
+        const x2 = cx + Math.cos(angle) * rInner;
+        const y2 = cy + Math.sin(angle) * rInner;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    }
+
+    function drawNumerals() {
+      ctx.fillStyle = '#3a2510';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = "28px 'Poiret One', sans-serif";
+      const labels = { 0: '12', 3: '3', 6: '6', 9: '9' };
+      for (const [i, label] of Object.entries(labels)) {
+        const angle = (i * 30 - 90) * Math.PI / 180;
+        const r = rOuter - 14;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        ctx.fillText(label, x, y);
+      }
+    }
+
+    function drawBrand() {
+      ctx.fillStyle = '#9a7850';
+      ctx.font = "8px 'Poiret One', sans-serif";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.letterSpacing = '3px';
+      ctx.fillText('C L A U D E', cx, cy + 22);
+      ctx.letterSpacing = '0px';
+    }
+
+    function drawHand(angle, length, tail, width, color, shadow) {
+      const r = (angle - 90) * Math.PI / 180;
+      const x1 = cx - Math.cos(r) * tail;
+      const y1 = cy - Math.sin(r) * tail;
+      const x2 = cx + Math.cos(r) * length;
+      const y2 = cy + Math.sin(r) * length;
+      ctx.save();
+      if (shadow) {
+        ctx.shadowColor = 'rgba(20,8,0,0.5)';
+        ctx.shadowBlur = 3;
+        ctx.shadowOffsetX = -1.5;
+        ctx.shadowOffsetY = 1.5;
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPedestal() {
+      ctx.fillStyle = '#9a5e28';
+      roundRect(ctx, cx - 22, H - 38, 44, 6, 2);
+      ctx.fill();
+      ctx.fillStyle = '#7a4020';
+      roundRect(ctx, cx - 12, H - 52, 24, 16, 2);
+      ctx.fill();
+      ctx.fillStyle = '#9a5e28';
+      roundRect(ctx, cx - 20, H - 56, 40, 6, 2);
+      ctx.fill();
+      ctx.fillStyle = '#5c3214';
+      roundRect(ctx, cx - 28, H - 32, 56, 8, 3);
+      ctx.fill();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      drawPedestal();
+      drawWood();
+      drawDial();
+      drawTicks();
+      drawNumerals();
+      drawBrand();
+
+      const now = new Date();
+      const ms = now.getMilliseconds();
+      const s  = now.getSeconds() + ms / 1000;
+      const m  = now.getMinutes() + s / 60;
+      const h  = (now.getHours() % 12) + m / 60;
+
+      drawHand(h * 30, 62, 12, 5,   '#3a2510', false);
+      drawHand(m * 6,  82, 14, 2.5, '#3a2510', false);
+      drawHand(s * 6,  88, 18, 1.5, '#c02010', true);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#3a2510';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#e8dfc8';
+      ctx.fill();
+
+      requestAnimationFrame(draw);
+    }
+
+    document.fonts.ready.then(draw);
+  </script>
+</body>
+</html>
